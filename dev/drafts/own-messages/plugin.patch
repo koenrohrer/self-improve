@@ -1,0 +1,126 @@
+diff --git a/plugin/hooks/lib/own.sh b/plugin/hooks/lib/own.sh
+index 12369ac5..bf49f2d3 100644
+--- a/plugin/hooks/lib/own.sh
++++ b/plugin/hooks/lib/own.sh
+@@ -18,6 +18,7 @@ own_shown() {  # own_shown LINE -> FT = its fact for a refusal; one that looks l
+   fact_text "$1"; if unproven "$FT"; then FT="(not repeated: it looks like it holds a secret, or could not be checked)"; fi
+ }
+ own_plain() { N=" $(printf '%s' "$1" | LC_ALL=C sed 's/\\[nrt]/ /g' | LC_ALL=C tr 'A-Z' 'a-z' | LC_ALL=C tr -s '[:punct:][:space:]' ' ') "; while [[ $N == "  "* ]]; do N="${N# }"; done; while [[ $N == *"  " ]]; do N="${N% }"; done; }      # N = its words, one space around each: a quote may differ in its commas
++own_sent() { [[ $1 =~ ^$SENT || $1 == *"$SENT_END" ]]; }      # own_sent TEXT: sent by Claude Code or another session, not by the user
+ own_talk() {  # own_talk SESSION -> TK_N messages of the user's, TK_LAST the latest, TK_SAID what was replied between the last two; TK_Q and TK_A the questions and answers when it came from the question dialog, TK_ASK what was offered there, TK_PICK what was picked beside a reply of their own, TK_NOTE the notes they added to their answers; fails without a record
+   local f INPUT V said="" a q w o p r n t re='"content"[[:space:]]*:[[:space:]]*"(([^"\\]|\\.)*)"' qa='^,?("([^"\\]|\\.)*"):("([^"\\]|\\.)*"|\[("([^"\\]|\\.)*"(,"([^"\\]|\\.)*")*)?\])' qu='"question":("([^"\\]|\\.)*")' rp=',"response":"(([^"\\]|\\.)*)"' nt='[{,]"notes":"(([^"\\]|\\.)+)"' tx='"text"[[:space:]]*:[[:space:]]*"(([^"\\]|\\.)*)"'
+   TK_N=0; TK_LAST=""; TK_SAID=""; TK_Q=(); TK_A=(); TK_ASK=""; TK_PICK=""; TK_NOTE=""
+@@ -28,17 +29,22 @@ own_talk() {  # own_talk SESSION -> TK_N messages of the user's, TK_LAST the lat
+     if [[ $INPUT == *'"role":"assistant"'* ]]; then jfield text; said+=" $V"; continue; fi
+     q=(); w=(); o=""; p=""; n=""
+     if [[ $INPUT == *'"toolUseResult":{"questions"'* ]]; then      # answered in Claude Code's question dialog: only what was picked or typed, not the question
+-      a="${INPUT##*\"toolUseResult\":\{\"questions\"}"; o="${a%%\"answers\":\{*}"; r=""
+-      # closed with a reply of the user's own: that is the message, like a typed one, and what they had picked can only stop it. One that is cut may go on with a no
+-      [[ $a =~ $rp ]] && r=" ${BASH_REMATCH[1]}"; [[ $a == *'}"' ]] || r+=" no"
+-      t="$a"; while [[ $t =~ $nt ]]; do n+=" ${BASH_REMATCH[1]}"; t="${t#*"${BASH_REMATCH[0]}"}"; done      # a note can only stop it as well, also one where nothing was picked
+-      if [ -z "$r$n" ]; then said+=" $a"; else said+=" $o"; fi; a="${a#*\"answers\":\{}"; V=""
++      p="${INPUT##*\"toolUseResult\":\{\"questions\"}"; o="${p%%\"answers\":\{*}"; r=""
++      t="$p"; while [[ $t =~ $nt ]]; do n+=" ${BASH_REMATCH[1]}"; t="${t#*"${BASH_REMATCH[0]}"}"; done      # a note can only stop it as well, also one where nothing was picked
++      a="${p#*\"answers\":\{}"; V=""
+       while [[ $a =~ $qa ]]; do V+=" ${BASH_REMATCH[3]}"; q+=("${BASH_REMATCH[1]}"); w+=("${BASH_REMATCH[3]}"); a="${a:${#BASH_REMATCH[0]}}"; done
++      # closed with a reply of the user's own: that is the message, like a typed one, and what they had picked can only stop it. It stands behind the answers: a question can be called "response" too. Answers that cannot be read to their end, or a row that is cut, may go on with a no
++      [[ $a == "}"* && $a =~ $rp ]] && r=" ${BASH_REMATCH[1]}"; [[ $a == "}"*'}"' ]] || r+=" no"
++      if [ -z "$r$n" ]; then said+=" $p"; else said+=" $o"; fi; p=""
+       a="$o"; while [[ $a =~ $qu ]]; do a="${a#*"${BASH_REMATCH[0]}"}"; [[ ${q[*]} == *"${BASH_REMATCH[1]}"* ]] || { q+=("${BASH_REMATCH[1]}"); w+=('""'); }; done      # one left open has no answer there
+       V="${V//[\[\]]/ }"; [ -z "$r" ] || { p="$V "; V="$r"; q=(); w=(); }; V="${V:-${n:+ }}"
+-    elif [[ $INPUT =~ $re ]]; then V="${BASH_REMATCH[1]}"
++    elif [[ $INPUT =~ $re ]]; then V="${BASH_REMATCH[1]}"; own_sent "$V" && continue
+     else                                                     # in parts: what an editor adds ("<ide_opened_file>...") stands in front of the user's words
+-      a="$INPUT"; V=""; while [[ $a =~ $tx ]]; do a="${a#*"${BASH_REMATCH[0]}"}"; case "${BASH_REMATCH[1]}" in "<command-"*) V+="${BASH_REMATCH[1]}" ;; "<"*) ;; *) V+="${V:+ }${BASH_REMATCH[1]}" ;; esac; done
++      a="$INPUT"; V=""; t=""
++      while [[ $a =~ $tx ]]; do
++        a="${a#*"${BASH_REMATCH[0]}"}"; r="${BASH_REMATCH[1]}"
++        case "$r" in "<command-"*) V+="$r" ;; "<"*) ;; *) if own_sent "$r"; then t=1; elif [ -n "$t" ]; then n+=" $r"; else V+="${V:+ }$r"; fi ;; esac      # what follows a part that was sent may belong to it: like a note it can only stop
++      done; [ -n "$V" ] || TK_NOTE+="$n"
+     fi
+     case "$V" in "<command-"*) ;; ""|"<"*|"[Request interrupted"*|"Caveat:"*|"This session is being continued"*) continue ;; esac
+     TK_N=$((TK_N + 1)); TK_LAST="$V"; TK_SAID="$said"; said=""; TK_Q=("${q[@]}"); TK_A=("${w[@]}"); TK_ASK="$o"; TK_PICK="$p"; TK_NOTE="$n"
+diff --git a/plugin/hooks/lib/prompt.sh b/plugin/hooks/lib/prompt.sh
+index cb6a581a..3c9cd63f 100644
+--- a/plugin/hooks/lib/prompt.sh
++++ b/plugin/hooks/lib/prompt.sh
+@@ -9,8 +9,8 @@ flat_words() {  # flat2 = the request as plain words between blanks. Word by wor
+ mode_prompt() {
+   read_input
+   # What Claude Code itself or another session sends arrives here like a message. It is no request, and in ask mode no answer to what was proposed
+-  local sid cwd prompt extra="" once_clause="" auto='"prompt"[[:space:]]*:[[:space:]]*"(\\n|[[:space:]])*(<task-notification>|\[SYSTEM NOTIFICATION - NOT USER INPUT\]|<cross-session-message[[:space:]>])'
+-  [[ ${INPUT:0:8000} =~ $auto || $INPUT == *'</side-sessions-event>"'* ]] && return 0
++  local sid cwd prompt extra="" once_clause="" auto='"prompt"[[:space:]]*:[[:space:]]*"'"$SENT"
++  [[ ${INPUT:0:8000} =~ $auto || $INPUT == *"$SENT_END\""* ]] && return 0
+   jfield session_id; clean_id "$V"; sid="$ID"
+   # Second chance: last turn a command failed and nothing was saved after it, or the reply read like a gotcha.
+   # The count of failed commands is per turn, so it starts again here.
+diff --git a/plugin/hooks/si.sh b/plugin/hooks/si.sh
+index 08fa6277..962dd208 100644
+--- a/plugin/hooks/si.sh
++++ b/plugin/hooks/si.sh
+@@ -62,6 +62,10 @@ MARK='managed by self-improve'
+ TEMPLATE="$ROOT/skills/notes-page/scripts/notes-page.template.html"
+ STATE_MARK='<!-- self-improve state: bookkeeping, not notes -->'
+ EDITS_HEAD='Save these edits from my notes page ('      # a text copied from the notes page begins like this; see lib/page-edit.sh
++# What Claude Code itself or another session sends arrives like a message of the user's: it begins like the first, or ends in the second. As JSON has it, and
++# written so that bash and PowerShell read it alike; the prompt hook and the lock (lib/own.sh) both go by it
++SENT='(\\[nrt]| )*(<task-notification>|\[SYSTEM NOTIFICATION - NOT USER INPUT\]|<cross-session-message( |>|\\[nrt])|Another Claude session sent a message:(\\[nrt]| )*<agent-message from=)'
++SENT_END='</side-sessions-event>'
+ HAVE_INPUT=
+ BARE_NOTES=
+ INK=$'[^ \t\r\n\v\f]'     # in a pattern: the last character of a text. Not [^[:space:]]: with no language set, =~ in Git Bash takes the single byte A0 for a space, and an a with a grave accent and many other letters end in it
+diff --git a/plugin/hooks/win/own.ps1 b/plugin/hooks/win/own.ps1
+index a311026e..c8c5b87d 100644
+--- a/plugin/hooks/win/own.ps1
++++ b/plugin/hooks/win/own.ps1
+@@ -37,6 +37,7 @@ function Own-Talk([string]$sid) {      # TkN messages of the user's, TkLast the
+       $rows.Enqueue($l); if ($rows.Count -gt 300) { [void]$rows.Dequeue() }
+     }
+   } finally { $r.Close() }
++  $sent = '\A(' + (Shared 'SENT') + '|.*' + (Shared 'SENT_END') + '\z)'; $sent = New-Object Text.RegularExpressions.Regex($sent, 'Singleline, CultureInvariant')      # by Claude Code or another session, not by the user
+   foreach ($l in $rows) {
+     $k = $l.LastIndexOf('"toolUseResult":{"questions"', [StringComparison]::Ordinal); if ($k -ge 0) { $l = $l.Substring($k) }
+     if ($l.Length -gt 6000) { $b = [Text.Encoding]::UTF8.GetBytes($l); if ($b.Length -gt 20000) { $l = [Text.Encoding]::UTF8.GetString($b, 0, 20000) } }
+@@ -45,17 +46,23 @@ function Own-Talk([string]$sid) {      # TkN messages of the user's, TkLast the
+     if ($k -ge 0) {      # answered in Claude Code's question dialog: only what was picked or typed, not the question
+       $a = $l.Substring(28); $all = $a; $v = ''
+       $k = $a.IndexOf('"answers":{', [StringComparison]::Ordinal); if ($k -ge 0) { $o = $a.Substring(0, $k); $a = $a.Substring($k + 11) } else { $o = $a }
+-      # closed with a reply of the user's own: that is the message, like a typed one, and what they had picked can only stop it. One that is cut may go on with a no
+-      $m = [regex]::Match($all, ",`"response`":$O_STR", 'Singleline'); $r = if ($m.Success) { ' ' + $m.Groups[1].Value } else { '' }; if (-not $all.EndsWith('}"', [StringComparison]::Ordinal)) { $r += ' no' }
+       foreach ($m in [regex]::Matches($all, "[{,]`"notes`":$O_STR", 'Singleline')) { if ($m.Groups[1].Length) { $n += ' ' + $m.Groups[1].Value } }      # a note can only stop it as well, also one where nothing was picked
+-      [void]$said.Append($(if ($r -or $n) { " $o" } else { " $all" }))
+       while (($m = [regex]::Match($a, "\A,?$O_STR`:($O_STR|\[(?:$O_STR(?:,$O_STR)*)?\])", 'Singleline')).Success) { $v += " $($m.Groups[2].Value)"; $q += '"' + $m.Groups[1].Value + '"'; $w += $m.Groups[2].Value; $a = $a.Substring($m.Length) }
++      # closed with a reply of the user's own: that is the message, like a typed one, and what they had picked can only stop it. It stands behind the answers: a question can be called "response" too. Answers that cannot be read to their end, or a row that is cut, may go on with a no
++      $r = ''; if ($a.StartsWith('}', [StringComparison]::Ordinal)) { $m = [regex]::Match($a, ",`"response`":$O_STR", 'Singleline'); if ($m.Success) { $r = ' ' + $m.Groups[1].Value } }
++      if (-not $a.StartsWith('}', [StringComparison]::Ordinal) -or -not $a.EndsWith('}"', [StringComparison]::Ordinal)) { $r += ' no' }
++      [void]$said.Append($(if ($r -or $n) { " $o" } else { " $all" }))
+       foreach ($m in [regex]::Matches($o, "`"question`":$O_STR", 'Singleline')) { $a = '"' + $m.Groups[1].Value + '"'; if ($q -cnotcontains $a) { $q += $a; $w += '""' } }      # one left open has no answer there
+       $v = $v.Replace('[', ' ').Replace(']', ' '); if ($r) { $p = "$v "; $v = $r; $q = @(); $w = @() }; if ($n -and -not $v) { $v = ' ' }
+     } else {
+-      $m = [regex]::Match($l, "`"content`"$O_S*:$O_S*$O_STR", 'Singleline'); $v = $m.Groups[1].Value
++      $m = [regex]::Match($l, "`"content`"$O_S*:$O_S*$O_STR", 'Singleline'); $v = $m.Groups[1].Value; if ($m.Success -and $sent.IsMatch($v)) { continue }
+       if (-not $m.Success) {      # in parts: what an editor adds ("<ide_opened_file>...") stands in front of the user's words
+-        foreach ($m in [regex]::Matches($l, "`"text`"$O_S*:$O_S*$O_STR", 'Singleline')) { $a = $m.Groups[1].Value; if ($a -cmatch '\A<command-') { $v += $a } elseif ($a -cnotmatch '\A<') { $v += $(if ($v) { ' ' }) + $a } }
++        $by = $false
++        foreach ($m in [regex]::Matches($l, "`"text`"$O_S*:$O_S*$O_STR", 'Singleline')) {
++          $a = $m.Groups[1].Value
++          if ($a -cmatch '\A<command-') { $v += $a } elseif ($a -cmatch '\A<') { } elseif ($sent.IsMatch($a)) { $by = $true } elseif ($by) { $n += " $a" } else { $v += $(if ($v) { ' ' }) + $a }      # what follows a part that was sent may belong to it: like a note it can only stop
++        }
++        if (-not $v) { $script:TkNote += $n }
+       }
+     }
+     if ($v -eq '' -or ($v -cnotmatch '\A<command-' -and $v -cmatch '\A(<|\[Request interrupted|Caveat:|This session is being continued)')) { continue }
+diff --git a/plugin/hooks/win/si.ps1 b/plugin/hooks/win/si.ps1
+index 10aaed78..abeae878 100644
+--- a/plugin/hooks/win/si.ps1
++++ b/plugin/hooks/win/si.ps1
+@@ -452,7 +452,7 @@ Only note, history, undo, pause and resume are there. For another command do wha
+ }
+ function Invoke-Prompt {      # the fixed reminder: what the bash script finds out about a request is not known here
+   Read-Hook; $repo = Off-Repo (Field 'cwd'); $sid = Clean-Id (Field 'session_id')
+-  if ($script:HOOK -cmatch '"prompt"\s*:\s*"(\\n|\s)*(<task-notification>|\[SYSTEM NOTIFICATION - NOT USER INPUT\]|<cross-session-message[\s>])' -or $script:HOOK.Contains('</side-sessions-event>"')) { return }      # sent by Claude Code or another session: no request, and no answer to what was proposed
++  if ($script:HOOK -cmatch ('"prompt"\s*:\s*"' + (Shared 'SENT')) -or $script:HOOK.Contains((Shared 'SENT_END') + '"')) { return }      # sent by Claude Code or another session: no request, and no answer to what was proposed
+   Mark-Session $sid 0; $yes = ''
+   if ($sid -and [IO.Directory]::Exists("$SI/fails")) {      # for Ok-Given in own.ps1: a new message, and whether it is itself a yes ("remember that ..."; the same patterns as in lib/prompt.sh)
+     $m = [regex]::Match($script:HOOK, '"prompt"\s*:\s*"((?>[^"\\]+|\\.)*)"').Groups[1].Value.Replace('\n', '\n ').Replace([string][char]0x2019, "'"); $s = '[ \t\n\r\f\v]'
