@@ -1555,7 +1555,11 @@ Experiment 294 (`experiments/200-299/E294-a-no-counts-however-the-record-is-read
 
 Experiment 298 (`experiments/200-299/E298-a-try-never-copies-the-users-own-folder.md`): A try of a skill never copies ~/.claude: condition 5 failed; not released.
 
+Experiment 286 (`experiments/200-299/E286-108-sessions-in-ask-mode.md`): 108 sessions with real models in ask mode with 0.2.136. Told lines lost before the answer: 0 of 108; after "leave": 0 of 108; the change offered in the first reply: 35 of 108 after reading, at least 29 asked.
+
 Experiment 301 (`experiments/300-399/E301-does-a-note-come-back.md`): A saved note is followed in 32 of 36 sessions whose request shares no word with it, in 29 of 36 with a stand-in of Claude Code's own memory (no difference shown), in 0 of 12 with neither; all misses on Haiku 5.5; nothing changed.
+
+Experiment 302 (`experiments/300-399/E302-say-when-a-note-helped.md`): As released, 9 of 12 replies name the note that changed the work, 12 of 12 with a sentence that asks for it (p = 0.109, no difference shown); the note was followed in all 24 sessions; not released.
 
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
