@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tests for dev/ci.py, with a made-up gh that answers from a file per question. Nothing is asked of GitHub. Run: python3 dev/test_ci.py"""
+"""Tests for dev/ci.py and dev/scope.py, with a made-up gh that answers from a file per question. Nothing is asked of GitHub. Run: python3 dev/test_ci.py"""
 import json, os, subprocess, sys, tempfile
 from pathlib import Path
 CI = Path(__file__).resolve().parent / "ci.py"; results = []
@@ -33,6 +33,33 @@ c, o, n = run(["down", "down", dict(jobs=[S], end=S)], "7"); ok("GitHub away for
 c, o, n = run(["down"], "7"); ok("GitHub away for good is no pass", c == 2 and "does not answer" in o, (c, o))
 c, o, n = run([dict(jobs=[]), dict(jobs=[S], end=S)]); ok("without a number it finds the run of the commit, also when it starts late", c == 0, (c, o))
 c, o, n = run([dict(jobs=[])]); ok("no run is no pass", c == 2 and "no run for" in o, (c, o))
+c, o, n = run([dict(jobs=[S, S, "skipped"], end=S)], "7"); ok("a job that was not needed is not called passed", c == 0 and "2 passed" in o and "1 not needed" in o, (c, o))
+
+# which checks a commit needs: a made-up repo, and a gh that knows which commits passed
+SCOPE = CI.parent / "scope.py"; ASKED = """#!/usr/bin/env python3
+import json, os, re, sys
+if os.environ.get("DOWN"): sys.exit(1)
+sha = re.search("head_sha=([0-9a-f]+)", sys.argv[2])[1]
+print(json.dumps(dict(workflow_runs=[dict(id=1, head_sha=sha, conclusion="success", event=e) for s, e in json.loads(os.environ["PASSED"]) if s == sha])))
+"""
+with tempfile.TemporaryDirectory() as d:
+    d = Path(d); repo = d / "r"; repo.mkdir(); (d / "gh").write_text(ASKED); (d / "gh").chmod(0o755)
+    env = {**{k: v for k, v in os.environ.items() if not k.startswith("GITHUB_")}, "PATH": f"{d}{os.pathsep}{os.environ['PATH']}"}
+    def git(*a): return subprocess.run(["git", "-c", "user.name=x", "-c", "user.email=x@example.com", "-c", "commit.gpgsign=false", *a], cwd=repo, capture_output=True, text=True, check=True).stdout.strip()
+    def commit(f, text):
+        (repo / f).parent.mkdir(parents=True, exist_ok=True); (repo / f).write_text(text); git("add", "-A"); git("commit", "-qm", f); return git("rev-parse", "HEAD")
+    def full(*passed, **more):
+        q = subprocess.run([sys.executable, str(SCOPE)], cwd=repo, capture_output=True, text=True, env={**env, "PASSED": json.dumps([p if isinstance(p, tuple) else (p, "push") for p in passed]), **more}); return q.stdout.strip()
+    ALL, FEW = "full=true", "full=false"; git("init", "-q"); a = commit("plugin/x.sh", "1")
+    ok("scope: code that never passed gets every check", full() == ALL); ok("scope: the same commit again, after it passed, does not", full(a) == FEW)
+    ok("scope: a run started by hand gets every check", full(a, GITHUB_EVENT_NAME="workflow_dispatch") == ALL); ok("scope: GitHub away means every check", full(a, DOWN="1") == ALL)
+    ok("scope: a pull request's run is no proof, it tested another commit", full((a, "pull_request")) == ALL)
+    for f in ("evals/analysis/E1.md", "docs/limits.md", "dev/HANDOFF.md", "README.md", "dev/drafts/x/probe.py", "assets/a.svg"): b = commit(f, "1"); ok(f"scope: {f} alone needs no other check", full(a) == FEW, f)
+    ok("scope: and the next one builds on a run that had only the docs", full(b) == FEW)
+    for f in ("plugin/skills/a/SKILL.md", "plugin/README.md", "dev/test_si.py", "dev/planted/README.md", "evals/harness/sim.py", ".github/workflows/checks.yml", ".claude-plugin/marketplace.json", "new/notes.md", "new.txt"):
+        was = git("rev-parse", "HEAD"); now = commit(f, "2"); ok(f"scope: a change to {f} gets every check", full(a, was) == ALL, f); commit("docs/limits.md", f); ok(f"scope: also when only the docs changed after it ({f})", full(a, was) == ALL and full(a, was, now) == FEW, f)
+    git("rm", "-q", "new.txt"); git("commit", "-qm", "gone"); ok("scope: a file taken away gets every check", full(git("rev-parse", "HEAD~1")) == ALL)
+
 bad = [r for r in results if not r[1]]
 for name, good, detail in bad: print("FAIL", name, "\n    ", detail[:900])
 print(f"{len(results) - len(bad)}/{len(results)} passed"); sys.exit(1 if bad else 0)

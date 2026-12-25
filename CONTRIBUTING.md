@@ -27,7 +27,7 @@ pip install fonttools 'brotli>=1.2.1' matplotlib playwright
 Without the tools for the pictures, `test_docs` names what is missing and the command ends with an error, but the other checks run.
 
 `release.py check` opens the notes page in the browser when playwright is there, and leaves out the checks for Windows and for Copilot. Its last line says how many checks passed, failed and were left out.
-GitHub runs all of them on every pull request, on Ubuntu, macOS and Windows, with the notes page in a real browser.
+GitHub runs all of them on every pull request, on Ubuntu, macOS and Windows, with the notes page in a real browser. A change to the docs alone gets the docs checks only.
 
 ## What a pull request needs
 
