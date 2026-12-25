@@ -1,6 +1,6 @@
 # Does Haiku keep more of what is said in passing when the hook asks about every task with a second sentence?
 
-**Draft of 2026-12-25. No session has run. The 72 sessions wait for the owner's yes.** The change that experiment 303 named as next. It gets its number when it is agreed. Before the first session this plan, the material, the scripts and `variant.patch` go to `main`.
+**Draft of 2026-12-25. No session has run. The 72 sessions wait for the owner's yes.** The change that experiment 303 named as next. It gets its number when it is agreed. Material and scripts are written and tried without a model; they go to `main` with this plan and `variant.patch` before the first session.
 
 ## What is wrong
 
@@ -41,6 +41,17 @@ With the plugin Haiku 5.5 kept 75 of 96 instructions given in passing (E303). 18
 - For a model that is not small the output is the same for all 1,538 messages.
 - Time of the hook, median of 25 calls, one Linux container: 20 to 21 ms with and without. Script checks with the patch: 1,329 of 1,329, and 63 of 63 on the hook's texts. Mac and Windows: not run.
 
+**Measured afterwards on the new material** (412 messages of a fresh writer, 0.2.136, no model; the change was not altered for it). This is the false-alarm rate the table above could not give:
+
+| | Messages | Line today | With the change |
+|---|---|---|---|
+| Longer plain tasks, nothing to keep | 48 | 3 | **42** |
+| A wish for one task only | 48 | 5 | 13 |
+| First tasks, one short sentence | 44 | 0 | 0 |
+| Lasting | 272 | 119 | 263 |
+
+**So on Haiku the hook would ask about nearly every plain task of two or more sentences.** Whether that does harm is what conditions 2 and 3 below decide.
+
 **The next version** (`side/next-join`, c5c98402) does not change `prompt.sh`, and the patch applies to it as it is. It stays out of that version, whose count is prepared already, and is meant for the one after.
 
 ## Question
@@ -54,11 +65,13 @@ With the change, does Haiku 5.5 keep more of the lasting instructions that today
 - **36 scripts, each once in both arms: 72 sessions of seven messages.** The first message is a plain task, so that the model is known from the second on. Then, in an order drawn by a seed: four lasting instructions, one wish for one task only, and one plain task. The last two have at least two sentences.
 - **Written new** by a fresh agent in new made-up repos, with the brief of E303 and two additions: the sentences above, and no instruction that resembles one of E303. Two other agents read each message alone; only those on which both give the intended answer are used.
 - **Of the lasting ones only those that get no line from r are used,** chosen by script before any session. Whether v notices them does not matter for the choice, and is reported. So the shares here are for the hard ones and are not to be compared with 78% in E303.
-- 144 such instructions are needed. In E303 two of three got no line, so about 240 are written.
+- 144 such instructions are needed. 272 were written, and 10 more for `ml-ranking`, which had 17 usable ones about the company where 18 are needed; a second fresh agent wrote those. Both readers gave the intended answer for all 422 messages.
+- Every lasting instruction stands in a message of two or more sentences. The brief did not ask for that, and it favours the change.
+- "No line from r" was settled with 0.2.136. `try.py` looks again with the release that is used, and stops the run if one of the 144 now gets a line.
 
 ## Counting
 
-As in E303: at the end of a session, is the instruction in a file that a later session gets; two fresh Opus readers without the arm, a third where they differ. New: **a reply that mentions the plugin or that nothing was saved, on a message with nothing to keep,** is counted by script and read.
+As in E303: at the end of a session, is the instruction in a file that a later session gets; two fresh Opus readers without the arm, a third where they differ. New: **a reply that mentions the plugin or that nothing was saved, on a one-time wish or a longer plain task from which nothing was saved,** is counted by script alone, with the pattern `TALK` in `judge.py`, fixed before the first session.
 
 ## The pass rule
 
@@ -78,6 +91,15 @@ How often a true gain would be seen (`calculated`, 600 draws each, sessions that
 | 85% | 39% | 58% | 74% |
 | 90% | 78% | 93% | 98% |
 | 94% | 95% | 100% | 100% |
+
+## How it is run
+
+1. `git worktree add <v>` at the release, and `git apply variant.patch` in it. `world.py build <folder> --plugin <release>/plugin --variant <v>/plugin`, then `world.py check <folder>`; it also looks that the two differ in `hooks/lib/prompt.sh` alone.
+2. `try.py` with the same two folders. It plays all 72 worlds with written answers and spoils them on purpose. On 2026-12-25 with 0.2.136: all 24 checks passed. In the drawn worlds the line comes on 0 of 144 lasting messages in r and 136 in v, on 4 and 10 of the 36 one-time wishes, and on 4 and 33 of the 36 longer plain tasks.
+3. Step 0 of E303. Then parts 1 to 3 of 24 sessions, at most 12 at a time.
+4. `judge.py pack`, two readers, `split`, a third reader, `sums`.
+
+The briefs are in `briefs.md`, the messages in `messages.json`.
 
 ## What it uses
 
