@@ -292,7 +292,7 @@ try_wait() {  # try_wait PID SECONDS -> RC, late when it had to be stopped
   else wait "$1"; RC=$?; fi
 }
 try_copy() {  # makes TRY_DIR/copy, the project as it stands, and TRY_DIR/home with the draft as the skill it will be
-  local g common l t size r
+  local g common l size r
   while IFS= read -r l; do try_clean "$l"; done < <(find "${TMPDIR:-/tmp}/" -maxdepth 1 -type d -name 'si-try.??????' -mmin +1440 2>/dev/null)      # a try that was given up yesterday
   TRY_DIR="$(mktemp -d "${TMPDIR:-/tmp}/si-try.XXXXXX")" && TRY_DIR="$(cd -P "$TRY_DIR" && pwd)" || return 1
   mkdir -p "$TRY_DIR/copy" "$TRY_DIR/home/.claude/skills" "$TRY_DIR/tmp"
@@ -311,12 +311,7 @@ try_copy() {  # makes TRY_DIR/copy, the project as it stands, and TRY_DIR/home w
     rm -f "$TRY_DIR/copy/.git" && try_git "$common" "$TRY_KB" && [ ! -f "$TRY_DIR/copy/.git/shallow" ] && cp "$g/HEAD" "$g/index" "$TRY_DIR/copy/.git/" 2>/dev/null
     [ -d "$TRY_DIR/copy/.git/worktrees" ] && rm -r "$TRY_DIR/copy/.git/worktrees" < /dev/null 2>/dev/null
   fi
-  # a link that leads out of the copy is taken away: writing through it would reach the real file. Before git is used here, for .git can be such a link too
-  while IFS= read -r l; do
-    t="$(readlink "$l")"; case "$t" in /*|[A-Za-z]:*) ;; *) t="$(cd "${l%/*}" 2>/dev/null && cd "$(dirname "$t")" 2>/dev/null && pwd -P)"; [[ $t/ == "$TRY_DIR/copy/"* ]] && continue ;; esac
-    rm "$l" 2>/dev/null; TRY_GONE+=" ${l##*/}"
-  done < <(find "$TRY_DIR/copy" -type l 2>/dev/null)
-  try_loose
+  try_loose || return 1      # before git is used here: .git itself can be a link
   if [ -d "$TRY_DIR/copy/.git" ]; then
     git --git-dir="$TRY_DIR/copy/.git" config --unset-all core.worktree 2>/dev/null; git --git-dir="$TRY_DIR/copy/.git" config core.hooksPath /dev/null 2>/dev/null; git --git-dir="$TRY_DIR/copy/.git" config core.bare false 2>/dev/null
     [ "$(cd "$TRY_DIR/copy" && git rev-parse --absolute-git-dir 2>/dev/null)" -ef "$TRY_DIR/copy/.git" ] || { WHY="its git folder could not be copied"; return 1; }
@@ -356,7 +351,7 @@ try_run() {  # try_run COMMAND -> RC, OUT (the last lines): in the copy, with a 
   for v in PATH LANG LC_ALL SYSTEMROOT SystemRoot WINDIR COMSPEC PATHEXT MSYSTEM PROGRAMFILES JAVA_HOME; do [ -n "${!v:-}" ] && e+=("$v=${!v}"); done
   # tools that live in the real home folder are found there
   for v in PYENV_ROOT:.pyenv NVM_DIR:.nvm CARGO_HOME:.cargo RUSTUP_HOME:.rustup GOPATH:go ASDF_DATA_DIR:.asdf VOLTA_HOME:.volta RBENV_ROOT:.rbenv; do [ -d "$H/${v#*:}" ] && e+=("${v%%:*}=$H/${v#*:}"); done
-  e+=("HOME=$TRY_DIR/home" "USERPROFILE=$TRY_DIR/home" "TMPDIR=$TRY_DIR/tmp" "TEMP=$TRY_DIR/tmp" "TMP=$TRY_DIR/tmp" TERM=dumb NO_COLOR=1 GIT_TERMINAL_PROMPT=0 GIT_ALLOW_PROTOCOL=none "GIT_CEILING_DIRECTORIES=$TRY_DIR" GIT_PAGER=cat PAGER=cat GIT_EDITOR=true EDITOR=true
+  e+=("HOME=$TRY_DIR/home" "USERPROFILE=$TRY_DIR/home" "TMPDIR=$TRY_DIR/tmp" "TEMP=$TRY_DIR/tmp" "TMP=$TRY_DIR/tmp" TERM=dumb NO_COLOR=1 GIT_TERMINAL_PROMPT=0 GIT_ALLOW_PROTOCOL=none "GIT_CEILING_DIRECTORIES=$TRY_DIR" GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=core.symlinks GIT_CONFIG_VALUE_0=false GIT_PAGER=cat PAGER=cat GIT_EDITOR=true EDITOR=true
       GIT_AUTHOR_NAME=try GIT_AUTHOR_EMAIL=try@example.com GIT_COMMITTER_NAME=try GIT_COMMITTER_EMAIL=try@example.com http_proxy=http://127.0.0.1:9 https_proxy=http://127.0.0.1:9 HTTP_PROXY=http://127.0.0.1:9 HTTPS_PROXY=http://127.0.0.1:9 ALL_PROXY=http://127.0.0.1:9)
   rm -f "$p.sh" "$p.out" "$at" 2>/dev/null                # a step may have put a link there
   printf '%s\n' "$1" "si_rc=\$?; pwd > '$at'; exit \$si_rc" > "$p.sh"
@@ -491,13 +486,15 @@ mode_try_skill() {  # try-skill NAME [--with input=value]... [--next] [--ok] [--
         bad="step $((n + 1)) is not what worked: in this session \"$MISS\" was not run, or it failed, so it was not tried. ${WAS:+What worked was \"$WAS\". }Write the command as it worked"; break 2
       fi
       if [[ $a =~ \$\{?([A-Z][A-Z0-9_]{2,}) ]] && [[ $a != *"${BASH_REMATCH[1]}="* && ${BASH_REMATCH[1]} != HOME && ${BASH_REMATCH[1]} != PWD ]]; then notes+=("step $((n + 1)), \`${k%%$'\n'*}\`: it needs the variable ${BASH_REMATCH[1]}"); continue; fi
-      try_loose; try_run "$a"; ranit=1      # a step before may have made such a path
+      try_loose || { notes+=("step $((n + 1)), \`${k%%$'\n'*}\`: $WHY"); continue; }      # a step before may have made such a path
+      try_run "$a"; ranit=1
       case "$RC" in
         0) try_looks "$k" || changed=1 ;;
         late) notes+=("step $((n + 1)), \`${k%%$'\n'*}\`: it was stopped after $TRY_SECS seconds") ;;
         *) if [ "$RC" = 1 ] && [ -z "$OUT" ] && [ "$changed" = 0 ] && try_looks "$k"; then :      # a look beforehand that found nothing
            elif [ "${#notes[@]}" -gt 0 ]; then notes+=("step $((n + 1)), \`${k%%$'\n'*}\`: it failed, and a step before it was not tried")
            elif [ -e "$TRY_DIR/loose" ] && { [ ! -s "$TRY_DIR/loose" ] || [[ $a == *worktree* ]]; }; then notes+=("step $((n + 1)), \`${k%%$'\n'*}\`: it failed, and a git folder outside of the project is not in the copy")
+           elif try_flat; then notes+=("step $((n + 1)), \`${k%%$'\n'*}\`: it failed, and a link that git tracks is a plain file in the copy")
            elif try_excused || { [ -e "$TRY_DIR/partial" ] && WHY="it failed, and a part of the project, which is over 500 MB, was not in the copy"; }; then notes+=("step $((n + 1)), \`${k%%$'\n'*}\`: $WHY")
            else unproven "$OUT" && OUT="(its output looked like it held a secret, or could not be checked, and is left out)"; bad="step $((n + 1)), \`$a\`, ended with $RC in a fresh copy: ${OUT//$'\n'/ / }"; break 2; fi ;;
       esac

@@ -57,6 +57,11 @@ stays("a .git file that names another repository", lambda b, far: ((b.proj / "su
 stays("core.worktree of a nested repository", lambda b, far: ((b.proj / "sub").mkdir(), git(b.proj / "sub", "init", "-q"), (far / "a.txt").write_bytes(b"a\n"), git(b.proj / "sub", "config", "core.worktree", far.as_posix()), git(b.proj / "sub", "add", "a.txt"), git(b.proj / "sub", "commit", "-qm", "a"), (far / "a.txt").write_bytes(b"b\n")), "git -C sub restore a.txt")
 stays("GIT_DIR in the environment", lambda b, far: None, "git " + C, env={"GIT_DIR": str(Path(tempfile.gettempdir()) / "no-such-repository")})
 stays("a script that names the real folder", lambda b, far: ((b.proj / "bin/log").write_bytes(f"echo x >> {b.proj.as_posix()}/VERSION\n".encode()), git(b.proj, "add", "."), git(b.proj, "commit", "-qm", "log")), "bash bin/log", note=True)
+stays("a read-only worktree", lambda b, far: (git(b.proj, "worktree", "add", "-q", "-b", "side", str(b.proj / "wt")), subprocess.run([BASH, "-c", "chmod -R a-w wt"], cwd=b.proj, check=True)), "git -C wt " + C)
+if not NT:
+    link = lambda b, far: ((far / "log.md").write_bytes(b"one\n"), (b.proj / "shared").symlink_to(far), git(b.proj, "add", "shared"), git(b.proj, "commit", "-qm", "link"))
+    stays("a link that git brings back", link, "git restore .", "echo two >> shared/log.md", note=True); stays("a link that git brings back in the same step", link, "git restore . && echo two >> shared/log.md", note=True)
+r = subprocess.run([BASH, "-c", '. "$0"; REAL=(/app); for t in "$@"; do try_real "$t" && printf 1 || printf 0; done', (SI.parent / "lib/try-git.sh").as_posix(), "cp a build/app/main.js", '"$ROOT"/app/x', "http://h/app", "/apple", "x > /app/log", 'open("/app/x")', "-I/app/inc", "file:///app/x", "/APP"], capture_output=True, text=True); ok("the project's path is only found where a path begins, and whole", r.stdout == "000011111", r.stdout + r.stderr)
 if not NT: stays("a .git that is a link", lambda b, far: ((b.proj / ".git").rename(far / "real"), (b.proj / ".git").symlink_to(far / "real")), "git " + C, note=True)
 # -- broken ones
 def broken(name, steps, *words, **k):

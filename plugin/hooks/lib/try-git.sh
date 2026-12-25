@@ -1,36 +1,61 @@
-# self-improve helper, one part: git in the copy of a project, for the trial of a new skill. si.sh loads it together with try.sh.
+# self-improve helper, one part: git and links in the copy of a project, for the trial of a new skill. si.sh loads it together with try.sh.
 
 # A git folder can name others by their whole path: the .git file of a linked worktree or a submodule, the list of worktrees, core.worktree, a
 # file it includes, a program it is set to start. Copied as they are they lead back to the real repository, and a commit in the copy lands there.
-try_real() {  # does TEXT name the real folder of the project?
-  local x; for x in ${REAL[@]+"${REAL[@]}"}; do [ "${#x}" -gt 1 ] && [[ $1 == *"$x"* ]] && return 0; done; return 1
+try_real() {  # does TEXT name the real folder of the project? Only where a path can begin, and up to its end or a /: with a project in /app, build/app/main is none
+  local x on=1 at="(^|[[:space:]=:,;|&<>([{\`+]|//|-[A-Za-z])[\\\\\"'\`]*"; shopt -q nocasematch || on=0; shopt -s nocasematch
+  for x in ${REAL[@]+"${REAL[@]}"}; do [ "${#x}" -gt 1 ] && [[ $1 =~ $at"$x"($|[^A-Za-z0-9._-]) ]] && { [ "$on" = 1 ] || shopt -u nocasematch; return 0; }; done
+  [ "$on" = 1 ] || shopt -u nocasematch; return 1
 }
 try_inside() {  # try_inside FROM PATH -> IN: the folder that PATH, as a file in FROM names it, is in the copy; fails when it is outside. A path into the real project becomes the same one in the copy
   local p r; p="$(cd "$1" 2>/dev/null && cd "${2%/.git}" 2>/dev/null && pwd -P)"; r="$(cd "$R" 2>/dev/null && pwd -P)"; IN=""
   [ -n "$p" ] || return 1
-  [[ $p/ == "$TRY_DIR/copy/"* ]] || { [ -n "$r" ] && [[ $p/ == "$r/"* ]] || return 1; p="$TRY_DIR/copy${p#"$r"}"; [ -d "$p" ] || return 1; }
+  [[ $p/ == "$TRY_DIR/copy/"* ]] || { [ -z "$LOOK" ] && [ -n "$r" ] && [[ $p/ == "$r/"* ]] || return 1; p="$TRY_DIR/copy${p#"$r"}"; [ -d "$p" ] || return 1; }
   [[ $2 != */.git ]] || p="$p/.git"
   case "${OSTYPE:-}" in msys*|cygwin*) IN="$(cygpath -m "$p")" ;; *) IN="$p" ;; esac
 }
-try_loose() {  # no git folder of the copy may lead out of it: nested ones, submodules, worktrees and bare ones too. What cannot be turned to the same place in the copy is taken away, and TRY_DIR/loose says so: with "worktree" in it when only a worktree beside the project was meant
-  local f d t k IN
-  while IFS= read -r f; do
+try_loose() {  # nothing in the copy may lead out of it: links, and what git's own files name. First that is turned to the same place in the copy or taken away; then all of it is looked at again. Fails when something still leads out, and then no step may run
+  chmod -R u+rwX "$TRY_DIR/copy" 2>/dev/null; LOOK="" try_ways; LOOK=1 try_ways || { WHY="something in the copy would lead back out of it"; return 1; }
+}
+try_ways() {  # one round. Without LOOK it mends, and TRY_DIR/loose says when something of git was taken away: with "worktree" in it when only a worktree beside the project was meant. With LOOK it fails at the first thing that leads out
+  local f d t k n IN to="$TRY_DIR/copy"
+  while IFS= read -r -d '' f; do
+    t="$(readlink "$f")"; case "$t" in /*|[A-Za-z]:*) ;; *) t="$(cd "${f%/*}" 2>/dev/null && cd "$(dirname "$t")" 2>/dev/null && pwd -P)"; [[ $t/ == "$to/"* ]] && continue ;; esac
+    [ -z "$LOOK" ] || return 1
+    rm -f "$f" 2>/dev/null; TRY_GONE+=" ${f##*/}"
+  done < <(find "$to" -type l -print0 2>/dev/null)
+  while IFS= read -r -d '' f; do
     [ -f "$f" ] || continue; d="${f%/*}"; t=""; IFS= read -r t < "$f"; t="${t%$'\r'}"
-    case "${f##*/}" in
-      .git)
-        t="${t#gitdir: }"; if ! try_inside "$d" "$t"; then rm -f "$f"; : > "$TRY_DIR/loose"; elif [[ $t == /* || $t == [A-Za-z]:* ]]; then rm -f "$f"; printf 'gitdir: %s\n' "$IN" > "$f"; fi ;;
-      gitdir|commondir)      # in the folder of a linked worktree: where the worktree is, and where the repository
-        [ -f "$d/HEAD" ] || continue
-        if ! try_inside "$d" "$t"; then [ -e "$TRY_DIR/loose" ] || echo worktree > "$TRY_DIR/loose"; case "$d" in "$TRY_DIR/copy/.git") rm -f "$f" ;; *) rm -rf "$d" ;; esac
-        elif [[ $t == /* || $t == [A-Za-z]:* ]]; then printf '%s\n' "$IN" > "$f"; fi ;;
-      *)
-        [ -f "$d/HEAD" ] || continue
+    case "${f##*/}" in [.]*) n=.git ;; [Cc][Oo][Nn]*) n=config ;; *) n=folder ;; esac      # a Mac and Windows take .GIT for .git
+    [ "$n" = .git ] || [ -f "$d/HEAD" ] || continue
+    case "$n" in
+      .git) t="${t#gitdir: }" ;;
+      config)
         while IFS= read -r k; do
-          case "$k" in core.worktree) [ "$d" != "$TRY_DIR/copy/.git" ] && try_inside "$d" "$(git config --file "$f" core.worktree)" && { git config --file "$f" --replace-all core.worktree "$IN"; continue; } ;; include.*|includeif.*) ;; remote.*) continue ;; *) try_real "$(git config --file "$f" --get-all "$k" 2>/dev/null)" || continue ;; esac
+          case "$k" in
+            core.worktree) [ "$d" != "$to/.git" ] && try_inside "$d" "$(git config --file "$f" core.worktree)" && { [ -n "$LOOK" ] || git config --file "$f" --replace-all core.worktree "$IN"; continue; } ;;
+            include.*|includeif.*) ;;
+            remote.*.url|remote.*.pushurl) [ "$(git config --file "$f" --get-all "$k")" != none: ] || continue; [ -n "$LOOK" ] || { git config --file "$f" --replace-all "$k" none: 2>/dev/null; continue; } ;;
+            *) try_real "$(git config --file "$f" --get-all "$k" 2>/dev/null)" || continue ;;
+          esac
+          [ -z "$LOOK" ] || return 1
           git config --file "$f" --unset-all "$k" 2>/dev/null; : > "$TRY_DIR/loose"
         done < <(git config --file "$f" --list --name-only 2>/dev/null | LC_ALL=C sort -u)
-        # git cannot read the file, or something would not go: the least that makes a repository
-        if ! k="$(git config --file "$f" --list --name-only 2>/dev/null)" || [[ $'\n'$k == *$'\ninclude'* ]]; then printf '[core]\n\trepositoryformatversion = 0\n\tbare = false\n' > "$f"; : > "$TRY_DIR/loose"; fi ;;
+        # git cannot read the file: the least that makes a repository
+        git config --file "$f" --list > /dev/null 2>&1 || { [ -z "$LOOK" ] || return 1; printf '[core]\n\trepositoryformatversion = 0\n\tbare = false\n' > "$f"; : > "$TRY_DIR/loose"; }
+        continue ;;
     esac
-  done < <(find "$TRY_DIR/copy" -type f \( -name .git -o -name config -o -name config.worktree -o -name gitdir -o -name commondir \) 2>/dev/null)
+    if try_inside "$d" "$t"; then
+      [ -z "$LOOK" ] && [[ $t == /* || $t == [A-Za-z]:* ]] || continue
+      rm -f "$f"; if [ "$n" = .git ]; then printf 'gitdir: %s\n' "$IN" > "$f"; else printf '%s\n' "$IN" > "$f"; fi; continue
+    fi
+    [ -z "$LOOK" ] || return 1
+    if [ "$n" = .git ]; then rm -f "$f"; : > "$TRY_DIR/loose"
+    else      # in the folder of a linked worktree: where the worktree is, and where the repository
+      [ -e "$TRY_DIR/loose" ] || echo worktree > "$TRY_DIR/loose"; if [ "$d" = "$to/.git" ]; then rm -f "$f"; else rm -rf "$d"; fi
+    fi
+  done < <(find "$to" -type f \( -iname .git -o -iname config -o -iname config.worktree -o -iname gitdir -o -iname commondir \) -print0 2>/dev/null)
+}
+try_flat() {  # is a link that git tracks no link in the copy? Git makes plain files of them there, or a link could come back that leads out
+  local l; while IFS= read -r -d '' l; do [[ $l == 120000* ]] && [ ! -L "$TRY_DIR/copy/${l#*$'\t'}" ] && return 0; done < <(git -C "$TRY_DIR/copy" ls-files -s -z 2>/dev/null); return 1
 }

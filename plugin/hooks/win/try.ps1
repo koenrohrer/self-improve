@@ -406,7 +406,7 @@ function Try-Run($row) {      # runs it in the copy, with a clean environment an
   foreach ($k in @(@('PYENV_ROOT', '.pyenv'), @('RUSTUP_HOME', '.rustup'))) { if ([IO.Directory]::Exists("$H/$($k[1])")) { $was[$k[0]] = "$H/$($k[1])" } }      # tools that live in the real home folder are found there. Not those that would write there: cargo, go, volta
   if ($was.PATH) { $was.PATH = @($was.PATH.Split(';') | Where-Object { $_ -match '^"?[A-Za-z]:[\\/]' }) -join ';' }      # a folder without its drive would be one in the copy
   $hm = "$dir/home".Replace('/', '\'); $tm = "$dir/tmp".Replace('/', '\')
-  $was += @{ HOME = $hm; USERPROFILE = $hm; HOMEDRIVE = $hm.Substring(0, 2); HOMEPATH = $hm.Substring(2); APPDATA = "$hm\AppData\Roaming"; LOCALAPPDATA = "$hm\AppData\Local"; TEMP = $tm; TMP = $tm; PSModuleAnalysisCachePath = "$tm\modules"; PSModulePath = "$PSHOME\Modules"; PYTHONDONTWRITEBYTECODE = '1'; TERM = 'dumb'; NO_COLOR = '1'; GIT_TERMINAL_PROMPT = '0'; GIT_ALLOW_PROTOCOL = 'none'; GIT_CEILING_DIRECTORIES = $TRY.dir; GIT_PAGER = 'cat'; PAGER = 'cat'; GIT_EDITOR = 'true'; EDITOR = 'true'
+  $was += @{ HOME = $hm; USERPROFILE = $hm; HOMEDRIVE = $hm.Substring(0, 2); HOMEPATH = $hm.Substring(2); APPDATA = "$hm\AppData\Roaming"; LOCALAPPDATA = "$hm\AppData\Local"; TEMP = $tm; TMP = $tm; PSModuleAnalysisCachePath = "$tm\modules"; PSModulePath = "$PSHOME\Modules"; PYTHONDONTWRITEBYTECODE = '1'; TERM = 'dumb'; NO_COLOR = '1'; GIT_TERMINAL_PROMPT = '0'; GIT_ALLOW_PROTOCOL = 'none'; GIT_CEILING_DIRECTORIES = $TRY.dir; GIT_CONFIG_COUNT = '1'; GIT_CONFIG_KEY_0 = 'core.symlinks'; GIT_CONFIG_VALUE_0 = 'false'; GIT_PAGER = 'cat'; PAGER = 'cat'; GIT_EDITOR = 'true'; EDITOR = 'true'
     GIT_AUTHOR_NAME = 'try'; GIT_AUTHOR_EMAIL = 'try@example.com'; GIT_COMMITTER_NAME = 'try'; GIT_COMMITTER_EMAIL = 'try@example.com'; http_proxy = 'http://127.0.0.1:9'; https_proxy = 'http://127.0.0.1:9'; ALL_PROXY = 'http://127.0.0.1:9' }      # Windows knows a variable by its letters whatever their case
   $p.EnvironmentVariables.Clear(); foreach ($k in $was.Keys) { $p.EnvironmentVariables[$k] = [string]$was[$k] }
   $run = [Diagnostics.Process]::Start($p); $run.StandardInput.Close(); $o = $run.StandardOutput.ReadToEndAsync(); $r = $run.StandardError.ReadToEndAsync(); $code = 'late'
@@ -561,7 +561,8 @@ function Invoke-Try {      # try-skill NAME [--with input=value]... [--next] [--
         foreach ($x in $all.rows) {      # one after the other, and each looked through again just before: the one in front may have written the script that comes next
           if ($r -and (($x.op -ceq 'AndAnd' -and $r.rc -cne 0) -or ($x.op -ceq 'OrOr' -and $r.rc -ceq 0))) { continue }
           $no = Try-Out @{ ok = $true; rows = @($x) }; if ($no) { break }
-          Try-Loose; $r = Try-Run $x; $said += $r.all; if ($r.rc -ceq 'late') { break }
+          try { Try-Loose } catch { $no = 'something in the copy would lead back out of it'; break }
+          $r = Try-Run $x; $said += $r.all; if ($r.rc -ceq 'late') { break }
         }
         if ($no) { $notes += "${say}: $no"; $changed = $true; continue }
         $r.all = $said
@@ -570,6 +571,7 @@ function Invoke-Try {      # try-skill NAME [--with input=value]... [--next] [--
         if ($r.rc -eq 1 -and -not $r.out -and -not $changed -and -not @($all.rows | Where-Object { -not (Try-Looks $_) }).Count) { continue }      # a look beforehand that found nothing
         if ($notes.Count) { $notes += "${say}: it failed, and a step before it was not tried"; continue }
         if ([IO.File]::Exists("$($TRY.dir)/loose") -and (-not [IO.File]::ReadAllText("$($TRY.dir)/loose") -or $a.Contains('worktree'))) { $notes += "${say}: it failed, and a git folder outside of the project is not in the copy"; continue }
+        if (Try-Flat) { $notes += "${say}: it failed, and a link that git tracks is a plain file in the copy"; continue }
         $no = Try-Excused $r.all; if ($no) { $notes += "${say}: $no"; continue }
         $o = $r.out; if ($o -and (Test-Secret $o)) { $o = '(its output looked like it held a secret, or could not be checked, and is left out)' }
         $bad = "step $($n + 1), ``$a``, ended with $($r.rc) in a fresh copy: $($o.Replace('\', '/').Replace("$($TRY.dir)/", ''))"; break

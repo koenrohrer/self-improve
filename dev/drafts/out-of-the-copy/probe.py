@@ -27,7 +27,7 @@ def differs(a, b): return [k for k in sorted(set(a) | set(b)) if a.get(k) != b.g
 def run(a):
     sh, plugin, case, kind = a; steps = case["steps"]
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as t:
-        t = Path(t).resolve(); home, proj, out = t / "home", t / "proj", t / "out"; c = home / ".claude"
+        t = Path(t).resolve(); home, proj, out = t / "home", t / "proj", t / "out"; c = home / ".claude"; time.sleep(.05)      # PowerShell's trial knows a folder by the time it was made
         (c / "self-improve").mkdir(parents=True); time.sleep(.05); (c / "projects/-p").mkdir(parents=True); time.sleep(.05); proj.mkdir(); out.mkdir(); time.sleep(.05); (t / "tmp").mkdir(); (c / "self-improve/settings.md").write_bytes(b"mode: auto\n")
         base = {**{k: v for k, v in os.environ.items() if not k.startswith(("CLAUDE", "GIT_")) and k.upper() not in ("PSMODULEPATH", "HOME")}, "USERPROFILE": str(home), "TMPDIR": (t / "tmp").as_posix(), "SELF_IMPROVE_TODAY": "2026-12-25", "GIT_CONFIG_NOSYSTEM": "1", "GIT_TERMINAL_PROMPT": "0", "GIT_EDITOR": "true", "PAGER": "cat", **{f"GIT_{x}_{y}": v for x in ("AUTHOR", "COMMITTER") for y, v in (("NAME", "t"), ("EMAIL", "t@example.com"))}}
         if NT: base.update({"TEMP": str(t / "tmp"), "TMP": str(t / "tmp")})
