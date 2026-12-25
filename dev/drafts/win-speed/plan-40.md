@@ -21,8 +21,14 @@ Since 0.2.131 the hook reads only the first and last 6,000 characters of a long 
 
 **Released** if all of these hold (`judge.py`, conditions 40.1 and 40.2):
 1. on every machine of the count v's median for both pastes of 500 KB is under 1,000 ms;
-2. **every answer the same:** on fresh requests, long ones among them, v in Git Bash gives the answer and leaves the files that the plugin with 16,000 characters gives, with no difference at all. **This comparison is not written.** The judge says NO until it is there;
+2. **every answer the same:** on fresh requests, long ones among them, v in Git Bash gives the answer and leaves the files that the plugin with 16,000 characters gives, with no difference at all (`same.py`: 120 requests per seed; the answer, the exit status, the error output and the contents of every file after each request);
 3. the script checks pass on all systems.
+
+**What condition 2 leaves open, settled on 2026-12-24 before the comparison was first run on GitHub.** The condition itself is unchanged.
+- "The plugin with 16,000 characters" is 0.2.135 with that one number changed. It then takes the request out of the input the plain way, as before 0.2.131.
+- The systems: Git Bash on Windows, and Linux set to match as Git Bash does (another awk). Linux and a Mac as they are, where v must not differ either.
+- The new way must be taken: per seed in Git Bash, and on Linux set to it, by at least 90 of the 120 requests (awk) and 15 (cut out without a look at the middle), and awk must never fail to answer. A copy of v that writes this down is run next to v and must answer the same.
+- The requests must be able to tell: per seed 0.2.135 as released, with 6,000 characters, must differ from r at least once.
 
 ## What this cannot show
 

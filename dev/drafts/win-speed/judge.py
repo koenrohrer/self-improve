@@ -34,7 +34,17 @@ def r3_text():
     l = [x for sh, j in ALONE for x in log(j) if x.startswith(f"{sh} lines in track.new")]; bad = [x for x in l if not x.endswith("same answer: True")]; return bad + ([] if len(l) == len(ALONE) else [f"{len(l)} lines"]), f"{len(l)} machines, the same answer with and without the record"
 def r40_time():
     x = {j: [row(j, part=p)["v"][0] for p in ("500 KB of a log", "500 KB of many different words")] for j in BASH}; return [f"{j}: {v}" for j, v in x.items() if max(v) >= 1000], f"500 KB of a log, and of many different words: {list(x.values())} ms, under 1,000"
-def r40_same(): return ["not compared yet: see plan-40.md"], ""
+def r40_same():
+    bad = []; n = k = c = 0
+    for system in ("git-bash", "linux-as-git-bash", "linux", "mac"):
+        for s in SEEDS:
+            x = row(f"{E}-same ({system}, {s})", part="same answers"); n += x["requests"]
+            if not (x["requests"] == 120 == x["same"] == x["same with the count of ways"] == x["exit 0 without an error"]): bad.append(f"{system}, {s}: {x['same']} of {x['requests']} the same, requests {x['differ'][:9]} differ")
+            if "git-bash" in system:
+                k += x["by the new way, awk"]; c += x["by the new way, cut"]
+                if x["by the new way, awk"] < 90 or x["by the new way, cut"] < 15 or x["awk gave nothing"]: bad.append(f"{system}, {s}: the new way taken {x['by the new way, awk']} and {x['by the new way, cut']} times, awk without an answer {x['awk gave nothing']}")
+            if system == "git-bash" and not x["released, 6,000 characters: other answer or files"]: bad.append(f"{system}, {s}: the plugin with 6,000 characters answers the same, so these requests show nothing")
+    return bad, f"{n} requests, the new way taken by {k} (awk) and {c} (cut)"
 def folder(sh_, s, **k): return row(f"{E}-folder ({SHELLS[sh_]}, {s})", **k)
 def r50_stopped():
     bad = []; k = n = 0

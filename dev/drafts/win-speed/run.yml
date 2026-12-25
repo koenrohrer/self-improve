@@ -11,6 +11,19 @@
           mkdir ../r ../v && git archive R_COMMIT plugin | tar -x -C ../r && git archive V_COMMIT plugin | tar -x -C ../v
           python dev/drafts/win-speed/measure2.py ../r/plugin ../v/plugin
           python dev/test_track.py --first ${{ matrix.seed }} --seeds 1
+  eNNN-same:      # row 40: long requests against the plugin that reads 16,000 characters, the answer and every file
+    strategy: {fail-fast: false, matrix: {system: [git-bash, linux-as-git-bash, linux, mac], seed: [SEEDS]}}
+    runs-on: ${{ matrix.system == 'git-bash' && 'windows-2025' || matrix.system == 'mac' && 'macos-15' || 'ubuntu-24.04' }}
+    timeout-minutes: 90
+    env: {PYTHONUTF8: "1", SEED: "${{ matrix.seed }}", N: "120"}
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
+      - shell: bash
+        run: |
+          mkdir ../r ../v && git archive R_COMMIT plugin | tar -x -C ../r && git archive V_COMMIT plugin | tar -x -C ../v
+          [ '${{ matrix.system }}' != linux-as-git-bash ] || export SELF_IMPROVE_OS=msys
+          $(command -v python3 || command -v python) dev/drafts/win-speed/same.py ../r/plugin ../v/plugin
   eNNN-alone:      # row 3 without Git Bash: 200 events against the model, and the prompt hook's time
     strategy: {fail-fast: false, matrix: {shell: ["5.1", "7"], seed: [SEEDS]}}
     runs-on: windows-2025
