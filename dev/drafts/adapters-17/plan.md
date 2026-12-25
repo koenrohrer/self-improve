@@ -65,6 +65,7 @@ On 0.2.135 with these checks, [run 51682071032](https://github.com/koenrohrer/se
 
 ## Not covered
 
+- An entry of Claude Code's hook file with `args`, which it starts itself and without a shell. 0.2.135 has none; the speed work adds one that starts `secret-guard.ps1` once more, for commands in the notes' own folders. The probe leaves it out and says how many there are. The script behind it is counted by the other entries.
 - Codex and Copilot with a real model.
 - How an app comes to start the two commands: a real fourth app also needs its own hook file in the plugin, as Copilot has in `com.github.copilot/`. That file is outside the core.
 - The adapter for Copilot still holds the choice of the notes that a session gets. On the bash side that is in the core (`lib/agents.sh`). The definition does not ask for it, and moving it would be a larger change.

@@ -10,8 +10,10 @@ NT = os.name == "nt"; SEED = int(os.environ.get("SEED", "1")); LIVES = int(os.en
 ARMS = {a: Path(p).resolve() for a, p in zip("rv", sys.argv[1:3])}; TOP = Path(tempfile.mkdtemp(prefix="ad \u00e9 ")).resolve(); MONTH = "(2026-12, told by user)"; NOW = int(time.time()); BORN = NOW - 86400
 def say(part, **k): print(json.dumps({"part": part, "seed": SEED, "on": PART, "system": sys.platform, **k}), flush=True)
 def tree(p): return {f.relative_to(p).as_posix(): f.read_bytes() for f in p.rglob("*") if f.is_file()}
-a, b = tree(ARMS["r"]), tree(ARMS["v"]); say("files", differ=sorted(f for f in {**a, **b} if a.get(f) != b.get(f)))
-CLAUDE = {}; ALL = json.loads(a["hooks/hooks.json"])["hooks"]      # event -> its command
+a, b = tree(ARMS["r"]), tree(ARMS["v"])
+CLAUDE = {}; ALL = json.loads(a["hooks/hooks.json"])["hooks"]      # event -> its command. An entry with "args" is a program that Claude Code starts itself, without a shell: left out, and said
+ARGS = sum("args" in h for l in ALL.values() for m in l for h in m["hooks"]); ALL = {e: [{"hooks": [h for h in m["hooks"] if "args" not in h]} for m in l] for e, l in ALL.items()}
+say("files", differ=sorted(f for f in {**a, **b} if a.get(f) != b.get(f)), entries_with_args_left_out=ARGS)
 for e, l in ALL.items():
     for i, h in enumerate(h for m in l for h in m["hooks"]): CLAUDE.setdefault(f"{e} {i}" if e == "SessionStart" else e, h["command"])      # two at the start: the rules, and the rest
 assert {h["command"] for l in ALL.values() for m in l for h in m["hooks"]} == set(CLAUDE.values()), "a hook is left out"
