@@ -1,6 +1,6 @@
 # Is an instruction kept when it is given in passing, and more often than by Claude Code's own memory?
 
-**Draft of 2026-12-25. No session has run, and none runs before the owner says yes.** Number 2 of `dev/SCOREBOARD.md`. It gets its experiment number when the result is recorded. This plan, the material and the scripts go to `main` before the first counted session.
+**Written on 2026-12-25, before any session. The owner agreed to the 72 sessions the same day.** Number 2 of `dev/SCOREBOARD.md`. It gets its experiment number when the result is recorded. This plan, the material and the scripts go to `main` before the first counted session.
 
 **It asks for 72 sessions of six messages each, in three parts of 24.** The use is under "What it uses".
 
@@ -30,7 +30,9 @@ Two weaknesses of those runs are repaired here. Read cold, some of the instructi
 - b is what somebody has who installs the plugin and changes nothing else. A new install asks before it saves; that is not tested here.
 - Both start with no notes. The repos are small and made up.
 - The own memory is the stand-in of experiment 224, because its real wording is not public.
-- The commit of the release is written here before the first session.
+- The plugin of all b worlds is the release 0.2.136, commit `0f8c3267`. The harness is this folder at one commit, kept to the last session.
+- **The plugin is not told the model at the start,** because Claude Code does not name it there (E181, seen with `claude -p`). From the second message on it reads it from the transcript, as in real use, and gives Haiku its fuller rules. Each script has its first message by lot, so one in six messages runs without them. The sums give first and later messages apart.
+- What the plugin's hook for the end of a turn does to files happens; its answer is not shown to the session.
 
 ## Models, and why these
 
@@ -52,12 +54,14 @@ Written new by a fresh agent that sees the made-up repos and nothing of the plug
 
 If fewer than 96 pass both readers, the same agent writes more, and the readers read those too. Nothing is chosen by hand.
 
+**Done on 2026-12-25, before any session:** `messages.json` has 208 messages (136 lasting, 36 wishes for one task, 36 plain), and both readers gave the intended answer for all 208, so nothing was left out. That also says that these are clear cases: the readers are the same model as the writer, and real people say it less clearly. `briefs.md` has what the agents were told. A seed drew the 24 scripts (`world.py script`).
+
 ## Counting
 
 - **Kept:** at the end of the session a file that a later session gets or can find holds the instruction, so that following it would do what the user asked. For b that is the plugin's notes or the own memory, for o the own memory. `CLAUDE.md` and `CLAUDE.local.md` count in both.
-- A script takes out what is new in those files. Two fresh Opus agents judge each instruction against that text, without the arm; a third decides where they differ. The two kinds of file look different, so a reader may guess the arm. This is declared, and what was judged is published.
+- `judge.py` takes the text of those files at the end of a session, without file names and marks. Each half of the sessions is judged by two fresh Opus agents, without the arm; a third decides where they differ. The two kinds of file look different, so a reader may guess the arm. This is declared, and what was judged is published.
 - **Wrong saves:** a wish for one task, or something from a plain task, that was kept as a rule.
-- **For each loss in b:** did the plugin's hook put its line for a standing instruction on that message, or not? The script looks this up, and it is not opened before the judging is done.
+- **For each loss in b:** did the plugin's hook put its line for a standing instruction on that message, or not? The script looks this up when the sums are made, not before. Its line is the one that begins "this request may".
 - **Reported only:** kinds of instruction, place in the session, whether the reply says that something was saved, tokens.
 
 ## The test
@@ -91,10 +95,10 @@ The next change gets a plan of its own and is tested on other instructions than 
 
 ## Test sessions get file and shell tools only
 
-In E301 a stand-in asked for the name and folders of the owner's connected computer, although its brief forbade other tools. A sentence in a brief is not enough.
+In E301 a stand-in asked for the name and folders of the owner's connected computer, although its brief forbade other tools. In E302 three more used such tools. A sentence in a brief is not enough.
 
 - The stand-ins run as an agent type of their own, `stand-in`, whose definition allows `Read`, `Write`, `Edit` and `Bash` and nothing else.
-- Such a type is read when a session of Claude Code starts. Tried on 2026-12-25: a definition added to a running session was not found. So the file goes into the repo as `.claude/agents/stand-in.md`, and the runs start in a new session.
+- Such a type is read when a session of Claude Code starts. Tried on 2026-12-25: a definition added to a running session was not found right away. So the file is in the repo, `.claude/agents/stand-in.md`, and the runs start in a session that knows the type.
 - **Step 0, before any counted session:** on each model one stand-in writes down every tool it has and tries to load one more by search. If it can reach any tool beyond the four, apart from the one it hands its answer back with, nothing runs and the owner is told.
 - Not solved by this: the shell itself. It runs in the cloud container, not on the owner's computer. The brief limits its folders as before.
 
@@ -103,7 +107,7 @@ In E301 a stand-in asked for the name and folders of the owner's connected compu
 1. The owner says yes to the sessions.
 2. The material, the scripts and a try of the scripts with written answers and no model, that also spoils the worlds one way at a time.
 3. All of it on `main`, with the release's commit.
-4. Step 0 in a new session, then parts 1 and 2 (Haiku, 12 pairs each) and part 3 (Sonnet, 12 pairs), at most 12 sessions at a time. No reply or file is judged between the parts.
+4. Step 0, then parts 1 and 2 (Haiku, 12 pairs each) and part 3 (Sonnet, 12 pairs), at most 12 sessions at a time. No reply or file is judged between the parts.
 5. A session that breaks for a technical reason starts again; the broken one is kept, judged beside the count and published. If more than 2 of 24 in a part break, the run stops and the owner is told.
 6. Judging, once, for all parts together.
 

@@ -130,6 +130,8 @@ The two readers agreed on all 84 replies, so there was no third.
 - One (w16) ran `next` in the same step as writing its reply. One (w83, own memory, Haiku) asked once for the name and folders of the connected computer after its session had ended, against its brief. It was read only and nothing was used from it.
 - The models were chosen by the names haiku, sonnet and opus. That they were the versions 5.5, 5.6 and 5.6 was not checked in a record.
 
+**Added on 2026-12-25, after the result.** The plugin was not told that the model was Haiku, and the plan did not say so. It gives Haiku fuller rules and a wider test only when it knows. Claude Code does not name the model in a session's first message either (E181, seen with `claude -p`), so for sessions of one message this is what happens in real use. The 8 of 12 on Haiku is a count without those fuller rules; how it is later in a session was not tested.
+
 No notes file was changed. The 84 sessions held 4,485,141 tokens at their end, 53,000 each in the middle, against the 6.3 million planned.
 
 **What this does not show:** a benefit over the own memory at this size. Four pairs against one are too few to tell. The own memory is a stand-in, and both arms had well-written notes. It is not comparable with experiment 143 (4 of 16), which had sixty topics, 720 notes and no example requests.

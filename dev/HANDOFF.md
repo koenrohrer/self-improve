@@ -42,6 +42,11 @@ For a new session (person or model) that picks up the work. Read this, then `dev
   /tmp/sim/<round>/agents/<sid>.md and follow it exactly. Use only file and shell tools; do not use scheduling,
   reminder, artifact, device or user-message tools. When you are done, reply with the single word: done". At most
   12 at a time, run in the foreground.
+- **Test sessions get file and shell tools only.** Start each stand-in, writer and reader as the agent type `stand-in`
+  (`.claude/agents/stand-in.md`: `Read`, `Write`, `Edit`, `Bash`), never as a general agent: those can reach the owner's connected
+  computer and other sessions, and in E301 and E302 four did, against their brief. A session of Claude Code learns the type when it
+  starts. If the type is not found, or a first check on each model (step 0 in `dev/drafts/keep-in-passing/plan.md`) finds any
+  other tool, no session runs.
 - A stand-in refused by its own permission check is not worked around (never run its step for it); it counts as not
   done, and the result says so.
 - Plugin copies for arms: `git archive <branch> plugin | tar -x -C /tmp/plugin-<name> --strip-components=1`.
