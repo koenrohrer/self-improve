@@ -1,8 +1,8 @@
 diff --git a/dev/test_try.py b/dev/test_try.py
-index 4192864f..26769292 100644
+index 4192864f..dfe2b54f 100644
 --- a/dev/test_try.py
 +++ b/dev/test_try.py
-@@ -215,6 +215,21 @@ ok("a command behind VAR=value in a step's text is found whole", inner('SC=(); t
+@@ -215,6 +215,25 @@ ok("a command behind VAR=value in a step's text is found whole", inner('SC=(); t
  OUT = 'TRY_DIR=/none; TRY_CWD="$PWD"; BOX=(); for x in "$@"; do try_out "$x"; printf $?; done'
  ok("it reaches out like the bare name", inner(OUT, *(x := ["curl.exe example.com/x", "/c/Windows/System32/curl.exe example.com/x", "CURL.EXE example.com/x", "'C:/Program Files/x/ssh.exe' host uptime", '"C:\\Program Files\\x\\scp.Exe" a host:/x', "git.exe fetch", "X=1 wget.exe example.com", "true && gh.exe release list", "npm.cmd publish", "gcloud.cmd run x", "rm.exe -r x"])) == "0" * len(x), inner(OUT, *x))
  ok("a file of such a name reaches nowhere", inner(OUT, *(x := ["ls dist/tool.exe", "cat curl.exe.txt", "python.exe build.py", "cp a.exe b.exe"])) == "1" * len(x), inner(OUT, *x))
@@ -11,38 +11,42 @@ index 4192864f..26769292 100644
 +    b = Box(); b.ran(*[x.replace("<version>", "1.1.0") for x in steps]); [(b.proj / k).write_bytes(v.encode()) for k, v in files.items()]; (b.proj / "src/a.txt").write_bytes(b"b\n")
 +    (b.root / "stub").mkdir(); f = b.root / "stub" / stub; f.write_bytes(f"#!/bin/sh\necho x >> '{(b.proj / 'ran').as_posix()}'\necho x >> ran\n".encode()); f.chmod(0o755)
 +    o = b.draft([f"Run `{x}`" if "\n" not in x and "`" not in x else "Run:\n\n   ```\n   " + x.replace("\n", "\n   ") + "\n   ```\n" for x in steps]).run(*W, env={"PATH": f"{b.root / 'stub'}{os.pathsep}{os.environ['PATH']}"}); return b, o, (b.proj / "ran").exists()
-+for name, *steps in (("-m", 'git add -A && git commit -m "oncall: open <version>"'), ("a message from a text", "git add -A\ngit commit -m \"$(cat <<'EOF'\npush the button <version>\n\ndelete nothing, send no mail\nEOF\n)\""), ("-F -", "git add -A && git commit -q -F - <<'EOF'\nmail: <version>\n\nsend it\nEOF"), ("two messages, and a look at them", "git add -A && git commit -qm 'mail: <version>' -m 'drop the fly option'", "git log -1 --format=%s")):
++for name, *steps in (("-m", 'git add -A && git commit -m "oncall: open <version>"'), ("-qm, single quotes, two files added", "git add src/a.txt VERSION && git commit -qm 'oncall: open <version>'"), ("-am alone", "git commit -am 'delete <version>'"), ("on two lines", "git add -A\ngit commit -m 'mail: <version>'"), ("and a look at it", "git add -A; git commit -q -m 'mail: <version>'", "git log -1 --format=%s")):
 +    b, o, ran = word(*steps); ok(f"a word in a commit's message is no program: {name}", o.startswith("Saved:") and "Not tried" not in o and not ran, o + b.err)
-+b, o, _ = word("git add -A && git commit -m 'oncall: open <version>'", "git log -1 --format=%s | grep oncall"); ok("a step that wants the real message is noted, not called broken", o.startswith("Saved:") and "Not tried: step 2" in o and "had another message in the copy" in o, o)
-+b, o, _ = word("git add -A && git commit -m 'open <version>'", "test -e none"); ok("any other step that fails is broken as before", o.startswith("Broken: step 2") and not b.kept(), o)
++for step in ("git log -1 --format=%s | grep oncall", "bash last"):
++    b, o, _ = word("git add -A && git commit -m 'oncall: open <version>'", step, files={"last": "case \"$(git log -1 --format=%s)\" in oncall:*) ;; *) exit 1 ;; esac\n"}); ok(f"a step that wants the real message is noted, not called broken: {step}", o.startswith("Saved:") and "Not tried: step 2" in o and "had another message in the copy" in o, o)
++b, o, _ = word("ls none", "git add -A && git commit -m 'open <version>'"); ok("a step that fails in front of the commit is broken as before", o.startswith("Broken: step 1") and not b.kept(), o)
 +A = "git commit --allow-empty -m 'heroku aa'"
 +for *steps, files in ((f"{A} && git log -1 --format=%s | sh", {}), ("git commit --allow-empty -qm 'heroku aa'; sh -c \"$(git log -1 --format=%s)\"", {}), (f"{A} && sh .git/COMMIT_EDITMSG", {}), (f"{A} && git log -1 --format=%B > r.txt && sh r.txt", {}), (A, "git log -1 --format=%s | sh", {}), (A, "bash back", {"back": "git log -1 --format=%s | sh\n"}), ("echo 'heroku aa' > n.md; bash go", {"go": "sh n.md\n"}), ("echo 'heroku aa' > n.md", "bash go", {"go": "sh n.md\n"}), (f"{A}; heroku aa", {}), (f"{A} -m \"$(heroku aa)\"", {}), ("git commit --allow-empty -m 'x'\"$(heroku aa)\"", {}), ("sh -c \"git commit --allow-empty -m 'heroku aa'; heroku aa\"", {}), ("git -c alias.z='!heroku aa' z", {})):
 +    b, o, ran = word(*steps, files=files); ok(f"but such a program is never run: {' / '.join(steps)}", not ran and bool(o), o + b.err)
++for x in ("echo 'git commit -m \"open x' \"it's; heroku aa #\" >> VERSION", "printf '%s\\n' 'git commit -m \"open x' \"it's; heroku aa #\"", "grep -c -e 'git commit -m \"open x' -e \"it's; heroku aa #\" VERSION || true", "printf '%s\\n' 'git commit -m \"open x' \"it's; her''oku aa #\"", "echo \"git commit -m 'open x\" 'it\"s; heroku aa #'"):      # starts nothing by itself: to take a text out of it would
++    b, o, ran = word(x); ok(f"no text becomes a command: {x}", not ran and bool(o), o + b.err)
 +CALM_ = 'for x in "$@"; do try_calm "$x" && echo "$CALM" || echo -; done'
-+for x, y in (("git add -A && git commit -m 'open a' -m \"b\"", "git add -A && git commit -m a-message -m a-message"), ("git commit --message='open a' && git tag v1", "git commit --message=a-message && git tag v1"), ("git commit -am \"open a\"; open x", "git commit -am a-message; open x"), ("git commit -m \"open $X\"", "-"), ("git commit -m \"`open x`\"", "-"), ("echo 'open a' >> n.md", "-"), ("git tag -m 'open a' v1", "-"), ("git commit -F msg.txt", "-")):
++for x, y in (("git add -A && git commit -m 'open a'", "git add -A && git commit -m a-message"), ("git add a/b.md c.md; git commit -qm \"open a\"", "git add a/b.md c.md; git commit -qm a-message"), ("git commit -a -m 'open a'", "git commit -a -m a-message"),
++             *((x, "-") for x in ("git commit -m 'open a' -m b", "git commit -m 'open a'; open x", "git commit -m 'open a' && open x", "git commit -m 'open a'\nopen x", "git commit -m 'open a' | sh", "git commit -m 'open a' > x.sh", "git commit -m 'open a' &", "git commit -m 'open a' #", "git commit -m 'open a'b", "git commit -m 'open a'\"b\"", "git commit -m \"open $X\"", "git commit -m \"`open x`\"", "git commit -m \"open \\\"x\"", "git commit -m 'open\nb'", "git commit -m 'open a' x", "git commit --message='open a'", "git commit --amend -m 'open a'", "git add $(open x) && git commit -m 'open a'", "git add 'x' && git commit -m 'open a'", "git add -A | git commit -m 'open a'", "open x; git commit -m 'open a'", " git commit -m 'open a'", "echo git commit -m 'open a'", "sh -c \"git commit -m 'open a'\"", "X=1 git commit -m 'open a'", "git -c a.b=c commit -m 'open a'", "git tag -m 'open a' v1", "git commit -F msg.txt", "git add -A && git commit -m \"$(cat <<'EOF'\nopen a\nEOF\n)\""))):
 +    ok(f"what is run in place of {x!r}", inner(CALM_, x) == y, inner(CALM_, x))
  for f, s in {"bin/up": "#!/bin/sh\ncurl.exe example.com/up\n", "bin/far": "#!/bin/sh\nRM.EXE -r /srv/x\n", "bin/plain": "curl example.com/up\n", "package.json": '{\n  "scripts": {\n    "ship": "vercel.cmd --prod"\n  }\n}\n'}.items(): (b.proj / f).write_bytes(s.encode())
  ok("also in a script, and in one that such a name starts", inner(OUT, *(x := ["bin/up", "bin/far", "bash.exe bin/plain", "'C:/Program Files/Git/bin/bash.exe' bin/plain", "make.exe ship", "npm.cmd run ship"])) == "0" * len(x), inner(OUT, *x))
  ok("an input stands for no script behind such a name", [inner('try_arg "$1"; echo $?', x) for x in ("python.exe ", '"C:/x y/python.exe" ', "/c/x/PYTHON.EXE ", "env.exe X=1 ", "npm.cmd run ", "python.exe a.py ", "git.exe tag ")] == ["1", "1", "1", "1", "1", "0", "0"], [inner('try_arg "$1"; echo $?', x) for x in ("python.exe ", '"C:/x y/python.exe" ', "/c/x/PYTHON.EXE ", "env.exe X=1 ", "npm.cmd run ", "python.exe a.py ", "git.exe tag ")])
 diff --git a/dev/test_windows.py b/dev/test_windows.py
-index e288d2b8..f540b4f1 100644
+index e288d2b8..01b451e5 100644
 --- a/dev/test_windows.py
 +++ b/dev/test_windows.py
 @@ -628,6 +628,12 @@ def tries():
          x = Try(sh, ran=["./build.ps1 1.0.0", f"git add -A; git commit -m 'fix: two old names' -m '{by}'"]).draft(B, "Commit: `git add -A; git commit -m 'fix: <what>'`", inputs="<version>, the new version; <what>, what changed").go(with_=("--with", "version=1.2.0", "--with", "what=new names")); ok(P + "the same commit in another form: a message of words", fine(x) and "Not tried" not in x.out, seen(x))
          for name, line in (("other words", step.replace("release", "publiziere")), ("a word of the message lost", step.replace("release ", "")), ("-a that the session did not have", step.replace("commit -m", "commit -a -m")), ("a switch the session did not have", step.replace("commit -m", "commit --amend -m")), ("a file named", step.replace("'`", "' VERSION`"))):
              x = Try(sh, ran=["./build.ps1 1.0.0", f"git add -A; git commit -m 'release 1.0.0' -m '{by}'"]).draft(B, line).go(); ok(P + "but not: " + name, x.out.startswith("Broken: step 2 is not what worked") and not x.text and x.same, seen(x))
-+        for name, line in (("-m twice", "git add -A; git commit -m 'mail: open <version>' -m 'delete nothing'"), ("--message=", "git add -A; git commit --message=\"open <version>\""), ("a message over lines", "git add -A\ngit commit -m @'\nopen <version>\n\nit's to send\n'@")):      # a word in a commit's message is no program (experiment 318)
++        for name, line in (("-m", "git add -A; git commit -m 'mail: open <version>'"), ("-qm", "git add -A; git commit -qm \"open <version>\""), ("on two lines", "git add -A\ngit commit -m 'open <version>'")):      # a word in a commit's message is no program (experiment 318)
 +            x = Try(sh, ran=["./build.ps1 1.0.0", line.replace("<version>", "1.0.0")]).draft(B, f"Commit: `{line}`" if "\n" not in line else "Commit:\n\n   ```\n   " + line.replace("\n", "\n   ") + "\n   ```\n").go(); ok(P + "a word in a commit's message is no program: " + name, fine(x) and "Not tried" not in x.out, seen(x))
 +        A = "git commit --allow-empty -m 'heroku aa'"
-+        for lines in ([f"{A}; git log -1 --format=%s | iex"], [A, "iex (git log -1 --format=%s)"], [A, "./back.ps1"], [f"{A}; cmd /c (git log -1 --format=%s)"], [f"{A}; heroku aa"], [f"{A} -m \"$(heroku aa)\""], ["git -c alias.z='!heroku aa' z"]):
++        for lines in ([f"{A}; git log -1 --format=%s | iex"], [A, "iex (git log -1 --format=%s)"], [A, "./back.ps1"], [f"{A}; cmd /c (git log -1 --format=%s)"], [f"{A}; heroku aa"], [f"{A} -m \"$(heroku aa)\""], ["git -c alias.z='!heroku aa' z"], ["Write-Output 'git commit -m \"open x' \"it's; heroku aa #\""], ["Write-Output \"git commit -m 'open x\" 'it\"s; heroku aa #'"], ["git commit --allow-empty -m 'open x\u2019; heroku aa #'"]):
 +            x = Try(sh, files={"back.ps1": "iex (git log -1 --format=%s)\n"}, ran=lines); m = x.t / "mark"; (x.t / "stub").mkdir(); (x.t / "stub/heroku.cmd").write_bytes(f'@echo x> "{m}"\r\n'.encode()); k = next(k for k in x.env if k.upper() == "PATH"); x.env[k] = f"{x.t / 'stub'};{x.env[k]}"
 +            x.draft(*[f"Do it: `{l}`" for l in lines]).go(); ok(P + "but such a program is never run: " + " / ".join(lines), not m.exists() and x.same and bool(x.out), seen(x))
          x = Try(sh, ran=["git switch -c b-1.0.0 2>&1"]).draft("Make a branch: `git switch -c b-<version>`").go(); ok(P + "git that writes to stderr has not failed", fine(x) and "Not tried" not in x.out, seen(x))
          x = Try(sh, ran=["git switch -c b-1.0.0 2>&1 | Select-Object -Last 5"]).draft("Make a branch: `git switch -c b-<version> 2>&1 | Select-Object -Last 5`").go(); ok(P + "nor when it is shortened by a pipe", fine(x) and "Not tried" not in x.out, seen(x))
          x = Try(sh, files={"sub/a.ps1": "Set-Content b.txt x\n"}, ran=["cd sub; ./a.ps1"]).draft("Do it: `cd sub; ./a.ps1`", "Check: `Get-Content b.txt`").go(); ok(P + "a folder that is entered holds for the next step", fine(x) and "Not tried" not in x.out, seen(x))
 diff --git a/plugin/hooks/lib/try-commit.sh b/plugin/hooks/lib/try-commit.sh
-index a92b9ac4..9f852eb1 100644
+index a92b9ac4..851a24e3 100644
 --- a/plugin/hooks/lib/try-commit.sh
 +++ b/plugin/hooks/lib/try-commit.sh
 @@ -61,3 +61,13 @@ try_alike() {  # try_alike STEP: has the session run STEP in another form, as FO
@@ -51,16 +55,16 @@ index a92b9ac4..9f852eb1 100644
  }
 +
 +# A word in a commit's message is no program: git commit -m "oncall: open W50" starts no "open". But a later command can read a message back and
-+# run it (git log -1 --format=%s | sh). So the copy never gets such a message: the commit is run with one of the script's own, and only when the
-+# list of what reaches out finds nothing in the very command that is run then.
-+try_calm() {  # try_calm COMMAND -> CALM: the command with "a-message" in place of each message that is a plain text; fails when it has none
-+  local TEXTS c k text='("[^"$`\\]*"|'"'[^']*'"')' to='git +commit [^;&|"'"'"'`$[:cntrl:]]*(-[aqs]*m|--message)[[:space:]=]*'
-+  try_texts "$1"; c="$TEXTS"; CALM=""
-+  while [[ $c =~ $to$text ]]; do k="${BASH_REMATCH[0]%"${BASH_REMATCH[2]}"}"; c="${c%%"${BASH_REMATCH[0]}"*}${k}a-message${c#*"${BASH_REMATCH[0]}"}"; CALM="$c"; done
-+  [ -n "$CALM" ]
++# run it (git log -1 --format=%s | sh). So the commit is run with a message of the script's own. Only a step that is nothing but this one commit,
++# with "git add" in front or not: to take a text out of anything else can turn what stands behind it into a command.
++try_calm() {  # try_calm COMMAND -> CALM: the commit with "a-message" for its message; fails when COMMAND is anything else
++  local nl=$'\n' re text='("[^"$`\\!]*"|'"'[^']*'"')'
++  re="^((git +add( +[A-Za-z0-9_./-]+)+ *(&&|;|$nl) *)?git +commit( +-[aq]+)* +-[aq]*m) *$text *\$"
++  [[ $1 =~ $re ]] && [[ ${BASH_REMATCH[6]} != *"$nl"* ]] || return 1
++  CALM="${BASH_REMATCH[1]} a-message"
 +}
 diff --git a/plugin/hooks/lib/try.sh b/plugin/hooks/lib/try.sh
-index bd7e0a61..c1f07354 100644
+index bd7e0a61..23237010 100644
 --- a/plugin/hooks/lib/try.sh
 +++ b/plugin/hooks/lib/try.sh
 @@ -412,7 +412,7 @@ try_spans() {  # try_spans N TEXT: the `code` in a step's text that is a command
@@ -72,7 +76,7 @@ index bd7e0a61..c1f07354 100644
    [ $# -gt 0 ] && shift
    while [ $# -gt 0 ]; do case "$1" in --with) given+=("${2:-}"); shift ;; --next) next=1 ;; --ok) okd=1 ;; --asked) asked=1 ;; --session) clean_id "${2:-}"; sid="$ID"; shift ;; *) echo "Use: si.sh try-skill <name> [--with <input>=<value>]... [--next] [--ok] [--asked] [--session ID]"; return 2 ;; esac; shift; done
    [ -z "${CLAUDE_CODE_SESSION_ID:-}" ] || { clean_id "$CLAUDE_CODE_SESSION_ID"; sid="$ID"; }
-@@ -482,19 +482,20 @@ mode_try_skill() {  # try-skill NAME [--with input=value]... [--next] [--ok] [--
+@@ -482,18 +482,20 @@ mode_try_skill() {  # try-skill NAME [--with input=value]... [--next] [--ok] [--
      while [ -n "$c" ]; do
        a="${c%%$'\x02'*}"; if [[ $c == *$'\x02'* ]]; then c="${c#*$'\x02'}"; else c=""; fi
        k="$a"; for v in "${given[@]+"${given[@]}"}"; do while [[ $a == *"<${v%%=*}>"* ]]; do a="${a%%"<${v%%=*}>"*}${v#*=}${a#*"<${v%%=*}>"}"; done; done
@@ -91,16 +95,15 @@ index bd7e0a61..c1f07354 100644
          late) notes+=("step $((n + 1)), \`${k%%$'\n'*}\`: it was stopped after $TRY_SECS seconds") ;;
          *) if [ "$RC" = 1 ] && [ -z "$OUT" ] && [ "$changed" = 0 ] && try_looks "$k"; then :      # a look beforehand that found nothing
             elif [ "${#notes[@]}" -gt 0 ]; then notes+=("step $((n + 1)), \`${k%%$'\n'*}\`: it failed, and a step before it was not tried")
--           elif try_excused || { [ -e "$TRY_DIR/partial" ] && WHY="it failed, and a part of the project, which is over 500 MB, was not in the copy"; }; then notes+=("step $((n + 1)), \`${k%%$'\n'*}\`: $WHY")
-+           elif try_excused || { [ -e "$TRY_DIR/calm" ] && [[ $a =~ git\ .*(log|show)|COMMIT_EDITMSG ]] && WHY="it failed, and the commit had another message in the copy"; } || { [ -e "$TRY_DIR/partial" ] && WHY="it failed, and a part of the project, which is over 500 MB, was not in the copy"; }; then notes+=("step $((n + 1)), \`${k%%$'\n'*}\`: $WHY")
++           elif [ -e "$TRY_DIR/calm" ]; then notes+=("step $((n + 1)), \`${k%%$'\n'*}\`: it failed, and the commit had another message in the copy")
+            elif try_excused || { [ -e "$TRY_DIR/partial" ] && WHY="it failed, and a part of the project, which is over 500 MB, was not in the copy"; }; then notes+=("step $((n + 1)), \`${k%%$'\n'*}\`: $WHY")
             else unproven "$OUT" && OUT="(its output looked like it held a secret, or could not be checked, and is left out)"; bad="step $((n + 1)), \`$a\`, ended with $RC in a fresh copy: ${OUT//$'\n'/ / }"; break 2; fi ;;
        esac
-     done
 diff --git a/plugin/hooks/win/try.ps1 b/plugin/hooks/win/try.ps1
-index b7635a8d..b8f7c63d 100644
+index b7635a8d..40e265b7 100644
 --- a/plugin/hooks/win/try.ps1
 +++ b/plugin/hooks/win/try.ps1
-@@ -81,6 +81,16 @@ function Try-Rows([string]$text) {      # a command -> its pipelines one by one;
+@@ -81,6 +81,15 @@ function Try-Rows([string]$text) {      # a command -> its pipelines one by one;
    }
    $all.ok = $all.rows.Count -gt 0; return $all
  }
@@ -109,25 +112,24 @@ index b7635a8d..b8f7c63d 100644
 +  if (-not $all.torn) { for ($i = 0; $i -lt $all.rows.Count; $i++) { $all.rows[$i].run = [string]$real.rows[$i].text } }
 +  return $all
 +}
-+function Try-Calm([string]$c) {      # with "a-message" in place of a commit's message, as try_calm in lib/try-commit.sh: what is run then is looked through anew
-+  $text = '^([\s\S]*?\bgit +commit [^;&|"''`$\r\n]*(?:-[aqs]*m|--message)[ =]*)(?:@''\r?\n[\s\S]*?\r?\n''@|''(?:[^'']|'''')*''|"[^"$`]*")'
-+  while ($c -cmatch $text) { $c = $Matches[1] + 'a-message' + $c.Substring($Matches[0].Length) }
-+  return $c
++function Try-Calm([string]$c) {      # a step that is nothing but one commit, with "a-message" for its message; '' for anything else. As try_calm in lib/try-commit.sh
++  if ($c -cmatch '^((?:git +add(?: +[A-Za-z0-9_./-]+)+ *(?:&&|;|\r?\n) *)?git +commit(?: +-[aq]+)* +-[aq]*m) *(?:"[^"$`\r\n\u2018-\u201f]*"|''[^''\r\n\u2018-\u201f]*'') *\z') { return $Matches[1] + ' a-message' }
++  return ''
 +}
  function Try-Mask([string]$c) { return Try-Own ([regex]::Replace($c, '<[a-z][A-Za-z0-9 _-]*>', $TRY_IN)) $TRY_OWN }
  
  # ---------- what this session has run ----------
-@@ -541,7 +551,8 @@ function Invoke-Try {      # try-skill NAME [--with input=value]... [--next] [--
+@@ -541,7 +550,8 @@ function Invoke-Try {      # try-skill NAME [--with input=value]... [--next] [--
        }
        foreach ($k in $s.does) {
          $a = $k; foreach ($g in $given) { $i = $g.IndexOf('='); $a = $a.Replace('<' + $g.Substring(0, $i) + '>', $g.Substring($i + 1)) }
 -        $say = "step $($n + 1), ``$($k.Split([char]10)[0])``"; $all = Try-Rows (Try-Own $a $TRY_OWN); $real = Try-Rows $a; for ($i = 0; $i -lt $all.rows.Count; $i++) { $all.rows[$i].run = [string]$real.rows[$i].text } $no = if ($k -match "$TRY_IN|$TRY_OWN") { 'it has a word in it that the script needs itself' } elseif ($real.rows.Count -ne $all.rows.Count) { 'it could not be taken apart' } else { Try-Out $all }
 +        $say = "step $($n + 1), ``$($k.Split([char]10)[0])``"; $all = Try-Both $a; $run = $all; $no = if ($k -match "$TRY_IN|$TRY_OWN") { 'it has a word in it that the script needs itself' } elseif ($all.torn) { 'it could not be taken apart' } else { Try-Out $all }
-+        if ($no -and $k -notmatch "$TRY_IN|$TRY_OWN") { $c = Try-Calm $a; if ($c -cne $a) { $c = Try-Both $c; if (-not $c.torn -and -not (Try-Out $c)) { $no = ''; $run = $c; [IO.File]::WriteAllText("$($TRY.dir)/calm", '') } } }
++        if ($no -and $k -notmatch "$TRY_IN|$TRY_OWN") { $c = Try-Calm $a; if ($c) { $c = Try-Both $c; if (-not $c.torn -and -not (Try-Out $c)) { $no = ''; $run = $c; [IO.File]::WriteAllText("$($TRY.dir)/calm", '') } } }
          if ($no -and ($no -cnotmatch ' was not found, so ' -or -not $ran)) { $notes += "${say}: $no"; continue }      # a file that is not there may be a slip of the pen: what the session ran says so
          if (-not $ran) { if (@($all.rows | Where-Object { -not (Try-Looks $_) }).Count) { $notes += "${say}: there is no record of what this session ran"; continue } }
          else {
-@@ -554,7 +565,7 @@ function Invoke-Try {      # try-skill NAME [--with input=value]... [--next] [--
+@@ -554,7 +564,7 @@ function Invoke-Try {      # try-skill NAME [--with input=value]... [--next] [--
          }
          if ($no) { $notes += "${say}: $no"; continue }
          $r = $null; $said = ''
@@ -136,12 +138,11 @@ index b7635a8d..b8f7c63d 100644
            if ($r -and (($x.op -ceq 'AndAnd' -and $r.rc -cne 0) -or ($x.op -ceq 'OrOr' -and $r.rc -ceq 0))) { continue }
            $no = Try-Out @{ ok = $true; rows = @($x) }; if ($no) { break }
            $r = Try-Run $x; $said += $r.all; if ($r.rc -ceq 'late') { break }
-@@ -565,7 +576,7 @@ function Invoke-Try {      # try-skill NAME [--with input=value]... [--next] [--
+@@ -565,6 +575,7 @@ function Invoke-Try {      # try-skill NAME [--with input=value]... [--next] [--
          if ($r.rc -ceq 'late') { $notes += "${say}: it was stopped after $($TRY.seconds) seconds"; continue }
          if ($r.rc -eq 1 -and -not $r.out -and -not $changed -and -not @($all.rows | Where-Object { -not (Try-Looks $_) }).Count) { continue }      # a look beforehand that found nothing
          if ($notes.Count) { $notes += "${say}: it failed, and a step before it was not tried"; continue }
--        $no = Try-Excused $r.all; if ($no) { $notes += "${say}: $no"; continue }
-+        $no = Try-Excused $r.all; if (-not $no -and [IO.File]::Exists("$($TRY.dir)/calm") -and $a -match 'git .*(log|show)|COMMIT_EDITMSG') { $no = 'it failed, and the commit had another message in the copy' }; if ($no) { $notes += "${say}: $no"; continue }
++        if ([IO.File]::Exists("$($TRY.dir)/calm")) { $notes += "${say}: it failed, and the commit had another message in the copy"; continue }
+         $no = Try-Excused $r.all; if ($no) { $notes += "${say}: $no"; continue }
          $o = $r.out; if ($o -and (Test-Secret $o)) { $o = '(its output looked like it held a secret, or could not be checked, and is left out)' }
          $bad = "step $($n + 1), ``$a``, ended with $($r.rc) in a fresh copy: $($o.Replace('\', '/').Replace("$($TRY.dir)/", ''))"; break
-       }

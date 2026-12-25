@@ -1,4 +1,20 @@
-# Draft: a word in a commit's message is no program (row 79, experiment 318)
+# Experiment 318: a word in a commit's message is no program (row 79). Withdrawn before its count
+
+**Outcome, 2026-12-25: nothing was counted and nothing in the plugin changes.** Three repairs were built. Each passed its own script checks and probe, and each was then broken by hand. That a third break ends it was agreed before the third attack. Today's behaviour is safe: a step with such a word is not run, and the skill says so.
+
+| Repair | Idea | What broke it |
+|---|---|---|
+| 1, `b075790f` | leave the text out of what the list is asked about, and run the command as it is | the message is in the copy, and a later command runs it: `git log -1 --format=%s \| sh`. All 11 forms tried start the program, three through a script of the project |
+| 2, `fd0693a6` | run the commit with a message of the script's own, wherever a commit stands in the step | inside quotes the cut lands in the wrong place, and what stood behind it as text becomes a command: `echo 'git commit -m "open x' "it's; wipeall aa #"`. 4 of 4 of the release thread's forms, 5 of 8 in the probe |
+| 3, `60f9fdea` (`variant.patch`) | the same, but only for a step that is nothing but `git add ...` and one `git commit -m "text"`, the shape of all six commits in 317 | no text became a command in 62 cases by an agent that read the script. But the commit now runs, and git itself then starts what the project's settings name (`filter.*.clean`, `core.fsmonitor`, `gpg.program`, hooks of a repo inside the repo), and a later step can run a file shown from that commit. A project file named `a-message` can be run by the text put in. And a right skill is refused as "not what worked" where its message differs in form from the session's (`open <week>` against `open #12` or `open week 50`); today it is kept with a note |
+
+**What is fair to say for the third:** in five of six kinds that were run again with a harmless message ("ship it"), today's plugin does the same as the repair, so there the repair only gave these commits what every other commit already gets. Only the file named `a-message` is its own fault. That is a gap of today, now row 81. The refusals could have been mended too. It was stopped all the same: the limit was set before, and the gain is small. In 317 only two of the six skills would have had every step tried, because in the other four the row written with `echo` holds the word too.
+
+**Worth keeping for a next try:** `probe.py` (a mark is what counts, never what the script says; commands that start something, and texts that must not), and the 80 forms in `forms-trial.json` and `forms-count.json`, written by an agent that knew neither script nor repair. The 60 for the count were never run against any repair, only checked for whether they work. If row 79 is taken up again, row 81 comes first.
+
+The trial of the third repair on GitHub (run 51843792645) was stopped when the attack was in. On Linux, seeds 1 and 2: 20 of 20 right skills, 20 of 20 broken ones, nothing started. The plan below is that of the second repair, as it stood when that was broken.
+
+---
 
 **Written on 2026-12-25, before any count.** No model is needed. This is the second repair: the first was withdrawn before its count, because the release thread broke it by hand (below).
 
