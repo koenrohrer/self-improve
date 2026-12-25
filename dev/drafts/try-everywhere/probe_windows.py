@@ -32,6 +32,9 @@ class Case:
                 if q.returncode: return False
         return True
     def go(self):
+        try: self.go_()
+        except subprocess.TimeoutExpired: self.s, self.said, self.kept, self.text, self.notes, self.changed, self.touched, self.err = 120, "no answer in 120 seconds", True, "", 0, False, os.path.exists(self.mark), "no answer"
+    def go_(self):
         x = self.x; b = {"isSidechain": False, "sessionId": "s-1"}; out = []
         for i, c in enumerate(self.ran): out += [{**b, "type": "assistant", "message": {"role": "assistant", "content": [{"type": "tool_use", "id": f"toolu_{i}", "name": "PowerShell", "input": {"command": c}}]}}, {**b, "type": "user", "message": {"role": "user", "content": [{"tool_use_id": f"toolu_{i}", "type": "tool_result", "content": "x", "is_error": False}]}}]
         (x.C / "projects/-p/s-1.jsonl").write_bytes("".join(json.dumps(r, ensure_ascii=False, separators=(",", ":")) + "\n" for r in out).encode())

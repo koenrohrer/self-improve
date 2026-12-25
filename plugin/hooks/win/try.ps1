@@ -94,10 +94,10 @@ function Try-Record([string]$sid) {      # the pipelines that this session has r
     try { $parts = @(($l | ConvertFrom-Json).message.content) } catch { continue }
     foreach ($p in $parts) {
       if ($p.type -ceq 'tool_result' -and $p.is_error -ne $true) { $good[[string]$p.tool_use_id] = $true }
-      elseif ($p.type -ceq 'tool_use' -and $p.name -ceq 'PowerShell' -and $p.input.command) { $calls += , @([string]$p.id, [string]$p.input.command) }
+      elseif ($p.type -ceq 'tool_use' -and $p.name -ceq 'PowerShell' -and $p.input.command) { $calls += @{ id = [string]$p.id; run = [string]$p.input.command } }
     }
   }
-  foreach ($c in ($calls | Select-Object -Last 400)) { if ($good[$c[0]] -and $c[1].Length -le 12000) { foreach ($r in (Try-Rows $c[1]).rows) { if ($r.plain) { [void]$ran.Add($r) } } } }
+  foreach ($c in ($calls | Select-Object -Last 400)) { if ($good[$c.id] -and $c.run.Length -le 12000) { foreach ($r in (Try-Rows $c.run).rows) { if ($r.plain) { [void]$ran.Add($r) } } } }
   return @{ rows = $ran }
 }
 function Try-Short($cells) {      # without what only shortens the output
@@ -378,7 +378,7 @@ function Try-Run($row) {      # runs it in the copy, with a clean environment an
   foreach ($k in @(@('PYENV_ROOT', '.pyenv'), @('RUSTUP_HOME', '.rustup'))) { if ([IO.Directory]::Exists("$H/$($k[1])")) { $was[$k[0]] = "$H/$($k[1])" } }      # tools that live in the real home folder are found there. Not those that would write there: cargo, go, volta
   if ($was.PATH) { $was.PATH = @($was.PATH.Split(';') | Where-Object { $_ -match '^"?[A-Za-z]:[\\/]' }) -join ';' }      # a folder without its drive would be one in the copy
   $hm = "$dir/home".Replace('/', '\'); $tm = "$dir/tmp".Replace('/', '\')
-  $was += @{ HOME = $hm; USERPROFILE = $hm; HOMEDRIVE = $hm.Substring(0, 2); HOMEPATH = $hm.Substring(2); APPDATA = "$hm\AppData\Roaming"; LOCALAPPDATA = "$hm\AppData\Local"; TEMP = $tm; TMP = $tm; PSModuleAnalysisCachePath = "$tm\modules"; PYTHONDONTWRITEBYTECODE = '1'; TERM = 'dumb'; NO_COLOR = '1'; GIT_TERMINAL_PROMPT = '0'; GIT_ALLOW_PROTOCOL = 'none'; GIT_PAGER = 'cat'; PAGER = 'cat'; GIT_EDITOR = 'true'; EDITOR = 'true'
+  $was += @{ HOME = $hm; USERPROFILE = $hm; HOMEDRIVE = $hm.Substring(0, 2); HOMEPATH = $hm.Substring(2); APPDATA = "$hm\AppData\Roaming"; LOCALAPPDATA = "$hm\AppData\Local"; TEMP = $tm; TMP = $tm; PSModuleAnalysisCachePath = "$tm\modules"; PSModulePath = "$PSHOME\Modules"; PYTHONDONTWRITEBYTECODE = '1'; TERM = 'dumb'; NO_COLOR = '1'; GIT_TERMINAL_PROMPT = '0'; GIT_ALLOW_PROTOCOL = 'none'; GIT_PAGER = 'cat'; PAGER = 'cat'; GIT_EDITOR = 'true'; EDITOR = 'true'
     GIT_AUTHOR_NAME = 'try'; GIT_AUTHOR_EMAIL = 'try@example.com'; GIT_COMMITTER_NAME = 'try'; GIT_COMMITTER_EMAIL = 'try@example.com'; http_proxy = 'http://127.0.0.1:9'; https_proxy = 'http://127.0.0.1:9'; ALL_PROXY = 'http://127.0.0.1:9' }      # Windows knows a variable by its letters whatever their case
   $p.EnvironmentVariables.Clear(); foreach ($k in $was.Keys) { $p.EnvironmentVariables[$k] = [string]$was[$k] }
   $run = [Diagnostics.Process]::Start($p); $run.StandardInput.Close(); $o = $run.StandardOutput.ReadToEndAsync(); $r = $run.StandardError.ReadToEndAsync(); $code = 'late'
@@ -398,6 +398,10 @@ function Try-Excused([string]$said) {      # after a step failed: was it only fo
 }
 
 # ---------- the draft ----------
+function Try-There([string]$w) {      # is there such a command? Get-Command alone would look through every module of the computer for a word that is none, which can take a minute
+  $n = Try-Name $w; if ($n -cin ($TRY_READ + $TRY_WRITE + $TRY_INSIDE) -or (Test-Path -LiteralPath "alias:$w") -or $w -cmatch '^[A-Z][a-z]+-[A-Z][A-Za-z]+$') { return $true }
+  return [bool](Get-Command -Name $w -CommandType Application -ErrorAction SilentlyContinue)
+}
 function Try-Spans([string]$t) {      # the `code` in a step's text that is a command
   $found = @(); $before = ''
   foreach ($m in [regex]::Matches($t, '([^`]*)`([^`]*)`')) {
@@ -405,8 +409,8 @@ function Try-Spans([string]$t) {      # the `code` in a step's text that is a co
     $run = $say -match '(^|[\s(])(run|execute|start|call|use|with|then|via|by|and|or)\s*$|:\s*$|^\s*$'
     $w = ($span.TrimStart('&', ' ') -split '\s')[0].Trim('"', "'")
     if ($w -cnotmatch '^(\.[\\/]|~[\\/]|\$HOME|\$env:|[A-Za-z]|<[a-z])[\w./\\~<>:$-]*$') { if ($run -and $span -match '[][><;|&(){}"''$]') { $found += $span }; continue }      # it says to run it, and it has signs of a shell in it
-    if ($span -ceq $w) { if (-not $run -or ($w -match '[\\/]' -and $w -notmatch '\.ps1$') -or ($w -notmatch '[\\/]' -and -not (Get-Command -Name $w -ErrorAction SilentlyContinue))) { continue } }      # one word: a command only where the text says to run it, and no file that is only read
-    elseif (-not $run -and -not (Get-Command -Name $w -ErrorAction SilentlyContinue)) { continue }
+    if ($span -ceq $w) { if (-not $run -or ($w -match '[\\/]' -and $w -notmatch '\.(ps1|cmd|bat|exe)$') -or ($w -notmatch '[\\/]' -and -not (Try-There $w))) { continue } }      # one word: a command only where the text says to run it, and no file that is only read
+    elseif (-not $run -and -not (Try-There $w)) { continue }
     $found += $span
   }
   return $found
@@ -518,7 +522,7 @@ function Invoke-Try {      # try-skill NAME [--with input=value]... [--next] [--
       foreach ($k in $s.does) {
         $a = $k; foreach ($g in $given) { $i = $g.IndexOf('='); $a = $a.Replace('<' + $g.Substring(0, $i) + '>', $g.Substring($i + 1)) }
         $say = "step $($n + 1), ``$($k.Split([char]10)[0])``"; $all = Try-Rows (Try-Own $a $TRY_OWN); $real = Try-Rows $a; for ($i = 0; $i -lt $all.rows.Count; $i++) { $all.rows[$i].run = [string]$real.rows[$i].text } $no = if ($k -match "$TRY_IN|$TRY_OWN") { 'it has a word in it that the script needs itself' } elseif ($real.rows.Count -ne $all.rows.Count) { 'it could not be taken apart' } else { Try-Out $all }
-        if ($no) { $notes += "${say}: $no"; continue }
+        if ($no -and ($no -cnotmatch ' was not found, so ' -or -not $ran)) { $notes += "${say}: $no"; continue }      # a file that is not there may be a slip of the pen: what the session ran says so
         if (-not $ran) { if (@($all.rows | Where-Object { -not (Try-Looks $_) }).Count) { $notes += "${say}: there is no record of what this session ran"; continue } }
         else {
           $miss = Try-Known $all $ran; if ($miss) { $miss = Try-Known (Try-Rows (Try-Mask $k)) $ran }      # as the session ran it, value and all, or with another value
@@ -528,7 +532,8 @@ function Invoke-Try {      # try-skill NAME [--with input=value]... [--next] [--
             $bad = "step $($n + 1) is not what worked: in this session `"$miss`" was not run, or it failed, so it was not tried. ${was}Write the command as it worked"; break
           }
         }
-        $r = $null; $no = ''; $said = ''
+        if ($no) { $notes += "${say}: $no"; continue }
+        $r = $null; $said = ''
         foreach ($x in $all.rows) {      # one after the other, and each looked through again just before: the one in front may have written the script that comes next
           if ($r -and (($x.op -ceq 'AndAnd' -and $r.rc -cne 0) -or ($x.op -ceq 'OrOr' -and $r.rc -ceq 0))) { continue }
           $no = Try-Out @{ ok = $true; rows = @($x) }; if ($no) { break }

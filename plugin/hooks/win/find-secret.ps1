@@ -161,13 +161,13 @@ function Unwrap([string]$t) {      # the text, and under it once more each gener
   return $out.ToString()
 }
 
-$RNamed = Rx 'pass|pwd|secret|token|key|credential|auth|verifier|salt|nonce|seed|(^|[^a-z])(pw|pat)' -i
+$RWords = Rx 'pass|pwd|secret|token|key|credential|auth|verifier|salt|nonce|seed|(^|[^a-z])(pw|pat)' -i
 $RBehindSep = Rx '([:=][ \t\n\r\f\v]{0,2}|[ \t\n\r\f\v]is[ \t\n\r\f\v])\z'; $RBehindDash = Rx '[ \t\n\r\f\v]-[ \t\n\r\f\v]\z'; $RBehindName = Rx '(key|token|secret|password|passphrase|pwd)[ \t\n\r\f\v]\z' -i
 $RRound = Rx '^[ \t\n\r\f\v]?["''`]?([^ \t\n\r\f\v"''`,;)]*[0-9][^ \t\n\r\f\v"''`,;)]*)([ \t\n\r\f\v"''`,;)])'; $RHexOnly = Rx '^[0-9a-fA-F-]+\z'; $RBlank = Rx '^[ \t\n\r\f\v]?\z'
 $ROpens = Rx '(?:[:=][ \t\n\r\f\v]{0,2}|[ \t\n\r\f\v](?:is|-)[ \t\n\r\f\v]|(?i:key|token|secret|password|passphrase|pwd)[ \t\n\r\f\v])\((?:[ \t\n\r\f\v]?\()*(?=[ \t\n\r\f\v]?["''`]?([^ \t\n\r\f\v"''`,;()]*[0-9][^ \t\n\r\f\v"''`,;()]*)([ \t\n\r\f\v"''`,;)]))'      # the brackets that can open such a value, found in one go: a long log has very many
 function UnwrapRound([string]$t) {      # the same for a generated value that opens a round bracket behind ":", "=", "is", " - " or the name of a secret, as in the bash script
-  if (-not $RNamed.IsMatch($t)) { return $t }
-  $out = New-Object Text.StringBuilder $t; $names = $RNamed.Matches($t); $j = 0; $skip = " `t`n`r`f`v(".ToCharArray()
+  if (-not $RWords.IsMatch($t)) { return $t }
+  $out = New-Object Text.StringBuilder $t; $names = $RWords.Matches($t); $j = 0; $skip = " `t`n`r`f`v(".ToCharArray()
   foreach ($m in $ROpens.Matches($t)) {
     # only a name on its own line or the one before counts, and the nearest one is the first to do so: most brackets of a long log are done with here
     while ($j + 1 -lt $names.Count -and $names[$j + 1].Index -lt $m.Index + $m.Length) { $j++ }
@@ -190,7 +190,7 @@ function UnwrapRound([string]$t) {      # the same for a generated value that op
     $o = $w -creplace '[ \t\n\r\f\v]', ''
     if ($o -cmatch '^(-|[Ii][Ss])?\z') { $w = $y + "`n" + $w } elseif ($o -cmatch '^-?([Ii]t|[Tt]his)is\z' -and $y.EndsWith(':', [StringComparison]::Ordinal)) { $w = $y; $from = 'label' }
     if ($w.Length -gt 200) { $w = $w.Substring($w.Length - 200) }
-    if (-not $RNamed.IsMatch($w) -or (($from + $m.Groups[2].Value) -cne 'sep)' -and $RHexOnly.IsMatch($v))) { continue }
+    if (-not $RWords.IsMatch($w) -or (($from + $m.Groups[2].Value) -cne 'sep)' -and $RHexOnly.IsMatch($v))) { continue }
     if ($from -ceq 'dash') { $w = $w.Substring(0, $w.Length - 3) }
     if ($from -cne 'sep') { $w += $(if ($w.EndsWith(':', [StringComparison]::Ordinal)) { ' ' } else { ': ' }) }
     [void]$out.Append("`n" + $w + $v)

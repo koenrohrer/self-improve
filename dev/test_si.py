@@ -2628,6 +2628,8 @@ for q in ("It stays. Shall I change the tests that use it?", "It stays. Do it th
 ok("own lines: a yes to whether the line stays, or to a change of something else, is none", not got, str(got)[:3000]); got = []
 b = ask_box("x"); f = next(b.c.glob("projects/*/s-1.jsonl")); f.write_text(json.dumps({"isSidechain": False, "type": "user", "message": {"role": "user", "content": [{"type": "text", "text": "<ide_opened_file>x</ide_opened_file>"}]}, "sessionId": "s-1"}, separators=(",", ":")) + "\n"); b.write("self-improve/history.md", f"@1 2026-12-24 change 2 0 gateway\n-- {TOLD}, once (2026-09, told by user)\n+- {TOLD} (2026-10, told by user)\n"); there = b.read("rules/gateway.md")
 o = b.run("undo", "--session", "s-1")[1]; ok("own lines: a session in which the user has said nothing yet undoes nothing", b.read("rules/gateway.md") == there and o.startswith("Not undone"), o)
+w = {m[1]: m[2] for m in re.finditer(r'(?m)^(OWN_NO|OWN_BACK|OWN_STAY)="(.*?)"', (PLUGIN / "hooks/lib/words.sh").read_text(encoding="utf-8"))}; bad = [(k, m[0]) for k, v in w.items() for m in re.finditer(r".{0,9} [?*+{].{0,5}", v)]
+ok("own lines: no blank in the lists of words is repeated: a blank becomes a pattern, and Git Bash and macOS read none that is repeated twice", len(w) == 3 and not bad, (len(w), bad))
 # bytes that are no letters: bash finds nothing in such a text, so it must count as one that could not be read
 for t in (GONE + ". no, keep it @@", GONE + "@@. no, keep it", "yes, do that. But no, keep it " + "x" * 19000 + "@@" * 2500):
     for x in (b"\xff", b"\x80", b"\xc3"):
