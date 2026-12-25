@@ -41,7 +41,9 @@ class World:
     def holding(self, v):      # every file under the made-up folder that holds the value or a half of it
         bits = [x.lower().encode() for x in (v, *v.split("-"))]; out = []
         for f in sorted(self.root.rglob("*")):
-            if f.is_file() and any(b in f.read_bytes().lower() for b in bits): out.append(f.relative_to(self.root).as_posix().replace("home/.claude/", ""))
+            try: has = f.is_file() and any(b in f.read_bytes().lower() for b in bits)
+            except FileNotFoundError: continue      # a lock that was let go in between holds nothing
+            if has: out.append(f.relative_to(self.root).as_posix().replace("home/.claude/", ""))
         return out
 
     def note_file(self, place):
