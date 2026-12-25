@@ -167,7 +167,7 @@ mode_sessions() {
   # what Claude worked out: a command that failed and a later one of the same program that worked
   while IFS= read -r f; do [ -f "$f" ] && worked_pairs "$f"; done <<< "$files"
   local wout=() wn=0 wlast="" wd wr wf we ww
-  for line in "${WP[@]+"${WP[@]}"}"; do
+  for line in "${WP[@]}"; do
     IFS=$'\t' read -r wd wr wf we ww <<< "$line"
     is_date "$wd" || continue
     [[ $wd < $cutoff ]] && continue

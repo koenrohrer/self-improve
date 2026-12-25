@@ -141,7 +141,7 @@ own_turns() {  # own_turns [LATE], after own_talk -> TK_N messages of the user's
   return 0
 }
 own_kw() {  # own_kw LINE FILE -> KW = the telling words of the line and its topic
-  local k FT; fact_text "$1"; told_words "$FT ${2//-/ }"; [ "${#KW[@]}" -gt 0 ] || KW=("${2//-/ }")
+  local FT; fact_text "$1"; told_words "$FT ${2//-/ }"; [ "${#KW[@]}" -gt 0 ] || KW=("${2//-/ }")
 }
 own_offers() {  # own_offers REPLY VERBS: does the reply end by asking for such a change? 0 for a line "Proposed: ...", 2 for a question with one of VERBS, 1 when neither; OF = what it proposes or asks
   local LC_ALL=C t="${1//\\[nrt]/ ; }" q p="" r=1 re='^(.*[.;!?])?[^a-z0-9.;!?]*proposed[^.;!?:]{0,20}:(.*)$'

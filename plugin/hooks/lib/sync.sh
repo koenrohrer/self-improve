@@ -88,7 +88,7 @@ sync_topic() {  # sync_topic FILE -> TP: the topic it holds; <topic>-notes.md st
   [[ $first == *"$MARK"* ]] || TP="${TP%-notes}"
 }
 sync_files() {  # -> LT, LF: the topics here and their files; SKIP: topics that are left alone in this run; STAY: how many lines and which files are not shared
-  local f first other=0
+  local f first
   LT=(); LF=(); SKIP=" "; STAY=""
   for f in "$COLD"/*.md; do [ -f "$f" ] && [ -f "$RULES/${f##*/}" ] && { layer_notes; break; }; done      # a topic in both places becomes one file first
   for f in "$RULES"/*.md "$COLD"/*.md; do
