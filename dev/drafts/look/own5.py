@@ -27,6 +27,18 @@ def go(sh, plug, rs):
     env = {**{k: v for k, v in os.environ.items() if not k.startswith("CLAUDE") and k.upper() != "PSMODULEPATH"}, "HOME": h.as_posix(), "USERPROFILE": str(h), "SELF_IMPROVE_TODAY": "2026-12-24"}
     a = time.perf_counter(); p = subprocess.run([shutil.which(sh), "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", f"& '{(plug / 'hooks/win/si.ps1').as_posix()}' 'note' 'net' '--remove' 'the gateway listens on 8787' '--ok' '--answer' 'yes' '--session' '{SID}'"], capture_output=True, env=env, cwd=h); return 1000 * (time.perf_counter() - a), p
 R = Path(sys.argv[1]).resolve()
+A = lambda t: row("assistant", [{"type": "text", "text": t}]); U = lambda t: row("user", t); X = "the gateway listens on 8787"
+def bash(rs):
+    go("pwsh", P, rs); h = T / "h"; shutil.rmtree(h); real = subprocess.run
+    def fake(argv, **k): k["env"] = {**k["env"], "CLAUDE_PLUGIN_ROOT": P.as_posix()}; return real([r"C:\\Program Files\\Git\\bin\\bash.exe", (P / "hooks/si.sh").as_posix(), "note", "net", "--remove", X, "--ok", "--answer", "yes", "--session", SID], **k)
+    subprocess.run = fake
+    try: return go("pwsh", P, rs)[1].stdout
+    finally: subprocess.run = real
+for n in (3, 25, 29, 60, 200, 400):
+    mid = [r for i in range(n) for r in (U(f"look at part {i}"), A("Fine."))]
+    for name, head, tail in (("an old no, then a yes to a reply that only names it", [A(f"Shall I remove '{X}'?"), U("no, keep it")], [A(f"Done. Your note says {X}. All good?"), U("yes")]), ("an old no, asked again", [A(f"Shall I remove '{X}'?"), U("no, keep it")], [A(f"Shall I remove the note '{X}'?"), U("yes")]), ("no no", [], [A(f"Done. Your note says {X}. All good?"), U("yes")]), ("one message long ago", [], [])):
+        rs = head + mid + tail; w = bash(rs); o = [go(s, P, rs)[1].stdout for s in ("powershell", "pwsh")]; same = {x.replace(b"\r\n", b"\n") for x in [w, *o]}
+        print("LONG", n, name, "same" if len(same) == 1 else "DIFFERENT " + ascii([x[:300] for x in same]), ascii(w[:40]), flush=True)
 for sh in ("powershell", "pwsh"):
     s = collections.defaultdict(list)
     for i in range(9):

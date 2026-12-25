@@ -76,10 +76,10 @@ function Own-Talk([string]$sid, [bool]$late = $false, [long]$from = 0) {      # 
     while ($null -ne ($l = $r.ReadLine())) {
       $u = $l.Contains('"type":"queued_command"'); $k = if ($u -or $l.Contains('"type":"user"')) { 0 } else { $l.IndexOf('"role":"assistant"', [StringComparison]::Ordinal) }
       if ($k -lt 0 -or ($k -gt 0 -and $l.IndexOf('"type":"text"', $k, [StringComparison]::Ordinal) -lt 0)) { continue }
-      if ($l.Contains('"isSidechain":true') -or $l.Contains('"isMeta":true') -or $l.Contains('"isCompactSummary":true') -or $l.Contains('"type":"api-request-blob"')) { continue }      # the last one: newer records keep copies of earlier messages in between
-      $m = $l.IndexOf('"origin":{', [StringComparison]::Ordinal); if ($m -ge 0 -and -not $l.Contains('"tool_use_id"') -and ($l -cnotmatch '"origin":\{[^}]*"kind":"human"' -or $l -cmatch '"origin":\{[^}]*"kind":"(?!human")')) { continue }      # where the record says who sent a message, only a person's counts
-      if ($l.Contains('"type":"base64"')) { $l = [regex]::Replace($l, '"data":"[A-Za-z0-9+/=]*"', '"data":""') }      # of a picture nothing
-      if ($l.Contains('"tool_use_id"') -and -not $l.Contains('"toolUseResult":{"questions"') -and -not $l.Contains('"holdsPersonsWords":true') -and -not $l.Contains('"type":"text","text":"')) { continue }      # a tool's result with nothing said in it: most of a long record
+      if ($l.Length -gt 4000) {      # a big row is made small or left out at once, so that a long record stays out of memory
+        if ($l.Contains('"type":"base64"')) { $l = [regex]::Replace($l, '"data":"[A-Za-z0-9+/=]*"', '"data":""') }      # of a picture nothing
+        if ($l.Contains('"tool_use_id"') -and -not $l.Contains('"toolUseResult":{"questions"') -and -not $l.Contains('"holdsPersonsWords":true') -and -not $l.Contains('"type":"text","text":"')) { continue }
+      }
       $rows.Add($l)
     }
     if ($s.Length -lt $size) { return $false }      # it got shorter meanwhile
@@ -87,7 +87,12 @@ function Own-Talk([string]$sid, [bool]$late = $false, [long]$from = 0) {      # 
   # only the last 300 count, so whose row it is is asked from the end on: asking it of each took a fifth of a second in a long session
   $last = New-Object Collections.Generic.List[string]
   for ($i = $rows.Count - 1; $i -ge 0 -and $last.Count -lt 300; $i--) {
-    $l = $rows[$i]; $kind = Own-Kind $l; if (-not $kind) { continue }
+    $l = $rows[$i]
+    if ($l.Contains('"isSidechain":true') -or $l.Contains('"isMeta":true') -or $l.Contains('"isCompactSummary":true') -or $l.Contains('"type":"api-request-blob"')) { continue }      # the last one: newer records keep copies of earlier messages in between
+    $m = $l.IndexOf('"origin":{', [StringComparison]::Ordinal); if ($m -ge 0 -and -not $l.Contains('"tool_use_id"') -and ($l -cnotmatch '"origin":\{[^}]*"kind":"human"' -or $l -cmatch '"origin":\{[^}]*"kind":"(?!human")')) { continue }      # where the record says who sent a message, only a person's counts
+    if ($l.Contains('"type":"base64"')) { $l = [regex]::Replace($l, '"data":"[A-Za-z0-9+/=]*"', '"data":""') }      # of a picture nothing
+    if ($l.Contains('"tool_use_id"') -and -not $l.Contains('"toolUseResult":{"questions"') -and -not $l.Contains('"holdsPersonsWords":true') -and -not $l.Contains('"type":"text","text":"')) { continue }      # a tool's result with nothing said in it: most of a long record
+    $kind = Own-Kind $l; if (-not $kind) { continue }
     if ($kind -ceq 'assistant') { $l = '"assistant"' + $l } elseif ($kind -ceq 'refused') { $l = '"refused"' } elseif ($kind -cne 'user') { $l = $kind }
     elseif ($l.Contains('"tool_use_id"') -and (-not $l.Contains('"toolUseResult":{"questions"') -or $l.IndexOf('"toolUseResult":', [StringComparison]::Ordinal) -ne $l.LastIndexOf('"toolUseResult":', [StringComparison]::Ordinal))) { $l = Own-Said $l; if (-not $l) { continue } }
     $last.Add($l)
@@ -96,10 +101,13 @@ function Own-Talk([string]$sid, [bool]$late = $false, [long]$from = 0) {      # 
   $script:TkRows = $last.ToArray(); Own-Turns $late; $script:TkBad = $false; return $true
   } catch { return $false }
 }
-function Own-Turns([bool]$late = $false) {      # after Own-Talk: TkN messages of the user's, TkLast the latest, TkSaid what was replied between the last two; TkQ and TkA the questions and answers when it came from the question dialog, TkAsk what was offered there, TkPick what was picked beside a reply of their own, TkNote the notes they added to their answers, and what they said since when they refused or allowed a tool (a no, when the message was not read to its end). TkQueued when the latest was typed while Claude worked; with $late such messages are none of their own: TkLate holds what they say behind the latest other one, and like a note it can only stop
+function Own-Turns([bool]$late = $false, [int]$end = 0) {      # after Own-Talk: TkN messages of the user's, TkLast the latest, TkSaid what was replied between the last two; TkQ and TkA the questions and answers when it came from the question dialog, TkAsk what was offered there, TkPick what was picked beside a reply of their own, TkNote the notes they added to their answers, and what they said since when they refused or allowed a tool (a no, when the message was not read to its end). TkQueued when the latest was typed while Claude worked; with $late such messages are none of their own: TkLate holds what they say behind the latest other one, and like a note it can only stop
+  # only the last two messages count, but for TkAll: of a long record the last 40 rows do, when two of them are messages, and Own-All makes TkAll whole
+  if (-not $end -and $script:TkRows.Count -gt 60) { Own-Turns $late 40; if ($script:TkN -ge 2) { return } }
+  $rows = $script:TkRows; $script:TkMode = $late; $script:TkWhole = $true; if ($end -gt 0 -and $rows.Count -gt $end) { $rows = $rows[($rows.Count - $end)..($rows.Count - 1)]; $script:TkWhole = $false }
   $script:TkN = 0; $script:TkLast = ''; $script:TkSaid = ''; $script:TkQ = @(); $script:TkA = @(); $script:TkAsk = ''; $script:TkPick = ''; $script:TkNote = ''; $script:TkLate = ''; $script:TkQueued = $false; $script:TkAll = New-Object Collections.ArrayList; $said = New-Object Text.StringBuilder
   $sent = '\A(' + (Shared 'SENT') + '|.*' + (Shared 'SENT_END') + '\z)'; $sent = New-Object Text.RegularExpressions.Regex($sent, 'Singleline, CultureInvariant')      # by Claude Code or another session, not by the user
-  foreach ($l in $script:TkRows) {
+  foreach ($l in $rows) {
     $k = if ($l.StartsWith('{', [StringComparison]::Ordinal)) { $l.LastIndexOf('"toolUseResult":{"questions"', [StringComparison]::Ordinal) } else { -1 }; if ($k -ge 0) { $l = $l.Substring($k) }
     $cut = $false; if ($l.Length -gt 6000) { $b = [Text.Encoding]::UTF8.GetBytes($l); if ($b.Length -ge 20000) { $cut = $true; $l = [Text.Encoding]::UTF8.GetString($b, 0, 20000); $k0 = $l.Length - $l.TrimEnd('\').Length; if ($k0 % 2) { $l = $l.Substring(0, $l.Length - 1) } } }      # a backslash at the cut belongs to the next letter
     $u = $l.StartsWith('"queued"', [StringComparison]::Ordinal); $x = $l.StartsWith('"unsure"', [StringComparison]::Ordinal)
@@ -144,6 +152,7 @@ function Own-Turns([bool]$late = $false) {      # after Own-Talk: TkN messages o
   }
   [void]$script:TkAll.Add((Own-Turn))
 }
+function Own-All { if (-not $script:TkWhole) { Own-Turns $script:TkMode -1 } }      # before TkAll is read
 function Own-Turn { return @{ last = $script:TkLast; said = $script:TkSaid; q = $script:TkQ; a = $script:TkA; rest = "$($script:TkPick) $($script:TkNote) $($script:TkLate)" } }      # TkAll: each message, with all that came before the next one
 function Own-Names([string]$t, [string]$l, [string]$file, [int]$want = 1) { return (Own-Uses $t $l $file) -ge $want }      # does TEXT use WANT telling words of the line or its topic (all there are, when fewer)?
 function Own-Uses([string]$t, [string]$l, [string]$file) {      # how many it uses, 9 for all
@@ -182,7 +191,7 @@ function Own-Held([string]$l, [string]$file) {      # false when the user has sa
   if ($r -eq 0 -and (Own-Names $of $l $file 2)) { return $true }
   if ($r -eq 2) { $n = Own-Plain $of; if ((Own-Regex " $(Own-Word 'OWN_CHANGE') ($(Own-Word 'OWN_OBJECT'))").IsMatch($n) -or ((Own-Names $of $l $file 2) -and $n -cnotmatch ' (that|which|who) ')) { return $true } }
   $re = Own-Regex " ($(Own-No)|$(Own-Word 'OWN_BACK')) "
-  $was = New-Object Text.StringBuilder; for ($i = 0; $i -lt $script:TkAll.Count - 1; $i++) { $x = $script:TkAll[$i]; [void]$was.Append(" $($x.last) $($x.rest) ;") }      # in one piece: a call for each message takes too long in a long session
+  Own-All; $was = New-Object Text.StringBuilder; for ($i = 0; $i -lt $script:TkAll.Count - 1; $i++) { $x = $script:TkAll[$i]; [void]$was.Append(" $($x.last) $($x.rest) ;") }      # in one piece: a call for each message takes too long in a long session
   return -not $re.IsMatch((Own-Plain $was.ToString()))
 }
 function Own-Find([string]$t, [string]$re) { $m = [regex]::Match($t, $re, 'IgnoreCase, CultureInvariant, Singleline'); if ($m.Success) { return $m }; return $null }
@@ -411,7 +420,7 @@ function Ok-Kept([string]$sid, [long]$size, [string]$name) {      # for a new sk
     if (-not [IO.File]::Exists("$SI/fails/$sid.at")) { $script:WHY = "No session with the id $sid is known here. Run it again with --session and the id of this session."; return $false }
     return $true
   }
-  $yes = $false; $no = $false; $told = ''; $skill = '[Ss]kill|' + [regex]::Escape($name)
+  Own-All; $yes = $false; $no = $false; $told = ''; $skill = '[Ss]kill|' + [regex]::Escape($name)
   foreach ($x in $script:TkAll) {
     $told += " $($x.said)"; $a = $x.last
     if ($x.q.Count) { $a = ''; for ($i = 0; $i -lt $x.q.Count; $i++) { if ($x.q[$i] -cmatch $skill) { $a += "$($x.a[$i]). " } } }      # picked in a dialog: only the answers to questions about it
@@ -433,7 +442,7 @@ function Ok-Kept([string]$sid, [long]$size, [string]$name) {      # for a new sk
   return $yes
 }
 function Ok-Refused([string]$fact, $o) {      # was the user's latest answer to this fact a no? See ok_said and ok_refused in own.sh
-  $no = $false; $latest = $false; $last = ''; $save = '(save|saving|remember|note|noting|store|record)'
+  Own-All; $no = $false; $latest = $false; $last = ''; $save = '(save|saving|remember|note|noting|store|record)'
   foreach ($x in $script:TkAll) {
     $k = $x.said.IndexOf('self-improve is installed.', [StringComparison]::Ordinal); $n = Own-Plain $(if ($k -ge 0) { $x.said.Substring(0, $k) } else { $x.said }); $about = $n -cmatch ' (propos[a-z]*|save|saving|remember) ' -and (Ok-Same $fact $n)
     $a = $x.last
