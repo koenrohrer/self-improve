@@ -16,7 +16,7 @@ PIECES = {      # r: the plugin before; draft: the folder in dev/drafts with run
 }
 ROOT = Path(__file__).resolve().parents[3]; Y = ".github/workflows/checks.yml"; HERE = "dev/drafts/joint-136"
 def git(*a, at=ROOT):
-    p = subprocess.run(["git", "-c", "core.fsmonitor=false", "-c", "core.hooksPath=/dev/null", *a], cwd=at, capture_output=True); assert p.returncode == 0, (a, p.stderr.decode()[-300:]); return p.stdout.decode().strip()
+    p = subprocess.run(["git", "-c", "core.fsmonitor=false", "-c", "core.hooksPath=/dev/null", *a], cwd=at, capture_output=True); assert p.returncode == 0, (a, p.stderr.decode()[-300:]); return p.stdout.decode().rstrip()
 def filled(n, p, seeds):
     """The jobs of one experiment, with the real commits and seeds. Each stand-in has to be there."""
     t = git("show", f"HEAD:dev/drafts/{p['draft']}/run.yml") + "\n"
