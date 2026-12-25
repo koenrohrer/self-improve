@@ -59,7 +59,7 @@ In this order. Each starts by measuring today's version, with Claude Code's own 
 
 1. **Bringing notes back. Measured (E301): 32 of 36, over the bar of 29 that was set before, so nothing is changed and number 2 is next.** What stays open: Haiku misses a third, and sixty topics or more were not counted again.
 2. **Keeping what is said in passing. Measured (E303): Haiku 75 of 96, Sonnet 47 of 48, no wrong saves.** Haiku is just under the bar of 80%, and 18 of the 22 losses had no line from the hook, so by the rule set before the run the next change is about noticing such an instruction. Plan and patch: `dev/drafts/notice-in-passing/`; its 72 sessions wait for the owner.
-3. **Skills from repeats.** Where it works the gain is large, but since 0.2.132 changed how a skill is made, nobody has counted whether sessions still make one. First run: E247's question again. Plan: `dev/drafts/skills-from-repeats/plan.md`, with a harness that keeps the record beside the session, tried without a model; 18 sessions and 18 more only if they miss the bar, waiting for the owner's yes.
+3. **Skills from repeats.** Where it works the gain is large, but since 0.2.132 changed how a skill is made, nobody has counted whether sessions still make one. First run: E247's question again. Plan: `dev/drafts/skills-from-repeats/plan.md`, experiment 311; the owner agreed to 18 sessions, and 18 more only if they miss the bar. None has run.
 
 **Not now:** the secret guard, ask mode and speed. They have the best values, and most of their open rows are already in work for the next versions. **The notes page** needs a person to watch, not a script; the owner is the only one there is (row 21).
 

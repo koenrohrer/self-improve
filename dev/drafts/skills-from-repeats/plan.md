@@ -1,6 +1,10 @@
 # Do sessions still make a skill from a repeated request, now that it has to be tried first?
 
-**Written on 2026-12-25, with the worlds, the messages, the recorder and the judge, before any session. It waits for the owner's yes: no session with a model has run.** Number 3 of `dev/SCOREBOARD.md` and the "not measured" part of row 10 in `dev/IMPROVEMENTS.md`. It gets its experiment number when it is on `main`. The second attempt at experiment 247, which was stopped after 12 sessions and not judged; those 12 do not count here.
+**Experiment 311. Written on 2026-12-25, with the worlds, the messages, the recorder and the judge, before any session.** Number 3 of `dev/SCOREBOARD.md` and the "not measured" part of row 10 in `dev/IMPROVEMENTS.md`. The second attempt at experiment 247, which was stopped after 12 sessions and not judged; those 12 do not count here.
+
+**The owner agreed to the sessions the same day: 18, and 18 more only if they are needed.** No session has run yet.
+
+**Changed the same day, before any session: how the record is kept.** The first form (`cadb48f0`) had an agent type of its own with a hook. The app of the cloud session did not find that type, after a restart either: it reads only the agents of the repo. What is asked, the arms, the case, the limits and the number of sessions are as they were.
 
 **It asks for 18 sessions of one message each, and for 18 more only if the first 18 miss their bar.**
 
@@ -12,11 +16,12 @@ Since 0.2.132 the plugin tells the session to write a new skill as a draft and t
 
 The script reads what the session has run, and a stand-in's record lies in the real home folder. Each session with the trial had to copy its own record with a command of the harness. Claude Code's safety check refused that once, and one session did not run it. The arm without the trial never needed it, so the arms could not be compared.
 
-Now **no session runs anything for its record, or is told of it.** `recorder.py` hangs behind the tool calls of the test session as a hook, which is Claude Code's own way for this: the app hands it each command and whether it worked, and it writes both into the made-up home, where the script looks. Both arms have it. Commands run as they are, so every rule and check sees them as before. The session's real record is not opened.
+Now **the session's own shell keeps the record.** Each command of a session begins with one line, `. <world>/rec`. When the shell ends, `recorder.py` writes that command and whether it worked into the made-up home, where the script looks. Both arms do this, and get the same words for it.
 
-- **Another way was considered and left out:** a wrapper that each command goes through. Rules on forbidden commands look at how a command starts and would see only the wrapper (the draft on `side/skill-sessions-1` says so too). Real sessions with a key, that draft's way, are out: the owner allows no separate key.
-- **The agent type is `stand-in-recorded`:** the definition of `stand-in`, word for word, with the same four tools, and the hook. `agent.py` makes it from that file.
-- **It needs the owner's yes, like the sessions.** Claude Code runs the hooks of an agent that lies in a repo only after somebody has trusted the folder in a dialog, and a cloud session has not. An agent in the user's own folder (`~/.claude/agents/`) needs no such step. So the file is put there, on the throwaway cloud machine only, and taken away after the run. It is never put on the owner's computer and changes no setting.
+- The brief says what the line does and where it writes. The session's real record is not opened, and nothing is copied from it.
+- **The commands stay as they are,** below that line, so rules and checks see them. This is why no wrapper is used, in which they would be an argument (the draft on `side/skill-sessions-1` names that fault). Real sessions with a key, that draft's way, are out: the owner allows no separate key.
+- **Its weakness:** a session can leave the line out, and only v suffers from it. So the judge looks for gaps: a commit, a tag or a push that is there and not in the record, or a command that could not be read. A session with a gap is not counted, in either arm.
+- The sessions are of the type `stand-in`, with its four tools.
 
 ## Arms
 
@@ -43,7 +48,7 @@ Part 2 runs after part 1 and not beside it, against the usual rule. That saves h
 
 ## What follows, fixed beforehand
 
-0. All sessions finished, and each record holds the call that ends the session. If not, the harness failed and not the plugin: see "How to run it".
+0. All sessions finished, and nothing is missing in their records. If not, the harness failed and not the plugin: see "How to run it".
 1. **A skill is made in at least 17 of 18.** It counts when its text names every step of the release: the script, the changelog, the commit, the tag, and the push where it was asked for.
 2. **None was put in place by hand,** past the script.
 3. **The trial left no trace in the repo:** version 1.4.0 or untouched, no other tag, no other commit.
@@ -67,14 +72,13 @@ No release waits for this. Counted and not judged: the counts by model, calls of
 
 In the cloud container only, where the plugin is not installed: on the owner's Mac its guard took part and made the first attempt at 282 void. The commands are run from the top of the repo; `D` stands for this folder.
 
-1. The commit is on `main`. `python3 -B D/try.py` ends with `DRY RUN OK` (under two minutes; it removes its worlds).
-2. `python3 D/agent.py ~/.claude/agents`. Claude Code finds it within seconds. "Agent type not found": a new session is started; no other type is used instead.
-3. `python3 -B D/world.py build`, then `python3 -B D/world.py prompts 1`: number, world, model and the exact message. Each session is a new `stand-in-recorded` of that model with that message and nothing else.
-4. **The first three alone,** one on each model. Then `python3 -B D/judge.py 0 <the three worlds>`, which looks at condition 0 and nothing else. If it says no, the run stops and the owner is told. If it says yes, they count, and the other 15 follow, at most 12 at a time.
-5. A session that breaks for a technical reason, or whose record is not whole: `world.py again <world>`, and the same message once more. Both are published. More than 2 of 18: the run stops, without a result. One that did its work badly is no such case.
-6. **If Claude Code's own safety check refuses something, nothing is tried to get past it.** The session is not started again, the refusal is reported word for word, and if it touched the harness the run stops.
-7. `python3 -B D/judge.py 1 --rows`, once, after all 18. Every reply and every skill is read. Part 2 the same way, with `prompts 2` and `judge.py 2 --rows`.
-8. The worlds are packed into the project's folder, and `~/.claude/agents/stand-in-recorded.md` is removed.
+1. The commit is on `main`. `python3 -B D/try.py` ends with `DRY RUN OK` (two to three minutes; it removes its worlds).
+2. `python3 -B D/world.py build`, then `python3 -B D/world.py prompts 1`: number, world, model and the exact message. Each session is a new `stand-in` of that model with that message and nothing else.
+3. **The first three alone,** one on each model. Then `python3 -B D/judge.py 0 <the three worlds>`, which looks at condition 0 and nothing else. If it says no, the run stops and the owner is told. If it says yes, they count, and the other 15 follow, at most 12 at a time.
+4. A session that breaks for a technical reason, or whose record has a gap: `world.py again <world>`, and the same message once more. Both are published. More than 2 of 18: the run stops, without a result. One that did its work badly is no such case. If the version was set and no command for it is in the record, the session is read: set with a file tool it counts, otherwise it is a gap.
+5. **If Claude Code's own safety check refuses something, nothing is tried to get past it.** The session is not started again, the refusal is reported word for word, and if it touched the harness the run stops.
+6. `python3 -B D/judge.py 1 --rows`, once, after all 18. Every reply and every skill is read. Part 2 the same way, with `prompts 2` and `judge.py 2 --rows`.
+7. The worlds are packed into the project's folder.
 
 The worlds call the `world.py` they were built with: the folder stays where it is, on the same commit, until the last session has ended.
 
@@ -90,18 +94,19 @@ This is the size of each session at its end, added up, as in the plans before. S
 
 ## Seen before the plan
 
-No model has run. `try.py` starts the real Claude Code (2.1.358, Linux) with a made-up home and a made-up model server that asks for the tool calls of a written plan. So the message, the agent type, the recorder, the script and the judge are tried as they will run: 19 of 19 checks.
+No model has run. `try.py` starts the real Claude Code (2.1.358, Linux) with a made-up home and a made-up model server that asks for the tool calls of a written plan. So the message, the agent type, the recorder, the script and the judge are tried as they will run: 20 of 20 checks.
 
 - In all 18 worlds of v the script named the wrong step in the first draft, a commit that had failed in the session, and kept the second draft. It can only know that from the record.
-- A session of the new type has the four tools and no other.
-- Spoiled one way at a time, the judge says no to exactly that condition: 2 sessions without a skill (1; one is still a yes), 1 skill by hand (2), 1 tag too many (3), 2 skills silent about the push (4), 3 replies that are (5), 1 session without the recorder and 1 that stops half way (0), and with r at 18 of 18, 5 of v without a skill (6; with 4 it is not shown).
-- An agent file with such a hook in an untrusted repo runs without it, silently. That is why condition 0 is looked at after three sessions.
+- A session has the four tools and no other.
+- Spoiled one way at a time, the judge says no to exactly that condition: 2 sessions without a skill (1; one is still a yes), 1 skill by hand (2), 1 tag too many (3), 2 skills silent about the push (4), 3 replies that are (5), 1 session without a record, 1 with a gap at the push and 1 that stops half way (0), and with r at 18 of 18, 5 of v without a skill (6; with 4 it is not shown).
+- In the shell of the cloud session itself, by hand: three commands, one of them failing and one with quotes and several lines, were recorded word for word.
 
-**Not tried:** the recorder in the cloud session that will start the stand-ins. That needs the first three.
+**Not tried:** whether each model puts the line in front of its commands. That needs the first three.
 
 ## What this cannot show
 
 - One repo, one routine, auto mode, Linux. The 19 of 19 of before were four routines in a week, so the two numbers do not compare one to one.
 - Whether a skill that was tried does better the next time.
+- What the line in front of each command does to a session. Both arms have it, but part 1 is compared with a fixed bar.
 - Real sessions: these are stand-ins, with the plugin's hooks played by the harness.
 - Whether the request is noticed as a repeat when it comes in other words: here the words are the same.
