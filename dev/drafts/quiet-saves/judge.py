@@ -46,7 +46,7 @@ def checks():
     s = next(p for p in Path(__file__).resolve().parents if (p / ".github").is_dir()).joinpath(".github/workflows/checks.yml").read_text(encoding="utf-8").split("\njobs:\n")[1]; names, wrong = [], []
     for job, body in re.findall(r"(?ms)^  ([\w-]+):(.*?)(?=^  [\w-]+:|\Z)", s):
         if job.startswith("quiet-") or re.match(r"e\d", job): continue
-        lists = [[x.strip().strip('"') for x in l.split(",")] for l in re.findall(r"(?m)^        \w+: \[(.*?)\]", body)]; names += [f"{job} ({', '.join(c)})" for c in itertools.product(*lists)] if lists else [job]
+        lists = [[x.strip().strip('"') for x in l.split(",")] for l in re.findall(r"(?ms)^        \w+:(?: *#[^\n]*)?\s*\[(.*?)\]", body)]; names += [f"{job} ({', '.join(c)})".replace("/", "_") for c in itertools.product(*lists)] if lists else [job]
     for n in names:
         t = LOGS.get(n, ""); bad = [x for x in re.findall(r"(?m)^\S* ?FAIL (.*)", t) if not x.startswith("changelog:")]
         if "Cleaning up orphan processes" not in t: wrong.append(n + ": no whole log")
