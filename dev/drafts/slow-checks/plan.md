@@ -30,7 +30,7 @@ machines, because a permission check had refused the command here. If the guard 
 
 ## Counting, on Windows, macOS and Linux, 0.2.136 (89613494) and ac72c5bb as the other arms
 
-- Time: the two large checks and a small call, nine calls each, by turns with the other arms. A small call is compared with both of them. On Linux the times are told, not judged.
+- Time: the two large checks and a small call, nine calls each, by turns with the other arms. A small call is compared with both of them. On Linux condition 1 is told, not judged; condition 3 is judged everywhere.
 - Answers: every check of `dev/test_secret_guard.py`.
 - Trials: every check of `dev/test_try.py`, among them the three that end a trial by force.
 
