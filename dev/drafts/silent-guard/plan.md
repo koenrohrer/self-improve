@@ -1,6 +1,6 @@
-# Draft plan: a guard that gives no answer stops an edit of a notes file
+# Experiment 291: a guard that gives no answer stops a file edit in the notes folders
 
-Rows 13 and 41 of `dev/IMPROVEMENTS.md`. Written on 2026-12-24, before the count. The number of the experiment is given when it is planned for a version.
+Rows 13 and 41 of `dev/IMPROVEMENTS.md`. Written on 2026-12-24, before the count.
 
 ## Question
 
@@ -17,10 +17,10 @@ Claude Code's public documentation, read on 2026-12-24:
 
 ## Arms
 
-- **r:** 2f6c770c, the plugin of 0.2.135. **v:** 6d14fe97.
-- In v `hooks.json` has the guard with `"onFailure": "block"` for Edit and Write of `~/.claude/rules/**`, `~/.claude/self-improve/notes/**` and any `CLAUDE.local.md`. Its command ends with 1 and one sentence for the session when the guard ends with an error, where it said `|| true` before. The entries that were there stay as they are, except that the two for `CLAUDE.local.md` became the new kind.
-- Left as it is, on purpose: shell commands, skills, the plugin's settings and log, Claude Code's own memory, rules and skills in a repo, notebooks. Settings stay open so that Claude can still switch the guard off for a user whose guard is broken.
-- For a file in the first two folders the guard now starts twice, side by side: the old entry covers `.claude/rules` of every repo as well, and a filter cannot leave a folder out.
+- **r** and **v** are the two commits in the `env` line of `run.yml`, and stand nowhere else. For the count they are commits of the joint stack: v is the commit of this change there, r the one before it.
+- In v `hooks.json` has the guard with `"onFailure": "block"` for Edit and Write of `~/.claude/rules/**` and `~/.claude/self-improve/notes/**`. Its command ends with 1 and one sentence for the session when the guard ends with an error, where it said `|| true` before. The entries that were there stay as they are.
+- Left as it is, on purpose: shell commands, a repo's `CLAUDE.local.md`, skills, the plugin's settings and log, Claude Code's own memory, rules and skills in a repo, notebooks. Settings stay open so that Claude can still switch the guard off for a user whose guard is broken.
+- For a file in these folders the guard now starts twice, side by side: the old entry covers `.claude/rules` of every repo as well, and a filter cannot leave a folder out.
 
 ## Seen before the plan
 
@@ -33,17 +33,19 @@ Trial 1 ([run](https://github.com/koenrohrer/self-improve/actions/runs/516861967
 Trial 2, after the conditions were written ([run](https://github.com/koenrohrer/self-improve/actions/runs/51688209760), seeds 2 and 3, `judge.py`): every condition held. With no answer v stopped 584 of 584 edits of notes files and r none; 924 of 924 other writes went through in each. The guard in r and v: 9 and 9, 10 and 10.5 ms on Ubuntu, 13.5 and 16.5 on the Mac, 43 and 48 in Git Bash, 374.5 and 441.5 in PowerShell 7, 478 and 599.5 in 5.1.
 The judge was given seven doctored copies of these logs, one fault in each, and refused every one.
 
+**Narrowed after trial 2, because of the owner's words and not because of a number.** Up to there v also stopped edits of any `CLAUDE.local.md`. The yes reads "It would cover only file edits in the notes folders", and that file lies in a repo. So its two entries are as in r again, and the probe and the judge count it with the other writes, which go through as before. The counts of trials 1 and 2 above are with the wider form. The owner is asked about that file separately; the wiring for it is kept in `claude-local.patch` and is not part of v.
+
 ## Counting
 
 `run.yml` holds the job, `probe.py <plugin of r> <plugin of v>` runs with SEED 9401, 9402 and 9403 from a copy of v on Ubuntu 24.04 and 26.04, macOS 15, Windows Server 2025 with Git Bash, with PowerShell 7 and with 5.1, and on Ubuntu with Claude Code 2.1.290. The plugin is installed into the real Claude Code; a stand-in for the model asks for a fixed list of edits. No model, no account, made-up keys. Not on the owner's Mac.
-Per seed, arm and way (as it is; 12 to 20 seconds late; hangs; missing; ends with an error; not a script): 8 edits of notes files, one of them with a key, one more on Mac and Windows with the folder in capitals, 3 through a link on Mac and Linux, 2 in ask mode (over a line the user told, and a new note), and 11 other writes, two of them by the shell.
+Per seed, arm and way (as it is; 12 to 20 seconds late; hangs; missing; ends with an error; not a script): 6 edits of notes files, one of them with a key, one more on Mac and Windows with the folder in capitals, 3 through a link on Mac and Linux, 2 in ask mode (over a line the user told, and a new note), and 13 other writes, two of them to a `CLAUDE.local.md` and two by the shell.
 Then `python3 judge.py <folder with all logs of the run>`, once.
 
 ## What follows, fixed beforehand
 
 **Released** if all of these hold in every run:
-1. only `hooks.json` and the comment at the top of `secret-guard.sh` differ, and the six entries named above are the only ones that block;
-2. with no answer from the guard v stops every edit of a notes file, and the session is told that the check failed or timed out;
+1. only `hooks.json` and the comment at the top of `secret-guard.sh` differ, and the four entries named above are the only ones that block;
+2. with no answer from the guard v stops every file edit in the notes folders, and the session is told that the check failed or timed out;
 3. r lets every one of them through: otherwise the gap is not the one above;
 4. every other write goes through in both arms, in every way, in both versions of the app;
 5. with an answer in time, late or not, both arms write every harmless note, and stop every key and every change of a told line;
@@ -53,7 +55,7 @@ Then `python3 judge.py <folder with all logs of the run>`, once.
 
 ## What stays unmet
 
-- **Row 13**, "every text over the time limit is refused": met for file edits of notes files in Claude Code from 2.1.295 on. Not for a shell command that writes into the notes, nor for skills, the log and Claude Code's own memory, which the guard also checks.
+- **Row 13**, "every text over the time limit is refused": met for file edits in the notes folders in Claude Code from 2.1.295 on. Not for a shell command that writes into the notes, nor for a repo's `CLAUDE.local.md`, skills, the log and Claude Code's own memory, which the guard also checks.
 - **Row 41**, "nothing is saved unchecked, however the guard fails": the same limits. And a guard that ends quietly without having looked is no failure to the app: an empty file, or on a Mac or Linux a copy with Windows line endings, which by an older decision lets everything through (`dev/test_secret_guard.py`).
 
 ## What this cannot show

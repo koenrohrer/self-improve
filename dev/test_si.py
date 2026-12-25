@@ -1189,7 +1189,7 @@ ok("hook config: the guard is filtered to the plugin's files for Edit, Write and
    and all(f"PowerShell({q})" in conds for q in ("*.claude*", "*CLAUDE.local.md*")) and not any(str(c).startswith("Bash(") for c in conds)
    and [len(g["hooks"]) for g in HOOKS["PreToolUse"] if g["matcher"] == "Bash"] == [1], str(conds))
 STOPS = {h.get("if") for g in HOOKS["PreToolUse"] for h in g["hooks"] if h.get("onFailure") != "continue"}
-ok("hook config: a guard that gives no answer stops a file edit in the notes folders, and nothing else: no shell command, no other file", STOPS == {f"{t}({q})" for t in ("Edit", "Write") for q in ("~/.claude/rules/**", "~/.claude/self-improve/notes/**", "//**/CLAUDE.local.md")}, str(STOPS))
+ok("hook config: a guard that gives no answer stops a file edit in the notes folders, and nothing else: no shell command, no other file", STOPS == {f"{t}({q})" for t in ("Edit", "Write") for q in ("~/.claude/rules/**", "~/.claude/self-improve/notes/**")}, str(STOPS))
 bad_guard = Box().root / "broken"
 for how, text in (("missing", None), ("not a script", "if then fi (\n"), ("killed", "kill -9 $$\n"), ("an error", "exit 7\n")):
     shutil.rmtree(bad_guard, ignore_errors=True); shutil.copytree(PLUGIN, bad_guard); f = bad_guard / "hooks/secret-guard.sh"; f.unlink() if text is None else f.write_text(text)

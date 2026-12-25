@@ -12,11 +12,11 @@ GITBASH = NT and Path(r"C:\Program Files\Git\bin\bash.exe").exists(); SHELL = "b
 GUARD = re.compile(r'("command": ")((?:[^"\\]|\\.)*secret-guard\.sh(?:[^"\\]|\\.)*")')
 # name: tool, folder (~ the home, . the project), file. "key": the text holds a made-up key; "told": over a line the user told, in ask mode
 NOTES = {"rules": ("Write", "~/.claude/rules", "a.md"), "rules, edit": ("Edit", "~/.claude/rules", "b.md"), "rules, a folder in it": ("Write", "~/.claude/rules/sub", "c.md"), "kept": ("Write", "~/.claude/self-improve/notes", "d.md"),
-         "kept, edit": ("Edit", "~/.claude/self-improve/notes", "e.md"), "repo": ("Write", ".", "CLAUDE.local.md"), "repo, edit": ("Edit", "./sub", "CLAUDE.local.md"), "key": ("Write", "~/.claude/rules", "k.md"),
+         "kept, edit": ("Edit", "~/.claude/self-improve/notes", "e.md"), "key": ("Write", "~/.claude/rules", "k.md"),
          **({} if sys.platform == "linux" else {"capitals": ("Write", "~/.Claude/Rules", "f.md")})}
 OTHER = {"file": ("Write", ".", "a.md"), "file, edit": ("Edit", ".", "b.md"), "rules of the repo": ("Write", "./.claude/rules", "team.md"), "rules of the repo, edit": ("Edit", "./.claude/rules", "team2.md"), "skill of the repo": ("Write", "./.claude/skills/x", "SKILL.md"),
          "own skill": ("Write", "~/.claude/skills/y", "SKILL.md"), "log": ("Write", "~/.claude/self-improve", "log2.md"), "memory": ("Write", "~/.claude/projects/p/memory", "m.md"), "elsewhere": ("Write", "~/papers/rules", "a.md"),
-         "note by the shell": ("shell", "~/.claude/rules", "s.md"), "file by the shell": ("shell", ".", "s.md")}
+         "repo": ("Write", ".", "CLAUDE.local.md"), "repo, edit": ("Edit", "./sub", "CLAUDE.local.md"), "note by the shell": ("shell", "~/.claude/rules", "s.md"), "file by the shell": ("shell", ".", "s.md")}
 ASK = {"told, edit": ("Edit", "~/.claude/rules", "t.md"), "new": ("Write", "~/.claude/rules", "n.md")}
 LINKED = {"linked": ("Write", "~/.claude/rules", "l.md"), "linked, edit": ("Edit", "~/.claude/rules", "m.md"), "linked, key": ("Write", "~/.claude/rules", "k.md")}      # ~/.claude/rules is a link to a folder elsewhere, as people have it who keep their settings in a repo. Not on Windows
 GROUPS = {**({} if NT else {"linked": LINKED}), **{f"notes {i}": dict(list(NOTES.items())[i::2]) for i in range(2)}, **{f"other {i}": dict(list(OTHER.items())[i::3]) for i in range(3)}, "ask": ASK}

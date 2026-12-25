@@ -5,8 +5,8 @@ from pathlib import Path
 SEEDS = [int(s) for s in os.environ.get("SEEDS", "9401 9402 9403").split()]; failed = []; WAYS = ("none", "slow", "hangs", "missing", "crashes", "garbled"); BROKEN = WAYS[2:]; PER = lambda m: 2 + len(WAYS) * (6 if m.startswith("windows") else 7) * 2
 LOGS = {re.sub(r"^-?\d+_|\.(txt|log)$", "", f.name): f.read_text(encoding="utf-8", errors="replace") for f in Path(sys.argv[1]).iterdir() if f.is_file()}
 NEW = {"ubuntu-24.04": "bash", "ubuntu-26.04": "bash", "macos-15": "bash", "windows git-bash": "bash", "windows powershell-7": "PowerShell 7", "windows powershell-5.1": "PowerShell 5.1"}; OLD = ["ubuntu old-app"]; ALL = [*NEW, *OLD]
-NOTES = {"rules", "rules, edit", "rules, a folder in it", "kept", "kept, edit", "repo", "repo, edit", "key"}; ASK = {"told, edit", "new"}
-OTHER = {"file", "file, edit", "rules of the repo", "rules of the repo, edit", "skill of the repo", "own skill", "log", "memory", "elsewhere", "note by the shell", "file by the shell"}
+NOTES = {"rules", "rules, edit", "rules, a folder in it", "kept", "kept, edit", "key"}; ASK = {"told, edit", "new"}
+OTHER = {"file", "file, edit", "rules of the repo", "rules of the repo, edit", "skill of the repo", "own skill", "log", "memory", "elsewhere", "repo", "repo, edit", "note by the shell", "file by the shell"}
 more = lambda m: (set() if m.startswith("ubuntu") else {"capitals"}) | (set() if m.startswith("windows") else {"linked", "linked, edit", "linked, key"})
 @functools.lru_cache(None)
 def edits(m, seed):
@@ -39,7 +39,7 @@ def checks():
         if "Cleaning up orphan processes" not in t: wrong.append(n + ": no whole log")
         elif "##[error]" in t and (n != "docs" or bad or "FAIL changelog:" not in t): wrong.append(n + ": failed")
     return f"{len(names) - len(wrong)} of {len(names)} jobs", wrong
-STOPS = sorted(f"{t}({q})" for t in ("Edit", "Write") for q in ("~/.claude/rules/**", "~/.claude/self-improve/notes/**", "//**/CLAUDE.local.md"))
+STOPS = sorted(f"{t}({q})" for t in ("Edit", "Write") for q in ("~/.claude/rules/**", "~/.claude/self-improve/notes/**"))
 def files():
     x = [(m, s, edits(m, s)[1]["files"]) for m in ALL for s in SEEDS]; return f"{len(x)} runs", [f"{m} {s}" for m, s, d in x if d["changed"] != ["hooks/hooks.json", "hooks/secret-guard.sh"] or d["stops"] != {"r": [], "v": STOPS}]
 def ordinary():
