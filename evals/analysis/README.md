@@ -1563,6 +1563,8 @@ Experiment 302 (`experiments/300-399/E302-say-when-a-note-helped.md`): As releas
 
 Experiment 303 (`experiments/300-399/E303-kept-in-passing.md`): Of lasting instructions given in passing, Haiku 5.5 keeps 75 of 96 with the plugin and 0 of 96 with a stand-in of Claude Code's own memory, Sonnet 5.6 47 of 48 and 44 of 48 (no difference shown); no wrong saves; 18 of the plugin's 22 losses had no line from the hook; nothing changed.
 
+Experiment 309 (`experiments/300-399/E309-in-the-next-repo.md`): Of rules said in one repo Sonnet 5.6 follows 29 of 32 in the next with the plugin and 17 of 32 with a stand-in of Claude Code's own memory (p = 0.016); the gap lies in rules whose scope the user did not say; a correction made there reaches the first repo in 16 of 16 and 15 of 16 (no difference shown); nothing changed.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

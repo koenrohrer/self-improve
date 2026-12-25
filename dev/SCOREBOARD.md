@@ -1,6 +1,6 @@
 # Scoreboard: one number per feature
 
-**Draft of 2026-12-25, for the owner.** Written at 0.2.135 from results already recorded, and brought up to 0.2.136 the same day; nothing was run for that. Experiments 301 and 303, the first two runs it asked for, were added the same day. E143 means experiment 143, in `evals/analysis/experiments/`.
+**Draft of 2026-12-25, for the owner.** Written at 0.2.135 from results already recorded, and brought up to 0.2.136 the same day; nothing was run for that. Experiments 301 and 303, the first two runs it asked for, and 309 were added the same day. E143 means experiment 143, in `evals/analysis/experiments/`.
 A value holds for the version beside it, not for today's: most were counted with stand-in sessions on made-up repos, and none with real users. "By script" means that no model took part.
 
 ## The board
@@ -33,7 +33,7 @@ A value holds for the version beside it, not for today's: most were counted with
 | A colleague using what was shared with the team | 10.5 of 15 | 0 of 15 | 0.2.90, E119 |
 | Steps added to a routine, done the next time | 22 of 24 | 7 of 24 | 0.2.90, E121 |
 
-**2. Against that own memory there are three comparisons.** In all of them the own memory was played from its documentation, so this is not the real one. The first is E224 (0.2.125, Sonnet 5.6, 40 stand-in sessions each):
+**2. Against that own memory there are four comparisons.** In all of them the own memory was played from its documentation, so this is not the real one. The first is E224 (0.2.125, Sonnet 5.6, 40 stand-in sessions each):
 
 | | Own memory | Plugin |
 |---|---|---|
@@ -49,7 +49,17 @@ No difference is shown on the main count. The other rows lean to the plugin, but
 
 **The third** (E303, 0.2.136) asked whether an instruction given in passing is kept. On Haiku 5.5 the plugin kept 75 of 96 and the own memory 0 of 96; on Sonnet 5.6 it was 47 and 44 of 48, no difference shown.
 
-**So a benefit over Claude Code as people have it is shown in one place, with a stand-in for its memory: Haiku keeps what is said in passing.** On the stronger models none is shown. The most likely places there are other repos, corrections, routines and the team, and nobody has compared the last two.
+**The fourth** (E309, 0.2.136, Sonnet 5.6, 24 stand-in sessions each) went from one repo to the next and back. The user had answered whatever Claude asked:
+
+| | Own memory | Plugin |
+|---|---|---|
+| **What was said in one repo, followed in the next (the main count)** | 17 of 32 | 29 of 32 (p = 0.016) |
+| the user said "in all our repos" | 16 of 16 | 16 of 16 |
+| the user did not say how far it reaches | 1 of 16 | 13 of 16 |
+| A correction made there, followed in the first repo | 15 of 16 | 16 of 16, no difference shown |
+| Meant for one repo, followed in the other | 0 of 8 | 0 of 8 |
+
+**So a benefit over Claude Code as people have it is shown in two places, with a stand-in for its memory:** Haiku keeps what is said in passing, and on Sonnet rules reach the next repo without the user saying that they should. Somebody who says "in all our repos" does not need the plugin for that. Corrections: no difference shown. Routines were not compared. The team was not either, and needs no run: the own memory is a folder in one person's home.
 
 **3. The numbers about daily use are old.** The last full scripted week ran on 0.2.82 to 0.2.84 (E99, E100, E103), on Haiku 5.5, Sonnet 5.5 and Opus 5.5. Most work since 0.2.112 went into the guard, ask mode, Windows and speed, and was counted by script. Whether saving, bringing back and skills still do as well is not known.
 
