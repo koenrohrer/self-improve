@@ -24,7 +24,10 @@ As before, when the list cannot be read at all, Git Bash's own numbers of the jo
 ## Seen before the plan (looks, not counted)
 
 - Trials that are given up, four machines, by turns (run 51854157065): 26 of 358 took over 30 seconds with the join, 0 of 355 with the change. The folder of row 85 was left in 13 and in 8: that is another fault.
-@@STRANGERS@@
+- Strangers, final form of the change and of the probe (runs 51863455586 and 51866254747): 40 stops, 0 of the strangers ended; 1,151 of 4,870 that began beside a stop did so in a number that a job had had before. With the gap
+  made larger, 17 ended in 40 stops, and 47 strangers got a number of the very job that was being stopped; with the careless stop, 19 in 10. Before that the probe did not show the gap in two tries (runs 51860565880 and
+  51861886656): the job had too few programs, so few numbers were freed. A careless stop 40 times was not through after 25 minutes; so it is 10 times here. With the stop as it is in the join and the first form of the probe:
+  15 stops, 0 ended, 2 over 30 seconds.
 - The other places that stop a program, 40 times each (same run): the update of the team's notes from a remote that never answers, 0 over 30 seconds before and now; the sync's stop of a job that waits, 0 and 0;
   the sync's stop of a job that starts programs all the time, 3 before and 0 now (the ones with the change again in run 51857535436, all 0). So the sync can wait like this only when what it stops is just starting something; it was not seen in real use.
 
