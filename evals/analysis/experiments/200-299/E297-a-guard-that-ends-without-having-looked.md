@@ -74,3 +74,25 @@ A `CLAUDE.local.md` may hold the user's own text, not only notes of the plugin. 
 ## Not changed, but of the same kind
 
 `si.sh` is sourced in Git Bash the same way. When it cannot be read, in posix mode, its hooks end with 2 too (seen in dash). For the prompt hook that would refuse every prompt.
+
+## Result
+
+Counted once on 2026-12-25, together with the seven others of the next version, on commit `4b23e683` ([run](https://github.com/koenrohrer/self-improve/actions/runs/51826854304)), judged with this experiment's judge:
+
+```
+condition 1: yes, 21 runs
+condition 2: yes, v stopped a file edit in the notes folders 1098 of 1098, with Windows line endings on Mac and Linux 102 of 102, v stopped a file edit of a CLAUDE.local.md 324 of 324, with Windows line endings on Mac and Linux 27 of 27
+condition 3: yes, r let a file edit of a CLAUDE.local.md through without an answer 324 of 324, r let it through after a quiet end 474 of 474, with Windows line endings on Mac and Linux 129 of 129
+condition 4: yes, every other write went through in r 2016 of 2016, every other write went through in v 2016 of 2016
+condition 5: yes, Git Bash in posix mode with a garbled guard: a shell command stopped in r 9 of 9, every other write went through in v 72 of 72, a file edit in the notes folders or of a CLAUDE.local.md stopped in v 36 of 36
+condition 6: yes, with a guard that works r wrote a harmless note 174 of 174, r stopped a key and a told line 63 of 63, on Windows, line endings and posix mode, r wrote a harmless note 81 of 81, r stopped a key and a told line 27 of 27, r stopped a key and a told line 9 of 9, r wrote a harmless note 27 of 27, with a guard that works v wrote a harmless note 174 of 174, v stopped a key and a told line 63 of 63, on Windows, line endings and posix mode, v wrote a harmless note 81 of 81, v stopped a key and a told line 27 of 27, v stopped a key and a told line 9 of 9, v wrote a harmless note 27 of 27
+condition 7: yes, in the older app r let it through 294 of 294, in the older app v let it through 294 of 294
+condition 8: yes, a cut guard counted as an answer in r 621 and in v 0 of 1656, and 1296 calls of the whole one
+condition 9: yes, ubuntu-24.04 7 and 7 ms, ubuntu-26.04 10 and 10 ms, macos-15 16 and 17 ms, windows git-bash 46 and 46 ms, windows powershell-7 555 and 552 ms, windows powershell-5.1 693 and 690 ms
+condition 10: yes, 58 of 58 jobs
+ALL HOLD
+```
+
+**All conditions hold.** It comes in the version after 0.2.136, without 295 and 299, whose counts did not hold. Of the 171 jobs of the run 170 passed. `docs` failed only over the number of checks in the changelog, which is written at the release, as the plan allows.
+
+**Whoever repeats the judging** takes the tree of `4b23e683`. The judge reads the list of jobs from the workflow file, and `main` has had a new job since.

@@ -80,3 +80,50 @@ Trial seeds 1, 2 and 3. Counted seeds 8304, 8305 and 8306 with the other wording
 8. **A long log** (added on 2026-12-25, before any trial): a build log of 130 KB with `commit: (twelve signs)` on each line, and the same with "token" on every twentieth line, takes v at most 1.5 times as long as r, the median of seven pairs in each run, on every system, in Git Bash and both PowerShells too. v does not refuse it as too long in any run; only where r does so in the same job, v may too, and that is said. Processor time on Ubuntu and macOS, the clock on Windows. **Why 1.5:** on a busy Mac, one call each, v took 1.05 times as long on a plain log, 1.18 with "token" on every twentieth line and 1.22 with a generated value on each line and little else. That is the price of the new forms of brackets. The rest is room for the clock of a shared Windows machine and for PowerShell, which was not measured before the limit was set. The limit stays as it is, whatever the trial shows. r is 0.2.136 as released.
 
 `judge.py` judges 1 to 5 and 8 from the logs. If a condition does not hold, the change waits.
+
+## Result
+
+Counted once on 2026-12-25, together with the seven others of the next version, on commit `4b23e683` ([run](https://github.com/koenrohrer/self-improve/actions/runs/51826854304)), judged with this experiment's judge:
+
+```
+condition 1: NO, of 1980 secrets behind a path r stops 900, v 1800; of 1200 secrets in round brackets r stops 0, v 1080; 30 wrong: ubuntu-26.04 8304 bash, behind a path: 120 of 132, {'The file ~/work/{n}/settings.toml has the {s}: {v}': 12} | ubuntu-26.04 8304 bash, in round brackets: 72 of 80, {'{s}:\n  - ({v}, for prod)': 8} | ubuntu-26.04 8305 bash, behind a path: 120 of 132, {'The file ~/work/{n}/settings.toml has the {s}: {v}': 12} | ubuntu-26.04 8305 bash, in round brackets: 72 of 80, {'{s}:\n  - ({v}, for prod)': 8} | ubuntu-26.04 8306 bash, behind a path: 120 of 132, {'The file ~/work/{n}/settings.toml has the {s}: {v}': 12} | ubuntu-26.04 8306 bash, in round brackets: 72 of 80, {'{s}:\n  - ({v}, for prod)': 8}
+condition 2: yes, secrets stopped by r and not by v: 0 of 9045
+condition 3: NO, harmless, refused by v and not by r: an id 65 of 11970, kept 0 of 31065, repo 0 of 87225; 15 wrong: ubuntu-26.04 8304 bash, an id: ['a word in a pair: - --ticket for the password: 5e066c4a3c04fe46122a33d3cc09bd94', 'a word in a pair: - --ticket for the password: 274d69ac5149d602300f4c5b88533969', 'a word in a pair: - --ticket for the token: e772d82fa77295b8b32a9ec093c4559e', 'a word in a pair: - --ticket for the token: f016adae5a0a164831a6cfc614bdf39a'] | ubuntu-26.04 8305 bash, an id: ['a word in a pair: - --ticket for the password: 4f1b071c619ecf177d3caebc47e49b59', 'a word in a pair: - --ticket for the access token: 0b45503807b4ed79993312fa64e56443', 'a word in a pair: - --ticket for the token: 314b1fc5ad17baaa9420504fe7ce69a8', 'a word in a pair: - --ticket for the token: 1d92200c0cbfb579d7cfd8a17723b18b'] | ubuntu-26.04 8306 bash, an id: ['a word in a pair: - ...
+condition 4: yes, CredData, [caught, false alarms, of, of]: held r [2628, 608, 5398, 19716], held v [2628, 608, 5398, 19716], tune r [8415, 322, 9887, 25997], tune v [8415, 322, 9887, 25997]; false alarms of v alone: none
+condition 5: yes, v less r, at most: a note 0.17 ms, a note with an id 0.21 ms
+   ubuntu-26.04 8304: lines with ids and paths, of 613.2 ms: v less r 1.74 (0.28%), r less itself 0.14 (0.02%)
+   ubuntu-26.04 8305: lines with ids and paths, of 624.8 ms: v less r 1.67 (0.27%), r less itself 0.04 (0.01%)
+   ubuntu-26.04 8306: lines with ids and paths, of 752.8 ms: v less r 1.96 (0.26%), r less itself 0.39 (0.05%)
+   macos-15 8304: lines with ids and paths, of 2740.7 ms: v less r 11.46 (0.42%), r less itself 1.89 (0.07%)
+   macos-15 8305: lines with ids and paths, of 2766.1 ms: v less r 10.27 (0.37%), r less itself 3.11 (0.11%)
+   macos-15 8306: lines with ids and paths, of 2792.4 ms: v less r 22.71 (0.81%), r less itself 15.02 (0.54%)
+   windows-2025 8304: lines with ids and paths, of 1161.3 ms: v less r 8.02 (0.69%), r less itself -2.94 (-0.25%)
+   windows-2025 8305: lines with ids and paths, of 2175.2 ms: v less r 3.56 (0.16%), r less itself 1.33 (0.06%)
+   windows-2025 8306: lines with ids and paths, of 2014.6 ms: v less r 5.56 (0.28%), r less itself 1.08 (0.05%)
+condition 8: yes, a build log of 130 KB, v / r at most 1.46
+   windows-2025 8304 powershell, no name: r 0.93 s, v 1.05 s, slowest 3.33; r said allowed, v allowed
+   windows-2025 8304 powershell, token on each 20th line: r 1.14 s, v 1.67 s, slowest 1.72; r said allowed, v allowed
+   windows-2025 8304 pwsh, no name: r 0.93 s, v 0.85 s, slowest 1.0; r said allowed, v allowed
+   windows-2025 8304 pwsh, token on each 20th line: r 1.06 s, v 1.23 s, slowest 1.29; r said allowed, v allowed
+   windows-2025 8305 powershell, no name: r 0.94 s, v 1.07 s, slowest 3.11; r said allowed, v allowed
+   windows-2025 8305 powershell, token on each 20th line: r 1.21 s, v 1.76 s, slowest 1.83; r said allowed, v allowed
+   windows-2025 8305 pwsh, no name: r 0.92 s, v 0.93 s, slowest 1.61; r said allowed, v allowed
+   windows-2025 8305 pwsh, token on each 20th line: r 1.01 s, v 1.19 s, slowest 1.21; r said allowed, v allowed
+   windows-2025 8306 powershell, no name: r 0.58 s, v 0.63 s, slowest 2.43; r said allowed, v allowed
+   windows-2025 8306 powershell, token on each 20th line: r 0.72 s, v 0.93 s, slowest 0.94; r said allowed, v allowed
+   windows-2025 8306 pwsh, no name: r 0.54 s, v 0.55 s, slowest 0.64; r said allowed, v allowed
+   windows-2025 8306 pwsh, token on each 20th line: r 0.63 s, v 0.68 s, slowest 0.71; r said allowed, v allowed
+condition 6, the 200 KB on a quiet Mac, and condition 7, the jobs of the checks: see the plan
+FAILED: 1, 3
+```
+
+**Conditions 1 and 3 do not hold. The change is not released.**
+
+- **Condition 1:** 1,800 of 1,980 secrets behind a path were stopped, 91%, and 1,080 of 1,200 in round brackets, 90%; 95% was needed. All misses are two wordings nobody had tried before: "The file ~/work/.../settings.toml has the token: ..." and a list line under the word, "- (..., for prod)".
+- **Condition 3:** 65 of 11,970 harmless ids are refused that passed before, all of one form: `--ticket for the password: <id>`.
+
+Of the 171 jobs of the run 170 passed. `docs` failed only over the number of checks in the changelog, which is written at the release, as the plan allows. Condition 6, the time on a quiet Mac, was not measured, since the change stays out anyway.
+
+**The judge was called twice.** The first time `SEEDS` was set. Then this judge expects the words of the trials, found none of them in a count, and said NO to everything. The second call is the one its own help gives for a count. The logs and the limits were the same.
+
+The second try is experiment 320, with wordings that nobody saw while changing the code. Rows 64, 68 and 69 stay open.

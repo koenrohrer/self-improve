@@ -24,3 +24,37 @@ Written on 2026-12-25, before its trial. Nothing here is counted.
 **After the fifth trial,** in which one of three Macs missed condition 5 (30 KB of notes: 13.2 ms longer than 105.8, the limit is a tenth), the check asks once instead of three times for the words that name a secret. The limit stays.
 
 **Seeds.** Trials 51 to 53; the count 8331, 8332 and 8333, which nobody has used.
+
+## Result
+
+Counted once on 2026-12-25, together with the seven others of the next version, on commit `4b23e683` ([run](https://github.com/koenrohrer/self-improve/actions/runs/51826854304)), judged with this experiment's judge:
+
+```
+condition 1: yes, of 102 lines with a value in round brackets r stops at most 0, v at least 99, its scan names at least 99
+condition 2: yes, harmless texts that v refuses: remarks 0 of 1584; that v refuses and r does not: kept texts 0 of 18639, lines of this repo 0 of 21015
+condition 3: yes, of the 40 planted v finds at least 40, with round brackets at least 40
+condition 4: yes, 360 values taken out of a note, from the end of that turn on in no copy but those the scan names
+condition 5: yes, v less r, at most: a note 0.05 ms, a note with a remark 0.07 ms, 30 KB of notes -6.66 ms, 30 KB of code with brackets 12.07 ms, nothing changed 27.5 ms, a note changed by hand 626.8 ms
+condition 8: yes, a build log of 130 KB, v at most ubuntu-26.04 bash 1.12 times, macos-15 bash 1.36 times, windows-2025 bash 0.93 times, windows-2025 powershell 1.21 times, windows-2025 pwsh 1.07 times as long as r
+   windows-2025 8331 powershell, no name: r 0.87 s, v 0.86 s, slowest 3.05; r said allowed, v allowed
+   windows-2025 8331 powershell, token on each 20th line: r 1.05 s, v 1.19 s, slowest 1.2; r said allowed, v allowed
+   windows-2025 8331 pwsh, no name: r 0.79 s, v 0.78 s, slowest 0.92; r said allowed, v allowed
+   windows-2025 8331 pwsh, token on each 20th line: r 0.89 s, v 0.96 s, slowest 0.99; r said allowed, v allowed
+   windows-2025 8332 powershell, no name: r 0.95 s, v 0.92 s, slowest 3.13; r said allowed, v allowed
+   windows-2025 8332 powershell, token on each 20th line: r 1.14 s, v 1.37 s, slowest 1.39; r said allowed, v allowed
+   windows-2025 8332 pwsh, no name: r 0.89 s, v 0.83 s, slowest 1.0; r said allowed, v allowed
+   windows-2025 8332 pwsh, token on each 20th line: r 1.05 s, v 1.06 s, slowest 1.16; r said allowed, v allowed
+   windows-2025 8333 powershell, no name: r 0.72 s, v 0.72 s, slowest 5.42; r said allowed, v allowed
+   windows-2025 8333 powershell, token on each 20th line: r 0.88 s, v 1.05 s, slowest 1.07; r said allowed, v allowed
+   windows-2025 8333 pwsh, no name: r 0.71 s, v 0.67 s, slowest 0.83; r said allowed, v allowed
+   windows-2025 8333 pwsh, token on each 20th line: r 0.78 s, v 0.84 s, slowest 0.87; r said allowed, v allowed
+condition 9: yes, of 32400 texts r stops 6333 and v 8608; stopped by r and not by v: 0
+condition 6, the 200 KB on a quiet Mac, and condition 7, the jobs of the checks: see the plan
+1 TO 5, 8 AND 9 HOLD
+```
+
+**Conditions 1 to 5, 7, 8 and 9 hold. Condition 6 is open:** the time for 200 KB on the owner's Mac at rest is measured once, with seed 8334, before the release. The change goes out only if it holds. It comes in the version after 0.2.136, without 295 and 299, whose counts did not hold.
+
+Of the 171 jobs of the run 170 passed. `docs` failed only over the number of checks in the changelog, which is written at the release, as the plan allows.
+
+**The judge was called twice.** The first time `SEEDS` was set. Then this judge expects the words of the trials, found none of them in a count, and said NO to everything. The second call is the one its own help gives for a count. The logs and the limits were the same.
