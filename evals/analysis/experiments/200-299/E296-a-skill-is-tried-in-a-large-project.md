@@ -138,7 +138,7 @@ condition 6, projects under the limit, and 7, the script checks: experiment 236'
 1 TO 5 HOLD
 ```
 
-The first block is large projects, the second Windows without Git Bash. **All conditions hold.** It comes in the version after 0.2.136, without 295 and 299, whose counts did not hold.
+The first block is large projects, the second Windows without Git Bash. **All conditions hold.** Released in 0.2.137, without 295 and 299, whose counts did not hold.
 
 With the whole project within reach every broken skill was caught, 20 of 20 on each machine, on Linux with `bwrap` too. **Where a part of the project is missing from the copy** (Git Bash, and Linux without a working `bwrap`) 156 of 240 were caught, 65%, and as few as 13 of 20 on one machine. A step that fails there counts as not tried, so no good skill is refused. The plan has no condition for this case, and 18 of 20 is not reached there: row 10 stays open for it.
 

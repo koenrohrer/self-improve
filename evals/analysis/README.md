@@ -1579,19 +1579,21 @@ Experiment 317 (`experiments/300-399/E317-a-repeat-becomes-a-skill-again.md`): W
 
 Experiment 295 (`experiments/200-299/E295-a-path-says-nothing-about-the-key.md`): A path, an option or an earlier argument says nothing about the key behind it: 1,800 of 1,980 such secrets stopped (900 before) and 1,080 of 1,200 in round brackets, 95% needed, and 65 of 11,970 harmless ids newly refused; not released.
 
-Experiment 296 (`experiments/200-299/E296-a-skill-is-tried-in-a-large-project.md`): A new skill is also tried in a project of over 500 MB and on Windows without Git Bash: 20 of 20 broken skills caught on every machine, 0 of 540 good ones refused; where a part of the project is missing from the copy 156 of 240 caught; passed, for the next version.
+Experiment 296 (`experiments/200-299/E296-a-skill-is-tried-in-a-large-project.md`): A new skill is also tried in a project of over 500 MB and on Windows without Git Bash: 20 of 20 broken skills caught on every machine, 0 of 540 good ones refused; where a part of the project is missing from the copy 156 of 240 caught; released in 0.2.137.
 
-Experiment 297 (`experiments/200-299/E297-a-guard-that-ends-without-having-looked.md`): A guard that ends without having looked counts as no answer: 1,098 of 1,098 file edits in the notes folders and 324 of 324 of a `CLAUDE.local.md` stopped, every other write as before; passed, for the next version.
+Experiment 297 (`experiments/200-299/E297-a-guard-that-ends-without-having-looked.md`): A guard that ends without having looked counts as no answer: 1,098 of 1,098 file edits in the notes folders and 324 of 324 of a `CLAUDE.local.md` stopped, every other write as before; released in 0.2.137.
 
 Experiment 299 (`experiments/200-299/E299-what-the-user-said-last-counts.md`): In ask mode what the user said last counts: 0 of 7,569 changes without agreement in the forms the script knows, but 43 of 300 noes missed in phrases its author had not seen (15 allowed, 227 to 267 in 0.2.136) and 3 of 10 requests still done at once (8 needed); not released.
 
-Experiment 300 (`experiments/300-399/E300-the-plugins-own-saves-ask-for-the-sign.md`): The plugin's own saves ask for the guard's sign: with the check cut short 720 harmless texts and 1,032 with a key were not saved, and undo brought a key back in 0 of 72 cases (72 before); passed, for the next version.
+Experiment 300 (`experiments/300-399/E300-the-plugins-own-saves-ask-for-the-sign.md`): The plugin's own saves ask for the guard's sign: with the check cut short 720 harmless texts and 1,032 with a key were not saved, and undo brought a key back in 0 of 72 cases (72 before); released in 0.2.137.
 
-Experiment 304 (`experiments/300-399/E304-a-password-in-round-brackets-again.md`): A password in round brackets, second try: at least 99 of 102 stopped (0 before), 0 of 1,584 harmless remarks refused, a removed value in no copy that is not named; holds on GitHub's machines, the time on a quiet Mac is open.
+Experiment 304 (`experiments/300-399/E304-a-password-in-round-brackets-again.md`): A password in round brackets, second try: at least 99 of 102 stopped (0 before), 0 of 1,584 harmless remarks refused, a removed value in no copy that is not named; 200 KB on a quiet Mac in at most 1,164 ms, 1,485 before; released in 0.2.137.
 
-Experiment 305 (`experiments/300-399/E305-the-guard-looks-for-15-seconds.md`): The secret guard looks for up to 15 seconds, not 7: on busy machines 10 of 108 harmless texts refused as too long, 65 before; no key let through, the slowest answer 21.01 s; passed, for the next version.
+Experiment 305 (`experiments/300-399/E305-the-guard-looks-for-15-seconds.md`): The secret guard looks for up to 15 seconds, not 7: on busy machines 10 of 108 harmless texts refused as too long, 65 before; no key let through, the slowest answer 21.01 s; released in 0.2.137.
 
-Experiment 307 (`experiments/300-399/E307-a-try-never-copies-the-users-own-folder-again.md`): A try of a skill never copies ~/.claude, second try: 0 of 189 (156 before), and still tried in 96 of 96 other folders; passed, for the next version.
+Experiment 307 (`experiments/300-399/E307-a-try-never-copies-the-users-own-folder-again.md`): A try of a skill never copies ~/.claude, second try: 0 of 189 (156 before), and still tried in 96 of 96 other folders; released in 0.2.137.
+
+Experiment 316 (`experiments/300-399/E316-three-names.md`): Naming the three nearest topics where the hook names nothing did not show a gain: with sixty topics the note was followed in 20 of 24 sessions with the names and 19 of 24 without. The right topic was among the names in 20 of 24, but sessions opened the right file without them in 22 of 24. The misses are mostly on Haiku, which opened no file in three sessions with the right name in front of it.
 
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as

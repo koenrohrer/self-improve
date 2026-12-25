@@ -53,8 +53,19 @@ condition 6, the 200 KB on a quiet Mac, and condition 7, the jobs of the checks:
 1 TO 5, 8 AND 9 HOLD
 ```
 
-**Conditions 1 to 5, 7, 8 and 9 hold. Condition 6 is open:** the time for 200 KB on the owner's Mac at rest is measured once, with seed 8334, before the release. The change goes out only if it holds. It comes in the version after 0.2.136, without 295 and 299, whose counts did not hold.
+**All conditions hold.** Released in 0.2.137, without 295 and 299, whose counts did not hold.
 
 Of the 171 jobs of the run 170 passed. `docs` failed only over the number of checks in the changelog, which is written at the release, as the plan allows.
+
+**Condition 6, on the owner's Mac at rest,** measured once after the run, on 2026-12-25 from 14:21 to 14:31, seed 8334, first 0.2.136 and then `ac72c5bb`, the version without 295 and 299. Its `secret-guard.sh` is the same file as in the version counted here (`8abb9c68`).
+
+| 200 KB, 16 texts | 0.2.136 | next version | limit |
+|---|---|---|---|
+| slowest text | 1,485 ms | 1,164 ms | 1,500 |
+| middle text | 847.5 ms | 819 ms | |
+| the four made-up texts | 838 to 843 ms | 922 to 927 ms | 1,500 |
+| a note, slowest of five | 13.3 ms | 12.8 ms | 15 |
+
+So long documents got faster and the made-up texts about a tenth slower. The load of the last minute was 1.43 and 1.48 at the start, where at most 1.5 is asked, and went up to 2.56 and 2.30 while the script ran; the Mac's usual programs were open, and no other test was seen running before the start. The second part had to wait about six minutes for the load to drop. Everything the script printed is in `E304-set/timing-0.2.136.txt` and `E304-set/timing-ac72c5bb.txt`.
 
 **The judge was called twice.** The first time `SEEDS` was set. Then this judge expects the words of the trials, found none of them in a count, and said NO to everything. The second call is the one its own help gives for a count. The logs and the limits were the same.

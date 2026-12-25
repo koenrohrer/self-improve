@@ -1,6 +1,6 @@
 # The version after 0.2.136: what the final join needs
 
-Written on 2026-12-25. **Counted on the same day: 296, 297, 300, 304, 305 and 307 hold, 295 and 299 do not and are out.** For 304 the time on a quiet Mac is still open. The version that goes out is `ac72c5bb` on `side/next-join`, on top of the released 0.2.136 (`0f8c3267`): the counted join `634eb6cb` without those two. Everything below down to "The count" was written before it.
+Written on 2026-12-25. **Counted on the same day: 296, 297, 300, 304, 305 and 307 hold, 295 and 299 do not and are out.** What went out as 0.2.137 is `ac72c5bb` on `side/next-join`, on top of the released 0.2.136 (`0f8c3267`): the counted join `634eb6cb` without those two. Everything below down to "The count" was written before it.
 
 **290 and 298 are not in 0.2.136:** each failed one condition of its count. The join was built on a stack that held both, and 295 (the brackets) and 296 (`try_cp`, `try_private`, and the same in PowerShell) need them. So both come with this version, as second attempts: experiment 307 for 298, first in line (`dev/drafts/try-home/second.md`), and 304 for 290 (`dev/drafts/secret-brackets/second.md`). If 307 fails, 296 cannot go out as it is; if 304 fails, the part of 295 on round brackets cannot.
 
@@ -57,7 +57,7 @@ Run [51826854304](https://github.com/koenrohrer/self-improve/actions/runs/518268
 | Experiment | Verdict |
 |---|---|
 | 296, 297, 300, 305, 307 | hold |
-| 304 | holds; condition 6, the time on a quiet Mac, is still to be measured |
+| 304 | holds, with condition 6, the time on a quiet Mac, measured after the run (below) |
 | 295 | conditions 1 and 3 do not hold: 91% and 90% caught, 95% needed; 65 of 11,970 harmless ids refused |
 | 299 | condition 8 does not hold: 43 of 300 unseen noes missed, 15 allowed; 3 of 10 requests done, 8 needed |
 
@@ -70,9 +70,9 @@ Run [51826854304](https://github.com/koenrohrer/self-improve/actions/runs/518268
 
 **The told lines when time runs out belong to 305, and stay.** In ask mode the guard starts a second script that looks for lines the user told; it is not started when less than 3 of the 15 seconds are left. That script was in 0.2.136 already, and the part was made for condition 4 of 305. Only 299's own part inside that script leaves.
 
-**So what goes out is not to the letter what was counted.** 305, 297, 300, 296 and 307 were counted with 295 and 299 inside; only 304 was counted without 295, but with 299. That is why the checks and the six probes run once more on `ac72c5bb`, with trial seeds (run 51835025541, seeds 7 to 9 and 51 to 53). This is a check of the join, not a second judgement. Its result is added here when the run is through.
+**So what goes out is not to the letter what was counted.** 305, 297, 300, 296 and 307 were counted with 295 and 299 inside; only 304 was counted without 295, but with 299. That is why the checks and the six probes run once more on `ac72c5bb`, with trial seeds (run 51835025541, seeds 7 to 9 and 51 to 53). This is a check of the join, not a second judgement. **All six hold on it,** in every condition a trial can answer: 135 of 136 jobs passed, `docs` failed only over the number of checks in the changelog. 307: 0 of 189 folders copied. 296: at least 20 of 20 broken skills caught, 0 of 540 good ones refused, and again 156 of 240 with a part missing. 304: at least 99 of 102. 305: 5 of 108 harmless texts refused as too long and 45 with 7 seconds, the slowest answer after 16.9 s. 297 and 300: every condition.
 
-On a quiet Mac, `timing.py` with seed 8334 now takes `0f8c3267` and `ac72c5bb` only. For 304 the limits of 281 are asked of `ac72c5bb`.
+On a quiet Mac, `timing.py` with seed 8334 now takes `0f8c3267` and `ac72c5bb` only. For 304 the limits of 281 are asked of `ac72c5bb`. **Measured once on 2026-12-25, both hold:** the slowest text took 1,164 ms with `ac72c5bb` and 1,485 ms with `0f8c3267`, the limit is 1,500; the numbers are under the plan of 304.
 
 ## Texts for the work list
 

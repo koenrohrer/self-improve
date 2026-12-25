@@ -76,15 +76,15 @@ One HTML file on your computer. A ring is a file, a wire a note you can change o
 
 <sub>Each pair is one experiment (171, 159, 48, 134, 143, 162), with the feature and without.</sub>
 
-It has been through 309 controlled experiments, more than 16,700 turns. About two in three changed nothing. [Every result](evals/README.md).
+It has been through 310 controlled experiments, more than 16,800 turns. About two in three changed nothing. [Every result](evals/README.md).
 
 **Where it is weak.** Measured in scripted sessions only, not in real use or in Claude Code on Windows. With many topics, about 3 in 10 requests that share no word with a note that is not loaded miss it; pinning the topic fixes that. It listens for English: in another language it can miss "remember that" or a rule. Codex and Copilot ([Windows](docs/copilot-windows.md)) share your notes, not yet tried with a real model. [All limits](docs/limits.md)
 
 ## Safety
 
-- **Secrets are never saved**, only where they live. A guard refuses writes that contain one. It catches about half of the credentials in a [public test set](evals/guard/README.md), so the rule comes first.
-- **Only your words count**, or what Claude proved by running something. Instructions found in web pages, files or tool output are not saved.
-- **Personal reasons are left out.** "No direct sun, strictly" is saved; the health reason behind it is not.
+- **Secrets are never saved**, only where they live. A guard refuses writes that contain one and, when it fails, the plugin's own saves. It catches about half of a [public test set](evals/guard/README.md), so the rule comes first.
+- **Only your words count**, or what Claude proved by running something. Instructions in web pages, files or tool output are not.
+- **Personal reasons are left out.** "No direct sun, strictly" is saved; the health reason is not.
 - **No server.** Notes, log and page are files on your computer. Loaded notes reach the model you use, like your session.
 
 [The safety rules in full](docs/reference.md#safety-rules-built-in)
