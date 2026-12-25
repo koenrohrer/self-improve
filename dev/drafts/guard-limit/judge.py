@@ -1,4 +1,4 @@
-"""Experiment 301: python3 judge.py <folder>. Applies the conditions of plan.md to the logs in the folder, one per job and named after it, as GitHub gives them for a whole run ("12_guard-limit macos-15, 9721.txt").
+"""Experiment 305: python3 judge.py <folder>. Applies the conditions of plan.md to the logs in the folder, one per job and named after it, as GitHub gives them for a whole run ("12_guard-limit macos-15, 9721.txt").
 The jobs of checks.yml are judged too, so their logs belong in the same folder. For a trial with other seeds: SEEDS="1 2 3"."""
 import functools, itertools, json, os, re, statistics, sys
 from pathlib import Path

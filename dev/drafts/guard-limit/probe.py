@@ -1,4 +1,4 @@
-"""Experiment 301: python3 -I probe.py <plugin of r> <plugin of v>, with SEED. The guard's hook for a notes file, run in the shells of this computer as the app runs it, while other processes keep the machine busy.
+"""Experiment 305: python3 -I probe.py <plugin of r> <plugin of v>, with SEED. The guard's hook for a notes file, run in the shells of this computer as the app runs it, while other processes keep the machine busy.
 On GitHub's machines only: with LOADS "0 2 4" it runs up to four busy processes for each core. Made-up homes, made-up keys, no app and no model. One JSON line per question: what the guard said and how long it took. Never a text.
 "harmless": 200 KB of ordinary note lines. "key": the same with a made-up key at its end. "told": the same in ask mode, over a file with a line the user told. "too long": 1.9 MB that no limit is enough for, with a key at its end.
 Only on a machine at rest: "note", one short note; "own save", the too long text as the plugin asks before it saves; "copilot", the same as Copilot asks on Windows."""

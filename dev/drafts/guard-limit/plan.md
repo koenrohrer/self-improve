@@ -1,4 +1,4 @@
-# Experiment 301: the secret guard looks for up to 15 seconds, not 7 (draft)
+# Experiment 305: the secret guard looks for up to 15 seconds, not 7 (draft)
 
 About row 13 of `dev/IMPROVEMENTS.md`, for a version after 0.2.136. Written on 2026-12-25, before any run on GitHub. The owner has agreed that this experiment is planned, on GitHub's machines only. Nothing is released by it without the conditions below.
 

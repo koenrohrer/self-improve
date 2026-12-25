@@ -7,11 +7,11 @@ Written on 2026-12-25, before its trial. Nothing here is counted.
 **What is different now.**
 - `unwrap_round` first leaves out every line but those with the name of a secret and the one behind each: no other bracket can count. Compared on 24,000 made-up texts of brackets, names and breaks: nothing is missed, and two texts with a bracket that never closes are read more strictly.
 - The loop over the lines in `find_secret` no longer sets and unsets an option of bash for each line.
-- In Claude Code the check has 15 seconds instead of 7 (experiment 301).
+- In Claude Code the check has 15 seconds instead of 7 (experiment 305).
 
 **What that gave,** on Linux, processor time against the version without brackets: the log without the name of a secret 1.4 times (1.6 before), the one with "token" 1.84 and 1.88 times (2.0 before). The second is mostly the rules themselves, which have to read each value that stands behind a name. A shortcut that skipped values whose name stands before an earlier ":" was tried and taken back: it let 11 of 552 made-up passwords through, such as "pwd is (...)" behind another ":".
 
-**So it depends on 301.** Without the longer limit a slow Mac may refuse such a log again. If 301 does not hold, condition 8 is judged on the join with 7 seconds.
+**So it depends on 305.** Without the longer limit a slow Mac may refuse such a log again. If 305 does not hold, condition 8 is judged on the join with 7 seconds.
 
 **Arms.** r: the released 0.2.136. v: the join, its commit named here before the count. It holds experiment 295 as well, which reads names behind paths: that costs time too and is part of what is judged.
 
