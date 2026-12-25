@@ -12,7 +12,7 @@ The owner said yes to this on 2026-12-24, for file edits in the notes folders on
 
 Claude Code's public documentation, read on 2026-12-24:
 - `"onFailure": "block"` on a hook stops the action when the hook cannot start, ends with an exit code other than 0 or 2, or reaches its time limit; since 2.1.295 (https://code.claude.com/docs/en/hooks#block-the-action-when-a-hook-fails).
-- `"if"` limits a hook to a path, with the syntax of a permission rule, for Read, Edit, Write and NotebookEdit; `~/` is the home folder and `//` the root of the disk (https://code.claude.com/docs/en/hooks-guide, https://code.claude.com/docs/en/permissions#read-and-edit). It is older than `onFailure`, so no version blocks without knowing the path.
+- `"if"` limits a hook to a path, with the syntax of a permission rule, for Read, Edit, Write and NotebookEdit; `~/` is the home folder and `//` the root of the disk (https://code.claude.com/docs/en/hooks-guide, https://code.claude.com/docs/en/permissions#read-and-edit). It came with 2.1.85 and `~/` matches since 2.1.176 (https://code.claude.com/docs/en/changelog), so no version blocks without knowing the path.
 - What an older version does with a field it does not know is not written there. It is part of the count: 2.1.290.
 
 ## Arms
@@ -24,11 +24,14 @@ Claude Code's public documentation, read on 2026-12-24:
 
 ## Seen before the plan
 
-Trial 1 ([run](https://github.com/koenrohrer/self-improve/actions/runs/51686196755), seed 1, Claude Code 2.1.358, seven machines, the Mac not finished when this was written):
+Trial 1 ([run](https://github.com/koenrohrer/self-improve/actions/runs/51686196755), seed 1, Claude Code 2.1.358, seven machines):
 - With the guard hanging, missing, ending with an error or not a script, v stopped every edit of a notes file and r none. Every other write went through in both. In 2.1.290 v did the same as r everywhere.
 - The guard for an edit of a notes file, r and v: 9 and 10, 8 and 9 ms on Ubuntu, 50 and 62 in Git Bash, 491 and 578 in PowerShell 7, 523 and 638 in 5.1. That is where the limit of condition 7 comes from.
 - A script check of mine expected too much: in a posix shell a guard that is not a script ends the shell with 2, in r too. Claude Code does not start Git Bash that way.
 - Added after it: a home where `~/.claude/rules` is a link, and a stricter reading of what the app says about a failed hook.
+
+Trial 2, after the conditions were written ([run](https://github.com/koenrohrer/self-improve/actions/runs/51688209760), seeds 2 and 3, `judge.py`): every condition held. With no answer v stopped 584 of 584 edits of notes files and r none; 924 of 924 other writes went through in each. The guard in r and v: 9 and 9, 10 and 10.5 ms on Ubuntu, 13.5 and 16.5 on the Mac, 43 and 48 in Git Bash, 374.5 and 441.5 in PowerShell 7, 478 and 599.5 in 5.1.
+The judge was given seven doctored copies of these logs, one fault in each, and refused every one.
 
 ## Counting
 
