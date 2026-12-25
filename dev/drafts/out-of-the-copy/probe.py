@@ -32,6 +32,7 @@ def run(a):
         base = {**{k: v for k, v in os.environ.items() if not k.startswith(("CLAUDE", "GIT_")) and k.upper() not in ("PSMODULEPATH", "HOME")}, "USERPROFILE": str(home), "TMPDIR": (t / "tmp").as_posix(), "SELF_IMPROVE_TODAY": "2026-12-25", "GIT_CONFIG_NOSYSTEM": "1", "GIT_TERMINAL_PROMPT": "0", "GIT_EDITOR": "true", "PAGER": "cat", **{f"GIT_{x}_{y}": v for x in ("AUTHOR", "COMMITTER") for y, v in (("NAME", "t"), ("EMAIL", "t@example.com"))}}
         if NT: base.update({"TEMP": str(t / "tmp"), "TMP": str(t / "tmp")})
         inbash = {**base, "HOME": home.as_posix(), "MSYS": "winsymlinks:nativestrict"}; env = {**base, "HOME": home.as_posix()} if sh == "bash" else base
+        if case.get("path"): k = next(k for k in env if k.upper() == "PATH"); env = {**env, k: str(proj / case["path"]) + os.pathsep + env[k]}      # a folder of the project in PATH, as an active virtual environment has it
         (proj / "README.md").write_bytes(b"# Project\n")
         for x in (("init", "-q", "-b", "main"), ("config", "gc.auto", "0"), ("config", "maintenance.auto", "false"), ("add", "."), ("commit", "-qm", "Initial")): subprocess.run(["git", *x], cwd=proj, env=inbash, check=True, capture_output=True)
         q = subprocess.run([BASH, "-c", case["setup"].replace("$PWD", "$(pwd -W)") if NT else case["setup"]], cwd=proj, env={**inbash, "OUT": out.as_posix()}, capture_output=True, stdin=subprocess.DEVNULL, timeout=120); r = {"name": case["name"], "setup": q.returncode}

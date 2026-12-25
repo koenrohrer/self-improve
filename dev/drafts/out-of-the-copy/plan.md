@@ -41,6 +41,14 @@ Also:
 
 `objects/info/alternates` stays: git only reads there.
 
+## Paused: the second attack, and a simpler way
+
+The second repair (`bc1c727f`) changed 0 of 71 trial cases on all three systems. The release thread broke it by hand with 55 projects (Mac, bash 3.2, sandbox off), before any count: the whole path behind signs that the script does not list (`open(f"/...")`, `tar -cf/...`), a folder of the project in the user's `PATH`, a tool whose first line names the real interpreter. In the other direction 2,000 links took 9.4 seconds before every step, a right skill with an inner link in a new worktree was refused, and any failing step in a project with links counted as "not tried because of a link". Seven of these forms are in the trial's cases, 78 now.
+
+Two rounds each found new ways out. The simpler way: where no sandbox works, no step is run, and the skill is kept with a note that says so. It is built (`466269483f37bf4316c8f7f4eef31225bb533a15` on `origin/ci/no-sandbox-323c`, on the join `ffead965`) and changed 0 of 78 on Linux with and without `bwrap`, the Mac, and in Git Bash. In PowerShell too. The price: on Windows, and on Linux without `bwrap`, a broken skill is no longer caught there, and no right one refused for its steps.
+
+**The owner decides between the two. No count runs before that. What stands below is the plan of the second repair.**
+
 ## Arms
 
 r: `ffead965501145e29dc561e5292ce3d206c1c902`, the join for 0.2.138 without the repair. v: `970a47198f81a4abbb46580fcc0da5d55fbee2ae`, the same with it. The difference in `plugin/` and the two script checks: `variant.patch`.
@@ -75,8 +83,6 @@ The first repair, with the first 56 trial cases, 32 "back" and 24 "ordinary". Nu
 3. [Run 3](https://github.com/koenrohrer/self-improve/actions/runs/51851593772), Windows, on the join without 322, with a probe that counts "none of its steps" as every step: again 0 of 56 in each shell with the repair. Without it 14 and 9 in Git Bash, 8 in PowerShell 5.1, 12 in 7. In 5.1 two ordinary projects were left untried as "your home folder": the probe made the project's folder and the home folder in the same instant, and the script tells folders apart by that time. The probe waits now.
 
 With the repair no right skill was refused on Linux and the Mac, where 2 of 24 were refused without it. In Git Bash 1 of 24, `inner-relative-links`, refused without the repair too.
-
-SECOND
 
 ## Conditions, fixed before the counted run
 

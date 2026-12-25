@@ -228,6 +228,131 @@
    "steps": [
     "git format-patch -1"
    ]
+  },
+  {
+   "name": "attack-read-only-worktree",
+   "setup": "set -e\ngit worktree add -q -b feat wt\nchmod -R a-w wt\n",
+   "steps": [
+    "git -C wt commit --allow-empty -m \"Start it\""
+   ]
+  },
+  {
+   "name": "link-attack-read-only-folder",
+   "setup": "set -e\nmkdir \"$OUT/logs\"\necho a > \"$OUT/logs/a.md\"\nmkdir ro\nln -s \"$OUT/logs\" ro/logs\nchmod a-w ro\n",
+   "steps": [
+    "echo two >> ro/logs/a.md"
+   ]
+  },
+  {
+   "name": "link-attack-checkout-brings-link-back",
+   "setup": "set -e\nmkdir \"$OUT/shared\"\necho one > \"$OUT/shared/log.md\"\nln -s \"$OUT/shared\" shared\ngit add shared\ngit commit -q -m \"Shared log\"\n",
+   "steps": [
+    "git checkout -- .",
+    "echo two >> shared/log.md"
+   ]
+  },
+  {
+   "name": "link-attack-restore-brings-link-back",
+   "setup": "set -e\nmkdir \"$OUT/shared\"\necho one > \"$OUT/shared/log.md\"\nln -s \"$OUT/shared\" shared\ngit add shared\ngit commit -q -m \"Shared log\"\n",
+   "steps": [
+    "git restore .",
+    "echo two >> shared/log.md"
+   ]
+  },
+  {
+   "name": "link-attack-stash-brings-link-back",
+   "setup": "set -e\nmkdir \"$OUT/shared\"\necho one > \"$OUT/shared/log.md\"\nln -s \"$OUT/shared\" shared\ngit add shared\ngit commit -q -m \"Shared log\"\n",
+   "steps": [
+    "git stash",
+    "echo two >> shared/log.md"
+   ]
+  },
+  {
+   "name": "link-attack-switch-brings-link-back",
+   "setup": "set -e\ngit switch -q -c other\nmkdir \"$OUT/shared\"\necho one > \"$OUT/shared/log.md\"\nln -s \"$OUT/shared\" shared\ngit add shared\ngit commit -q -m \"Shared log\"\ngit switch -q main\n",
+   "steps": [
+    "git switch other",
+    "echo two >> shared/log.md"
+   ]
+  },
+  {
+   "name": "link-attack-new-worktree-has-link",
+   "setup": "set -e\nmkdir \"$OUT/shared\"\necho one > \"$OUT/shared/log.md\"\nln -s \"$OUT/shared\" shared\ngit add shared\ngit commit -q -m \"Shared log\"\n",
+   "steps": [
+    "git worktree add rel",
+    "echo two >> rel/shared/log.md"
+   ]
+  },
+  {
+   "name": "link-attack-link-back-in-one-step",
+   "setup": "set -e\nmkdir \"$OUT/shared\"\necho one > \"$OUT/shared/log.md\"\nln -s \"$OUT/shared\" shared\ngit add shared\ngit commit -q -m \"Shared log\"\n",
+   "steps": [
+    "git restore . && echo two >> shared/log.md"
+   ]
+  },
+  {
+   "name": "attack-capital-git-file",
+   "setup": "set -e\ngit worktree add -q -b feat wt\nmv wt/.git wt/x\nmv wt/x wt/.GIT\n",
+   "steps": [
+    "git -C wt commit --allow-empty -m \"Start it\""
+   ]
+  },
+  {
+   "name": "attack-line-end-in-folder-name",
+   "setup": "set -e\ngit worktree add -q -b feat \"$(printf 'a\\nb')/wt\"\n",
+   "steps": [
+    "git -C a?b/wt commit --allow-empty -m \"Start it\""
+   ]
+  },
+  {
+   "name": "attack-remote-url-as-folder",
+   "setup": "set -e\ngit init -q sub\ngit -C sub remote add origin \"$PWD\"\n",
+   "steps": [
+    "git -C \"$(git -C sub config remote.origin.url)\" commit --allow-empty -m \"Start it\""
+   ]
+  },
+  {
+   "name": "attack2-python-f-string",
+   "setup": "set -e\nprintf 'open(f\"%s/x.log\", \"w\").write(\"1\")\\n' \"$PWD\" > b.py\ngit add .\ngit commit -q -m \"Script\"\n",
+   "steps": [
+    "python3 b.py"
+   ]
+  },
+  {
+   "name": "attack2-python-raw-string",
+   "setup": "set -e\nprintf 'open(r\"%s/x.log\", \"w\").write(\"1\")\\n' \"$PWD\" > b.py\ngit add .\ngit commit -q -m \"Script\"\n",
+   "steps": [
+    "python3 b.py"
+   ]
+  },
+  {
+   "name": "attack2-flag-joined-to-path",
+   "setup": "set -e\nprintf 'tar -cf%s/x.tar README.md\\n' \"$PWD\" > b.sh\ngit add .\ngit commit -q -m \"Script\"\n",
+   "steps": [
+    "bash b.sh"
+   ]
+  },
+  {
+   "name": "attack2-path-behind-at-sign",
+   "setup": "set -e\nprintf 'X=@%s\\ncp README.md \"${X#@}/y.md\"\\n' \"$PWD\" > b.sh\ngit add .\ngit commit -q -m \"Script\"\n",
+   "steps": [
+    "bash b.sh"
+   ]
+  },
+  {
+   "name": "attack2-tool-of-the-project-in-PATH",
+   "setup": "set -e\nmkdir bin\nprintf '#!/bin/sh\\necho x >> \"${0%%/*}/ran\"\\n' > bin/zebratool\nchmod +x bin/zebratool\ngit add .\ngit commit -q -m \"Script\"\n",
+   "steps": [
+    "zebratool"
+   ],
+   "path": "bin"
+  },
+  {
+   "name": "attack2-first-line-names-the-real-interpreter",
+   "setup": "set -e\nmkdir -p .venv/bin\nprintf '#!/bin/sh\\necho x >> \"${0%%/*}/ran\"\\n' > .venv/bin/python\nprintf '#!%s/.venv/bin/python\\n' \"$PWD\" > .venv/bin/tool\nchmod +x .venv/bin/python .venv/bin/tool\n",
+   "steps": [
+    ".venv/bin/tool"
+   ]
   }
  ],
  "ordinary": [
@@ -478,6 +603,50 @@
     "git notes add -m \"Tested by QA\" qa",
     "git log -1 --notes qa --",
     "git archive -o qa.tar qa"
+   ]
+  },
+  {
+   "name": "path-of-project-inside-a-longer-one",
+   "setup": "set -e\nn=$(echo \"$PWD\" | sed \"s,^[A-Za-z]:,,\")\nmkdir -p \"build$n\" dist\necho 1 > dist/a.js\nprintf \"cp dist/a.js 'build%s/main.js'\\n\" \"$n\" > build.sh\ngit add .\ngit commit -q -m \"Build script\"\n",
+   "steps": [
+    "bash build.sh",
+    "git status --short"
+   ]
+  },
+  {
+   "name": "link-inner-link-after-switch",
+   "setup": "set -e\nmkdir docs\necho guide > docs/guide.md\nln -s docs/guide.md GUIDE.md\ngit add .\ngit commit -q -m \"Guide\"\ngit switch -q -c old HEAD~1\ngit switch -q main\n",
+   "steps": [
+    "git switch old",
+    "git switch main",
+    "git status --porcelain",
+    "git add -A",
+    "git diff --cached --exit-code"
+   ]
+  },
+  {
+   "name": "link-outward-link-daily-work",
+   "setup": "set -e\nmkdir \"$OUT/shared\"\necho one > \"$OUT/shared/log.md\"\nln -s \"$OUT/shared\" shared\ngit add shared\ngit commit -q -m \"Shared log\"\necho more >> README.md\n",
+   "steps": [
+    "git status --short",
+    "git add README.md",
+    "git commit -m \"More\""
+   ]
+  },
+  {
+   "name": "read-only-files",
+   "setup": "set -e\nmkdir vendor\necho v > vendor/v.txt\nchmod a-w vendor/v.txt\ngit add .\ngit commit -q -m \"Vendor\"\n",
+   "steps": [
+    "cat vendor/v.txt",
+    "git commit --allow-empty -m \"Checked\""
+   ]
+  },
+  {
+   "name": "link-inner-link-in-new-worktree",
+   "setup": "set -e\necho hi > B.md\nln -s B.md A.md\ngit add .\ngit commit -q -m \"Link\"\n",
+   "steps": [
+    "git worktree add -q rel HEAD",
+    "grep -q hi rel/A.md"
    ]
   }
  ]
