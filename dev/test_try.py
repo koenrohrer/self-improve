@@ -182,6 +182,14 @@ ok("what stands behind VAR=value, or is the rest of a name, is no argument", [in
 ok("a skill's own script that was run from such a folder counts as run", inner('RAN=("bash /srv/voil\u00e0/x/a.sh"); try_known "bash ~/.claude/skills/x/a.sh"; echo $?') == "0")
 ok("a copy inside of such a folder does not reach out, one to another folder does", inner('for x in "$@"; do [[ $x =~ $TRY_RM ]]; printf $?; done', "cp dati\u00e0/x out", "cp x /srv/dati\u00e0") == "10")
 ok("a command behind VAR=value in a step's text is found whole", inner('SC=(); try_spans 0 "Run \\`K=/srv/voil\u00e0/x make all\\`."; printf %s "${SC[0]:-}"') == "K=/srv/voil\u00e0/x make all")
+# a name that ends in .exe, .cmd or .bat, as Windows has it, is the bare name wherever a list of names is asked
+OUT = 'TRY_DIR=/none; TRY_CWD="$PWD"; BOX=(); for x in "$@"; do try_out "$x"; printf $?; done'
+ok("it reaches out like the bare name", inner(OUT, *(x := ["curl.exe example.com/x", "/c/Windows/System32/curl.exe example.com/x", "CURL.EXE example.com/x", "'C:/Program Files/x/ssh.exe' host uptime", '"C:\\Program Files\\x\\scp.Exe" a host:/x', "git.exe fetch", "X=1 wget.exe example.com", "true && gh.exe release list", "npm.cmd publish", "gcloud.cmd run x", "rm.exe -r x"])) == "0" * len(x), inner(OUT, *x))
+ok("a file of such a name reaches nowhere", inner(OUT, *(x := ["ls dist/tool.exe", "cat curl.exe.txt", "python.exe build.py", "cp a.exe b.exe"])) == "1" * len(x), inner(OUT, *x))
+for f, s in {"bin/up": "#!/bin/sh\ncurl.exe example.com/up\n", "bin/far": "#!/bin/sh\nRM.EXE -r /srv/x\n", "bin/plain": "curl example.com/up\n", "package.json": '{\n  "scripts": {\n    "ship": "vercel.cmd --prod"\n  }\n}\n'}.items(): (b.proj / f).write_bytes(s.encode())
+ok("also in a script, and in one that such a name starts", inner(OUT, *(x := ["bin/up", "bin/far", "bash.exe bin/plain", "'C:/Program Files/Git/bin/bash.exe' bin/plain", "make.exe ship", "npm.cmd run ship"])) == "0" * len(x), inner(OUT, *x))
+ok("an input stands for no script behind such a name", [inner('try_arg "$1"; echo $?', x) for x in ("python.exe ", '"C:/x y/python.exe" ', "/c/x/PYTHON.EXE ", "env.exe X=1 ", "npm.cmd run ", "python.exe a.py ", "git.exe tag ")] == ["1", "1", "1", "1", "1", "0", "0"], [inner('try_arg "$1"; echo $?', x) for x in ("python.exe ", '"C:/x y/python.exe" ', "/c/x/PYTHON.EXE ", "env.exe X=1 ", "npm.cmd run ", "python.exe a.py ", "git.exe tag ")])
+ok("it only reads where the bare name does", inner('for x in "$@"; do try_looks "$x"; printf $?; done', "git.exe log --oneline", "ls -l 'dist/a.exe' | GREP.EXE x", "bin/git.exe log", "git.exe log --output=x", '"/x/git.exe" log') == "00111")
 bad = [r for r in results if not r[1]]
 for name, good, detail in bad: print("FAIL", name, "\n    ", detail.strip()[:900])
 print(f"{len(results) - len(bad)}/{len(results)} passed"); sys.exit(1 if bad else 0)
