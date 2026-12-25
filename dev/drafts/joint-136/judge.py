@@ -59,8 +59,8 @@ def main():
     (logs / "jobs.json").write_bytes((out / f"jobs-{attempt}.json").read_bytes())
     names, wrong = checks(tree, logs); n = len(names); print(f"{run['kind']}, jobs of the checks: {n - len(wrong)} of {n}" + (", wrong: " + " | ".join(wrong) if wrong else "")); bad = []
     for e, p in run["pieces"].items():
-        q = subprocess.run([sys.executable, "-I", str(tree / "dev/drafts" / p["draft"] / "judge.py"), str(logs), *p["args"]], capture_output=True, env={**os.environ, "SEEDS": p["seeds"], **p["env"]}); said = q.stdout.decode(errors="replace") + q.stderr.decode(errors="replace")
-        holds = q.returncode == 0 and said.rstrip().endswith("ALL HOLD") and "condition 1: yes" in said and not wrong; bad += [] if holds else [e]
+        q = subprocess.run([sys.executable, "-I", str(tree / "dev/drafts" / p["draft"] / "judge.py"), str(logs), *p["args"]], capture_output=True, env={**{k: v for k, v in os.environ.items() if k != "SEEDS"}, **({} if run["kind"] == "count" else {"SEEDS": p["seeds"]}), **p["env"]}); said = q.stdout.decode(errors="replace") + q.stderr.decode(errors="replace")
+        holds = q.returncode == 0 and said.rstrip().endswith("\n" + p["ends"]) and "condition 1: yes" in said and not wrong; bad += [] if holds else [e]
         (out / f"judge-{e}-{attempt}.txt").write_text(said, encoding="utf-8"); print(f"\n== {e}, seeds {p['seeds']}: {'holds' if holds else 'DOES NOT HOLD'}"); print("\n".join(l[:900] for l in said.rstrip().splitlines()))
     print("\n" + (f"NOT: {', '.join(bad)}" if bad else "every experiment holds")); sys.exit(bool(bad))
 if __name__ == "__main__": main()

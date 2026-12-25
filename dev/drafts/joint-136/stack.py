@@ -1,11 +1,12 @@
 """Builds the stack and the "stack without one change" that some experiments need as r. Nothing is pushed.
-  python3 dev/drafts/joint-136/stack.py <new folder> [commit ...]      the commits: changes that need no such r, each comes in by its own merge
-BASE holds 288 and 289. ALONE are the changes whose plan lists every file that differs: each r is BASE, the commits and all of ALONE but that one. V is the merge of these r, so each r is an ancestor of V.
+  python3 dev/drafts/joint-136/stack.py <new folder> [commit ...]      the commits: more changes that need no such r, besides OTHERS; each comes in by its own merge
+BASE holds 288 and 289. OTHERS and the commits given come on top of it. ALONE are the changes whose plan lists every file that differs: each r is BASE, those and all of ALONE but that one. V is the merge of these r, so each r is an ancestor of V.
 Last this branch comes in, for main, the plans and these scripts. The conflicts that resolve.py knows are solved; at any other it stops, with the worktree as it is.
 Then: write V and the r it prints into count.py and the plans, and run the checks."""
 import re, subprocess, sys
 from pathlib import Path
-BASE = "cb01a6ba"; ALONE = {287: "a8accddb", 291: "49fdef7d"}; HERE = Path(__file__).resolve().parent
+BASE = "cb01a6ba"; OTHERS = ["e4b192d1"]; ALONE = {287: "a8accddb", 291: "49fdef7d"}      # e4b192d1: 290, the secret checks
+HERE = Path(__file__).resolve().parent
 def git(*a, at, ok=(0,)):
     p = subprocess.run(["git", "-c", "core.fsmonitor=false", "-c", "core.hooksPath=/dev/null", *a], cwd=at, capture_output=True); assert p.returncode in ok, (a, (p.stdout + p.stderr).decode()[-600:]); return p.stdout.decode().strip()
 def merge(to, commit, why):
@@ -17,7 +18,7 @@ def merge(to, commit, why):
 def main():
     to = Path(sys.argv[1]).resolve(); assert not to.exists(), f"{to} is there already"; top = git("rev-parse", "HEAD", at=HERE); assert not git("status", "--porcelain", "--untracked-files=no", at=HERE), "commit first"
     git("worktree", "add", "-q", "--detach", str(to), BASE, at=HERE); base = BASE; r = {}
-    for c in sys.argv[2:]: base = merge(to, c, f"Stack for 0.2.136: {git('log', '-1', '--format=%s', c, at=to)}")
+    for c in [*OTHERS, *sys.argv[2:]]: base = merge(to, c, f"Stack for 0.2.136: {git('log', '-1', '--format=%s', c, at=to)}")
     for n in ALONE:
         git("checkout", "-q", "--detach", base, at=to)
         for m, c in ALONE.items():
