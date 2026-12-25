@@ -1,4 +1,4 @@
-# self-improve helper, one part: which topics that are not loaded a request is about, also when it says so in other words than the notes do. si.sh loads it and says for which commands.
+# self-improve helper, one part: which notes a request is about, for topics that are not loaded also when it says so in other words than the notes do. si.sh loads it and says for which commands.
 # Claude gives eight such requests when it saves a note (--with). Their words stand beside the notes in $RELATED and never in them, one line per note: topic,
 # a list that only 0.2.132 took, the words, the note. A line goes when its note goes, however that happened, so nothing of a removed note stays.
 # A word counts the more, the fewer topics have it, and 100 points within one note name its topic, more in a long request. The weights are in the index: see RELATED_INDEX.
@@ -64,6 +64,97 @@ related_fit() {  # looks the request up in the index below -> names: the topic o
     done
   done
   for n in "${!at[@]}"; do [ "${at[$n]}" -ge 60 ] && fits+="${names[$n]}:${at[$n]} "; done
+}
+
+# For the track record (lib/track.sh); here, so that a request does not have to read that part
+topic_hit() {  # is the request (flat2, words between blanks) about the topic kname: it has its name, or two of its telling words (kwords)? The caller has case switched off
+  # A word counts with or without a plural s ("postmortem" for the topic postmortems), and once: a keys file written before 0.2.64 may still hold both forms.
+  local kw khits=0 kdone=" "
+  [[ $flat2 == *" $kname "* || $flat2 == *" ${kname//-/ } "* || $flat2 == *" ${kname}s "* || $flat2 == *" ${kname%s} "* ]] && return 0
+  for kw in $kwords; do
+    [[ $flat2 == *" ${kw%s}"* && $kdone != *" ${kw%s} "* ]] && [[ $flat2 == *" $kw "* || $flat2 == *" ${kw}s "* || $flat2 == *" ${kw%s} "* ]] && { khits=$((khits + 1)); kdone+="${kw%s} "; }
+  done
+  [ "$khits" -ge 2 ]
+}
+track_came() {  # the end of the prompt hook (its variables): write down what this request was about: came, what the hook has named itself, and the loaded topics. No program is started
+  local found="" w all="$flat2"
+  read_lines "$SI/track.keys"; [ -n "$flat2" ] || [ "${#L[@]}" = 0 ] || { flat_words; all="$flat2"; }
+  [ -z "$SAID" ] || [ "${#L[@]}" = 0 ] || { each_once "$flat2"; all="$OUT"; }
+  shopt -s nocasematch
+  # Which words of the request are in the file at all? None: done. One: it can only be the name of a topic, since other words count from two on
+  kwords=" ${L[*]} "; for w in $all; do [ "${#w}" = 1 ] || w="${w%[sS]}"; [[ $kwords == *[$' \t-']"$w"[$' \ts-']* && $w != "$found" ]] || continue; [ -z "$found" ] || { found="*"; break; }; found="$w"; done
+  [ -n "$found" ] || L=()
+  for kline in "${L[@]}"; do
+    [[ $kline == $found* ]] || continue
+    kname="${kline%%$'\t'*}"; kwords="${kline#*$'\t'}"
+    [[ $kname != */* || $cwd/ == "${kname%CLAUDE.local.md}"* ]] && topic_hit || continue        # notes of one repo count there only
+    [[ $kname == */* ]] || [ -f "$RULES/$kname.md" ] && came+=$'\t'"$kname"        # the file asked for last: a look at one is slow on Windows
+  done
+  shopt -u nocasematch
+  [ -n "$came" ] && [ -d "$SI" ] && is_date "$T" && printf '%s\n' "$T$came" >> "$SI/track.new" 2>/dev/null
+}
+
+told_touch() {  # told_touch PROMPT DIR -> TT: the told line that shares most words with the request (two at least), TTN: how many other lines do
+  # Runs on every request until it has spoken once in a session, so it must cost next to nothing: no git, no
+  # search of the repo, and the words of the told lines are kept in a small file (told.cache) that is rebuilt only
+  # when a notes file is newer than it or the set of notes files changed. The repo's own notes come first.
+  local prompt="$1" dir="$2" f line k n best=0 i sig="" cache="$SI/told.cache" fresh=1 first="" files=() raw=() low=()
+  TT=""; TTN=0
+  [ -n "$prompt" ] || return 0
+  local top="${dir%/}" up
+  up="$top"
+  while [ -n "$up" ] && [ ! -e "$up/.git" ]; do [[ $up == */* ]] || { up=""; break; }; up="${up%/*}"; done
+  [ -n "$up" ] && top="$up"
+  for f in "$top/CLAUDE.local.md" "$RULES"/*.md "$COLD"/*.md; do
+    [ -f "$f" ] || continue
+    case "${f##*/}" in self-improve-index.md|self-improve-state.md) continue ;; esac
+    files+=("$f"); sig+="$f|"
+  done
+  [ ${#files[@]} -gt 0 ] || return 0
+  if [ -f "$cache" ]; then
+    IFS= read -r first < "$cache" || true
+    [ "$first" = "$sig" ] || fresh=0
+    if [ $fresh = 1 ]; then for f in "${files[@]}"; do newer "$f" "$cache" && { fresh=0; break; }; done; fi
+  else fresh=0; fi
+  if [ $fresh = 0 ]; then
+    for f in "${files[@]}"; do
+      [ ${#raw[@]} -ge 120 ] && break
+      read_lines "$f"
+      [ ${#L[@]} -gt 0 ] || continue
+      [[ ${f##*/} == CLAUDE.local.md || ${L[0]} == *"$MARK"* ]] || continue
+      for line in "${L[@]}"; do
+        [[ $line =~ ^-\ (.*)\ \([0-9]{4}-[0-9]{2},\ told\ by\ user[^\)]*\)[[:space:]]*$ ]] || continue
+        [ ${#raw[@]} -ge 120 ] && break
+        raw+=("${BASH_REMATCH[1]}")
+      done
+    done
+    if [ ${#raw[@]} -gt 0 ]; then
+      if (( BASH_VERSINFO[0] >= 4 )); then for line in "${raw[@]}"; do low+=("${line,,}"); done
+      else while IFS= read -r line; do low+=("$line"); done < <(printf '%s\n' "${raw[@]}" | tr '[:upper:]' '[:lower:]'); fi
+    fi
+    W=("$sig")
+    for (( i = 0; i < ${#raw[@]}; i++ )); do
+      told_words "${low[$i]:-}" lc
+      [ ${#KW[@]} -ge 2 ] && W+=("${KW[*]}|${raw[$i]}")
+    done
+    mkdir -p "$SI" 2>/dev/null
+    write_file "$cache" 2>/dev/null || true
+  fi
+  [ -f "$cache" ] || return 0
+  shopt -s nocasematch
+  first=1; [ -z "$SAID" ] || each_once "${prompt//[^A-Za-z0-9]/ }"
+  while IFS= read -r line || [ -n "$line" ]; do
+    if [ $first = 1 ]; then first=0; continue; fi
+    [[ $line == *"|"* ]] || continue
+    n=0
+    for k in ${line%%|*}; do if [ -n "$SAID" ]; then [[ $OUT == *" $k"* ]]; else [[ " $prompt" =~ [^[:alnum:]]$k ]]; fi && n=$((n + 1)); done
+    [ $n -ge 2 ] || continue
+    TTN=$((TTN + 1))
+    [ $n -gt $best ] && { best=$n; TT="${line#*|}"; }
+  done < "$cache"
+  shopt -u nocasematch
+  [ -n "$TT" ] && TTN=$((TTN - 1))
+  return 0
 }
 
 # --- When notes are written
