@@ -1,5 +1,9 @@
 # Changelog
 
+## Since 0.2.136 (no new version: nothing a session loads has changed)
+
+- **Experiment 301: does a saved note come back when it is needed?** In 32 of 36 sessions, with 120 notes and requests that share no word with the note. With a stand-in of Claude Code's own memory it was 29 of 36: no difference shown. With neither, 0 of 12. Every miss was on Claude Haiku 5.5 (8 of 12 with the plugin, 5 of 12 with the own memory); Sonnet 5.6 and Opus 5.6 missed none. 84 scripted sessions, no real use; nothing in the plugin changed.
+
 ## 0.2.136
 Seven changes in one version. Three of them are for you if the plugin asks before it saves.
 
