@@ -13,10 +13,12 @@ Written on 2026-12-25, before its trial. Nothing here is counted.
 
 **So it depends on 305.** Without the longer limit a slow Mac may refuse such a log again. If 305 does not hold, condition 8 is judged on the join with 7 seconds.
 
-**Arms.** r: the released 0.2.136. v: the join without experiment 295, `9390b7d4`. In the first trial v was the join with 295, so what 295 changes was judged along; changed since, before the count (table in `dev/drafts/next-version/README.md`). What 295 costs on top is judged in its own plan.
+**Arms.** r: the released 0.2.136. v: the join without experiment 295, `8abb9c68`. In the first trial v was the join with 295, so what 295 changes was judged along; changed since, before the count (table in `dev/drafts/next-version/README.md`). What 295 costs on top is judged in its own plan.
 
 **Conditions:** 1 to 9 of `plan.md`, unchanged, judged by `judge.py`; in 8 and 9 "0.2.135" is now r. The wordings of the count were seen in the first count. No rule was changed because of them.
 
 **Not covered:** condition 5 times the end of a turn in Git Bash only. In PowerShell it takes 141 to 185 ms longer, in the background; `dev/drafts/next-version/README.md` has the measurement. Found after the fourth trial. The condition stays as it is, and the delay is told with the result.
+
+**After the fifth trial,** in which one of three Macs missed condition 5 (30 KB of notes: 13.2 ms longer than 105.8, the limit is a tenth), the check asks once instead of three times for the words that name a secret. The limit stays.
 
 **Seeds.** Trials 51 to 53; the count 8331, 8332 and 8333, which nobody has used.
