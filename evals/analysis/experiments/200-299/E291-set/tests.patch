@@ -1,0 +1,36 @@
+diff --git a/dev/test_si.py b/dev/test_si.py
+index d06ffe0d..00c85036 100644
+--- a/dev/test_si.py
++++ b/dev/test_si.py
+@@ -1201,8 +1201,16 @@ ok("hook config: the guard is filtered to the plugin's files for Edit, Write and
+    all(f"{t}(//**/{q})" in conds for t in ("Edit", "Write") for q in (".claude/rules/**", ".claude/skills/**", ".claude/self-improve/**", "CLAUDE.local.md", ".claude/projects/**/*.jsonl"))
+    and all(f"PowerShell({q})" in conds for q in ("*.claude*", "*CLAUDE.local.md*")) and not any(str(c).startswith("Bash(") for c in conds)
+    and [len(g["hooks"]) for g in HOOKS["PreToolUse"] if g["matcher"] == "Bash"] == [1], str(conds))
+-ok("hook config: the guard has 30 seconds, because the app lets a call through when its hook takes longer, and never blocks on failure; no other hook got longer",
+-   all(h.get("timeout") == 30 and h.get("onFailure") == "continue" for g in HOOKS["PreToolUse"] for h in g["hooks"]) and all(h["timeout"] <= 20 for e, l in HOOKS.items() if e != "PreToolUse" for g in l for h in g["hooks"]), "")
++STOPS = {h.get("if") for g in HOOKS["PreToolUse"] for h in g["hooks"] if h.get("onFailure") != "continue"}
++ok("hook config: a guard that gives no answer stops a file edit in the notes folders, and nothing else: no shell command, no other file", STOPS == {f"{t}({q})" for t in ("Edit", "Write") for q in ("~/.claude/rules/**", "~/.claude/self-improve/notes/**")}, str(STOPS))
++bad_guard = Box().root / "broken"
++for how, text in (("missing", None), ("not a script", "if then fi (\n"), ("killed", "kill -9 $$\n"), ("an error", "exit 7\n")):
++    shutil.rmtree(bad_guard, ignore_errors=True); shutil.copytree(PLUGIN, bad_guard); f = bad_guard / "hooks/secret-guard.sh"; f.unlink() if text is None else f.write_text(text)
++    for label, shell, extra in SHELLS:
++        got = {(h["onFailure"], run_cmd_in(shell, h["command"], "{}", tempfile.gettempdir(), {**extra, "CLAUDE_PLUGIN_ROOT": str(bad_guard)})[0]) for g in HOOKS["PreToolUse"] for h in g["hooks"]}
++        ok(f"hook command, {label}: a guard that is broken ({how}) stops the edit in the notes folders alone", {w for w, _ in got} == {"block", "continue"} and all(rc != (0 if w == "block" else 2) for w, rc in got if w == "block" or (how, label[-10:]) != ("not a script", "posix mode")), str(got))      # there a script that cannot be read ends the shell with 2, also before this check was written
++ok("hook config: the guard has 30 seconds, because the app lets a call through when its hook takes longer; no other hook got longer",
++   all(h.get("timeout") == 30 for g in HOOKS["PreToolUse"] for h in g["hooks"]) and all(h["timeout"] <= 20 for e, l in HOOKS.items() if e != "PreToolUse" for g in l for h in g["hooks"]), "")
+ pb = Box(); pb.hook("session-start"); pb.hook("prompt", prompt="hello")
+ for words in ["every job prints one summary line at the end, job=<name> rows=<n>. add it to the jobs we have", "each service exposes /healthz on port 8081, add it where it is missing", "every route carries a cost center"]:
+     rc, out, err = pb.hook("prompt", prompt=words)
+diff --git a/dev/test_windows.py b/dev/test_windows.py
+index 9ae5ea5b..539eaf94 100644
+--- a/dev/test_windows.py
++++ b/dev/test_windows.py
+@@ -519,6 +519,8 @@ def alone():
+         COUNT[P + "ms"]["look at the folder"] = round(1000 * sorted(ms)[len(ms) // 2]); print(P + f"the look at the folder {COUNT[P + 'ms']['look at the folder']} ms", flush=True)
+         # a computer that lets no script run
+         rc, out, err = hook(sh, HOOKS["SessionStart"][0]["hooks"][0]["command"], {"session_id": "s", "cwd": str(proj)}, env, proj, policy="Restricted"); ok(P + "where scripts are blocked the rules still arrive, with a word about it", "# Self-improvement rules" in out and "does not let the scripts of the plugin run" in out, out[-400:] + err)
++        for what, k, there in (("where scripts are blocked", {"policy": "Restricted"}, plug), ("with the guard gone", {}, t / "nowhere")):
++            got = {(h["onFailure"], hook(sh, h["command"], {"tool_name": "Write"}, {**env, "CLAUDE_PLUGIN_ROOT": str(there)}, proj, **k)[0]) for g in HOOKS["PreToolUse"] for h in g["hooks"]}; ok(P + what + " an edit in the notes folders is stopped, and nothing else", {w for w, _ in got} == {"block", "continue"} and all(rc != (0 if w == "block" else 2) for w, rc in got), got)
+         shutil.rmtree(t, ignore_errors=True)
+         rc, out, err = tool(sh, "Set-StrictMode -Version Latest; . " + q(str(PLUGIN / "hooks/win/find-secret.ps1")) + "; 'all there'", env_for(Path.home(), PLUGIN)); ok(P + "no pattern is built from a name that does not exist", out.strip() == "all there" and not err, out + err)
+     src = "".join(f.read_text(encoding="utf-8") for f in (PLUGIN / "hooks").rglob("*") if f.is_file()); ok("nothing changes the execution policy", "Set-ExecutionPolicy" not in src)

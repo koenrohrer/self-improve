@@ -8,8 +8,9 @@
 
 `ship` stops at the first thing that is not right, and nothing is pushed until the audit of the commit itself has passed.
 Needs what test_docs.py needs (fonttools and brotli, for the README's pictures)."""
-import json, os, re, subprocess, sys, tempfile, time
+import json, os, re, shutil, subprocess, sys, tempfile, time
 from concurrent.futures import ThreadPoolExecutor
+from importlib.util import find_spec
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -31,25 +32,28 @@ def scan():
     return not bad, f"{len(added)} added lines, {len(bad)} to look at" + "".join("\n     " + re.sub(r"[A-Za-z0-9+/_-]{12,}", "...", l.strip())[:120] for l in bad[:5])
 
 def page():
-    if not re.search(r"skills/notes-page/scripts/|notes-page\.src|hooks/lib/page", git("diff", "--name-only", "origin/main")): return True, "the notes page did not change"
+    if not re.search(r"skills/notes-page/scripts/|notes-page\.src|hooks/lib/page", git("diff", "--name-only", "origin/main")) and not find_spec("playwright"): return None, "the notes page did not change, and playwright is missing to test it here"
     rs = [sh(sys.executable, "dev/" + f) for f in ("test_page.py", "test_page_edit.py")]
     if all("playwright is not installed" in r.stdout + r.stderr for r in rs) and not git("status", "--porcelain"):        # then GitHub's run of exactly this commit counts, which has them in three browsers
         head = git("rev-parse", "HEAD").strip(); r = sh("gh", "run", "list", "--commit", head, "--json", "databaseId,headSha,conclusion", "-q", f'[.[] | select(.headSha == "{head}" and .conclusion == "success") | .databaseId][0]')
         if r.stdout.strip().isdigit(): return True, "both page tests passed on GitHub on this commit, run " + r.stdout.strip()
-    return all(r.returncode == 0 and "passed" in r.stdout for r in rs), "\n     ".join((r.stdout + r.stderr).strip()[-300:] for r in rs)
+    return all(r.returncode == 0 and "passed" in r.stdout for r in rs), "\n     ".join("\n     ".join(re.findall(r"(?m)^ *FAIL .*\n?.*", r.stdout)[:5] or [(r.stdout + r.stderr).strip()[-300:]]) for r in rs)
 
 def check():
     py = lambda f, *a, **env: (lambda: (lambda r: (r.returncode == 0, "\n     ".join((r.stdout + r.stderr).strip().split("\n")[-(1 if r.returncode == 0 else 8):])))(sh(sys.executable, "-B", "dev/" + f, *a, env=env)))
     cmd = lambda *a: (lambda: (lambda r: (r.returncode == 0, (r.stdout + r.stderr).strip().split("\n")[-1]))(sh(*a)))
     jobs = {"test_docs, and with it every section of test_si": py("test_docs.py"), "test_secret_guard": py("test_secret_guard.py"), "test_import": py("test_import.py"), "test_team": py("test_team.py"), "test_track": py("test_track.py"), "test_stale": py("test_stale.py"), "test_try": py("test_try.py"), "test_sync, 20 of its 100 series": py("test_sync.py", SYNC_SERIES="20"), "test_meaning": py("test_meaning.py"), "test_first_note": py("test_first_note.py"), "self-test": cmd("bash", "plugin/hooks/si.sh", "--self-test"),
-            "plugin validate": cmd("claude", "plugin", "validate", "plugin"), "secrets and personal data": scan, "notes page": page}
+            "test_hook_text": py("test_hook_text.py"), "test_real": py("test_real.py"), "audit of the newest release": py("release_audit.py"),
+            "plugin validate": cmd("claude", "plugin", "validate", "plugin") if shutil.which("claude") else lambda: (False, "Claude Code is missing: the command claude is not found"), "secrets and personal data": scan, "notes page": page}
     def timed(f): t = time.time(); good, say = f(); return good, say, time.time() - t
-    # in three turns: the checks that time single calls must not wait for the others' programs
-    turns = [[k for k in jobs if k in ("test_secret_guard", "self-test", "plugin validate", "secrets and personal data", "notes page")], [k for k in jobs if k.startswith("test_docs")]]; turns.append([k for k in jobs if k not in sum(turns, [])]); out = {}
+    # in turns: the checks that time single calls must not wait for the others' programs, and the page's browser takes a whole core
+    turns = [[k for k in jobs if k in ("test_secret_guard", "self-test", "plugin validate", "secrets and personal data")], [k for k in jobs if k.startswith("test_docs")]]; turns += [[k for k in jobs if k not in sum(turns, ["notes page"])], ["notes page"]]; out = {}
     for names in turns:
         with ThreadPoolExecutor(5) as ex: out.update(zip(names, ex.map(timed, [jobs[k] for k in names])))
-    for name, (good, say, dt) in out.items(): print(f"{'ok  ' if good else 'FAIL'} {name} ({dt:.0f} s): {say}")
-    return all(x[0] for x in out.values())
+    out["Windows and Copilot"] = (None, "GitHub runs these checks, on every pull request", 0)
+    for name, (good, say, dt) in out.items(): print(f"{'left out' if good is None else 'ok  ' if good else 'FAIL'} {name} ({dt:.0f} s): {say}")
+    said = [x[0] for x in out.values()]; print(f"{said.count(True)} passed, {said.count(False)} failed, {said.count(None)} left out")
+    return False not in said
 
 def bump():
     old = version(); new = ".".join(old.split(".")[:2] + [str(int(old.split(".")[2]) + 1)])
