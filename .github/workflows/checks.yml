@@ -14,7 +14,7 @@ jobs:
   e298:      # which folder a try of a new skill copies. dev/drafts/try-home/plan.md
     strategy:
       fail-fast: false
-      matrix: {os: [ubuntu-24.04, ubuntu-26.04, macos-15, windows-2025], seed: [37, 38, 39]}
+      matrix: {os: [ubuntu-24.04, ubuntu-26.04, macos-15, windows-2025], seed: [44, 45, 46]}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     env: {PYTHONUTF8: "1", SEED: "${{ matrix.seed }}", SYSTEM: "${{ matrix.os }}"}
@@ -23,7 +23,7 @@ jobs:
         with: {fetch-depth: 0}
       - shell: bash
         run: |
-          mkdir ../r ../v && git archive 487b7128 plugin | tar -x -C ../r && git archive 432c3f6e plugin | tar -x -C ../v
+          mkdir ../r ../v && git archive 487b7128 plugin | tar -x -C ../r && git archive 36e7cc19 plugin | tar -x -C ../v
           ${{ matrix.os == 'windows-2025' && 'python' || 'python3' }} -B dev/drafts/try-home/probe.py ../r/plugin ../v/plugin
   test-try:
     strategy:
@@ -35,13 +35,3 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - run: ${{ matrix.os == 'windows-2025' && 'python' || 'python3' }} dev/test_try.py
-  look:
-    runs-on: windows-2025
-    timeout-minutes: 10
-    steps:
-      - shell: bash
-        run: |
-          cd "$RUNNER_TEMP"; mkdir -p real p/in out; echo secret > real/f; echo x > p/in/g
-          cmd //c "mklink /J p\\.claude real"; cmd //c "mklink /J p\\inside p\\in"
-          ls -la p; find p -type l; find p -type l -exec readlink -f {} +; readlink -f p
-          cp -R p/. out/; ls -la out out/.claude; find out -type l; tar --version | head -1
