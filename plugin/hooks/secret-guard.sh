@@ -274,7 +274,7 @@ line_secret() { # the newer rules, on one line of text; sets KIND
       shopt -s nocasematch; [[ $rest =~ $re ]]; local ah=$?; shopt -u nocasematch
       [ "$ah" = 0 ] || break
       m=${BASH_REMATCH[0]}; v=${BASH_REMATCH[10]}
-      [ "$SECONDS" -lt 7 ] || { KIND="$LATE"; return; }            # Git Bash needs seconds for one part full of names
+      [ "$SECONDS" -lt "$LATE_AT" ] || { KIND="$LATE"; return; }            # Git Bash needs seconds for one part full of names
       [[ $re == *'()='* ]] && v=${BASH_REMATCH[9]}
       # the fourth form, NAME=value followed by a blank, is how a shell sets a variable: the name must be in capitals
       if [[ $re == *'([[:space:]]|$)' && $re == *'()='* ]] && [[ ! "${BASH_REMATCH[1]}${BASH_REMATCH[2]}" =~ ^[A-Z0-9_]+$ ]]; then rest=${rest#*"${m:0:${#m}/2}"}; continue; fi
@@ -585,7 +585,7 @@ ask_mode() { # true when the user wants to be asked before a note is written
 }
 
 LT=""; GT=""                                                       # what \u003c and \u003e become in unescape; empty: a letter, like every other escape
-LATE="more than could be checked in time"
+LATE="more than could be checked in time"; LATE_AT=7      # seconds. For the plugin's own saves and for other apps, which wait 10; a call of Claude Code, which waits 30, gets 15 (at the end of this file)
 find_in_parts() { # find_in_parts TEXT: find_secret, for a long text on one part after the other, so that the time grows with its length and
   # not with the square of it (bash 3.2: over twenty seconds for 200 KB, and a hook that takes too long stops nothing).
   # Parts end at a line's end, or else at a space, and begin some lines before the end of the last one.
@@ -602,8 +602,8 @@ find_in_parts() { # find_in_parts TEXT: find_secret, for a long text on one part
     if [ "$at" -gt 0 ]; then case ${part:0:500} in *$'\n'*) part=${part#*$'\n'} ;; esac; fi
     find_secret "$part"
     [ -z "$KIND" ] && [ "$next" -lt "$n" ] || return 0
-    # hooks.json gives the guard 30 seconds, and past them the app lets the write through: a text that takes longer than 7 is refused instead
-    [ "$SECONDS" -lt 7 ] || { KIND="$LATE"; return 0; }
+    # hooks.json gives the guard 30 seconds, and past them the app lets the write through: a text that takes longer than LATE_AT is refused instead
+    [ "$SECONDS" -lt "$LATE_AT" ] || { KIND="$LATE"; return 0; }
     at=$next
   done
 }
@@ -854,6 +854,7 @@ DONE=0; [ "${1:-}" = --signed ] && DONE=42      # hooks.json asks so for a file 
 # Fast path: most calls never mention these files.
 names_record() { local r t="${INPUT#*\"tool_input\"}"; shopt -s nocasematch; [[ $t == *.jsonl* && $t == *.claude*projects* ]]; r=$?; shopt -u nocasematch; return $r; }      # a record of Claude Code's; that of the session itself stands in front of the tool's input in every call
 in_scope "$INPUT" any || [[ $INPUT =~ si\.sh.*(note|undo|agent-save|prompt)|agent-notes\.sh ]] || names_record || exit "$DONE"
+[[ $INPUT != *'"session_id"'* ]] || LATE_AT=15      # a call of Claude Code. The same number: lib/own.sh, win/secret-guard.ps1, win/own.ps1. The other 15 seconds are for the start of the shell and the last step
 guard
 if [ $? -eq 2 ]; then
   printf '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"%s"}}\n' "$REASON"

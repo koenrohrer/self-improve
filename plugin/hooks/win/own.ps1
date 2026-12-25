@@ -299,7 +299,7 @@ function Own-Shell([string]$c, [string]$n, [string]$d) {      # would this comma
     (Has $c "(\A|[^>])>\|?$O_S*$p") -or ($d -and (Has $c "(\A|[^>])>\|?$O_S*[^;&|<>]*$D_/($y/)?$N_")) -or (Has $c "$w_(cp|rsync|install|ln)$O_S[^;&|]*$O_S$p$q$O_S*(\z|[;&|)#]|[12]?>)") -or (Has $c "${w_}tee$O_S+([^- \t\n\r\f\v;&|][^;&|]*$O_S)?$p")
 }
 function Own-Late {      # true when the hook's time is nearly over
-  return ([DateTime]::Now - $script:OwnSince).TotalSeconds -ge 7
+  return ([DateTime]::Now - $script:OwnSince).TotalSeconds -ge 15      # as in secret-guard.ps1: only its calls from Claude Code come here
 }
 # ---------- a new note in ask mode: see ../lib/own.sh ----------
 function Ok-Same([string]$fact, [string]$t) {      # does the text (from Own-Plain) say this fact?
