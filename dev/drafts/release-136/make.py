@@ -116,7 +116,8 @@ wr("CHANGELOG.md", f"# Changelog\n\n## {N}\n{LOG}\n\n{c[i:]}")
 if 288 in IN: sub(L, "are allowed or refused are not read: an earlier yes may still pass after them.", f"are allowed or refused can stop a change and not allow one (since {N}, experiment 288).")
 if 289 in IN: sub(L, f"(since {O}, experiment 278)** get no reminder and are no answer of yours.", f"(since {O}, experiment 278; in the check for your answer since {N}, experiment 289)** get no reminder and are no answer of yours.")
 else: sub(L, f"(since {O}, experiment 278)** get no reminder and are no answer of yours.", f"(since {O}, experiment 278)** get no reminder. The check for your answer still takes some of them for yours.")
-a = "with your last message in Claude Code's record of the session."; sub(L, a, a + (f" When that record cannot be read to its end, the line stays (since {N}, experiment 294)." if 294 in IN else " Of a message it reads the first 20,000 bytes; when that cut falls inside a letter, a no in that message is missed, and on a Mac also one after it."))
+a = "with your last message in Claude Code's record of the session."
+if 294 not in IN or "cannot be read to its end" not in rd(L): sub(L, a, a + (f" When that record cannot be read to its end, the line stays (since {N}, experiment 294)." if 294 in IN else " Of a message it reads the first 20,000 bytes; when that cut falls inside a letter, a no in that message is missed, and on a Mac also one after it."))
 t = rd(L); a = t.index("- **Messages that Claude Code or another session sends"); a = t.index("\n", a) + 1
 wr(L, t[:a] + f"""- **Some of your "no"s are missed in ask mode ({N} and before; a repair is on its way).** When you agreed to a change before, or ask for one in the same message, the check misses a no
   - behind a request in the same message ("forget X. actually no, keep it");

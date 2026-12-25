@@ -1,5 +1,5 @@
-"""Rehearses make.py on made-up results: python3 -B try.py <folder of count.py, a rehearsal with 293> <judged folder of a rehearsal with 287 to 292> <new folder>. Writes three folders, each with a count.txt for go.sh --rehearse:
-seven/ 287 to 293 hold; nine/ with 294 and 298 too; left/ 293 failed, the stack without it goes out. The numbers of 293, 294, 298 and of the quiet Mac are made up. Nothing is counted."""
+"""Rehearses make.py on made-up results: python3 -B try.py <folder of count.py, a rehearsal> <judged folder of a rehearsal with 287 to 292> <new folder>. Writes two folders, each with a count.txt for go.sh --rehearse:
+all/ every experiment holds; left/ 293 failed, the stack without it goes out. The numbers of 293, 294, 298, of the long logs of 290 and of the quiet Mac are made up. Nothing is counted."""
 import json, re, shutil, sys
 from pathlib import Path
 HERE = Path(__file__).resolve().parent; TREE, DONE, OUT = (Path(a).resolve() for a in sys.argv[1:4])
@@ -29,19 +29,16 @@ condition 6, the script checks: the ordinary jobs of the same run
 1 TO 5 HOLD
 """
 def timing(slow): return "\n".join([json.dumps({"part": "start", "seed": 8296}), json.dumps({"part": "notes", "ms_and_answers": {"a": [9.1, ["allowed"]]}}), json.dumps({"part": "end", "slowest_ms": slow, "middle_ms": slow - 300, "load": 1.0}), "condition 1: yes, 200 KB", "condition 2: yes, a note", "ALL HOLD"]) + "\n"
-for kind in ("seven", "nine", "left"):
+for kind in ("all", "left"):
     to = OUT / kind; (to / "logs-1").mkdir(parents=True); tree = TREE
     for f in DONE.glob("judge-*-1.txt"): shutil.copy(f, to)
     for f in (DONE / "logs-1").iterdir():
         if not re.match(r"e\d", f.name): shutil.copy(f, to / "logs-1")
-    p = to / "judge-290-1.txt"; p.write_text(p.read_text().replace("condition 6, the 200 KB", "condition 8: yes, a build log of 130 KB, v at most macos-15 bash 1.9 times, windows-2025 pwsh 1.2 times as long as r\n   macos-15 1 bash, no name: r 1.2 s, v 2.3 s, slowest 2.4; r said allowed, v allowed\ncondition 6, the 200 KB").replace("1 TO 5 HOLD", "1 TO 5 AND 8 HOLD"))
+    p = to / "judge-290-1.txt"; p.write_text(p.read_text().replace("condition 6, the 200 KB", "condition 8: yes, a build log of 130 KB, v at most macos-15 bash 1.9 times, windows-2025 pwsh 1.2 times as long as r\n   macos-15 1 bash, no name: r 1.2 s, v 2.3 s, slowest 2.4; r said allowed, v allowed\ncondition 6, the 200 KB").replace("condition 6, the 200", "condition 9: yes, of 1000 texts r stops 400 and v 420; stopped by r and not by v: 0\ncondition 6, the 200").replace("1 TO 5 HOLD", json.loads((TREE / "dev/drafts/joint-136/pieces.json").read_text())["pieces"]["290"]["ends"]))
     (to / "judge-293-1.txt").write_text(S293 if kind != "left" else S293.replace("condition 4: yes", "condition 4: NO").replace("1 TO 5 HOLD", "FAILED: 4")); (to / "timing-v").write_text(timing(1100)); (to / "timing-r").write_text(timing(1098))
-    if kind == "nine":
-        (to / "judge-294-1.txt").write_text(S294); (to / "judge-298-1.txt").write_text(S298); tree = OUT / "tree-nine"; shutil.copytree(TREE, tree, ignore=shutil.ignore_patterns("node_modules")); p = tree / "dev/drafts/joint-136/pieces.json"; j = json.loads(p.read_text())
-        for n in ("294", "298"): j["pieces"][n] = {"draft": "x", "seeds": "1 2 3", "args": [], "env": {}, "ends": "ALL HOLD" if n == "294" else "1 TO 5 HOLD"}
-        p.write_text(json.dumps(j))
+    (to / "judge-294-1.txt").write_text(S294); (to / "judge-298-1.txt").write_text(S298)
     fill = {"tree": tree, "judged": to, "timing v": to / "timing-v", "timing r": to / "timing-r", "rehearsal": "", "294 trials": "Two trials, made up.", "298 trials": "One trial, made up."}
-    if kind == "left": fill.update({"left out": "293", "stack": "a83ec967", "checks run": "1", "checks": "1329 1317 157 1265"})
+    if kind == "left": fill.update({"left out": "293", "stack": re.search(r'(?m)^    293: dict\(draft="id-in-path", r="(\w+)"', (TREE / "dev/drafts/joint-136/count.py").read_text())[1], "checks run": "1", "checks": "1329 1317 157 1265"})
     out, k = [], 90
     for l in (HERE / "count.txt").read_text().splitlines():
         a = l.split("=")[0].strip()
