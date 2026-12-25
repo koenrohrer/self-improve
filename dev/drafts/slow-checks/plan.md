@@ -21,8 +21,11 @@ against the plugin of `side/next-join` (2686f013).
 ## Before the deciding run
 
 The answers are compared first: 12,000 made-up texts (whole calls with quotes, backslashes, escapes, letters of other scripts and some that are no JSON)
-through the parser and the unescaping of the old and the new guard, in bash 3.2 and 5, with and without a UTF-8 language. All must be the same. It has not
-been done: a permission check refused the command, and the owner is asked. Until it is done and holds, the deciding run does not start.
+through the parser and the unescaping of the old and the new guard, in bash 3.2 and 5, with and without a UTF-8 language. All must be the same.
+
+Done with `compare_guard.py` on 2026-12-25 (run 51807831815, seeds 1 to 3 of 4,000 each): 0 of 12,000 answers differ, in bash 5.2 on Linux and in bash 3.2 on a
+Mac, with no language set and with a UTF-8 one; a guard with a fault put in on purpose was found out in 959. Not compared in Git Bash. The owner chose GitHub's
+machines, because a permission check had refused the command here. If the guard changes before the deciding run, it is done again.
 
 ## Counting, on Windows, macOS and Linux, 0.2.136 and the join as the other arms
 
