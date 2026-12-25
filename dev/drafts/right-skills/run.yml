@@ -1,0 +1,24 @@
+  # The count of experiment 314, part 1a. dev/drafts/right-skills/plan.md. R_COMMIT and V_COMMIT as in the plan
+  e314:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-15, windows-2025]
+        seed: [SEEDS]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    env: {PYTHONUTF8: "1", SEED: "${{ matrix.seed }}", SYSTEM: "${{ matrix.os }}", SHELLS: "${{ matrix.os == 'windows-2025' && 'bash,5.1,7' || 'bash' }}"}
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
+      - shell: bash
+        run: |
+          mkdir ../r ../v
+          git archive -o ../r.tar R_COMMIT plugin
+          git archive -o ../v.tar V_COMMIT plugin
+          tar -xf ../r.tar -C ../r
+          tar -xf ../v.tar -C ../v
+          test -f ../r/plugin/hooks/si.sh -a -f ../v/plugin/hooks/si.sh
+          PY=${{ matrix.os == 'windows-2025' && 'python' || 'python3' }}
+          $PY -B dev/drafts/right-skills/probe.py ../v/plugin ../r/plugin
+          echo "the probe of experiment 236:"; $PY -B evals/analysis/experiments/200-299/E236-probe.py ../r/plugin ../v/plugin
