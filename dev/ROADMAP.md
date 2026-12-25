@@ -553,7 +553,7 @@ step behind its own experiment with the plan committed first:
      Experiment 301: does a saved note come back when it is needed; 32 of 36, 29 with Claude Code's own memory, no difference shown; nothing changed.
      Experiment 302: the reply says when a note helped; 9 of 12 do so already, 12 of 12 when asked, no difference shown; not released.
      Experiment 303: is an instruction given in passing kept; Haiku 75 of 96, Sonnet 47 of 48, with a stand-in of the own memory 0 of 96 and 44 of 48; nothing changed; next: noticing more of them on Haiku.
-     Experiment 304: a password in round brackets, second try of 290; holds on GitHub's machines; open: the time on a quiet Mac.
+     Experiment 304: a password in round brackets, second try of 290; passed, for the next version.
      Experiment 305: the secret guard looks for up to 15 seconds; passed, for the next version.
      Experiment 307: a try of a skill never copies ~/.claude, second try of 298; passed, for the next version.
      Experiment 309: is what was said in one repo followed in the next; 29 of 32, 17 of 32 with a stand-in of the own memory (more); a correction back in the first repo 16 and 15 of 16, no difference shown; nothing changed.

@@ -15337,7 +15337,8 @@
   "E304": {
    "question": "is a password in round brackets caught, and is a removed value gone from every copy, second try",
    "found": "at least 99 of 102 stopped, 0 before; 0 of 1,584 harmless remarks refused; no unnamed copy of 360 removed values",
-   "decision": "holds on GitHub's machines; the time on a quiet Mac is open",
+   "mac_200_kb_ms": {"slowest": 1164, "slowest before": 1485, "limit": 1500},
+   "decision": "passed: comes in the next version",
    "plugin": "the next version (634eb6cb)",
    "sessions": 0,
    "turns": 0

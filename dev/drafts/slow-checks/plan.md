@@ -1,7 +1,8 @@
 # Experiment 308, draft plan: the guard on text full of quotes, and a trial that ends without a word (rows 74 and 75)
 
 It goes to `main` before the deciding run, which is judged once. The looks below are not that run. The change is `variant.patch` in this folder,
-against the plugin of `side/next-join` (a63a89c1; it fits 2686f013 too).
+against ac72c5bb on `side/next-join`: the next version without 295 and 299, whose count did not hold. An earlier form of this plan stood on the join with
+them; the change itself and the limits are the same.
 
 ## What was seen before
 
@@ -15,7 +16,7 @@ against the plugin of `side/next-join` (a63a89c1; it fits 2686f013 too).
 ## The change
 
 1. `secret-guard.sh`, `parse`: an escaped quote is asked for first, in one step. `unescape_old` (bash 3.2 only) walks the text once in place of twice.
-2. `si.sh try-skill`: the trial runs in a shell of its own, and a trial that does not come to its end is named, with its code. The skill says
+2. `si.sh try-skill` (`mode_try_whole` in `lib/try.sh`): the trial runs in a shell of its own, and a trial that does not come to its end is named, with its code. The skill says
    what to do then, also when nothing came back at all.
 
 ## Before the deciding run
@@ -23,15 +24,17 @@ against the plugin of `side/next-join` (a63a89c1; it fits 2686f013 too).
 The answers are compared first: 12,000 made-up texts (whole calls with quotes, backslashes, escapes, letters of other scripts and some that are no JSON)
 through the parser and the unescaping of the old and the new guard, in bash 3.2 and 5, with and without a UTF-8 language. All must be the same.
 
-Done with `compare_guard.py` on 2026-12-25 (run 51807831815, seeds 1 to 3 of 4,000 each): 0 of 12,000 answers differ, in bash 5.2 on Linux and in bash 3.2 on a
+Done with `compare_guard.py` on 2026-12-25 (run 51835264059 with the old guard of ac72c5bb, seeds 1 to 3 of 4,000 each; run 51807831815, before 295 and 299 came out, said the same): 0 of 12,000 answers differ, in bash 5.2 on Linux and in bash 3.2 on a
 Mac, with no language set and with a UTF-8 one; a guard with a fault put in on purpose was found out in 959. Not compared in Git Bash. The owner chose GitHub's
 machines, because a permission check had refused the command here. If the guard changes before the deciding run, it is done again.
 
-## Counting, on Windows, macOS and Linux, 0.2.136 and the join as the other arms
+## Counting, on Windows, macOS and Linux, 0.2.136 (89613494) and ac72c5bb as the other arms
 
-- Time: the two large checks, nine calls each, by turns with the other arms.
+- Time: the two large checks and a small call, nine calls each, by turns with the other arms. A small call is compared with both of them. On Linux condition 1 is told, not judged; condition 3 is judged everywhere.
 - Answers: every check of `dev/test_secret_guard.py`.
 - Trials: every check of `dev/test_try.py`, among them the three that end a trial by force.
+
+The run is `run.yml` in this folder, on the branch `ci/slow-checks-308`. A job that ends by a fault of the machine, before it has measured anything, is run again; nothing else is.
 
 ## What follows, fixed beforehand
 

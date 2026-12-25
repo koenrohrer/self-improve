@@ -1587,7 +1587,7 @@ Experiment 299 (`experiments/200-299/E299-what-the-user-said-last-counts.md`): I
 
 Experiment 300 (`experiments/300-399/E300-the-plugins-own-saves-ask-for-the-sign.md`): The plugin's own saves ask for the guard's sign: with the check cut short 720 harmless texts and 1,032 with a key were not saved, and undo brought a key back in 0 of 72 cases (72 before); passed, for the next version.
 
-Experiment 304 (`experiments/300-399/E304-a-password-in-round-brackets-again.md`): A password in round brackets, second try: at least 99 of 102 stopped (0 before), 0 of 1,584 harmless remarks refused, a removed value in no copy that is not named; holds on GitHub's machines, the time on a quiet Mac is open.
+Experiment 304 (`experiments/300-399/E304-a-password-in-round-brackets-again.md`): A password in round brackets, second try: at least 99 of 102 stopped (0 before), 0 of 1,584 harmless remarks refused, a removed value in no copy that is not named; 200 KB on a quiet Mac in at most 1,164 ms, 1,485 before; passed, for the next version.
 
 Experiment 305 (`experiments/300-399/E305-the-guard-looks-for-15-seconds.md`): The secret guard looks for up to 15 seconds, not 7: on busy machines 10 of 108 harmless texts refused as too long, 65 before; no key let through, the slowest answer 21.01 s; passed, for the next version.
 
