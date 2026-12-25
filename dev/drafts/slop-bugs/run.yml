@@ -1,7 +1,7 @@
-name: experiment 319      # BASE: the plugin that the patch was made against; the branch this runs on has the patch applied
+name: experiment 319      # the deciding run, once: this file goes to .github/workflows/ on that branch for one push. BASE: the plugin that the patch was made against; the branch this runs on has the patch applied
 on:
   push:
-    branches: ["ci/slop-bugs-319"]
+    branches: ["koen/project-thread-5a506l"]
 env: {PYTHONUTF8: "1", BASE: "02f5c775"}
 jobs:
   probe:

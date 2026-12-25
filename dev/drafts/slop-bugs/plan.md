@@ -28,6 +28,7 @@ saving a note no longer made an empty change log, which PowerShell does, and the
 
 `probe.py` on Windows (Git Bash, PowerShell 7 and 5.1), macOS and Linux, `02f5c775` (r) against the change (v), through the hook as the app calls it. For each shell and seed: 14 settings files, 60 random
 passwords with a typed pair and the same 60 with a `\q`, 240 harmless lines (Windows paths and code), 32 shell commands. Seeds 31901 to 31903, which nobody has used. The script checks run beside it, all of them, started by hand on the same commit.
+The run is `run.yml` in this folder, on the branch `koen/project-thread-5a506l`.
 
 ## What follows, fixed beforehand
 
