@@ -516,7 +516,7 @@ case "${1:-}" in
   page-edit)                       load page-edit page memory note history layers related switches track own ;;
   status)                          load status memory ;;
   pause|resume)                    load switches note ;;
-  try-skill)                       load try stop note switches ;;
+  try-skill)                       load try stop note switches own ;;
   repo-off|repo-on|repo-notes)     load switches ;;
   own-memory)                      load memory ;;
   told)                            load told note ;;

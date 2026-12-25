@@ -106,10 +106,17 @@ if not NT:
 hook = Box().ran(*RUN); (hook.proj / ".git/hooks/pre-commit").write_bytes(b"#!/bin/sh\necho hook > hooked\nexit 1\n"); (hook.proj / ".git/hooks/pre-commit").chmod(0o755); hook.draft(GOOD); o = hook.run(*W); ok("git hooks do not run in the copy", o.startswith("Saved:"), o)
 b = Box().ran(*RUN).draft(["Read `CHANGELOG.md` and `src/a.txt`, with `docs/none.md` if it is there.", GOOD[1]]); o = b.run(*W); ok("files named in the text are not taken for commands", o.startswith("Saved:") and "Not tried" not in o, o + b.err)
 # keeping
-b = Box("ask").ran(*RUN).draft(GOOD); o = b.run(*W); o2 = "" if b.kept() else b.run(*W, "--ok"); ok("ask mode: tried, proposed, kept after --ok", o.startswith("Tried:") and "Proposed: new skill release" in o and o2.startswith("Saved:") and b.kept(), o + o2)
+def said(b, text, **k): b.rows.append({"isSidechain": False, "sessionId": SID, "type": "user", "message": {"role": "user", "content": text}, **k}); return b.ran()
+b = Box("ask").ran(*RUN).draft(GOOD); o = b.run(*W); o2 = "" if b.kept() else said(b, "yes, keep it").run(*W, "--ok"); ok("ask mode: tried, proposed, kept after --ok", o.startswith("Tried:") and "Proposed: new skill release" in o and o2.startswith("Saved:") and b.kept(), o + o2)
 b = Box("ask").ran(*RUN).draft(GOOD); b.run(*W); b.draft(GOOD[:4]); o = b.run(*W, "--ok"); ok("ask mode: an OK is not for another draft than the one shown", o.startswith("Tried:") and not b.kept(), o)
 b = Box("ask").ran(*RUN).draft(GOOD); o = b.run(*W, "--ok"); ok("ask mode: --ok from the start still only proposes", o.startswith("Tried:") and not b.kept(), o)
 b = Box("ask").ran(*RUN).draft(GOOD, files={"x/a.txt": "one"}); b.run(*W); (b.c / "self-improve/drafts/release/x/a.txt").write_text("two"); o = b.run(*W, "--ok"); ok("ask mode: nor for another file beside it", not b.kept(), o)
+got = []
+for name, act, good in (("nothing said", lambda b: b, 0), ("only commands", lambda b: b.ran("ls"), 0), ("a no", lambda b: said(b, "no, not yet"), 0), ("a yes, then a no", lambda b: said(said(b, "yes"), "wait, don\u2019t"), 0), ("by another session", lambda b: said(b, "yes", origin={"kind": "peer"}), 0), ("ok", lambda b: said(b, "ok"), 1), ("no problem", lambda b: said(b, "no problem, keep it"), 1)):
+    b = said(Box("ask").ran(*RUN), "make it a skill").draft(GOOD); b.run(*W); o = act(b).run(*W, "--ok"); bool(b.kept()) == bool(good) or got.append((name, o))
+b = Box("ask").ran(*RUN).draft(GOOD); f = b.c / f"projects/-p/{SID}.jsonl"; f.unlink(); b.run(*W); o = b.run(*W, "--ok"); b.kept() or got.append(("no record", o))
+b = Box("ask").ran(*RUN).draft(GOOD); b.run(*W); f = b.c / "self-improve/drafts/.release.try"; f.write_text("".join(l for l in f.read_text().splitlines(True) if not l.startswith("seen "))); o = said(b, "yes").run(*W, "--ok"); b.kept() or got.append(("tried with an older version", o))
+ok("ask mode: --ok needs a word of the user's since the draft was shown, and no no", not got, str(got))
 key = "ghp_" + "a1B2c3D4e5F6g7H8i9J0" + "k1L2m3N4o5P6q7R8"; b = Box().ran(*RUN).draft(GOOD, files={"conf.txt": f"token {key}\n"}); o = b.run(*W); ok("a secret in a file beside the skill is not kept, nor shown", o.startswith("Not saved: conf.txt") and not b.kept() and key not in o, o.replace(key, "<key>"))
 b = Box().ran(*RUN).draft(GOOD); (b.c / f"self-improve/paused").mkdir(); (b.c / f"self-improve/paused/{SID}").write_text("paused\n"); o = b.run(*W); o2 = b.run(*W, "--asked"); ok("while saving is paused nothing is tried or kept, but with --asked", o.startswith("Not saved: saving is paused") and o2.startswith("Saved:"), o + o2)
 # the check for secrets gives no answer: at once, or only for the finished text
