@@ -3,7 +3,7 @@ on:
   push:
     branches: ["koen/project-thread-n9han0"]
 jobs:
-  wait:      # row 86: where the five minutes go. Not for main
+  wait:      # row 86: where the five minutes go, and whether the repair ends them. Not for main
     strategy:
       fail-fast: false
       matrix:
@@ -15,4 +15,4 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with: {fetch-depth: 0}
-      - run: uname -a; bash --version | head -1; python3 dev/drafts/slow-checks/look_wait.py 4 4 plugin
+      - run: git worktree add -q --detach ../base ffead965 && git worktree add -q --detach ../stop ffead965 && git -C ../stop apply "$PWD/dev/drafts/stop-late/variant.patch" && python3 dev/drafts/slow-checks/look_wait.py 8 4 ../base/plugin ../stop/plugin

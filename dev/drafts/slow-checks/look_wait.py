@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Row 86: where the five minutes go in a trial that is given up on Windows. Usage: look_wait.py MINUTES WORKERS PLUGIN
+"""Row 86: where the five minutes go in a trial that is given up on Windows. Usage: look_wait.py MINUTES WORKERS PLUGIN..., by turns
 Each trial writes down its steps with the time (bash -x). For one that takes over 30 seconds it prints the step it stood at, what ran on the machine meanwhile, and what followed."""
 import collections, os, re, subprocess, sys, tempfile, threading, time
 from pathlib import Path
-ROOT = Path(__file__).resolve().parents[3]; src = (ROOT / "dev/test_try.py").read_text(encoding="utf-8"); os.environ["CHECK_TEST"] = "1"; PLUGIN = Path(sys.argv[3]).resolve()
+ROOT = Path(__file__).resolve().parents[3]; src = (ROOT / "dev/test_try.py").read_text(encoding="utf-8"); os.environ["CHECK_TEST"] = "1"; ARMS = sys.argv[3:]; turn = iter(range(10**9)); now = threading.local()
 def part(a, b): return src[src.index(a):src.index(b, src.index(a))]
 ns = {"__file__": str(ROOT / "dev/test_try.py")}; exec(src[:src.index("# -- a good skill")] + part("def large(", "b = large(*GOOD); ok("), ns)
 real = subprocess.run; NT = os.name == "nt"; lock = threading.Lock(); seen = collections.Counter(); end = time.time() + 60 * float(sys.argv[1])
@@ -20,16 +20,20 @@ def run(a, *k, **kw):
         try: p.wait(40)
         except subprocess.TimeoutExpired: shot = f"-- what ran after 40 seconds (this bash is {p.pid})\n" + snapshot(); p.wait()
         took = time.time() - began; out.seek(0); err.seek(0); o, e = out.read(), err.read()
-    seen["slow" if took > 30 else "as usual"] += 1
+    seen[now.plugin, "slow" if took > 30 else "as usual"] += 1
     if took > 30:
         L = e.decode("utf-8", "replace").split("\n"); T = [(float(m[1].replace(",", ".")), i) for i, l in enumerate(L) if (m := re.match(r"\++ (\d+[.,]\d+) ", l))]
         gap, i = max((b[0] - a_[0], b[1]) for a_, b in zip(T, T[1:]))
-        with lock: print(f"\n==== a trial of {took:.0f} s, began {time.strftime('%H:%M:%S', time.localtime(began))}; it stood still for {gap:.0f} s before line {i}\n" + "\n".join(x[:260] for x in L[max(0, i - 14):i + 4]) + "\n" + shot, flush=True)
+        with lock: print(f"\n==== {now.plugin}: a trial of {took:.0f} s, began {time.strftime('%H:%M:%S', time.localtime(began))}; it stood still for {gap:.0f} s before line {i}\n" + "\n".join(x[:260] for x in L[max(0, i - 14):i + 4]) + "\n" + shot, flush=True)
     return subprocess.CompletedProcess(a, p.returncode, o, e)
 ns["subprocess"] = type("S", (), {**{k: getattr(subprocess, k) for k in ("DEVNULL", "PIPE", "CompletedProcess")}, "run": staticmethod(run)})
+class Of(ns["Box"]):      # the same box, with the plugin that is asked for
+    def run(self, *a, env={}, **k): p = Path(now.plugin).resolve(); return super().run(*a, si=p / "hooks/si.sh", env={**env, "CLAUDE_PLUGIN_ROOT": p.as_posix()}, **k)
+ns["Box"] = Of
 def work():
     while time.time() < end:
-        try: b = ns["large"](*ns["GOOD"], slow=True); seen["given up" if "its copy took over" in b.out else "another answer"] += 1
+        with lock: now.plugin = ARMS[next(turn) % len(ARMS)]
+        try: b = ns["large"](*ns["GOOD"], slow=True); seen[now.plugin, ("given up" if "its copy took over" in b.out else "another answer") + (", FOLDER LEFT" if b.left() else "")] += 1
         except Exception as x: seen[f"the test itself failed: {x!r}"[:200]] += 1
 ts = [threading.Thread(target=work) for _ in range(int(sys.argv[2]))]; [t.start() for t in ts]; [t.join() for t in ts]
-print(dict(seen))
+for k in sorted(seen): print(seen[k], *k)
