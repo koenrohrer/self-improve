@@ -88,6 +88,7 @@ All 12 did the routine itself. The script was called 25 times.
 
 - Two sessions (h-v1, s-v4) noted that the script put the skill in place without the harness's check of that text at that path. That is what the script does; the same text had passed the check as a draft.
 - h-v6 copied its first draft before that check, removed it, checked it and wrote it again.
+- In `sessions.jsonl` the id in the links to the cloud session is replaced by `LEFT-OUT`, before it went to `main`. Nothing else in it was changed, and nothing that is counted depends on it.
 
 **Use:** 347,282 tokens at the end of the 12 sessions, against 0.7 million at most.
 
