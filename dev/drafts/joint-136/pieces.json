@@ -1,0 +1,17 @@
+{
+ "branch": "ci/e298-6",
+ "kind": "rehearsal",
+ "pieces": {
+  "298": {
+   "draft": "try-home",
+   "seeds": "34 35 36",
+   "args": [
+    "34",
+    "35",
+    "36"
+   ],
+   "env": {},
+   "ends": "1 TO 5 HOLD"
+  }
+ }
+}

@@ -115,3 +115,17 @@ jobs:
         with:
           fetch-depth: 0
       - run: python3 -m venv /tmp/v && /tmp/v/bin/pip -q install fonttools brotli matplotlib && (cd dev && npm install --silent --no-audit --no-fund) && /tmp/v/bin/python dev/test_docs.py
+  e298:      # which folder a try of a new skill copies. dev/drafts/try-home/plan.md
+    strategy:
+      fail-fast: false
+      matrix: {os: [ubuntu-24.04, ubuntu-26.04, macos-15, windows-2025], seed: [34, 35, 36]}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    env: {PYTHONUTF8: "1", SEED: "${{ matrix.seed }}", SYSTEM: "${{ matrix.os }}"}
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
+      - shell: bash
+        run: |
+          mkdir ../r ../v && git archive 487b7128 plugin | tar -x -C ../r && git archive 959ed70c plugin | tar -x -C ../v
+          ${{ matrix.os == 'windows-2025' && 'python' || 'python3' }} -B dev/drafts/try-home/probe.py ../r/plugin ../v/plugin
