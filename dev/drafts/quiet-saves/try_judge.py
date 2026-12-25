@@ -12,7 +12,7 @@ def logs():
                 for a in "rv":
                     for k in g["TWO"] if c in g["PS"] else g["ALL"]:
                         n = 0 if a == "v" or c in g["PS"] and k.startswith("note") else 6; add("saves", shell=c, arm=a, save=k, **{"tried": 12, "saved": n, "said why": 12 - n, "keys tried": 12, "keys saved": n})
-                for a in "rv": add("key back", shell=c, arm=a, **{"tried": 2, "saved": 2 if a == "r" else 0, "said why": 0 if a == "r" else 2})
+                for a in "rv": add("key back", shell=c, arm=a, **{"tried": 3, "saved": 3 if a == "r" else 0, "said why": 0 if a == "r" else 3})
                 add("same", shell=c, tried=48, differ=0, wrong=0); add("time", shell=c, **{"note": {"r": 200, "v": 205}, "undo of a removal": {"r": 200, "v": 260}, "prompt": {"r": 40, "v": 41}})
             for c in shells:
                 for a in "rv": add("hooks", shell=c, arm=a, **{"tried": 100, "exit 2": 50 if a == "r" and "posix" in c else 0, "other than 0": 50 if a == "r" and "posix" in c or c in g["PS"] else 0})

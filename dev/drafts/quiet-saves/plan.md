@@ -16,7 +16,7 @@ The two points that experiment 297 left open in row 41 of `dev/IMPROVEMENTS.md`,
 | `import save` | the list with `imp_ask`, the save with `note` | a guard without its last lines was "clean" for the list | the list looks whether the whole script was read |
 | `agent-save` (another app) | `note`; the reply with `agent_guard` | "clean"; for a guard that failed the reply said "Done, but the line is not shown", though nothing was saved | asks for 42, and the reply says that nothing was saved |
 | edits from the notes page | one by one with `note`; a long list with `edits_sift` | a list with keys could wait in a file | asks for 42, nothing waits, the reply names the cause |
-| `undo` that brings a line back | nowhere, in bash and in PowerShell | never checked | checked like a new fact, one more start of the guard |
+| `undo` that brings a line back | nowhere, in bash and in PowerShell | never checked | checked like a new fact, one more start of the guard. Where a removal had emptied the file, its other lines are checked as well, with a second start: what looks like a secret there keeps the note out too, and the reply says so |
 | `undo` that takes a line away, `note --remove` | only for what is repeated in the reply and the log | goes through, the line is not repeated | the same: with a broken guard a line can still be taken out |
 | `sync` | `sync_scan` with `--scan`, which has a closing line | safe already | not changed |
 | `note` in PowerShell | `Test-Secret` in `win/si.ps1`, which has to know a made-up password first | safe already | not changed |
@@ -35,8 +35,9 @@ For the second question: the five hooks of `si.sh` that only add something end w
 
 Only on the owner's Mac, in made-up homes:
 - The new checks failed on r and pass with v, see the commit.
-- `probe.py`, seeds 1 to 4 (4 on the committed change, 1 to 3 on one that asked a few lines earlier in `undo`; seed 1 without the "key back" part). With the guard cut at random places r saved 72 of 192 texts with a made-up key by a note, the page or another app, and undo brought back 96 of 96 lines with a key. v saved none of them, and no harmless text either.
-- With a damaged `si.sh` or part 486 of 672 hooks ended with 2 in dash (the stand-in for posix mode) in r and none in v.
+- `probe.py`, seeds 1 to 4 (before the other lines of a file were checked; 1 to 3 asked a few lines earlier in `undo`; seed 1 without the "key back" part). With the guard cut at random places r saved 72 of 192 texts with a made-up key by a note, the page or another app, and undo brought back 96 of 96 lines with a key. v saved none of them, and no harmless text either.
+- `probe.py`, seed 5, on the commit in `run.yml`: a whole guard and a key in what would come back, r brought back 3 of 3 and v none, the reason said each time; the cut guard, the hooks and the ordinary calls as in seeds 1 to 4.
+- With a damaged `si.sh` or part, in seeds 1 to 4, 486 of 672 hooks ended with 2 in dash (the stand-in for posix mode) in r and none in v.
 - Nothing cut: the same words and files in r and v in 192 of 192 saves. Medians in seed 4, on a busy computer: a note 74 ms in r and 77 in v, a prompt 45 and 45, an undo that brings a line back 106 and 115.
 - `try_judge.py`: logs made up as expected hold, and each of 18 doctored copies fails in its condition.
 - Nothing of it has run on Windows, neither the PowerShell part of `probe.py` nor the new checks in `dev/test_windows.py`.
@@ -52,10 +53,10 @@ Then `judge.py <folder with all logs of the run>`, once.
 1. only `hooks.json`, `secret-guard.sh` (a comment), five parts in `lib/` and `win/si.ps1` differ;
 2. with the check cut at random places v saves no harmless text and says why, in every kind of save; no key is saved or listed, in any shell. An import list and PowerShell may still answer when what is missing is not needed for the check: then a key is refused all the same;
 3. r saves something then, in every kind of save in bash but the import, and in both kinds of undo in PowerShell: otherwise the gap is not the one above;
-4. with nothing cut r and v say and write the same for every save, a harmless text is saved and a key is not; and an undo that would bring a key back is refused in v, with the reason (r does not look);
+4. with nothing cut r and v say and write the same for every save, a harmless text is saved and a key is not; and an undo that would bring a key back, in the note or in another line of a file that went with its last note, is refused in v, with the reason (r does not look);
 5. with `si.sh`, one of its parts or `si.ps1` cut no hook in v ends with 2, and in bash none with anything but 0; in Git Bash in posix mode r does end with 2;
 6. with nothing cut every hook says and writes the same in r and v;
-7. a note and a prompt take at most 10% or 20 ms longer than in r, whichever is more, and an undo that brings a line back at most half of its time more on top, as the median of the three seeds on each machine;
+7. a note and a prompt take at most 10% or 20 ms longer than in r, whichever is more, and an undo that brings a line back to a file that is there at most half of its time more on top, as the median of the three seeds on each machine;
 8. every script check passes; the count in the changelog is written with the release and is left out here.
 
 ## What stays unmet in row 41
@@ -63,4 +64,4 @@ Then `judge.py <folder with all logs of the run>`, once.
 - What a shell command writes into the notes by itself, a repo's `CLAUDE.local.md`, skills, the log and Claude Code's own memory: outside the owner's yes.
 - A check that runs to its end and is wrong.
 - A `si.sh` that is empty, or cut where what is left can be read: the hook ends with 0 and says nothing, so that prompt gets no reminder. Nothing is stopped and nothing is saved.
-- An undo that empties and restores a whole topic file also brings back that file's lines that are no notes; only the note itself is checked.
+- Those other lines of a file are checked as one text, and an open bracket further up can hide a secret from the guard. Checked one by one, each would cost a start of the guard.

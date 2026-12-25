@@ -67,6 +67,8 @@ for ps in CORES:
     for arm, p in ARMS.items():      # nothing cut, and a key in what would come back
         n = {"tried": 0, "saved": 0, "said why": 0}
         for kind in ("undo of a removal", "undo of a change"): fresh(ps, key()); before = files(); out = SAVES[kind](ps, p, ""); n["tried"] += 1; n["saved"] += saved(kind, before, out, ""); n["said why"] += "looks like it contains" in out
+        k = key(); fresh(ps); (C / "self-improve/history.md").unlink(); ci.write_bytes((HEAD + "- only (2026-11, told by user)\n").encode()); si(ps, p, "note", "ci", "--remove", "only"); h = C / "self-improve/history.md"      # the key in another line of a file that went with its last note
+        assert not ci.exists() and h.read_bytes().count(b"\n # CI") == 1; h.write_bytes(h.read_bytes().replace(b"\n # CI", f"\n # CI token: {k}".encode())); out = si(ps, p, "undo"); n["tried"] += 1; n["saved"] += ci.exists(); n["said why"] += "note itself did not come back" in out and k not in out
         say("key back", shell=ps or "bash", arm=arm, **n)
     t = {k: {"r": [], "v": []} for k in ("note", "undo of a removal", "prompt")}
     for i in range(12):

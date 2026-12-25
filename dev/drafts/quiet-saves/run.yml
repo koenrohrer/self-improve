@@ -11,7 +11,7 @@
           - {machine: windows powershell, os: windows-2025}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 90
-    env: {PYTHONUTF8: "1", R_COMMIT: "cd23d846", V_COMMIT: "7aaef0e8", SEEDS: "9711 9712 9713"}
+    env: {PYTHONUTF8: "1", R_COMMIT: "cd23d846", V_COMMIT: "d9ab1274", SEEDS: "9711 9712 9713"}
     steps:
       - uses: actions/checkout@v5
         with: {fetch-depth: 0}
