@@ -42,7 +42,12 @@ class Home:
     def path(self, name): return next((d / name for d in (self.c / "rules", self.c / "self-improve/notes") if (d / name).exists()), None)
     def files(self):
         """topic file -> its bytes, wherever it lies"""
-        return {f.name: f.read_bytes() for d in (self.c / "rules", self.c / "self-improve/notes") if d.exists() for f in d.glob("*.md") if f.read_bytes().lstrip(b"\xef\xbb\xbf").startswith(HEAD.strip().encode())}
+        def read(f):      # Windows refuses to open a file at the moment a sync puts a new one in its place
+            for _ in range(50):
+                try: return f.read_bytes()
+                except PermissionError: time.sleep(.1)
+            return f.read_bytes()
+        return {f.name: b for d in (self.c / "rules", self.c / "self-improve/notes") if d.exists() for f in d.glob("*.md") for b in [read(f)] if b.lstrip(b"\xef\xbb\xbf").startswith(HEAD.strip().encode())}
     def lines(self): return {f[:-3]: [l for l in b.decode().replace("\r\n", "\n").split("\n") if FACT.match(l)] for f, b in self.files().items()}
     def write(self, topic, text, form=""):
         f = self.path(topic + ".md") or self.c / "rules" / (topic + ".md"); f.parent.mkdir(parents=True, exist_ok=True); f.write_bytes((text.replace("\n", "\r\n") if form == "crlf" else text).encode())

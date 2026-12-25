@@ -1,0 +1,10 @@
+day,start,end,skill,needed
+Mon,6,14,forklift,1
+Mon,14,22,,2
+Tue,6,14,lab,2
+Tue,14,22,forklift,2
+Wed,6,14,lab,1
+Thu,6,14,,3
+Fri,6,14,lab,2
+Fri,14,22,,1
+Sat,8,12,forklift,1
