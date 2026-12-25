@@ -465,6 +465,15 @@ def alone():
         # a session that was stopped in its turn does not stop the queue
         rc, out, err = tool(sh, lock_ % "" + "$n = \"self-improve $($SI.ToLowerInvariant())\"; $keep = New-Object Threading.Mutex($false, $n); & (Get-Process -Id $PID).Path -NoProfile -Command \"`$m = New-Object Threading.Mutex(`$false, '$n'); `$m.WaitOne(0); [Environment]::Exit(0)\"; $w = [Diagnostics.Stopwatch]::StartNew(); Lock-Notes; $w.ElapsedMilliseconds -lt 3000; Unlock-Notes", env, proj)
         ok(P + "a session that was stopped in its turn does not stop the others", out.split() == ["True"] * 3 and not err, (out, err))
+        # what else was in a file that a removal emptied comes back with the note, or neither does; it may stand in a later change
+        for i, (notes_, bad_) in enumerate(((("only",), False), (("only",), True), (("first", "second"), False), (("first", "second"), True))):
+            h = t / f"emptied {i}"; f = h / ".claude/rules/ci.md"; f.parent.mkdir(parents=True); (h / ".claude/self-improve").mkdir(); (h / ".claude/self-improve/settings.md").write_bytes(b"mode: auto\n"); e = env_for(h, plug); body = HEAD + "# CI\nset up by hand\n" + "".join(f"- {x} (2026-10, told by user)\n" for x in notes_); f.write_bytes(body.encode())
+            for x in notes_: si(sh, plug, e, h, "note", "ci", "--remove", x)
+            hist = h / ".claude/self-improve/history.md"; went = not f.exists(); x = hist.read_bytes(); once = x.count(b" set up by hand") == 1
+            if bad_: hist.write_bytes(x.replace(b" set up by hand", b" password: " + V32.encode()))
+            rc, out, err = si(sh, plug, e, h, "undo", "1"); label = f"undo of a removal that emptied the file, its other lines in {'the same' if len(notes_) == 1 else 'a later'} change"
+            if bad_: ok(P + label + ": with a secret among them neither they nor the note come back", went and once and not f.exists() and not err and out.startswith("Not undone: the note itself did not come back either, because another line of its file looks like it contains") and V32 not in out, (out.replace(V32, "<value>"), err))
+            else: ok(P + label + ": all of it comes back", went and once and not err and out.startswith("Undone: saved again: ") and f.exists() and f.read_bytes().replace(b"\r\n", b"\n") == body.replace("- second (2026-10, told by user)\n", "").encode(), (out, err))
         # the check for secrets broken: nothing is saved unchecked, and the rest goes on
         sentence = re.search(r'echo "(Not saved: the check for secrets did not answer[^"]*)"', (PLUGIN / "hooks/lib/note.sh").read_text(encoding="utf-8"))[1]; whole = (PLUGIN / "hooks/win/find-secret.ps1").read_text(encoding="utf-8")
         ways = {"gone": None, "empty": "", "cut off in the middle": whole[:len(whole) // 2], "dying": "'hm'; throw 'x'\n", "with a rule that fails": whole + "\nfunction Find-Secret { throw 'x' }\n", "that always says no": whole + "\nfunction Find-InEscaped { return '' }\n"}

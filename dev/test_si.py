@@ -1386,6 +1386,16 @@ for how, text in SILENT.items():
     b.write("self-improve/settings.md", "- secret_guard: off\n"); rc, out, err = note(b, "sentry", "three", **kw); ok(f"note: the guard {how}, and the user had switched it off: saved as before", out.startswith("Saved: three"), out + err)
 b = Box(); b.write("rules/ci.md", "<!-- managed by self-improve -->\n# CI\n- stays (2026-11, told by user)\n- gone (2026-11, told by user)\n"); note(b, "ci", "", "--remove", "gone"); b.write("self-improve/history.md", b.read("self-improve/history.md").replace("- gone (", f"- gone, api key: {sv} ("))      # as an older guard let it in
 rc, out, err = b.run("undo"); ok("undo: a line that looks like it holds a secret does not come back, and is not repeated", out.startswith("Not undone: the line that would come back looks like it contains") and sv not in out + b.read("rules/ci.md"), out.replace(sv, "<value>") + err)
+# a removal that empties a file keeps its other lines in the history: they come back with the note, or neither does. "later": they stand in a later change
+for way, notes_, n_ in (("the same change", ("only",), "1"), ("a later change", ("first", "second"), "1")):
+    for bad_ in (False, True):
+        b = Box(); body = "<!-- managed by self-improve -->\n# CI\nset up by hand\n" + "".join(f"- {x} (2026-11, told by user)\n" for x in notes_); b.write("rules/ci.md", body)
+        for x in notes_: note(b, "ci", "", "--remove", x)
+        gone_ = b.read("rules/ci.md") is None; h_ = b.read("self-improve/history.md"); assert h_.count("\n set up by hand\n") == 1, h_
+        if bad_: b.write("self-improve/history.md", h_.replace("\n set up by hand\n", f"\n api key: {sv}\n"))
+        rc, out, err = b.run("undo", n_); now_ = b.read("rules/ci.md")
+        if bad_: ok(f"undo: a file whose other lines look like they hold a secret does not come back, and the reply says that the note did not either ({way})", gone_ and now_ is None and out.startswith("Not undone: the note itself did not come back either, because another line of its file looks like it contains") and sv not in out, out.replace(sv, "<value>") + err)
+        else: ok(f"undo: a file that went comes back with its other lines ({way})", gone_ and out.startswith("Undone: saved again: ") and now_ == body.replace("- second (2026-11, told by user)\n", ""), out + err + str(now_))
 # the history of changes, and undo (0.2.121)
 ub = Box(); start = "<!-- managed by self-improve -->\r\n# Portkey\r\n- one (2026-11, told by user)\r\n- two (2026-11, told by user)"; (ub.c / "rules").mkdir(parents=True, exist_ok=True); uf = ub.c / "rules/portkey.md"; uf.write_bytes(start.encode())
 states = [uf.read_bytes()]

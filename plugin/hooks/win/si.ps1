@@ -372,11 +372,19 @@ function Invoke-Undo {
         return "Not undone: the user told you this line, and in ask mode it goes only when they say so: `"$(Own-Shown $e.new)`" ($($t.shown)). $($script:WHY)"
       }
     }
-    foreach ($i in $ids) {      # what comes back is checked like a new fact
-      if (-not $all[$i].old -or $(try { Test-GuardOff } catch { (Setting 'secret_guard' 'on') -ceq 'off' })) { continue }
-      $kind = Test-Secret $all[$i].old
-      if ($kind -ceq '?') { return 'Not undone: the check for secrets did not answer, and nothing is saved unchecked. Tell the user in one line; /self-improve:doctor finds the cause.' }
-      if ($kind) { return "Not undone: the line that would come back looks like it contains $kind. A secret value is never saved. Tell the user in one line." }
+    foreach ($i in $ids) {      # what comes back is checked like a new fact, and so is what else was in a file that is gone
+      $e = $all[$i]; $t = Where-Is $e.where; $back = @($e.old); $what = 'the line that would come back'
+      if (-not $e.old -or $(try { Test-GuardOff } catch { (Setting 'secret_guard' 'on') -ceq 'off' })) { continue }
+      if ($e.op -ceq 'remove' -and -not $t.repo -and -not [IO.File]::Exists($t.file)) {
+        $x = $null; for ($j = $i; $j -lt $all.Count; $j++) { if ($all[$j].rest.Count -and (Test-Counts $all[$j] $e $want)) { $x = $all[$j] } }
+        if ($x) { $back += ($x.rest -join "`n") }
+      }
+      foreach ($l in $back) {
+        $kind = Test-Secret $l
+        if ($kind -ceq '?') { return 'Not undone: the check for secrets did not answer, and nothing is saved unchecked. Tell the user in one line; /self-improve:doctor finds the cause.' }
+        if ($kind) { return "Not undone: $what looks like it contains $kind. A secret value is never saved. Tell the user in one line." }
+        $what = 'the note itself did not come back either, because another line of its file'
+      }
     }
     $script:MAX++; $here = $PWD.ProviderPath.Replace('\', '/'); $ops = @(); Track-Write $here
     foreach ($i in $ids) {
