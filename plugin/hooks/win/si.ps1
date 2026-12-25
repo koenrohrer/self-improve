@@ -1,12 +1,12 @@
 # self-improve helper on Windows without Git Bash: the part of ../si.sh that saves, loads and takes back notes, for Windows PowerShell 5.1 and 7.
-#   si.ps1 rules | session-start | prompt | copilot-start      hooks (JSON on stdin)
-#   <facts> | si.ps1 note <topic|repo> [...]         the options of si.sh note; also history [N], undo [N], pause|resume <session>
+#   si.ps1 rules | session-start | prompt | page-refresh | <app>-start      hooks (JSON on stdin); <app>: another app, which has a file in apps/
+#   <facts> | si.ps1 note <topic|repo> [...]         the options of si.sh note; also history [N], undo [N], pause|resume <session>, track [topic|repo], checked
 # Same files, same formats and same answers as the bash script, so either can go on where the other stopped (dev/test_windows.py runs both side by side).
 # Not here: everything else si.sh does; session-start says so. Texts the two share are read from si.sh. This file is plain ASCII, see find-secret.ps1.
-try { $null = . "$PSScriptRoot/find-secret.ps1" } catch { }      # gone or broken: Test-Secret says so, and the rest goes on
+if ($args[0] -cne 'prompt') { try { $null = . "$PSScriptRoot/find-secret.ps1" } catch { } }      # gone or broken: Test-Secret says so, and the rest goes on. A request needs nothing of it, and waits
 $ErrorActionPreference = 'Stop'
 $cmd = [string]$args[0]
-$piped = if ($cmd -ceq 'note') { @($input) } else { @() }
+$piped = if ($cmd -cin 'note', 'checked') { @($input) } else { @() }
 $rest = @($args | Select-Object -Skip 1 | ForEach-Object { [string]$_ })
 
 $H = if ($env:USERPROFILE) { $env:USERPROFILE } else { $env:HOME }
@@ -275,6 +275,7 @@ function Invoke-Note {
   try {
     # the lock may have been waited for: look again at what may have changed since
     if (-not $off) { $off = Test-Off $sid $dir; if ($off -and -not $asked) { return & $refuse $off } }
+    Track-Write $dir      # what came up until now belongs to the notes as they are now
     $t = Where-Is $topic; $n = Read-Note $t.file; $k = -1
     if (-not [IO.File]::Exists($LOG)) { [IO.File]::WriteAllText($LOG, '') }
     $part = $o.remove + $o.replace
@@ -302,26 +303,26 @@ function Invoke-Note {
     if ($o.remove) {
       $gone = $n.lines[$k]; $n.lines = @(for ($i = 0; $i -lt $n.lines.Count; $i++) { if ($i -ne $k) { $n.lines[$i] } })
       $left = Put-Note $t $n; $old = Old-Line $gone
-      Add-History 'remove' $k 0 $topic $old '' $left; Save-History; Add-Log "- $TODAY $($t.name): removed `"$old`""
+      Add-History 'remove' $k 0 $topic $old '' $left; Save-History; Add-Log "- $TODAY $($t.name): removed `"$old`""; Track-Write $dir -Tidy
       return "Removed: $(Fact $old) -> $($t.shown)" + $(if ($left) { ' (the file held nothing else and is gone)' })
     }
     if (-not [IO.File]::Exists($t.file) -and -not $t.repo) { $n.lines = Heading $t.name }
     $ag = if ($t.repo -and -not (Test-Path -LiteralPath $t.file)) { Get-AgentsMd ($t.file -creplace '/[^/]*\z', '') } else { @{ lines = @(); above = '' } }
     if ($ag.lines.Count) { $n.lines = @($ag.lines) + '' }
-    $said = @(); $logged = @(); $from = if ($o.from) { " (from $($o.from))" } else { '' }
+    $said = @(); $logged = @(); $ops = @(); $from = if ($o.from) { " (from $($o.from))" } else { '' }
     foreach ($l in $new) {
       $f = Fact $l; $there = $false
       for ($i = 0; $i -lt $n.lines.Count; $i++) { if ($i -ne $k -and (Test-Fact $n.lines[$i]) -and [string]::Equals((Fact $n.lines[$i]), $f, [StringComparison]::OrdinalIgnoreCase)) { $there = $true } }
       if ($there) { $said += "Already saved, nothing written: $f -> $($t.shown)"; continue }
       if ($o.replace) {
-        $old = Old-Line $n.lines[$k]; $n.lines[$k] = $l
+        $old = Old-Line $n.lines[$k]; $ops = , @(1, $n.lines[$k], $l); $n.lines[$k] = $l
         $logged += "- $TODAY $($t.name): replaced `"$old`" with `"$l`"$from"; $said += "Saved: $f -> $($t.shown) (replaced: $(Fact $old))"; Add-History 'replace' $k 0 $topic $old $l
       } else {
         Add-History 'add' $n.lines.Count 0 $topic '' $l; $n.lines = @($n.lines) + $l
         $logged += "- $TODAY $($t.name): added `"$f`"$from"; $said += "Saved: $f -> $($t.shown)"
       }
     }
-    if ($logged.Count) { Write-Note $t.file $n.lines $n; Save-History; $logged | ForEach-Object { Add-Log $_ } }
+    if ($logged.Count) { Write-Note $t.file $n.lines $n; Save-History; $logged | ForEach-Object { Add-Log $_ }; if ($ops.Count) { Track-Write $dir $ops } }
   } finally { Unlock-Notes }
   $said
   if ($ag.lines.Count) { "Say so in half a sentence: CLAUDE.local.md is new, and with one Claude Code no longer loads this repo's AGENTS.md by itself. Its first line, $($ag.lines -join ' '), loads it as before." }
@@ -371,7 +372,7 @@ function Invoke-Undo {
         return "Not undone: the user told you this line, and in ask mode it goes only when they say so: `"$(Own-Shown $e.new)`" ($($t.shown)). $($script:WHY)"
       }
     }
-    $script:MAX++
+    $script:MAX++; $here = $PWD.ProviderPath.Replace('\', '/'); $ops = @(); Track-Write $here
     foreach ($i in $ids) {
       $e = $all[$i]; $t = Where-Is $e.where; $pos = $e.line      # where the line stands now: later changes to the same file have moved it
       for ($j = $i + 1; $j -lt $all.Count; $j++) {
@@ -391,6 +392,7 @@ function Invoke-Undo {
         }
         'replace' {
           $n.lines[$k] = $e.old; Write-Note $t.file $n.lines $n; Add-History 'replace' $k $want $e.where $old $e.old
+          $by = -1; $u = $e.undoes; for ($j = $i - 1; $j -ge 0 -and $u; $j--) { if ($all[$j].id -eq $u) { $by = -$by; $u = $all[$j].undoes } }; $ops += , @($by, $e.new, $e.old)      # the correction is taken back; when the change was itself an undo, it counts again
           $done = "Undone: `"$say`" is `"$(Fact $e.old)`" again -> $($t.shown)"
         }
         'remove' {
@@ -407,7 +409,7 @@ function Invoke-Undo {
       Add-Log "- $TODAY $($t.name): undid change $want ($say)"
       $done
     }
-    Save-History
+    Save-History; Track-Write $here $ops -Tidy
   } finally { Unlock-Notes }
 }
 function Invoke-Pause([string]$word) {
@@ -443,35 +445,43 @@ self-improve: this computer has no Git Bash. Where one of its skills says ``bash
 @'
 <the fact>
 '@ | & "$me" note <topic> --session <session id>
-Only note, history, undo, pause and resume are there. For another command do what the skill says for a computer without bash; if it says nothing, tell the user in one line that this needs Git for Windows (https://git-scm.com/downloads/win). Otherwise do not mention any of this.
+Only note, history, undo, pause, resume, track and checked are there. For another command do what the skill says for a computer without bash; if it says nothing, tell the user in one line that this needs Git for Windows (https://git-scm.com/downloads/win). Otherwise do not mention any of this.
 "@
   if ([IO.Directory]::Exists("$SI/fails")) { foreach ($f in [IO.Directory]::GetFiles("$SI/fails")) { if (([DateTime]::UtcNow - [IO.File]::GetLastWriteTimeUtc($f)).TotalDays -ge 8) { try { [IO.File]::Delete($f) } catch { } } } }      # marks of old sessions, as the bash script does
   $w = Get-Welcome 'This computer has no Git Bash: saving, undo and the check for secrets work, the weekly digest and some other parts need Git for Windows.'
   if ($w) { $text += "`n`n$w" }
-  Say $text
+  Say $text; Start-Track
+}
+function Came-Up([string]$m) {      # for the track record: which words of loaded topics the request M has. Which topics that makes is worked out when the turn ends (Topics-Of in track.ps1), so that nobody waits for it; the pattern in track.look is made there too
+  if (-not [IO.File]::Exists("$SI/track.look")) { return }
+  if ($m.Length -gt 40000) { $m = $m.Substring(0, 16000) + ' ' + $m.Substring($m.Length - 16000) }
+  $has = [regex]::Matches($m, [IO.File]::ReadAllText("$SI/track.look")) -join ' . '
+  if ($has) { $l = "$TODAY`t?`t$(Field 'cwd')`t$has`n"; try { [IO.File]::AppendAllText("$SI/track.new", $l) } catch { When-Free { [IO.File]::AppendAllText("$SI/track.new", $l) } } }
 }
 function Invoke-Prompt {      # the fixed reminder: what the bash script finds out about a request is not known here
   Read-Hook; $repo = Off-Repo (Field 'cwd'); $sid = Clean-Id (Field 'session_id')
-  if ($script:HOOK -cmatch '"prompt"\s*:\s*"(\\n|\s)*(<task-notification>|\[SYSTEM NOTIFICATION - NOT USER INPUT\]|<cross-session-message[\s>])' -or $script:HOOK.Contains('</side-sessions-event>"')) { return }      # sent by Claude Code or another session: no request, and no answer to what was proposed
-  Mark-Session $sid 0; $yes = ''
+  if ($script:HOOK -cmatch ('"prompt"\s*:\s*"' + (Shared 'SENT')) -or $script:HOOK.Contains((Shared 'SENT_END') + '"')) { return }      # sent by Claude Code or another session: no request, and no answer to what was proposed
+  Mark-Session $sid 0; $yes = ''; $m = [regex]::Match($script:HOOK, '"prompt"\s*:\s*"((?>[^"\\]+|\\.)*)"').Groups[1].Value.Replace('\n', '\n ').Replace([string][char]0x2019, "'")
   if ($sid -and [IO.Directory]::Exists("$SI/fails")) {      # for Ok-Given in own.ps1: a new message, and whether it is itself a yes ("remember that ..."; the same patterns as in lib/prompt.sh)
-    $m = [regex]::Match($script:HOOK, '"prompt"\s*:\s*"((?>[^"\\]+|\\.)*)"').Groups[1].Value.Replace('\n', '\n ').Replace([string][char]0x2019, "'"); $s = '[ \t\n\r\f\v]'
+    $s = '[ \t\n\r\f\v]'
     if ((Setting 'mode' 'auto') -ceq 'ask' -and $m -match "\A$s*((please|pls|ok|okay|also|and)(,|$s)+)*remember($s+this|$s+that)?(:|$s+(we$s+)?(never|always)$s|$s+that$s)" -and
         $m -notmatch "\A[^.!?]*\?|remember$s+that$s+(one|time|thing|day|bug|issue|problem|error|file|script|command|talk|idea|question|mistake)([^a-z]|\z)|(\A|[^a-z])(today|tonight|tomorrow|this$s+(time|once|week|session)|for$s+now|right$s+now)([^a-z]|\z)") { $yes = "yes`n" }
     try { [IO.File]::AppendAllText("$SI/fails/$sid.asks", "=`n$yes") } catch { $yes = '' }
   }
   if (Test-Paused $sid) { $off = 'saving is paused for this session' } elseif ($repo) { $off = "saving is switched off for this repo ($repo)" } else { $off = '' }
   if ($off) { Say "self-improve: $off at the user's request. Write nothing to notes, skills, the change log or the state file, and do not bring the plugin up. If the user tells you a fact you would normally save, add the one line ``Not saved: $off.`` and nothing more about it. One exception: if the user explicitly asks you to remember or save something, save that one thing with the note command and its ``--asked`` option, and end with the lines it prints." }
-  else { Say ((Shared 'FALLBACK_HEAD') + (Shared 'FALLBACK_TAIL') + $(if ($yes) { ' This message asks you to remember something: save that with the capture-knowledge skill ' + (Shared 'ASKED_YES') + '.' }) + (Shared 'SILENCE')) }
+  else { Say ((Shared 'FALLBACK_HEAD') + (Shared 'FALLBACK_TAIL') + $(if ($yes) { ' This message asks you to remember something: save that with the capture-knowledge skill ' + (Shared 'ASKED_YES') + '.' }) + (Shared 'SILENCE')); try { Came-Up $m } catch { } }
 }
 
 try {
   if ($cmd -cin 'note', 'undo', 'own-edit') { . "$PSScriptRoot/own.ps1" }
+  if ($cmd -cin 'note', 'undo', 'session-start', 'page-refresh', 'track', 'checked') { . "$PSScriptRoot/track.ps1" }
   switch -CaseSensitive ($cmd) {
     'rules' { Say ([IO.File]::ReadAllText("$ROOT/context/standing-rules.md")) }
     'session-start' { Invoke-SessionStart }
     'prompt' { Invoke-Prompt }
-    'copilot-start' { . "$PSScriptRoot/copilot.ps1"; Invoke-CopilotStart }      # VS Code's Copilot, which has hooks of its own
+    'page-refresh' { Invoke-TurnEnd }      # there is no page here, but a turn ends for the track record too
+    { $_ -cmatch '\A[a-z]+-start\z' -and $_ -cnotin 'session-start', 'agent-start' } { . "$PSScriptRoot/apps/$($cmd -creplace '-start').ps1"; Invoke-AppStart }      # another app, with hooks of its own; agent-start is a command of si.sh
     'note' { Invoke-Note }
     'history' { Invoke-History }
     'undo' { Invoke-Undo }
@@ -479,10 +489,11 @@ try {
     'resume' { Invoke-Pause 'resumed' }
     'own-edit' { $script:OwnSince = $args[2]; Own-Edit ([string]$args[1]) }      # called by secret-guard.ps1 in ask mode: why the call has to be refused, or ''
     'try-skill' { "The steps cannot be tried here: that needs Git for Windows. In ask mode show the draft and wait for the user's OK. Then move its folder from ~/.claude/self-improve/drafts/ to ~/.claude/skills/ yourself, and tell the user that no step was tried." }
-    'checked' { 'Checks are not counted here: that needs Git for Windows. Set the month of the lines Claude found to this one yourself, in their file.' }
+    'track' { Invoke-Track }
+    'checked' { Invoke-Checked }
     'sync' { 'Notes are not kept in step with other computers here: that needs Git for Windows (https://git-scm.com/downloads/win). Nothing was sent or fetched; what is saved here stays here.'; exit 64 }
     'stale' { 'No list is made here: that needs Git for Windows. Read the notes yourself: which ran out, name a file or command this repo no longer has, or are contradicted by a newer one?' }
-    default { "This part of the plugin needs Git for Windows (https://git-scm.com/downloads/win). Here: note, history, undo, pause, resume."; exit 64 }
+    default { "This part of the plugin needs Git for Windows (https://git-scm.com/downloads/win). Here: note, history, undo, pause, resume, track, checked."; exit 64 }
   }
 } catch {
   if ($cmd -cin 'note', 'undo') { $(if ($script:WROTE) { 'The notes were changed, but the save did not finish, so undo may not know this change. Look at the file before you try again, and tell the user in one line: ' } else { 'Nothing changed: ' }) + $_.Exception.Message; exit 1 }
