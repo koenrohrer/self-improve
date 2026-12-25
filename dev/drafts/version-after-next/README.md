@@ -9,6 +9,7 @@ Begun on 2026-12-25 on `koen/project-thread-gzlx75`. It stands on `side/next-joi
 | 308 (rows 74, 75) | a faster secret check on text full of quotes; a trial that was cut off says so | `hooks/secret-guard.sh`, `hooks/si.sh`, `hooks/lib/try.sh`, `skills/skill-upkeep/SKILL.md` | not counted, not joined (`24905558`) |
 | 314, 317 (row 76) | the trial of a new skill keeps right skills | `hooks/lib/try.sh`, `hooks/lib/try-commit.sh`, `hooks/win/try.ps1`, `hooks/si.sh` | passed in 317, joined (`cc52b5de`). 314 had failed on material that did not fit; 317 ran the same commit in 12 sessions: 11 made a skill, 11 needed. The release thread judges it again. The changelog has to say that in half of the sessions the commit was left untried, because of the word "open" (row 79) |
 | 318 (row 79) | a word in quotes is no program in the trial of a new skill | `hooks/lib/try.sh`, `hooks/win/try.ps1` | being made, not joined |
+| 319 | faults and low-risk cuts from the audit of the code, two of them holes in the secret guard | not known yet, the guard among them | being made, not joined. Overlaps with 308 (the guard) and 318 (the trial) |
 
 ## Where the parts meet
 
