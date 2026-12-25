@@ -2,7 +2,7 @@
 import json, re, statistics as st, sys
 from pathlib import Path
 import measure1 as m, measure3 as m3
-SRC = Path(sys.argv[1]).resolve(); m.SRC = SRC; t = (SRC / "hooks/win/si.ps1").read_text(encoding="utf-8"); call = "try { Came-Up $m } catch { }"
+SRC = Path(sys.argv[1]).resolve(); m.SRC = SRC; t = (SRC / "hooks/win/si.ps1").read_bytes().decode(); call = "try { Came-Up $m } catch { }"
 body = t[t.index("function Came-Up("):t.index("function Invoke-Prompt {")]; lines = body.split("\n")
 marked = "\n".join([lines[0]] + [f"  $script:MARKS += \"$([Diagnostics.Stopwatch]::GetTimestamp()) {i};\"\n{l}" if l.startswith("  ") and not l.startswith("   ") and not l.startswith("  }") else l for i, l in enumerate(lines[1:], 1)])
 end = "[IO.File]::WriteAllText(\"$SI/marks\", \"$script:MARKS$([Diagnostics.Stopwatch]::GetTimestamp()) 99; $([Diagnostics.Stopwatch]::Frequency)\")"
