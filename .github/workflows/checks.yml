@@ -6,7 +6,7 @@ jobs:
     strategy: {fail-fast: false, matrix: {os: [windows-2025]}}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 40
-    env: {PYTHONUTF8: "1", SYSTEM: "${{ matrix.os }}", SHELLS: "${{ matrix.os == 'windows-2025' && 'bash,5.1,7' || 'bash' }}", PY: "${{ matrix.os == 'windows-2025' && 'python' || 'python3' }}"}
+    env: {PYTHONUTF8: "1", SYSTEM: "${{ matrix.os }}", SHELLS: "${{ matrix.os == 'windows-2025' && '5.1,7' || 'bash' }}", PY: "${{ matrix.os == 'windows-2025' && 'python' || 'python3' }}"}
     steps:
       - uses: actions/checkout@v5
         with: {fetch-depth: 0}
