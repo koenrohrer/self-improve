@@ -47,6 +47,6 @@ Trial seeds 1, 2 and 3. Counted seeds 8293, 8294 and 8295 with the other wording
 4. **CredData:** in both halves no more false alarms and no fewer credentials caught than r. If there are more false alarms, each such line is read and explained before anything is decided.
 5. **Time, v less r, median of the pairs:** a note at most 1 ms (Windows 5 ms); 30 KB of lines with ids and paths at most 2% of r's time, never judged below 5 ms (Windows 25 ms).
 6. **The 200 KB texts of experiment 281, on a quiet Mac:** the limits hold (1.5 s, 15 ms), and the slowest and the middle text take at most 1% longer than with r, same seed.
-7. **All jobs of the checks pass** on the commit of the run.
+7. **All jobs of the checks pass** on the commit of the run. One check of `test_docs.py` is excepted, added when the trial was pushed and before it had a result: the changelog of r has the number of checks of 0.2.135 until the release writes its own. It fails on r in the same way.
 
 `judge.py` judges 1 to 5 from the logs. If a condition does not hold, the change waits for a later version.
