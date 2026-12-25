@@ -139,6 +139,7 @@ edits_apply() {  # edits_apply SECONDS [UNTIL]: apply what was read, for so long
   build_page "$dir"
 }
 mode_page_paste() {  # the prompt in INPUT holds such a text; false when the request goes on as any other
+  local sent='"prompt"[[:space:]]*:[[:space:]]*"'"$SENT"; [[ ${INPUT:0:8000} =~ $sent || $INPUT == *"$SENT_END\""* ]] && return 1      # sent by Claude Code or another session: such edits come from the user alone
   local body="${INPUT#*"$EDITS_HEAD"}" key lf=$'\\\n' b=$'\003' u=$'\004'
   key="${body%%)*}"; page_key
   if [ -z "$PKEY" ] || [ "$key" != "$PKEY" ]; then
