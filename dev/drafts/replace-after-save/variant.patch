@@ -1,0 +1,87 @@
+diff --git a/dev/test_si.py b/dev/test_si.py
+index 29d0c1b..b232eaf 100644
+--- a/dev/test_si.py
++++ b/dev/test_si.py
+@@ -1327,6 +1327,15 @@ ok("note: a fact that is already there is not written twice, whatever the model
+ rc, out, err = note(nb, "portkey", "Gateway base URL comes from PORTKEY_GATEWAY_URL", "--replace", "base url")
+ body = nb.read("rules/portkey.md")
+ ok("note: --replace swaps exactly the named line and logs the old text", "PORTKEY_GATEWAY_URL" in body and "PORTKEY_BASE_URL" not in body and body.count("\n- ") == 3 and 'replaced "- Gateway base URL comes from `PORTKEY_BASE_URL`' in nb.read("self-improve/log.md") and "(replaced: Gateway base URL comes from `PORTKEY_BASE_URL`)" in out, out + body)
++tw = Box(); note(tw, "deploys", "Deploys go out on Tuesdays only\nAsk Ann before a deploy"); note(tw, "deploys", "Deploys go out on Thursdays only"); before = tw.read("rules/deploys.md")
++rc, out, err = note(tw, "deploys", "deploys go out on thursdays only", "--replace", "on Tuesdays"); body = tw.read("rules/deploys.md")
++ok("note: --replace right after the save, as the list of other notes asks for it: the old line goes, the new one stands once, the third stays", out.startswith("Removed: Deploys go out on Tuesdays only -> ~/.claude/rules/deploys.md (this one stays: Deploys go out on Thursdays only)") and body == before.replace(f"- Deploys go out on Tuesdays only ({TODAY[:7]}, told by user)\n", "") and body != before, out + body)
++ok("note: and the log has the old line", 'removed "- Deploys go out on Tuesdays only' in tw.read("self-improve/log.md"), tw.read("self-improve/log.md"))
++rc, out, err = tw.run("undo"); ok("note: and undo puts it back where it was", tw.read("rules/deploys.md") == before, out + tw.read("rules/deploys.md"))
++note(tw, "deploys", "Deploys need a ticket", "--found", "grep -n ticket a.py"); before = tw.read("rules/deploys.md"); rc, out, err = note(tw, "deploys", "Deploys need a ticket", "--replace", "Ask Ann")
++ok("note: a told line does not go for one that Claude found", out.startswith("Already saved") and tw.read("rules/deploys.md") == before, out)
++tw.write("self-improve/settings.md", "mode: ask\n"); rc, out, err = note(tw, "deploys", "Deploys go out on Thursdays only", "--replace", "on Tuesdays", "--ok", "--session", "s-1")
++ok("note: in ask mode a told line stays without an answer, also when the new words are there already", out.startswith("Not changed: the user told you this line") and tw.read("rules/deploys.md") == before, out)
+ rc, out, err = note(nb, "portkey", "Everything is different now", "--replace", "no such words")
+ ok("note: --replace with no match changes nothing and shows the notes", out.startswith("Not changed: no note") and "Everything is different" not in nb.read("rules/portkey.md") and "PORTKEY_GATEWAY_URL" in out, out)
+ rc, out, err = note(nb, "portkey", "Everything is different now", "--replace", "the")
+diff --git a/dev/test_windows.py b/dev/test_windows.py
+index f6c21ee..4b90a32 100644
+--- a/dev/test_windows.py
++++ b/dev/test_windows.py
+@@ -86,7 +86,7 @@ def sequences(shell, seeds):
+             if k < .25: a = ("undo",) if rnd.random() < .6 else ("undo", str(rnd.randint(1, step + 1)))
+             elif k < .3: a = ("history", str(rnd.randint(1, 20)))
+             elif have and k < .5: a = ("note", topic, "--remove", part())
+-            elif have and k < .65: a = ("note", topic, "--replace", part()); facts = new()
++            elif have and k < .65: a = ("note", topic, "--replace", part()); facts = new() if rnd.random() < .7 else part()      # also with words that a line of the file has already
+             elif k < .7: a = ("note", topic); facts = f"the {topic} password: {V32}"
+             elif k < .78: a = ("note", topic, "--found", "grep -n \"x\" a.py", "--from", "a talk, today"); facts = new()
+             else: a = ("note", topic); facts = "\n".join(["- " + new(j) + " " if j else new(j) for j in range(rnd.randint(1, 3))] + ([re.sub("[a-z]+", lambda m: m[0].upper(), part())] if have and rnd.random() < .3 else []))
+diff --git a/plugin/hooks/lib/note.sh b/plugin/hooks/lib/note.sh
+index c9b5ef3..38f8e71 100644
+--- a/plugin/hooks/lib/note.sh
++++ b/plugin/hooks/lib/note.sh
+@@ -240,6 +240,17 @@ mode_note() {
+       fi
+     fi
+   fi
++  # --replace with words that another line of the file has already, as after a save: that line stays and the old one goes. Not where a told line would leave only a found one, nor for an edit on the notes page
++  local twin=""
++  if [ -n "$replace" ] && [ "$from" != "the notes page" ]; then
++    shopt -s nocasematch
++    for (( i = 0; i < ${#cur[@]}; i++ )); do
++      [ "$i" != "$k" ] && is_fact "${cur[$i]}" || continue
++      fact_text "${cur[$i]}"; [[ $FT == "${facts[0]}" ]] && { own_line "${cur[$i]}" || ! own_line "${cur[$k]}"; } && twin="$FT"
++    done
++    shopt -u nocasematch
++    [ -n "$twin" ] && remove="$replace"
++  fi
+   if [ -n "$remove" ]; then
+     W=()
+     for (( i = 0; i < ${#cur[@]}; i++ )); do [ "$i" = "$k" ] || W+=("${cur[$i]}"); done
+@@ -247,7 +258,7 @@ mode_note() {
+     n="$NP_N"; HNEW=(); hist_load; HMAX=$((HMAX + 1)); old_line "${cur[$k]}"; hist_add remove "$k" 0 "${topic:-$f}" "$OLD" ""; hist_save
+     printf '%s\n' "- $T $name: removed \"$OLD\"" >> "$LOG" 2>/dev/null
+     fact_text "$OLD"
+-    echo "Removed: $FT -> $shown$([ "$n" = 0 ] && [ ! -e "$f" ] && echo ' (the file held nothing else and is gone)')"
++    echo "Removed: $FT -> $shown$([ "$n" = 0 ] && [ ! -e "$f" ] && echo ' (the file held nothing else and is gone)')${twin:+ (this one stays: $twin)}"
+     layer_notes; track_write "$dir" tidy "" ""; note_unlock; return 0
+   fi
+   if [ ! -f "$f" ] && [ "$shown" != CLAUDE.local.md ]; then
+diff --git a/plugin/hooks/win/si.ps1 b/plugin/hooks/win/si.ps1
+index 7497e7d..4134289 100644
+--- a/plugin/hooks/win/si.ps1
++++ b/plugin/hooks/win/si.ps1
+@@ -302,12 +302,16 @@ function Invoke-Note {
+         }
+       }
+     }
++    $twin = ''      # as in lib/note.sh: --replace with words that another line of the file has already; that line stays and the old one goes
++    if ($o.replace -and $o.from -cne 'the notes page') {
++      for ($i = 0; $i -lt $n.lines.Count; $i++) { if ($i -ne $k -and (Test-Fact $n.lines[$i]) -and [string]::Equals((Fact $n.lines[$i]), $facts[0], [StringComparison]::OrdinalIgnoreCase) -and ((Own-Line $n.lines[$i]) -or -not (Own-Line $n.lines[$k]))) { $twin = Fact $n.lines[$i] } }
++    }
+     Read-History; $script:MAX++
+-    if ($o.remove) {
++    if ($o.remove -or $twin) {
+       $gone = $n.lines[$k]; $n.lines = @(for ($i = 0; $i -lt $n.lines.Count; $i++) { if ($i -ne $k) { $n.lines[$i] } })
+       $left = Put-Note $t $n; $old = Old-Line $gone
+       Add-History 'remove' $k 0 $topic $old '' $left; Save-History; Add-Log "- $TODAY $($t.name): removed `"$old`""; Track-Write $dir -Tidy
+-      return "Removed: $(Fact $old) -> $($t.shown)" + $(if ($left) { ' (the file held nothing else and is gone)' })
++      return "Removed: $(Fact $old) -> $($t.shown)" + $(if ($left) { ' (the file held nothing else and is gone)' }) + $(if ($twin) { " (this one stays: $twin)" })
+     }
+     if (-not [IO.File]::Exists($t.file) -and -not $t.repo) { $n.lines = Heading $t.name }
+     $ag = if ($t.repo -and -not (Test-Path -LiteralPath $t.file)) { Get-AgentsMd ($t.file -creplace '/[^/]*\z', '') } else { @{ lines = @(); above = '' } }

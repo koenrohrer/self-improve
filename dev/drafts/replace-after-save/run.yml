@@ -1,0 +1,19 @@
+  e330:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-15, windows-2025]
+        engine: [bash, "5.1", "7"]
+        seed: [3301, 3302, 3303]
+        exclude: [{os: ubuntu-24.04, engine: "5.1"}, {os: ubuntu-24.04, engine: "7"}, {os: macos-15, engine: "5.1"}, {os: macos-15, engine: "7"}]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    env: {PYTHONUTF8: "1", SEED: "${{ matrix.seed }}", ENGINE: "${{ matrix.engine }}"}
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
+      - shell: bash
+        run: |
+          mkdir ../r ../v && git archive d516a09b plugin dev | tar -x -C ../r && git archive d516a09b plugin dev | tar -x -C ../v
+          (cd ../v && git apply --unsafe-paths "$GITHUB_WORKSPACE/dev/drafts/replace-after-save/variant.patch")
+          ${{ matrix.os == 'windows-2025' && 'python' || 'python3' }} -B dev/drafts/replace-after-save/probe.py ../r/plugin ../v/plugin
