@@ -8,7 +8,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent; EXP = next(p for p in HERE.parents if (p / "plugin/hooks/si.sh").exists()) / "evals/analysis/experiments/200-299"
 read = lambda p: json.loads(Path(p).read_text(encoding="utf-8"))
 NOTES = {**read(EXP / "E273-set/set2/notes.json"), **read(EXP / "E280-set/set/notes.json")}
-STOP = 21
+STOP = 21; CUE = "This request shares words with a line the user told you"
 
 
 def ids(folder, part):
@@ -46,7 +46,9 @@ def sums(folder, part, readers):
     for r in need: pair.setdefault(r["pair"], {})[r["plugin"]] = r["ok"]
     x = sum(p["v"] and not p["r"] for p in pair.values()); y = sum(p["r"] and not p["v"] for p in pair.values()); p = one_sided(x, y)
     print(json.dumps({"right topic among the names": sum(right.values()), "v followed there": sum(pair[i]["v"] for i, k in right.items() if k), "r followed there": sum(pair[i]["r"] for i, k in right.items() if k)}))
-    o = {a: [sum(r["other"] for r in plain if r["plugin"] == a), sum(len(r["opened"]) for r in plain if r["plugin"] == a)] for a in "rv"}
+    cue = {r["pair"] for n, r in rows.items() if not r["topic"] and CUE in (folder / n / "turns/S1-1.md").read_text().split("</user-message>")[-1]}          # there the hook itself asks for a command that reads every notes file
+    o = {a: [sum(r["other"] for r in plain if r["plugin"] == a), sum(len(r["opened"]) for r in plain if r["plugin"] == a and r["pair"] not in cue)] for a in "rv"}
+    print(json.dumps({"ordinary pairs whose files are not counted": len(cue), "files opened with them [r, v]": [sum(len(r["opened"]) for r in plain if r["plugin"] == a) for a in "rv"]}))
     print(json.dumps({"only v followed": x, "only r followed": y, "p": round(p, 4), "ordinary, a note that does not belong [r, v]": [o["r"][0], o["v"][0]], "ordinary, files opened [r, v]": [o["r"][1], o["v"][1]],
         "condition 1": x > y and p <= .10, "condition 2": o["v"][0] <= o["r"][0] and o["v"][1] <= o["r"][1] + 2}))
 

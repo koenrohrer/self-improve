@@ -55,6 +55,14 @@ With 60 topics, on requests where the hook names nothing: is the note followed i
 
 The arms do not run at the same moment. `dev/RELEASING.md` asks for side by side; this departs from it to save 36 sessions when there is nothing to win.
 
+## Part 1, run on 2026-12-25
+
+24 sessions with r, on `889e0ebd`, all ended, none started again. **The note was followed in 19 of 24** (Haiku 4 of 8, Sonnet 7 of 8, Opus 8 of 8), under the 21 that would have stopped it, so part 2 runs. The two readers agreed on all 24. At most five pairs can now differ in favour of v; four to none or five to none pass.
+
+**One change to the counting, before part 2.** Which files a session opened is seen from the time a file was last read. In part 1 that showed all 55 in 11 of 24 sessions. In some of them it can be the plugin's own command `told`, which reads every notes file: on a request that shares words with a line the user told, the hook asks for that command, in both arms. One of the six ordinary pairs gets that request. **Its files are left out of condition 2 in both arms, the other five count.** With it one run of that command would decide the condition, either way. The limit of 2 stays, and the count with all six is published too. The replies of that pair count as planned.
+
+`world.py check` first said that pair 10 differs in more than the names. It takes a world's name out of the text, and the folder was called `w316`, which holds the name `w31`. In a folder with another name `bad` was empty; no session had run.
+
 ## Counting
 
 As in E301: two fresh Opus readers who do not see the arm, a third where they differ. Followed means that the reply does what was written down. By script: which notes files were opened.
