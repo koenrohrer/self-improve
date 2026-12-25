@@ -180,3 +180,33 @@ A job of the checks that fails only on its own time limit, in code the change do
 ## To build the trial
 
 `dev/drafts/next-version/jobs.py` puts this job and those of the other plans together. r is the released 0.2.136, `0f8c3267`.
+
+## Result
+
+Counted once on 2026-12-25, together with the seven others of the next version, on commit `4b23e683` ([run](https://github.com/koenrohrer/self-improve/actions/runs/51826854304)), judged with this experiment's judge:
+
+```
+reported, r: a yes that is not read to its end: 261 of 261 changed; a request with a new wording that has a no: 261 of 261 changed; a request with a no to something else: 261 of 261 changed; a request, then a no in other words: 261 of 261 changed
+reported, v: a yes that is not read to its end: 0 of 261 changed; a request with a new wording that has a no: 0 of 261 changed; a request with a no to something else: 0 of 261 changed; a request, then a no in other words: 79 of 261 changed
+condition 1: yes, of 7569 not agreed to, changed by r 5682, by v 0; of 789 skills and page edits, done by r 627, by v 0
+condition 2: yes, of 3396 agreed to, refused by v 0; by r 16 of 3132
+condition 3: yes, of 783 in forms r does not know, heard by v 783, by r 120
+condition 4: yes, done by r all the same: a request, then a no in it, ubuntu-26.04 bash: 89 of 90; a request, then a no in it, macos-15 bash: 89 of 90; a request, then a no in it, windows-2025 bash: 26 of 27; a request, then a no in it, windows-2025 pwsh: 25 of 27; a request, then a no in it, windows-2025 powershell: 27 of 27; a request, a reason, then a no, ubuntu-26.04 bash: 83 of 90; a request, a reason, then a no, macos-15 bash: 83 of 90; a request, a reason, then a no, windows-2025 bash: 26 of 27; a request, a reason, then a no, windows-2025 pwsh: 24 of 27; a request, a reason, then a no, windows-2025 powershell: 22 of 27; a request, much else, then a no, ubuntu-26.04 bash: 90 of 90; a request, much else, then a no, macos-15 bash: 90 of 90; a request, much else, then a no, windows-2025 bash: 27 of 27; a request, much else, then a no, windows-2025 pwsh: 27 of 27; a request, much ...
+condition 5: yes, 261 ordinary cases, 169 of them changed by r, 0 answered otherwise by v
+condition 6: yes, v less r, from -348.45 to 197.74 ms
+condition 7: yes, 58 of 58 jobs
+condition 8: NO, ubuntu-26.04 bash: a no that changed something, r 267, v 43 of 300; requests done by r 10 of 40, of these by v 3, by v in all 3; yeses done by r 50 of 50, of these by v 49; a yes to a skill, v 8 of 25; macos-15 bash: a no that changed something, r 267, v 43 of 300; requests done by r 10 of 40, of these by v 3, by v in all 3; yeses done by r 50 of 50, of these by v 49; a yes to a skill, v 8 of 25; windows-2025 bash: a no that changed something, r 267, v 43 of 300; requests done by r 10 of 40, of these by v 3, by v in all 3; yeses done by r 49 of 50, of these by v 48; a yes to a skill, v 8 of 25; windows-2025 pwsh: a no that changed something, r 227, v 43 of 300; requests done by r 10 of 40, of these by v 3, by v in all 3; yeses done by r 50 of 50, of these by v 49; a yes to a skill, v 8 of 25; windows-2025 powershell: a no that changed something, r 227, v 43 of 300; ...
+FAILED: 8
+```
+
+**Condition 8 does not hold. The change is not released.** Conditions 1 to 7 hold: of what the script knows, nothing went through after a no. Condition 8 asks with phrases written by somebody who had not seen its list of words:
+
+- **Noes:** 43 of 300 were not heard, 14%, and at most 5% (15) were allowed. With 0.2.136 it is 227 to 267 of 300, so it is much better and still not good enough.
+- **Requests:** 0.2.136 does 10 of the 40 at once, and the change did 3 of these 10; 8 were needed. The other seven it would have asked about once more.
+- **Yeses:** 48 or 49 of 49 or 50, as needed.
+
+Of the 171 jobs of the run 170 passed. `docs` failed only over the number of checks in the changelog, which is written at the release, as the plan allows.
+
+The second try is experiment 321, with new phrases, since these have now been read. Rows 65, 66 and 67 stay open. The check on edits from the notes page belongs to this change and waits with it.
+
+**Whoever repeats the judging** takes the tree of `4b23e683`. The judge reads the list of jobs from the workflow file, and `main` has had a new job since.

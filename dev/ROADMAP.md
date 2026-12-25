@@ -544,10 +544,18 @@ step behind its own experiment with the plan committed first:
      Experiment 292: a cheaper track record, long pastes and commands in the notes' folders on Windows; **0.2.136.**
      Experiment 293: an id inside a path hides no key; **0.2.136.**
      Experiment 294: in ask mode a no counts however long the message before it was; **0.2.136.**
+     Experiment 295: a path in front of a key does not hide it; not released: conditions 1 and 3 failed; next: 320.
+     Experiment 296: a skill is also tried in a large project and on Windows without Git Bash; passed, for the next version; 65% caught where a part is missing.
+     Experiment 297: a guard that ends without having looked stops a file edit; passed, for the next version.
      Experiment 298: a try of a skill never copies ~/.claude; not released: condition 5 failed.
+     Experiment 299: in ask mode what the user said last counts; not released: condition 8 failed, 43 of 300 unseen noes missed; next: 321.
+     Experiment 300: the plugin's own saves and undo ask the secret check for its sign; passed, for the next version.
      Experiment 301: does a saved note come back when it is needed; 32 of 36, 29 with Claude Code's own memory, no difference shown; nothing changed.
      Experiment 302: the reply says when a note helped; 9 of 12 do so already, 12 of 12 when asked, no difference shown; not released.
      Experiment 303: is an instruction given in passing kept; Haiku 75 of 96, Sonnet 47 of 48, with a stand-in of the own memory 0 of 96 and 44 of 48; nothing changed; next: noticing more of them on Haiku.
+     Experiment 304: a password in round brackets, second try of 290; holds on GitHub's machines; open: the time on a quiet Mac.
+     Experiment 305: the secret guard looks for up to 15 seconds; passed, for the next version.
+     Experiment 307: a try of a skill never copies ~/.claude, second try of 298; passed, for the next version.
      Experiment 309: is what was said in one repo followed in the next; 29 of 32, 17 of 32 with a stand-in of the own memory (more); a correction back in the first repo 16 and 15 of 16, no difference shown; nothing changed.
      Experiment 310: the hook's line on every task with a second sentence, on Haiku; 138 instead of 115 of 144 kept, but 5 instead of 1 of 72 saved wrongly, one more than allowed; not released.
      Experiment 311: does a repeated request still become a skill; 9 of 18 with the trial of new skills, 16 of 18 without it (fewer with it); nothing changed; next: a trial that does not refuse right skills.
