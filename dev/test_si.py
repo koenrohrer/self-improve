@@ -1164,13 +1164,14 @@ body = {m[1]: (k, m[0]) for k, s in bare.items() for m in re.finditer(r"^([a-z_0
 ok("parts: every function is in one of them only", len(body) == sum(len(re.findall(r"^[a-z_0-9]+\(\) \{", s, re.M)) for s in bare.values()))
 def uses(t): return {f for f in body if re.search(r"(^|[;&|({!]|\bthen|\bdo|\belse|\bif|\bwhile|\buntil)[ \t]*" + f + r"(?=[\s;)&|]|$)", t, re.M)}
 listed = {c: set(m[2].split()) for m in re.finditer(r"^  (\S+)\)\s+load (.*?) ;;", src["si"], re.M) for c in m[1].split("|")}; starts = {m[1]: m[2] for m in re.finditer(r"^  (\S+)\)\s+(?:shift; )?(mode_\w+|self_test|speed_test)\b", src["si"], re.M)}
+ALWAYS = {"si", "config-dir"}; ok("parts: si.sh reads config-dir itself, whenever CLAUDE_CONFIG_DIR is set", re.search(r'^\[ -z "\$\{CLAUDE_CONFIG_DIR:-\}" \] \|\| \. "\$LIB/config-dir\.sh"$', src["si"], re.M))
 for c, f in starts.items():
     seen_, todo = set(), [f]
     while todo:
         x = todo.pop()
         if x not in seen_: seen_.add(x); todo += uses(body[x][1])
     need = {body[x][0] for x in seen_} | {k for n, k in const.items() if any(re.search(r"\$\{?[#!]?" + n + r"\b", body[x][1]) for x in seen_)}
-    ok(f"parts: '{c}' loads every part it can reach", need - {"si"} <= listed.get(c, set()), f"missing {sorted(need - {'si'} - listed.get(c, set()))}")
+    ok(f"parts: '{c}' loads every part it can reach", need - ALWAYS <= listed.get(c, set()), f"missing {sorted(need - ALWAYS - listed.get(c, set()))}")
 gone = Box(); half = gone.root / "half"; shutil.copytree(PLUGIN, half); (half / "hooks/lib/prompt.sh").unlink()
 for name, sh, extra in SHELLS:
     rc, out, err = run_cmd_in(sh, hook_cmd("UserPromptSubmit"), json.dumps({"session_id": "s", "cwd": str(gone.proj), "prompt": "hello"}), gone.home, {**extra, "CLAUDE_PLUGIN_ROOT": str(half)})

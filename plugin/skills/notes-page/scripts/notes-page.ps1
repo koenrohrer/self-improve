@@ -1,7 +1,7 @@
 # Builds one self-contained HTML page from the notes and change log written by
 # the self-improve plugin, plus the first lines of each personal skill's SKILL.md.
 # It only reads those files and writes a single file:
-#   <home>\.claude\self-improve\notes.html
+#   <home>\.claude\self-improve\notes.html, or in the folder CLAUDE_CONFIG_DIR names
 # Usage: powershell -NoProfile -ExecutionPolicy Bypass -File notes-page.ps1 [-Open] [-Quiet]
 # Written for Windows PowerShell 5.1 and PowerShell 7. It never fails the caller.
 # The script only collects raw lines; all parsing happens in the page itself.
@@ -12,7 +12,7 @@ $ErrorActionPreference = 'Stop'
 try {
   $homeDir = $env:USERPROFILE
   if (-not $homeDir) { $homeDir = $HOME }
-  $claudeDir = Join-Path $homeDir '.claude'
+  $claudeDir = if ($env:CLAUDE_CONFIG_DIR) { $env:CLAUDE_CONFIG_DIR } else { Join-Path $homeDir '.claude' }
   $rulesDir = Join-Path $claudeDir 'rules'
   $stateDir = Join-Path $claudeDir 'self-improve'
   $outFile = Join-Path $stateDir 'notes.html'
