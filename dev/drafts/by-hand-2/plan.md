@@ -34,3 +34,23 @@ The same as in 306. Counted seeds 3131, 3132 and 3133, none used before. Ubuntu 
 ## Known limits
 
 As in 306: a file overwritten in place by an older copy that keeps its old date is not seen until something else in its folder changes; what the plugin itself saved also stands in `history.md` and `log.md`, which the scan names; a turn that is broken off has no end, and the next one cleans.
+
+## Result
+
+Counted once on 2026-12-25 ([run](https://github.com/koenrohrer/self-improve/actions/runs/51815244841)), all 15 jobs to their end:
+
+```
+condition 1: yes, values left in a track file: v 0 of 1530, r 1035 of 1530
+condition 2: yes, every value was in the record before it was taken out
+condition 3: yes, the end of a turn in which nothing changed, v less r, at most: ubuntu-26.04 bash 0.52 ms, macos-15 bash 1.53 ms, windows-2025 bash 8.21 ms, windows-2025 5.1 -21.0 ms, windows-2025 7 -19.57 ms
+condition 4, the jobs of the checks: see the plan
+1 TO 3 HOLD
+```
+
+Condition 4: 57 of 58 jobs passed ([run](https://github.com/koenrohrer/self-improve/actions/runs/51811826722)), on `116d4bd1`, whose plugin is that of v. `docs` failed only over the excepted number of checks. No job was started again.
+
+**All four conditions hold: the change can go into a release.** The checks have to pass again on the commit that is released, because the join moves on.
+
+**Not said in the plan:** the trial ran on `3b57c8c3`, whose plugin differs from v in one file, `win/find-secret.ps1`, the check for secrets, which came in with the newer join. That file is loaded at the end of a turn in PowerShell, so it could have changed the time. The count ran on v itself, with that file: 19.6 to 29.4 ms less than 0.2.136, against 20.4 to 28.7 ms in the trial. So it made no difference that shows, and the decision does not rest on the trial.
+
+**What this cannot show:** a real person's edit in a real editor, a real Windows laptop, a real Copilot chat, and other sizes of notes: the time was taken with 24 topics of 12 notes.
