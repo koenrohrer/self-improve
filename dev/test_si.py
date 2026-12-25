@@ -897,7 +897,7 @@ ok("found: a bare exit code (a search with no match) is not counted", out == "" 
 rc, out, err = failed(pb)
 ok("found: the first failed command tells Claude that what ends up working may be worth a note", json.loads(out)["hookSpecificOutput"]["hookEventName"] == "PostToolUseFailure" and "a command has failed in this turn" in ctx(out) and "capture-knowledge" in ctx(out) and "do not mention this" in ctx(out), out)
 rc, out, err = failed(pb, "Exit code 1\nError: DATABASE_URL is not set"); rc, out2, err = failed(pb, "Exit code 1\nboom")
-ok("found: it is said once per turn", out == "" and out2 == "" and pb.read("self-improve/fails/sess-1").strip() == "3", out + out2)
+ok("found: it is said once per turn", out == "" and out2 == "" and pb.read("self-improve/fails/sess-1").strip() == "1", out + out2)
 rc, out, err = pb.hook("prompt", prompt="now run the tests")
 ok("found: the next prompt asks once more when nothing was saved", "In your previous turn a command failed" in out and "ignore this sentence" in out, out)
 rc, out, err = pb.hook("prompt", prompt="and the linter")
