@@ -17,8 +17,11 @@ OWN_AYE="y|ye|ya|yes+|yse|yea+h*|yeh|yep+|yup+|aye|ok+|okay|okey|k+|sure|fine|go
 OWN_WORK="notes|clean|tidy|sort|help|explain|tell|give|find|search|list|create|refactor|rename|move|copy|send|call|plan|summari[sz]e|debug|set|turn|switch|review|compare|translate|draft|format|print|download|upload|release|tests?|run|look|docs?|build|check|commit|push|pull|merge|pr|branch|show|open|write|make|use|install|deploy|read|file|files|code|script|bug|error|errors|function|log|logs|changelog|readme|server|page|table|line|red|green|start|restart|try|also|next|continue|then|meanwhile|by the way|btw|when|while|after"
 OWN_YES="y|ye|ya|yes+|yse|yea+h*|yeh|yep+|yup+|aye|ok+|okay|okey|k+|sure|fine|good (idea|call|one|stuff|for me|by me|to go)|(looks|sounds|all) good|great|nice|cool|perfect|lovely|awesome|excellent|brilliant|super|correct|agree|agreed|approved?|accept(ed)?|confirm(ed)?|affirmative|absolutely|definitely|totally|certainly|exactly|of course|naturally|alright|alrighty|all right|lgtm|sgtm|go (for it|ahead|on)|proceed|please do|do (it|that|so)|make it so|makes? sense|ship it|works|happy with|by all means|be my guest|why not|mhm|uh huh|ja+|jo+|joa|jawohl|jup|jep|klar|gern|gerne|passt|einverstanden|genau|unbedingt|mach|von mir aus|meinetwegen|in ordnung|gut|stimmt|perfekt|prima|nat[^a-z0-9_]{1,2}rlich|oui|ouais|ouaip|d accord|dac|vas y|allez|allons y|bien|volontiers|parfait|carr[^a-z0-9_]{1,2}ment|marche|exact"
 own_yes() { local N="${N/ good call / good idea }"; [[ $N =~ ^([^\ ]*\ ){2,11}$ && $N =~ \ ($OWN_YES)\  && ! $N =~ \ ($OWN_WORK)\  ]]; }      # is N, the short answer to a question about a new skill, a yes, and about nothing else?
+OWN_PLAIN_YES="yes Yes ok OK Ok okay Okay sure Sure yep yeah ja Ja oui Oui"      # nothing but one of these: no pattern is needed, and the long ones cost a Mac some milliseconds each
 own_vague() {  # own_vague TEXT: a message of up to ten words, none of them in one of the two lists, and no question
-  local N w; [[ $1 != *'?'* ]] || return 1
+  local LC_ALL=C N w; [[ $1 != *'?'* ]] || return 1
+  case " $OWN_PLAIN_YES " in *" $1 "*) return 1 ;; esac
+  if [[ $1 != *[!\ -~]* ]]; then shopt -s nocasematch; [[ $1 =~ (^|[^a-z0-9])($OWN_AYE|$OWN_WORK)([^a-z0-9]|$) ]]; w=$?; shopt -u nocasematch; [ "$w" != 0 ] || return 1; fi      # the plain case first: own_plain starts four programs
   own_plain "$1"; w="${N//[! ]/}"; [ "${#w}" -le 11 ] && [[ $N == *[a-z0-9]* && ! $N =~ \ ($OWN_AYE|$OWN_WORK)\  ]]
 }
 own_after() {  # own_after LINE: does what was typed while Claude worked (TK_LATE) take back what the user said before it, in one of its messages?
@@ -86,7 +89,14 @@ own_reasons() {  # own_reasons TEXT [behind] -> T without the reasons and the no
 }
 own_nay() {  # own_nay TEXT LINE [change] [behind]: does TEXT, what stands behind a request of the user's, take it back? Any word of a no does, and that the note is right or needed, but not a reason ("it's no longer true") or a no to the rest, and up to the first stop not a word that the line has as well. With "change" TEXT holds the new wording, and only a no that stands alone does
   local LC_ALL=C t="$1" f w n=0 FT N T REST M ap='[^a-z[:space:]]{1,3}' gap='[^a-z]{1,4}' no
-  fact_text "$2"; own_json "$FT"; t="${t//"$N"/ }"; t="${t//\\[nrt]/;}"; t="${t//$'\342\200\224'/;}"; t="${t// - /;}"
+  [[ $1 == *[!\ -/:-@[-\`{-~]* ]] || return 1      # nothing behind the request
+  fact_text "$2"
+  if [[ $1 != *[!A-Za-z0-9\ ]* ]]; then      # "... the note about the gateway": words of the line and of "note" alone say no no, and the long pattern below costs a Mac 20 ms
+    n=1; shopt -s nocasematch
+    for w in $1; do case "$w" in note|notes|line|entry|rule|fact|about|the|my|on|of|for|please) ;; *) [[ " ${FT//[!A-Za-z0-9]/ } " == *" $w "* ]] || { n=0; break; } ;; esac; done
+    shopt -u nocasematch; [ "$n" = 0 ] || return 1; n=0
+  fi
+  own_json "$FT"; t="${t//"$N"/ }"; t="${t//\\[nrt]/;}"; t="${t//$'\342\200\224'/;}"; t="${t// - /;}"
   no="$OWN_NO|$OWN_BACK|$OWN_STAY"
   no="(^|[^a-z])(${no// /$gap}|[a-z]+n$ap""t|(is|are|was|were|does|did|has|have|had)nt|$OWN_DOWN)([^a-z]|\$)"
   if [ -n "${3:-}" ]; then no="(^|[.,;:!?])[^a-z]*((actually|oh|hm+|sorry|and|but|or|ok|okay|please)[^a-z]+)*(((no|nope|nah|wait|stop|cancel|never *mind|don$ap""t|do not)( please| thanks)?[[:space:]]*([.,;!]|\$))|((keep|leave|don$ap""t (change|touch|do)) (it|that|this|the note)([^a-z]|\$)))|second thought|chang(ed|ing) my mind|hold on|forget it|take (it|that) back"; no="${no// \*/[[:space:]]*}"; no="${no// /[[:space:]]+}"; fi

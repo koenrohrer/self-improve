@@ -263,13 +263,13 @@ own_judge() {  # own_judge LINE FILE [undo|back [ID]], for own_asked, with its s
   # an emoji or accent may arrive garbled in a Windows terminal: then the rest has to match
   [[ $last == *"$said"* ]] || { w="$(printf '%s' "$said" | LC_ALL=C tr '\200-\377' ' ')"; [ -n "${w// /}" ] && { own_plain "$w"; w="$N"; own_plain "$(printf '%s' "$last" | LC_ALL=C tr '\200-\377' ' ')"; [[ $N == *"$w"* ]] && said="$last"; }; }
   [[ $last == *"$said"* ]] || { WHY="--answer has to be words from their latest message. If that message was no answer to this, they have not been asked. $ask"; return 1; }
-  if [[ $no =~ $yes && $no =~ \ ($OWN_NO|$OWN_BACK)\  ]] && own_reasons "$TIE_NO"; then own_plain "$T"; no="$N"; fi      # "yes, we don't use it any more"
+  if [[ " $OWN_PLAIN_YES " != *"$no"* && $no =~ $yes && $no =~ \ ($OWN_NO|$OWN_BACK)\  ]] && own_reasons "$TIE_NO"; then own_plain "$T"; no="$N"; fi      # "yes, we don't use it any more"
   [ -z "${3:-}" ] || { no="${no/ undo / }"; no="${no/ back / }"; }      # there these are the change itself
   for w in problem worries objection objections; do no="${no#" no $w"}"; done
   [[ $no == *" why not "* ]] && no="${no%%" why not "*} ${no#*" why not "}"
   WHY="$no_"; [[ $no =~ ^\ (yes|yep|yeah|yup|ok|okay|sure|ja)\ (please\ )?forget\ (it|that)\  ]] && no="${no#*forget}"
-  [[ ! $no =~ \ ($OWN_BACK)\  && ! $no =~ ^\ [a-z]+\ (if|once|when|tomorrow|but\ only)\  ]] || return 1      # "yes, if Bob agrees"
-  if [[ $no =~ \ ($OWN_NO)\  ]]; then
+  [[ " $OWN_PLAIN_YES " == *"$no"* ]] || [[ ! $no =~ \ ($OWN_BACK)\  && ! $no =~ ^\ [a-z]+\ (if|once|when|tomorrow|but\ only)\  ]] || return 1      # "yes, if Bob agrees"
+  if [[ " $OWN_PLAIN_YES " != *"$no"* && $no =~ \ ($OWN_NO)\  ]]; then
     [[ $no =~ $yes && ! $no =~ ^\ [a-z]+\ ((please|bitte)\ )*($OWN_THEN|so|well|then|actually|oh|sorry|hm+|um+|no|nope|nah|not|don\ t|dont|do\ not|never|stop|wait|keep|leave|cancel|skip|nein|nicht|warte|non|ne|pas|later|maybe|perhaps)\  ]] || return 1
     [[ $no =~ \ (no|not|don\ t|dont|do\ not|never|cannot|(ca|wo|should|could|would|must|need)n(\ t|t)|keep|leave|except|but|skip)\ ([a-z]+\ )?((it|that|this|them|these|those)\ |$) ]] && return 1      # no to "it" or "that": to what?
     own_names "$all" "$1" "$2" && return 1
