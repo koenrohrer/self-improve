@@ -20,7 +20,7 @@ It needs bash, git, Python 3.9 or newer and Claude Code. Some checks need more: 
 
 ```
 python3 -m venv ../si-venv && . ../si-venv/bin/activate      # an environment of its own, outside the clone
-pip install fonttools brotli matplotlib playwright
+pip install fonttools 'brotli>=1.2.1' matplotlib playwright
 (cd dev && npm install)
 ```
 
