@@ -1202,7 +1202,13 @@ ok("hook config: the guard is filtered to the plugin's files for Edit, Write and
    and all(f"PowerShell({q})" in conds for q in ("*.claude*", "*CLAUDE.local.md*")) and not any(str(c).startswith("Bash(") for c in conds)
    and [len(g["hooks"]) for g in HOOKS["PreToolUse"] if g["matcher"] == "Bash"] == [1], str(conds))
 STOPS = {h.get("if") for g in HOOKS["PreToolUse"] for h in g["hooks"] if h.get("onFailure") != "continue"}
-ok("hook config: a guard that gives no answer stops a file edit in the notes folders, and nothing else: no shell command, no other file", STOPS == {f"{t}({q})" for t in ("Edit", "Write") for q in ("~/.claude/rules/**", "~/.claude/self-improve/notes/**")}, str(STOPS))
+ok("hook config: a guard that gives no answer stops a file edit in the notes folders and of a CLAUDE.local.md, and nothing else: no shell command, no other file", STOPS == {f"{t}({q})" for t in ("Edit", "Write") for q in ("~/.claude/rules/**", "~/.claude/self-improve/notes/**", "//**/CLAUDE.local.md")}, str(STOPS))
+ok("hook config: the entries that stop are the same but for their files", len({json.dumps({k: v for k, v in h.items() if k != "if"}, sort_keys=True) for g in HOOKS["PreToolUse"] for h in g["hooks"] if h.get("onFailure") != "continue"}) == 1, str(STOPS))
+LOCAL = {h["if"][:-len("(//**/CLAUDE.local.md)")]: h["command"] for g in HOOKS["PreToolUse"] for h in g["hooks"] if h.get("if") in ("Edit(//**/CLAUDE.local.md)", "Write(//**/CLAUDE.local.md)")}
+def to_local(tool, text): return json.dumps({"tool_name": tool, "tool_input": {"file_path": "/home/u/work/CLAUDE.local.md", **({"content": text} if tool == "Write" else {"old_string": "x", "new_string": text})}})
+for label, shell, extra in SHELLS:
+    got = {(t, k): run_cmd_in(shell, c, to_local(t, s), tempfile.gettempdir(), extra) for t, c in LOCAL.items() for k, s in (("plain", "- a plain fact"), ("key", "token: 8f14e45fceea167a5a36dedd4bea2543"))}
+    ok(f"hook command, {label}: a guard that works stops a key in a CLAUDE.local.md and lets a plain line through, silently", len(got) == 4 and all(rc == 0 and err == "" and ('"permissionDecision":"deny"' in out if k == "key" else out == "") for (_, k), (rc, out, err) in got.items()), str(got))
 bad_guard = Box().root / "broken"; whole = (PLUGIN / "hooks/secret-guard.sh").read_text(encoding="utf-8"); by_line = whole.splitlines(True)
 a_note = json.dumps({"tool_name": "Write", "tool_input": {"file_path": "/home/u/.claude/rules/x.md", "content": "token: 8f14e45fceea167a5a36dedd4bea2543"}}); GUARDS = {h["command"]: h["onFailure"] for g in HOOKS["PreToolUse"] for h in g["hooks"] if "secret-guard.sh" in h["command"]}
 POSIX = [*SHELLS, ("dash, for Git Bash in posix mode", ["dash", "-c"], {"SELF_IMPROVE_OS": "msys"})] if OLD_BASH and shutil.which("dash") else SHELLS      # both end when a script they source cannot be read
@@ -1212,6 +1218,8 @@ for how, text in (("missing", None), ("not a script", "if then fi (\n"), ("kille
     for label, shell, extra in POSIX:
         got = {(w, *run_cmd_in(shell, c, a_note, tempfile.gettempdir(), {**extra, "CLAUDE_PLUGIN_ROOT": str(bad_guard)})[:2]) for c, w in GUARDS.items()}
         ok(f"hook command, {label}: a guard that is broken ({how}) stops the edit in the notes folders alone", {w for w, *_ in got} == {"block", "continue"} and all(rc != (0 if w == "block" else 2) for w, rc, _ in got), str(got))
+        got = {t: run_cmd_in(shell, c, to_local(t, "- a plain fact"), tempfile.gettempdir(), {**extra, "CLAUDE_PLUGIN_ROOT": str(bad_guard)}) for t, c in LOCAL.items()}
+        ok(f"hook command, {label}: a guard that is broken ({how}) stops the edit of a CLAUDE.local.md, and says so", len(got) == 2 and all(rc not in (0, 2) and (rc < 0 or "the check for secrets did not run" in err) for rc, _, err in got.values()), str(got))
 ok("hook config: the guard has 30 seconds, because the app lets a call through when its hook takes longer; no other hook got longer",
    all(h.get("timeout") == 30 for g in HOOKS["PreToolUse"] for h in g["hooks"]) and all(h["timeout"] <= 20 for e, l in HOOKS.items() if e != "PreToolUse" for g in l for h in g["hooks"]), "")
 pb = Box(); pb.hook("session-start"); pb.hook("prompt", prompt="hello")

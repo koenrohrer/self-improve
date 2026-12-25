@@ -8,7 +8,7 @@
 #   CLAUDE.local.md and Claude Code's own memory, <home>/.claude/projects/<project>/memory/.
 # It denies by printing a JSON decision and always exits 0, so nothing that goes
 # wrong inside the guard (a bad copy of this file, a missing program) can stop real
-# work: the call just goes through. One exception, in hooks.json: a file edit in <home>/.claude/rules/ or self-improve/notes/
+# work: the call just goes through. One exception, in hooks.json: a file edit in <home>/.claude/rules/, in self-improve/notes/ or of a CLAUDE.local.md
 # is stopped when this script does not start, does not get to its end or takes over 30 seconds. It never prints the secret.
 #
 # Speed matters: this runs before every file write and shell command. Starting a
@@ -817,7 +817,7 @@ if [ "${1:-}" = "--self-test" ]; then
 fi
 
 read_input
-DONE=0; [ "${1:-}" = --signed ] && DONE=42      # hooks.json asks so for a file edit in the notes folders, and takes any other end, a quiet one too, for no answer
+DONE=0; [ "${1:-}" = --signed ] && DONE=42      # hooks.json asks so for a file edit in the notes folders or of a CLAUDE.local.md, and takes any other end, a quiet one too, for no answer
 # Fast path: most calls never mention these files.
 names_record() { local r t="${INPUT#*\"tool_input\"}"; shopt -s nocasematch; [[ $t == *.jsonl* && $t == *.claude*projects* ]]; r=$?; shopt -u nocasematch; return $r; }      # a record of Claude Code's; that of the session itself stands in front of the tool's input in every call
 in_scope "$INPUT" any || [[ $INPUT =~ si\.sh.*(note|undo|agent-save|prompt)|agent-notes\.sh ]] || names_record || exit "$DONE"
