@@ -11,7 +11,8 @@ function Rx([string]$p, [switch]$i) {      # \z where the bash script has $: her
 }
 $script:Late = 'more than could be checked in time'
 $script:Since = [DateTime]::Now            # the hook sets it to the start of the process
-function Test-Late { return ([DateTime]::Now - $script:Since).TotalSeconds -ge 7 }
+$script:LateAt = 7                         # seconds; secret-guard.ps1 sets 15 for a call of Claude Code
+function Test-Late { return ([DateTime]::Now - $script:Since).TotalSeconds -ge $script:LateAt }
 
 $WS = '[ \t\n\r\f\v]'; $NW = '[^ \t\n\r\f\v]'; $BL = '[ \t]'; $QU = '["''`*]'; $VA = '[A-Za-z0-9/+_.=-]{16,}'
 # ---------- small tests on one value ----------
@@ -152,6 +153,18 @@ function Unwrap([string]$t) {      # the text, and under it once more each gener
   return $out.ToString()
 }
 
+$RRound = Rx '(?<=[:=]|[:=][ \t\n\r\f\v]|[ \t\n\r\f\v]is[ \t\n\r\f\v])\(([^ \t\n\r\f\v"''()]*[0-9][^ \t\n\r\f\v"''()]*)\)'
+$RRoundName = Rx 'pass|pwd|secret|token|key|credential|auth|verifier|salt|nonce|seed|(^|[^a-z])(pw|pat)' -i      # without the name of a secret before it no rule would look at the value
+function UnwrapRound([string]$t) {      # the same for a generated value in round brackets right behind ":", "=" or "is"; elsewhere they hold a remark or the arguments of a call
+  $out = New-Object Text.StringBuilder $t
+  foreach ($x in $RRound.Matches($t)) {
+    $v = $x.Groups[1].Value; $from = [Math]::Max(0, $x.Index - 200); $w = $t.Substring($from, $x.Index - $from)
+    $k = $w.LastIndexOf([char]10); if ($k -gt 0 -and $w.Substring($k).Trim() -in '', 'is') { $k = $w.LastIndexOf([char]10, $k - 1) }; $w = $w.Substring($k + 1)      # its own line, and the one before when it opens the line: a name further up says nothing about the value
+    if ($RRoundName.IsMatch($w) -and (Test-Generated $v '>')) { [void]$out.Append("`n" + $w + $v) }
+  }
+  return $out.ToString()
+}
+
 # ---------- the rules for one line of code or config ----------
 $RHexKey = Rx "((^|[^A-Za-z])key|secret|seed)[A-Za-z0-9_]*${QU}?$WS*(=>|:=|[:=])$WS*${QU}?([0-9a-fA-F]{32,})([^0-9a-fA-F]|\z)" -i
 $NAME = '([A-Za-z0-9_.-]*)(passw(or)?d|passwd|passphrase|secret[_-]?key|secret|token|api[_-]?key|access[_-]?key|credentials?|(^|[^A-Za-z])(pass|pwd?))([_-]?(key|token|secret|value|val|string|str|text|plain|raw|[0-9]+))?'
@@ -170,7 +183,9 @@ function Find-InLine([string]$t) {
     $rest = After $rest $x.Value
   }
   if ($RAssignName.IsMatch($t)) {
+    $eq = $t.Contains('='); $quote = $t.Contains('"') -or $t.Contains("'")
     for ($f = 0; $f -lt 4; $f++) {
+      if (($f -ge 2 -and -not $eq) -or ($f -eq 0 -and -not $quote)) { continue }      # the last two begin with NAME=, the first needs a quote
       $rest = $t
       while (($x = $RAssign[$f][0].Match($rest)).Success) {
         if (Test-Late) { return $script:Late }
@@ -195,7 +210,7 @@ function Find-InLine([string]$t) {
 # ---------- the rules for a text ----------
 $NA = '(^|[^A-Za-z0-9])'
 $Fixed = @(      # what has to be in the text before the pattern is tried, the pattern, the kind
-  @('PRIVATE KEY', '-----BEGIN [A-Z ]*PRIVATE KEY( BLOCK)?-----', 'a private key'), @('A', ($NA + '(AKIA|ASIA)[0-9A-Z]{16}([^A-Za-z0-9]|\z)'), 'an AWS access key'),
+  @('PRIVATE KEY', '-----BEGIN [A-Z ]*PRIVATE KEY( BLOCK)?-----', 'a private key'), @('IA', ($NA + '(AKIA|ASIA)[0-9A-Z]{16}([^A-Za-z0-9]|\z)'), 'an AWS access key'),
   @('_', ($NA + '(gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,})'), 'a GitHub token'), @('xox', ($NA + 'xox[abeprs]-[A-Za-z0-9-]{10,}'), 'a Slack token'),
   @('AIza', ($NA + 'AIza[0-9A-Za-z_-]{30,}'), 'a Google API key'), @('eyJ', ($NA + 'eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{6,}'), 'a signed token (JWT)'),
   @('k_', ($NA + '(sk|pk|rk)_(live|test|prod)_[A-Za-z0-9]{10,}'), 'an API key'), @('', ($NA + '(glpat-[A-Za-z0-9_-]{20,}|hf_[A-Za-z0-9]{30,}|npm_[A-Za-z0-9]{30,})'), 'an access token'),
@@ -229,9 +244,10 @@ $RPublic = Rx "(public|pub)$WS*\z" -i; $RBareKey = Rx "^$WS[Kk][Ee][Yy]$WS*[:=]"
 function Find-Secret([string]$t) {      # the kind of secret found, or ''
   foreach ($r in $Fixed) { if ($t.Contains($r[0]) -and $r[1].IsMatch($t)) { return $r[2] } }
   if ($t.IndexOfAny('<{'.ToCharArray()) -ge 0 -and $t.IndexOfAny('>}'.ToCharArray()) -ge 0) { $t = Unwrap $t }
+  if ($t.Contains('(')) { $t = UnwrapRound $t }
 
-  $rest = $t
-  while (($x = $RSk.Match($rest)).Success) { if ($x.Groups[3].Value -match '[0-9]') { return 'an API key' }; $rest = After $rest $x.Value }
+  $rest = $t      # first asked for the fixed letters in it, as in the bash script: that costs next to nothing, and a pattern over a long text does
+  while ($t.Contains('k-') -and ($x = $RSk.Match($rest)).Success) { if ($x.Groups[3].Value -match '[0-9]') { return 'an API key' }; $rest = After $rest $x.Value }
   $rest = $t
   while (($x = $RBearer.Match($rest)).Success) { $v = $x.Groups[2].Value; if ((Test-Random $v) -and -not (Test-Placeholder $v)) { return 'a bearer token' }; $rest = After $rest $x.Value }
   $rest = $t
@@ -248,7 +264,7 @@ function Find-Secret([string]$t) {      # the kind of secret found, or ''
     $rest = After $rest $m
   }
   if ($RNkey.IsMatch($t)) { return 'an NKEY seed' }
-  if ($RNtlm.IsMatch($t)) { return 'an NTLM token' }
+  if ($t.Contains('TlRMTVNTUAA') -and $RNtlm.IsMatch($t)) { return 'an NTLM token' }
 
   if ($RLineWord.IsMatch($t)) {
     foreach ($ln in $t.Split([char]10)) {
@@ -278,6 +294,10 @@ function Find-Secret([string]$t) {      # the kind of secret found, or ''
 
 function Find-InParts([string]$t) {      # part after part, so that the time grows with the length and not with its square; the same parts as in the bash script
   $n = $t.Length; $at = 0
+  if ($n -gt 30000) {      # the one that reads all of a long text is built once more as a program: some milliseconds, and each reading takes half the time or less
+    $o = $RLineWord.Options -bor [Text.RegularExpressions.RegexOptions]::Compiled
+    $RLineWord = New-Object Text.RegularExpressions.Regex($RLineWord.ToString(), $o, $RLineWord.MatchTimeout)
+  }
   while ($true) {
     $part = $t.Substring($at, [Math]::Min(6000, $n - $at)); $next = $n
     if ($at + 6000 -lt $n) {

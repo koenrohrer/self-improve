@@ -108,7 +108,8 @@ edits_sift() {  # edits_sift A B: TODO[A] to TODO[B - 1] may wait in a file once
     lines+=("#${EID[${TODO[$i]}]} ${EOP[${TODO[$i]}]} ${EWHERE[${TODO[$i]}]}"); while IFS= read -r l; do [ -n "$l" ] && lines+=("$l"); done <<< "${ETEXT[${TODO[$i]}]}"
   done
   for l in "${lines[@]}"; do jstr "$l"; json+="${J:1:$((${#J} - 2))}\\n"; done            # line by line: the bash of a Mac needs half a minute for all of it at once
-  out="$(printf '{"tool_name":"Write","tool_input":{"file_path":"%s/rules/note.md","content":"%s"}}' "$D" "$json" | bash "$ROOT/hooks/secret-guard.sh" 2>/dev/null)" || { OPEN=$((OPEN + $2 - $1)); return; }
+  out="$(printf '{"tool_name":"Write","tool_input":{"file_path":"%s/rules/note.md","content":"%s"}}' "$D" "$json" | bash "$ROOT/hooks/secret-guard.sh" --signed 2>/dev/null)"
+  [ $? = 42 ] || { OPEN=$((OPEN + $2 - $1)); WHYOPEN="the check for secrets did not answer, and nothing is saved unchecked. /self-improve:doctor finds the cause."; return; }      # its sign, as in note_secret (lib/note.sh)
   if [[ $out != *'"deny"'* ]]; then WAIT+=("${lines[@]}"); LEFT=$((LEFT + $2 - $1))
   elif [ $(($2 - $1)) = 1 ]; then edit_do "${TODO[$1]}"
   else edits_sift "$1" $((($1 + $2) / 2)); edits_sift $((($1 + $2) / 2)) "$2"; fi
@@ -116,7 +117,7 @@ edits_sift() {  # edits_sift A B: TODO[A] to TODO[B - 1] may wait in a file once
 ASKED="edited on the notes page"
 edits_apply() {  # edits_apply SECONDS [UNTIL]: apply what was read, for so long; the rest waits in $EDITS for "page-edit". In the hook UNTIL is when to stop looking at it.
   # REPLY_ = lines for the reply, LEFT = how many wait. OPEN ones are neither done nor waiting: the page still has them
-  local i t0=$SECONDS done_=" " n=${#EID[@]} dir="" UNTIL="${2:-99999}"
+  local i t0=$SECONDS done_=" " n=${#EID[@]} dir="" UNTIL="${2:-99999}" WHYOPEN="press Copy there and paste again."
   OWN_APP=1      # lib/own.sh: the user made these edits on the page, so they are the answer that ask mode wants
   LEFT=0; OPEN=0; OKS=0; GOOD=""; BAD=""; MOVED=""; TODO=(); WAIT=(); load_settings
   read_lines "$EDITS_DONE"; for i in "${L[@]}"; do done_+="${i%% *} "; done
@@ -130,7 +131,7 @@ edits_apply() {  # edits_apply SECONDS [UNTIL]: apply what was read, for so long
   read_lines "$EDITS_DONE"; [ "${#L[@]}" -gt 400 ] && { W=("${L[@]:$((${#L[@]} - 300))}"); write_file "$EDITS_DONE"; }
   [ "$OKS" -gt 8 ] && GOOD="Saved: $OKS edits from the notes page."$'\n'
   REPLY_="$GOOD$BAD$MOVED"
-  [ "$OPEN" = 0 ] || REPLY_+="$OPEN edits are still open on the notes page: press Copy there and paste again."$'\n'
+  [ "$OPEN" = 0 ] || REPLY_+="$OPEN edits are still open on the notes page: $WHYOPEN"$'\n'
   [ -n "$REPLY_" ] || [ "$LEFT" -gt 0 ] || REPLY_="Nothing new: these edits were handled before."$'\n'
   [ "$LEFT" -gt 0 ] && return 0
   rm -f "$EDITS" 2>/dev/null

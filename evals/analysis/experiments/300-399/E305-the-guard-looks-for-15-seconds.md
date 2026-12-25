@@ -113,7 +113,7 @@ v refused as too long before 14 s: ubuntu-24.04 9723, bash, load 4, told, window
 ALL HOLD
 ```
 
-**All conditions hold.** It comes in the version after 0.2.136, without 295 and 299, whose counts did not hold. Of the 171 jobs of the run 170 passed. `docs` failed only over the number of checks in the changelog, which is written at the release, as the plan allows.
+**All conditions hold.** Released in 0.2.137, without 295 and 299, whose counts did not hold. Of the 171 jobs of the run 170 passed. `docs` failed only over the number of checks in the changelog, which is written at the release, as the plan allows.
 
 In v 10 harmless texts were still refused as too long, all on Windows with four busy processes for each core; in r 65.
 

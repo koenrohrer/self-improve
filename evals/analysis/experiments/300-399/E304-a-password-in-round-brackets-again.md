@@ -53,7 +53,7 @@ condition 6, the 200 KB on a quiet Mac, and condition 7, the jobs of the checks:
 1 TO 5, 8 AND 9 HOLD
 ```
 
-**All conditions hold.** It comes in the version after 0.2.136, without 295 and 299, whose counts did not hold.
+**All conditions hold.** Released in 0.2.137, without 295 and 299, whose counts did not hold.
 
 Of the 171 jobs of the run 170 passed. `docs` failed only over the number of checks in the changelog, which is written at the release, as the plan allows.
 

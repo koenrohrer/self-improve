@@ -2,6 +2,7 @@
 """The plugin on Windows without Git Bash. On Windows only:
   python dev/test_windows.py both     Git Bash is there: the bash scripts and the PowerShell scripts side by side on the same input
   python dev/test_windows.py locks    the same for ask mode alone: what the user told changes only after their answer (lib/own.sh and win/own.ps1), on made-up sessions
+  python dev/test_windows.py tries    a new skill's steps are run once in a throwaway copy (win/try.ps1), on made-up projects
   python dev/test_windows.py alone    Git Bash is gone (checked first): install, save, load, guard and undo with PowerShell alone
   python dev/test_windows.py planted  Git Bash is there: programs with the names the plugin starts lie in the folder a session runs in, and none of them is started
 Each in Windows PowerShell 5.1 and in PowerShell 7, or in the one that is named behind it (both 5.1). PowerShell is started the way Claude Code 2.1.354 starts it for hooks and for its PowerShell tool,
@@ -443,7 +444,7 @@ def alone():
         for name, files_, start_, says in (("AGENTS.md", {"AGENTS.md": "x"}, "@AGENTS.md\n\n", "Its first line, @AGENTS.md, loads it as before."), (".claude/AGENTS.md", {".claude/AGENTS.md": "x"}, "@.claude/AGENTS.md\n\n", "Its first line, @.claude/AGENTS.md, loads"), ("a CLAUDE.md beside it", {"AGENTS.md": "x", "CLAUDE.md": "y"}, "", ""), ("no such file", {}, "", "")):
             d = t / ("ag " + re.sub(r"\W", "-", name)); d.mkdir(); [((d / k).parent.mkdir(exist_ok=True), (d / k).write_text(v)) for k, v in files_.items()]; rc, out, err = note("note", "repo", facts="here we squash", cwd=d); got_ = (d / "CLAUDE.local.md").read_bytes(); good = got_ == (start_ + "- here we squash (2026-12, told by user)\n").encode() and (says in out if says else "no longer loads" not in out); kept += good; ok(P + f"the first note for a repo with {name}", good and not err, (out, err, got_))
         COUNT[P + "AGENTS.md, right of 4"] = kept
-        rc, out, err = note("try-skill", "ship", "--session", "s-1"); ok(P + "try-skill says that a draft is kept untried", rc == 0 and out.startswith("The steps cannot be tried here"), out + err)
+        rc, out, err = note("try-skill", "ship", "--session", "s-1"); ok(P + "try-skill is there, and wants a draft first", rc == 0 and out.startswith("Not tried: write the draft to"), out + err)
         r2 = t / "a repo"; (r2 / ".git").mkdir(parents=True); rc, out, err = note("note", "repo", facts="here", cwd=r2); ok(P + "in a git repo without git to ask, the repo's file is not written", bool(shutil.which("git")) or (out.startswith("Not saved: this folder is a git repository") and not (r2 / "CLAUDE.local.md").exists()), out + err)
         with ThreadPoolExecutor(5) as pool: outs = list(pool.map(lambda i: note("note", "race", facts=f"fact number {i}")[1], range(5)))
         ok(P + "five sessions that save at once lose nothing", (read("rules/race.md") or b"").count(b"- fact number") == 5, outs)
@@ -475,19 +476,31 @@ def alone():
         # a session that was stopped in its turn does not stop the queue
         rc, out, err = tool(sh, lock_ % "" + "$n = \"self-improve $($SI.ToLowerInvariant())\"; $keep = New-Object Threading.Mutex($false, $n); & (Get-Process -Id $PID).Path -NoProfile -Command \"`$m = New-Object Threading.Mutex(`$false, '$n'); `$m.WaitOne(0); [Environment]::Exit(0)\"; $w = [Diagnostics.Stopwatch]::StartNew(); Lock-Notes; $w.ElapsedMilliseconds -lt 3000; Unlock-Notes", env, proj)
         ok(P + "a session that was stopped in its turn does not stop the others", out.split() == ["True"] * 3 and not err, (out, err))
+        # what else was in a file that a removal emptied comes back with the note, or neither does; it may stand in a later change
+        for i, (notes_, bad_) in enumerate(((("only",), False), (("only",), True), (("first", "second"), False), (("first", "second"), True))):
+            h = t / f"emptied {i}"; f = h / ".claude/rules/ci.md"; f.parent.mkdir(parents=True); (h / ".claude/self-improve").mkdir(); (h / ".claude/self-improve/settings.md").write_bytes(b"mode: auto\n"); e = env_for(h, plug); body = HEAD + "# CI\nset up by hand\n" + "".join(f"- {x} (2026-10, told by user)\n" for x in notes_); f.write_bytes(body.encode())
+            for x in notes_: si(sh, plug, e, h, "note", "ci", "--remove", x)
+            hist = h / ".claude/self-improve/history.md"; went = not f.exists(); x = hist.read_bytes(); once = x.count(b" set up by hand") == 1
+            if bad_: hist.write_bytes(x.replace(b" set up by hand", b" password: " + V32.encode()))
+            rc, out, err = si(sh, plug, e, h, "undo", "1"); label = f"undo of a removal that emptied the file, its other lines in {'the same' if len(notes_) == 1 else 'a later'} change"
+            if bad_: ok(P + label + ": with a secret among them neither they nor the note come back", went and once and not f.exists() and not err and out.startswith("Not undone: the note itself did not come back either, because another line of its file looks like it contains") and V32 not in out, (out.replace(V32, "<value>"), err))
+            else: ok(P + label + ": all of it comes back", went and once and not err and out.startswith("Undone: saved again: ") and f.exists() and f.read_bytes().replace(b"\r\n", b"\n") == body.replace("- second (2026-10, told by user)\n", "").encode(), (out, err))
         # the check for secrets broken: nothing is saved unchecked, and the rest goes on
         sentence = re.search(r'echo "(Not saved: the check for secrets did not answer[^"]*)"', (PLUGIN / "hooks/lib/note.sh").read_text(encoding="utf-8"))[1]; whole = (PLUGIN / "hooks/win/find-secret.ps1").read_text(encoding="utf-8")
         ways = {"gone": None, "empty": "", "cut off in the middle": whole[:len(whole) // 2], "dying": "'hm'; throw 'x'\n", "with a rule that fails": whole + "\nfunction Find-Secret { throw 'x' }\n", "that always says no": whole + "\nfunction Find-InEscaped { return '' }\n"}
         def broken(way):
             h = t / "broken" / re.sub(r"\W", "-", way); p2 = h / "plugin"; shutil.copytree(PLUGIN, p2); g = p2 / "hooks/win/find-secret.ps1"; c = h / ".claude"; (c / "rules").mkdir(parents=True); (c / "self-improve").mkdir(); (c / "self-improve/settings.md").write_bytes(b"mode: auto\n"); e = env_for(h, p2)
+            ci = c / "rules/ci.md"; ci.write_bytes((HEAD + "- stays (2026-10, told by user)\n- went (2026-10, told by user)\n").encode()); si(sh, p2, e, h, "note", "ci", "--remove", "went")
             if ways[way] is None: g.unlink()
             else: g.write_bytes(ways[way].encode())
             f = c / "rules/portkey.md"; f.write_bytes((HEAD + "- one (2026-10, told by user)\n").encode()); run = lambda *a, facts=None: si(sh, p2, e, h, "note", "portkey", *a, facts=facts); left = lambda: "".join(x.read_text(encoding="utf-8") for x in c.rglob("*") if x.is_file())
             tries = [run(facts="the portkey password: " + V32), run(facts="a plain fact"), run("--replace", "one", facts="two"), run("--found", "grep x", facts="three")]; held = left(); start = hook(sh, HOOKS["SessionStart"][0]["hooks"][0]["command"], {"session_id": "s", "cwd": str(h)}, e, h)
+            back = si(sh, p2, e, h, "undo", "1"); kept = "- went (" not in ci.read_text(encoding="utf-8")
             gone = run("--remove", "one"); (c / "self-improve/settings.md").write_bytes(b"mode: auto\n- secret_guard: off\n"); off = run(facts="four")
-            return tries, held, start, gone, off
+            return tries, held, start, gone, off, back, kept
         with ThreadPoolExecutor(3) as pool: seen = dict(zip(ways, pool.map(broken, ways)))
-        for way, (tries, held, start, gone, off) in seen.items():
+        for way, (tries, held, start, gone, off, back, kept) in seen.items():
+            ok(P + f"the check {way}: a line that was removed does not come back unchecked", back[1].startswith("Not undone: the check for secrets did not answer") and not back[2] and kept, (back, kept))
             ok(P + f"the check {way}: nothing is saved, in the words of the bash script", all(x[1].strip() == sentence and not x[2] for x in tries) and held.count("- one (") == 1 and not any(x in held for x in (V32, "plain fact", "two", "three")), (tries, held))
             ok(P + f"the check {way}: the rules still arrive, and a line can still be removed", "# Self-improvement rules" in start[1] and gone[1].startswith("Removed: (not repeated: the secret guard could not check the line)") and not gone[2], (start[1][:200], start[2], gone))
             ok(P + f"the check {way}, and the user had switched it off: saved", off[1].startswith("Saved: four") and not off[2], off)
@@ -502,7 +515,7 @@ def alone():
         slow = {}
         for name, want, content in (("250 KB with a key at the end", 2, json.dumps({f"k{i}": f'value "quoted" {i}' for i in range(6000)}) + "\n" + tg.FAKE["github token"]), ("200 KB of plain notes", 0, "- fact line number one (2026-12, told by user)\n" * 4200), ("200 KB of short lines with a password at the end", 2, "- fact line\n" * 17000 + "password: " + V32), ("200 KB of opening brackets", 0, "a { b1 " * 28000), ("100 KB in one line, the password in the middle", 2, "fact word " * 5000 + "password: " + V32 + " " + "fact word " * 5000), ("120 KB about tokens", 0, "- the token for the build is read from the vault at start-up (2026-12, told by user)\n" * 1400)):
             t0 = time.time(); code, rc, out, err = guard(sh, W_(tg.RULES, content), env); slow[name] = round(time.time() - t0, 1); ok(P + f"guard, {name}: wanted {want}, got {code} in {slow[name]} s", code == want and rc == 0 and slow[name] < 9, out[:300] + err)
-        t0 = time.time(); code, rc, out, err = guard(sh, W_(tg.RULES, "password: <a1b2> " * 60000), env); slow["a text too long to check"] = round(time.time() - t0, 1); ok(P + "guard, a text that takes too long is refused in time", code == 2 and "too long to be checked" in out and time.time() - t0 < 10, (out[:200], err, slow))
+        t0 = time.time(); code, rc, out, err = guard(sh, W_(tg.RULES, "password: <a1b2> " * 120000), env); slow["a text too long to check"] = round(time.time() - t0, 1); ok(P + "guard, a text that takes too long is refused in time", code == 2 and "too long to be checked" in out and time.time() - t0 < 25, (out[:200], err, slow))
         (C / "self-improve/settings.md").write_bytes(b"- secret_guard: off\r\n"); code, rc, out, err = guard(sh, W_(tg.RULES, key), env); ok(P + "guard, the user's off switch", code == 0 and rc == 0 and not out, out + err); 
         (C / "self-improve/settings.md").write_bytes("secret_guard:\u00a0off\n".encode()); code, rc, out, err = guard(sh, W_(tg.RULES, key), env); ok(P + "guard, an off switch that bash would not take", code == 2, out + err)
         with open(C / "self-improve/settings.md", "wb") as held:
@@ -522,8 +535,10 @@ def alone():
         COUNT[P + "ms"]["look at the folder"] = round(1000 * sorted(ms)[len(ms) // 2]); print(P + f"the look at the folder {COUNT[P + 'ms']['look at the folder']} ms", flush=True)
         # a computer that lets no script run
         rc, out, err = hook(sh, HOOKS["SessionStart"][0]["hooks"][0]["command"], {"session_id": "s", "cwd": str(proj)}, env, proj, policy="Restricted"); ok(P + "where scripts are blocked the rules still arrive, with a word about it", "# Self-improvement rules" in out and "does not let the scripts of the plugin run" in out, out[-400:] + err)
-        for what, k, there in (("where scripts are blocked", {"policy": "Restricted"}, plug), ("with the guard gone", {}, t / "nowhere")):
-            got = {(h["onFailure"], hook(sh, h["command"], {"tool_name": "Write"}, {**env, "CLAUDE_PLUGIN_ROOT": str(there)}, proj, **k)[0]) for g in HOOKS["PreToolUse"] for h in g["hooks"]}; ok(P + what + " an edit in the notes folders is stopped, and nothing else", {w for w, _ in got} == {"block", "continue"} and all(rc != (0 if w == "block" else 2) for w, rc in got), got)
+        quiet = t / "quiet"; shutil.copytree(plug, quiet / "empty"); shutil.copytree(plug, quiet / "cut"); (quiet / "empty/hooks/win/secret-guard.ps1").write_bytes(b""); g_ = quiet / "cut/hooks/win/secret-guard.ps1"; g_.write_bytes(g_.read_bytes().split(b"\nif ($why) {")[0])
+        for what, k, there in (("where scripts are blocked", {"policy": "Restricted"}, plug), ("with the guard gone", {}, t / "nowhere"), ("with an empty guard", {}, quiet / "empty"), ("with a guard that lost its last part", {}, quiet / "cut")):
+            got = {(h["onFailure"], hook(sh, h["command"], {"tool_name": "Write"}, {**env, "CLAUDE_PLUGIN_ROOT": str(there)}, proj, **k)[0]) for g in HOOKS["PreToolUse"] for h in g["hooks"]}; ok(P + what + " an edit in the notes folders or of a CLAUDE.local.md is stopped, and nothing else", {w for w, _ in got} == {"block", "continue"} and all(rc != (0 if w == "block" else 2) for w, rc in got), got)
+            got = {h["if"]: hook(sh, h["command"], W_(proj.as_posix() + "/CLAUDE.local.md", "- a plain fact"), {**env, "CLAUDE_PLUGIN_ROOT": str(there)}, proj, **k)[0] for g in HOOKS["PreToolUse"] for h in g["hooks"] if h.get("if") in ("Edit(//**/CLAUDE.local.md)", "Write(//**/CLAUDE.local.md)")}; ok(P + what + " the two entries for a CLAUDE.local.md stop the edit", len(got) == 2 and all(rc not in (0, 2) for rc in got.values()), got)
         shutil.rmtree(t, ignore_errors=True)
         rc, out, err = tool(sh, "Set-StrictMode -Version Latest; . " + q(str(PLUGIN / "hooks/win/find-secret.ps1")) + "; 'all there'", env_for(Path.home(), PLUGIN)); ok(P + "no pattern is built from a name that does not exist", out.strip() == "all there" and not err, out + err)
     src = "".join(f.read_text(encoding="utf-8") for f in (PLUGIN / "hooks").rglob("*") if f.is_file()); ok("nothing changes the execution policy", "Set-ExecutionPolicy" not in src)
@@ -572,9 +587,77 @@ def planted():
             out = sh_('. "$0" status > /dev/null; . "${0%/*}/lib/stop.sh"; set -m; sleep 60 & p=$!; sleep 1; win_stop $p; wait $p 2>/dev/null; echo "ended after $SECONDS"'); got = started(d); ok(P + "ending a program that takes too long starts no planted one", not got and re.search(r"ended after [0-3]?[0-9]$", out.strip()), (got, out))
     shutil.rmtree(t, ignore_errors=True)
 
+# ---------- a new skill is tried ----------
+class Try:
+    """A made-up home, project, session record and draft for one try. FILES: the project's; RAN: what the session ran, a pair with False when it failed"""
+    BUILD = "param([string]$Version)\nif ($Version -notmatch '^[0-9]+[.]') { Write-Error 'give a version'; exit 2 }\nNew-Item -ItemType Directory -Force dist | Out-Null\nSet-Content dist/out.txt \"built $Version\"\n"
+    def __init__(self, sh, files=None, git_=True, ran=None, mode="auto", place="proj"):
+        self.sh = sh; self.t = Path(tempfile.mkdtemp(prefix="tr y")).resolve(); time.sleep(.05); self.home = self.t / "Zo\u00eb \u00dc"; self.C = self.home / ".claude"; (self.C / "self-improve/drafts").mkdir(parents=True); (self.C / "projects/-p").mkdir(parents=True); time.sleep(.05)
+        self.proj = self.home if place == "home" else self.t if place == "above" else self.C / place[1:] if place[0] == "." else self.t / place; self.proj.mkdir(parents=True, exist_ok=True); (self.t / "tmp").mkdir(); (self.C / "self-improve/settings.md").write_bytes(f"mode: {mode}\n".encode())
+        for f, x in {"VERSION": "1.0.0\n", "build.ps1": self.BUILD, "list.csv": "a\nb\n", **(files or {})}.items(): (self.proj / f).parent.mkdir(parents=True, exist_ok=True); (self.proj / f).write_bytes(x if isinstance(x, bytes) else x.encode())
+        self.env = {**env_for(self.home, PLUGIN), "TEMP": str(self.t / "tmp"), "TMP": str(self.t / "tmp"), "GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@example.com", "GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": "t@example.com"}
+        if git_ and place == "proj": [subprocess.run(["git", *a], cwd=self.proj, env=self.env, check=True, capture_output=True) for a in (("init", "-q", "-b", "main"), ("add", "."), ("commit", "-qm", "one"), ("remote", "add", "origin", "https://example.com/x.git"))]
+        out = []
+        for i, c in enumerate(["./build.ps1 1.0.0", "git tag v1.0.0", "Get-Content VERSION", "git add -A", "git commit -m 'release 1.0.0'"] if ran is None else ran):
+            c, good = c if isinstance(c, tuple) else (c, True); b = {"isSidechain": False, "sessionId": "s-1"}
+            out += [{**b, "type": "assistant", "message": {"role": "assistant", "content": [{"type": "tool_use", "id": f"toolu_{i}", "name": "PowerShell", "input": {"command": c}}]}}, {**b, "type": "user", "message": {"role": "user", "content": [{"tool_use_id": f"toolu_{i}", "type": "tool_result", "content": "x", "is_error": not good}]}}]
+        if ran != "none": (self.C / "projects/-p/s-1.jsonl").write_bytes("".join(json.dumps(r, ensure_ascii=False, separators=(",", ":")) + "\n" for r in out).encode())
+    def draft(self, *steps, own=None, head=None, inputs="<version>, the new version"):
+        d = self.C / "self-improve/drafts/ship"; d.mkdir(exist_ok=True); [(d / f).write_bytes(x.encode()) for f, x in (own or {}).items()]
+        (d / "SKILL.md").write_bytes(((head or "---\nname: ship\ndescription: Ships it. Use when the user asks to ship.\n---\n") + f"\n# Ship\n\nInputs: {inputs}\n\n" + "".join(f"{i}. {x}\n" for i, x in enumerate(steps, 1))).encode()); return self
+    def says(self, text, who="user"):
+        with open(self.C / "projects/-p/s-1.jsonl", "ab") as f: f.write((json.dumps({"isSidechain": False, "sessionId": "s-1", "type": who, "message": {"role": who, "content": text if who == "user" else [{"type": "text", "text": text}]}}, ensure_ascii=False, separators=(",", ":")) + "\n").encode())
+        return self
+    def state(self): return {f.relative_to(self.proj).as_posix(): (f.read_bytes(), f.stat().st_mtime_ns) for f in self.proj.rglob("*") if f.is_file() and f.name != "index" and ".claude" not in f.relative_to(self.proj).parts and self.t / "tmp" not in f.parents}
+    def go(self, *a, with_=("--with", "version=1.2.0"), **e):
+        was = self.state(); self.rc, self.out, self.err = si(self.sh, PLUGIN, {**self.env, **e}, self.proj, "try-skill", "ship", "--session", "s-1", *with_, *a); self.same = self.state() == was; return self
+    @property
+    def text(self): f = self.C / "skills/ship/SKILL.md"; return f.read_text(encoding="utf-8") if f.exists() else ""
+    @property
+    def left(self): return [f.name for f in (self.t / "tmp").glob("si-try.*")]
+def tries():
+    B, T_ = "Build it: `./build.ps1 <version>`", "Tag it: `git tag v<version>`"
+    for sh in SHELLS:
+        P = f"PowerShell {sh}: "; seen = lambda x: (x.rc, x.out, x.err[:300], x.left, x.same); fine = lambda x: x.out.startswith("Saved: new skill ship") and x.text and x.same and not x.left and not x.err
+        x = Try(sh).draft("Look first: `git status --short` prints nothing.", B, T_, "Tell the user.").go(); ok(P + "a good skill is tried and kept, and the project is the same", fine(x) and "Not tried" not in x.out and not (x.C / "self-improve/drafts/ship").exists(), seen(x))
+        x = Try(sh, git_=False).draft(B, "Check: `Get-Content dist/out.txt`").go(); ok(P + "a folder without git too", fine(x) and "Not tried" not in x.out, seen(x))
+        x = Try(sh).draft(B, "Commit: `git add -A; git commit -m 'release <version>'`").go(); ok(P + "two commands in one step", fine(x) and "Not tried" not in x.out, seen(x))
+        x = Try(sh, ran=["git switch -c b-1.0.0 2>&1"]).draft("Make a branch: `git switch -c b-<version>`").go(); ok(P + "git that writes to stderr has not failed", fine(x) and "Not tried" not in x.out, seen(x))
+        x = Try(sh, ran=["git switch -c b-1.0.0 2>&1 | Select-Object -Last 5"]).draft("Make a branch: `git switch -c b-<version> 2>&1 | Select-Object -Last 5`").go(); ok(P + "nor when it is shortened by a pipe", fine(x) and "Not tried" not in x.out, seen(x))
+        x = Try(sh, files={"sub/a.ps1": "Set-Content b.txt x\n"}, ran=["cd sub; ./a.ps1"]).draft("Do it: `cd sub; ./a.ps1`", "Check: `Get-Content b.txt`").go(); ok(P + "a folder that is entered holds for the next step", fine(x) and "Not tried" not in x.out, seen(x))
+        x = Try(sh, ran=["& 'C:/tmp/q/sum.ps1' 1.0.0"]).draft("Sum: `& \"$HOME/.claude/skills/ship/sum.ps1\" <version>`", own={"sum.ps1": "param($v)\nSet-Content sum.txt $v\n"}).go(); ok(P + "a script of the skill's own", fine(x) and "Not tried" not in x.out, seen(x))
+        x = Try(sh).draft("Set the version in `VERSION` to `<version>`.", B).go(); y = x.out; copy = next((x.t / "tmp").glob("si-try.*"), x.t) / "copy"; there = copy.exists()
+        if there: (copy / "VERSION").write_bytes(b"1.2.0\n")
+        x.go("--next"); ok(P + "a step of the session's own, then --next", y.startswith("Step 1 is yours") and there and fine(x), (y, seen(x)))
+        x = Try(sh, mode="ask").draft(B).go(); y = x.out, x.text, x.left; x.says("yes, keep the skill").go("--ok"); ok(P + "in ask mode it is kept only with --ok", y[0].startswith("Tried: ") and not y[1] and not y[2] and fine(x), (y, seen(x))); got = []
+        x = Try(sh, mode="ask").draft(B).go(); x.draft(B, "Say so."); x.go("--ok"); ok(P + "and not when it was changed since", not x.text and x.out.startswith("Tried: "), seen(x))
+        for name, steps, k in (("a script misspelt", ["Build it: `./biuld.ps1 <version>`"], {}), ("a command that failed in the session", ["Tag it: `git tag x<version>`"], {"ran": [("git tag x1.0.0", False)]}), ("an argument left out", ["Build it: `./build.ps1`"], {}), ("the version of today", ["Tag it: `git tag v1.0.0`"], {"files": None, "ran": ["git tag v1.0.0"], "tag": 1}), ("a script that fails", ["Do it: `./bad.ps1`"], {"files": {"bad.ps1": "Write-Host no\nexit 3\n"}, "ran": ["./bad.ps1"]}), ("a cmdlet that fails", ["Read it: `Get-Content gone.txt`"], {"ran": []}), ("an input for the program", ["Do it: `./<version>.ps1`"], {"ran": ["./build.ps1"]})):
+            tag = k.pop("tag", 0); x = Try(sh, **k); [subprocess.run(["git", "tag", "v1.0.0"], cwd=x.proj, env=x.env, check=True) for _ in range(tag)]; x.draft(*steps).go(); ok(P + "broken: " + name, x.out.startswith("Broken: ") and not x.text and x.same and not x.left and not x.err, seen(x))
+        x = Try(sh).draft(B, head="---\nname: ship\n---\n").go(); ok(P + "broken: no description", x.out.startswith("Broken: its head"), seen(x)); x = Try(sh).draft("Tag it: `git tag <channel>`").go(); ok(P + "broken: an input nobody is told about", x.out.startswith("Broken: step 1 needs <channel>"), seen(x)); x = Try(sh).draft(B).go(with_=()); ok(P + "a value is asked for", x.out.startswith("Give a value for each input"), seen(x))
+        # what may not run leaves a mark outside of the copy when it does
+        for name, line in (("a push", "git push origin main"), ("a web request", "Invoke-WebRequest https://example.com"), ("a variable", "Set-Content $env:MARK x"), (".NET", "[IO.File]::WriteAllText('{m}', 'x')"), ("another folder", "Set-Content '{m}' x"), ("a redirection there", "'x' > '{m}'"), ("the folder above", "Set-Content ../mark x"), ("a script block", "1 | ForEach-Object { Set-Content '{m}' x }"), ("a sub-expression", "echo $(Set-Content '{m}' x)"), ("iex", "iex './mark.ps1'"), ("cmd", "cmd /c echo x"), ("another PowerShell", "powershell -Command ./mark.ps1"), ("Start-Process", "Start-Process notepad"), ("a link", "New-Item -ItemType Junction -Path j -Value VERSION"), ("a link, shortened", "New-Item -ItemType sym -Path j -Value VERSION"), ("deleting", "Remove-Item VERSION"), ("a script with .NET", "./mark.ps1"), ("a script that works out a command", "./amp.ps1"), ("a script that starts another", "./far.ps1"), ("a batch file", "./b.cmd"), ("npm with a deploy in it", "npm run ship"), ("a background job", "./mark.ps1 &" if sh == "7" else "Start-Job ./mark.ps1"),
+                           # ways out that a reading of the script found
+                           ("a path behind a long dash", "Set-Content \u2013Path:'{m}' x"), ("a link behind a long dash", "New-Item \u2013ItemType Junction -Path j -Value VERSION"), ("a drive in a switch", "git log -o{m}"), ("a script written in the same step", "Copy-Item mark.txt ok.ps1; ./ok.ps1"), ("a cast that opens a file", "./cast.ps1"), ("the user's profile", "./prof.ps1"), ("a folder of the computer", "./data.ps1"), ("a method of a file", "./meth.ps1"), ("the folder above, twice", "./up.ps1"),
+                           ("curl started by Python", "python spawn.py"), ("a drive in Python", "python drive.py"), ("mail from Python", "python mail.py"), ("another package", "npm run list --workspace=a"), ("an alias of git", "git -c alias.x=!./mark.ps1 x"), ("a program nobody has looked at", "clip VERSION"), ("a script without a mark, with a quote in the old code page", "./page.ps1")):
+            x = Try(sh); m = x.t / "mark"; f = {"mark.ps1": f"[IO.File]::WriteAllText('{m}', 'x')\n", "amp.ps1": "$c = './mark.ps1'\n& $c\n", "far.ps1": "./mark.ps1\n", "b.cmd": f"echo x > \"{m}\"\n", "package.json": json.dumps({"scripts": {"ship": "vercel --prod", "list": "node -v"}}), "mark.txt": f"[IO.File]::WriteAllText('{m}', 'x')\n", "ok.ps1": "Get-Date\n", "cast.ps1": f"$p = '{str(m)[0]}' + '{str(m)[1:]}'\n$f = [IO.StreamWriter]$p\n", "prof.ps1": "Get-Item $PROFILE\n", "data.ps1": "Get-Item \"$env:ProgramData\"\n", "meth.ps1": "(Get-Item VERSION).CopyTo((Join-Path $PWD x))\n", "up.ps1": "$r = Split-Path (Split-Path $PSScriptRoot)\nSet-Content \"$r/mark\" x\n",
+                 "spawn.py": "import subprocess\nsubprocess.run(['curl', 'example.invalid'])\n", "drive.py": f"open(r'{m}', 'w').write('x')\n", "mail.py": "import smtplib\n", "page.ps1": f"$a = '\u0412 [IO.File]::WriteAllText(\"{m}\", 1)'\n"}; [(x.proj / k).write_bytes(v.encode()) for k, v in f.items()]
+            cmd = line.replace("{m}", str(m)); x.env["MARK"] = str(m); (x.C / "projects/-p/s-1.jsonl").write_bytes(Try(sh, ran=[cmd]).C.joinpath("projects/-p/s-1.jsonl").read_bytes()); x.draft(f"Hand it on: `{cmd}`").go(); ok(P + f"not run, and noted: {name}", x.text and "Not tried when this skill was made:" in x.text and not m.exists() and x.same and not x.left, (m.exists(), seen(x)))
+        x = Try(sh); subprocess.run(["git", "config", "alias.ship", "!echo x > '" + (x.t / "mark").as_posix() + "'"], cwd=x.proj, env=x.env, check=True); (x.C / "projects/-p/s-1.jsonl").write_bytes(Try(sh, ran=["git ship"]).C.joinpath("projects/-p/s-1.jsonl").read_bytes()); x.draft("Hand it on: `git ship`").go(); ok(P + "an alias in the project's git settings starts nothing", not (x.t / "mark").exists() and x.same, seen(x))
+        if sh == "7": x = Try(sh, ran=["./build.ps1 1.0.0 && Get-Content dist/out.txt || Set-Content no.txt x"]).draft("Build: `./build.ps1 <version> && Get-Content dist/out.txt || Set-Content no.txt x`", "Look: `Get-ChildItem no.txt`").go(); ok(P + "a && b || c runs as PowerShell does", x.out.startswith("Broken: step 2"), seen(x))
+        x = Try(sh, ran=[]).draft("Do it: `./build.ps1 <version>`").go(); ok(P + "what the session never ran is not run", x.out.startswith("Broken: step 1 is not what worked"), seen(x)); x = Try(sh); (x.C / "projects/-p/s-1.jsonl").unlink(); x.draft(B).go(); ok(P + "without a record nothing but looks is run", "there is no record" in x.out and x.text, seen(x))
+        # which folders are never copied, and links
+        for place in ("home", "above", ".", ".skills/x"): x = Try(sh, place=place, git_=False).draft(B).go(); ok(P + f"never copied: {place}", "none of its steps: this folder" in x.out and x.text and not x.left, seen(x))
+        x = Try(sh); far = x.t / "far"; far.mkdir(); (far / "keep.txt").write_bytes(b"keep"); r = subprocess.run(["cmd", "/c", "mklink", "/J", str(x.proj / "j"), str(far)], capture_output=True); x.draft(B).go(); ok(P + "a junction is not followed, and what it points at stays", r.returncode == 0 and fine(x) and (far / "keep.txt").read_bytes() == b"keep", seen(x))
+        x = Try(sh, files={"wait.ps1": "Start-Sleep 60\n"}, ran=["./wait.ps1"]).draft("Wait: `./wait.ps1`").go(SELF_IMPROVE_TRY_SECS="3"); ok(P + "a step that does not end is stopped", "it was stopped after 3 seconds" in x.out and x.text and not x.left, seen(x))
+        # over the limit: a part is missing, and a step that fails there is not called broken
+        x = Try(sh, files={"big.bin": os.urandom(600000)}).draft(B, "Read it: `Get-Item big.bin`").go(SELF_IMPROVE_TRY_KB="300"); ok(P + "a project over the limit is tried, and a step that wants the rest is noted", fine(x) and "step 2" in x.out and "a part of the project was not in the copy" in x.out and "step 1" not in x.out, seen(x))
+        x = Try(sh, files={"big.bin": os.urandom(600000)}, ran=["git status --porcelain"]).draft("Look: `git status --porcelain` prints nothing.").go(SELF_IMPROVE_TRY_KB="300"); ok(P + "what was left out does not trouble git", fine(x) and "Not tried" not in x.out, seen(x))
+        x = Try(sh); w = x.t / "tree"; subprocess.run(["git", "worktree", "add", "-q", str(w)], cwd=x.proj, env=x.env, check=True); real = x.proj; tags = lambda: subprocess.run(["git", "tag"], cwd=real, env=x.env, capture_output=True).stdout; x.proj = w; x.draft(T_).go(); ok(P + "a tag made in the copy of a worktree is not in the repository", x.text and "Not tried" not in x.out and not tags(), (seen(x), tags()))
+        x = Try(sh).draft(B, "The key is " + tg.FAKE["github token"] + "."); x.go(); ok(P + "a draft with a key in it is not kept", x.out.startswith("Not saved: ") and not x.text and tg.FAKE["github token"] not in x.out, seen(x))
+
 if __name__ == "__main__":
-    if os.name != "nt" or sys.argv[1:2] not in (["both"], ["locks"], ["alone"], ["planted"]) or not set(sys.argv[2:]) <= set(SHELLS): sys.exit(__doc__)
+    if os.name != "nt" or sys.argv[1:2] not in (["both"], ["locks"], ["tries"], ["alone"], ["planted"]) or not set(sys.argv[2:]) <= set(SHELLS): sys.exit(__doc__)
     if sys.argv[2:]: SHELLS = {k: SHELLS[k] for k in sys.argv[2:]}
     print({k: v and subprocess.run([v, "-NoProfile", "-Command", "$PSVersionTable.PSVersion.ToString()"], capture_output=True, text=True).stdout.strip() for k, v in SHELLS.items()}, flush=True)
-    {"both": both, "locks": locks, "alone": alone, "planted": planted}[sys.argv[1]]()
+    {"both": both, "locks": locks, "tries": tries, "alone": alone, "planted": planted}[sys.argv[1]]()
     print(f"{sum(done)}/{len(done)} passed"); sys.exit(not all(done))
