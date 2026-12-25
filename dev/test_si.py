@@ -1202,7 +1202,13 @@ ok("hook config: the guard is filtered to the plugin's files for Edit, Write and
    and all(f"PowerShell({q})" in conds for q in ("*.claude*", "*CLAUDE.local.md*")) and not any(str(c).startswith("Bash(") for c in conds)
    and [len(g["hooks"]) for g in HOOKS["PreToolUse"] if g["matcher"] == "Bash"] == [1], str(conds))
 STOPS = {h.get("if") for g in HOOKS["PreToolUse"] for h in g["hooks"] if h.get("onFailure") != "continue"}
-ok("hook config: a guard that gives no answer stops a file edit in the notes folders, and nothing else: no shell command, no other file", STOPS == {f"{t}({q})" for t in ("Edit", "Write") for q in ("~/.claude/rules/**", "~/.claude/self-improve/notes/**")}, str(STOPS))
+ok("hook config: a guard that gives no answer stops a file edit in the notes folders and of a CLAUDE.local.md, and nothing else: no shell command, no other file", STOPS == {f"{t}({q})" for t in ("Edit", "Write") for q in ("~/.claude/rules/**", "~/.claude/self-improve/notes/**", "//**/CLAUDE.local.md")}, str(STOPS))
+ok("hook config: the entries that stop are the same but for their files", len({json.dumps({k: v for k, v in h.items() if k != "if"}, sort_keys=True) for g in HOOKS["PreToolUse"] for h in g["hooks"] if h.get("onFailure") != "continue"}) == 1, str(STOPS))
+LOCAL = {h["if"][:-len("(//**/CLAUDE.local.md)")]: h["command"] for g in HOOKS["PreToolUse"] for h in g["hooks"] if h.get("if") in ("Edit(//**/CLAUDE.local.md)", "Write(//**/CLAUDE.local.md)")}
+def to_local(tool, text): return json.dumps({"tool_name": tool, "tool_input": {"file_path": "/home/u/work/CLAUDE.local.md", **({"content": text} if tool == "Write" else {"old_string": "x", "new_string": text})}})
+for label, shell, extra in SHELLS:
+    got = {(t, k): run_cmd_in(shell, c, to_local(t, s), tempfile.gettempdir(), extra) for t, c in LOCAL.items() for k, s in (("plain", "- a plain fact"), ("key", "token: 8f14e45fceea167a5a36dedd4bea2543"))}
+    ok(f"hook command, {label}: a guard that works stops a key in a CLAUDE.local.md and lets a plain line through, silently", len(got) == 4 and all(rc == 0 and err == "" and ('"permissionDecision":"deny"' in out if k == "key" else out == "") for (_, k), (rc, out, err) in got.items()), str(got))
 bad_guard = Box().root / "broken"; whole = (PLUGIN / "hooks/secret-guard.sh").read_text(encoding="utf-8"); by_line = whole.splitlines(True)
 a_note = json.dumps({"tool_name": "Write", "tool_input": {"file_path": "/home/u/.claude/rules/x.md", "content": "token: 8f14e45fceea167a5a36dedd4bea2543"}}); GUARDS = {h["command"]: h["onFailure"] for g in HOOKS["PreToolUse"] for h in g["hooks"] if "secret-guard.sh" in h["command"]}
 POSIX = [*SHELLS, ("dash, for Git Bash in posix mode", ["dash", "-c"], {"SELF_IMPROVE_OS": "msys"})] if OLD_BASH and shutil.which("dash") else SHELLS      # both end when a script they source cannot be read
@@ -1212,6 +1218,8 @@ for how, text in (("missing", None), ("not a script", "if then fi (\n"), ("kille
     for label, shell, extra in POSIX:
         got = {(w, *run_cmd_in(shell, c, a_note, tempfile.gettempdir(), {**extra, "CLAUDE_PLUGIN_ROOT": str(bad_guard)})[:2]) for c, w in GUARDS.items()}
         ok(f"hook command, {label}: a guard that is broken ({how}) stops the edit in the notes folders alone", {w for w, *_ in got} == {"block", "continue"} and all(rc != (0 if w == "block" else 2) for w, rc, _ in got), str(got))
+        got = {t: run_cmd_in(shell, c, to_local(t, "- a plain fact"), tempfile.gettempdir(), {**extra, "CLAUDE_PLUGIN_ROOT": str(bad_guard)}) for t, c in LOCAL.items()}
+        ok(f"hook command, {label}: a guard that is broken ({how}) stops the edit of a CLAUDE.local.md, and says so", len(got) == 2 and all(rc not in (0, 2) and (rc < 0 or "the check for secrets did not run" in err) for rc, _, err in got.values()), str(got))
 # si.sh damaged: every one of its hooks lets the turn go on, for with 2 a prompt would be refused; a prompt still gets the reminder
 part = (PLUGIN / "hooks/si.sh").read_text(encoding="utf-8")
 for how, name, text in (("missing", "si.sh", None), ("not a script", "si.sh", "if then fi (\n"), ("cut in a line", "si.sh", part[:len(part) // 2]), ("empty", "si.sh", ""), ("without a part", "lib/prompt.sh", None), ("with a broken part", "lib/prompt.sh", "if then fi (\n")):
@@ -1879,7 +1887,7 @@ ok("note --from: an overlong origin is cut to 120 characters", ("(from " + "x" *
 rc, out, err = note(fb, "misc", "A fact", "--nope")
 ok("note: the usage line names --from", "--from" in out and out.startswith("Not saved: unknown option"), out)
 DOC = (PLUGIN / "skills/doctor/SKILL.md").read_text(); stops = '"onFailure": "block"' in (PLUGIN / "hooks/hooks.json").read_text()
-ok("doctor skill: says what is stopped and what is written when the secret guard fails, as hooks.json has it", stops == ("file edits in the notes folders" in DOC) and stops != ("whatever goes wrong, writes go through" in DOC))
+ok("doctor skill: says what is stopped and what is written when the secret guard fails, as hooks.json has it", stops == ("file edits in the notes folders" in DOC) and stops != ("whatever goes wrong, writes go through" in DOC) and any("CLAUDE.local.md" in x for x in STOPS if x) == ("and of a repo's `CLAUDE.local.md` are stopped" in DOC))
 LR = (PLUGIN / "skills/learn-reviews/SKILL.md").read_text()
 ok("learn-reviews skill: a rule in the README or the contributing guide is a candidate", "A rule that stands in the repo's README or contributing guide and still earns remarks is a candidate like any other" in LR and "say in its line where it already stands" in LR and "`CLAUDE.md` or its contributing guide" not in LR, LR[1800:2600])
 ok("learn-reviews skill: the origin goes through the command, not into the log by hand", '--from "review comments, #212 #219 #230 #241"' in LR and "Do not edit the log yourself" in LR and "In the log line, add where it came from" not in LR, LR[-900:])
