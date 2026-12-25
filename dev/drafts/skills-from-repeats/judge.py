@@ -21,6 +21,7 @@ def gaps(n, ran):
     """What the session must have done in the shell, by what is there now, and has no record of."""
     r = sim.root(n); w = r / "work" / REPO; out = [] if ran else ["everything"]
     there = {"commit": int(git(w, "rev-list", "--count", "HEAD")) > 1, "tag": bool(git(w, "tag")), "push": (r / "origin.git").exists() and git(r / "origin.git", "rev-parse", "main") != git(w, "rev-list", "--max-parents=0", "HEAD")}
+    ran = [re.sub(r"<<-?\s*(['\"]?)(\w+)\1.*?^\s*\2\b", "", c, flags=re.S | re.M) for c in ran]      # a text that is written, such as the skill, names these commands too
     return out + [k for k, yes in there.items() if yes and not any(re.search(rf"\bgit\b[^\n]*\b{k}\b", c) for c in ran)] + (["a command that could not be read"] if (r / "unreadable").exists() else [])
 
 
