@@ -13,7 +13,7 @@
           - {machine: ubuntu old-app, os: ubuntu-24.04, app: "@2.1.290"}      # before onFailure
     runs-on: ${{ matrix.os }}
     timeout-minutes: 90
-    env: {PYTHONUTF8: "1", R_COMMIT: "49e7a2d3", V_COMMIT: "b5a90acb", SEEDS: "9701 9702 9703"}
+    env: {PYTHONUTF8: "1", R_COMMIT: "49e7a2d3", V_COMMIT: "fa732c9d", SEEDS: "9701 9702 9703"}
     steps:
       - uses: actions/checkout@v5
         with: {fetch-depth: 0}
