@@ -1,7 +1,83 @@
 # Changelog
 
-## Since 0.2.135 (no new version: nothing a session loads has changed)
+## 0.2.136
+Seven changes in one version. Three of them are for you if the plugin asks before it saves.
 
+- A "no" that you add while you refuse or allow something is heard.
+- Only what you said yourself counts as your answer. 0.2.135 said so already, and it was not true yet.
+- A "no" counts however long the message before it was.
+- A key behind a path with "id" in it is no longer let through.
+- When the check for secrets gives no answer, Claude cannot edit your notes files.
+- On Windows a request waits less, a long paste is read as far as elsewhere, and one more way to save a secret is closed.
+- For developers: on Windows without Git Bash another app needs one file, as elsewhere.
+
+### When the plugin asks before saving: what you say while allowing or refusing something is heard
+- **What was wrong.** When Claude Code asks about a command, a file change or a plan, you can add words to your answer. The check did not read them, so an earlier "yes" still passed after "no, leave them alone".
+- **Now** a no in such words keeps the line, and so does any refusal you give a reason for. A yes in them alone allows nothing.
+- **When in doubt the line stays,** also when you refused something else: Claude asks about the line again.
+- **The evidence.** Experiment 288, by script, on Windows Server 2025, Ubuntu 26.04 and macOS 15, with made-up sessions in the form the real Claude Code records: of 6,576 changes nobody had agreed to 5,754 went through before, 0 now; of 2,877 agreed ones 0 are refused.
+- **Not covered.** Two forms were never recorded from the real app: a no with words to a command, and a plan answered with words, both at a terminal. A no with words does not stop a new note, only a change to a line you told. Not tried: the desktop app, editors, words added to a yes on Windows, a real model.
+
+### When the plugin asks before saving: only what you said yourself counts
+- **0.2.135 promised too much.** It said that messages which Claude Code or another session sends are no answer of yours any more. That held for the reminder. The check that reads your answer still had three ways past it:
+  - It had a shorter list of its own. A message that begins with `[SYSTEM NOTIFICATION - NOT USER INPUT]`, one with its tag behind a line break and one that ends in `</side-sessions-event>` still counted as your latest message. A "forget the note about ..." in one could pass as your request, and one that came after your yes hid that yes.
+  - Neither the check nor the reminder knew the message of another session's agent ("Another Claude session sent a message:").
+  - When Claude asked a question that was simply called "response", your answer to it could pass for a reply to everything.
+- **Now** all three are closed. The reminder and the check go by one list, and a reply of yours is read only where Claude Code writes one. Answers the check cannot read to their end count as a no.
+- **The evidence.** Experiment 289, by script on the same three systems: of 5,904 changes nobody had agreed to 2,602 went through before, 0 now. Of 3,936 agreed ones 2,116 were refused before, for instance because such a message had come in between, and 0 now. No such change is known to have happened to anybody.
+- **Not covered.** A form that is not on the list still counts as yours. So does one that Claude Code appends to your own text, and one of more than 20,000 bytes that shows only at its end what it is. A message of your own that begins or ends like one of these, a pasted one for instance, counts as none. Edits copied from the notes page are taken from any message that carries the page's key. The forms were not recorded from the real app for this.
+
+### When the plugin asks before saving: your "no" counts however long the message before it was
+- **What was wrong (0.2.132 to 0.2.135; the script for PowerShell was not affected).** The check for your answer reads the first 20,000 bytes of a message. When that cut fell inside a letter such as é, は or 🙂, a "no" in that message was not seen, on a Mac, on Linux and in Git Bash. On a Mac it also stopped reading there and missed what you wrote after it. A "yes" from before then still counted, and a line you had told could change.
+- **Now** it reads on. And when the record of the session cannot be read to its end, for whatever reason, nothing is changed and Claude is told why.
+- **The evidence.** Experiment 294, by script on the same three systems: of 6,252 changes nobody had agreed to 1,198 went through before, 0 now; of 3,456 agreed ones 0 are refused.
+- **Not covered.** How often a real message is cut inside a letter was not counted. A record that was already shorter before the reading began is not noticed. No session with the real app.
+
+### A key behind a path with "id" in it is stopped
+- **What was wrong.** A line about an id is no secret, so the check lets it pass. But it also took a part of a path, a file name or an option for such an id: with `/x/ab3_id_9.md` in front, a key went through.
+- **Now** the id has to stand by itself.
+- **The evidence.** Experiment 293, by script on the same three systems: of 1,980 secrets behind such a path 180 were stopped before, 1,980 now, and none of the ids and harmless lines asked is newly refused. On a public set of credentials it catches 19 more in the half that no rule was made with, 2,628 of 5,398, with 0 false alarms more there and 2 in the other half. We read those of the trials: they are a recorded answer of GitHub's with a token in it, and should be stopped.
+- **Not covered.** A path with "ticket", "build", "ref" or "hash" in it, and a text with "for" or "of" in front of the name of the secret, still let a key through. So does a folder with a blank in its name.
+- **New, and not wanted.** In a sentence about keys a harmless id behind `id/uuid`, `workspace/id` or an option like `--workspace-id` is refused now. Until that is repaired, write the id in a sentence of its own.
+
+### No edit of your notes when the check for secrets fails or takes too long
+- **What was.** Claude Code runs the plugin's check before a file is changed. When the check took over 30 seconds, or its script was missing or ended with an error, the change went through unchecked.
+- **Now** an edit of a file in your notes folders (`~/.claude/rules` and `~/.claude/self-improve/notes`) is stopped then. It needs Claude Code 2.1.295 or newer; in an older one all is as before.
+- **What you may notice.** As long as the check fails that way, Claude cannot edit these files. `/self-improve:doctor` finds the cause; its own text still says that every write goes through then, which is out of date.
+- **The evidence.** Experiment 291, in the real Claude Code with a stand-in for the model: with a check that gave no answer 732 of 732 such edits were stopped, before 732 of 732 went through. All 1,638 other writes went through as before. An edit of a notes file waits a little longer, since the check now starts twice: up to 114 ms, on Windows without Git Bash.
+- **Not covered, on purpose.** Everything else is still written unchecked when the check gives no answer: what a shell command writes, also into your notes, a repo's `CLAUDE.local.md`, your skills and the plugin's log. A check that ends without an error but has not looked is not noticed: a script that is empty, has lost its last lines or, on a Mac or Linux, has Windows line endings. With such a script the plugin's own saves go through unchecked too, as before; not on Windows without Git Bash, where a save first tries the check on a made-up password. That is repaired later (experiment 300).
+
+### Windows: a request waits less, long pastes are read further, and a gap is closed
+- **A request waits less.** Without Git Bash a request takes 24.2 to 50.5 ms less than with 0.2.135, because it no longer loads the check for secrets. How often each note came up is counted there too now. That alone costs 4.4 to 6.5 ms per request, so the counting by itself is not free. With Git Bash it costs 1.3 to 2.2 ms.
+- **A long paste.** Of a paste over 40,000 characters the plugin looks for rules in the first and the last 16,000 again, as on other systems; since 0.2.131 it was 6,000. 500 KB took at most 583.1 ms.
+- **Secrets.** A PowerShell command that runs in the notes' own folders and names none of them was not checked. It is now: 126 of 126 keys were stopped in the real Claude Code. An ordinary command takes 16.6 ms longer (the slowest of three shells, median).
+- **The evidence.** Experiment 292, on GitHub's Windows machines: 9 replays of 200 steps with every count right, and 1,440 long requests with the same answer as from a plugin that reads 16,000 characters the slow way.
+- **Not covered.** A folder reached through a link or a short name (`CLAUDE~1`), and a Windows that is not in `C:\Windows`. In Claude Code 2.1.138 and older, and on a Mac or Linux with the PowerShell tool switched on, each PowerShell command shows a hook error and runs without this check. GitHub's machines are not a work laptop. [Limits](docs/limits.md)
+
+### For developers: on Windows without Git Bash another app needs one file
+- The PowerShell scripts named Copilot in order to load its part. They now load a part by the name of the app, as the bash scripts do. Nothing changes for you.
+- **The evidence.** Experiment 287, by script on the same three systems: 9,000 events with the same answer, exit status and files as before; a call takes at most 8.2 ms longer. A check adds a made-up app with one file. Codex and Copilot were not run with a real model.
+
+### Known, and repaired next
+- **In ask mode some of your "no"s are still missed:** one behind a request in the same message ("forget X. actually no, keep it"), one at the end of a message of over 20,000 characters, one with a curly apostrophe ("don’t"), one in a message that begins with "<", and one you type while Claude is still working. Until then, say the no in a message of its own, after Claude has stopped.
+- Claude can still keep a new skill it tried, or bring back a line you removed, without the plugin checking for your yes; Claude is told to ask. All of this was so before this version, and a security review found it. [Limits](docs/limits.md)
+
+### Checks, tries, and what did not make it
+- Script checks: 1318 with bash 3.2; 1330 with a newer bash. On top come 157 of `dev/test_first_note.py`.
+- **One count for all.** The experiments of this version were counted in one run, on one copy with every change in it. What goes out is that copy without the change of 290 and 298: the script checks ran again on it, the counts did not. A single change was not counted alone.
+- **Not every change held at the first try.** Before the count there were trials with other numbers:
+  - 288, two trials. In the first it refused 822 of 2,877 changes that had been agreed to: a fault of the change, repaired.
+  - 289, one trial, which held. A rehearsal then refused 2 of 3,936 agreed ones: the test had drawn the same made-up word twice, repaired in the test.
+  - 291, three trials, which all held. After the second it was narrowed to the notes folders, because the owner had agreed to no more than that.
+  - 292, whose trials held. After them its new check for PowerShell commands was repaired: Claude Code started it by a name without a path, so a program of that name in a repo's notes folder could have come first. In the real app none was ever started, and no version had this.
+  - 287, two trials. The first stopped at two faults of the test.
+  - 293, three trials, and none held. In the rehearsal of all nine it was 2.7 and 3.2% slower on Ubuntu, 2% allowed; the rule was made faster, with the same answers.
+  - 294: two trials. The first failed in Git Bash, by faults of the test and of the new checks. The second held: 0 of 6,252 changes that nobody had agreed to went through, 1,222 with 0.2.135, and 0 of 3,456 agreed ones were refused, 591 with 0.2.135.
+- **Two judgements of 293 were changed after its trials and before the count.** It had asked for no new false alarm at all on the public set. There were two, both from that recorded answer of GitHub's, so these two lines are allowed and any other is still a no. And it had timed a long text in 15 pairs. A control showed that on GitHub's Macs one and the same version differs from itself by up to 18 ms in that time, so it is timed in 90 rounds now, beside a second copy of the old version, and may take 2% longer. By the rules they ran under, all three trials stay a no.
+- **In rehearsals of the joint run two time limits were missed once each,** on GitHub's Macs: 42 and 51 ms where 40 are allowed, in very long sessions of ask mode. The limits were not changed. In the fifth rehearsal a note with a remark took 1.23 ms longer on one Mac (290), 1 ms allowed; the test now measures processor time there in place of the clock, and the limit stayed. In the sixth every experiment held, and one ordinary check on Windows missed its time limit (a start took 1.90 s in place of 0.89, 1 s more allowed); run once more, as the plan allows, it passed.
+- **Experiment 290, not released: secrets in round brackets and in copies.** It failed on condition 8 of its plan: on one of GitHub's Macs a build log of 130 KB with many values in brackets was refused in some of the runs, because the check ran out of time, and 0.2.135 let it pass. So `password: (...)` can still be saved, and after you take a secret out of a note, the plugin's own copies beside the note can keep it until the next session or longer.
+- **Experiment 298, not released: the copy for trying a skill.** It failed on condition 5 of its plan: in one case on a Mac the made-up home folder of the test was not the same afterwards; why is not known yet. It copied nothing in any case, but one condition is one too many. So the gap is still there: when a session runs in a folder that holds your home folder, `/Users` or `/home`, or in `~/.claude` itself, or in Git Bash in a project with a link to that folder, the copy for trying a new skill takes your `~/.claude` folder in too. Only you can read that copy, and it is deleted after the try, or a day later at the earliest when the try was broken off. Until it is repaired: do not make a skill in such a folder or project.
+- **Known and still open: `undo` does not ask the check for secrets.** A line with a secret that you took out can come back with `undo` when the check was broken at that time without an error, or when the version of that day did not know the value for a secret yet, such as a key behind a path with "id" in it before 0.2.136. It comes back even when the check works again. We saw that in 0.2.135 and in this version, with the script for Mac, Linux and Git Bash; for PowerShell we read it in the code. A line that was taken out while the check worked is not kept, and cannot come back. The repair is built and comes in a later version (experiment 300).
 - **Experiment 281: how long the secret check takes for a long text.** On the owner's Mac, one text at a time: 16 texts of 200 KB took 0.72 to 1.18 seconds, and 5 ordinary notes 6.9 to 12.4 thousandths of a second. The goal was under 1.5 seconds and under 15 thousandths. Timed on one Mac only; nothing in the plugin changed.
 
 ## 0.2.135
