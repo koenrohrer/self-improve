@@ -514,7 +514,7 @@ case "${1:-}" in
   prompt)                          load rules prompt related ;;
   session-start)                   load session-start team layers related note page memory agents track ;;
   rules)                           load rules ;;
-  subagent)                        load rules ;;
+  subagent)                        load rules team ;;
   page-refresh)                    load turn page note memory layers related track ;;
   tool-failed)                     load turn ;;
   pre-compact)                     load turn ;;
