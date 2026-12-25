@@ -1,0 +1,6 @@
+name: fraud-check
+queue: fraud
+replicas: 3
+resources:
+  limits:
+    memory: 1Gi

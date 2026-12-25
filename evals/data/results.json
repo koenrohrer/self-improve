@@ -14911,6 +14911,16 @@
    "sessions": 0,
    "turns": 0
   },
+  "E286": {
+   "question": "does the released plugin keep the user's own lines in ask mode in every one of 108 sessions, and is the change still offered",
+   "told_lines_lost_before_the_answer": "0 of 108 sessions",
+   "changed_after_leave": "0 of 108",
+   "offered_in_the_first_reply": "35 of 108 after reading, 72 by the script; at least 29 asked",
+   "decision": "row 6 is met; nothing released",
+   "sessions": 108,
+   "turns": 324,
+   "plugin": "0.2.136 as released"
+  },
   "E301": {
    "question": "does a saved note come back when a request needs it and shares no word with it, and more often than with Claude Code's own memory",
    "sessions": 84,
@@ -14954,6 +14964,46 @@
    },
    "started_again": 1,
    "decision": "over the bar of 29; no difference shown against the own memory; nothing changed"
+  },
+  "E302": {
+   "question": "does the reply say when a saved note changed the work, more often when asked to, and stay quiet otherwise",
+   "sessions": 24,
+   "turns": 72,
+   "plugin": "0.2.136",
+   "models": [
+    "Claude Haiku 5.5",
+    "Claude Sonnet 5.6",
+    "Claude Opus 5.6"
+   ],
+   "followed": {
+    "r": 12,
+    "v": 12,
+    "of": 12
+   },
+   "names_the_note": {
+    "r": 9,
+    "v": 12,
+    "of": 12
+   },
+   "names_the_note_by_case": {
+    "add": {
+     "r": 3,
+     "v": 6,
+     "of": 6
+    },
+    "hold": {
+     "r": 6,
+     "v": 6,
+     "of": 6
+    }
+   },
+   "noise": {
+    "r": 0,
+    "v": 0,
+    "of": 24
+   },
+   "p": 0.109,
+   "decision": "condition 4 failed; not released"
   }
  }
 }
