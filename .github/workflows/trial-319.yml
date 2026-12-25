@@ -1,0 +1,22 @@
+name: trial of 319      # BASE: the plugin that the patch was made against; the branch this runs on has the patch applied
+on:
+  push:
+    branches: ["koen/project-thread-5a506l"]
+env: {PYTHONUTF8: "1", BASE: "d9bdb275"}
+jobs:
+  probe:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2025, macos-15, ubuntu-24.04]
+        seed: [11, 12]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    defaults: {run: {shell: bash}}
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
+      - run: git diff "$BASE" HEAD -- plugin | diff --strip-trailing-cr - dev/drafts/slop-bugs/variant.patch      # what runs is the base with the patch and nothing else
+      - run: mkdir r && git archive "$BASE" plugin | tar -x -C r
+      - run: python3 -I dev/drafts/slop-bugs/probe.py r/plugin plugin
+        env: {SEED: "${{ matrix.seed }}"}

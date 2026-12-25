@@ -3,7 +3,7 @@
 name: checks
 on:
   push:
-    branches: [main, "ci/**"]
+    branches: [main, "ci/**", "koen/project-thread-5a506l"]
   pull_request:
   workflow_dispatch:
 permissions:
