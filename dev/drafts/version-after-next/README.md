@@ -1,6 +1,6 @@
 # The version after the next one: what is joined
 
-Begun on 2026-12-25 on `koen/project-thread-gzlx75`. It stands on `side/next-join` (plugin `634eb6cb`, merged at `4fec6ca4`), which is final only after its own count; when its plugin changes, it is merged again. Nothing of this goes to `main` before the next version is released. A part goes in only when its own deciding run has passed.
+Begun on 2026-12-25 on `koen/project-thread-gzlx75`. It stands on `side/next-join` (plugin `ac72c5bb`: the next version without 295 and 299, whose count did not hold). When that plugin changes, it is merged again. The plugin here is that commit with the patches of 313, 312 and 317 and nothing else; two lines were put together by hand, the list of variables in `mode_try_skill` and the parts that `try-skill` loads. 312, 313 and 317 were counted on a base that still held 295 and 299. Nothing of this goes to `main` before the next version is released. A part goes in only when its own deciding run has passed.
 
 | Experiment | What | Files under `plugin/` | State |
 |---|---|---|---|
@@ -17,7 +17,7 @@ Begun on 2026-12-25 on `koen/project-thread-gzlx75`. It stands on `side/next-joi
 - 312 and 313 share no file. Both are in hooks that run on every request or turn, and the end of a turn is close to its limit on a Mac.
 - Every part writes in `dev/IMPROVEMENTS.md`, `docs/limits.md` and `CHANGELOG.md`. The records are written once, at the release.
 
-## Tried here, on Linux
+## Tried here, on Linux, with the older base
 
 All four together merge without a conflict (308 at `24905558`, 314 at `cc52b5de`), in a copy that is not pushed. That says nothing about their deciding runs.
 
