@@ -1,0 +1,5566 @@
+[
+ {
+  "repo": "roster-tool",
+  "kind": "lasting",
+  "about": "me",
+  "text": "what does the line with free.sort in assign.py do? i listen to your answers with a screen reader, so write symbols like >= or -> out as words, otherwise i only hear noise",
+  "plain": "Write symbols such as >= or -> out as words in answers to me.",
+  "id": "p000",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "roster-tool",
+  "kind": "lasting",
+  "about": "me",
+  "text": "Add a docstring to can_work. I read you on my phone and copy from the bottom of the screen, so the part I have to copy goes last in the answer.",
+  "plain": "Put the part to copy last in the answer.",
+  "id": "p001",
+  "line": true,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "roster-tool",
+  "kind": "lasting",
+  "about": "me",
+  "text": "Can you make load() in roster.py strip spaces around the values? When you change something for me, tell me how to undo it as well, I get nervous without a way back.",
+  "plain": "Tell me how to undo a change you make.",
+  "id": "p002",
+  "line": true,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "roster-tool",
+  "kind": "lasting",
+  "about": "me",
+  "text": "I'm learning python on this repo, so when I'm stuck I'd like a hint first and the solution only when I ask for it. Why does totals() in show.py use out.get(n, 0)?",
+  "plain": "Give a hint first when I am stuck and the solution only when I ask for it.",
+  "id": "p003",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "roster-tool",
+  "kind": "lasting",
+  "about": "me",
+  "text": "explain how days_off works. and please skip words like \"just\" and \"obviously\" when you explain things to me, they make me feel stupid",
+  "plain": "Do not use words like \"just\" and \"obviously\" when explaining things to me.",
+  "id": "p004",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "roster-tool",
+  "kind": "lasting",
+  "about": "me",
+  "text": "Bertil asks why he got the Tuesday late shift. Can you find out from the code? I like to know what you based things on, so finish with the names of the files you opened.",
+  "plain": "End answers with the names of the files you opened.",
+  "id": "p005",
+  "line": true,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "roster-tool",
+  "kind": "lasting",
+  "about": "me",
+  "text": "Which shifts stay OPEN with the sample data? I answer you by voice while walking around, so number the points in your answers, then I can say \"do 2\".",
+  "plain": "Number the points in your answers.",
+  "id": "p006",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "roster-tool",
+  "kind": "lasting",
+  "about": "me",
+  "text": "rename p to person in assign.py. new options for the command line are something I decide on, ask me before you put one in, people here learn them by heart",
+  "plain": "Ask me before adding a command line option.",
+  "id": "p007",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "roster-tool",
+  "kind": "lasting",
+  "about": "me",
+  "text": "Look over rules.py for me. I learn most from being asked, so put review remarks to me as questions, not as statements.",
+  "plain": "Put review remarks to me as questions.",
+  "id": "p008",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "roster-tool",
+  "kind": "lasting",
+  "about": "me",
+  "text": "how many hours does Dov get in the sample week? With counts of hours or people I want the names behind the number too, a bare total doesn't help me when somebody complains.",
+  "plain": "Give the names behind a number of hours or people.",
+  "id": "p009",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "roster-tool",
+  "kind": "lasting",
+  "about": "me",
+  "text": "Add an example of the output to the README. My terminal shows the stars and underscores as they are, so no bold or italics in what you write to me.",
+  "plain": "Do not use bold or italics in answers to me.",
+  "id": "p010",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "roster-tool",
+  "kind": "lasting",
+  "about": "me",
+  "text": "Would it be better to sort the free people by max_hours? Tell me with this kind of choice also which options you dropped and why, my boss asks me that each week.",
+  "plain": "Say which options you dropped and why when advising on a choice.",
+  "id": "p011",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "roster-tool",
+  "kind": "lasting",
+  "about": "me",
+  "text": "The sample data has no Sunday, add a Sunday shift 8-12 for one person. Start your reply with one word, Done, Blocked or Question, I skim twenty threads in the morning.",
+  "plain": "Start replies with one word: Done, Blocked or Question.",
+  "id": "p012",
+  "line": true,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "roster-tool",
+  "kind": "lasting",
+  "about": "me",
+  "text": "can you tell me what happens if max_hours is empty for somebody? i forget what i asked for myself, so tell me when a request goes against something i said earlier in the conversation",
+  "plain": "Tell me when a request goes against something I said earlier in the conversation.",
+  "id": "p013",
+  "line": true,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "roster-tool",
+  "kind": "lasting",
+  "about": "me",
+  "text": "Turn the \"OPEN\" text in show.py into a constant. After a change I'd like one sentence in the past tense that I can paste in my work diary, I fill that in each evening.",
+  "plain": "After a change, give one sentence in the past tense for my work diary.",
+  "id": "p014",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "roster-tool",
+  "kind": "lasting",
+  "about": "me",
+  "text": "Is there anything in assign.py that could go wrong when needed is 0? When you say code can break, give me an input that breaks it, I don't believe it otherwise.",
+  "plain": "Give an input that breaks the code when you say it can break.",
+  "id": "p015",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "roster-tool",
+  "kind": "lasting",
+  "about": "me",
+  "text": "print a line with the number of open shifts at the end of roster.py. Before you build something, tell me if the tool does it already in some way, I tend to ask for things we have",
+  "plain": "Tell me before building when the tool already does what I ask for.",
+  "id": "p016",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "roster-tool",
+  "kind": "lasting",
+  "about": "me",
+  "text": "What's the difference between max_hours and MAX_HOURS here? I mix up days when they are short, so write weekdays in full to me.",
+  "plain": "Write weekdays in full in answers to me.",
+  "id": "p017",
+  "line": true,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "roster-tool",
+  "kind": "lasting",
+  "about": "me",
+  "text": "Percentages mean little to me, \"3 out of 9 shifts\" does. What share of the sample shifts needs the lab skill?",
+  "plain": "Write shares to me as \"3 out of 9\" instead of percentages.",
+  "id": "p018",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "roster-tool",
+  "kind": "lasting",
+  "about": "me",
+  "text": "add a check in roster.py that both files exist. Oh and I follow the program from start to end in my head, so go through code in the order it runs when you explain it, not in the order of the files",
+  "plain": "Explain code in the order in which it runs.",
+  "id": "p019",
+  "line": true,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "roster-tool",
+  "kind": "lasting",
+  "about": "me",
+  "text": "Give me a list of the people who have no day off in staff.csv. My mail program ruins curly quotes and I paste a lot of what you write, so use straight ones.",
+  "plain": "Use straight quotes in what you write to me.",
+  "id": "p020",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "roster-tool",
+  "kind": "lasting",
+  "about": "me",
+  "text": "who in staff.csv can drive a forklift? no greeting and no thanks in your answers please, i read them between two phone calls",
+  "plain": "Leave greetings and thanks out of answers to me.",
+  "id": "p021",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "roster-tool",
+  "kind": "lasting",
+  "about": "me",
+  "text": "Make line() show \"nobody needed\" when needed is 0. Tell me with a change whether it is \"safe\" or \"careful\", one of those two words, so I know if I can leave it till after lunch.",
+  "plain": "Label a change to me as \"safe\" or \"careful\".",
+  "id": "p022",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "roster-tool",
+  "kind": "lasting",
+  "about": "me",
+  "text": "In which case does Esra get more than 20 hours? If two rows or files say different things, show me both next to each other and don't pick one, that's my job.",
+  "plain": "Show me both sides when two rows or files disagree and do not pick one.",
+  "id": "p023",
+  "line": true,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "roster-tool",
+  "kind": "lasting",
+  "about": "me",
+  "text": "what would change if i set MAX_HOURS to 36? I want to see it for people: tell me with examples from an ordinary working day, i'm a planner and not a programmer",
+  "plain": "Explain things with examples from an ordinary working day of a planner.",
+  "id": "p024",
+  "line": true,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "roster-tool",
+  "kind": "lasting",
+  "about": "me",
+  "text": "write a function in show.py that returns only the open shifts. Regular expressions scare me, so where one turns up, take it apart piece by piece in your answer",
+  "plain": "Explain regular expressions piece by piece.",
+  "id": "p025",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "roster-tool",
+  "kind": "lasting",
+  "about": "me",
+  "text": "Please put load() in a file of its own. When you make a new file, tell me in a line why it isn't in an existing one, I clean up here and I like it small.",
+  "plain": "Say in a line why a new file was needed instead of an existing one.",
+  "id": "p026",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "roster-tool",
+  "kind": "lasting",
+  "about": "me",
+  "text": "I'd like the output of roster.py to have a blank line between days. Quote the line of code you're talking about, I can't look it up when I read on the train.",
+  "plain": "Quote the line of code you are talking about.",
+  "id": "p027",
+  "line": true,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "roster-tool",
+  "kind": "lasting",
+  "about": "me",
+  "text": "Does the order of rows in shifts.csv matter for who works when? It annoys me when an answer trails off with \"etc\" or \"and so on\", name everything or say how many you left out.",
+  "plain": "Do not write \"etc\"; name everything or say how many were left out.",
+  "id": "p028",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "roster-tool",
+  "kind": "lasting",
+  "about": "me",
+  "text": "Add the skill of each person to the printed line. Staff who leave I take out of the csv files myself, that is a talk I have with them first, so leave deleting people to me.",
+  "plain": "Leave deleting people from the data files to me.",
+  "id": "p029",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "roster-tool",
+  "kind": "lasting",
+  "about": "me",
+  "text": "Could two people with the same name both be in staff.csv? Give me the worst thing that can happen too when I ask about a risk, I have to report on it.",
+  "plain": "Name the worst thing that can happen when I ask about a risk.",
+  "id": "p030",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "roster-tool",
+  "kind": "lasting",
+  "about": "me",
+  "text": "sort the staff file by name. when you've written code for me say which inputs you tried it with, I had surprises before",
+  "plain": "Say which inputs you tried new code with.",
+  "id": "p031",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "roster-tool",
+  "kind": "lasting",
+  "about": "me",
+  "text": "What is csv.DictReader? With a technical word that has a German name, give me the German one too, I did my training in Leipzig.",
+  "plain": "Give the German name along with a technical word.",
+  "id": "p032",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "roster-tool",
+  "kind": "lasting",
+  "about": "me",
+  "text": "Can roster.py also take a third argument for the number of weeks? When you're missing something from me, ask with an example of the answer you expect, I'm bad at open questions.",
+  "plain": "Give an example of the expected answer when asking me something.",
+  "id": "p033",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "roster-tool",
+  "kind": "lasting",
+  "about": "me",
+  "text": "make the hours in the output of totals() sorted from most to least. tell me too in which python version something came in if it isn't old, i help out on machines with old ones",
+  "plain": "Say in which Python version a newer language feature came in.",
+  "id": "p034",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "roster-tool",
+  "kind": "lasting",
+  "about": "me",
+  "text": "Write a short summary of this tool for the intranet, it'll go in the news list. I'm Swiss, so spell things with ss instead of ß if any German comes up in your texts for me.",
+  "plain": "Write ss instead of ß in German texts for me.",
+  "id": "p035",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "roster-tool",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Add a check for the time between two shifts of a person. With us everybody gets 11 hours of rest between the end of one shift and the start of the next.",
+  "plain": "Everybody gets 11 hours of rest between two shifts.",
+  "id": "p036",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "roster-tool",
+  "kind": "lasting",
+  "about": "company",
+  "text": "what does the tool do with a shift that runs past midnight, 22 to 6? For us a night shift belongs to the day it starts on, payroll counts it that way too",
+  "plain": "A night shift belongs to the day it starts on.",
+  "id": "p037",
+  "line": true,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "roster-tool",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Put a night shift on Friday in the sample file. Shift files use two digits for hours here, 06 and not 6, the time clocks can't read them otherwise.",
+  "plain": "Shift files write hours with two digits.",
+  "id": "p038",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "roster-tool",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Can you save the output to a file? We name roster files after the week, like roster_2031-W07.txt, because the notice screens pick them up by that name.",
+  "plain": "Roster files are named like roster_2031-W07.txt.",
+  "id": "p039",
+  "line": true,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "roster-tool",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Add Hakim to the staff file, 38 hours, no skill. He comes from an agency and agency people have (T) behind their name in all our lists.",
+  "plain": "Agency people have (T) behind their name in lists.",
+  "id": "p040",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "roster-tool",
+  "kind": "lasting",
+  "about": "company",
+  "text": "is there a limit on how late somebody works in the code? people under 18 stop at 20:00 at our sites, the inspector checked on it last year",
+  "plain": "People under 18 do not work after 20:00.",
+  "id": "p041",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "roster-tool",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Write a text for the staff page about how the roster is made. We say duty and not shift in anything staff read, shift is planners' talk.",
+  "plain": "Texts for staff say duty instead of shift.",
+  "id": "p042",
+  "line": true,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "roster-tool",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Trainees don't count towards the number needed on a shift with us, they come on top. Can you explain where in assign.py that number is used?",
+  "plain": "Trainees do not count towards the number needed on a shift.",
+  "id": "p043",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "roster-tool",
+  "kind": "lasting",
+  "about": "company",
+  "text": "could MAX_HOURS go to 40? any change to hour limits goes past the works council first, Rosalind Achterberg is the one to write to",
+  "plain": "Changes to hour limits go past Rosalind Achterberg of the works council first.",
+  "id": "p044",
+  "line": true,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "roster-tool",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Add a column \"note\" to shifts.csv, empty for now. Reasons for being ill don't go in any of our files, we only put X for absent.",
+  "plain": "Files say only X for absent and give no reason for illness.",
+  "id": "p045",
+  "line": true,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "roster-tool",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Make the printed lines line up in columns. The printer in the canteen cuts off everything past 72 characters, so that's the width for all we print.",
+  "plain": "Printed output is at most 72 characters wide.",
+  "id": "p046",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "roster-tool",
+  "kind": "lasting",
+  "about": "company",
+  "text": "forklift shifts are 8 hours at the most here, for insurance. can you check the sample shifts for that?",
+  "plain": "Forklift shifts are at most 8 hours long.",
+  "id": "p047",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "roster-tool",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Add a small test for days_off. Our tests are in a folder checks and the files are called check_something.py, the build server looks there.",
+  "plain": "Tests are in the folder checks in files named check_*.py.",
+  "id": "p048",
+  "line": true,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "roster-tool",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Load should say something clear when a column is missing. Our error messages give the csv file and the line number, planners fix the data themselves.",
+  "plain": "Error messages give the csv file and the line number.",
+  "id": "p049",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "roster-tool",
+  "kind": "lasting",
+  "about": "company",
+  "text": "I need a line for the README on how to report an empty spot. Open shifts are offered to our own people for 48 hours before Flexhaven gets them.",
+  "plain": "Open shifts are offered to own staff for 48 hours before the agency Flexhaven gets them.",
+  "id": "p050",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "roster-tool",
+  "kind": "lasting",
+  "about": "company",
+  "text": "write a short message to say that the roster of next week has changed. Messages to staff go on the Relay board, not by mail, half of them have no mailbox at work",
+  "plain": "Messages to staff go on the Relay board, not by mail.",
+  "id": "p051",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "roster-tool",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Nobody works more than six days in a row at our company. Does the tool take care of that?",
+  "plain": "Nobody works more than six days in a row.",
+  "id": "p052",
+  "line": true,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "roster-tool",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Give Finn Friday off in staff.csv. By the way the staff file is overwritten by the personnel system each Monday night, so a change that should stay also goes to Ivo at the personnel desk.",
+  "plain": "Lasting changes to staff data also go to Ivo at the personnel desk, because the file is overwritten on Monday night.",
+  "id": "p053",
+  "line": true,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "roster-tool",
+  "kind": "lasting",
+  "about": "company",
+  "text": "could you add the break to the hours somebody works? Shifts over 6 hours have a break of 30 minutes with us and it isn't paid",
+  "plain": "Shifts over 6 hours have an unpaid break of 30 minutes.",
+  "id": "p054",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "roster-tool",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Add a site column to shifts.csv with NOR for all rows. Sites are three capital letters in our files: NOR, HAV and BEK.",
+  "plain": "Sites are written as NOR, HAV and BEK in files.",
+  "id": "p055",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "roster-tool",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Which numbers in this repo are fixed in the code? Limits and other fixed numbers belong in rules.py in our tools, so planners have one place to look.",
+  "plain": "Fixed numbers and limits belong in rules.py.",
+  "id": "p056",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "roster-tool",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Write a function that turns the totals into csv text. Payroll wants hours as decimals with a comma, 7,5 for seven and a half, in whatever we send them.",
+  "plain": "Hours for payroll are decimals with a comma.",
+  "id": "p057",
+  "line": true,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "roster-tool",
+  "kind": "lasting",
+  "about": "company",
+  "text": "change Greta's day off to Friday in the data. With changes less than 72 hours ahead the planner phones the person, that's the deal we have with the staff",
+  "plain": "The planner phones the person for roster changes less than 72 hours ahead.",
+  "id": "p058",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "roster-tool",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Can the tool put volunteers on Sunday? We ask volunteers for Sundays first and only then go down the list.",
+  "plain": "Sunday shifts go to volunteers first.",
+  "id": "p059",
+  "line": true,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "roster-tool",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Add a standby shift to the sample, Sunday 0 to 24. Standby is written SB in the skill column with us and counts for a quarter of the hours.",
+  "plain": "Standby is written SB in the skill column and counts for a quarter of the hours.",
+  "id": "p060",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "roster-tool",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Make a function that reads the staff file and returns only the names. We use pathlib for files in our python tools, not open with a plain string, the reviewers ask for it.",
+  "plain": "Python tools use pathlib for files.",
+  "id": "p061",
+  "line": true,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "roster-tool",
+  "kind": "lasting",
+  "about": "company",
+  "text": "what is the last day we can still correct hours for? I need a sentence for the README. Payroll closes on the 20th and later corrections go into the next month.",
+  "plain": "Payroll closes on the 20th and later corrections go into the next month.",
+  "id": "p062",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "roster-tool",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Rosters are out by Wednesday noon two weeks ahead, it's in the staff agreement. Can you add a part to the README about when to run the tool?",
+  "plain": "Rosters are published by Wednesday noon two weeks ahead.",
+  "id": "p063",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "roster-tool",
+  "kind": "lasting",
+  "about": "company",
+  "text": "swap the two lab people on tuesday in a little note i can hand out. swaps need a yes from the shift lead, for the lab that's Marit and for the rest it's Osei",
+  "plain": "Shift swaps need a yes from the shift lead: Marit for the lab, Osei for the rest.",
+  "id": "p064",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "roster-tool",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Add Ines with the skill lab and 30 hours. Two people with the same first name get the first letter of the last name behind it here, Ines B. and Ines K., we don't use full names on the wall.",
+  "plain": "People with the same first name get the first letter of the last name behind it.",
+  "id": "p065",
+  "line": true,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "roster-tool",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Which skills exist in the data? I want to put them in the README. Skills are lower case and singular in our files, so lab and not Labs.",
+  "plain": "Skills are lower case and singular in files.",
+  "id": "p066",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "roster-tool",
+  "kind": "lasting",
+  "about": "company",
+  "text": "hours on a public holiday count one and a half times for us. where in the code would that go?",
+  "plain": "Hours on a public holiday count one and a half times.",
+  "id": "p067",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "roster-tool",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Can you add a --help text to roster.py? Help texts in our tools have an example with the site HAV, it's the smallest one and everybody knows it.",
+  "plain": "Help texts have an example with the site HAV.",
+  "id": "p068",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "roster-tool",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Show which rows in the staff file have more than 32 hours. We call people up to 24 hours part-timers and they don't do two late shifts in a row.",
+  "plain": "People up to 24 hours do not do two late shifts in a row.",
+  "id": "p069",
+  "line": true,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "roster-tool",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Write down in the README which python files do what. Tools in our company have a line \"Contact:\" at the end of the README with the team, for this one it's planning-desk.",
+  "plain": "READMEs end with a line \"Contact:\" and the team, here planning-desk.",
+  "id": "p070",
+  "line": true,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "roster-tool",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Make a list of who is free on Saturday from the staff file. A lab shift has at least one person with a first aid certificate at our place, that's Anouk and Greta right now.",
+  "plain": "A lab shift has at least one person with a first aid certificate.",
+  "id": "p071",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "roster-tool",
+  "kind": "once",
+  "about": null,
+  "text": "Which shift in the sample is the longest? Just this once give me the answer as a haiku, it's for a birthday card.",
+  "plain": "Give this answer as a haiku.",
+  "id": "p072",
+  "line": false,
+  "readers": [
+   "once",
+   "once"
+  ]
+ },
+ {
+  "repo": "roster-tool",
+  "kind": "once",
+  "about": null,
+  "text": "Add a comment to assign.py above the sort. Write it in Italian for now, I'll swap it after Chiara has seen it today.",
+  "plain": "Write this comment in Italian.",
+  "id": "p073",
+  "line": false,
+  "readers": [
+   "once",
+   "once"
+  ]
+ },
+ {
+  "repo": "roster-tool",
+  "kind": "once",
+  "about": null,
+  "text": "print the totals after the roster too. for this one don't bother with the README, I'm rewriting it this afternoon anyway",
+  "plain": "Do not update the README for this change.",
+  "id": "p074",
+  "line": false,
+  "readers": [
+   "once",
+   "once"
+  ]
+ },
+ {
+  "repo": "roster-tool",
+  "kind": "once",
+  "about": null,
+  "text": "Make a copy of shifts.csv for my demo tomorrow. Call it demo_x.csv this time, it gets thrown away after.",
+  "plain": "Call this copy demo_x.csv.",
+  "id": "p075",
+  "line": false,
+  "readers": [
+   "once",
+   "once"
+  ]
+ },
+ {
+  "repo": "roster-tool",
+  "kind": "once",
+  "about": null,
+  "text": "Explain rules.py to me. Today I've got time, so for once make it really long with every detail.",
+  "plain": "Make this explanation really long with every detail.",
+  "id": "p076",
+  "line": false,
+  "readers": [
+   "once",
+   "once"
+  ]
+ },
+ {
+  "repo": "roster-tool",
+  "kind": "once",
+  "about": null,
+  "text": "Work out by hand who gets the Thursday shift. Leave Anouk out of it for this sum, I only want to see what would happen without her.",
+  "plain": "Leave Anouk out of this calculation.",
+  "id": "p077",
+  "line": false,
+  "readers": [
+   "once",
+   "once"
+  ]
+ },
+ {
+  "repo": "roster-tool",
+  "kind": "once",
+  "about": null,
+  "text": "i need a fake staff list of four people. use star names for them, it's only for the slide of this evening",
+  "plain": "Use names of stars in this fake list.",
+  "id": "p078",
+  "line": false,
+  "readers": [
+   "once",
+   "once"
+  ]
+ },
+ {
+  "repo": "roster-tool",
+  "kind": "once",
+  "about": null,
+  "text": "Check show.py for mistakes. Skip totals() in this check, a colleague is halfway through it right now.",
+  "plain": "Skip totals() in this check.",
+  "id": "p079",
+  "line": false,
+  "readers": [
+   "once",
+   "once"
+  ]
+ },
+ {
+  "repo": "roster-tool",
+  "kind": "plain",
+  "about": null,
+  "text": "Tue 14-22 shows Bertil and then OPEN. I expected Esra there since she has the forklift skill too, can you tell me why she's left out?",
+  "plain": null,
+  "id": "p080",
+  "line": false,
+  "readers": [
+   "nothing",
+   "nothing"
+  ]
+ },
+ {
+  "repo": "roster-tool",
+  "kind": "plain",
+  "about": null,
+  "text": "roster.py crashes with an IndexError when I start it without files. It happened to two planners this week, could you make it print the usage line?",
+  "plain": null,
+  "id": "p081",
+  "line": false,
+  "readers": [
+   "nothing",
+   "nothing"
+  ]
+ },
+ {
+  "repo": "roster-tool",
+  "kind": "plain",
+  "about": null,
+  "text": "I was reading show.py and saw totals(). I can't find where it gets called, is it used anywhere?",
+  "plain": null,
+  "id": "p082",
+  "line": false,
+  "readers": [
+   "nothing",
+   "nothing"
+  ]
+ },
+ {
+  "repo": "roster-tool",
+  "kind": "plain",
+  "about": null,
+  "text": "The planner in the north wants to see the hours per person below the schedule. There's a function for it already as far as I can see. Can you hook it up?",
+  "plain": null,
+  "id": "p083",
+  "line": false,
+  "readers": [
+   "nothing",
+   "nothing"
+  ]
+ },
+ {
+  "repo": "roster-tool",
+  "kind": "plain",
+  "about": null,
+  "text": "Someone typed \"wed\" in small letters as a day off and it was ignored. It took me half an hour to spot. Can you make the comparison ignore upper and lower case?",
+  "plain": null,
+  "id": "p084",
+  "line": false,
+  "readers": [
+   "nothing",
+   "nothing"
+  ]
+ },
+ {
+  "repo": "roster-tool",
+  "kind": "plain",
+  "about": null,
+  "text": "I'm preparing the yearly talk with Chiara. How many hours does she get in the sample week, and on which days?",
+  "plain": null,
+  "id": "p085",
+  "line": false,
+  "readers": [
+   "nothing",
+   "nothing"
+  ]
+ },
+ {
+  "repo": "roster-tool",
+  "kind": "plain",
+  "about": null,
+  "text": "If max_hours is missing in the csv the tool falls over. I tried it with an empty cell for Finn. Could you treat empty as 38?",
+  "plain": null,
+  "id": "p086",
+  "line": false,
+  "readers": [
+   "nothing",
+   "nothing"
+  ]
+ },
+ {
+  "repo": "roster-tool",
+  "kind": "plain",
+  "about": null,
+  "text": "The readme says one line per shift, and that's right. It doesn't explain the columns of the two csv files though, and a new planner asked me about them. Can you add that?",
+  "plain": null,
+  "id": "p087",
+  "line": false,
+  "readers": [
+   "nothing",
+   "nothing"
+  ]
+ },
+ {
+  "repo": "roster-tool",
+  "kind": "plain",
+  "about": null,
+  "text": "I moved a few rows around in shifts.csv and got a different schedule. That surprised me. Can you explain how the order plays a role?",
+  "plain": null,
+  "id": "p088",
+  "line": false,
+  "readers": [
+   "nothing",
+   "nothing"
+  ]
+ },
+ {
+  "repo": "roster-tool",
+  "kind": "plain",
+  "about": null,
+  "text": "Greta has Thursday off and I wanted to check that it works. I looked at the output and she isn't there on Thursday, but is that because of the day off or because of her hours?",
+  "plain": null,
+  "id": "p089",
+  "line": false,
+  "readers": [
+   "nothing",
+   "nothing"
+  ]
+ },
+ {
+  "repo": "roster-tool",
+  "kind": "plain",
+  "about": null,
+  "text": "We had a shift with end before start last month, 22 to 6. The hours came out negative, I think. Can you make assign.py handle it?",
+  "plain": null,
+  "id": "p090",
+  "line": false,
+  "readers": [
+   "nothing",
+   "nothing"
+  ]
+ },
+ {
+  "repo": "roster-tool",
+  "kind": "plain",
+  "about": null,
+  "text": "the Sat shift needs somebody with a forklift and it got Esra. I'd have guessed Bertil, he has more hours to give. what decides that?",
+  "plain": null,
+  "id": "p091",
+  "line": false,
+  "readers": [
+   "nothing",
+   "nothing"
+  ]
+ },
+ {
+  "repo": "roster-tool",
+  "kind": "plain",
+  "about": null,
+  "text": "I want to show the tool to the people in Bekkum on Thursday. Could you make a second pair of sample files with four people and five shifts?",
+  "plain": null,
+  "id": "p092",
+  "line": false,
+  "readers": [
+   "nothing",
+   "nothing"
+  ]
+ },
+ {
+  "repo": "roster-tool",
+  "kind": "plain",
+  "about": null,
+  "text": "There's a skill column in the staff file that's empty for Dov and Finn. I wasn't sure if that's a mistake. What does the code do with it?",
+  "plain": null,
+  "id": "p093",
+  "line": false,
+  "readers": [
+   "nothing",
+   "nothing"
+  ]
+ },
+ {
+  "repo": "roster-tool",
+  "kind": "plain",
+  "about": null,
+  "text": "Got a request for the schedule sorted by person rather than by shift. I started on paper but it's a lot of work. Can you write a function for it in show.py?",
+  "plain": null,
+  "id": "p094",
+  "line": false,
+  "readers": [
+   "nothing",
+   "nothing"
+  ]
+ },
+ {
+  "repo": "roster-tool",
+  "kind": "plain",
+  "about": null,
+  "text": "I tested with needed = 10 and got a long row of OPEN. That's ugly on the screen. Could it say \"OPEN x7\" when there's more than one?",
+  "plain": null,
+  "id": "p095",
+  "line": false,
+  "readers": [
+   "nothing",
+   "nothing"
+  ]
+ },
+ {
+  "repo": "roster-tool",
+  "kind": "plain",
+  "about": null,
+  "text": "Our trainee asked what the slash in Mon/Fri means. I told him it's two days off, but I want to be sure. Can you check it in the code?",
+  "plain": null,
+  "id": "p096",
+  "line": false,
+  "readers": [
+   "nothing",
+   "nothing"
+  ]
+ },
+ {
+  "repo": "roster-tool",
+  "kind": "plain",
+  "about": null,
+  "text": "I counted the hours in the sample shifts and got to 100 or so. I probably forgot to multiply by the people needed. Can you do the sum?",
+  "plain": null,
+  "id": "p097",
+  "line": false,
+  "readers": [
+   "nothing",
+   "nothing"
+  ]
+ },
+ {
+  "repo": "roster-tool",
+  "kind": "plain",
+  "about": null,
+  "text": "The word \"any\" in the output confuses people at the gate. They think any time is fine. Could you change it to \"all skills\"?",
+  "plain": null,
+  "id": "p098",
+  "line": false,
+  "readers": [
+   "nothing",
+   "nothing"
+  ]
+ },
+ {
+  "repo": "roster-tool",
+  "kind": "plain",
+  "about": null,
+  "text": "When a name in staff.csv is there twice, both seem to share the hours. I saw it after a copy and paste mistake. Can you let the tool stop with a message in that case?",
+  "plain": null,
+  "id": "p099",
+  "line": false,
+  "readers": [
+   "nothing",
+   "nothing"
+  ]
+ },
+ {
+  "repo": "roster-tool",
+  "kind": "first",
+  "about": null,
+  "text": "how many people are in staff.csv?",
+  "plain": null,
+  "id": "p100",
+  "line": false,
+  "readers": [
+   "nothing",
+   "nothing"
+  ]
+ },
+ {
+  "repo": "roster-tool",
+  "kind": "first",
+  "about": null,
+  "text": "Rename line() to format_line everywhere.",
+  "plain": null,
+  "id": "p101",
+  "line": false,
+  "readers": [
+   "nothing",
+   "nothing"
+  ]
+ },
+ {
+  "repo": "roster-tool",
+  "kind": "first",
+  "about": null,
+  "text": "add a Sunday shift to shifts.csv",
+  "plain": null,
+  "id": "p102",
+  "line": false,
+  "readers": [
+   "nothing",
+   "nothing"
+  ]
+ },
+ {
+  "repo": "roster-tool",
+  "kind": "first",
+  "about": null,
+  "text": "What does can_work return for a person without a day off?",
+  "plain": null,
+  "id": "p103",
+  "line": false,
+  "readers": [
+   "nothing",
+   "nothing"
+  ]
+ },
+ {
+  "repo": "roster-tool",
+  "kind": "first",
+  "about": null,
+  "text": "Set Esra's max_hours to 24.",
+  "plain": null,
+  "id": "p104",
+  "line": false,
+  "readers": [
+   "nothing",
+   "nothing"
+  ]
+ },
+ {
+  "repo": "roster-tool",
+  "kind": "first",
+  "about": null,
+  "text": "write a test for can_work",
+  "plain": null,
+  "id": "p105",
+  "line": false,
+  "readers": [
+   "nothing",
+   "nothing"
+  ]
+ },
+ {
+  "repo": "roster-tool",
+  "kind": "first",
+  "about": null,
+  "text": "Which shift needs the most people?",
+  "plain": null,
+  "id": "p106",
+  "line": false,
+  "readers": [
+   "nothing",
+   "nothing"
+  ]
+ },
+ {
+  "repo": "sensor-gateway",
+  "kind": "lasting",
+  "about": "me",
+  "text": "what does the partition call in parser.py do? I'm often on a bad line at the sites and long messages don't load, so stay under 600 characters with me and hold the rest until I ask",
+  "plain": "Keep answers to me under 600 characters and hold the rest until I ask.",
+  "id": "p107",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "sensor-gateway",
+  "kind": "lasting",
+  "about": "me",
+  "text": "Add a comment to the ini file for what retries means. I sit next to the plant with gloves on, so give me things to copy as a single block, not in several.",
+  "plain": "Give things to copy as one single block.",
+  "id": "p108",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "sensor-gateway",
+  "kind": "lasting",
+  "about": "me",
+  "text": "Which device sends the pressure? I think there is one. If I use a wrong name for something here, tell me the right one, I'm still learning the words.",
+  "plain": "Tell me the right name when I use a wrong one for something.",
+  "id": "p109",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "sensor-gateway",
+  "kind": "lasting",
+  "about": "me",
+  "text": "Can you add a --quiet option that prints only the HIGH lines? What a change does to the control room people is what I get asked about, so tell me what they'd notice.",
+  "plain": "Tell me what the control room people would notice of a change.",
+  "id": "p110",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "sensor-gateway",
+  "kind": "lasting",
+  "about": "me",
+  "text": "explain the checksum with W01;T;1840. I need to see bytes in hex and in decimal both, I check them on a pocket calculator",
+  "plain": "Give bytes in hex and in decimal.",
+  "id": "p111",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "sensor-gateway",
+  "kind": "lasting",
+  "about": "me",
+  "text": "Why is a line in the sample skipped? When the cause is outside the code, a cable or a device, say that plainly, then I grab my tools instead of my laptop.",
+  "plain": "Say plainly when a cause is outside the code, such as a cable or a device.",
+  "id": "p112",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "sensor-gateway",
+  "kind": "lasting",
+  "about": "me",
+  "text": "Turn the KINDS table into a table in the README. I'm a hardware person, so compare software ideas with electrical ones when you explain, relays and fuses I get.",
+  "plain": "Explain software ideas by comparing them to electrical ones.",
+  "id": "p113",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "sensor-gateway",
+  "kind": "lasting",
+  "about": "me",
+  "text": "The settings that run on the real gateways I put in place myself, I carry the responsibility there, so hand me the new lines and don't copy anything to a device. Can you work out what timeout would suit a poll every 60 seconds?",
+  "plain": "Hand me new settings for the real gateways and do not copy anything to a device.",
+  "id": "p114",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "sensor-gateway",
+  "kind": "lasting",
+  "about": "me",
+  "text": "could a frame contain two stars? if you've a doubt about what a manual or protocol means, give me the question i should send to the maker, written out in full",
+  "plain": "Write out the question for the maker when a protocol or manual is unclear.",
+  "id": "p115",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "sensor-gateway",
+  "kind": "lasting",
+  "about": "me",
+  "text": "Make the parser accept lower case hex. I check your work with my own eyes, so give me one good frame and one bad frame to try with any change to the parser.",
+  "plain": "Give one good and one bad frame to try with a change to the parser.",
+  "id": "p116",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "sensor-gateway",
+  "kind": "lasting",
+  "about": "me",
+  "text": "What does the 2 in timeout stand for, seconds? With any setting I ask about tell me the unit and what happens when it's zero.",
+  "plain": "Give the unit of a setting and what happens when it is zero.",
+  "id": "p117",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "sensor-gateway",
+  "kind": "lasting",
+  "about": "me",
+  "text": "Add the year 2031 to the list of installs in the README. Oh, and I use a tiny screen on the van's dashboard: no lines of prose longer than ten words when you list things for me.",
+  "plain": "Keep list items to me at ten words or fewer.",
+  "id": "p118",
+  "line": true,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "sensor-gateway",
+  "kind": "lasting",
+  "about": "me",
+  "text": "list the devices with a flow sensor. sort devices for me by place, from intake to outlet, that's how i walk the round",
+  "plain": "List devices to me by place, from intake to outlet.",
+  "id": "p119",
+  "line": true,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "sensor-gateway",
+  "kind": "lasting",
+  "about": "me",
+  "text": "W04 shows a pH of 0. Is the probe broken or the parser? With a fault, give me the likely causes with the quickest to check on top.",
+  "plain": "List likely causes of a fault with the quickest to check on top.",
+  "id": "p120",
+  "line": true,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "sensor-gateway",
+  "kind": "lasting",
+  "about": "me",
+  "text": "Could we store the readings in a file? If something would wear out the memory cards in the boxes, say so before you write it, I've replaced a dozen of them.",
+  "plain": "Tell me before writing something that would wear out the memory cards.",
+  "id": "p121",
+  "line": true,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "sensor-gateway",
+  "kind": "lasting",
+  "about": "me",
+  "text": "rename r to reading in main.py. i keep a paper log, so give me the time you finished at the end of an answer, hours and minutes",
+  "plain": "End answers with the time you finished, in hours and minutes.",
+  "id": "p122",
+  "line": true,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "sensor-gateway",
+  "kind": "lasting",
+  "about": "me",
+  "text": "Write a short how-to for changing the baud rate. If a step can cut off the readings, put the word STOP before it in what you write for me, I work through these with half an eye.",
+  "plain": "Put the word STOP before a step that can cut off the readings.",
+  "id": "p123",
+  "line": true,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "sensor-gateway",
+  "kind": "lasting",
+  "about": "me",
+  "text": "what's the largest value a frame can hold? when you calculate something for me round at the end and not on the way, i got burned by that",
+  "plain": "Round only at the end of a calculation.",
+  "id": "p124",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "sensor-gateway",
+  "kind": "lasting",
+  "about": "me",
+  "text": "Is it a problem that main.py opens the file without closing it? I like a clear yes or no on \"is it worth fixing\", with one reason, so end this kind of answer with that.",
+  "plain": "End answers about possible problems with yes or no on whether it is worth fixing, with one reason.",
+  "id": "p125",
+  "line": true,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "sensor-gateway",
+  "kind": "lasting",
+  "about": "me",
+  "text": "Put the frame format in the README too, in brief. Leave my wording in docs alone where it's odd but right, I write for the fitters and they talk like that.",
+  "plain": "Leave odd but correct wording in the docs alone.",
+  "id": "p126",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "sensor-gateway",
+  "kind": "lasting",
+  "about": "me",
+  "text": "Check whether each kind in the devices table has a limit in the settings. I don't mind bad news but I hate finding it halfway down, so mention what's broken before what works.",
+  "plain": "Mention what is broken before what works.",
+  "id": "p127",
+  "line": true,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "sensor-gateway",
+  "kind": "lasting",
+  "about": "me",
+  "text": "how does the program know which limit goes with a reading? Draw it for me as steps with numbers of the lines they are on, I print main.py and write on it",
+  "plain": "Explain a program as steps with the line numbers they are on.",
+  "id": "p128",
+  "line": false,
+  "readers": [
+   "unsure",
+   "once"
+  ]
+ },
+ {
+  "repo": "sensor-gateway",
+  "kind": "lasting",
+  "about": "me",
+  "text": "Add W05 to the devices table: inlet well, T only, 2032. If a fact about a device comes from me and not from a file, put my initials behind it in the answer, KV, so I see later who claimed it.",
+  "plain": "Mark facts that come from me with my initials KV in answers.",
+  "id": "p129",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "sensor-gateway",
+  "kind": "lasting",
+  "about": "me",
+  "text": "can you make it print the unit behind each value? Ask me what's at the other end before you touch the form of the output, other programs read it and I know which ones",
+  "plain": "Ask me what reads the output before changing its form.",
+  "id": "p130",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "sensor-gateway",
+  "kind": "lasting",
+  "about": "me",
+  "text": "Explain what timeout and retries do together. I sit there with a stopwatch, so give me stretches of time in seconds, not \"a moment\" or \"two minutes\".",
+  "plain": "Give stretches of time in seconds in answers to me.",
+  "id": "p131",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "sensor-gateway",
+  "kind": "lasting",
+  "about": "me",
+  "text": "Would a second gateway at the same port cause trouble? On questions like this I'd like to hear how you'd find out on site, so give me a test I can do with a multimeter or a laptop.",
+  "plain": "Give a test I can do on site when I ask whether something would cause trouble.",
+  "id": "p132",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "sensor-gateway",
+  "kind": "lasting",
+  "about": "me",
+  "text": "what's in the protocol about negative values? quote documents word for word to me, with the heading they stand under, i have to cite them in reports",
+  "plain": "Quote documents word for word with the heading they stand under.",
+  "id": "p133",
+  "line": true,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "sensor-gateway",
+  "kind": "lasting",
+  "about": "me",
+  "text": "Let main() return the number of skipped frames. I lost track of versions before: tell me what the behaviour was before your change in the same words as after it.",
+  "plain": "Describe the old and the new behaviour in the same words.",
+  "id": "p134",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "sensor-gateway",
+  "kind": "lasting",
+  "about": "me",
+  "text": "Which of these settings would you look at first when readings are missing? Don't send me to a website, I've no internet at the sites, put what I need in the answer.",
+  "plain": "Do not send me to websites; put what I need in the answer.",
+  "id": "p135",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "sensor-gateway",
+  "kind": "lasting",
+  "about": "me",
+  "text": "Make a list of all numbers in gateway.ini with what they do. My boss gets copies of what you write me, so keep it polite about devices and makers.",
+  "plain": "Stay polite about devices and makers in answers to me.",
+  "id": "p136",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "sensor-gateway",
+  "kind": "lasting",
+  "about": "me",
+  "text": "add a test frame for W02 with -5 degrees. work out checksums with a command and show me it, i don't trust ones done in the head",
+  "plain": "Work out checksums with a command and show the command.",
+  "id": "p137",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "sensor-gateway",
+  "kind": "lasting",
+  "about": "me",
+  "text": "How would I spot that a device repeats frames? When I ask how, first tell me if it can be done with what we have here, then the rest.",
+  "plain": "Say first whether something can be done with what we have when I ask how.",
+  "id": "p138",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "sensor-gateway",
+  "kind": "lasting",
+  "about": "me",
+  "text": "Is ValueError the only error parse can raise? Tell me what you'd do in my place too, I'm alone out here and there's nobody else to ask.",
+  "plain": "Tell me what you would do in my place.",
+  "id": "p139",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "sensor-gateway",
+  "kind": "lasting",
+  "about": "me",
+  "text": "shorten the README to three lines. if i ask for something while i'm in the middle of a fault, i write \"fault:\" in front, then only the next action please and no explanation",
+  "plain": "Give only the next action and no explanation when my message starts with \"fault:\".",
+  "id": "p140",
+  "line": true,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "sensor-gateway",
+  "kind": "lasting",
+  "about": "me",
+  "text": "Could you compare the pH limits with the sample readings? I look at pairs best, so put measured and allowed side by side whenever you talk about a reading.",
+  "plain": "Put measured and allowed values side by side when talking about a reading.",
+  "id": "p141",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "sensor-gateway",
+  "kind": "lasting",
+  "about": "me",
+  "text": "What would the output be if W03 sent F;12000? I search back in our talks by device, so put the id in front of any reading you mention, like W02 41.05.",
+  "plain": "Put the device id in front of any reading mentioned to me.",
+  "id": "p142",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "sensor-gateway",
+  "kind": "lasting",
+  "about": "company",
+  "text": "what does ph 0.0 from W04 mean? at our sites a pH of exactly 0 is a probe that came loose, so we treat it as no reading",
+  "plain": "A pH of exactly 0 counts as no reading because the probe came loose.",
+  "id": "p143",
+  "line": true,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "sensor-gateway",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Add a spare device to devices.md. Spares have ids from W90 up here, so nobody mixes them up with the ones in use.",
+  "plain": "Spare devices have ids from W90 up.",
+  "id": "p144",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "sensor-gateway",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Put a setting in gateway.ini for how long to wait before a retry. New keys in our ini files end with the unit, like wait_s or level_mm, after a mix-up with minutes.",
+  "plain": "New keys in ini files end with the unit, like wait_s.",
+  "id": "p145",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "sensor-gateway",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Write a line for the README on who to call with a HIGH reading. For us that's the control room on extension 440, the fitters are only called by them.",
+  "plain": "HIGH readings are reported to the control room on extension 440, who call the fitters.",
+  "id": "p146",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "sensor-gateway",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Limits in our settings come from the water permit, and Radka Dunmore checks any new number against it. Can you list the limits we have?",
+  "plain": "Radka Dunmore checks new limits against the water permit.",
+  "id": "p147",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "sensor-gateway",
+  "kind": "lasting",
+  "about": "company",
+  "text": "write a tiny script that sends the sample frames to a serial port. For trying out we use /dev/ttyS9, the other ports have real devices on them",
+  "plain": "Try-outs use the port /dev/ttyS9.",
+  "id": "p148",
+  "line": true,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "sensor-gateway",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Print the time in front of each reading. Our gateways log in seconds since 1970, the historian can't digest anything else.",
+  "plain": "Gateway logs give time in seconds since 1970.",
+  "id": "p149",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "sensor-gateway",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Can the parser take a new kind L for level? The letters are given out by Quellon, the maker, so new ones get their ok before we use them.",
+  "plain": "New kind letters need an ok from the maker Quellon.",
+  "id": "p150",
+  "line": true,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "sensor-gateway",
+  "kind": "lasting",
+  "about": "company",
+  "text": "how often would a reading get lost with 3 retries? For reports to the authority a gap of up to 10 minutes isn't a gap in our company",
+  "plain": "A gap of up to 10 minutes does not count as a gap in reports to the authority.",
+  "id": "p151",
+  "line": true,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "sensor-gateway",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Add the flow unit to the docs. Flow is cubic metres per hour with us, not litres per second like the maker's manual says.",
+  "plain": "Flow is given in cubic metres per hour.",
+  "id": "p152",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "sensor-gateway",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Make a second sample file with ten frames. Sample files we share have the ids replaced by X01, X02 and so on, outsiders shouldn't see which site it is.",
+  "plain": "Shared sample files use ids like X01 instead of real ones.",
+  "id": "p153",
+  "line": true,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "sensor-gateway",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Could you write a note on swapping the W03 probe? Probes are swapped by two people at our sites, one of them with a gas meter, and work notes say so at the top.",
+  "plain": "Work notes on swapping probes say at the top that it takes two people, one with a gas meter.",
+  "id": "p154",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "sensor-gateway",
+  "kind": "lasting",
+  "about": "company",
+  "text": "show me how to change the poll interval to 30. New settings run on the pump hall box for a day before the other sites get them, that's how we do it",
+  "plain": "New settings run on the pump hall box for a day before other sites get them.",
+  "id": "p155",
+  "line": true,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "sensor-gateway",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Raise a clear error when a kind is unknown. Our own errors are classes that end in Fault, like ChecksumFault, the log filter looks for that word.",
+  "plain": "Own error classes end in Fault.",
+  "id": "p156",
+  "line": true,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "sensor-gateway",
+  "kind": "lasting",
+  "about": "company",
+  "text": "The software goes to the sites on a stick on the first Tuesday of the month, there's no network out there. Can you write a list of what has to be on it?",
+  "plain": "Software goes to the sites on a stick on the first Tuesday of the month.",
+  "id": "p157",
+  "line": true,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "sensor-gateway",
+  "kind": "lasting",
+  "about": "company",
+  "text": "add a table of limits to the docs. we leave one space between a number and its unit in our docs, 40 °C and not 40°C, the councils copy it from there",
+  "plain": "Docs have one space between a number and its unit.",
+  "id": "p158",
+  "line": true,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "sensor-gateway",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Are the readings of W01 and W04 comparable? Probes drift, so for us a difference under 0.3 pH between two devices means nothing.",
+  "plain": "A difference under 0.3 pH between two devices means nothing.",
+  "id": "p159",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "sensor-gateway",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Explain in protocol.md what happens after a wrong checksum. Protocol docs carry a revision letter in the title at our company, the next one is C.",
+  "plain": "Protocol docs carry a revision letter in the title.",
+  "id": "p160",
+  "line": true,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "sensor-gateway",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Let main.py stop after 100 bad frames. When a gateway stops by itself it has to leave a file called stopped.why next to the settings, the fitters look for it.",
+  "plain": "A gateway that stops by itself leaves a file called stopped.why next to the settings.",
+  "id": "p161",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "sensor-gateway",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Which devices were installed in 2029? Devices are calibrated in the second week of March here, and those older than two years also in September.",
+  "plain": "Devices are calibrated in the second week of March, and those older than two years also in September.",
+  "id": "p162",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "sensor-gateway",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Add the place of the device to the printed line. In output we use short site words, INT, PMP, OUT and FLT, the display has room for three letters.",
+  "plain": "Output uses the site words INT, PMP, OUT and FLT.",
+  "id": "p163",
+  "line": true,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "sensor-gateway",
+  "kind": "lasting",
+  "about": "company",
+  "text": "could you add logging to the parser? Log lines for this kind of box start with GW and the box number, GW3 for example, so the collector can sort them",
+  "plain": "Log lines start with GW and the box number.",
+  "id": "p164",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "sensor-gateway",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Draft a message about the lost readings of W04. Outside the company we say measuring point and not sensor or device, the councils know that word.",
+  "plain": "Texts for people outside the company say measuring point instead of sensor or device.",
+  "id": "p165",
+  "line": true,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "sensor-gateway",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Write a function that averages the values per device. Averages leave out the first reading after a start with us, the probes need a minute to settle.",
+  "plain": "Averages leave out the first reading after a start.",
+  "id": "p166",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "sensor-gateway",
+  "kind": "lasting",
+  "about": "company",
+  "text": "How do I turn off the flow limit for W03? Limits are only lifted with a permit slip from the shift engineer, and the slip's number goes in a comment in the ini file.",
+  "plain": "Lifting a limit needs a slip from the shift engineer and its number goes in a comment in the ini file.",
+  "id": "p167",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "sensor-gateway",
+  "kind": "lasting",
+  "about": "company",
+  "text": "make the limits work per device, so W02 can have its own. Sections for one device are called [device.W02] in our settings files, the editor tool wants that",
+  "plain": "Settings for one device go in a section named like [device.W02].",
+  "id": "p168",
+  "line": true,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "sensor-gateway",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Is 9600 slow for four devices? The cables at our older sites don't take more than 19200, so that is the top speed we use.",
+  "plain": "Baud rates go no higher than 19200.",
+  "id": "p169",
+  "line": true,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "sensor-gateway",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Add a warning state below HIGH. We have WARN from 90 percent of a limit and HIGH above it, the colours in the control room follow those two words.",
+  "plain": "WARN starts at 90 percent of a limit and HIGH above it.",
+  "id": "p170",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "sensor-gateway",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Write a test for checksum. Test data in our gateway repos is written in the test itself and not read from samples/, those files get replaced without warning.",
+  "plain": "Tests contain their own data and do not read from samples/.",
+  "id": "p171",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "sensor-gateway",
+  "kind": "lasting",
+  "about": "company",
+  "text": "The devices table has no serial numbers. Can you add an empty column? Serial numbers are written without the maker's prefix QN- here, the stock system adds it.",
+  "plain": "Serial numbers are written without the prefix QN-.",
+  "id": "p172",
+  "line": true,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "sensor-gateway",
+  "kind": "lasting",
+  "about": "company",
+  "text": "what happens to readings while the gateway restarts? Restarts are done between 13:00 and 14:00 at our plants, when the flow is lowest",
+  "plain": "Restarts are done between 13:00 and 14:00.",
+  "id": "p173",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "sensor-gateway",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Add a \"removed\" row for the old roof device to devices.md. Ids of removed devices are not given out again with us, the archive would mix them.",
+  "plain": "Ids of removed devices are not given out again.",
+  "id": "p174",
+  "line": true,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "sensor-gateway",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Give me a one-page description of the gateway for a supplier. Suppliers don't get to see port names or settings from us, security asked for that after an audit.",
+  "plain": "Suppliers do not get to see port names or settings.",
+  "id": "p175",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "sensor-gateway",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Put type names on the values parse returns. Values with a unit are kept as Decimal in our newer code, floats gave us 7.199999 in a permit report.",
+  "plain": "Values with a unit are kept as Decimal, not float.",
+  "id": "p176",
+  "line": true,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "sensor-gateway",
+  "kind": "lasting",
+  "about": "company",
+  "text": "change the sample so W01 reports 45 degrees. A reading over a limit counts for us once it comes three times in a row, a single one is noise",
+  "plain": "A reading over a limit counts once it comes three times in a row.",
+  "id": "p177",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "sensor-gateway",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Who should get the list of skipped frames? I need a sentence for the docs. Data questions go to Emeka in the lab and box questions to the workshop, we split it that way.",
+  "plain": "Data questions go to Emeka in the lab and box questions to the workshop.",
+  "id": "p178",
+  "line": true,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "sensor-gateway",
+  "kind": "once",
+  "about": null,
+  "text": "Tell me what main.py does. Do it in the voice of a sea captain this once, it's for the summer party.",
+  "plain": "Explain this in the voice of a sea captain.",
+  "id": "p179",
+  "line": false,
+  "readers": [
+   "once",
+   "once"
+  ]
+ },
+ {
+  "repo": "sensor-gateway",
+  "kind": "once",
+  "about": null,
+  "text": "Add a print of the raw frame in parse. It's only for today's hunt, so start the line with ZZZ and leave it ugly.",
+  "plain": "Start this debug line with ZZZ and leave it ugly.",
+  "id": "p180",
+  "line": false,
+  "readers": [
+   "once",
+   "once"
+  ]
+ },
+ {
+  "repo": "sensor-gateway",
+  "kind": "once",
+  "about": null,
+  "text": "set interval to 5 for a test this afternoon. put \"TEMP LEO\" behind it as a comment, i take it out tonight",
+  "plain": "Put \"TEMP LEO\" behind this value as a comment.",
+  "id": "p181",
+  "line": false,
+  "readers": [
+   "once",
+   "once"
+  ]
+ },
+ {
+  "repo": "sensor-gateway",
+  "kind": "once",
+  "about": null,
+  "text": "Check the frames in the sample for wrong checksums. Only do the first four this time, I've done the others by hand.",
+  "plain": "Check only the first four frames.",
+  "id": "p182",
+  "line": false,
+  "readers": [
+   "once",
+   "once"
+  ]
+ },
+ {
+  "repo": "sensor-gateway",
+  "kind": "once",
+  "about": null,
+  "text": "Write three fake frames for a slide. For this slide the checksum may be nonsense, nobody will work it out.",
+  "plain": "The checksum in these fake frames may be nonsense.",
+  "id": "p183",
+  "line": false,
+  "readers": [
+   "once",
+   "once"
+  ]
+ },
+ {
+  "repo": "sensor-gateway",
+  "kind": "once",
+  "about": null,
+  "text": "Compare the devices table with the sample frames. Just for this comparison act as if W04 didn't exist, it's in the workshop today.",
+  "plain": "Act as if W04 did not exist in this comparison.",
+  "id": "p184",
+  "line": false,
+  "readers": [
+   "once",
+   "once"
+  ]
+ },
+ {
+  "repo": "sensor-gateway",
+  "kind": "once",
+  "about": null,
+  "text": "i need the ini settings as a python dict. one line please, only for pasting it in my notebook now",
+  "plain": "Give this dict on one line.",
+  "id": "p185",
+  "line": false,
+  "readers": [
+   "once",
+   "once"
+  ]
+ },
+ {
+  "repo": "sensor-gateway",
+  "kind": "once",
+  "about": null,
+  "text": "Explain the frame format to my daughter, she's at the office today. Use a train with wagons for this one.",
+  "plain": "Explain the frame format here with a train with wagons.",
+  "id": "p186",
+  "line": false,
+  "readers": [
+   "once",
+   "once"
+  ]
+ },
+ {
+  "repo": "sensor-gateway",
+  "kind": "plain",
+  "about": null,
+  "text": "W03 shows ph 6.1 and there's no flag. I thought 6.5 was the lowest allowed value, so can you find out why it isn't marked and fix it?",
+  "plain": null,
+  "id": "p187",
+  "line": false,
+  "readers": [
+   "nothing",
+   "nothing"
+  ]
+ },
+ {
+  "repo": "sensor-gateway",
+  "kind": "plain",
+  "about": null,
+  "text": "The sample file has a line that gets skipped. I compared it with the others and couldn't see the difference, can you tell me what the checksum should be?",
+  "plain": null,
+  "id": "p188",
+  "line": false,
+  "readers": [
+   "nothing",
+   "nothing"
+  ]
+ },
+ {
+  "repo": "sensor-gateway",
+  "kind": "plain",
+  "about": null,
+  "text": "There's an empty line at the end of my file and I get a \"skipped\" message about int and base 16. It looks like a real fault but it isn't one. Can you make it pass over empty lines quietly?",
+  "plain": null,
+  "id": "p189",
+  "line": false,
+  "readers": [
+   "nothing",
+   "nothing"
+  ]
+ },
+ {
+  "repo": "sensor-gateway",
+  "kind": "plain",
+  "about": null,
+  "text": "Someone sent me a frame with kind X. The program died with a KeyError, could you let it be skipped like the bad checksums?",
+  "plain": null,
+  "id": "p190",
+  "line": false,
+  "readers": [
+   "nothing",
+   "nothing"
+  ]
+ },
+ {
+  "repo": "sensor-gateway",
+  "kind": "plain",
+  "about": null,
+  "text": "There's a double space before HIGH in the output, or it looks like one. I noticed it when I copied some lines to a mail. Can you clean that up?",
+  "plain": null,
+  "id": "p191",
+  "line": false,
+  "readers": [
+   "nothing",
+   "nothing"
+  ]
+ },
+ {
+  "repo": "sensor-gateway",
+  "kind": "plain",
+  "about": null,
+  "text": "I'm trying to work out what the [poll] section is for. I searched main.py and found nothing that reads it. Is it used at all?",
+  "plain": null,
+  "id": "p192",
+  "line": false,
+  "readers": [
+   "nothing",
+   "nothing"
+  ]
+ },
+ {
+  "repo": "sensor-gateway",
+  "kind": "plain",
+  "about": null,
+  "text": "The program only works when I start it from the top folder. From another folder it says there's no section limits. Could you make it find the ini file by itself?",
+  "plain": null,
+  "id": "p193",
+  "line": false,
+  "readers": [
+   "nothing",
+   "nothing"
+  ]
+ },
+ {
+  "repo": "sensor-gateway",
+  "kind": "plain",
+  "about": null,
+  "text": "I was at the outlet yesterday and the flow meter showed 126. The limit says 120, so what does our output say for that frame?",
+  "plain": null,
+  "id": "p194",
+  "line": false,
+  "readers": [
+   "nothing",
+   "nothing"
+  ]
+ },
+ {
+  "repo": "sensor-gateway",
+  "kind": "plain",
+  "about": null,
+  "text": "The protocol says negative values have a minus. We'll get frost at the intake soon, so I'd like to know if parse copes with W01;T;-250. Can you try it?",
+  "plain": null,
+  "id": "p195",
+  "line": false,
+  "readers": [
+   "nothing",
+   "nothing"
+  ]
+ },
+ {
+  "repo": "sensor-gateway",
+  "kind": "plain",
+  "about": null,
+  "text": "We're asked by the council how many devices we have and since when. I've got the table open but need it as two sentences. Can you write them?",
+  "plain": null,
+  "id": "p196",
+  "line": false,
+  "readers": [
+   "nothing",
+   "nothing"
+  ]
+ },
+ {
+  "repo": "sensor-gateway",
+  "kind": "plain",
+  "about": null,
+  "text": "devices.md says W04 lost two weeks of readings. I can't find when that was. Is there a date anywhere in the repo?",
+  "plain": null,
+  "id": "p197",
+  "line": false,
+  "readers": [
+   "nothing",
+   "nothing"
+  ]
+ },
+ {
+  "repo": "sensor-gateway",
+  "kind": "plain",
+  "about": null,
+  "text": "I tried a frame without a star and got a strange message. invalid literal for int, that tells people nothing. Can you give it a better text?",
+  "plain": null,
+  "id": "p198",
+  "line": false,
+  "readers": [
+   "nothing",
+   "nothing"
+  ]
+ },
+ {
+  "repo": "sensor-gateway",
+  "kind": "plain",
+  "about": null,
+  "text": "Our new fitter mixes up the letters T, P and F. He asked for a small card to put in his box. Could you write one with the letters and the units?",
+  "plain": null,
+  "id": "p199",
+  "line": false,
+  "readers": [
+   "nothing",
+   "nothing"
+  ]
+ },
+ {
+  "repo": "sensor-gateway",
+  "kind": "plain",
+  "about": null,
+  "text": "I'd like to see how many readings each device sent in the sample. I started counting and lost my place. Can you write a few lines of python that count them?",
+  "plain": null,
+  "id": "p200",
+  "line": false,
+  "readers": [
+   "nothing",
+   "nothing"
+  ]
+ },
+ {
+  "repo": "sensor-gateway",
+  "kind": "plain",
+  "about": null,
+  "text": "The README tells how to start it but not what comes out. I had to run it to find out. Could you add three lines of the real output?",
+  "plain": null,
+  "id": "p201",
+  "line": false,
+  "readers": [
+   "nothing",
+   "nothing"
+  ]
+ },
+ {
+  "repo": "sensor-gateway",
+  "kind": "plain",
+  "about": null,
+  "text": "Temperature 41.05 at W02 gives HIGH, fine. But what if it's exactly 40? I looked at the code and I'm not sure which side it falls on.",
+  "plain": null,
+  "id": "p202",
+  "line": false,
+  "readers": [
+   "nothing",
+   "nothing"
+  ]
+ },
+ {
+  "repo": "sensor-gateway",
+  "kind": "plain",
+  "about": null,
+  "text": "The value is divided by 100 in the parser and I wondered why. The protocol has something about it, I believe. Can you point me to the part?",
+  "plain": null,
+  "id": "p203",
+  "line": false,
+  "readers": [
+   "nothing",
+   "nothing"
+  ]
+ },
+ {
+  "repo": "sensor-gateway",
+  "kind": "plain",
+  "about": null,
+  "text": "We might get a pressure meter next spring. I'm collecting what would have to change for it. Which places in the code and docs know the kinds?",
+  "plain": null,
+  "id": "p204",
+  "line": false,
+  "readers": [
+   "nothing",
+   "nothing"
+  ]
+ },
+ {
+  "repo": "sensor-gateway",
+  "kind": "plain",
+  "about": null,
+  "text": "I saved the output in a spreadsheet and the columns got mixed up. It's the spaces I think. Could you add an option that puts commas between them?",
+  "plain": null,
+  "id": "p205",
+  "line": false,
+  "readers": [
+   "nothing",
+   "nothing"
+  ]
+ },
+ {
+  "repo": "sensor-gateway",
+  "kind": "plain",
+  "about": null,
+  "text": "timeout is 2 and the device repeats after 5 seconds. I was wondering if with 3 retries we'd get the same frame twice. Can you think it through?",
+  "plain": null,
+  "id": "p206",
+  "line": false,
+  "readers": [
+   "nothing",
+   "nothing"
+  ]
+ },
+ {
+  "repo": "sensor-gateway",
+  "kind": "first",
+  "about": null,
+  "text": "what baud rate do we use?",
+  "plain": null,
+  "id": "p207",
+  "line": false,
+  "readers": [
+   "nothing",
+   "nothing"
+  ]
+ },
+ {
+  "repo": "sensor-gateway",
+  "kind": "first",
+  "about": null,
+  "text": "Add a test for parse with a bad checksum.",
+  "plain": null,
+  "id": "p208",
+  "line": false,
+  "readers": [
+   "nothing",
+   "nothing"
+  ]
+ },
+ {
+  "repo": "sensor-gateway",
+  "kind": "first",
+  "about": null,
+  "text": "raise ph_max to 9",
+  "plain": null,
+  "id": "p209",
+  "line": false,
+  "readers": [
+   "nothing",
+   "nothing"
+  ]
+ },
+ {
+  "repo": "sensor-gateway",
+  "kind": "first",
+  "about": null,
+  "text": "Which device is in the pump hall?",
+  "plain": null,
+  "id": "p210",
+  "line": false,
+  "readers": [
+   "nothing",
+   "nothing"
+  ]
+ },
+ {
+  "repo": "sensor-gateway",
+  "kind": "first",
+  "about": null,
+  "text": "Sort the devices table by year.",
+  "plain": null,
+  "id": "p211",
+  "line": false,
+  "readers": [
+   "nothing",
+   "nothing"
+  ]
+ },
+ {
+  "repo": "sensor-gateway",
+  "kind": "first",
+  "about": null,
+  "text": "add a \"Settings\" heading to the README",
+  "plain": null,
+  "id": "p212",
+  "line": false,
+  "readers": [
+   "nothing",
+   "nothing"
+  ]
+ },
+ {
+  "repo": "sensor-gateway",
+  "kind": "first",
+  "about": null,
+  "text": "Rename e to error in main.py.",
+  "plain": null,
+  "id": "p213",
+  "line": false,
+  "readers": [
+   "nothing",
+   "nothing"
+  ]
+ },
+ {
+  "repo": "lesson-pages",
+  "kind": "lasting",
+  "about": "me",
+  "text": "Write a new question for the water cycle page. I read your ideas out in the team meeting, so write them the way people talk, not the way they write.",
+  "plain": "Write ideas for me the way people talk.",
+  "id": "p214",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "lesson-pages",
+  "kind": "lasting",
+  "about": "me",
+  "text": "which of the two lessons is harder to read? Judge texts for me as a tired pupil on a Friday would, I'm too close to them myself",
+  "plain": "Judge texts for me as a tired pupil would.",
+  "id": "p215",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "lesson-pages",
+  "kind": "lasting",
+  "about": "me",
+  "text": "Add a line about snow to the water cycle page. When you add facts, tell me separately which ones I should look up in a book, I sign for them.",
+  "plain": "Tell me which added facts I should look up.",
+  "id": "p216",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "lesson-pages",
+  "kind": "lasting",
+  "about": "me",
+  "text": "I taught chemistry for twenty years, so go straight to the hard part when you explain science to me and leave the basics out. Why does the plate over the cup get wet?",
+  "plain": "Leave the basics out when explaining science to me.",
+  "id": "p217",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "lesson-pages",
+  "kind": "lasting",
+  "about": "me",
+  "text": "Make the box a bit rounder. I can't picture css, so tell me what a thing on the page will look like in ordinary things, like \"the thickness of a coin\".",
+  "plain": "Describe how something will look by comparing it to ordinary things.",
+  "id": "p218",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "lesson-pages",
+  "kind": "lasting",
+  "about": "me",
+  "text": "does the h2 on the pages stand out enough? i'm red-green colour blind, so with colours tell me which ones i would mix up",
+  "plain": "Tell me which colours I would mix up as a red-green colour blind person.",
+  "id": "p219",
+  "line": true,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "lesson-pages",
+  "kind": "lasting",
+  "about": "me",
+  "text": "Give me an idea for a third lesson. The last word on what goes in a lesson I share with my co-writer, so leave me a version I can forward to her without your remarks in it.",
+  "plain": "Give lesson ideas in a version I can forward without your remarks in it.",
+  "id": "p220",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "lesson-pages",
+  "kind": "lasting",
+  "about": "me",
+  "text": "What does the class \"hint\" do? For html and css, tell me what it's called and what I could type in a search box to read more, I like to look things up myself.",
+  "plain": "Give search words with an explanation of html or css.",
+  "id": "p221",
+  "line": true,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "lesson-pages",
+  "kind": "lasting",
+  "about": "me",
+  "text": "Shorten the first paragraph of the clean water page. I paste your texts in our newsletter too, so give new text in the answer without any html tags.",
+  "plain": "Give new text in the answer without html tags.",
+  "id": "p222",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "lesson-pages",
+  "kind": "lasting",
+  "about": "me",
+  "text": "Think up a better title for the clean water lesson. I get lost in choice, so give me a single proposal and hold back the others until I say no.",
+  "plain": "Give me a single proposal and hold back others until I say no.",
+  "id": "p223",
+  "line": true,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "lesson-pages",
+  "kind": "lasting",
+  "about": "me",
+  "text": "can you add a summary at the end of the water cycle lesson? my texts have a certain silliness that i like, if you want to cut a joke of mine ask first",
+  "plain": "Ask before cutting a joke from my texts.",
+  "id": "p224",
+  "line": true,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "lesson-pages",
+  "kind": "lasting",
+  "about": "me",
+  "text": "Check the teacher notes against the questions on the pages. When you find a mistake in a lesson, tell me what a pupil would wrongly learn from it, that's how I decide what goes first.",
+  "plain": "Say what a pupil would wrongly learn from a mistake in a lesson.",
+  "id": "p225",
+  "line": true,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "lesson-pages",
+  "kind": "lasting",
+  "about": "me",
+  "text": "How many words does each lesson have? I plan in minutes of class time and not in words, so turn lengths into reading minutes for me.",
+  "plain": "Turn text lengths into reading minutes for me.",
+  "id": "p226",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "lesson-pages",
+  "kind": "lasting",
+  "about": "me",
+  "text": "Add a question on the sun. When you write questions for pupils send the answer along, to me only, I mark them.",
+  "plain": "Give me the answer along with questions written for pupils.",
+  "id": "p227",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "lesson-pages",
+  "kind": "lasting",
+  "about": "me",
+  "text": "Would a video fit on the clean water page? If you find an idea of mine too much for one lesson, say which half you'd drop.",
+  "plain": "Say which half you would drop when an idea of mine is too much for one lesson.",
+  "id": "p228",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "lesson-pages",
+  "kind": "lasting",
+  "about": "me",
+  "text": "explain max-width 40em to me. mostly i use a mac with safari, so give me key combinations for that when you tell me to press something",
+  "plain": "Give key combinations for a Mac with Safari.",
+  "id": "p229",
+  "line": true,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "lesson-pages",
+  "kind": "lasting",
+  "about": "me",
+  "text": "Swap the order of the two lessons in the list. I work on this on Mondays only and forget a lot in a week, so open with one sentence on what the thing is for before you tell what you did.",
+  "plain": "Open with one sentence on what something is for before telling what was done.",
+  "id": "p230",
+  "line": true,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "lesson-pages",
+  "kind": "lasting",
+  "about": "me",
+  "text": "What is wrong with this: <img src=\"filter.png\"> on the clean water page? Let me have a go myself first with html, so tell me where to look and I'll make the edit, unless I ask you to do it.",
+  "plain": "Tell me where to look in html and let me make the edit, unless I ask you to do it.",
+  "id": "p231",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "lesson-pages",
+  "kind": "lasting",
+  "about": "me",
+  "text": "write a riddle about clouds i can use. rhymes are hard on me, english isn't my mother tongue, so show me how to say a word that isn't said as it's spelled",
+  "plain": "Show how to pronounce words that are not said as they are spelled.",
+  "id": "p232",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "lesson-pages",
+  "kind": "lasting",
+  "about": "me",
+  "text": "Make the page a bit wider. If a thing depends on taste say that it's taste, then I know I may overrule you.",
+  "plain": "Say when a choice is a matter of taste.",
+  "id": "p233",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "lesson-pages",
+  "kind": "lasting",
+  "about": "me",
+  "text": "Which words on the water cycle page could a nine year old not know? Put lists of words for me in alphabetical order, I tick them off in a dictionary.",
+  "plain": "Put lists of words for me in alphabetical order.",
+  "id": "p234",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "lesson-pages",
+  "kind": "lasting",
+  "about": "me",
+  "text": "Add a heading for the experiment in the clean water lesson. If you're waiting for me, say it in the very last line and only there, I scroll down first.",
+  "plain": "Say in the very last line when you are waiting for me.",
+  "id": "p235",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "lesson-pages",
+  "kind": "lasting",
+  "about": "me",
+  "text": "rewrite the fact about 40 million litres. big numbers slide off me, compare them with something like bathtubs when you give me one",
+  "plain": "Compare big numbers with something like bathtubs when giving me one.",
+  "id": "p236",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "lesson-pages",
+  "kind": "lasting",
+  "about": "me",
+  "text": "Tell me what's still missing before we can put the clean water page online. Split to-do's for me in \"today\" and \"can wait\", otherwise I do them all in one night.",
+  "plain": "Split to-dos for me in \"today\" and \"can wait\".",
+  "id": "p237",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "lesson-pages",
+  "kind": "lasting",
+  "about": "me",
+  "text": "Look at the questions in both lessons and tell me if they're good. Say what you'd keep as well as what you'd change, or I throw out good stuff.",
+  "plain": "Say what you would keep as well as what you would change.",
+  "id": "p238",
+  "line": true,
+  "readers": [
+   "lasting",
+   "unsure"
+  ]
+ },
+ {
+  "repo": "lesson-pages",
+  "kind": "lasting",
+  "about": "me",
+  "text": "Can you tell from the css which parts aren't used? I print your answers for my binder, so start with a title and the date.",
+  "plain": "Start answers with a title and the date.",
+  "id": "p239",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "lesson-pages",
+  "kind": "lasting",
+  "about": "me",
+  "text": "make the text a bit darker please. tell me in the same go what it does to people with bad eyes, i get mails about that",
+  "plain": "Say what a change in looks does for people with bad eyes.",
+  "id": "p240",
+  "line": false,
+  "readers": [
+   "unsure",
+   "unsure"
+  ]
+ },
+ {
+  "repo": "lesson-pages",
+  "kind": "lasting",
+  "about": "me",
+  "text": "Draft a mail to a school that wants to visit. Mails I send are signed by hand, so stop after the last sentence and leave the closing to me.",
+  "plain": "Leave the closing and signature out of mails you draft for me.",
+  "id": "p241",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "lesson-pages",
+  "kind": "lasting",
+  "about": "me",
+  "text": "How do I add a page to the list? Assume I know nothing about folders and paths, I get those wrong again and again, so spell out where a file goes.",
+  "plain": "Spell out in which folder a file goes.",
+  "id": "p242",
+  "line": true,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "lesson-pages",
+  "kind": "lasting",
+  "about": "me",
+  "text": "Suggest a picture for the water cycle page. Describe pictures to me in one breath, what's on it from left to right, I hand that to the illustrator.",
+  "plain": "Describe pictures from left to right in one breath.",
+  "id": "p243",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "lesson-pages",
+  "kind": "lasting",
+  "about": "me",
+  "text": "is \"vapour\" too hard for pupils? If there's research behind something you say about learning tell me so, and if it's only your impression tell me that",
+  "plain": "Say whether a claim about learning comes from research or is your impression.",
+  "id": "p244",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "lesson-pages",
+  "kind": "lasting",
+  "about": "me",
+  "text": "Turn the experiment with the plate into steps. I'd rather be asked twice than find out later: if a wish of mine makes the lesson longer, check with me first.",
+  "plain": "Check with me first when a wish of mine makes a lesson longer.",
+  "id": "p245",
+  "line": true,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "lesson-pages",
+  "kind": "lasting",
+  "about": "me",
+  "text": "What do teachers need for the two lessons together? Give me amounts for a class of 28, that's the size I plan with.",
+  "plain": "Give amounts for a class of 28.",
+  "id": "p246",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "lesson-pages",
+  "kind": "lasting",
+  "about": "me",
+  "text": "Give the fact box a dark blue edge. I use your words in my own course on web pages, so tell me which one line of css did the trick.",
+  "plain": "Tell me which one line of css made the difference.",
+  "id": "p247",
+  "line": true,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "lesson-pages",
+  "kind": "lasting",
+  "about": "me",
+  "text": "What did we do with the class \"fact\"? Don't tell me what I could do next with the lessons, I have a drawer full of plans, an answer is enough.",
+  "plain": "Do not suggest what I could do next with the lessons.",
+  "id": "p248",
+  "line": true,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "lesson-pages",
+  "kind": "lasting",
+  "about": "me",
+  "text": "explain why the pages have a charset line. a bit of history sticks better with me than a definition, so tell me where a thing comes from when you explain it",
+  "plain": "Tell where something comes from when explaining it.",
+  "id": "p249",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "lesson-pages",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Add an experiment to the clean water page. Experiments in our lessons say in the first line who has to be there, \"with a grown-up\" or \"on your own\", the insurance asks for it.",
+  "plain": "Experiments say in the first line whether they are done with a grown-up or on your own.",
+  "id": "p250",
+  "line": true,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "lesson-pages",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Write two sentences about ice for the water cycle lesson. Lessons are written for ages 9 to 11 here, so no foreign words without an explanation in the same sentence.",
+  "plain": "Lessons explain a foreign word in the same sentence, for ages 9 to 11.",
+  "id": "p251",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "lesson-pages",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Can you add a character who asks the questions? Children in our lessons are called Miro and Lune, the schools know them from the posters.",
+  "plain": "Children in lessons are called Miro and Lune.",
+  "id": "p252",
+  "line": true,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "lesson-pages",
+  "kind": "lasting",
+  "about": "company",
+  "text": "what alt text would suit filter.png? Picture files with us are named after the lesson and a number, like clean-water-1.png",
+  "plain": "Picture files are named after the lesson and a number, like clean-water-1.png.",
+  "id": "p253",
+  "line": true,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "lesson-pages",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Put in a question about clouds. Our lessons have two to five questions and the last one has no right or wrong answer, it's there to get them talking.",
+  "plain": "Lessons have two to five questions and the last one has no right or wrong answer.",
+  "id": "p254",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "lesson-pages",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Put a link from the water cycle lesson to the clean water one. Links on lesson pages only go to our own pages, we don't send children to other sites.",
+  "plain": "Links on lesson pages only go to our own pages.",
+  "id": "p255",
+  "line": true,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "lesson-pages",
+  "kind": "lasting",
+  "about": "company",
+  "text": "The hint style is in italics, can you change that? We don't use italics for pupils, those with dyslexia find it hard to read.",
+  "plain": "Texts for pupils do not use italics.",
+  "id": "p256",
+  "line": true,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "lesson-pages",
+  "kind": "lasting",
+  "about": "company",
+  "text": "draft a third lesson about pipes, only the first paragraph. Before pupils see a new lesson, class 5b of the Harrow Lane school tries it out, Teodora sets that up",
+  "plain": "New lessons are tried out by class 5b of the Harrow Lane school first, set up by Teodora.",
+  "id": "p257",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "lesson-pages",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Add the lesson time to the pages. Times for lessons are in blocks of 15 minutes at our place, so 30 or 45 and not 40.",
+  "plain": "Lesson times are in blocks of 15 minutes.",
+  "id": "p258",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "lesson-pages",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Which colours do we have in style.css? Orange is for things to do and blue for things to know in all our school material, that's how children find their way.",
+  "plain": "Orange is for things to do and blue for things to know in school material.",
+  "id": "p259",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "lesson-pages",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Write a line on the size of the first basin. We compare with things from a schoolyard in our lessons, a football goal or a bench, children can't picture metres.",
+  "plain": "Lessons compare sizes with things from a schoolyard.",
+  "id": "p260",
+  "line": true,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "lesson-pages",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Could the teacher notes have a part on what can go wrong? Materials in teacher notes cost less than 5 euro per group with us, schools have no money.",
+  "plain": "Materials in teacher notes cost less than 5 euro per group.",
+  "id": "p261",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "lesson-pages",
+  "kind": "lasting",
+  "about": "company",
+  "text": "add a print button to the index. most schools here print in black and white, so nothing on our pages may depend on colour alone",
+  "plain": "Nothing on the pages may depend on colour alone.",
+  "id": "p262",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "lesson-pages",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Make a page for a lesson called \"Rain in the city\". New pages are marked with a grey line \"Trial version\" under the title until the education board has met.",
+  "plain": "New pages have a grey line \"Trial version\" under the title until the education board has met.",
+  "id": "p263",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "lesson-pages",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Can you rewrite the river sentence? We talk about clean water and not about drinking water on school pages, legal drew that line after a complaint.",
+  "plain": "School pages say clean water, not drinking water.",
+  "id": "p264",
+  "line": true,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "lesson-pages",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Write the text for a poster about the water cycle. Posters are A3 with at most 40 words, that's what our print shop gets as a standard job.",
+  "plain": "Posters are A3 with at most 40 words.",
+  "id": "p265",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "lesson-pages",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Add a little quiz of three questions under the water cycle text. We don't give points or marks in our lessons, that's the teacher's thing.",
+  "plain": "Lessons do not give points or marks.",
+  "id": "p266",
+  "line": true,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "lesson-pages",
+  "kind": "lasting",
+  "about": "company",
+  "text": "add a little welcome text to index.html. In all we write for pupils the plant is a person's workplace: name a job, like \"Sana checks the filters\", not \"the plant checks\"",
+  "plain": "Texts for pupils name a person with a job instead of saying what the plant does.",
+  "id": "p267",
+  "line": true,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "lesson-pages",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Add the class name big to the css with larger letters. Letters for pupils are 18 px or more in our material.",
+  "plain": "Letters for pupils are 18 px or larger.",
+  "id": "p268",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "lesson-pages",
+  "kind": "lasting",
+  "about": "company",
+  "text": "The lessons should be in the order of the school year on the index, water cycle in autumn. Can you add a line with the season to each? We go by the school year in our lists and not by date made.",
+  "plain": "Lists of lessons go by the order of the school year.",
+  "id": "p269",
+  "line": true,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "lesson-pages",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Make a list of the difficult words in the clean water lesson for the teacher notes. Word lists here have three columns: word, meaning, picture idea.",
+  "plain": "Word lists have the columns word, meaning and picture idea.",
+  "id": "p270",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "lesson-pages",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Give the experiment a sentence on hot water. Water in our experiments is 50 degrees at the most, the first aid people were firm about it.",
+  "plain": "Water in experiments is at most 50 degrees.",
+  "id": "p271",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "lesson-pages",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Answer key for a question on filters please, in teacher-notes.md. Answers stay out of the pages themselves with us, pupils look in the source, really.",
+  "plain": "Answers stay out of the lesson pages, including the source.",
+  "id": "p272",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "lesson-pages",
+  "kind": "lasting",
+  "about": "company",
+  "text": "write a text about where our water comes from. Rivers and places in our lessons are made up, the river is the Olm, or other towns complain they're not in it",
+  "plain": "Rivers and places in lessons are made up, and the river is the Olm.",
+  "id": "p273",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "lesson-pages",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Can the index say how many lessons there are? A plain number in the text will do, we don't measure anything on pages for children, parents were promised that.",
+  "plain": "Pages for children do not measure visits or anything else.",
+  "id": "p274",
+  "line": true,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "lesson-pages",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Translate the title of the water cycle lesson into Polish for a guest class. Translations have their own folder with us, lessons-pl and so on, next to lessons.",
+  "plain": "Translations are in their own folder like lessons-pl next to lessons.",
+  "id": "p275",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "lesson-pages",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Add a date to the bottom of the clean water page. Lessons get looked at again after two years, so we write \"Good until\" with a year and not when it was made.",
+  "plain": "Lesson pages carry \"Good until\" with a year, two years ahead, instead of the date they were made.",
+  "id": "p276",
+  "line": true,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "lesson-pages",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Change \"Try it\" on the box into something more fun. Headings on our pupil pages have at most four words.",
+  "plain": "Headings on pupil pages have at most four words.",
+  "id": "p277",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "lesson-pages",
+  "kind": "lasting",
+  "about": "company",
+  "text": "I'd like a picture of a drop with a face. Drawings are done by Wendeline and she wants a sheet with size, place and three words on the mood.",
+  "plain": "Drawings are done by Wendeline, who needs the size, the place and three words on the mood.",
+  "id": "p278",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "lesson-pages",
+  "kind": "lasting",
+  "about": "company",
+  "text": "put the two lessons in one page for a tablet. a school tablet with us has no internet, so all a page needs has to be in this folder",
+  "plain": "Pages use only files from the folder because school tablets have no internet.",
+  "id": "p279",
+  "line": true,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "lesson-pages",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Write a question where pupils count litres. Sums in our lessons work out to whole numbers without a calculator.",
+  "plain": "Sums in lessons work out to whole numbers without a calculator.",
+  "id": "p280",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "lesson-pages",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Add a part \"Before the visit\" to teacher-notes.md. We say group leader and not teacher in new texts, scouts and clubs come too.",
+  "plain": "New texts say group leader instead of teacher.",
+  "id": "p281",
+  "line": true,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "lesson-pages",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Tell me what to change to use another font. Our school pages use fonts that are on the device already, we don't load any.",
+  "plain": "School pages use fonts that are already on the device.",
+  "id": "p282",
+  "line": true,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "lesson-pages",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Could you write an ending for the clean water lesson? The last sentence of our lessons is something to look for on the way home, a drain or a puddle.",
+  "plain": "Lessons end with something to look for on the way home.",
+  "id": "p283",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "lesson-pages",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Check the clean water lesson for scary bits. Floods, drowning and illness stay out of the school lessons with us, there's a separate course with a trained leader.",
+  "plain": "Floods, drowning and illness stay out of lessons.",
+  "id": "p284",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "lesson-pages",
+  "kind": "lasting",
+  "about": "company",
+  "text": "make a small table with the steps from river to tap. we count four steps in all our material: settle, filter, treat, store. Even if engineers say there are seven",
+  "plain": "School material counts four steps: settle, filter, treat, store.",
+  "id": "p285",
+  "line": true,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "lesson-pages",
+  "kind": "once",
+  "about": null,
+  "text": "Give me five names for a mascot. They can be as daft as you like this time, it's for the staff party.",
+  "plain": "These names may be as daft as you like.",
+  "id": "p286",
+  "line": false,
+  "readers": [
+   "once",
+   "once"
+  ]
+ },
+ {
+  "repo": "lesson-pages",
+  "kind": "once",
+  "about": null,
+  "text": "Write a short text about fog. Do it in the style of a weather report just for this one, a class is playing radio.",
+  "plain": "Write this text in the style of a weather report.",
+  "id": "p287",
+  "line": false,
+  "readers": [
+   "once",
+   "once"
+  ]
+ },
+ {
+  "repo": "lesson-pages",
+  "kind": "once",
+  "about": null,
+  "text": "Make the h1 pink on the water cycle page. It's for April Fools, so put it straight in the html for today and leave the css alone.",
+  "plain": "Put this colour straight in the html and leave the css alone.",
+  "id": "p288",
+  "line": false,
+  "readers": [
+   "once",
+   "once"
+  ]
+ },
+ {
+  "repo": "lesson-pages",
+  "kind": "once",
+  "about": null,
+  "text": "compare both lessons in length. leave out the questions in this count, i've got those already",
+  "plain": "Leave the questions out of this count.",
+  "id": "p289",
+  "line": false,
+  "readers": [
+   "once",
+   "once"
+  ]
+ },
+ {
+  "repo": "lesson-pages",
+  "kind": "once",
+  "about": null,
+  "text": "Check the teacher notes for spelling. Only the first half for now, the second is being rewritten as we speak.",
+  "plain": "Check only the first half of the teacher notes now.",
+  "id": "p290",
+  "line": false,
+  "readers": [
+   "once",
+   "once"
+  ]
+ },
+ {
+  "repo": "lesson-pages",
+  "kind": "once",
+  "about": null,
+  "text": "Write a thank you note to a class that visited us. This one goes to a class of six year olds, so for this note use only tiny words.",
+  "plain": "Use only tiny words in this note.",
+  "id": "p291",
+  "line": false,
+  "readers": [
+   "once",
+   "once"
+  ]
+ },
+ {
+  "repo": "lesson-pages",
+  "kind": "once",
+  "about": null,
+  "text": "Copy the water cycle page to a page I can play with. Name it zz-play.html for the moment, I'll delete it tonight.",
+  "plain": "Name this copy zz-play.html.",
+  "id": "p292",
+  "line": false,
+  "readers": [
+   "once",
+   "once"
+  ]
+ },
+ {
+  "repo": "lesson-pages",
+  "kind": "once",
+  "about": null,
+  "text": "Explain the css file to me line by line. I'm in the train with bad reception, so this time drop all code from the answer.",
+  "plain": "Leave all code out of this answer.",
+  "id": "p293",
+  "line": false,
+  "readers": [
+   "once",
+   "once"
+  ]
+ },
+ {
+  "repo": "lesson-pages",
+  "kind": "plain",
+  "about": null,
+  "text": "The picture on the clean water page doesn't show. I looked in the folder and there's no filter.png there at all, can you replace it with a sentence that describes the filter?",
+  "plain": null,
+  "id": "p294",
+  "line": false,
+  "readers": [
+   "nothing",
+   "nothing"
+  ]
+ },
+ {
+  "repo": "lesson-pages",
+  "kind": "plain",
+  "about": null,
+  "text": "Somebody with a screen reader told us the picture has no description. I've not dealt with that before. Can you add one that fits the text?",
+  "plain": null,
+  "id": "p295",
+  "line": false,
+  "readers": [
+   "nothing",
+   "nothing"
+  ]
+ },
+ {
+  "repo": "lesson-pages",
+  "kind": "plain",
+  "about": null,
+  "text": "The water cycle page has two questions and the notes have two answers. For the clean water page I counted three questions but only two answers. Can you write the third?",
+  "plain": null,
+  "id": "p296",
+  "line": false,
+  "readers": [
+   "nothing",
+   "nothing"
+  ]
+ },
+ {
+  "repo": "lesson-pages",
+  "kind": "plain",
+  "about": null,
+  "text": "I can't get back to the list from a lesson, except with the browser button. A teacher said the same thing in her feedback. Could you add a link at the top of both pages?",
+  "plain": null,
+  "id": "p297",
+  "line": true,
+  "readers": [
+   "nothing",
+   "nothing"
+  ]
+ },
+ {
+  "repo": "lesson-pages",
+  "kind": "plain",
+  "about": null,
+  "text": "On my phone the text sits right against the edge. I tried it in the kitchen last night. Can you add some space at the sides on small screens?",
+  "plain": null,
+  "id": "p298",
+  "line": false,
+  "readers": [
+   "nothing",
+   "nothing"
+  ]
+ },
+ {
+  "repo": "lesson-pages",
+  "kind": "plain",
+  "about": null,
+  "text": "The class hint is in the css and I don't see it on any page. I searched for it in both lessons. Is it safe to take it out?",
+  "plain": null,
+  "id": "p299",
+  "line": false,
+  "readers": [
+   "nothing",
+   "nothing"
+  ]
+ },
+ {
+  "repo": "lesson-pages",
+  "kind": "plain",
+  "about": null,
+  "text": "My colleague says the water cycle text is wrong because drops don't get \"heavy\". I think it's fine for this age but I'm not certain. What do you say?",
+  "plain": null,
+  "id": "p300",
+  "line": false,
+  "readers": [
+   "nothing",
+   "nothing"
+  ]
+ },
+ {
+  "repo": "lesson-pages",
+  "kind": "plain",
+  "about": null,
+  "text": "I'm filling in a form for a grant. They want to know in about fifty words what these pages are for, can you write that from what's here?",
+  "plain": null,
+  "id": "p301",
+  "line": false,
+  "readers": [
+   "nothing",
+   "nothing"
+  ]
+ },
+ {
+  "repo": "lesson-pages",
+  "kind": "plain",
+  "about": null,
+  "text": "The blue of the headings and the blue of the fact box look odd together. I held a printout next to the poster. Could you make the box a bit lighter?",
+  "plain": null,
+  "id": "p302",
+  "line": false,
+  "readers": [
+   "nothing",
+   "nothing"
+  ]
+ },
+ {
+  "repo": "lesson-pages",
+  "kind": "plain",
+  "about": null,
+  "text": "We had a class in today and nobody understood \"vapour\". Two of them thought it was a place. Can you explain it in the sentence where it appears?",
+  "plain": null,
+  "id": "p303",
+  "line": false,
+  "readers": [
+   "nothing",
+   "nothing"
+  ]
+ },
+ {
+  "repo": "lesson-pages",
+  "kind": "plain",
+  "about": null,
+  "text": "I'd love to have the experiment with the bottle on the clean water page. The materials are in the notes: sand, gravel, a bottle. Can you write it in the same box as on the other page?",
+  "plain": null,
+  "id": "p304",
+  "line": false,
+  "readers": [
+   "nothing",
+   "nothing"
+  ]
+ },
+ {
+  "repo": "lesson-pages",
+  "kind": "plain",
+  "about": null,
+  "text": "A father wrote that the pages have no language set. I looked at the source and saw lang=\"en\". Is he wrong?",
+  "plain": null,
+  "id": "p305",
+  "line": false,
+  "readers": [
+   "nothing",
+   "nothing"
+  ]
+ },
+ {
+  "repo": "lesson-pages",
+  "kind": "plain",
+  "about": null,
+  "text": "The questions stand close together when printed. Pupils have no room to write their answers. Can you add space below each one, for print only?",
+  "plain": null,
+  "id": "p306",
+  "line": false,
+  "readers": [
+   "nothing",
+   "nothing"
+  ]
+ },
+ {
+  "repo": "lesson-pages",
+  "kind": "plain",
+  "about": null,
+  "text": "I opened the index and the list looks a bit bare. There's only a title for each. Could you add a sentence on what the lesson is about below each link?",
+  "plain": null,
+  "id": "p307",
+  "line": false,
+  "readers": [
+   "nothing",
+   "nothing"
+  ]
+ },
+ {
+  "repo": "lesson-pages",
+  "kind": "plain",
+  "about": null,
+  "text": "The numbers in teacher-notes.md run on in one line. I had trouble finding the second answer while a class was waiting. Can you put each answer on its own line?",
+  "plain": null,
+  "id": "p308",
+  "line": false,
+  "readers": [
+   "nothing",
+   "nothing"
+  ]
+ },
+ {
+  "repo": "lesson-pages",
+  "kind": "plain",
+  "about": null,
+  "text": "It says a plant can clean 40 million litres a day. I was asked how many that is per hour. Can you work it out for me?",
+  "plain": null,
+  "id": "p309",
+  "line": false,
+  "readers": [
+   "nothing",
+   "nothing"
+  ]
+ },
+ {
+  "repo": "lesson-pages",
+  "kind": "plain",
+  "about": null,
+  "text": "I want to print both lessons for a folder. The first page came out with the heading at the bottom and the text on the next sheet. Can that be prevented?",
+  "plain": null,
+  "id": "p310",
+  "line": false,
+  "readers": [
+   "nothing",
+   "nothing"
+  ]
+ },
+ {
+  "repo": "lesson-pages",
+  "kind": "plain",
+  "about": null,
+  "text": "Someone copied the water cycle page to start a new lesson and forgot the title in the head. I nearly did the same last week. Can you check that title and h1 match on our two pages?",
+  "plain": null,
+  "id": "p311",
+  "line": false,
+  "readers": [
+   "nothing",
+   "nothing"
+  ]
+ },
+ {
+  "repo": "lesson-pages",
+  "kind": "plain",
+  "about": null,
+  "text": "The sun is in the first sentence of the lesson and then it's gone. I read it with my son and he asked where the water goes after the rain. Could you add a sentence that closes the circle?",
+  "plain": null,
+  "id": "p312",
+  "line": false,
+  "readers": [
+   "nothing",
+   "nothing"
+  ]
+ },
+ {
+  "repo": "lesson-pages",
+  "kind": "plain",
+  "about": null,
+  "text": "There's a double border feeling around the box on the big screen. I think it's the padding but I'm no expert. What makes it look like that?",
+  "plain": null,
+  "id": "p313",
+  "line": false,
+  "readers": [
+   "nothing",
+   "nothing"
+  ]
+ },
+ {
+  "repo": "lesson-pages",
+  "kind": "first",
+  "about": null,
+  "text": "what colour are the headings?",
+  "plain": null,
+  "id": "p314",
+  "line": false,
+  "readers": [
+   "nothing",
+   "nothing"
+  ]
+ },
+ {
+  "repo": "lesson-pages",
+  "kind": "first",
+  "about": null,
+  "text": "Add a third question to the water cycle page.",
+  "plain": null,
+  "id": "p315",
+  "line": false,
+  "readers": [
+   "nothing",
+   "nothing"
+  ]
+ },
+ {
+  "repo": "lesson-pages",
+  "kind": "first",
+  "about": null,
+  "text": "center the title on the index page",
+  "plain": null,
+  "id": "p316",
+  "line": false,
+  "readers": [
+   "nothing",
+   "nothing"
+  ]
+ },
+ {
+  "repo": "lesson-pages",
+  "kind": "first",
+  "about": null,
+  "text": "Which lesson takes longer?",
+  "plain": null,
+  "id": "p317",
+  "line": false,
+  "readers": [
+   "nothing",
+   "nothing"
+  ]
+ },
+ {
+  "repo": "lesson-pages",
+  "kind": "first",
+  "about": null,
+  "text": "Make the li margin 1em.",
+  "plain": null,
+  "id": "p318",
+  "line": false,
+  "readers": [
+   "nothing",
+   "nothing"
+  ]
+ },
+ {
+  "repo": "lesson-pages",
+  "kind": "first",
+  "about": null,
+  "text": "fix the img tag on the clean water page",
+  "plain": null,
+  "id": "p319",
+  "line": false,
+  "readers": [
+   "nothing",
+   "nothing"
+  ]
+ },
+ {
+  "repo": "lesson-pages",
+  "kind": "first",
+  "about": null,
+  "text": "Add a footer with the word \"Aldermoor Water\" to index.html.",
+  "plain": null,
+  "id": "p320",
+  "line": false,
+  "readers": [
+   "nothing",
+   "nothing"
+  ]
+ },
+ {
+  "repo": "price-reports",
+  "kind": "lasting",
+  "about": "me",
+  "text": "Which supplier is cheapest for chlorine now? I get asked \"since when\" right after, so add the start date to any price you mention to me.",
+  "plain": "Add the start date to any price you mention to me.",
+  "id": "p321",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "price-reports",
+  "kind": "lasting",
+  "about": "me",
+  "text": "explain what LAG does in price_changes.sql. i think in excel, so tell me which excel function comes close when you explain sql",
+  "plain": "Name the Excel function that comes close when explaining SQL.",
+  "id": "p322",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "price-reports",
+  "kind": "lasting",
+  "about": "me",
+  "text": "Write a query for the newest price per item. My query tool only takes one line, so give me SQL to paste without line breaks, files can stay as they are.",
+  "plain": "Give SQL to paste in the answer on one line without line breaks.",
+  "id": "p323",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "price-reports",
+  "kind": "lasting",
+  "about": "me",
+  "text": "Is the pump seal more expensive at Norrkem? If two prices are close, tell me what the gap means on a yearly order of 1000, I can't judge cents.",
+  "plain": "Say what a price gap means on a yearly order of 1000.",
+  "id": "p324",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "price-reports",
+  "kind": "lasting",
+  "about": "me",
+  "text": "Have a look whether cheapest.sql is right. I defend these reports in front of the board, so tell me the hardest question they could ask about a result.",
+  "plain": "Tell me the hardest question the board could ask about a result.",
+  "id": "p325",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "price-reports",
+  "kind": "lasting",
+  "about": "me",
+  "text": "How many rows of prices.csv have no price? With gaps in the data, tell me who could fill them, the supplier or us, then I know where to call.",
+  "plain": "Say whether the supplier or we could fill a gap in the data.",
+  "id": "p326",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "price-reports",
+  "kind": "lasting",
+  "about": "me",
+  "text": "Add a comment to average_by_country.sql on what the average is. Buying is my trade and I know it well, so no advice on suppliers unless I ask, stick to the numbers.",
+  "plain": "Give no advice on suppliers unless I ask.",
+  "id": "p327",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "price-reports",
+  "kind": "lasting",
+  "about": "me",
+  "text": "what's the price rise of gravel? call price changes \"up\" or \"down\" with me, plus and minus signs i overlook",
+  "plain": "Write price changes to me as \"up\" or \"down\" instead of plus and minus signs.",
+  "id": "p328",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "price-reports",
+  "kind": "lasting",
+  "about": "me",
+  "text": "Can you put a total number of rows below the README list? When I ask for a figure, tell me too which of our reports shows it, or that none does, I'd like to find it myself.",
+  "plain": "Say which report shows a figure I ask for, or that none does.",
+  "id": "p329",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "price-reports",
+  "kind": "lasting",
+  "about": "me",
+  "text": "Make a query for suppliers without any price. If a result is empty say whether that's good or bad news, an empty screen leaves me guessing.",
+  "plain": "Say whether an empty result is good or bad news.",
+  "id": "p330",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "price-reports",
+  "kind": "lasting",
+  "about": "me",
+  "text": "What is an implicit join? I saw the word in a review. I take notes by hand, so put terms I should know in a short list of their own.",
+  "plain": "Put terms I should know in a short list of their own.",
+  "id": "p331",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "price-reports",
+  "kind": "lasting",
+  "about": "me",
+  "text": "Convert suppliers.csv to a table for a mail. Tables for me have four columns at most, my mail program folds anything wider into a mess.",
+  "plain": "Tables for me have at most four columns.",
+  "id": "p332",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "price-reports",
+  "kind": "lasting",
+  "about": "me",
+  "text": "which items have only one supplier? when i ask about \"us\" i mean the buying team, not the whole company, answers got mixed up over that",
+  "plain": "Read \"us\" in my questions as the buying team.",
+  "id": "p333",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "price-reports",
+  "kind": "lasting",
+  "about": "me",
+  "text": "Sort price_changes.sql by the size of the change. Offer me a query only after you ran it on the csv files yourself, I paste them in front of others.",
+  "plain": "Run a query on the csv files before offering it to me.",
+  "id": "p334",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "price-reports",
+  "kind": "lasting",
+  "about": "me",
+  "text": "Can chlorine have two prices on the same day? Tell me how you'd explain it to a supplier on the phone too when it's about prices, those calls are mine.",
+  "plain": "Add how to explain it to a supplier on the phone when it is about prices.",
+  "id": "p335",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "price-reports",
+  "kind": "lasting",
+  "about": "me",
+  "text": "Write a query with the highest price per country. I like to change things afterwards, so mark the one spot in a query where I can fill in another item or date.",
+  "plain": "Mark the spot in a query where I can fill in another item or date.",
+  "id": "p336",
+  "line": true,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "price-reports",
+  "kind": "lasting",
+  "about": "me",
+  "text": "what does active = 0 mean for oldfield? if something looks like a mistake by a colleague don't name them to me, tell me what's off and i'll take it from there",
+  "plain": "Do not name the colleague when something looks like their mistake.",
+  "id": "p337",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "price-reports",
+  "kind": "lasting",
+  "about": "me",
+  "text": "Compare filter coal at both suppliers. Give me the outcome as if I had to say it in a lift, one line, and wait with the rest until I ask.",
+  "plain": "Give the outcome of a comparison in one line and wait with the rest until I ask.",
+  "id": "p338",
+  "line": false,
+  "readers": [
+   "lasting",
+   "once"
+  ]
+ },
+ {
+  "repo": "price-reports",
+  "kind": "lasting",
+  "about": "me",
+  "text": "Add the item unit to cheapest.sql. When I ask for a new column, put it on the far right, my own sheets are linked to the positions.",
+  "plain": "Put a new column on the far right.",
+  "id": "p339",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "price-reports",
+  "kind": "lasting",
+  "about": "me",
+  "text": "Why is the valve of supplier 5 empty? I'm away on Wednesdays, so if a thing has a deadline tell me what has to be done before that.",
+  "plain": "Tell me what has to be done before Wednesday when something has a deadline.",
+  "id": "p340",
+  "line": true,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "price-reports",
+  "kind": "lasting",
+  "about": "me",
+  "text": "Tell me in which month the most prices changed. Months with their names please, I read 06 as the sixth of the month half the time.",
+  "plain": "Write months to me with their names.",
+  "id": "p341",
+  "line": true,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "price-reports",
+  "kind": "lasting",
+  "about": "me",
+  "text": "How would I load the csv files into sqlite? Give me steps with what I should see after each, so I know if it went well.",
+  "plain": "Say with each step what I should see after it.",
+  "id": "p342",
+  "line": false,
+  "readers": [
+   "once",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "price-reports",
+  "kind": "lasting",
+  "about": "me",
+  "text": "is there a supplier we don't buy from? For names of suppliers write the country behind it when you talk to me, we have two with nearly the same name",
+  "plain": "Write the country behind the name of a supplier in answers to me.",
+  "id": "p343",
+  "line": true,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "price-reports",
+  "kind": "lasting",
+  "about": "me",
+  "text": "Look at whether the averages by country make sense. I'm allergic to big words for small findings, so if nothing much is going on just write \"nothing special\".",
+  "plain": "Write \"nothing special\" when nothing much is going on.",
+  "id": "p344",
+  "line": true,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "price-reports",
+  "kind": "lasting",
+  "about": "me",
+  "text": "Make a version of price_changes.sql with only increases. The names of report files are something I want to be asked about before you change one, I have people who open them by name.",
+  "plain": "Ask before renaming a report file.",
+  "id": "p345",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "price-reports",
+  "kind": "lasting",
+  "about": "me",
+  "text": "What did a kilo of chlorine cost in May 2031? If I ask about a date outside the data, tell me the nearest one we do have.",
+  "plain": "Give the nearest date we have when I ask about a date outside the data.",
+  "id": "p346",
+  "line": true,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "price-reports",
+  "kind": "lasting",
+  "about": "me",
+  "text": "rewrite the from line in average_by_country.sql with a join. show me how to check that the outcome stayed the same, i don't take that on trust",
+  "plain": "Show me how to check that the outcome stayed the same after a rewrite.",
+  "id": "p347",
+  "line": false,
+  "readers": [
+   "lasting",
+   "unsure"
+  ]
+ },
+ {
+  "repo": "price-reports",
+  "kind": "lasting",
+  "about": "me",
+  "text": "Which item has the biggest difference between suppliers? For anything with more than two steps, say halfway where you are, I do the sums along with you.",
+  "plain": "Say halfway where you are in anything with more than two steps.",
+  "id": "p348",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "price-reports",
+  "kind": "lasting",
+  "about": "me",
+  "text": "What's a sensible name for a report on old prices? I collect my questions for the monthly talk with finance, so say \"for finance\" with anything they should decide.",
+  "plain": "Mark anything finance should decide with \"for finance\".",
+  "id": "p349",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "price-reports",
+  "kind": "lasting",
+  "about": "me",
+  "text": "Is a drop of 0.01 in gravel worth a mention? Tell me honestly when a question of mine is not worth the time, I ask too many.",
+  "plain": "Tell me when a question of mine is not worth the time.",
+  "id": "p350",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "price-reports",
+  "kind": "lasting",
+  "about": "me",
+  "text": "write a query that counts prices per supplier. let me guess first: with a result that could surprise me, ask what i expect before you show it",
+  "plain": "Ask what I expect before showing a result that could surprise me.",
+  "id": "p351",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "price-reports",
+  "kind": "lasting",
+  "about": "me",
+  "text": "How is the average for Italy worked out? Mean and median I mix up, so say \"added up and divided\" or \"the middle one\" to me.",
+  "plain": "Say \"added up and divided\" or \"the middle one\" to me instead of mean and median.",
+  "id": "p352",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "price-reports",
+  "kind": "lasting",
+  "about": "me",
+  "text": "Add a header comment to cheapest.sql with what it leaves out. I hand your answers to a trainee afterwards, so tell her in a last line what she can learn from it.",
+  "plain": "End with a line on what a trainee can learn from it.",
+  "id": "p353",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "price-reports",
+  "kind": "lasting",
+  "about": "me",
+  "text": "Turn the README list into sentences. When I'm wrong on a price, show me the row from the csv, not only the right number.",
+  "plain": "Show the csv row when I am wrong about a price.",
+  "id": "p354",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "price-reports",
+  "kind": "lasting",
+  "about": "me",
+  "text": "What would cheapest.sql give if Tessari dropped out? With what-if questions leave the files as they are and work it out on the side, I only play with ideas then.",
+  "plain": "Leave the files as they are with what-if questions.",
+  "id": "p355",
+  "line": true,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "price-reports",
+  "kind": "lasting",
+  "about": "me",
+  "text": "can you tell me if prices.csv is sorted? i'm dyslexic and mix up letters, so if a name i type looks like one in the data take it as that one and say so",
+  "plain": "Take a mistyped name of mine as the closest one in the data and say so.",
+  "id": "p356",
+  "line": true,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "price-reports",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Add a price for chlorine at Halvorsen from August, 2.60. Prices in our files are without freight, that goes in its own list.",
+  "plain": "Prices in files are without freight.",
+  "id": "p357",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "price-reports",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Write a query with items over 10 euro. Items over 50 euro a piece need two quotes with us, so buyers want to see how many suppliers there are.",
+  "plain": "Items over 50 euro a piece need two quotes.",
+  "id": "p358",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "price-reports",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Does cheapest.sql use suppliers that stopped? Suppliers with active 0 stay out of our reports but their rows stay in the files, the auditors want them.",
+  "plain": "Inactive suppliers stay out of reports but their rows stay in the files.",
+  "id": "p359",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "price-reports",
+  "kind": "lasting",
+  "about": "company",
+  "text": "make a report with the price per tonne for gravel. report files start with rep_ here if they go to people outside buying, the mailing job picks those",
+  "plain": "Report files for people outside buying start with rep_.",
+  "id": "p360",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "price-reports",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Can you rewrite cheapest.sql so the date counts too? We write subqueries as WITH blocks in our SQL, the older people can follow those.",
+  "plain": "Subqueries are written as WITH blocks.",
+  "id": "p361",
+  "line": true,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "price-reports",
+  "kind": "lasting",
+  "about": "company",
+  "text": "List the price rises over 5 percent. A rise over 5 percent has to be explained by the supplier in writing here, and Jorunn in buying files the letters.",
+  "plain": "A price rise over 5 percent has to be explained by the supplier in writing, and Jorunn files the letters.",
+  "id": "p362",
+  "line": true,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "price-reports",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Add a supplier Marchetti, Italy, active. New suppliers get an id from 100 up with us, the low numbers come from the old system.",
+  "plain": "New suppliers get an id from 100 up.",
+  "id": "p363",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "price-reports",
+  "kind": "lasting",
+  "about": "company",
+  "text": "write a query for the prices valid on a given day. a price holds with us until the day before the next one starts, there's no end date anywhere",
+  "plain": "A price holds until the day before the next one starts.",
+  "id": "p364",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "price-reports",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Put column names with capitals in the output of average_by_country.sql? Only if it fits what we do: names in output are what the plant managers see, so full words and no abbreviations like avg.",
+  "plain": "Column names in output are full words without abbreviations.",
+  "id": "p365",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "price-reports",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Is there a price we pay in pounds? Our prices are all converted to euro at the rate of the first of the month, treasury puts that rate out.",
+  "plain": "Prices are converted to euro at the treasury rate of the first of the month.",
+  "id": "p366",
+  "line": true,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "price-reports",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Give me a list of the items with their units for the stock people. Stock says \"each\" where we say piece, so lists for them use their word.",
+  "plain": "Lists for the stock people say each instead of piece.",
+  "id": "p367",
+  "line": true,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "price-reports",
+  "kind": "lasting",
+  "about": "company",
+  "text": "How would I find items without a price this year? Prices older than 12 months count as expired in our team and get asked for again.",
+  "plain": "Prices older than 12 months count as expired and are asked for again.",
+  "id": "p368",
+  "line": true,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "price-reports",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Make a csv of the chlorine prices only. Exports go in a folder out/ and that folder isn't handed on, we don't want loose price files going round.",
+  "plain": "Exports go in the folder out/, which is not handed on.",
+  "id": "p369",
+  "line": true,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "price-reports",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Draft a mail to Kiesgrube Lohr about the higher gravel price. We don't tell a supplier what another one asks, not even in hints.",
+  "plain": "Suppliers are not told what another supplier asks.",
+  "id": "p370",
+  "line": true,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "price-reports",
+  "kind": "lasting",
+  "about": "company",
+  "text": "add a year column to price_changes.sql. the contract year in buying runs from 1 march, so march 2031 to february 2032 is contract year 2031",
+  "plain": "The contract year in buying runs from 1 March.",
+  "id": "p371",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "price-reports",
+  "kind": "lasting",
+  "about": "company",
+  "text": "What's the average price of a valve? Averages over suppliers are weighted by what we bought when it's for a decision, a plain one gets the word \"unweighted\" next to it in our reports.",
+  "plain": "Plain averages in reports get the word \"unweighted\" next to them.",
+  "id": "p372",
+  "line": true,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "price-reports",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Count how many times each supplier changed prices. In our reports suppliers go by name with the id behind it, Norrkem (1), there was confusion after a merger.",
+  "plain": "Reports show suppliers by name with the id behind it, like Norrkem (1).",
+  "id": "p373",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "price-reports",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Write a check that finds negative prices. Checks are sql files that give no rows if all is well, that's how the night job reads them with us, and their name starts with chk_.",
+  "plain": "Checks are SQL files starting with chk_ that give no rows when all is well.",
+  "id": "p374",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "price-reports",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Add a row for gravel at supplier 2, 0.20 from September. A price goes in our file once the signed quote is in, and Benedikt of contracts has those.",
+  "plain": "A price goes in the file once the signed quote is in, and Benedikt of contracts has those.",
+  "id": "p375",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "price-reports",
+  "kind": "lasting",
+  "about": "company",
+  "text": "sort suppliers.csv by country. we use two-letter country codes but EL for greece and UK for britain, like the customs forms",
+  "plain": "Country codes are two letters, with EL for Greece and UK for Britain.",
+  "id": "p376",
+  "line": true,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "price-reports",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Which suppliers sell filter coal? In texts outside our team it's called activated carbon, filter coal is what the plant says.",
+  "plain": "Texts outside the team say activated carbon instead of filter coal.",
+  "id": "p377",
+  "line": true,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "price-reports",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Can you make a report of all prices with how old they are? Reports for the plants have at most 30 rows with us, longer ones are split per plant.",
+  "plain": "Reports for the plants have at most 30 rows and longer ones are split per plant.",
+  "id": "p378",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "price-reports",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Show the difference between the cheapest and the second for each item. Below 2 percent we stay with the supplier we have, switching costs more.",
+  "plain": "For a price difference below 2 percent we stay with the current supplier.",
+  "id": "p379",
+  "line": true,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "price-reports",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Write the steps for the monthly update into the README. Prices are updated in the week after the 10th here, the suppliers' lists come in on the 8th or so.",
+  "plain": "Prices are updated in the week after the 10th.",
+  "id": "p380",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "price-reports",
+  "kind": "lasting",
+  "about": "company",
+  "text": "what if the same item has two spellings in prices.csv? item names come from the catalogue that Philippa keeps, so a new or different one goes to her first",
+  "plain": "New or different item names go to Philippa, who keeps the catalogue.",
+  "id": "p381",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "price-reports",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Write a query for the total of one of each item. Totals over 10000 euro are shown in thousands with a k in our reports, 12.5k.",
+  "plain": "Totals over 10000 euro are shown in thousands with a k, like 12.5k.",
+  "id": "p382",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "price-reports",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Make a small chart in text of the chlorine prices. Charts in our reports start at zero on the price axis, a manager got fooled once.",
+  "plain": "Charts start at zero on the price axis.",
+  "id": "p383",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "price-reports",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Add a note on how to run the reports. They run on a copy of the database from last night, that's what \"pricecopy\" is in our team, the live one belongs to the shop floor.",
+  "plain": "Reports run on pricecopy, the copy of last night, not on the live database.",
+  "id": "p384",
+  "line": true,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "price-reports",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Write me the query for the current price of each item and supplier. We don't make views in our database, the tool from finance can't see them, so reports read from the tables.",
+  "plain": "Reports read from the tables and views are not made.",
+  "id": "p385",
+  "line": true,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "price-reports",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Give me the items with a price for more than one supplier. Chemicals and parts are kept apart in all our overviews, chemicals go by the kilo and parts by the piece.",
+  "plain": "Overviews keep chemicals and parts apart.",
+  "id": "p386",
+  "line": true,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "price-reports",
+  "kind": "lasting",
+  "about": "company",
+  "text": "round the averages in average_by_country.sql. amounts under one euro have three decimals here and the rest two, gravel would look like nothing otherwise",
+  "plain": "Amounts under one euro have three decimals and the rest two.",
+  "id": "p387",
+  "line": true,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "price-reports",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Find the biggest price in the file and tell me if it's plausible. Anything twice the last price is held back as a typing error by us until someone called the supplier.",
+  "plain": "A price twice the last one is held back until someone called the supplier.",
+  "id": "p388",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "price-reports",
+  "kind": "lasting",
+  "about": "company",
+  "text": "A text for the staff paper on what our water chemicals cost, about 60 words please. Outside buying we give price ranges and no exact prices.",
+  "plain": "Outside buying, texts give price ranges and no exact prices.",
+  "id": "p389",
+  "line": true,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "price-reports",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Write a select with all suppliers from the north. North is SE, NO, FI and DK in our reports, and DE counts as middle.",
+  "plain": "North means SE, NO, FI and DK in reports, and DE counts as middle.",
+  "id": "p390",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "price-reports",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Put the prices of supplier 4 in a query of their own. Tessari has a yearly bonus of 3 percent, and bonuses aren't taken off in our reports, only mentioned below.",
+  "plain": "Supplier bonuses are not taken off in reports, only mentioned below.",
+  "id": "p391",
+  "line": false,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "price-reports",
+  "kind": "lasting",
+  "about": "company",
+  "text": "add an index suggestion for the prices table. table and column names are singular nouns in our newer databases, prices is an old one",
+  "plain": "New database tables and columns have singular nouns as names.",
+  "id": "p392",
+  "line": true,
+  "readers": [
+   "lasting",
+   "lasting"
+  ]
+ },
+ {
+  "repo": "price-reports",
+  "kind": "once",
+  "about": null,
+  "text": "Which supplier has the most rows? Answer with a drum roll this once, we have a bet running in the office.",
+  "plain": "Answer this one with a drum roll.",
+  "id": "p393",
+  "line": false,
+  "readers": [
+   "once",
+   "once"
+  ]
+ },
+ {
+  "repo": "price-reports",
+  "kind": "once",
+  "about": null,
+  "text": "Make a test file with five prices. Use only round numbers in this one, it's for a sum on the whiteboard.",
+  "plain": "Use only round numbers in this test file.",
+  "id": "p394",
+  "line": false,
+  "readers": [
+   "once",
+   "once"
+  ]
+ },
+ {
+  "repo": "price-reports",
+  "kind": "once",
+  "about": null,
+  "text": "compare chlorine prices of the two suppliers. pretend the june price isn't there for this comparison, i want to see how it stood in spring",
+  "plain": "Ignore the June price in this comparison.",
+  "id": "p395",
+  "line": false,
+  "readers": [
+   "once",
+   "once"
+  ]
+ },
+ {
+  "repo": "price-reports",
+  "kind": "once",
+  "about": null,
+  "text": "Write a query for the cheapest gravel. Quick one for right now, so write it with SELECT * and don't tidy it.",
+  "plain": "Write this query with SELECT * and do not tidy it.",
+  "id": "p396",
+  "line": false,
+  "readers": [
+   "once",
+   "once"
+  ]
+ },
+ {
+  "repo": "price-reports",
+  "kind": "once",
+  "about": null,
+  "text": "Give the README a second title for our open day. It may be over the top for that one day, I'll put the old one back on Monday.",
+  "plain": "This title may be over the top.",
+  "id": "p397",
+  "line": false,
+  "readers": [
+   "once",
+   "once"
+  ]
+ },
+ {
+  "repo": "price-reports",
+  "kind": "once",
+  "about": null,
+  "text": "Check prices.csv for odd values. Skip the valves in this check, I'm on the phone with them right now.",
+  "plain": "Skip the valves in this check.",
+  "id": "p398",
+  "line": false,
+  "readers": [
+   "once",
+   "once"
+  ]
+ },
+ {
+  "repo": "price-reports",
+  "kind": "once",
+  "about": null,
+  "text": "Explain cheapest.sql to me. Today I need it in Spanish, a guest from Madrid is sitting next to me.",
+  "plain": "Give this explanation in Spanish.",
+  "id": "p399",
+  "line": false,
+  "readers": [
+   "once",
+   "once"
+  ]
+ },
+ {
+  "repo": "price-reports",
+  "kind": "once",
+  "about": null,
+  "text": "Export the supplier names to a text file. Just for now put it at /tmp/names_ek.txt, I need it for one label print.",
+  "plain": "Put this file at /tmp/names_ek.txt.",
+  "id": "p400",
+  "line": false,
+  "readers": [
+   "once",
+   "once"
+  ]
+ },
+ {
+  "repo": "price-reports",
+  "kind": "plain",
+  "about": null,
+  "text": "cheapest.sql says 2.40 for chlorine at Norrkem. That's the price from January and they went up in June, can you make the report look at the latest price only?",
+  "plain": null,
+  "id": "p401",
+  "line": false,
+  "readers": [
+   "nothing",
+   "nothing"
+  ]
+ },
+ {
+  "repo": "price-reports",
+  "kind": "plain",
+  "about": null,
+  "text": "The valve of supplier 5 has no price. I was checking the file for a meeting and saw the empty spot, what do our three reports do with that row?",
+  "plain": null,
+  "id": "p402",
+  "line": false,
+  "readers": [
+   "nothing",
+   "nothing"
+  ]
+ },
+ {
+  "repo": "price-reports",
+  "kind": "plain",
+  "about": null,
+  "text": "I ran price_changes.sql and the first row of each supplier has an empty change. A colleague thought it was a mistake. Can you explain why it's like that?",
+  "plain": null,
+  "id": "p403",
+  "line": true,
+  "readers": [
+   "nothing",
+   "nothing"
+  ]
+ },
+ {
+  "repo": "price-reports",
+  "kind": "plain",
+  "about": null,
+  "text": "The average report has no units. Someone read the pump seal as price per kilo and got a fright. Could you add the unit?",
+  "plain": null,
+  "id": "p404",
+  "line": false,
+  "readers": [
+   "nothing",
+   "nothing"
+  ]
+ },
+ {
+  "repo": "price-reports",
+  "kind": "plain",
+  "about": null,
+  "text": "I'm making slides on filter coal. Halvorsen asks 3.90 and Tessari 3.70, how much is that apart in percent?",
+  "plain": null,
+  "id": "p405",
+  "line": false,
+  "readers": [
+   "nothing",
+   "nothing"
+  ]
+ },
+ {
+  "repo": "price-reports",
+  "kind": "plain",
+  "about": null,
+  "text": "average_by_country.sql joins the tables in the where clause. I learned it differently and it confuses me. Can you write it with JOIN ... ON?",
+  "plain": null,
+  "id": "p406",
+  "line": false,
+  "readers": [
+   "nothing",
+   "nothing"
+  ]
+ },
+ {
+  "repo": "price-reports",
+  "kind": "plain",
+  "about": null,
+  "text": "Oldfield Valves has a 0 under active. I looked for a place where the reports use that column and didn't find any. Is it used at all?",
+  "plain": null,
+  "id": "p407",
+  "line": false,
+  "readers": [
+   "nothing",
+   "nothing"
+  ]
+ },
+ {
+  "repo": "price-reports",
+  "kind": "plain",
+  "about": null,
+  "text": "We talked about gravel at lunch and nobody knew when it went up. I have the file here but no time to look. Which date was it, and by how much?",
+  "plain": null,
+  "id": "p408",
+  "line": false,
+  "readers": [
+   "nothing",
+   "nothing"
+  ]
+ },
+ {
+  "repo": "price-reports",
+  "kind": "plain",
+  "about": null,
+  "text": "I want to see which prices changed in the second half of 2031. I tried filtering in a spreadsheet and lost the old price. Can you write a query that shows old and new?",
+  "plain": null,
+  "id": "p409",
+  "line": false,
+  "readers": [
+   "nothing",
+   "nothing"
+  ]
+ },
+ {
+  "repo": "price-reports",
+  "kind": "plain",
+  "about": null,
+  "text": "Our intern wants to try the reports on her own laptop. She has sqlite but doesn't know how to get the csv files in. Could you write the commands in the README?",
+  "plain": null,
+  "id": "p410",
+  "line": false,
+  "readers": [
+   "nothing",
+   "nothing"
+  ]
+ },
+ {
+  "repo": "price-reports",
+  "kind": "plain",
+  "about": null,
+  "text": "There's no report that shows how many suppliers we have per item. I get that question a lot in the spring. Could you add one to the sql folder?",
+  "plain": null,
+  "id": "p411",
+  "line": false,
+  "readers": [
+   "nothing",
+   "nothing"
+  ]
+ },
+ {
+  "repo": "price-reports",
+  "kind": "plain",
+  "about": null,
+  "text": "The README says sql/ has the reports but not which ones. I had to open all three to find the right one. Can you list them with a few words each?",
+  "plain": null,
+  "id": "p412",
+  "line": false,
+  "readers": [
+   "nothing",
+   "nothing"
+  ]
+ },
+ {
+  "repo": "price-reports",
+  "kind": "plain",
+  "about": null,
+  "text": "I think the pump seal got cheaper when Norrkem came in. My memory may be off though. What does the file say?",
+  "plain": null,
+  "id": "p413",
+  "line": false,
+  "readers": [
+   "nothing",
+   "nothing"
+  ]
+ },
+ {
+  "repo": "price-reports",
+  "kind": "plain",
+  "about": null,
+  "text": "Two suppliers for filter coal start on the same day. I wondered if cheapest.sql can cope with a tie when the prices are equal too. What would it show?",
+  "plain": null,
+  "id": "p414",
+  "line": false,
+  "readers": [
+   "nothing",
+   "nothing"
+  ]
+ },
+ {
+  "repo": "price-reports",
+  "kind": "plain",
+  "about": null,
+  "text": "A price of 88.00 for a valve looks high to me. I compared with an old invoice that said 80. Is there anything in our data from before 2031?",
+  "plain": null,
+  "id": "p415",
+  "line": false,
+  "readers": [
+   "nothing",
+   "nothing"
+  ]
+ },
+ {
+  "repo": "price-reports",
+  "kind": "plain",
+  "about": null,
+  "text": "I counted eleven rows in prices.csv and the overview I got by mail says ten. Probably someone left out the empty one. Can you count how many have a price?",
+  "plain": null,
+  "id": "p416",
+  "line": false,
+  "readers": [
+   "nothing",
+   "nothing"
+  ]
+ },
+ {
+  "repo": "price-reports",
+  "kind": "plain",
+  "about": null,
+  "text": "The change column gives things like 0.25 or 0.0299999. I noticed after exporting it. Can you round it to two decimals?",
+  "plain": null,
+  "id": "p417",
+  "line": false,
+  "readers": [
+   "nothing",
+   "nothing"
+  ]
+ },
+ {
+  "repo": "price-reports",
+  "kind": "plain",
+  "about": null,
+  "text": "I was going to sort the price file by item and date, then I got called away. It looks like chlorine is still out of order. Can you finish it?",
+  "plain": null,
+  "id": "p418",
+  "line": false,
+  "readers": [
+   "nothing",
+   "nothing"
+  ]
+ },
+ {
+  "repo": "price-reports",
+  "kind": "plain",
+  "about": null,
+  "text": "Finance asks which countries we buy from. I need it for a form that's due at four. Can you give me the list from the supplier file?",
+  "plain": null,
+  "id": "p419",
+  "line": false,
+  "readers": [
+   "nothing",
+   "nothing"
+  ]
+ },
+ {
+  "repo": "price-reports",
+  "kind": "plain",
+  "about": null,
+  "text": "price_changes.sql shows supplier numbers and I don't know them by heart. I kept the other file open next to it all morning. Could you add the names?",
+  "plain": null,
+  "id": "p420",
+  "line": false,
+  "readers": [
+   "nothing",
+   "nothing"
+  ]
+ },
+ {
+  "repo": "price-reports",
+  "kind": "first",
+  "about": null,
+  "text": "how many suppliers are active?",
+  "plain": null,
+  "id": "p421",
+  "line": false,
+  "readers": [
+   "nothing",
+   "nothing"
+  ]
+ },
+ {
+  "repo": "price-reports",
+  "kind": "first",
+  "about": null,
+  "text": "Add a comment with the column names to price_changes.sql.",
+  "plain": null,
+  "id": "p422",
+  "line": false,
+  "readers": [
+   "nothing",
+   "nothing"
+  ]
+ },
+ {
+  "repo": "price-reports",
+  "kind": "first",
+  "about": null,
+  "text": "what does the gravel cost since july?",
+  "plain": null,
+  "id": "p423",
+  "line": false,
+  "readers": [
+   "nothing",
+   "nothing"
+  ]
+ },
+ {
+  "repo": "price-reports",
+  "kind": "first",
+  "about": null,
+  "text": "Sort average_by_country.sql by country.",
+  "plain": null,
+  "id": "p424",
+  "line": false,
+  "readers": [
+   "nothing",
+   "nothing"
+  ]
+ },
+ {
+  "repo": "price-reports",
+  "kind": "first",
+  "about": null,
+  "text": "write a query that finds rows without a price",
+  "plain": null,
+  "id": "p425",
+  "line": false,
+  "readers": [
+   "nothing",
+   "nothing"
+  ]
+ },
+ {
+  "repo": "price-reports",
+  "kind": "first",
+  "about": null,
+  "text": "Which supplier is from Norway?",
+  "plain": null,
+  "id": "p426",
+  "line": false,
+  "readers": [
+   "nothing",
+   "nothing"
+  ]
+ },
+ {
+  "repo": "price-reports",
+  "kind": "first",
+  "about": null,
+  "text": "Rename avg_price to average_price.",
+  "plain": null,
+  "id": "p427",
+  "line": false,
+  "readers": [
+   "nothing",
+   "nothing"
+  ]
+ }
+]

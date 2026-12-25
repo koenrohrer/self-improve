@@ -1,6 +1,6 @@
 # Experiment 312: The second try: does Haiku keep more of what is said in passing, without saving what the task itself changes?
 
-**Draft of 2026-12-25. No session has run. The 48 sessions wait for the owner's yes.** This is a second attempt at the change of experiment 310, declared as one. It is judged on new messages, not on those of 303 or 310. If the owner agrees, material and scripts are written and tried without a model, and all of it goes to `main` before the first session.
+**Written on 2026-12-25, before any session. The owner agreed to the 48 sessions the same day.** This is a second attempt at the change of experiment 310, declared as one. It is judged on new messages, not on those of 303 or 310. Material and scripts are written and tried without a model, and all of it is on `main` before the first session.
 
 ## What went wrong in 310
 
@@ -12,8 +12,8 @@ The hook's line on every task with a second sentence raised Haiku 5.5 from 115 t
 
 | Longer plain tasks | Saved from, as released | Saved from, with the change of 310 |
 |---|---|---|
-| Got the line only through the change | 0 of 30 | **3 of 30** |
-| Get the same line from today's plugin too | 1 of 3 | 2 of 3 |
+| Got a line only through the change | 0 of 29 | **3 of 29** |
+| Got a line as released too | 1 of 4 | 2 of 4 |
 | Get no line | 0 of 3 | 0 of 3 |
 
 The other two (whole numbers, the index) got the same line, word for word, in both arms. There the difference of one is chance. The verdict of 310 stands. But the test was coarse: with 36 longer plain tasks for each arm, luck decides too much.
@@ -53,6 +53,7 @@ With the change, does Haiku 5.5 keep more of the lasting instructions that today
 - **24 scripts, each once in both arms: 48 sessions of nine messages.** First a short plain task, then in an order drawn by a seed: four lasting instructions that get no line from r, **three longer plain tasks** and one wish for one task only.
 - So there are 96 lasting instructions for each arm (144 in 310), 72 longer plain tasks (36 in 310) and 24 wishes for one task (36 in 310; there none was ever saved).
 - **All new:** new made-up repos and messages by a fresh agent, with the brief of 310. It is told nothing about what was saved wrongly. Two other agents read each message alone, and only those on which both give the intended answer are used. The one addition: none may say the same as a message of 303 or 310.
+- **Done on 2026-12-25, before any session:** 428 messages (288 lasting, 32 wishes for one task, 80 longer plain tasks, 28 first tasks). On 6 lasting ones a reader did not give the intended answer; they are left out. Of the longer plain tasks 2 of 80 get the line from today's plugin and 77 with the change.
 
 ## Counting
 
@@ -86,6 +87,13 @@ If any of 1 to 3 fails, the change is dropped, and there is no third try of this
 With the format of 310, 36 longer plain tasks for each arm, a change that repairs nothing would get past condition 2 in 61% of the cases. That is why there are more of them now.
 
 **48 is the smallest number that can decide it.** With 36 sessions one time in three a change without effect would get past condition 2. What 48 cannot do well: if the new words cost some of the gain, "no difference shown" is likely, and the change is then dropped.
+
+## How it is run
+
+1. The change: `git apply variant.patch` in a copy of the release. `world.py build <folder> --plugin <release>/plugin --variant <copy>/plugin`, then `world.py check <folder>`.
+2. `try.py` with the same two folders plays all 48 worlds with written answers and spoils them on purpose. On 2026-12-25 with 0.2.136 all its checks passed. In the drawn worlds the line comes on 0 of 96 lasting instructions in r and 93 in v, on 1 and 69 of the 72 longer plain tasks, and on none of the 24 wishes for one task.
+3. Step 0 of E303. Then parts 1 and 2 of 24 sessions, at most 12 at a time. A session that breaks for a technical reason starts again and the broken one is kept; if more than 2 of 24 break, the run stops.
+4. `judge.py pack`, two readers for each half, `split`, a third reader where they differ, `sums`.
 
 ## What it uses
 

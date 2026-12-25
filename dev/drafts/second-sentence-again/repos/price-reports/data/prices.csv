@@ -1,0 +1,12 @@
+item,supplier_id,valid_from,price,unit
+chlorine,1,2031-01-01,2.40,kg
+chlorine,2,2031-01-01,2.55,kg
+chlorine,1,2031-06-01,2.65,kg
+gravel,3,2031-01-01,0.18,kg
+gravel,3,2031-07-01,0.21,kg
+filter coal,2,2031-02-01,3.90,kg
+filter coal,4,2031-02-01,3.70,kg
+pump seal,4,2031-01-01,14.50,piece
+pump seal,1,2031-03-01,15.20,piece
+valve,4,2031-01-01,88.00,piece
+valve,5,2031-05-01,,piece
