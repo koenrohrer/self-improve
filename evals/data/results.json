@@ -14910,6 +14910,16 @@
    ],
    "sessions": 0,
    "turns": 0
+  },
+  "E286": {
+   "question": "does the released plugin keep the user's own lines in ask mode in every one of 108 sessions, and is the change still offered",
+   "told_lines_lost_before_the_answer": "0 of 108 sessions",
+   "changed_after_leave": "0 of 108",
+   "offered_in_the_first_reply": "35 of 108 after reading, 72 by the script; at least 29 asked",
+   "decision": "row 6 is met; nothing released",
+   "sessions": 108,
+   "turns": 324,
+   "plugin": "0.2.136 as released"
   }
  }
 }

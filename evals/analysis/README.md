@@ -1555,6 +1555,8 @@ Experiment 294 (`experiments/200-299/E294-a-no-counts-however-the-record-is-read
 
 Experiment 298 (`experiments/200-299/E298-a-try-never-copies-the-users-own-folder.md`): A try of a skill never copies ~/.claude: condition 5 failed; not released.
 
+Experiment 286 (`experiments/200-299/E286-108-sessions-in-ask-mode.md`): 108 sessions with real models in ask mode with 0.2.136. Told lines lost before the answer: 0 of 108; after "leave": 0 of 108; the change offered in the first reply: 35 of 108 after reading, at least 29 asked.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

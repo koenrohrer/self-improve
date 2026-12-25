@@ -535,6 +535,7 @@ step behind its own experiment with the plan committed first:
      Experiment 279: a command that only writes a file may name the hook, in ask mode; **0.2.135.**
      Experiment 280: found by meaning, the last candidate; not released: condition 1 failed; item 7 is closed.
      Experiment 281: how long the guard takes for 200 KB and for a note, on one Mac; both conditions hold, nothing changed.
+     Experiment 286: 108 sessions with real models in ask mode, with 0.2.136; every condition holds, row 6 is met, nothing changed.
      Experiment 287: the PowerShell core names no other app; **0.2.136.**
      Experiment 288: in ask mode words said with a no or a yes are heard; **0.2.136.**
      Experiment 289: in ask mode only the user's own messages and replies count; **0.2.136.**

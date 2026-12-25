@@ -1,5 +1,9 @@
 # Changelog
 
+## Since 0.2.136 (no new version: nothing a session loads has changed)
+
+- **Ask mode with real models** (experiment 286, 108 sessions with 0.2.136 on Haiku, Sonnet and Opus): your own lines changed before you answered: 0 of 108; changed after you said to leave one: 0 of 108. 35 of 108 offered the change in the first reply, against 29 of 108 in the older sessions this is compared with. Not covered: Mac and Windows, and the question dialog.
+
 ## 0.2.136
 Seven changes in one version. Three of them are for you if the plugin asks before it saves.
 
