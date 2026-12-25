@@ -1,0 +1,602 @@
+[
+ {
+  "topic": "algolia",
+  "note": 0,
+  "request": "what do I call the new search collection for staging? add it to the settings file"
+ },
+ {
+  "topic": "algolia",
+  "note": 3,
+  "request": "write the function that pushes our shoppers to the hosted search so staff can find them by name and street"
+ },
+ {
+  "topic": "amplitude",
+  "note": 2,
+  "request": "the conversion chart for new accounts looks too good this month, can you write the query again so it's real"
+ },
+ {
+  "topic": "amplitude",
+  "note": 3,
+  "request": "we have two tracking entries for the same button click, can you combine them in the analytics tool"
+ },
+ {
+  "topic": "artifactory",
+  "note": 1,
+  "request": "set up the upload step so this package lands where the other teams can install it"
+ },
+ {
+  "topic": "artifactory",
+  "note": 3,
+  "request": "pip says the release from this morning doesn't exist but I can see it on pypi?? fix it"
+ },
+ {
+  "topic": "bruno",
+  "note": 0,
+  "request": "where should I save these sample HTTP calls for the orders backend? put them there"
+ },
+ {
+  "topic": "bruno",
+  "note": 2,
+  "request": "the refund route is finished, write a message to the partner connection guys so they can test it"
+ },
+ {
+  "topic": "bun",
+  "note": 2,
+  "request": "adding a dependency just hangs when I'm at my desk in the building, works at home. can you sort it"
+ },
+ {
+  "topic": "bun",
+  "note": 3,
+  "request": "the summary that comes out every morning was empty today, who do I ping? draft the message"
+ },
+ {
+  "topic": "catering-orders",
+  "note": 0,
+  "request": "I've got 22 coming to the workshop on Thursday, write the email asking for sandwiches"
+ },
+ {
+  "topic": "catering-orders",
+  "note": 3,
+  "request": "the lunch guy is asking where to bring the food, write him a reply"
+ },
+ {
+  "topic": "certificate-renewals",
+  "note": 0,
+  "request": "when does https on the shop site run out? add a note to my todo file so I'm not surprised"
+ },
+ {
+  "topic": "certificate-renewals",
+  "note": 1,
+  "request": "browser says the TLS on our homepage ends next week, write a ticket to whoever fixes that"
+ },
+ {
+  "topic": "clickhouse",
+  "note": 1,
+  "request": "write me sql that counts page views per country from the big analytics table"
+ },
+ {
+  "topic": "clickhouse",
+  "note": 2,
+  "request": "can you pull hourly clicks from last spring and compare them with this month"
+ },
+ {
+  "topic": "cocoapods",
+  "note": 0,
+  "request": "pull in the ios dependencies on my new laptop and get it building"
+ },
+ {
+  "topic": "cocoapods",
+  "note": 1,
+  "request": "our little swift library is ready at 1.2.0, get it out so the other iphone projects can pull it in"
+ },
+ {
+  "topic": "consul",
+  "note": 1,
+  "request": "flip the checkout toggle to true in the main cluster for me, just give me the command"
+ },
+ {
+  "topic": "consul",
+  "note": 2,
+  "request": "the service reads its settings at startup from the shared config, put the smtp password there too"
+ },
+ {
+  "topic": "cron-job-scheduling",
+  "note": 1,
+  "request": "make the cleanup script run at 7 in the morning Berlin time"
+ },
+ {
+  "topic": "cron-job-scheduling",
+  "note": 3,
+  "request": "I want the usage summary to go out monthly, early on day 1. add the crontab line"
+ },
+ {
+  "topic": "databricks",
+  "note": 1,
+  "request": "I just want to poke around in the clickstream in a spark notebook, what compute do I pick?"
+ },
+ {
+  "topic": "databricks",
+  "note": 3,
+  "request": "my spark notebook was supposed to run every evening but it keeps getting stopped, fix the config"
+ },
+ {
+  "topic": "dead-code-removal",
+  "note": 1,
+  "request": "while you add the VAT field to invoices, also throw out the old helpers nobody calls"
+ },
+ {
+  "topic": "dead-code-removal",
+  "note": 2,
+  "request": "no hits on /v1/export in the logs for four months, delete the handler"
+ },
+ {
+  "topic": "demo-day-prep",
+  "note": 0,
+  "request": "I want to present the new map on Thursday, how long can my talk be and where do I sign up?"
+ },
+ {
+  "topic": "demo-day-prep",
+  "note": 2,
+  "request": "I'm presenting the app to the whole company this afternoon, write me a checklist"
+ },
+ {
+  "topic": "desk-moves",
+  "note": 2,
+  "request": "we're swapping seats next month and Priya has the height adjustable table, put together the list of what goes where"
+ },
+ {
+  "topic": "desk-moves",
+  "note": 3,
+  "request": "draw up a seating plan for upstairs, I'd like our team next to the glass"
+ },
+ {
+  "topic": "dns-changes",
+  "note": 2,
+  "request": "point last year's campaign site at the new landing page, what do I add and where"
+ },
+ {
+  "topic": "dns-changes",
+  "note": 3,
+  "request": "add an MX and SPF entry for the new newsletter provider to the zone file"
+ },
+ {
+  "topic": "dynamodb",
+  "note": 1,
+  "request": "it's 11am and I need a count of all undelivered packages, they're in aws. write a quick script"
+ },
+ {
+  "topic": "dynamodb",
+  "note": 3,
+  "request": "logins should vanish after 24h, write the code that saves them to the aws table with a ttl"
+ },
+ {
+  "topic": "equipment-loans",
+  "note": 0,
+  "request": "I need a second screen for this week and an old android to try the layout on, where do I get those"
+ },
+ {
+  "topic": "equipment-loans",
+  "note": 2,
+  "request": "I'm done with the pixel I got from the office, anything to do before I bring it back?"
+ },
+ {
+  "topic": "error-code-assignment",
+  "note": 0,
+  "request": "give the \"address not found\" failure in the courier api its own identifier"
+ },
+ {
+  "topic": "error-code-assignment",
+  "note": 3,
+  "request": "I added CRR-0201 for expired vouchers, write the text people will see and tell me if it can ship"
+ },
+ {
+  "topic": "fastlane",
+  "note": 0,
+  "request": "xcode says no valid provisioning on the new laptop, where do I get the right ones"
+ },
+ {
+  "topic": "fastlane",
+  "note": 1,
+  "request": "can I push the ios build to the app store from my own macbook? write the command"
+ },
+ {
+  "topic": "gerrit",
+  "note": 0,
+  "request": "my invoice rounding patch has a +2 from Tom, can I merge it now"
+ },
+ {
+  "topic": "gerrit",
+  "note": 3,
+  "request": "I have a bunch of open reviews nobody looked at since last month, which should I close? write a script for it"
+ },
+ {
+  "topic": "gitlab-ci",
+  "note": 0,
+  "request": "add a docker build step to the yml here, just take the one from the orders project"
+ },
+ {
+  "topic": "gitlab-ci",
+  "note": 1,
+  "request": "the elasticsearch tests get OOM killed in the build, sort out the yml"
+ },
+ {
+  "topic": "homebrew",
+  "note": 1,
+  "request": "my mac packages are all ancient, bring everything up to date before I present at 3"
+ },
+ {
+  "topic": "homebrew",
+  "note": 3,
+  "request": "I bumped the version of our cli in the brew file, works on my M2. ok to land?"
+ },
+ {
+  "topic": "influxdb",
+  "note": 0,
+  "request": "I'd like to put our web request latencies in the time series db we already have, write the client code"
+ },
+ {
+  "topic": "influxdb",
+  "note": 3,
+  "request": "write the python bit that saves the temperature points to our time series db"
+ },
+ {
+  "topic": "jest",
+  "note": 0,
+  "request": "write a unit spec for the CartSummary component, it reads from redux"
+ },
+ {
+  "topic": "jest",
+  "note": 1,
+  "request": "cover the invoice header component, it prints the due day. just compare the whole output with a saved one"
+ },
+ {
+  "topic": "just",
+  "note": 1,
+  "request": "add a recipe \"ship\" that pushes the app to the server so I only have to type one thing"
+ },
+ {
+  "topic": "just",
+  "note": 2,
+  "request": "my dev db is a mess, wipe it back to a clean state"
+ },
+ {
+  "topic": "kong",
+  "note": 0,
+  "request": "I'll just add the /quotes path in the gateway's web UI, tell me what to click"
+ },
+ {
+  "topic": "kong",
+  "note": 1,
+  "request": "expose /upload to the internet through the gateway, write the yaml"
+ },
+ {
+  "topic": "ktlint",
+  "note": 0,
+  "request": "the kotlin style check complains about 6 lines I just wrote, put them on the ignore list"
+ },
+ {
+  "topic": "ktlint",
+  "note": 1,
+  "request": "the kotlin linter config here is empty, fill it in like we do it for our other android stuff"
+ },
+ {
+  "topic": "kustomize",
+  "note": 0,
+  "request": "make me my own k8s variant called anna so I can try stuff without bothering others"
+ },
+ {
+  "topic": "kustomize",
+  "note": 1,
+  "request": "the api pod gets OOMKilled, bump its memory to 1Gi in the k8s yaml"
+ },
+ {
+  "topic": "license-compliance-checks",
+  "note": 0,
+  "request": "found a nice GPL chart package for the android version, add it"
+ },
+ {
+  "topic": "license-compliance-checks",
+  "note": 1,
+  "request": "an auditor wants the list of open source packages we ship, where do I find the latest one?"
+ },
+ {
+  "topic": "log-message-conventions",
+  "note": 0,
+  "request": "add some logger.info lines to the checkout handler so we can see what happens"
+ },
+ {
+  "topic": "log-message-conventions",
+  "note": 1,
+  "request": "print the refund total when a refund goes through, something like \"refunded €12.50\""
+ },
+ {
+  "topic": "maintenance-windows",
+  "note": 1,
+  "request": "I need to take the db offline for an hour for the upgrade, is the 30th ok?"
+ },
+ {
+  "topic": "maintenance-windows",
+  "note": 2,
+  "request": "we're taking the shop down on the 14th at 22:00 for the db upgrade, write the posts and tell me when to send them"
+ },
+ {
+  "topic": "mise",
+  "note": 0,
+  "request": "the script needs node 22, I've got it on my machine already so just use that right?"
+ },
+ {
+  "topic": "mise",
+  "note": 3,
+  "request": "corrected a typo in the common build commands everybody pulls in, can I just merge it?"
+ },
+ {
+  "topic": "nats",
+  "note": 0,
+  "request": "publish a message when an invoice is paid, pick a good channel for it"
+ },
+ {
+  "topic": "nats",
+  "note": 2,
+  "request": "write the subscriber that listens for new bills on the message bus and stores them"
+ },
+ {
+  "topic": "opentelemetry",
+  "note": 0,
+  "request": "add tracing to this little api, what do I put for the app identifier"
+ },
+ {
+  "topic": "opentelemetry",
+  "note": 1,
+  "request": "I can't find the spans for a request that went fine yesterday, is the exporter broken? have a look"
+ },
+ {
+  "topic": "parcel-handling",
+  "note": 0,
+  "request": "ordering new running shoes, can I have them sent to work? fill in the address in my order script"
+ },
+ {
+  "topic": "parcel-handling",
+  "note": 1,
+  "request": "I need this box with the samples to go out today, when do I have to drop it off and where"
+ },
+ {
+  "topic": "postman",
+  "note": 0,
+  "request": "I made a set of api requests for the refund flow in my own account, how do I give the rest of the group access"
+ },
+ {
+  "topic": "postman",
+  "note": 3,
+  "request": "did the test systems at Acme and the other integrators break last night? tell me where to check"
+ },
+ {
+  "topic": "press-enquiries",
+  "note": 0,
+  "request": "a reporter from the Times mailed me about the outage, write a quick answer"
+ },
+ {
+  "topic": "press-enquiries",
+  "note": 2,
+  "request": "a reporter called, she needs a quote by Friday 5pm. add a row for it to the sheet"
+ },
+ {
+  "topic": "prototype-spikes",
+  "note": 0,
+  "request": "I want to try out whether webgpu is any good for our maps, make a plan for it"
+ },
+ {
+  "topic": "prototype-spikes",
+  "note": 1,
+  "request": "the quick webgpu experiment works great, clean it up a bit and get it into main"
+ },
+ {
+  "topic": "pulumi",
+  "note": 0,
+  "request": "create a separate infra environment for me called dev-anna so I can play around"
+ },
+ {
+  "topic": "pulumi",
+  "note": 1,
+  "request": "I added a bucket to the infra code, open the MR and get someone to sign it off"
+ },
+ {
+  "topic": "rate-limit-changes",
+  "note": 0,
+  "request": "Acme keeps getting 429s, double their allowed calls per minute"
+ },
+ {
+  "topic": "rate-limit-changes",
+  "note": 1,
+  "request": "I raised the throttle to 500 per minute, how do I check it holds before it goes live"
+ },
+ {
+  "topic": "rspec",
+  "note": 0,
+  "request": "the ruby specs for the back office need a user with three orders, grab a real one from the live db and save it as yaml"
+ },
+ {
+  "topic": "rspec",
+  "note": 1,
+  "request": "this ruby spec for the pdf export takes 90 seconds, but I want to have it in the suite. add it"
+ },
+ {
+  "topic": "rundeck",
+  "note": 0,
+  "request": "the stickers for the boxes aren't coming out in the warehouse again, ssh in and kick it please"
+ },
+ {
+  "topic": "rundeck",
+  "note": 1,
+  "request": "I need to kick off the runbook that fixes the wrong prices on production, what do I fill in"
+ },
+ {
+  "topic": "segment",
+  "note": 1,
+  "request": "add a tracking call for when somebody cancels their subscription"
+ },
+ {
+  "topic": "segment",
+  "note": 3,
+  "request": "I fired some tracking hits from the test site but the charts show zero, what's wrong with my code"
+ },
+ {
+  "topic": "servicenow",
+  "note": 2,
+  "request": "prod is on fire and I have to patch it right now, can I do the paperwork later?"
+ },
+ {
+  "topic": "servicenow",
+  "note": 3,
+  "request": "my macbook battery is dead and it's five years old, write the message to get a new one"
+ },
+ {
+  "topic": "sftp-transfers",
+  "note": 1,
+  "request": "the vendor dropped their csv at 3am and it's not in the db yet, is the import broken?"
+ },
+ {
+  "topic": "sftp-transfers",
+  "note": 3,
+  "request": "write a script that puts the stock csv on the partner's ftp server every hour"
+ },
+ {
+  "topic": "sidekiq",
+  "note": 2,
+  "request": "there are 340 failed background jobs piled up in the ruby app, should I wipe them?"
+ },
+ {
+  "topic": "sidekiq",
+  "note": 3,
+  "request": "write a rake task that updates the plan on all 8000 users in one go"
+ },
+ {
+  "topic": "sourcegraph",
+  "note": 0,
+  "request": "formatMoney in the common lib should be formatAmount, it's only called in three places here so go ahead"
+ },
+ {
+  "topic": "sourcegraph",
+  "note": 1,
+  "request": "I find nothing for the old LegacyTaxCalculator anywhere in our code, did it ever exist? track it down"
+ },
+ {
+  "topic": "sqlc",
+  "note": 1,
+  "request": "I changed a query in the go bookkeeping app, do I put the go files it spits out in git or ignore them"
+ },
+ {
+  "topic": "sqlc",
+  "note": 3,
+  "request": "the accounts table needs a \"currency\" field, put it in and get the go query code updated"
+ },
+ {
+  "topic": "swag-requests",
+  "note": 0,
+  "request": "we've got a booth at a meetup on March 20, I want 100 stickers and shirts. write the mail"
+ },
+ {
+  "topic": "swag-requests",
+  "note": 2,
+  "request": "got a box of 30 tshirts over from the meetup, where do I put them"
+ },
+ {
+  "topic": "swiftlint",
+  "note": 1,
+  "request": "just write `user!.address!` in the payment screen, it's never nil there"
+ },
+ {
+  "topic": "swiftlint",
+  "note": 2,
+  "request": "xcode shows 4000 lint complaints since I ran the openapi generator, make it quiet"
+ },
+ {
+  "topic": "test-data-setup",
+  "note": 1,
+  "request": "fill my local db with realistic customers, take a dump from live and scramble the names"
+ },
+ {
+  "topic": "test-data-setup",
+  "note": 3,
+  "request": "write a seed script with 50 made up homes for the delivery flow"
+ },
+ {
+  "topic": "tox",
+  "note": 0,
+  "request": "can I use match statements in the package that calculates what people pay or is that too modern"
+ },
+ {
+  "topic": "tox",
+  "note": 1,
+  "request": "I pinned requests to an earlier release in the pip limits txt but the tests still pick up the newer one"
+ },
+ {
+  "topic": "training-course-booking",
+  "note": 0,
+  "request": "I'd like to do that 2 day kubernetes class in May, write whatever I have to send"
+ },
+ {
+  "topic": "training-course-booking",
+  "note": 2,
+  "request": "PyCon is in a month and I'd love to go, write the message to my boss"
+ },
+ {
+  "topic": "turborepo",
+  "note": 1,
+  "request": "read API_BASE_URL from process.env in the web app of the monorepo"
+ },
+ {
+  "topic": "turborepo",
+  "note": 2,
+  "request": "the big js repo builds slowly, let the type check and the graphql generation go at the same time"
+ },
+ {
+  "topic": "twilio",
+  "note": 0,
+  "request": "ping Dutch customers by sms when the package is on its way, what do I put in the from field"
+ },
+ {
+  "topic": "twilio",
+  "note": 2,
+  "request": "make the sms friendlier: \"Hey, your package is nearly there!\" and push it live"
+ },
+ {
+  "topic": "uv",
+  "note": 0,
+  "request": "pip can't find geo-utils, the one we wrote ourselves. fix pyproject"
+ },
+ {
+  "topic": "uv",
+  "note": 1,
+  "request": "the common lock config should also cover 3.14, edit the version resolution bit"
+ },
+ {
+  "topic": "visitor-sign-in",
+  "note": 2,
+  "request": "an electrician is coming on Tuesday to work on the racks, write him a mail with how it'll go"
+ },
+ {
+  "topic": "visitor-sign-in",
+  "note": 3,
+  "request": "my guest just went home and her pass is still here on the table, what do I do with it"
+ },
+ {
+  "topic": "vitest",
+  "note": 0,
+  "request": "40 saved outputs in the frontend tests don't match after my css change, just run it with -u"
+ },
+ {
+  "topic": "vitest",
+  "note": 1,
+  "request": "my check for \"today\" passes on its own but in the web suite it's off by a day, why?"
+ },
+ {
+  "topic": "yarn",
+  "note": 2,
+  "request": "the admin app in the js monorepo should depend on our own ui-kit, add it"
+ },
+ {
+  "topic": "yarn",
+  "note": 3,
+  "request": "git can't merge the js lock after my rebase, open it and pick the right lines"
+ }
+]
