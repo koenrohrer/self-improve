@@ -1,6 +1,6 @@
 # Scoreboard: one number per feature
 
-**Draft of 2026-12-25, for the owner.** Written at 0.2.135 from results already recorded, and brought up to 0.2.136 the same day; nothing was run for it. E143 means experiment 143, in `evals/analysis/experiments/`.
+**Draft of 2026-12-25, for the owner.** Written at 0.2.135 from results already recorded, and brought up to 0.2.136 the same day; nothing was run for that. Experiment 301, the first run it asked for, was added on 2026-12-25. E143 means experiment 143, in `evals/analysis/experiments/`.
 A value holds for the version beside it, not for today's: most were counted with stand-in sessions on made-up repos, and none with real users. "By script" means that no model took part.
 
 ## The board
@@ -9,7 +9,8 @@ A value holds for the version beside it, not for today's: most were counted with
 |---|---|---|---|---|
 | **Saving notes** | Of lasting instructions given in passing with a task, without a word like "always": how many are kept at once | Sonnet 5.5: 23 of 35. Haiku 5.5: 31 of 70. Opus: no value | 0.2.48 to 0.2.49: E6, E4 and E8 | One more sentence: more kept on Haiku (31 against 22 of 70), not shown on Sonnet (26 against 23 of 35). Two other wordings did nothing (E5) |
 | | *Must not get worse:* notes saved where nothing was a rule | 4 of 28 sessions | 0.2.92: E123 | 11 of 28 before |
-| **Bringing notes back** | With sixty topics, a request that names neither the topic nor its words: is the rule applied | 4 of 16 (Haiku 0 of 6, Sonnet 2 of 6, Opus 2 of 4) | 0.2.102: E143 | Pinned topics: 16 of 16, but the user has to pin them. Example requests beside each note came later, in 0.2.133, and were never tried with sessions |
+| **Bringing notes back** | With 30 topics and 120 notes, a request that shares no word with its note: is the note followed | 32 of 36 (Haiku 5.5 8 of 12, Sonnet 5.6 12 of 12, Opus 5.6 12 of 12) | 0.2.136: E301 | A stand-in of the own memory: 29 of 36, no difference shown. With no memory 0 of 12 |
+| | With sixty topics and 720 notes, without example requests | 4 of 16 (Haiku 0 of 6, Sonnet 2 of 6, Opus 2 of 4) | 0.2.102: E143 | Pinned topics: 16 of 16, but the user has to pin them. Not counted again since notes have example requests (0.2.133) |
 | | *By script:* of 100 requests that share no word with their note, how many bring it up | 60 to 69 with Opus's examples, 66 to 73 with Sonnet's | 0.2.134: E272, E273, E280 | Three more tries missed their bar; that line is closed (row 7) |
 | **Skills** | Of the steps a user added to a routine, how many are done the next time | 22 of 24; with nothing kept 7 of 24 | 0.2.90: E121 | 23 of 24 with the change that became 0.2.91 |
 | | Repeated requests that become a skill | 19 of 19 on each of three models | 0.2.82: E99 | **Not known since 0.2.132**, which has every new skill tried first: the test was stopped by a fault of the harness (E247) |
@@ -32,7 +33,7 @@ A value holds for the version beside it, not for today's: most were counted with
 | A colleague using what was shared with the team | 10.5 of 15 | 0 of 15 | 0.2.90, E119 |
 | Steps added to a routine, done the next time | 22 of 24 | 7 of 24 | 0.2.90, E121 |
 
-**2. Against that own memory there is one comparison** (E224, 0.2.125, Sonnet 5.6, 40 stand-in sessions each). The own memory was played from its documentation, so this is not the real one.
+**2. Against that own memory there are two comparisons.** In both the own memory was played from its documentation, so this is not the real one. The first is E224 (0.2.125, Sonnet 5.6, 40 stand-in sessions each):
 
 | | Own memory | Plugin |
 |---|---|---|
@@ -44,6 +45,8 @@ A value holds for the version beside it, not for today's: most were counted with
 
 No difference is shown on the main count. The other rows lean to the plugin, but no test was planned for them. The misses in corrections, undo and the other repo all come from 5 of 8 worlds in which Claude asked a question that the scripted user never answers; a real user would have answered. The last two rows are things the own memory is not built to do.
 
+**The second comparison** (E301, 0.2.136, three models, 36 stand-in sessions each) asked whether one of 120 notes comes back when a request needs it: 32 of 36 with the plugin, 29 of 36 with the own memory. No difference is shown.
+
 **So a benefit over Claude Code as people have it is not yet shown.** The most likely places are other repos, corrections, routines and the team, and nobody has compared the last two.
 
 **3. The numbers about daily use are old.** The last full scripted week ran on 0.2.82 to 0.2.84 (E99, E100, E103), on Haiku 5.5, Sonnet 5.5 and Opus 5.5. Most work since 0.2.112 went into the guard, ask mode, Windows and speed, and was counted by script. Whether saving, bringing back and skills still do as well is not known.
@@ -52,7 +55,7 @@ No difference is shown on the main count. The other rows lean to the plugin, but
 
 In this order. Each starts by measuring today's version, with Claude Code's own memory (the stand-in) as a second arm, so that the first run also answers point 1.
 
-1. **Bringing notes back.** The lowest value on the board, on what the plugin is for: a note that does not come back has to be said again. First run: E143's sixty topics and new requests, on the current version, where notes have example requests. The word matching has had its tries, so if the value is still low the next change should be of another kind.
+1. **Bringing notes back. Measured (E301): 32 of 36, over the bar of 29 that was set before, so nothing is changed and number 2 is next.** What stays open: Haiku misses a third, and sixty topics or more were not counted again.
 2. **Keeping what is said in passing.** When last counted, Sonnet lost a third at the moment it was said and Haiku more than half. The look back finds part of it later (27 of 39 on Haiku, 6 of 12 on Sonnet, E7). First run: new instructions on the current version and models, with the wrong saves counted beside them.
 3. **Skills from repeats.** Where it works the gain is large, but since 0.2.132 changed how a skill is made, nobody has counted whether sessions still make one. First run: E247's question again, with a harness that lets a session keep its own record.
 
