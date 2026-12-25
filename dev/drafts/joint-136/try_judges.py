@@ -20,9 +20,9 @@ def line(job, part, change, **want):
     def f(logs, ends):
         out = []; hit = 0
         for l in logs[job].splitlines(True):
-            if '{"part"' in l:
-                i = l.index('{"part"'); d = json.loads(l[i:])
-                if d["part"] == part and all(d.get(k) == v for k, v in want.items()) and not hit: hit = 1; change(d); l = l[:i] + json.dumps(d) + "\n"
+            if '{"part"' in l or '{"arm"' in l:
+                i = l.index('{"part"' if '{"part"' in l else '{"arm"'); d = json.loads(l[i:])
+                if d.get("part") == part and all(d.get(k) == v for k, v in want.items()) and not hit: hit = 1; change(d); l = l[:i] + json.dumps(d) + "\n"
             out.append(l)
         assert hit, (job, part); logs[job] = "".join(out)
     return f
