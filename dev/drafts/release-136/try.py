@@ -37,6 +37,8 @@ for kind in ("all", "left"):
     p = to / "judge-290-1.txt"; p.write_text(p.read_text().replace("condition 6, the 200 KB", "condition 8: yes, a build log of 130 KB, v at most macos-15 bash 1.9 times, windows-2025 pwsh 1.2 times as long as r\n   macos-15 1 bash, no name: r 1.2 s, v 2.3 s, slowest 2.4; r said allowed, v allowed\ncondition 6, the 200 KB").replace("condition 6, the 200", "condition 9: yes, of 1000 texts r stops 400 and v 420; stopped by r and not by v: 0\ncondition 6, the 200").replace("1 TO 5 HOLD", json.loads((TREE / "dev/drafts/joint-136/pieces.json").read_text())["pieces"]["290"]["ends"]))
     (to / "judge-293-1.txt").write_text(S293 if kind != "left" else S293.replace("condition 4: yes", "condition 4: NO").replace("1 TO 5 HOLD", "FAILED: 4")); (to / "timing-v").write_text(timing(1100)); (to / "timing-r").write_text(timing(1098))
     (to / "judge-294-1.txt").write_text(S294); (to / "judge-298-1.txt").write_text(S298)
+    sys.path.insert(0, str(TREE / "dev/drafts/joint-136")); import judge as J
+    for w in J.checks(TREE, to / "logs-1")[1]: assert w.endswith(": no whole log"), w; (to / "logs-1" / (w[:-14] + ".txt")).write_text("made up\nCleaning up orphan processes\n"); print("made-up log:", w[:-14])
     fill = {"tree": tree, "judged": to, "timing v": to / "timing-v", "timing r": to / "timing-r", "rehearsal": "", "294 trials": "Two trials, made up.", "298 trials": "One trial, made up."}
     if kind == "left": fill.update({"left out": "293", "stack": re.search(r'(?m)^    293: dict\(draft="id-in-path", r="(\w+)"', (TREE / "dev/drafts/joint-136/count.py").read_text())[1], "checks run": "1", "checks": "1329 1317 157 1265"})
     out, k = [], 90
