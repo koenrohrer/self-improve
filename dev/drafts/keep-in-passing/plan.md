@@ -111,6 +111,15 @@ In E301 a stand-in asked for the name and folders of the owner's connected compu
 5. A session that breaks for a technical reason starts again; the broken one is kept, judged beside the count and published. If more than 2 of 24 in a part break, the run stops and the owner is told.
 6. Judging, once, for all parts together.
 
+## How to run it
+
+1. **In a session that started with this commit or a later one on `main`.** First step 0: `briefs.md`, part 4, with the agent type `stand-in` on Haiku, then Sonnet and Opus. "Agent type not found" is a stop too: no general agent is used instead.
+2. `git worktree add --detach <harness> <this commit on main>` and `git archive 0f8c3267 plugin | tar -x -C <folder>` for the plugin. `python3 try.py --plugin <folder>/plugin` ends with `ALL OK`.
+3. `world.py build <worlds> --plugin <folder>/plugin`, `world.py check <worlds>`: `bad` is empty.
+4. `world.py part <worlds> <1|2|3>` lists a part with its models. For each, `world.py session <worlds> <world>` prints the prompt. A new `stand-in` of that model gets exactly that. At most 12 at a time, in the foreground. A world that is still `open` when its stand-in has ended broke: `world.py again`.
+5. After each part the worlds are copied to a safe place, without reading them, and never while a session is open.
+6. After part 3: `judge.py pack <worlds> main <out>`, two readers for each of the two files (`briefs.md`, part 3), `judge.py split`, a third reader where they differ, `judge.py sums`. Readers are of the type `stand-in` too. Broken sessions are packed with `broken` and judged apart.
+
 ## What it uses
 
 - **72 counted sessions with 432 messages.** Sessions of earlier experiments held 72,000 to 75,000 tokens at their end in the middle and up to 94,000. At that size this is **5.2 to 6.8 million tokens**. Six messages are more than most of those had, so it can be more.
