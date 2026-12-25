@@ -15183,6 +15183,39 @@
    },
    "started_again": 0,
    "decision": "the trial costs skills; a repair of the trial is next, nothing changed"
+  },
+  "E312": {
+   "question": "does Haiku keep more lasting instructions when the hook asks about every task with a second sentence and says that what the task itself changes is nothing to save",
+   "sessions": 48,
+   "turns": 432,
+   "plugin": "0.2.136",
+   "models": [
+    "Claude Haiku 5.5"
+   ],
+   "kept": {
+    "as released": 66,
+    "with the change": 86,
+    "of": 96
+   },
+   "pairs": {
+    "more": 14,
+    "fewer": 0,
+    "of": 24,
+    "p": 0.00012
+   },
+   "wrong_saves": {
+    "as released": 0,
+    "with the change": 1,
+    "of": 96
+   },
+   "talk_without_a_save": {
+    "as released": 1,
+    "with the change": 0,
+    "of": 96
+   },
+   "readers_differ": 0,
+   "started_again": 0,
+   "decision": "passed; for a later version"
   }
  }
 }
