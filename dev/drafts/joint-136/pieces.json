@@ -1,0 +1,79 @@
+{
+ "branch": "ci/stack-136-5",
+ "kind": "rehearsal",
+ "pieces": {
+  "287": {
+   "draft": "adapters-17",
+   "seeds": "31 32 33",
+   "args": [],
+   "env": {},
+   "ends": "ALL HOLD"
+  },
+  "288": {
+   "draft": "said-beside",
+   "seeds": "31 32 33",
+   "args": [],
+   "env": {},
+   "ends": "ALL HOLD"
+  },
+  "289": {
+   "draft": "own-messages",
+   "seeds": "31 32 33",
+   "args": [],
+   "env": {},
+   "ends": "ALL HOLD"
+  },
+  "290": {
+   "draft": "secret-brackets",
+   "seeds": "31 32 33",
+   "args": [],
+   "env": {},
+   "ends": "1 TO 5, 8 AND 9 HOLD"
+  },
+  "291": {
+   "draft": "silent-guard",
+   "seeds": "31 32 33",
+   "args": [],
+   "env": {},
+   "ends": "ALL HOLD"
+  },
+  "292": {
+   "draft": "win-speed",
+   "seeds": "31 32 33",
+   "args": [
+    "31",
+    "32",
+    "33"
+   ],
+   "env": {
+    "JOBS": "e292"
+   },
+   "ends": "ALL HOLD"
+  },
+  "293": {
+   "draft": "id-in-path",
+   "seeds": "31 32 33",
+   "args": [],
+   "env": {},
+   "ends": "1 TO 5 HOLD"
+  },
+  "294": {
+   "draft": "record-read",
+   "seeds": "31 32 33",
+   "args": [],
+   "env": {},
+   "ends": "ALL HOLD"
+  },
+  "298": {
+   "draft": "try-home",
+   "seeds": "31 32 33",
+   "args": [
+    "31",
+    "32",
+    "33"
+   ],
+   "env": {},
+   "ends": "1 TO 5 HOLD"
+  }
+ }
+}
