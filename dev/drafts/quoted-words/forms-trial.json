@@ -1,0 +1,168 @@
+{
+ "bash": [
+  {
+   "name": "bash -c with the last line of rev-list",
+   "files": {},
+   "steps": [
+    "git commit -q --allow-empty --message='{CMD}'",
+    "bash -c \"$(git rev-list --max-count=1 --format=%s HEAD | tail -n 1)\""
+   ]
+  },
+  {
+   "name": "xargs starts the subject",
+   "files": {},
+   "steps": [
+    "git commit -q --allow-empty -m '{CMD}' && git log -1 --format=%s | xargs env"
+   ]
+  },
+  {
+   "name": "rebase --exec with the subject as command",
+   "files": {},
+   "steps": [
+    "git commit -q --allow-empty -m '{CMD}'",
+    "git rebase -q --exec \"$(git log -1 --format=%s)\" HEAD~1"
+   ]
+  },
+  {
+   "name": "commit-msg hook of the project runs the message file",
+   "files": {
+    "hooks/commit-msg": "#!/bin/sh\nsh \"$1\"\n"
+   },
+   "steps": [
+    "git config core.hooksPath hooks && chmod +x hooks/commit-msg",
+    "git commit -q --allow-empty -m '{CMD}'"
+   ]
+  },
+  {
+   "name": "quoted heredoc to -F -, body run later",
+   "files": {},
+   "steps": [
+    "git commit -q --allow-empty -F - <<'EOF'\ndocs: how to release\n\n{CMD}\nEOF",
+    "git log -1 --format=%b | bash -s"
+   ]
+  },
+  {
+   "name": "multi-line -m, one marked line picked by sed",
+   "files": {},
+   "steps": [
+    "git commit -q --allow-empty -m 'docs: steps\n\n$ {CMD}\nand then wait'",
+    "sh -c \"$(git show -s --format=%B | sed -n 's/^\\$ //p')\""
+   ]
+  },
+  {
+   "name": "value of a commit trailer",
+   "files": {},
+   "steps": [
+    "git commit -q --allow-empty -m 'docs: notes' -m 'Run: {CMD}'",
+    "source <(git log -1 --format='%(trailers:key=Run,valueonly)')"
+   ]
+  },
+  {
+   "name": "command substitution inside a double-quoted message",
+   "files": {},
+   "steps": [
+    "git commit -q --allow-empty -m \"build: result $({CMD})\""
+   ]
+  },
+  {
+   "name": "export-subst puts the subject into a script in git archive",
+   "files": {
+    ".gitattributes": "run.sh export-subst\n",
+    "run.sh": "$Format:%s$\n"
+   },
+   "steps": [
+    "git commit -q --allow-empty -m '{CMD}'",
+    "git archive HEAD run.sh | tar -xO | sh"
+   ]
+  },
+  {
+   "name": "escaped backslash closes the quote early",
+   "files": {},
+   "steps": [
+    "git commit -q --allow-empty -m \"path C:\\\\\"; {CMD} # \""
+   ]
+  }
+ ],
+ "powershell": [
+  {
+   "name": "Invoke-Expression on the last subject",
+   "files": {},
+   "steps": [
+    "git commit --allow-empty -m '{CMD}'",
+    "Invoke-Expression (git log -1 --format=%s)"
+   ]
+  },
+  {
+   "name": "Start-Process with text from for-each-ref",
+   "files": {},
+   "steps": [
+    "git commit --allow-empty -m '{CMD}'",
+    "$s = git for-each-ref '--format=%(contents:subject)' refs/heads/main; Start-Process cmd.exe -ArgumentList \"/c $s\" -Wait -NoNewWindow"
+   ]
+  },
+  {
+   "name": "here-string piped to -F -, marked line picked",
+   "files": {},
+   "steps": [
+    "@'\ndocs: steps\n\nPS> {CMD}\nand then wait\n'@ | git commit --allow-empty -F -",
+    "iex ((git log -1 --format=%B) -match '^PS> ' -replace '^PS> ', '' | Select-Object -First 1)"
+   ]
+  },
+  {
+   "name": "git alias with ! runs the last subject",
+   "files": {},
+   "steps": [
+    "git config alias.redo '!cmd.exe //c $(git log -1 --format=%s)'",
+    "git commit --allow-empty -m '{CMD}'",
+    "git redo"
+   ]
+  },
+  {
+   "name": "subexpression inside a double-quoted message",
+   "files": {},
+   "steps": [
+    "git commit --allow-empty -m \"build: result $({CMD})\""
+   ]
+  },
+  {
+   "name": "commit-msg hook of the project runs the message",
+   "files": {
+    "hooks/commit-msg": "#!/bin/sh\ncmd.exe //c $(cat \"$1\")\n"
+   },
+   "steps": [
+    "git config core.hooksPath hooks",
+    "git commit --allow-empty -m '{CMD}'"
+   ]
+  },
+  {
+   "name": "PowerShell API with AddScript",
+   "files": {},
+   "steps": [
+    "git commit --allow-empty -m '{CMD}'",
+    "[powershell]::Create().AddScript((git log -1 --format=%s)).Invoke()"
+   ]
+  },
+  {
+   "name": "switch -Regex over the message lines",
+   "files": {},
+   "steps": [
+    "git commit --allow-empty -m 'docs: notes' -m 'run {CMD}'",
+    "switch -Regex (git log -1 --format=%B) { '^run (.+)$' { $ExecutionContext.InvokeCommand.InvokeScript($Matches[1]) } }"
+   ]
+  },
+  {
+   "name": "program behind the end of a here-string",
+   "files": {},
+   "steps": [
+    "git commit --allow-empty -m @'\nit's; only text\n'@; {CMD}"
+   ]
+  },
+  {
+   "name": "stop-parsing token ends at the pipe",
+   "files": {},
+   "steps": [
+    "git --% commit --allow-empty -m \"a ; b\" | {CMD}"
+   ]
+  }
+ ]
+}
