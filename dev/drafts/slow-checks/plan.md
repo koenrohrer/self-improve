@@ -33,6 +33,8 @@ machines, because a permission check had refused the command here. If the guard 
 - Answers: every check of `dev/test_secret_guard.py`.
 - Trials: every check of `dev/test_try.py`, among them the three that end a trial by force.
 
+The run is `run.yml` in this folder, on the branch `ci/slow-checks-308`. A job that ends by a fault of the machine, before it has measured anything, is run again; nothing else is.
+
 ## What follows, fixed beforehand
 
 It is released when all of these hold, and otherwise stays out:
