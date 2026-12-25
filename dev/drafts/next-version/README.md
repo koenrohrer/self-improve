@@ -21,6 +21,21 @@ Written on 2026-12-25. Nothing here is counted. The join is the branch `side/nex
 
 The four other commits are kept on `side/next-arms`. They are made from the join by taking the change back, and anew whenever the plugin of the join changes. No condition and no limit was touched by this.
 
+**The commits of the count:** the released 0.2.136 is `0f8c3267`; the join `c5c98402` (later commits of `side/next-join` change nothing in `plugin/`); the join without 295 `1da845b9`, without 300 `72f59740`, without 297 and 300 `809ddbd3`, with 7 seconds `47c02582`.
+
+## The trials, all on GitHub's machines
+
+| Trial | Run | Join | Seeds | What it showed |
+|---|---|---|---|---|
+| 1 | 51766597353 | `260b93af` | 4 to 6, 51 to 53 | Faults in the join and in the probes, and arms that answered for a neighbour (table above). Repaired. |
+| 2 | 51779710954 | `47471554` | 7 to 9, 51 to 53 | 298, 295, 296 and 305 hold. 290 fails condition 5: on a Mac the end of a turn took 5.5 ms longer, the limit is 5. bash 3.2 of the Mac could not read one line of the join. 297 and 300 gave no result, as one commit was missing on GitHub. Repaired. |
+| 3 | 51787087064 | `b12f20bb` | 4 to 6, 51 to 53 | 298, 290, 295, 296, 297 and 305 hold. 299 fails condition 6: PowerShell 5.1 took 350 ms longer in a session of 400 messages, the limit is 300; and condition 2, as its probe had too few cases for PowerShell. 300 fails condition 4 through its probe. Repaired. |
+| 4 | 51797486145 | `c5c98402` | 1 to 3, 51 to 53 | All eight hold in every condition that a trial can answer: 163 of 164 jobs passed, and `docs` failed only over the number of checks in the changelog, which is written at the release. Not answered: condition 6 of 304 and 295 (a quiet Mac), condition 8 of 299 (the sealed phrases). The judges of 305, 299, 297 and 300 said NO to the script checks, because they took the jobs of their neighbours for script checks and missed them; repaired after this trial, before the count. |
+
+No limit was changed after a trial. What was changed is the plugin, the probes and which commit is r.
+
+**Seen beside the plans: the end of a turn in PowerShell.** Condition 5 of 304 measures the end of a turn in Git Bash only. In PowerShell a turn in which nothing changed takes 141 to 185 ms longer than in 0.2.136, which itself takes 354 to 529 ms (run 51802760914, `c5c98402` alone, 5.1 and 7, two seeds, 15 pairs each; 0.2.136 against itself: 2 to 6 ms; Git Bash: 4 ms). That is over the 40 ms the plan allows for Windows, where nobody had measured. The cause is `7fd39e60`: PowerShell now reads every note at the end of each turn, so that a value taken out by hand leaves the record. It is in the background, so nobody waits for it. It stays in this version and is named in `docs/limits.md`; experiment 306 looks at the dates first, in the version after.
+
 The plans, probes and judges are on `main` before the count. Then one count, judged once.
 
 Count seeds, none used so far: 295: 8304 to 8306. 296: 7421 to 7423 (large projects) and 7431 to 7433 (Windows without Git Bash). 297: 9701 to 9703. 299: 8991 to 8993. 300: 9711 to 9713. 305: 9721 to 9723. 307: 7441 to 7443. 304: 8331 to 8333.

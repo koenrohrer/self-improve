@@ -6,6 +6,7 @@
   python3 dev/check.py agents lock  only the sections whose title or text has one of these words
   python3 dev/check.py --map        note which functions of the scripts each section runs, for --changed
   ... --times                       also print how long each section took
+  ... --shard 2/3                   the second of three parts of them, for three machines side by side. Together the parts are always all of it
 
 A section may use names an earlier one made. Those statements are run again first (found from the names, see before()), and what they
 check is not counted. A section with a time limit that fails beside the others is run again alone, and that run decides.
@@ -155,13 +156,14 @@ def make_map(p):
     m["runs"] = runs; MEMORY.write_text(json.dumps(m, indent=1)); shutil.rmtree(top, ignore_errors=True)
     print(f"noted the functions of {len(runs)} sections"); return 0
 
-def main(words, times=False, save=None, changed=False, si=False):
+def main(words, times=False, save=None, changed=False, si=False, shard="1/1"):
     p = Parts(); t0 = time.time(); m = memory()
     todo = [k for k in p.own if not words or any(w.lower() in (p.title[k] + "\n" + p.text(k)).lower() for w in words)]
     if changed:
         some, why = touched(p); todo = list(p.own) if some is None else some
         print("because of", "; ".join(why) or "nothing: no change since the last commit")
         if not todo: return 0
+    i, n = map(int, shard.split("/")); todo = todo[i - 1::n]
     todo.sort(key=lambda k: -m["seconds"].get(p.title[k], 1))          # the longest first
     out = run(todo, max(2, (os.cpu_count() or 4) - 2)); again = []
     for i, r in enumerate(out):
@@ -182,5 +184,5 @@ if __name__ == "__main__":
     a = sys.argv[1:]
     if a[:1] == ["--section"]: worker(int(a[1])); sys.exit(0)
     if a[:1] == ["--map"]: sys.exit(make_map(Parts()))
-    save = a.pop(a.index("--save") + 1) if "--save" in a else None
-    sys.exit(main([x for x in a if not x.startswith("--")], "--times" in a, save, "--changed" in a, "--si" in a))
+    save, shard = (a.pop(a.index(x) + 1) if x in a else None for x in ("--save", "--shard"))
+    sys.exit(main([x for x in a if not x.startswith("--")], "--times" in a, save, "--changed" in a, "--si" in a, shard or "1/1"))
