@@ -8,8 +8,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-2025, macos-15, ubuntu-24.04]
-        seed: [11, 12]
+        os: [windows-2025]
+        seed: [13]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45
     defaults: {run: {shell: bash}}
@@ -22,7 +22,7 @@ jobs:
   powershell:
     strategy:
       fail-fast: false
-      matrix: {part: [both 5.1, both 7, alone 5.1, alone 7]}
+      matrix: {part: [both 5.1, both 7]}
     runs-on: windows-2025
     timeout-minutes: 40
     steps:

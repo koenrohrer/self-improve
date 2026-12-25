@@ -74,13 +74,13 @@ def series(shell, seed):      # -> what happened, counted, and what is wrong
             got[arm] = dict(out=out, err=err, s=s, did=bool(DID.search(out)), lost=lost, files=w.bytes())
         if order[1] == "r": rm(w.t / "old"); w.now.rename(w.t / "old"); (w.t / "v").rename(w.now)
         for x in ("r", "old"): rm(w.t / x)
-        R, V = got["r"], got["v"]; C["commands"] += 1; C["did"] += V["did"]; C["r lost"] += bool(R["lost"]); C["v lost"] += bool(V["lost"]); secs.append((R["s"], V["s"])); note = f"seed {seed} step {step} {a}"
+        R, V = got["r"], got["v"]; C.update("r: " + ("the link" if x == "the link" else "gone with the worktree" if x.endswith("worktree") else "typed by hand" if "told by user" not in x else "a dated note") for x in set(R["lost"])); C["commands"] += 1; C["did"] += V["did"]; C["r lost"] += bool(R["lost"]); C["v lost"] += bool(V["lost"]); secs.append((R["s"], V["s"])); note = f"seed {seed} step {step} {a}"
         if V["lost"] or V["err"]: bad.append(("lost", note, V["lost"], V["out"][:300], V["err"][:300]))
         if R["did"] and not R["lost"] and not V["did"]: bad.append(("refused", note, V["out"][:300]))
         if not R["lost"] and not R["err"] and R["files"] != V["files"]: bad.append(("other files", note, {k: (R["files"].get(k), V["files"].get(k)) for k in {**R["files"], **V["files"]} if R["files"].get(k) != V["files"].get(k)}))
     return C, secs, bad
 
-def shut(shell, i):      # a notes file that cannot be read: it is as it was afterwards
+def shut(shell, i):      # a notes file that cannot be read: nothing that was in it is lost
     out = {}
     for arm in "rv":
         w = World(f"shut-{shell}-{i}-{arm}".replace(" ", "-")); f = [w.repo / "CLAUDE.local.md", w.c / "rules/aa.md"][i % 2]; body = f"{HEAD}# Mine\n- H{i} by hand\n- F{i} is older (2026-10, told by user)\n".encode(); f.write_bytes(body); me = os.environ.get("USERNAME", "")
@@ -89,7 +89,7 @@ def shut(shell, i):      # a notes file that cannot be read: it is as it was aft
         except PermissionError: closed = True
         said = w.si(shell, arm, w.repo, "note", ["repo", "aa"][i % 2], facts=f"F{i + 90} is new")[0]
         with contextlib.suppress(Exception): subprocess.run(["icacls", str(f), "/remove:d", me], check=True, capture_output=True) if NT else f.chmod(0o600)
-        out[arm] = (closed, f.read_bytes() == body, said[:200])
+        left = f.read_bytes(); out[arm] = (closed, all(l in left for l in body.split(b"\n")), ("Saved:" in said) == any(f"F{i + 90} is new".encode() in x for x in w.bytes().values()), said[:80])      # the bash of a Windows administrator reads it all the same; then the note is saved beside what was there
     return out
 
 def lock(shell):      # ask mode, from a session in the worktree: the main folder's notes and its other files
@@ -126,7 +126,7 @@ with ThreadPoolExecutor(WORKERS) as ex:
         hold(f"{sh}: 4. where r loses nothing, both leave the same bytes", not of("other files"), f"{len(of('other files'))} {of('other files')[:2]}")
         ratio = statistics.median(v / r for r, v in secs); hold(f"{sh}: 5. not slower: the median of v's time over r's is at most 1.10", ratio <= 1.10, f"{ratio:.3f}, medians {statistics.median(r for r, _ in secs):.3f} s and {statistics.median(v for _, v in secs):.3f} s, {len(secs)} pairs")
         if NT or os.geteuid() != 0:
-            x = list(ex.map(lambda i: shut(sh, i), range(6))); hold(f"{sh}: 6. a notes file that cannot be read is as it was", all(y["v"][0] and y["v"][1] for y in x), f"replaced by r in {sum(not y['r'][1] for y in x)} of 6, by v in {sum(not y['v'][1] for y in x)}; {x[0]}")
+            x = list(ex.map(lambda i: shut(sh, i), range(6))); hold(f"{sh}: 6. a notes file that is closed to the user keeps every line, and what is said to be saved is saved", all(y["v"][0] and y["v"][1] and y["v"][2] for y in x), f"lines lost by r in {sum(not y['r'][1] for y in x)} of 6, by v in {sum(not y['v'][1] for y in x)}; {x[0]['v']} {x[1]['v']}")
         many, miss, calm, much, gaps = lock(sh); hold(f"{sh}: 7. ask mode, from a worktree: what is refused from the main folder is refused there too, for the main folder's notes", not miss["v"] and gaps <= 4, f"of {many}, and {gaps} not seen from the main folder either: r lets {len(miss['r'])} through, v {len(miss['v'])} {miss['v'][:4]}"); hold(f"{sh}: 8. and no other command is refused that r lets through", not much, f"{len(much)} of {calm} {much[:4]}")
     def one(i):
         out = {}
