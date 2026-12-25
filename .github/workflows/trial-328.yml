@@ -4,21 +4,6 @@ on:
     branches: ["koen/project-thread-9hm9ru"]
 env: {PYTHONUTF8: "1", BASE: "ffead965"}
 jobs:
-  probe:
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [windows-2025]
-        seed: [13]
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 45
-    defaults: {run: {shell: bash}}
-    steps:
-      - uses: actions/checkout@v5
-        with: {fetch-depth: 0}
-      - run: mkdir r && git archive "$BASE" plugin | tar -x -C r
-      - run: python3 dev/drafts/lost-notes/probe.py r/plugin plugin
-        env: {SEED: "${{ matrix.seed }}"}
   powershell:
     strategy:
       fail-fast: false
