@@ -1,0 +1,18 @@
+body {
+  font-family: Georgia, serif;
+  max-width: 40em;
+  margin: 2em auto;
+  color: #333;
+}
+h1 { color: #0a6ea8; }
+h2 { color: #0a6ea8; font-size: 1.2em; }
+.box {
+  border: 2px solid #f0a500;
+  padding: 1em;
+}
+.fact {
+  background: #e4f3fb;
+  padding: 0.5em;
+}
+.hint { font-style: italic; }
+li { margin-bottom: 0.5em; }
