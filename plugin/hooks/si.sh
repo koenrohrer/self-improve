@@ -297,8 +297,19 @@ load_state() {
     esac
   done
 }
+real_file() {  # real_file LINK -> OUT: the file it leads to, so that a link into the user's own dotfiles stays one. macOS before 12.3 has no `readlink -f`
+  local to n=0
+  OUT="$1"
+  while [ -L "$OUT" ] && [ "$n" -lt 20 ]; do
+    to="$(readlink "$OUT")" && [ -n "$to" ] || return 0
+    case "$to" in /*|[A-Za-z]:*) OUT="$to" ;; *) OUT="${OUT%/*}/$to" ;; esac
+    n=$((n + 1))
+  done
+}
 write_file() {  # write_file FILE [FORM]: replace FILE with the lines in array W, through a temp file in the plugin folder; FORM as file_form gives it
   local line tmp="$SI/write.tmp.$$" rc cr="" end=$'\n' bom=""
+  [ ! -e "$1" ] || [ -r "$1" ] || return 1                       # it could not be read, so what W holds is not what was in it
+  if [ -L "$1" ]; then real_file "$1"; set -- "$OUT" "${2:-}"; fi
   case "${2:-}" in *c*) cr=$'\r' ;; esac; case "${2:-}" in *n*) end="" ;; esac; case "${2:-}" in *b*) bom=$'\xef\xbb\xbf' ;; esac
   [ -d "$SI" ] || mkdir -p "$SI" 2>/dev/null
   { { if [ -z "${2:-}" ]; then for line in "${W[@]}"; do printf '%s\n' "$line"; done
@@ -349,6 +360,11 @@ file_form() {  # file_form FILE -> FORM: what read_lines drops, so that a note f
   [ "$c" -gt 0 ] && { [ "$c" = "$n" ] || { [ -n "$FORM" ] && [ "$((c + 1))" = "$n" ]; }; } && FORM="c$FORM"
   [ "${first#$'\xef\xbb\xbf'}" = "$first" ] || FORM="b$FORM"
   return 0
+}
+own_words() {  # own_words LINE...: the first of these that is no note, no title and not the first line of a notes file is the user's own -> true
+  local l
+  for l in "$@"; do [[ $l != *[![:space:]]* || $l == "# "* || $l == *"$MARK"* ]] || is_fact "$l" || return 0; done
+  return 1
 }
 is_fact() {  # true for a line in the fact format: "- text (2026-12, told by user)" or "... found by Claude ..."; with BARE_NOTES set, for any line that is a note on the notes page
   [ -n "$BARE_NOTES" ] && [[ $1 == "- "[![:space:]]* ]] && return 0

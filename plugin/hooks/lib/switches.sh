@@ -32,6 +32,9 @@ mode_repo_notes() { # repo-notes [DIR]: may CLAUDE.local.md be written in this r
     echo "CLAUDE.local.md: OK to write. This folder is not a git repository, so there is nothing to ignore; write the file in $dir."
     return 0
   fi
+  # A worktree inside the repo's main folder (.claude/worktrees/x) is thrown away with everything git ignores, and Claude Code loads the main folder's file there as well.
+  main_root "$top"
+  if [[ $top == "$R"/* && ! -e $top/CLAUDE.local.md ]]; then top="$R"; fi
   if git -C "$top" ls-files --error-unmatch CLAUDE.local.md > /dev/null 2>&1; then
     echo "CLAUDE.local.md: TRACKED. Git tracks this file in $top, so it is a repo file: do not write to it. Show the line and wait for the user's OK."
     return 0
@@ -68,7 +71,7 @@ mode_repo() {  # mode_repo off|on [DIR]
   done
   [ "$1" = off ] && [ "$found" = 0 ] && keep+=("no_save: $R")
   mkdir -p "$SI" 2>/dev/null
-  if { for line in "${keep[@]}"; do printf '%s\n' "$line"; done; } > "$SETTINGS.tmp.$$" 2>/dev/null && mv -f "$SETTINGS.tmp.$$" "$SETTINGS" 2>/dev/null; then
+  if { [ ! -e "$SETTINGS" ] || [ -r "$SETTINGS" ]; } && { for line in "${keep[@]}"; do printf '%s\n' "$line"; done; } > "$SETTINGS.tmp.$$" 2>/dev/null && mv -f "$SETTINGS.tmp.$$" "$SETTINGS" 2>/dev/null; then
     if [ "$1" = off ]; then echo "Saving is off in this repo ($R). Say \"save in this repo again\" to undo."
     elif [ "$found" = 1 ]; then echo "Saving is back on in this repo ($R)."
     else echo "Saving was not off in this repo ($R)."; fi

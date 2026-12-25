@@ -96,11 +96,11 @@ layer_notes() {  # move topics out of, or back into, the folder that loads in ev
     read_lines "$f"; b=("${L[@]}")
     W=("${a[@]}")
     for line in "${b[@]}"; do
-      is_fact "$line" || continue
+      is_fact "$line" || own_words "$line" || continue
       i=0; for body in "${a[@]}"; do [ "$body" = "$line" ] && i=1; done
       [ "$i" = 0 ] && W+=("$line")
     done
-    write_file "$RULES/$name" && rm -f "$f" 2>/dev/null
+    [ -r "$f" ] && write_file "$RULES/$name" && rm -f "$f" 2>/dev/null
   done
   if [ "$budget" -gt 0 ]; then
     for f in "$RULES"/*.md; do
@@ -112,6 +112,7 @@ layer_notes() {  # move topics out of, or back into, the folder that loads in ev
       case "$name" in working-style|working-style-notes|conventions|conventions-notes|about-me|about-me-notes) continue ;; esac
       [[ $pins == *" $name "* ]] && continue
       [ -e "$COLD/$name.md" ] && continue
+      [ -L "$f" ] && continue                                    # a link that names its file from where it lies would lead nowhere from there
       names+=("$name"); sizes+=("${#body}")
     done
     if [ -f "$INDEX" ]; then body="$(<"$INDEX")"; total=$((total + ${#body})); fi

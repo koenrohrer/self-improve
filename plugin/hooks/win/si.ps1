@@ -146,6 +146,9 @@ function Get-RepoFile([string]$dir) {      # the CLAUDE.local.md of this repo, w
     try {
       $top = ([string](& $git -C $dir rev-parse --show-toplevel 2>$null)).TrimEnd('/')
       if (-not $top) { return @{ no = 'Not saved: git gives no answer for this repository, so it cannot be checked whether it tracks CLAUDE.local.md.' } }
+      if ([IO.File]::Exists("$top/.git") -and -not [IO.File]::Exists("$top/CLAUDE.local.md") -and [IO.File]::ReadAllText("$top/.git").Replace('\', '/') -match '^gitdir: (.+?)/\.git/worktrees/') {      # a worktree inside the repo's main folder goes away with all that git ignores: see mode_repo_notes in lib/switches.sh
+        $main = $Matches[1]; if ($top.StartsWith("$main/", [StringComparison]::OrdinalIgnoreCase)) { $top = $main }
+      }
       if (& $git -C $top ls-files CLAUDE.local.md 2>$null) { return @{ no = "Not saved: git tracks CLAUDE.local.md in this repo, so it is the team's file. Show the user the line and wait for their OK before writing it there." } }
       [void](& $git -C $top check-ignore -q CLAUDE.local.md 2>$null)
       if ($LASTEXITCODE -ne 0) {
@@ -207,8 +210,8 @@ function Old-Line([string]$l) {      # a line that goes, for the log and the ans
   }
   return $say
 }
-function Put-Note($t, $n) {      # write the lines, or take a topic file away that holds no note any more: then its other lines are given back
-  if (-not $t.repo -and -not @($n.lines | Where-Object { Test-Fact $_ }).Count) { When-Free { [IO.File]::Delete($t.file) }; $script:WROTE = $true; return $n }
+function Put-Note($t, $n) {      # write the lines, or take a topic file away that holds nothing but its title any more: then that is given back. Words of the user's own keep it
+  if (-not $t.repo -and -not @($n.lines | Where-Object { (Test-Fact $_) -or ($_.Trim($BLANKS) -and -not $_.StartsWith('# ', [StringComparison]::Ordinal) -and -not $_.Contains($MARK)) }).Count) { When-Free { [IO.File]::Delete($t.file) }; $script:WROTE = $true; return $n }
   Write-Note $t.file $n.lines $n
 }
 
