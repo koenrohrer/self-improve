@@ -99,6 +99,7 @@ function Half([string]$m) { return $m.Substring(0, [Math]::Max(1, [Math]::Floor(
 # ---------- a name of a secret that only says what something else is for ----------
 $OTHER = 'id|kid|uuid|guid|arn|ticket|issue|incident|case|commit|hash|sha|checksum|digest|fingerprint|thumbprint|trace|span|build|run|job|link|url|uri|address|email|path|file|folder|version|revision|release|name|alias|number|serial|reference|ref|tag|label|tenant|subscription|workspace|project|region|vault|bucket|group|image|session|record|audit|owner|contact|channel|thread|message|request|order|invoice|date|policy|pipeline|certificate|cert'
 $RIdLine = Rx '^(.*[^A-Za-z])?(ids?|uuid|guid)([^A-Za-z]|\z)' -i
+$ROwnId = Rx '(^|[ \t\n\r\f\v])([^ \t\n\r\f\v/\\-][^ \t\n\r\f\v/\\]*[^A-Za-z \t\n\r\f\v/\\]|[^A-Za-z \t\n\r\f\v/\\-])?(ids?|uuid|guid)([^A-Za-z0-9_./\\-]|\z)' -i      # one that is no piece of a path, a file name, an option or a longer name
 $RSecretWord = Rx 'key|secret|token|passw|passphrase|pwd|credential' -i
 $RVerb = Rx "$WS(uses|use|using|has|have|holds|needs|takes|requires|with|via)$WS+($NW+$WS+){0,4}\z" -i
 $RThatVerb = Rx "$WS(that|which|who)$WS+(uses|use|has|have|holds|needs|takes|requires)$WS+($NW+$WS+){0,4}\z" -i
@@ -114,7 +115,7 @@ function Test-Modifier([string]$before, [string]$m) {
   if ($x.Success) {
     $head = $x.Groups[1].Value.ToLowerInvariant()
     foreach ($w in 'key vault', 'key id', 'token id', 'credential id', 'secret version', 'secret name', 'key version', 'key name', 'token name') { $head = $head.Replace($w, '') }
-    if (-not $RSecretWord.IsMatch($head + ' ' + $x.Groups[2].Value)) { return $true }
+    if (-not $RSecretWord.IsMatch($head + ' ' + $x.Groups[2].Value) -and $ROwnId.IsMatch($line)) { return $true }
   }
   if ($RVerb.IsMatch($seg) -and -not $RThatVerb.IsMatch($seg)) { return $false }
   $x = $RFor.Match($seg)
