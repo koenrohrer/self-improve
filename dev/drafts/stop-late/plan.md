@@ -37,8 +37,8 @@ As before, when the list cannot be read at all, Git Bash's own numbers of the jo
 It is released when all of these hold, and otherwise stays out:
 
 1. none of the 300 trials with the change takes over 30 seconds, and at least one with the join does; if none does, the run did not put the repair to the test, and the limit does not hold;
-2. **no stranger is ended in the 400 stops, not one.** In all, a stranger's ended parent had the number of a program of the job at least 10 times, and at least 50 strangers began in a number that a job had had before; the
-   careless stop ends at least one. If one of these is missed, the danger was not put to the test, and the limit does not hold;
+2. **no stranger is ended in the 400 stops, not one.** At least 50 strangers in all began in a number that a job had had before, and the careless stop ends at least one. If one of these two is missed, the danger was not
+   put to the test, and the limit does not hold. How often a stranger's ended parent had had the number of one of the job's programs is told and not judged: the probe sees only the numbers of the job's first programs;
 3. a trial takes at most 1 second longer at the median, on each machine;
 4. none of the 120 stops of `network.py` takes over 30 seconds, and all end as they should;
 5. every script check passes on all of GitHub's machines. Only the number of checks in the changelog may be off: it is written at the release.

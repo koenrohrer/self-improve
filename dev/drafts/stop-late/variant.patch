@@ -1,5 +1,5 @@
 diff --git a/dev/test_team.py b/dev/test_team.py
-index e7bc3dfc..53bc73e3 100644
+index e7bc3dfc..f5094582 100644
 --- a/dev/test_team.py
 +++ b/dev/test_team.py
 @@ -164,14 +164,18 @@ if NT:      # Git Bash hands a signal on to programs that are not ours (lib/stop
@@ -13,7 +13,7 @@ index e7bc3dfc..53bc73e3 100644
 -        head = "$rows = @(" + ", ".join(f"[pscustomobject]@{{ ProcessId = {i}; ParentProcessId = {up}; CreationDate = '202612010000{b:02}.000000+000'; Now = {n} }}" for i, up, b, n in rows) + ")\n"
 +        for a, b in (('([wmisearcher]"SELECT ProcessId, ParentProcessId, CreationDate FROM Win32_Process").Get()', "(Rows)"), ("[Diagnostics.Process]::GetProcessById($p.Id)", "(Now $p.Id)"), ("[datetime]::Now", "([datetime]::new(2026, 12, 1, 0, 0, 20, [DateTimeKind]::Utc).ToLocalTime())")): assert text.count(a) == 1, a; text = text.replace(a, b)
 +        named = lambda rows: "@(" + ", ".join(f"[pscustomobject]@{{ ProcessId = {i}; ParentProcessId = {up}; CreationDate = '202612010000{b:02}.000000+000'; Now = {n} }}" for i, up, b, n in rows) + ")"
-+        head = f"$rows = {named(rows)}; $again = {named(rows if late in (None, 'fail') else late)}; $script:reads = 0\nfunction Rows {{ $script:reads++; if ($script:reads -eq 1) {{ return $rows }}; {'throw 1' if late == 'fail' else 'return $again'} }}\n"
++        head = f"$rows = {named(rows)}; $again = {named(rows if late in (None, 'fail') else late)}; $script:reads = 0\nfunction Rows {{ $script:reads++; if ($script:reads -eq 1) {{ return $rows }}; {'throw 1' if late == 'fail' else '$script:rows = $again; return $again'} }}\n"
          head += "function Now($id) { $r = $rows | Where-Object { $_.ProcessId -eq $id }; [pscustomobject]@{ Id = $id; StartTime = [datetime]::new(2026, 12, 1, 0, 0, $r.Now, [DateTimeKind]::Utc).ToLocalTime() } | Add-Member -PassThru ScriptMethod Kill { [Console]::WriteLine($this.Id) } }\n"
          r = subprocess.run(["powershell", "-NoProfile", "-Command", head + text], capture_output=True, text=True, env={**os.environ, "SI_STOP": sent}); return r.returncode, r.stdout.split(), r.stderr
      at = calendar.timegm((2026, 12, 1, 0, 0, 4)); r = play([(10, 5, 3, 3), (11, 10, 4, 4), (12, 11, 5, 5), (20, 10, 1, 1), (21, 20, 6, 6), (13, 10, 4, 9), (30, 1, 6, 6)], f"{at}500000 10 30")
@@ -25,18 +25,20 @@ index e7bc3dfc..53bc73e3 100644
  later = lambda day: w.start("l" + day, env={**E, "SELF_IMPROVE_TODAY": day})
  ok("after two weeks without an update the session says so, not before, with the day it began", "could not be updated from its remote since 2026-12-21" not in later("2027-01-03") and "could not be updated from its remote since 2026-12-21" in later("2027-01-05"))
 diff --git a/dev/test_try.py b/dev/test_try.py
-index 4192864f..be2e4552 100644
+index 4192864f..012c0fb9 100644
 --- a/dev/test_try.py
 +++ b/dev/test_try.py
-@@ -235,6 +235,12 @@ if not NT and not Path("/.dockerenv").exists():      # the whole way, on a Mac w
+@@ -235,6 +235,14 @@ if not NT and not Path("/.dockerenv").exists():      # the whole way, on a Mac w
          b = Box(mode).ran(*RUN).draft(GOOD); plug = b.root / "plug"; shutil.copytree(SI.parent.parent, plug); f = plug / "hooks/lib/try.sh"; f.write_bytes(f.read_bytes().replace(b"/usr/bin/sandbox-exec", b"/none/sandbox-exec").replace(b"command -v bwrap", b"command -v no-bwrap")); e = {"si": plug / "hooks/si.sh", "env": {"OSTYPE": "linux-gnu", "CLAUDE_PLUGIN_ROOT": plug.as_posix()}}
          o = [b.run(*W, **e)] + ([b.run(*W, "--ok", **e)] if mode == "ask" else []); b.draft(GOOD, name="again"); o.append(b.run(*W, name="again", **e)); ok(f"{mode} mode: said once, not again for the next skill", ["without a sandbox" in x for x in o] == [True] + [False] * (len(o) - 1) and all("without a sandbox" not in b.kept(n) for n in ("release", "again")), "\n".join(o) + b.err)
      last = b; b = Box().ran(*RUN).draft(["Push: `git push origin main`"]); o = b.run(*W, **e); ok("nor when no step was run", o.startswith("Saved:") and "without a sandbox" not in o, o)      # last: the plugin that E names lies in its folder, which goes with it
 +# -- a job that is stopped on Windows while it starts other programs
 +if NT:
 +    HALF = '. "$0"; for i in 1 2 3 4 5 6; do set -m; ( while :; do ( : ); done ) > /dev/null 2>&1 & p=$!; set +m; sleep 0.5; win_stop "$p"; wait "$p"; echo "$i"; done'
-+    try: o = subprocess.run([BASH, "-c", HALF, (SI.parent / "lib/stop.sh").as_posix()], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, timeout=90).stdout.decode()
-+    except subprocess.TimeoutExpired as e: o = "after 90 seconds: " + (e.stdout or b"").decode()
++    with tempfile.TemporaryFile() as f:      # a file and no pipe: what is left behind would keep a pipe open
++        try: subprocess.run([BASH, "-c", HALF, (SI.parent / "lib/stop.sh").as_posix()], stdin=subprocess.DEVNULL, stdout=f, stderr=subprocess.DEVNULL, timeout=90)
++        except subprocess.TimeoutExpired: f.write(b" and no more after 90 seconds")
++        f.seek(0); o = f.read().decode()
 +    ok("a job that is stopped while it starts a program is not waited for: no half-started one is left", o.split() == list("123456"), o)
  bad = [r for r in results if not r[1]]
  for name, good, detail in bad: print("FAIL", name, "\n    ", detail.strip()[:900])

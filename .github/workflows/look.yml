@@ -7,7 +7,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [team, strangers-now, careless, network-now]
+        part: [team, try-with, try-without]
     runs-on: windows-2025
     timeout-minutes: 45
     defaults: {run: {shell: bash}}
@@ -19,6 +19,8 @@ jobs:
           git worktree add -q --detach ../base ffead965; git worktree add -q --detach ../stop ffead965; git -C ../stop apply "$PWD/dev/drafts/stop-late/variant.patch"; D=dev/drafts/stop-late
           case ${{ matrix.part }} in
             team) cd ../stop && python3 dev/test_team.py ;;
+            try-with) cd ../stop && python3 dev/test_try.py ;;
+            try-without) cd ../stop && git checkout -q -- plugin && python3 dev/test_try.py > out.txt && { cat out.txt; exit 1; }; cat out.txt; grep -q '^FAIL a job that is stopped' out.txt ;;
             planted) cd ../stop && python3 dev/test_windows.py planted ;;
             strangers-now) python3 $D/strangers.py 40 ../stop/plugin/hooks/lib/stop.sh ;;
             strangers-before) python3 $D/strangers.py 15 ../base/plugin/hooks/lib/stop.sh ;;
