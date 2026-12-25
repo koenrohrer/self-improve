@@ -10,7 +10,7 @@ On Windows an ordinary request takes 3.6 to 6.5 ms longer with the track record 
 
 - **r:** the plugin of `2f6c770c` (0.2.135). **v:** the commit under test. **none:** v without the record in the prompt hook.
 - **With Git Bash.** The hook no longer reads `lib/track.sh` for a request; the two functions it needs stand in `lib/related.sh`. It first looks which words of the request the topics know at all, and stops when there are none.
-- **Without Git Bash.** `win/track.ps1` keeps the same files with the same counts, and there are `track` and `checked`. The prompt hook writes down only which of the notes' own words a request has. Which topics that makes is worked out when the turn ends, which nobody waits for.
+- **Without Git Bash.** `win/track.ps1` keeps the same files with the same counts, and there are `track` and `checked`. The prompt hook writes down only which of the notes' own words a request has. Which topics that makes is worked out when the turn ends, which nobody waits for. The hook no longer loads the check for secrets, which it does not use; none has that saving too, so it hides nothing.
 
 ## Seen before the plan
 
@@ -23,7 +23,7 @@ On Windows an ordinary request takes 3.6 to 6.5 ms longer with the track record 
 
 **Released** if all of these hold (`judge.py`, conditions 3.1 to 3.4), on every machine and for each seed:
 1. with Git Bash an ordinary request takes v at most 5 ms longer than none (median of 40 pairs, each the best of three);
-2. without Git Bash it takes v at most 5 ms longer than r, on PowerShell 5.1 and on 7;
+2. the same without Git Bash, on PowerShell 5.1 and on 7;
 3. 200 random events end with the model's counts, with Git Bash, PowerShell 5.1 and 7;
 4. the prompt hook's text is the same with and without the record;
 5. the script checks pass on all systems.

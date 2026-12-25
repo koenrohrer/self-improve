@@ -23,7 +23,7 @@ BASH = [f"{E}-bash ({s})" for s in SEEDS]; ALONE = [(sh, f"{E}-alone ({sh}, {s})
 def r3_bash():
     d = [row(j, part="ordinary, ms")["v"][1] for j in BASH]; return [f"{x:+} ms" for x in d if not x <= 5], f"with Git Bash, an ordinary request, v less v without the record, one number per machine: {d} ms, at most 5"
 def r3_alone():
-    d = [row(j, shell=sh, part="ordinary, ms")["v"][1] for sh, j in ALONE]; return [f"{x:+} ms" for x in d if not x <= 5], f"without Git Bash, v less r, PowerShell 5.1 and then 7: {d} ms, at most 5"
+    d = [row(j, shell=sh, part="ordinary, ms")["v"][1] for sh, j in ALONE]; return [f"{x:+} ms" for x in d if not x <= 5], f"without Git Bash, v less v that counts nothing, PowerShell 5.1 and then 7: {d} ms, at most 5"
 def r3_counts():
     bad = []; n = 0
     for j in BASH + [j for _, j in ALONE]:

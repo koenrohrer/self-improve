@@ -35,8 +35,8 @@ function Topics-Of([string]$found, [string]$cwd) {      # the loaded topics that
     if ($repo -or [IO.File]::Exists("$RULES/$name.md")) { $name }
   }
 }
-function Write-Look($lines) {      # three patterns, a line each: a name or telling word; a name of several words, written with blanks; a request to the plugin itself, as lib/prompt.sh has it
-  $any = { param($w) $w = @($w | Where-Object { $_ } | Sort-Object -Unique | ForEach-Object { [regex]::Escape($_) -replace 's\z', 's?' }); if ($w.Count) { "(?i)(?<![a-z0-9_-])(?:$($w -join '|'))s?(?![a-z0-9_-])" } }
+function Write-Look($lines) {      # three patterns, a line each: a name or telling word; a name of several words, written with blanks; a request to the plugin itself, as lib/prompt.sh has it. The first two are for small letters: that is quicker than a pattern that takes both
+  $any = { param($w) $w = @($w | Where-Object { $_ } | ForEach-Object { $_.ToLowerInvariant() } | Sort-Object -Unique | ForEach-Object { [regex]::Escape($_) -replace 's\z', 's?' }); if ($w.Count) { "(?<![a-z0-9_-])(?:$($w -join '|'))s?(?![a-z0-9_-])" } }
   $names = @(foreach ($l in $lines) { $l.Split([char]9)[0] } ) | Where-Object { $_ -and -not $_.Contains('/') }
   $says = [IO.File]::ReadAllText("$ROOT/hooks/lib/prompt.sh"); $direct = foreach ($k in 'page', 'plugin') { [regex]::Match($says, "(?m)^SAYS_$k='([^'\n]*)'").Groups[1].Value.Replace('[:space:]', ' \t\n\r\f\v') }
   $words = & $any (@($names) + @(foreach ($l in $lines) { $l.Split([char]9)[1].Split(' ') }))

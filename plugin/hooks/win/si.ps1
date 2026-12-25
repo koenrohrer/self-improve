@@ -3,7 +3,7 @@
 #   <facts> | si.ps1 note <topic|repo> [...]         the options of si.sh note; also history [N], undo [N], pause|resume <session>, track [topic|repo], checked
 # Same files, same formats and same answers as the bash script, so either can go on where the other stopped (dev/test_windows.py runs both side by side).
 # Not here: everything else si.sh does; session-start says so. Texts the two share are read from si.sh. This file is plain ASCII, see find-secret.ps1.
-try { $null = . "$PSScriptRoot/find-secret.ps1" } catch { }      # gone or broken: Test-Secret says so, and the rest goes on
+if ($args[0] -cne 'prompt') { try { $null = . "$PSScriptRoot/find-secret.ps1" } catch { } }      # gone or broken: Test-Secret says so, and the rest goes on. A request needs nothing of it, and waits
 $ErrorActionPreference = 'Stop'
 $cmd = [string]$args[0]
 $piped = if ($cmd -cin 'note', 'checked') { @($input) } else { @() }
@@ -456,8 +456,8 @@ function Came-Up([string]$m) {      # for the track record: which telling words 
   if (-not [IO.File]::Exists("$SI/track.look")) { return }
   if ($m.Length -gt 40000) { $m = $m.Substring(0, 16000) + ' ' + $m.Substring($m.Length - 16000) }
   $words, $names, $direct = [IO.File]::ReadAllText("$SI/track.look").Split([char]10)
-  $has = @([regex]::Matches($m, $words)) + @(if ($names) { [regex]::Matches($m, $names) }) -join ' . '
-  if ($has -and $m -notmatch $direct[0]) { $l = "$TODAY`t?`t$(Field 'cwd')`t$has`n"; try { [IO.File]::AppendAllText("$SI/track.new", $l) } catch { When-Free { [IO.File]::AppendAllText("$SI/track.new", $l) } } }      # a request to the plugin itself is not one about a topic
+  $low = $m.ToLowerInvariant(); $has = [regex]::Matches($low, $words) -join ' . '; if ($names) { $has += ' . ' + ([regex]::Matches($low, $names) -join ' . ') }
+  if ($has.Length -gt 3 -and $m -notmatch $direct[0]) { $l = "$TODAY`t?`t$(Field 'cwd')`t$has`n"; try { [IO.File]::AppendAllText("$SI/track.new", $l) } catch { When-Free { [IO.File]::AppendAllText("$SI/track.new", $l) } } }      # a request to the plugin itself is not one about a topic
 }
 function Invoke-Prompt {      # the fixed reminder: what the bash script finds out about a request is not known here
   Read-Hook; $repo = Off-Repo (Field 'cwd'); $sid = Clean-Id (Field 'session_id')
