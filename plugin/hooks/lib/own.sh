@@ -34,13 +34,21 @@ s/"tool_use_id":"[^"]*"},{"type":"text","text":"/@/
 /@/!d
 s/^[^@]*@/"allowed","text":"/
 }'; OWN_SAID=${OWN_SAID//@/$'\001'}
+# Rows that do not count. First the results of tools with nothing said in them: they are most of a long record, and one look for the three marks costs less than each of the later ones
+OWN_SKIP='/"tool_use_id"/{
+/"(holdsPersonsWords":true|toolUseResult":\{"questions"|type":"text","text":")/!d
+}
+/"(isSidechain|isMeta|isCompactSummary)":true|"type":"api-request-blob"/d'
 own_talk() {  # own_talk SESSION -> TK_N messages of the user's, TK_LAST the latest, TK_SAID what was replied between the last two; TK_Q and TK_A the questions and answers when it came from the question dialog, TK_ASK what was offered there, TK_PICK what was picked beside a reply of their own, TK_NOTE the notes they added to their answers, and what they said since when they refused or allowed a tool; fails without a record
   local f INPUT V said="" a q w o p r n t re='"content"[[:space:]]*:[[:space:]]*"(([^"\\]|\\.)*)"' qa='^,?("([^"\\]|\\.)*"):("([^"\\]|\\.)*"|\[("([^"\\]|\\.)*"(,"([^"\\]|\\.)*")*)?\])' qu='"question":("([^"\\]|\\.)*")' rp=',"response":"(([^"\\]|\\.)*)"' nt='[{,]"notes":"(([^"\\]|\\.)+)"' tx='"text"[[:space:]]*:[[:space:]]*"(([^"\\]|\\.)*)"'
   TK_N=0; TK_LAST=""; TK_SAID=""; TK_Q=(); TK_A=(); TK_ASK=""; TK_PICK=""; TK_NOTE=""
   for f in "$D"/projects/*/"$1".jsonl; do [ -f "$f" ] && break; done
   [ -f "$f" ] || return 1
   # api-request-blob: newer records keep copies of earlier messages in between; an old reply would pass for the latest one
-  while IFS= read -r INPUT; do
+  local IFS=$'\n' rows; set -f
+  rows=($(grep -h -e '"type":"user"' -e '"role":"assistant".*"type":"text"' -- "$f" 2>/dev/null | LC_ALL=C sed -E "$OWN_SKIP" | sed -e '/"toolUseResult":{"questions"/{s/.*\("toolUseResult":{"questions"\)/\1/;b' -e '}' -e "$OWN_SAID" | tail -n 300 | LC_ALL=C cut -c1-20000 | sed 's/$/"/'))      # a long one is cut, and closed again. Into an array: from a pipe bash reads one byte at a time
+  set +f; IFS=$' \t\n'
+  for INPUT in "${rows[@]}"; do
     case "$INPUT" in      # said with a no or a yes to a command, a file change or a plan: no message of its own, and like a note it can only stop
       '"refused"'*) TK_NOTE+=" no"; continue ;;
       '"allowed"'*) a="$INPUT"; while [[ $a =~ $tx ]]; do a="${a#*"${BASH_REMATCH[0]}"}"; V="${BASH_REMATCH[1]}"; [[ $V =~ ^\<[a-z]+[-_][a-z_-]*\> ]] || own_sent "$V" || TK_NOTE+=" $V"; done      # not what the app adds ("<system-reminder>...")
@@ -68,7 +76,7 @@ own_talk() {  # own_talk SESSION -> TK_N messages of the user's, TK_LAST the lat
     fi
     case "$V" in "<command-"*) ;; ""|"<"*|"[Request interrupted"*|"Caveat:"*|"This session is being continued"*) continue ;; esac
     TK_N=$((TK_N + 1)); TK_LAST="$V"; TK_SAID="$said"; said=""; TK_Q=("${q[@]}"); TK_A=("${w[@]}"); TK_ASK="$o"; TK_PICK="$p"; TK_NOTE="$n"
-  done < <(grep -h -e '"type":"user"' -e '"role":"assistant".*"type":"text"' -- "$f" 2>/dev/null | grep -v -e '"isSidechain":true' -e '"isMeta":true' -e '"isCompactSummary":true' -e '"type":"api-request-blob"' | sed -e '/"toolUseResult":{"questions"/{s/.*\("toolUseResult":{"questions"\)/\1/;b' -e '}' -e "$OWN_SAID" | tail -n 300 | LC_ALL=C cut -c1-20000 | sed 's/$/"/')      # a long one is cut, and closed again
+  done
   return 0
 }
 own_kw() {  # own_kw LINE FILE -> KW = the telling words of the line and its topic
