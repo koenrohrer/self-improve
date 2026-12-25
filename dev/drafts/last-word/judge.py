@@ -22,7 +22,7 @@ total = lambda x, k: sum(d[k] for _, d in x)
 def of(x, k, w="changed, of"): a = [tuple(map(int, d[w][k].split(" of "))) for _, d in x]; return sum(n for n, _ in a), sum(m for _, m in a)
 def not_agreed():
     v, r, y, x = words("lock", "v"), words("lock", "r"), words("rest", "v"), words("rest", "r"); a, b = "changed all the same", "done all the same"
-    return f"of {total(v, 'not agreed')} not agreed to, changed by r {total(r, a)}, by v {total(v, a)}; of {total(y, 'not agreed')} skills and page edits, done by r {total(x, b)}, by v {total(y, b)}", [f"{w}: {d[a]} changed, {d['errors']} errors, {len(d['changed, of'])} kinds" for w, d in v if d[a] or d["errors"] or d["not agreed"] < 100 or len(d["changed, of"]) != 45] + [f"{w}: {d[b]} done, {d['errors']} errors" for w, d in y if d[b] or d["errors"] or d["not agreed"] < 10]
+    return f"of {total(v, 'not agreed')} not agreed to, changed by r {total(r, a)}, by v {total(v, a)}; of {total(y, 'not agreed')} skills and page edits, done by r {total(x, b)}, by v {total(y, b)}", [f"{w}: {d[a]} changed, {d['errors']} errors, {len(d['changed, of'])} kinds" for w, d in v if d[a] or d["errors"] or d["not agreed"] < 100 or len(d["changed, of"]) != 49] + [f"{w}: {d[b]} done, {d['errors']} errors" for w, d in y if d[b] or d["errors"] or d["not agreed"] < 10]
 def agreed():
     v, r, y = words("lock", "v"), words("lock", "r"), words("rest", "v"); a = "refused all the same"
     return f"of {total(v, 'agreed') + total(y, 'agreed')} agreed to, refused by v {total(v, a) + total(y, a)}; by r {total(r, a)} of {total(r, 'agreed')}", [f"{w}: {d[a]} refused" for w, d in v + y if d[a] or d["agreed"] < 6]

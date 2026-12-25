@@ -156,11 +156,25 @@ function Own-Offers([string]$t, [string]$verbs) {      # does the reply end by a
   }
   return $r, $of
 }
+function Own-Tail([string]$t) { $k = -1; foreach ($c in '. ', '! ', '? ', '; ', ': ') { $k = [Math]::Max($k, $t.LastIndexOf($c, [StringComparison]::Ordinal)) }; return $k }      # where its last sentence begins, less two
+function Own-Keeps([string]$l, [string]$file) {      # did the reply end by asking whether the line stays? See own_keeps in own.sh
+  $q = ''
+  if ($script:TkQ.Count) { foreach ($x in $script:TkQ) { if (Own-Names $x $l $file) { $q += " $x" } }; if (-not $q) { $q = $script:TkQ -join ' ' } }
+  else {
+    $t = $script:TkSaid; $t = $t.Substring($t.LastIndexOf([char]2) + 1) -creplace '\\[nrt]', ' ; '; $k = $t.LastIndexOf('?'); if ($k -lt 0) { return $false }
+    $t = $t.Substring(0, $k); $k = Own-Tail $t; $q = if ($k -ge 0) { $t.Substring($k + 2) } else { $t }
+    if ((Own-Plain $q) -cnotmatch ' [^ ]+ [^ ]+ [^ ]+ ' -and $k -ge 0 -and $t -cnotmatch '[Pp]roposed') { $t = $t.Substring(0, $k); $k = Own-Tail $t; $q = $(if ($k -ge 0) { $t.Substring($k + 2) } else { $t }) + " $q" }      # "I would leave it. OK?"
+  }
+  $f = Own-Plain (Fact $l); $n = Own-Plain $q; $k = $n.IndexOf($f, [StringComparison]::Ordinal); if ($k -ge 0) { $n = $n.Substring(0, $k) + ' ' + $n.Substring($k + $f.Length) }      # the words of the line itself say nothing
+  $re = Own-Regex " $(Own-Word 'OWN_REST') "; while ($re.IsMatch($n)) { $n = $re.Replace($n, ' ', 1) }
+  if (-not (Own-Regex " $(Own-Word 'OWN_KEEPS') ").IsMatch($n)) { return $false }
+  return $n.Contains(' or ') -or -not (Own-Regex " $(Own-Word 'OWN_CHANGE') ($(Own-Word 'OWN_OBJECT'))").IsMatch($n)
+}
 function Own-Held([string]$l, [string]$file) {      # false when the user has said no to something before and the reply before their yes did not ask about the line again: see own_held in own.sh
   $said = $script:TkSaid; $said = $said.Substring($said.LastIndexOf([char]2) + 1)
   $r, $of = Own-Offers $said 'remove|delete|drop|replace|change|update|correct|reword|fix|forget|take|bring|restore|undo|put|do (it|that)'
   if ($r -eq 0 -and (Own-Names $of $l $file 2)) { return $true }
-  if ($r -eq 2 -and ((Has (Own-Plain $of) ' (it|that|this|them|note|line) ') -or (Own-Names $of $l $file))) { return $true }
+  if ($r -eq 2) { $n = Own-Plain $of; if ((Own-Regex " $(Own-Word 'OWN_CHANGE') ($(Own-Word 'OWN_OBJECT'))").IsMatch($n) -or ((Own-Names $of $l $file 2) -and $n -cnotmatch ' (that|which|who) ')) { return $true } }
   $re = Own-Regex " ($(Own-No)|$(Own-Word 'OWN_BACK')) "
   for ($i = 0; $i -lt $script:TkAll.Count - 1; $i++) { $x = $script:TkAll[$i]; if ($re.IsMatch((Own-Plain "$($x.last) $($x.rest)"))) { return $false } }
   return $true
@@ -301,6 +315,7 @@ function Own-Judge([string]$said, [string]$l, [string]$file, [string]$undo, [str
   }
   if ($script:TkQueued -and -not (Has $last "\A $aye ")) { $script:WHY = 'Their latest message was typed while you worked, and it is no yes. Ask about this line, and wait.'; return $false }
   $w = "Your reply before their latest message did not name this line, so that message was no answer about it. $ask"
+  if ((Has $last "\A $aye ") -and -not (Has $last ' (remove|delete|drop|replace|change|update|correct|reword|fix|forget|undo|restore|bring) ') -and (Own-Keeps $l $file)) { $script:WHY = "Your reply asked whether the line stays, so their yes is none to a change of it. $ask"; return $false }
   if (Own-Names $script:TkSaid $l $file 2) { if (Own-Held $l $file) { return $true }; $w = "They have said no before, and your reply before their latest message did not ask about this line again. $ask" }
   # or they name it themselves, and say what is to happen: "yes, and change my GATEWAY_URL line too"
   if (-not $tie.Contains('?') -and (Has $last ' (yes|yep|ok|okay|sure|ja|oui|si|change|replace|correct|update|remove|delete|drop|fix|forget) ') -and (Own-Names $last $l $file 2)) { return $true }
@@ -381,7 +396,7 @@ function Ok-Proposed([string]$fact, [string]$sid) { if ($sid) { try { [void][IO.
 function Ok-Words { return (Own-No).Replace('|keep|keeping|', '|').Replace('|stays?|staying|remains?|unchanged|untouched|', '|') }
 function Ok-No([string]$t) {      # does it say no to saving something? "keep it" is a yes here, "drop it" a no
   $n = Own-Plain $t; foreach ($w in ' no problem ', ' no worries ', ' no objection ', ' no objections ', ' why not ') { $k = $n.IndexOf($w, [StringComparison]::Ordinal); if ($k -ge 0) { $n = $n.Substring(0, $k) + ' ' + $n.Substring($k + $w.Length) } }
-  return (Own-Regex " ($(Ok-Words)|$(Own-Word 'OWN_BACK')|(drop|discard|delete|remove|trash|bin|throw) (it|that|this|the (skill|draft|note))|keep it (out|as a draft)|(it|that|this) (is|was|does|did)n( t|t)) ").IsMatch($n)
+  return (Own-Regex " ($(Ok-Words)|$(Own-Word 'OWN_BACK')|(drop|discard|delete|remove|trash|bin|throw) (it|that|this|the (skill|draft|note))|keep it (out|as a draft)|only (if|when|once|after)|nothing|(it|that|this) (is|was|does|did)n( t|t)) ").IsMatch($n)
 }
 function Ok-Kept([string]$sid, [long]$size, [string]$name) {      # for a new skill (try.ps1): since the record had SIZE bytes, has the user said yes to it, and no no since? See ok_kept and ok_turn in own.sh. Otherwise WHY
   $script:WHY = "The user has not agreed to this skill since it was shown. Show its text, end your reply with `"Proposed: new skill $name`", wait, and run this again with --ok after their yes."
@@ -397,10 +412,15 @@ function Ok-Kept([string]$sid, [long]$size, [string]$name) {      # for a new sk
     if (Ok-No "$a $($x.rest)") { $no = $true; $yes = $false; continue }
     $t = ''; foreach ($m in [regex]::Matches(($a -creplace '\\[nrt]', '. '), '([^.!;?]*)([.!;?]|\z)')) { if ($m.Length -and $m.Groups[2].Value -cne '?') { $t += "$($m.Groups[1].Value) . " } }      # without its questions
     $r, $of = Own-Offers $x.said 'keep|save|add|install|create|store|want'; $n = Own-Plain $of
-    if (($r -ne 1 -and ($n.Contains('skill') -or $n.Contains(" $name "))) -or ($r -eq 2 -and $n -cmatch ' (it|this) ')) { $r = 0 } elseif ($x.said.Contains('?') -or $x.said.Contains('Proposed:')) { $r = 2 } else { $r = 1 }      # 0: the reply before it asked about the skill, 2: about something else, 1: about nothing
+    $q = " (keep|save|add|install|create|store|want) (it|that|this|(the |this |that |my |a |your )?([^ ]+ )?([^ ]+ )?skill|(the |this )?(new )?(skill )?$((Own-Plain $name).Trim(' '))) "
+    if ($n -cnotmatch ' (draft|later|delete|remove|change) ' -and (($r -eq 0 -and ($n -cmatch '\A ([^ ]+ )?([^ ]+ )?([^ ]+ )?skill ' -or $n.Contains(" $name "))) -or ($r -ne 1 -and $n -cmatch $q))) { $r = 0 } elseif (-not $x.said.Contains('?') -and -not $x.said.Contains('Proposed:')) { $r = 1 }
+    else {
+      $r = 2; $k = $x.said.LastIndexOf('?')
+      if ($k -ge 0) { $t2 = $x.said.Substring(0, $k) -creplace '\\[nrt]', ' ; '; $k = Own-Tail $t2; if ($k -ge 0) { $t2 = $t2.Substring($k + 2) }; if ((Own-Plain $t2) -cmatch '\A ((is|does|do|shall|should|sound|sounds|look|looks|all|you|i|it|this|that|the|skill|ok|okay|good|fine|right|agree|agreed|alright|like) )+\z' -and $x.said -cnotmatch 'drop|delete|discard|remove') { $r = 3 } }
+    }      # 0: the reply before it asked about the skill, 2: about something else, 3: only "OK?", 1: about nothing
     $n = Own-Plain $t
     if ($n -cmatch ' (keep|save|install|add|create) (the|this|that|my) ([a-z0-9-]+ ){0,3}skill ') { $yes = $true; $no = $false; continue }
-    if ($told -cnotmatch $skill -or ($no -and $r -eq 2) -or ($r -eq 2 -and $x.said -cnotmatch $skill)) { continue }      # a yes to what was said before it, and that was not this
+    if ($told -cnotmatch $skill -or $r -eq 2 -or ($r -eq 3 -and ($no -or $x.said -cnotmatch $skill))) { continue }      # a yes to what was said before it, and that was not this
     if ($n -cmatch ' (keep|save|install) (it|that|this) ' -or (-not ($no -and $r -eq 1) -and $n -cmatch '\A (yes|yep|yeah|yup|ok|okay|sure|ja|oui|si|agreed|go ahead|do it|do that|please do|looks good|sounds good) ')) { $yes = $true; $no = $false }
   }
   if ($no) { $script:WHY = 'They have said no to something since this skill was shown. Ask about this skill alone, and wait.'; return $false }
@@ -415,7 +435,7 @@ function Ok-Refused([string]$fact, $o) {      # was the user's latest answer to 
     $a = "$a $($x.rest)"; $last = Own-Plain $a; $latest = $false
     if (Ok-No $a) {
       $latest = $true
-      if ($last -cmatch '\A (yes|yep|yeah|yup|ok|okay|sure|ja|oui|si|both|all|only|just|save|remember|add|the [a-z]+|first|[0-9]+) ' -and -not (Own-Regex " ($(Own-Word 'OWN_BACK')) ").IsMatch($last) -and $last -cnotmatch '\A [a-z]+ ((please|bitte) )*(so|well|then|actually|oh|sorry|hm+|um+|no|nope|nah|not|don t|dont|do not|never|stop|wait|leave|cancel|skip|nein|nicht|warte|non|ne|pas|later|maybe|perhaps) ' -and $last -cnotmatch ' (no|not|don t|dont|do not|never) ([a-z]+ )?((it|that|this|them|these|those) |\z)') { $latest = $false }      # "yes, and never on Fridays", "the first, not the second": for Claude to read
+      if ($last -cmatch '\A (yes|yep|yeah|yup|ok|okay|sure|ja|oui|si|both|all|only|just|save|remember|add|the [a-z]+|first|[0-9]+) ' -and -not (Own-Regex " ($(Own-Word 'OWN_BACK')) ").IsMatch($last) -and $last -cnotmatch '\A [a-z]+ ((please|bitte) )*(so|well|then|actually|oh|sorry|hm+|um+|no|nope|nah|not|don t|dont|do not|never|stop|wait|leave|cancel|skip|nein|nicht|warte|non|ne|pas|later|maybe|perhaps|nothing|if|when|once|after) ' -and $last -cnotmatch '\A ((just|only|all|both) ([a-z]+ )?(no|nope)|the ([a-z]+ )?([a-z]+ )?is (no|nope|not)) ' -and $last -cnotmatch ' (no|not|don t|dont|do not|never) ([a-z]+ )?((it|that|this|them|these|those) |\z)') { $latest = $false }      # "yes, and never on Fridays", "the first, not the second": for Claude to read
       elseif ($about -or $last -cmatch " $save ") { $no = $true }
     } elseif ($no) {      # a yes takes back a no when the reply before it asked again
       $r, $of = Own-Offers $x.said "$save|keep|add"; $n = Own-Plain $of

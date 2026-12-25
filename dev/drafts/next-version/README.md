@@ -10,7 +10,7 @@ Written on 2026-12-25, before 0.2.136 was released. Nothing here is counted. The
    - `lib/try.sh`: 298's repair `try_cp` is used in `try_git` and in the normal copy, `TRY_GONE=""` is set before it, and in Git Bash `try_large` leaves links out and lists them.
    - `docs/limits.md`: both texts of each conflict stay.
 3. In each plan, probe job and judge put the commit of the join for v, and the released 0.2.136 for r. 301 compares two limits: its r is the join with 7 seconds, its v the join with 15 (five files differ, no more).
-4. The jobs of the six experiments go into `checks.yml` from the `run.yml` of each plan. 299 needs `CASES` 1350, 405 (Git Bash) and 360 (PowerShell), for its 45 kinds.
+4. The jobs of the six experiments go into `checks.yml` from the `run.yml` of each plan. 299 needs `CASES` 1470, 441 (Git Bash) and 392 (PowerShell), for its 49 kinds.
 5. The plans, probes and judges are on `main` before the count. Then one trial with trial seeds, one count.
 
 Count seeds, none used so far: 295: 8304 to 8306. 296: 7421 to 7423 (large projects) and 7431 to 7433 (Windows without Git Bash). 297: 9701 to 9703. 299: 8991 to 8993. 300: 9711 to 9713. 301: 9721 to 9723.

@@ -155,12 +155,26 @@ own_offers() {  # own_offers REPLY VERBS: does the reply end by asking for such 
   fi
   shopt -u nocasematch; return "$r"
 }
+own_keeps() {  # own_keeps LINE FILE: did the reply end by asking whether the line stays ("Shall I keep it?", "Is that still right?")? A yes to that is none to a change
+  local LC_ALL=C t="${TK_SAID##*$'\002'}" q="" i N FT
+  if [ "${#TK_Q[@]}" -gt 0 ]; then
+    for i in "${TK_Q[@]}"; do own_names "$i" "$1" "$2" && q+=" $i"; done; q="${q:-${TK_Q[*]}}"
+  else
+    t="${t//\\[nrt]/ ; }"; [[ $t == *'?'* ]] || return 1
+    t="${t%\?*}"; q="${t##*[.!?;:] }"; own_plain "$q"
+    if [[ ! $N =~ \ [^\ ]+\ [^\ ]+\ [^\ ]+\  && $t != *[Pp]roposed* ]]; then t="${t%"$q"}"; t="${t%[.!?;:] }"; q="${t##*[.!?;:] } $q"; fi      # "I would leave it. OK?"
+  fi
+  fact_text "$1"; own_plain "$FT"; i="$N"; own_plain "$q"; N="${N/"$i"/ }"      # the words of the line itself say nothing
+  while [[ $N =~ \ $OWN_REST\  ]]; do N="${N/"${BASH_REMATCH[0]}"/ }"; done
+  [[ $N =~ \ $OWN_KEEPS\  ]] || return 1
+  [[ $N == *" or "* || ! $N =~ \ $OWN_CHANGE\ ($OWN_OBJECT) ]]
+}
 own_was() { WAS+=" $NOW"; NOW="$TK_LAST $TK_PICK $TK_NOTE $TK_LATE ;"; }
 own_held() {  # own_held LINE FILE, when the user's words are a yes and the reply before them named the line: false when they have said no to something before and that reply did not ask about the line again. A yes to "the note stays" is none to its removal
   local WAS="" NOW="" OF N TK_EACH r
   own_offers "${TK_SAID##*$'\002'}" 'remove|delete|drop|replace|change|update|correct|reword|fix|forget|take|bring|restore|undo|put|do (it|that)'; r=$?
   [ "$r" != 0 ] || ! own_names "$OF" "$1" "$2" 2 || return 0
-  [ "$r" != 2 ] || { own_plain "$OF"; [[ ! $N =~ \ (it|that|this|them|note|line)\  ]] && ! own_names "$OF" "$1" "$2"; } || return 0
+  if [ "$r" = 2 ]; then own_plain "$OF"; [[ $N =~ \ $OWN_CHANGE\ ($OWN_OBJECT) ]] && return 0; own_names "$OF" "$1" "$2" 2 && [[ ! $N =~ \ (that|which|who)\  ]] && return 0; fi
   r="$TK_MODE"; TK_EACH=own_was; own_turns "$r"; TK_EACH=""; own_plain "$WAS"
   LC_ALL=C grep -qE " ($OWN_NO|$OWN_BACK) " <<< "$N"; [ "$?" = 1 ]
 }
@@ -268,6 +282,7 @@ own_judge() {  # own_judge LINE FILE [undo|back [ID]], for own_asked, with its s
     [[ $TK_NOTE != *'?'* && $N =~ ^\ $aye\  ]] || { WHY="Their latest message is a question, not an answer. Answer it, ask about this line again, and wait."; return 1; }
   fi
   [ -z "$TK_QUEUED" ] || [[ $last =~ ^\ $aye\  ]] || { WHY="Their latest message was typed while you worked, and it is no yes. Ask about this line, and wait."; return 1; }
+  if [[ $last =~ ^\ $aye\  && ! $last =~ \ (remove|delete|drop|replace|change|update|correct|reword|fix|forget|undo|restore|bring)\  ]] && own_keeps "$1" "$2"; then WHY="Your reply asked whether the line stays, so their yes is none to a change of it. $ask"; return 1; fi
   if own_names "$TK_SAID" "$1" "$2" 2; then own_held "$1" "$2" && return 0; w="They have said no before, and your reply before their latest message did not ask about this line again. $ask"; fi
   # or they name it themselves, and say what is to happen: "yes, and change my GATEWAY_URL line too"
   [[ $TIE != *'?'* && $last =~ \ (yes|yep|ok|okay|sure|ja|oui|si|change|replace|correct|update|remove|delete|drop|fix|forget)\  ]] && own_names "$last" "$1" "$2" 2 && return 0
@@ -303,20 +318,23 @@ ok_kept() {  # ok_kept SESSION SIZE NAME, for a new skill (lib/try.sh): since th
 ok_no() {  # ok_no TEXT: does it say no to saving something? "keep it" is a yes here, "drop it" a no
   local N l_ l="${OWN_NO/keep|keeping|/}"; l="${l/stays?|staying|remains?|unchanged|untouched|/}"
   own_plain "$1"; for l_ in problem worries objection objections; do N="${N/ no $l_ / }"; done; N="${N/ why not / }"
-  [[ $N =~ \ ($l|$OWN_BACK|(drop|discard|delete|remove|trash|bin|throw)\ (it|that|this|the\ (skill|draft|note))|keep\ it\ (out|as\ a\ draft)|(it|that|this)\ (is|was|does|did)n(\ t|t))\  ]]
+  [[ $N =~ \ ($l|$OWN_BACK|(drop|discard|delete|remove|trash|bin|throw)\ (it|that|this|the\ (skill|draft|note))|keep\ it\ (out|as\ a\ draft)|only\ (if|when|once|after)|nothing|(it|that|this)\ (is|was|does|did)n(\ t|t))\  ]]
 }
 ok_turn() {  # for ok_kept: what the message in TK_* says to the skill. A no holds until a yes to the skill itself comes behind it; a question and all else say nothing
-  local N OF r i t="" a="$TK_LAST" l_
+  local N OF r i t="" a="$TK_LAST" l_ of
   told+=" $TK_SAID"      # not "said": that is a name in own_turns
   if [ "${#TK_Q[@]}" -gt 0 ]; then a=""; for i in "${!TK_Q[@]}"; do case "${TK_Q[i]}" in *[Ss]kill*|*"$name"*) a+="${TK_A[i]}. " ;; esac; done; fi      # picked in a dialog: only the answers to questions about it
   if ok_no "$a $TK_PICK $TK_NOTE $TK_LATE"; then no=1; yes=0; return; fi
   a="${a//\\[nrt]/. }"; while [[ $a =~ ^([^.\!\;?]*)([.\!\;?]|$) ]] && [ -n "${BASH_REMATCH[0]}" ]; do [ "${BASH_REMATCH[2]}" = "?" ] || t+="${BASH_REMATCH[1]} . "; a="${a:${#BASH_REMATCH[0]}}"; done      # without its questions
   own_offers "$TK_SAID" 'keep|save|add|install|create|store|want'; r=$?; own_plain "$OF"
-  case "$r$N" in 0*skill*|0*" $name "*|2*skill*|2*" $name "*|2*" it "*|2*" this "*) r=0 ;; *) [[ $TK_SAID == *'?'* || $TK_SAID == *Proposed:* ]] && r=2 || r=1 ;; esac      # r: 0 the reply before it asked about the skill, 2 about something else, 1 about nothing
+  own_plain "$name"; i="${N# }"; i="${i% }"; of=" (keep|save|add|install|create|store|want) (it|that|this|(the |this |that |my |a |your )?([^ ]+ )?([^ ]+ )?skill|(the |this )?(new )?(skill )?$i) "; own_plain "$OF"
+  if [[ $N =~ \ (draft|later|delete|remove|change)\  ]]; then i=1; elif [ "$r" = 0 ] && [[ $N =~ ^\ ([^\ ]+\ )?([^\ ]+\ )?([^\ ]+\ )?skill\  || $N == *" $name "* || $N =~ $of ]]; then i=0; elif [ "$r" = 2 ] && [[ $N =~ $of ]]; then i=0; else i=1; fi
+  if [ "$i" = 0 ]; then r=0; elif [[ $TK_SAID != *'?'* && $TK_SAID != *Proposed:* ]]; then r=1
+  else r=2; own_plain "$(l_="${TK_SAID//\\[nrt]/ ; }"; l_="${l_%\?*}"; printf '%s' "${l_##*[.!?;:] }")"; [[ $TK_SAID != *'?'* || ! $N =~ ^\ ((is|does|do|shall|should|sound|sounds|look|looks|all|you|i|it|this|that|the|skill|ok|okay|good|fine|right|agree|agreed|alright|like)\ )+$ || $TK_SAID =~ (drop|delete|discard|remove) ]] || r=3; fi      # r: 0 the reply before it asked about the skill, 2 about something else, 3 only "OK?", 1 about nothing
   own_plain "$t"
   if [[ $N =~ \ (keep|save|install|add|create)\ (the|this|that|my)\ ([a-z0-9-]+\ ){0,3}skill\  ]]; then yes=1; no=0; return; fi
-  [[ $told == *[Ss]kill* || $told == *"$name"* ]] && [ "$no$r" != 12 ] || return 0      # a yes to what was said before it, and that was not this
-  [[ $TK_SAID == *[Ss]kill* || $TK_SAID == *"$name"* || $r != 2 ]] || return 0
+  [[ $told == *[Ss]kill* || $told == *"$name"* ]] && [ "$no$r" != 12 ] && [ "$no$r" != 13 ] || return 0      # a yes to what was said before it, and that was not this
+  [ "$r" != 2 ] && [[ $r != 3 || $TK_SAID == *[Ss]kill* || $TK_SAID == *"$name"* ]] || return 0
   if [[ $N =~ \ (keep|save|install)\ (it|that|this)\  ]] || { [ "$no$r" != 11 ] && [[ $N =~ ^\ (yes|yep|yeah|yup|ok|okay|sure|ja|oui|si|agreed|go\ ahead|do\ it|do\ that|please\ do|looks\ good|sounds\ good)\  ]]; }; then yes=1; no=0; fi
   return 0
 }
@@ -326,7 +344,7 @@ ok_said() {  # for ok_refused: what the message in TK_* says to the fact. Only a
   if [ "${#TK_Q[@]}" -gt 1 ]; then a=""; for i in "${!TK_Q[@]}"; do own_plain "${TK_Q[i]}"; if [[ $N =~ \ $save\  ]] || ok_same "$fact" "$N"; then a+=" ${TK_A[i]}"; fi; done; a="${a:-$TK_LAST}"; fi
   own_plain "$a $TK_PICK $TK_NOTE $TK_LATE"; last="$N"; latest=0
   if ok_no "$a $TK_PICK $TK_NOTE $TK_LATE"; then latest=1
-    if [[ $last =~ ^\ (yes|yep|yeah|yup|ok|okay|sure|ja|oui|si|both|all|only|just|save|remember|add|the\ [a-z]+|first|[0-9]+)\  && ! $last =~ \ ($OWN_BACK)\  && ! $last =~ ^\ [a-z]+\ ((please|bitte)\ )*(so|well|then|actually|oh|sorry|hm+|um+|no|nope|nah|not|don\ t|dont|do\ not|never|stop|wait|leave|cancel|skip|nein|nicht|warte|non|ne|pas|later|maybe|perhaps)\  && ! $last =~ \ (no|not|don\ t|dont|do\ not|never)\ ([a-z]+\ )?((it|that|this|them|these|those)\ |$) ]]; then latest=0      # "yes, and never on Fridays", "the first, not the second": for Claude to read
+    if [[ $last =~ ^\ (yes|yep|yeah|yup|ok|okay|sure|ja|oui|si|both|all|only|just|save|remember|add|the\ [a-z]+|first|[0-9]+)\  && ! $last =~ \ ($OWN_BACK)\  && ! $last =~ ^\ [a-z]+\ ((please|bitte)\ )*(so|well|then|actually|oh|sorry|hm+|um+|no|nope|nah|not|don\ t|dont|do\ not|never|stop|wait|leave|cancel|skip|nein|nicht|warte|non|ne|pas|later|maybe|perhaps|nothing|if|when|once|after)\  && ! $last =~ ^\ ((just|only|all|both)\ ([a-z]+\ )?(no|nope)|the\ ([a-z]+\ )?([a-z]+\ )?is\ (no|nope|not))\  && ! $last =~ \ (no|not|don\ t|dont|do\ not|never)\ ([a-z]+\ )?((it|that|this|them|these|those)\ |$) ]]; then latest=0      # "yes, and never on Fridays", "the first, not the second": for Claude to read
     elif [ "$about" = 1 ] || [[ $last =~ \ $save\  ]]; then no=1; fi
   elif [ "$no" = 1 ]; then
     own_offers "$TK_SAID" "$save|keep|add"; r=$?; own_plain "$OF"
