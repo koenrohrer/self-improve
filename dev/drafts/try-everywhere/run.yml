@@ -1,0 +1,22 @@
+  e296:      # a new skill is tried in a project over the limit. dev/drafts/try-everywhere/plan.md
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, ubuntu-26.04, macos-15, windows-2025]
+        way: [whole, parts]
+        seed: [SEEDS]
+        exclude: [{os: windows-2025, way: whole}]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    env: {PYTHONUTF8: "1", SEED: "${{ matrix.seed }}", WAY: "${{ matrix.way }}", SYSTEM: "${{ matrix.os }}"}
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
+      - if: runner.os == 'Linux' && matrix.way == 'whole'      # Ubuntu's own bwrap, on GitHub's machine only; without the second line it may not make a sandbox there
+        run: sudo apt-get install -y bubblewrap && sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 && bwrap --ro-bind / / --unshare-net true
+      - shell: bash
+        run: |
+          mkdir ../r ../v && git archive R_COMMIT plugin | tar -x -C ../r && git archive V_COMMIT plugin | tar -x -C ../v
+          PY=${{ matrix.os == 'windows-2025' && 'python' || 'python3' }}
+          $PY -B dev/drafts/try-everywhere/probe_large.py ../r/plugin ../v/plugin
+          if [ "$WAY" = parts ]; then echo "projects under the limit:"; $PY -B evals/analysis/experiments/200-299/E236-probe.py ../r/plugin ../v/plugin | sed 's/"part"/"small"/'; fi

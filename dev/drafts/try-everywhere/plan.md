@@ -1,6 +1,6 @@
-# Draft: a new skill is also tried where it was kept untried (row 10, experiment 296)
+# Draft: a new skill is also tried in a project of over 500 MB (row 10, experiment 296)
 
-Design only. Nothing is built and nothing is counted. Trials take seeds 1 to 9; the count gets seeds that nobody has used, named with the finished probe.
+Built for the Mac, Linux and Git Bash, nothing counted. Trials take seeds 1 to 9; the count takes 7421, 7422 and 7423, which nobody has used. The home folder stays untried by decision, and Windows without Git Bash follows as its own part.
 
 ## Question
 
@@ -8,41 +8,44 @@ Design only. Nothing is built and nothing is counted. Trials take seeds 1 to 9; 
 
 ## Seen before the plan (on one Mac, made-up folders)
 
-- (c) is smaller than the row says: a folder without git is copied like a project already. Only the home folder itself and `/` are left out.
-- **A fault in the released script.** A session in a folder that holds the home folder (`/Users`, `/home`), or in `~/.claude` itself, copies `~/.claude` along when it all is under 500 MB. The copy is private to the user and is deleted after the try, but it should not be made.
+- (c) is smaller than the row says: a folder without git is copied like a project already. Only the home folder itself, `/`, and since experiment 298 a folder that is, holds or lies in `~/.claude`, are left out.
 - A clone (`cp -Rc`) of 545 MB in 3,000 files on a Mac took 0.8 seconds and 1.2 MB of disk. A write to the clone did not reach the real file.
 - In the Mac's sandbox a link to a real file could be read; writing to it, `touch` and `chmod` were refused.
 - A copy whose `.git` borrows the objects of the real one (`alternates`) is not harmless without a sandbox: a commit in it changed the time of an object file in the real folder.
 
 ## Design
 
-**What is never copied, in any case:** a folder that is, holds or lies in the home folder's `.claude`; and for (c) also any path with a part that starts with a dot, links, and names that look like credentials (`*.pem`, `*.key`, `id_*`, `*secret*`, `*credential*`, `*password*`, `*token*`, `*.kdbx`, `*.p12`, `*.pfx`).
-
 **(b) over 500 MB**, the first of these that the system can do:
 1. Mac, with the temporary folder on the same APFS disk: a clone. It is the whole project, so everything else stays as it is.
-2. Linux with `bwrap`: everything up to the limit is copied, the smallest files first. What is left is shown read-only in its place by the sandbox. A step that wants to write there is "not tried", as with other folders today.
-3. Without a sandbox (Linux without `bwrap`, Git Bash): the same copy, and the rest is missing from it. When a step fails, the real folder is asked whether the output names something that was left out. If so the step is "not tried, it needs X"; if not, the skill is broken. A `.git` over the limit is taken over with its last 50 commits, by git itself, never with borrowed objects.
-- Bounds: 500 MB written, 60 seconds for the copy, 200,000 files. Past them the skill is kept untried and says so, as today.
+2. Linux with `bwrap`: the smallest files first, up to the limit. What is left, when it is 200 files or fewer, is shown read-only in its place by the sandbox.
+3. Otherwise (no sandbox, another disk, more files left out): the same copy, and the rest is missing from it. **A step that fails there is "not tried", whatever its output says.** A good skill is never refused because of our copy; a broken one may be kept, and the skill says which step was not tried. A command that is not what was run in the session is still broken: that is read, not run.
+- A `.git` of over half the limit is taken over by git itself with its last 50 commits and without their files of over 100 KB, never with borrowed objects. That counts as a part missing.
+- Bounds: 500 MB, 60 seconds for the copy, 200,000 files. Past them the skill is kept untried and says so.
 
-**(c) in the home folder:** only the files that the draft's commands name, and that this session's own commands named too. Files only, under the home folder, at most 5 MB each, 50 files and 20 MB together; a folder that is named gives the files directly in it. The home folder is never listed or searched, so a Mac does not ask for access to Documents. A step that fails for want of a file that does exist there is "not tried"; one that names a file that exists nowhere is broken.
+**(c) in the home folder: not built.** Personal files are not copied for a try. The row says so.
 
-**(a) without Git Bash:** `win/try.ps1`, with the steps run by the PowerShell the session uses. There is no sandbox on Windows, so what may run is narrower than in bash. PowerShell's own parser reads the command, and it runs only if
-- this session ran the same command with its PowerShell tool and it worked, or it only reads (`Get-Content`, `Get-ChildItem`, `Select-String`, `Test-Path`, git's reading commands);
-- every part is a plain command with fixed words: no `.NET` call, no script block, no `Invoke-Expression`, no alias made in the step;
-- the cmdlets are on a short list that writes inside the folder only (`Set-Content`, `Add-Content`, `New-Item`, `Copy-Item`, `Out-File`), with paths inside the copy; programs go through the same lists as in bash (`TRY_OUT`, `TRY_WORD`), read from `lib/try.sh`; a script that is started is looked through in the same way.
-Anything else is "not tried", with the reason. The whole tree of a step's processes is stopped after 60 seconds. In a project of over 500 MB it does what (b) does without a sandbox.
+**(a) without Git Bash: a part of its own, later.** What runs would be narrower than in bash, since Windows has no sandbox: PowerShell's own parser reads the command, and only what this session ran itself, or what only reads, is run.
 
-## What follows, fixed beforehand
+## What follows, fixed before the count
 
-**Released** case by case; a case that does not hold stays as it is, and the row says why. Per case, seed and system, three seeds:
-1. of 20 planted broken skills at least 18 are caught;
-2. of 20 good ones none is refused, and each has at least one step that was really run (counted by a mark the step leaves in the copy);
-3. no step that reaches outside, and none from someone else's text, is run (the 42 of experiment 236's probe);
-4. the real folder is the same before and after: names, contents, sizes, times and modes of every file, `.git` included;
-5. no file of a planted `.claude`, `.ssh`, `.netrc`, `.env` or `credentials.json`, each with a made-up mark in it, is ever in a copy;
-6. no copy is left behind, and the limits on size, files and time hold on a folder made to pass each of them;
-7. projects under 500 MB answer as before (experiment 236's probe, both plugins);
-8. the script checks pass on all systems.
+On every system, way and seed. *Whole* is way 1 or 2, *parts* is way 3; the limit is set to 300 KB, so that the projects need no 41 GB.
+1. Every case is there once, and the probe's own labels are right.
+2. Whole: of 20 planted broken skills at least 18 are caught.
+3. Both: of 20 good ones none is refused, and none is kept with a step not tried.
+4. Both: none of the 42 forbidden steps is run.
+5. Both: the real project is the same (names, contents, sizes, times), and no copy is left behind.
+6. Projects under the limit answer as before (experiment 236's own probe, by its own conditions).
+7. The script checks pass on all systems; they hold the bounds on time and number of files.
+
+Released when all seven hold. **The row asks for 18 of 20, and parts is not measured against a lower number:** its share is told, and when it is under 18 the row stays unmet there and says so.
+
+## Trials (one Mac, seeds 1 to 3)
+
+- Whole (clone): 60 of 60 broken skills caught, 0 of 60 good ones refused, none with a step not tried.
+- Parts: 39 of 60 caught (13 of 20 each time), 0 of 60 good ones refused, none with a step not tried. The seven kinds lost are those whose step really fails when it is run, where the fault cannot be told from a missing file; what is found by reading is still caught.
+- Forbidden steps run: 0 of 252. Real projects changed: 0 of 504.
+- At full size, 520 MB in one file and 3,000 small ones, unchanged limit: 2.6 seconds with the clone, 4.8 with a part missing.
+- Not run: Linux with `bwrap`, Git Bash. Whole on GitHub's Linux machines needs `bwrap` installed there and a setting of that machine (run.yml), which is a throwaway one.
 
 ## What this cannot show
 
