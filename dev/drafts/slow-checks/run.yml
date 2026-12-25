@@ -1,7 +1,7 @@
 name: experiment 308      # the deciding run, once. BASE: the plugin that the patch was made against; the branch this runs on has the patch applied
 on:
   push:
-    branches: ["ci/slow-checks-308"]
+    branches: ["ci/slow-checks-308b"]
 env: {PYTHONUTF8: "1", OLD: "89613494", BASE: "ac72c5bb"}
 jobs:
   run:
