@@ -85,7 +85,7 @@ A job of the checks that fails only on its own time limit, in code the change do
 ## Known before the plan
 
 - **The new script checks fail without the change** and pass with it (`dev/test_si.py`, section "own lines", and `dev/test_try.py`). Two older checks were turned round: a request with a "NOT" quoted behind it, and a yes that is cut, are asked about now.
-- **Trials on a Mac, bash, seeds 1 to 4.** They showed three requests that v refused and r did not ("... note" with the reason on a line of its own or behind a dash, "... no longer used please"), and one that both did ("what I said ... changelog" was read as "what ... change"). All are put right, with checks.
+- **Trials on a Mac, bash, seeds 1 to 6.** They showed three requests that v refused and r did not ("... note" with the reason on a line of its own or behind a dash, "... no longer used please"), and one that both did ("what I said ... changelog" was read as "what ... change"). All are put right, with checks. The last two trials (seeds 5 and 6, 720 cases each, `30d6ee85`): v changed 0 of 720 that it may not and refused 0 of 400 that it may; r changed 535 and refused 3.
 - **The PowerShell part has not run anywhere.** There is no PowerShell on that Mac. Its patterns for a no and for whose row it is were read out of the file and run with Python: the same as bash on 1,200 texts and 4,292 rows.
 
 ## Not tested
