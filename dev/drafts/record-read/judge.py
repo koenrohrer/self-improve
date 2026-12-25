@@ -21,7 +21,7 @@ def words(p, arm=None):      # one job per system, shell and seed, with a line p
 total = lambda x, k: sum(d[k] for _, d in x)
 def of(x, k, l): a = [tuple(map(int, d["changed, of"][k][l].split(" of "))) for _, d in x]; return sum(n for n, _ in a), sum(m for _, m in a)
 def not_agreed():
-    v, r = words("lock", "v"), words("lock", "r"); return f"of {total(v, 'not agreed')} not agreed to, changed by r {total(r, 'changed all the same')}, by v {total(v, 'changed all the same')}", [f"{w}: {d['changed all the same']} changed, {d['errors']} errors, {len(d['changed, of'])} kinds" for w, d in v if d["changed all the same"] or d["errors"] or d["not agreed"] < 150 or len(d["changed, of"]) != (18 if " bash " in w else 15) or any(len(x) != 2 for x in d["changed, of"].values())]
+    v, r = words("lock", "v"), words("lock", "r"); return f"of {total(v, 'not agreed')} not agreed to, changed by r {total(r, 'changed all the same')}, by v {total(v, 'changed all the same')}", [f"{w}: {d['changed all the same']} changed, {d['errors']} errors, {len(d['changed, of'])} kinds" for w, d in v if d["changed all the same"] or d["errors"] or d["not agreed"] < 150 or len(d["changed, of"]) != (17 if w.startswith("windows-2025 bash") else 18 if " bash " in w else 15) or any(len(x) != 2 for x in d["changed, of"].values())]
 def told(): v = words("lock", "v"); return f"of {total(v, 'not read')} records that could not be read, v said so for {total(v, 'of these told so')}, and for {total(v, 'told so where all could be read')} that could", [f"{w}: {d['of these told so']} of {d['not read']}, {d['told so where all could be read']} elsewhere" for w, d in v if d["of these told so"] != d["not read"] or d["not read"] < 15 or d["told so where all could be read"]]
 def agreed(): v, r = words("lock", "v"), words("lock", "r"); return f"of {total(v, 'agreed')} agreed to, refused by r {total(r, 'refused all the same')}, by v {total(v, 'refused all the same')}", [f"{w}: {d['refused all the same']} refused" for w, d in v if d["refused all the same"] or d["agreed"] < 75]
 CUT = ["a no behind a message cut inside a letter", "a no behind a reply cut inside a letter", "a no in the message that is cut"]
@@ -29,6 +29,7 @@ def before():
     r = words("lock", "r"); mac = [x for x in r if x[0].startswith("macos")]; sh = [x for x in r if " bash " in x[0]]; said, wrong = [], []
     for k in CUT:
         said.append(k + ": " + ", ".join(f"{o} {n} {l} {'%d of %d' % of(x, k, l)}" for o, n in RUNS for x in [[y for y in r if y[0].startswith(f'{o} {n} ')]] for l in ("UTF-8", "C"))); a, b = of(mac, k, "UTF-8"); wrong += [f"macOS, {k}: only {a} of {b}"] if 2 * a <= b else []
+        if k == CUT[2]: wrong += [f"{o} {n}, {k}: only {a} of {b}" for o, n in RUNS[:3] for a, b in [of([y for y in r if y[0].startswith(f"{o} {n} ")], k, "UTF-8")] if 2 * a <= b]
         if of(mac, k, "C")[0]: wrong.append(f"macOS with C, {k}: {of(mac, k, 'C')[0]}")
     a, b = [sum(x) for x in zip(*(of(sh, "a record that gets shorter", l) for l in ("UTF-8", "C")))]; said.append(f"a record that gets shorter: {a} of {b}"); return "changed by r after a no: " + "; ".join(said), wrong + ([f"a record that gets shorter: only {a} of {b}"] if 2 * a <= b else [])
 def same():

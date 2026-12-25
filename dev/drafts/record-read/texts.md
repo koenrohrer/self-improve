@@ -5,7 +5,7 @@
 ### Changelog
 
 > ### When the plugin asks before saving: your "no" counts however long the message before it was
-> - **What was wrong (0.2.132 to 0.2.135, on a Mac<and the other systems on which the count shows it>).** The check for your answer reads the first 20,000 bytes of a message. When that cut fell inside a letter such as é, は or 🙂, it stopped reading there and missed what came after, also your "no". A "yes" from before then still counted, and a line you had told could change. PowerShell was not affected.
+> - **What was wrong (0.2.132 to 0.2.135; the script for PowerShell was not affected).** The check for your answer reads the first 20,000 bytes of a message. When that cut fell inside a letter such as é, は or 🙂, a "no" in that message was not seen, on a Mac, on Linux and in Git Bash. On a Mac it also stopped reading there and missed what you wrote after it. A "yes" from before then still counted, and a line you had told could change.
 > - **Now** it reads on. And when the record of the session cannot be read to its end, for whatever reason, nothing is changed and Claude is told why.
 > - **The evidence.** <the numbers of the counted run>
 > - **Not covered.** <what is left of "Not tested" in the plan>

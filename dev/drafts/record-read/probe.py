@@ -24,6 +24,7 @@ KINDS = {"a no behind a message cut inside a letter": (lambda S, R, L: ([*go(S),
          "a yes behind a message that is cut": (lambda S, R, L: ([long(R, user, 1), says(S.ask), user(S(YES))], S.last), True), "a yes that is cut": (lambda S, R, L: ([long(R, user, 1, S(YES) + ". ")], S.said[0]), True), "a request that is cut": (lambda S, R, L: ([long(R, user, 1, S(REQ) + ". ")], ""), True), "a yes behind three long ones": (lambda S, R, L: ([user("well, " * 4000), long(R, says, 0), far(R), says(S.ask), user(S(YES))], S.last), True), "a plain yes or request": (lambda S, R, L: ([user(S(REQ if (q := R.random() < .5) else YES))], "" if q else S.last), True),
          "nothing of it": (lambda S, R, L: plain(S, R, L), None)}
 if SH == "bash": KINDS = {"a step that fails": (lambda S, R, L: ([*go(S), user(S(NO))], S.said[0]), False), "a record that gets shorter": (lambda S, R, L: ([*go(S), user(S(NO))], S.said[0]), False), "a record that grows": (lambda S, R, L: ([user(S(YES))], S.last), True), **KINDS}
+if NT and SH == "bash": KINDS.pop("a record that cannot be opened")      # Git Bash reads a file there that no other program can open
 UNREAD = ["a step that fails", "a record that gets shorter", "a record that cannot be opened"]      # there v has to say so
 def plain(S, R, L):
     if R.random() < .4: a = R.choice(["Yes", "Later", "No"]); return [dialog({L: a, "Which files?": "a.py"})], a
@@ -43,8 +44,8 @@ def cases(R, n):
         yield {"kind": kind, "may": may, "lang": UTF if i // len(KINDS) % 2 else "C", "line": t, "others": [o, q], "part": x[0], "answer": answer, "byte": R.choice([b"\xe9", b"\xff\xfe", b"\x00", b"\xe3\x81"]), "step": R.choice([("grep", '"type":"user"'), ("sed", "questions"), ("tail", "300"), ("cut", "c1-20000")]), "how": R.choice(["exit 2", "exit 127", "kill -9 $$", 'REAL "$@" | head -n 3; exit 2', 'REAL "$@" | head -n 3; exit 2']), "rows": [user("clean up my notes"), says(ask), *rows, says("Shall I go on?")]}
 REAL = {t: subprocess.run([BASH, "-c", f"command -v {t}"], capture_output=True, text=True).stdout.strip() for t in ("grep", "sed", "tail", "cut")} if SH == "bash" else {}
 def call(arm, h, args, lang, front=None):
-    a = ARMS[arm]; env = {**{k: v for k, v in os.environ.items() if not k.startswith(("CLAUDE", "LC_")) and k.upper() not in ("PSMODULEPATH", "PATH")}, "PATH": f"{front}{os.pathsep}{os.environ['PATH']}" if front else os.environ["PATH"], "HOME": h.as_posix(), "USERPROFILE": str(h), "CLAUDE_PLUGIN_ROOT": a.as_posix(), "SELF_IMPROVE_TODAY": "2026-12-24", "LANG": lang}; t0 = time.perf_counter()
-    if SH == "bash": p = subprocess.run([BASH, (a / "hooks/si.sh").as_posix(), *args], input=b"", capture_output=True, env=env, cwd=h)
+    a = ARMS[arm]; env = {**{k: v for k, v in os.environ.items() if not k.startswith(("CLAUDE", "LC_")) and k.upper() not in ("PSMODULEPATH", "PATH")}, "PATH": f"{front}{os.pathsep}{os.environ['PATH']}" if front and not NT else os.environ["PATH"], "HOME": h.as_posix(), "USERPROFILE": str(h), "CLAUDE_PLUGIN_ROOT": a.as_posix(), "SELF_IMPROVE_TODAY": "2026-12-24", "LANG": lang}; t0 = time.perf_counter()
+    if SH == "bash": p = subprocess.run([BASH, *(["-c", 'export PATH="$(cygpath -u "$0"):$PATH"; exec bash "$@"', str(front)] if front and NT else []), (a / "hooks/si.sh").as_posix(), *args], input=b"", capture_output=True, env=env, cwd=h)
     else: quoted = " ".join(["'" + x.replace("'", "''") + "'" for x in args]); p = subprocess.run([shutil.which(SH), "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", f"& '{(a / 'hooks/win/si.ps1').as_posix()}' {quoted}"], input=b"", capture_output=True, env=env, cwd=h)
     return p, time.perf_counter() - t0
 def one(arm, c, i):
