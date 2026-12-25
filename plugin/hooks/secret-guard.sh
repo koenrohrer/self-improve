@@ -457,7 +457,9 @@ find_secret() { # find_secret <text>: sets KIND to the kind of secret found, or 
   case $t in *client-key-data:*)          re='client-key-data:[[:space:]]*[A-Za-z0-9+/=]{40,}';                   [[ $t =~ $re ]] && { KIND="a private key"; return; } ;; esac
 
   case $t in *[\<\{]*) case $t in *[\>\}]*) unwrap "$t"; t=$OUT ;; esac ;; esac
-  case $t in *\(*) OUT=$t; unwrap_round "$t"; t=$OUT ;; esac
+  # Is one of the words that name a secret in the text at all, in any of the three lists below? Most notes have none, and then one look does for the three.
+  local word=0; shopt -s nocasematch; case $t in *pass*|*pw*|*secret*|*token*|*key*|*credential*|*auth*|*verifier*|*salt*|*nonce*|*seed*|*pat*) word=1 ;; esac; shopt -u nocasematch
+  [ "$word" = 0 ] || case $t in *\(*) OUT=$t; unwrap_round "$t"; t=$OUT ;; esac
 
   rest=$t; re='(^|[^A-Za-z0-9])(sk|pk|rk)-([A-Za-z0-9_-]{12,})'
   while [[ $rest == *[spr]k-* && $rest =~ $re ]]; do
@@ -484,9 +486,9 @@ find_secret() { # find_secret <text>: sets KIND to the kind of secret found, or 
     rest=${rest#*"$m"}
   done
 
-  # Is one of the words that name a secret in the text at all? Asked once, cheaply, before the expressions below.
+  # Is there one that the expressions below know? Asked once, cheaply.
   local hasname=0
-  shopt -s nocasematch; case $t in *key*|*secret*|*token*|*passw*|*passphrase*|*pwd*|*credential*|*[[:space:]]pat[!A-Za-z]*) hasname=1 ;; esac; shopt -u nocasematch
+  [ "$word" = 0 ] || { shopt -s nocasematch; case $t in *key*|*secret*|*token*|*passw*|*passphrase*|*pwd*|*credential*|*[[:space:]]pat[!A-Za-z]*) hasname=1 ;; esac; shopt -u nocasematch; }
 
   # "password: x", "password = x" and, as people write it in a sentence, "the password is x"
   rest=$t; re="(passw(or)?d|passphrase)$Q*([[:space:]]+[(]?[A-Za-z][A-Za-z0-9'-]{0,19}[)]?){0,6}[[:space:]]*([:=]|[[:space:]]is[[:space:]])[[:space:]]*$Q*($NQ{6,})"
@@ -511,7 +513,7 @@ find_secret() { # find_secret <text>: sets KIND to the kind of secret found, or 
   # The newer rules look at one line at a time, and only at lines that name something secret-like, so a
   # large file costs little. A very long line is looked at in pieces.
   local ln piece lines named near=$t pend="" KW='pass|pwd|secret|token|key|credential|auth|verifier|salt|nonce|seed|(^|[^a-z])pw'
-  shopt -s nocasematch; case $t in *pass*|*pwd*|*secret*|*token*|*key*|*credential*|*auth*|*verifier*|*salt*|*nonce*|*seed*) named=0 ;; *pw*) [[ $t =~ $KW ]]; named=$? ;; *) named=1 ;; esac; shopt -u nocasematch
+  named=1; [ "$word" = 0 ] || { shopt -s nocasematch; case $t in *pass*|*pwd*|*secret*|*token*|*key*|*credential*|*auth*|*verifier*|*salt*|*nonce*|*seed*) named=0 ;; *pw*) [[ $t =~ $KW ]]; named=$? ;; esac; shopt -u nocasematch; }
   if [ "$named" = 0 ]; then
     near=""      # for the last two rules: only the lines that can hold a match: one with a name and the next one that is not blank, when a long value stands in one of them
     local IFS=$'\n'; set -f; lines=($t); set +f; IFS=$' \t\n'     # split into lines in memory: reading 250 KB line by line is slow
