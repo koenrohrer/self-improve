@@ -11,19 +11,29 @@ this step for 300 seconds, and such a copy was alive (run 51852660698). That the
 
 ## The change
 
-After the stop the list is read again, up to five times, until nothing new is found. Ended is only a program whose parent was ended by this very stop, and which began after that parent did and before it was
-ended. The numbers of the ended ones are held until the script is through, so that Windows cannot give them to another program meanwhile. When the list cannot be read again, nothing more is ended.
+After the stop the list is read again, up to five times, until nothing new is found. Ended is only a program whose parent was ended by this very stop, and which began after that parent did and before Windows' own
+time for the parent's end. Windows does not give a number to another program for as long as somebody holds a handle to the ended one. The script takes such a handle first, before it looks at the time the program began
+and ends it, and keeps it until it is through. Without a handle, or when the program does not end within two seconds, that program is stopped as before and nothing is looked for below it. When the list cannot be read again,
+nothing more is ended.
+
+The first form of this change only claimed that. The review for the release found it: in Windows PowerShell 5.1 the script held none of 40 numbers, and 96 of 1,500 new programs got one of them; with the handle taken
+first it was 40 of 40 and 0 of 1,500 (run 51860113275). A stranger that got such a number within about 2 ms, and started a program of its own in that time, would have had that one ended. Nobody saw it happen.
+
 As before, when the list cannot be read at all, Git Bash's own numbers of the job, read anew, are ended with `taskkill`; that way is not changed, and it can still leave a half-started copy.
 
 ## Seen before the plan (looks, not counted)
 
 - Trials that are given up, four machines, by turns (run 51854157065): 26 of 358 took over 30 seconds with the join, 0 of 355 with the change. The folder of row 85 was left in 13 and in 8: that is another fault.
-- Strangers (runs 51856635829 and 51857535436): 80 stops, 0 wrong; 47 strangers began in a number that a job had had before. The same with a careless stop, which does not look at when a program began: 13 and 7 strangers
-  ended in 40 stops each. So the probe can find it. With the stop as it is in the join: 15 stops, 0 wrong, 2 of them over 30 seconds.
+- Strangers, final form of the change and of the probe (runs 51863455586 and 51866254747): 40 stops, 0 of the strangers ended; 1,151 of 4,870 that began beside a stop did so in a number that a job had had before. With the gap
+  made larger, 17 ended in 40 stops, and 47 strangers got a number of the very job that was being stopped; with the careless stop, 19 in 10. Before that the probe did not show the gap in two tries (runs 51860565880 and
+  51861886656): the job had too few programs, so few numbers were freed. A careless stop 40 times was not through after 25 minutes; so it is 10 times here. With the stop as it is in the join and the first form of the probe:
+  15 stops, 0 ended, 2 over 30 seconds.
 - The other places that stop a program, 40 times each (same run): the update of the team's notes from a remote that never answers, 0 over 30 seconds before and now; the sync's stop of a job that waits, 0 and 0;
   the sync's stop of a job that starts programs all the time, 3 before and 0 now (the ones with the change again in run 51857535436, all 0). So the sync can wait like this only when what it stops is just starting something; it was not seen in real use.
 
-- The new checks on Windows (run 51858808899): 67 of 67 in `test_team.py`, 199 of 199 in `test_try.py`; without the change the new one there fails, alone.
+- The final form of the change (runs 51860565880 and 51861886656): none of 368 trials took over 30 seconds, `network.py` 0 of 120, and all 69 checks of `test_team.py` pass on Windows. One of them ends ten real
+  programs and asks Windows whether their numbers are still held; others play the list with a program that gives no handle and with one that does not end.
+- The new check in `test_try.py` passes with the first form (run 51858808899, 199 of 199) and fails without the change, alone.
 - What the second look at the list costs was not measured before this plan; limit 3 judges it.
 
 ## The count
@@ -31,8 +41,9 @@ As before, when the list cannot be read at all, Git Bash's own numbers of the jo
 `run.yml`, on the branch `ci/stop-late-327`, on GitHub's Windows machines. A job that ends by a fault of the machine, before it has measured anything, is run again; nothing else is.
 
 - `look_wait.py --judge`: 300 trials whose copy takes too long with each of the two, by turns, 75 on each of four machines.
-- `strangers.py`: 400 stops of a job that starts programs all the time, 100 on each of four machines. Beside it: at least 140 programs whose own parent ended before, programs that begin while the stop runs,
-  and three other Git Bash windows that start programs all the time. After each stop it is asked whether all of them are there still. And once 40 stops with the careless one.
+- `strangers.py`: 400 stops, 100 on each of four machines, of a job with thirty programs that wait and one that starts programs all the time. Beside it: at least 140 programs whose own parent ended before; programs that begin
+  while the stop runs, about 25 a second, and start one of their own at once; and three other Git Bash windows that start programs all the time. After each stop it is asked whether all of them are there still, or ended by
+  themselves. Then two faults put in on purpose: `--careless`, 10 stops, does not look at when a program began; `--gap`, 40 stops, lets go of the numbers and does not ask when their programs ended.
 - `network.py`: the team's update and the sync's stop, 40 times each, with the change.
 - Every script check, with the change (`checks.yml` on the same branch).
 
@@ -41,8 +52,8 @@ As before, when the list cannot be read at all, Git Bash's own numbers of the jo
 It is released when all of these hold, and otherwise stays out:
 
 1. none of the 300 trials with the change takes over 30 seconds, and at least one with the join does; if none does, the run did not put the repair to the test, and the limit does not hold;
-2. **no stranger is ended in the 400 stops, not one.** At least 50 strangers in all began in a number that a job had had before, and the careless stop ends at least one. If one of these two is missed, the danger was not
-   put to the test, and the limit does not hold. How often a stranger's ended parent had had the number of one of the job's programs is told and not judged: the probe sees only the numbers of the job's first programs;
+2. **no stranger is ended in the 400 stops, not one**, and each of the two faults put in on purpose ends at least one. If one of the two ends none, or its job breaks off, the danger was not put to the test, and the limit does
+   not hold. How many strangers got a number of one of the job's programs is told and not judged;
 3. a trial takes at most 1 second longer at the median, on each machine;
 4. none of the 120 stops of `network.py` takes over 30 seconds, and all end as they should;
 5. every script check passes on all of GitHub's machines. Only the number of checks in the changelog may be off: it is written at the release.
