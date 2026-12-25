@@ -1,4 +1,4 @@
-# Experiment 330: a line replaced right after a save really goes (row 87)
+# Experiment 331: a line replaced right after a save really goes (row 87)
 
 **Written on 2026-12-25, before any count.** Part 1 needs no model. Part 2 is 24 sessions with a model and starts only after the owner's yes.
 
@@ -31,7 +31,7 @@ The same in bash and, by reading, in PowerShell. `--replace` in the first call w
 
 ## Part 1: the count by script
 
-`probe.py` on Ubuntu 24.04, macOS 15 and Windows (Git Bash, PowerShell 5.1 and 7), seeds 3301, 3302 and 3303, not used before; `run.yml`. r is `d516a09b`, v is r with the patch. Per seed and shell 84 cases with random words, signs, line ends and places:
+`probe.py` on Ubuntu 24.04, macOS 15 and Windows (Git Bash, PowerShell 5.1 and 7), seeds 3311, 3312 and 3313, not used before; `run.yml`. r is `d516a09b`, v is r with the patch. Per seed and shell 84 cases with random words, signs, line ends and places:
 
 | Kind | Cases | What has to happen in v |
 |---|---|---|
