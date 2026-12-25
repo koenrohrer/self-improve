@@ -63,7 +63,7 @@ No difference is shown on the main count. The other rows lean to the plugin, but
 
 **So a benefit over Claude Code as people have it is shown in two places, with a stand-in for its memory:** Haiku keeps what is said in passing, and on Sonnet rules reach the next repo without the user saying that they should. Somebody who says "in all our repos" does not need the plugin for that. Corrections: no difference shown. Routines were not compared. The team was not either, and needs no run: the own memory is a folder in one person's home.
 
-**3. The numbers about daily use are old.** The last full scripted week ran on 0.2.82 to 0.2.84 (E99, E100, E103), on Haiku 5.5, Sonnet 5.5 and Opus 5.5. Most work since 0.2.112 went into the guard, ask mode, Windows and speed, and was counted by script. Saving and bringing back were counted again since, in single tests (E301, E303), and skills from repeats do worse (E311).
+**3. The numbers about daily use are old.** The last full scripted week ran on 0.2.82 to 0.2.84 (E99, E100, E103), on Haiku 5.5, Sonnet 5.5 and Opus 5.5. Most work since 0.2.112 went into the guard, ask mode, Windows and speed, and was counted by script. Saving and bringing back were counted again since, in single tests (E301, E303), and skills from repeats do worse (E311). A fresh week, with the own memory as the second arm, is planned for 0.2.138: `dev/drafts/ordinary-week/plan.md`; it waits for the owner's yes.
 
 ## The first three to work on
 

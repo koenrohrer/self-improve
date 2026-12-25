@@ -1,4 +1,4 @@
-# Experiment 331: a line replaced right after a save really goes (row 87)
+# Experiment 331: a line replaced right after a save really goes (row 99)
 
 **Written on 2026-12-25, before any count.** Part 1 needs no model. Part 2 is 24 sessions with a model and starts only after the owner's yes.
 
@@ -60,7 +60,7 @@ The script line speaks only of an *untrue* note, not of one that says the same. 
 
 What follows, fixed now:
 
-- **One line in at least 22 of 24 and nothing lost in at least 23 of 24:** Claude does this already. The wording stays and row 87 closes.
+- **One line in at least 22 of 24 and nothing lost in at least 23 of 24:** Claude does this already. The wording stays and row 99 closes.
 - **Something lost in 2 or more:** no change that makes Claude merge more is tried. The lost ones are read and become a row of their own.
 - **Otherwise:** one change is tried, with a plan of its own: the script's line also names a note that says nothing the new one does not say.
 
