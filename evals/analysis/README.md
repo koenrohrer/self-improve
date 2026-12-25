@@ -1571,7 +1571,9 @@ Experiment 311 (`experiments/300-399/E311-is-a-repeat-still-a-skill.md`): With t
 
 Experiment 312 (`experiments/300-399/E312-second-sentence-again.md`): The second try of experiment 310, with a part in the line against saving what the task itself changes in the repo: Haiku 5.5 keeps 86 instead of 66 of 96 instructions that the hook does not notice today, and saves something from 1 instead of 0 of 96 messages with nothing to keep; passed, for a later version. It was compared with the release and not with the patch of 310, so what the new part does by itself is not shown.
 
-Experiment 315 (`experiments/300-399/E315-many-topics.md`): With more topics the hook names the right one a little less often: 1,004 of 1,600 with thirty, 953 with sixty, 866 with 180, by script. Where it names nothing with sixty, the right one is among the three nearest in 438 of 560.
+Experiment 314 (`experiments/300-399/E314-the-session-s-own-commit.md`): A repair for the trial of new skills, which takes two commits as the same when their switches and first lines are. Of made-up skills 300 of 300 right ones were kept (0 without it) and 300 of 300 broken ones caught, but of 12 real skills from experiment 311 none was kept, with 9 needed; not released. All 12 fell at their first step, for rules that the sessions which wrote them had not been told, so this check could not judge the repair either way.
+
+Experiment 315 (`experiments/300-399/E315-many-topics.md`): The hook names the right topic for 1,004 of 1,600 lookups with thirty topics, 953 with sixty and 866 with 180, by script. For sixty that is a smaller drop than the plan asked for before calling it one; for 180 no limit was set. Where it names nothing with sixty, the right one is among the three nearest in 438 of 560.
 
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as

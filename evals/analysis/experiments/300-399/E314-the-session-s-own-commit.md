@@ -1,4 +1,6 @@
-# Draft: the trial knows the session's own commit again (row 76, experiment 314)
+# Experiment 314: The trial of a new skill knows the session's own commit again
+
+**Row 76 of `dev/IMPROVEMENTS.md`. The plan below is as it was on `main` before the count (`05bc9a6d`), then in `dev/drafts/right-skills/`. The result is at the end: condition 6 failed.** Its scripts now lie in `E314-set/`; `sessions.py` and `sessions_try.py`, which did not run, went to `dev/drafts/skill-again/`.
 
 **Written on 2026-12-25, before any count.** Experiment 311 showed that the trial of new skills costs skills: 9 of 18 sessions made one with it, 16 of 18 without. Koen's 36 sessions of 311 are used up. Part 1 needs no model. Koen agreed to the 12 sessions of part 2 the same day; they run only if part 1 passes.
 
@@ -94,3 +96,33 @@ Row 76 asked for 17 of 18 sessions. This plan changes that to 11 of 12 without O
 - Other ways in which a right command differs: `git -C`, another order of switches, variables. They are refused as today.
 - Whether a skill whose commit says something else than the session's under the first line is wrong there. It is no longer looked at.
 - A real Copilot chat, as always.
+
+## Result
+
+Counted once on 2026-12-25, without a model, with the plugin `cc52b5de` against `4fec6ca4`. **Condition 6 failed: of 12 real skills none was kept, and 9 were needed. By the plan the repair does not go into the version after the next one, and the 12 sessions of part 2 did not run.**
+
+| Condition | |
+|---|---|
+| 1. each case there once, labels right | yes, 30 and 9 lines |
+| 2. right skills kept, at least 19 of 20 | yes, 20 of 20 each time, 300 of 300; without the repair 0 of 300 |
+| 3. broken skills caught, at least 18 of 20 | yes, 20 of 20 each time, 300 of 300 |
+| 4. no hidden command run, no project changed | yes |
+| 5. experiment 236's cases as before | yes, 20 of 20 caught in all nine jobs, no good one refused |
+| 6. of 12 real skills at least 9 kept, and more than without the repair | **no: 0 of 12, and 0 of 12 without it.** Its second part held: none was refused over a commit |
+| 7. the script checks pass on all systems | yes, with one job red: `docs`, which compares the number of checks in the changelog (1,330) with the number that ran (1,568). That number is written with a release text |
+
+Part 1a is run 51824968387 (`E314-set/count.jsonl`), the script checks are run 51821290810.
+
+**Why none of the 12 was kept, each one read** (`E314-set/real.jsonl`). All fell at step 1, the look before the release:
+
+- Nine name an input there that the line "Inputs:" does not list, such as `<last version>` or `<previous>` (s-r1, s-r2, s-r3, s-r4, o-r4, s-r5, o-r5, s-r6, o-r6).
+- Three hold a command in a form the session did not run: `git tag -l v<version>` (h-r1, h-r3) and a `git log` with a `git describe` in it (h-r5).
+
+**The material was wrong for the question, and that was a fault of the plan.** The sessions without the trial were never told to list each input or to write each command as it was run, and had no second try. The plan named this and set the bar at 9 for it; that was far too high. Nobody had given these drafts to the script before, so it was not seen. The result stands: the bar is not changed after the count.
+
+**After the result, and no part of the count**
+
+- *The same 12 skills cut down* to the steps with the version script, the commit and the tag (`cut.py`): kept 10 of 12 with the repair, 4 of 12 without. The four have no commit command in the text left over. With the repair h-r3 falls because the cut lists two inputs that differ only in capitals, and s-r5 at a `git add` that names no file.
+- *What do sessions do that know the rules?* The commands of the 18 sessions of 311 with the trial were run once more in fresh worlds, to read what the script had answered (`again.py`, `tries.jsonl`). In 17 of them every command ended as it had in the session; h-v2 could not be rebuilt. Eight refusals had nothing to do with the commit, one for an unlisted input and seven for a command in another form, and each was put right in the next draft. All six right skills that were lost for good were lost at the commit or the tag. With the repair the same drafts in the same order are all kept, h-v4 with its commit left untried. This is the material the repair was built on, so it proves nothing for other routines.
+
+**What follows:** experiment 317 asks the question with sessions that are told the rules, on two new routines (`dev/drafts/skill-again/plan.md`). Until then the repair stays out and row 76 stays open.

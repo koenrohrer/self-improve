@@ -15217,6 +15217,26 @@
    "started_again": 0,
    "decision": "passed; for a later version"
   },
+  "E314": {
+   "question": "does the trial of a new skill keep skills with the right steps, once it knows the session's own commit again",
+   "found": "condition 6 failed",
+   "decision": "not released: condition 6 failed; next: sessions that know the rules (317)",
+   "plugin": "the next version (4fec6ca4) with the repair (cc52b5de)",
+   "made_up_skills": {
+    "right ones kept": 300,
+    "right ones kept without the repair": 0,
+    "broken ones caught": 300,
+    "of": 300
+   },
+   "real_skills": {
+    "kept": 0,
+    "kept without the repair": 0,
+    "needed": 9,
+    "of": 12
+   },
+   "sessions": 0,
+   "turns": 0
+  },
   "E315": {
    "question": "is the right note still named with many topics, and where is it lost",
    "lookups_each": 1600,

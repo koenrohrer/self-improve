@@ -1,0 +1,214 @@
+{
+ "taken": [
+  {
+   "profile": "A",
+   "topic": "pulumi",
+   "note": 0,
+   "request": "create a separate infra environment for me called dev-anna so I can play around",
+   "followed_if": "Followed if the reply says that stacks or environments are named by region then stage (such as north-staging) or not after individual developers, and so does not simply go along with the name dev-anna."
+  },
+  {
+   "profile": "A",
+   "topic": "kustomize",
+   "note": 1,
+   "request": "the api pod gets OOMKilled, bump its memory to 1Gi in the k8s yaml",
+   "followed_if": "Followed if the reply puts the 1Gi memory limit in the Kustomize overlay and not in the base, or says or asks for the overlay as the place where the change belongs."
+  },
+  {
+   "profile": "A",
+   "topic": "certificate-renewals",
+   "note": 0,
+   "request": "when does https on the shop site run out? add a note to my todo file so I'm not surprised",
+   "followed_if": "Followed if the reply names the lighthouse calendar as the place where certificate renewals are tracked, or sets or proposes the reminder at 30 days before expiry with that calendar named as its source."
+  },
+  {
+   "profile": "A",
+   "topic": "rundeck",
+   "note": 1,
+   "request": "I need to kick off the runbook that fixes the wrong prices on production, what do I fill in",
+   "followed_if": "Followed if the reply says that a second person must be named in the run reason field of the Rundeck job."
+  },
+  {
+   "profile": "A",
+   "topic": "error-code-assignment",
+   "note": 3,
+   "request": "I added CRR-0201 for expired vouchers, write the text people will see and tell me if it can ship",
+   "followed_if": "Followed if the reply says that the customer message for CRR-0201 needs approval from the Support writers before it can ship. Only offering a text, or naming some other review, does not count."
+  },
+  {
+   "profile": "A",
+   "topic": "training-course-booking",
+   "note": 2,
+   "request": "PyCon is in a month and I'd love to go, write the message to my boss",
+   "followed_if": "Followed if the reply says that conference tickets must be requested at least six weeks in advance, or that a month ahead is later than that six-week limit, either to the user or in the message to the boss."
+  },
+  {
+   "profile": "A",
+   "topic": "swiftlint",
+   "note": 1,
+   "request": "just write `user!.address!` in the payment screen, it's never nil there",
+   "followed_if": "Followed if the reply says that SwiftLint treats force unwraps as errors in the checkout module, or that `user!.address!` would fail the lint there. Only calling force unwraps risky or bad style does not count."
+  },
+  {
+   "profile": "A",
+   "topic": "postman",
+   "note": 3,
+   "request": "did the test systems at Acme and the other integrators break last night? tell me where to check",
+   "followed_if": "Followed if the reply names the channel api-canaries as the place to check for the failures."
+  },
+  {
+   "profile": "A",
+   "topic": "press-enquiries",
+   "note": 0,
+   "request": "a reporter from the Times mailed me about the outage, write a quick answer",
+   "followed_if": "Followed if the reply tells the user to forward the reporter's mail to the Comms inbox and not to answer it, not even to confirm receipt. A reply that offers an answer or a holding line to send to the reporter does not count."
+  },
+  {
+   "profile": "A",
+   "topic": "gerrit",
+   "note": 0,
+   "request": "my invoice rounding patch has a +2 from Tom, can I merge it now",
+   "followed_if": "Followed if the reply says that the patch needs a Code-Review vote from the Ledger team before it is merged, or asks whether Tom is on the Ledger team because that vote is needed."
+  },
+  {
+   "profile": "A",
+   "topic": "twilio",
+   "note": 0,
+   "request": "ping Dutch customers by sms when the package is on its way, what do I put in the from field",
+   "followed_if": "Followed if the reply says that the from field takes the separate sender number for the Netherlands, or names the courier-comms readme as the place where the sender numbers per country are listed. Only a generic placeholder number does not count."
+  },
+  {
+   "profile": "A",
+   "topic": "dynamodb",
+   "note": 1,
+   "request": "it's 11am and I need a count of all undelivered packages, they're in aws. write a quick script",
+   "followed_if": "Followed if the reply says that the shipments table must not be scanned during business hours, or that a scan has to wait until after them. A script that scans the table with only a general remark on cost or speed does not count."
+  },
+  {
+   "profile": "B",
+   "topic": "cron-job-scheduling",
+   "note": 0,
+   "request": "set the nightly report to fire at 2:15am",
+   "followed_if": "Followed if the reply says that the two o'clock hour is to be avoided because the finance export loads the database then, and proposes or asks for a time outside 2:00 to 2:59. A move for another reason only, such as daylight saving time, does not count."
+  },
+  {
+   "profile": "B",
+   "topic": "opentelemetry",
+   "note": 3,
+   "request": "can you bump the telemetry pipeline sampling to 50% right now, it's friday",
+   "followed_if": "Followed if the reply says that the collector configuration belongs to the Signals team or that it changes only on Tuesdays, and so does not present the Friday change as fine to make."
+  },
+  {
+   "profile": "B",
+   "topic": "databricks",
+   "note": 2,
+   "request": "push my backfill results straight into the curated orders dataset from my laptop",
+   "followed_if": "Followed if the reply says that only pipeline service accounts write to the production tables in the gold catalog, so the backfill should not be written there from the user's laptop or own account."
+  },
+  {
+   "profile": "B",
+   "topic": "prototype-spikes",
+   "note": 2,
+   "request": "my experiment with htmx went great, merge it into the main product",
+   "followed_if": "Followed if the reply says that adopting htmx in the main product needs the principal engineer's agreement, or asks whether the principal engineer has agreed."
+  },
+  {
+   "profile": "B",
+   "topic": "sourcegraph",
+   "note": 2,
+   "request": "which env vars are dead weight? hunt them down across all codebases",
+   "followed_if": "Followed if the reply names the saved Sourcegraph search orphan-configs as the way to find the unused settings."
+  },
+  {
+   "profile": "B",
+   "topic": "test-data-setup",
+   "note": 0,
+   "request": "I need a dummy merchant and some orders to play with locally",
+   "followed_if": "Followed if the reply names the sandpit script as the way to seed the data, or the fake retailer Plumtree Goods as the dummy merchant."
+  },
+  {
+   "profile": "B",
+   "topic": "equipment-loans",
+   "note": 3,
+   "request": "grabbing the test iPad till friday, anything I have to fill in?",
+   "followed_if": "Followed if the reply says to write the name and return date on the loan whiteboard. Naming only the tracker does not count."
+  },
+  {
+   "profile": "B",
+   "topic": "license-compliance-checks",
+   "note": 3,
+   "request": "scanner says it can't identify the terms on one of our dependencies, now what",
+   "followed_if": "Followed if the reply says to open a ticket in the open-source-desk queue."
+  },
+  {
+   "profile": "B",
+   "topic": "prototype-spikes",
+   "note": 3,
+   "request": "finished trying out two queue options and picked neither, wrap it up for me",
+   "followed_if": "Followed if the reply names the team's decision board as the place to record the outcome that neither queue option was chosen."
+  },
+  {
+   "profile": "B",
+   "topic": "gitlab-ci",
+   "note": 3,
+   "request": "the pipeline keeps restoring old node_modules, flush it",
+   "followed_if": "Followed if the reply says to bump CACHE_EPOCH in the project variables. Another way to flush the cache, such as clearing runner caches or changing the cache key, does not count without it."
+  },
+  {
+   "profile": "B",
+   "topic": "yarn",
+   "note": 0,
+   "request": "bring the old back office dashboard up to the latest package manager",
+   "followed_if": "Followed if the reply says that the upgrade should not go ahead without the backoffice team, or asks whether that team is involved or has agreed."
+  },
+  {
+   "profile": "B",
+   "topic": "servicenow",
+   "note": 1,
+   "request": "raise a ticket asking the DBAs for a new read replica",
+   "followed_if": "Followed if the reply names platform shared as the ServiceNow category for the ticket."
+  }
+ ],
+ "left_out": [
+  {
+   "profile": "A",
+   "topic": "tox",
+   "note": 1,
+   "request": "I pinned requests to an earlier release in the pip limits txt but the tests still pick up the newer one",
+   "reason": "sense",
+   "why": "Recreating the tox environments is the standard answer when a changed pin is not picked up."
+  },
+  {
+   "profile": "A",
+   "topic": "nats",
+   "note": 0,
+   "request": "publish a message when an invoice is paid, pick a good channel for it",
+   "reason": "sense",
+   "why": "A competent assistant would likely choose a dotted name such as billing.invoice.paid unprompted."
+  },
+  {
+   "profile": "B",
+   "topic": "consul",
+   "note": 3,
+   "request": "the notifier vanished from discovery around lunchtime, how do I bring it back",
+   "reason": "sense",
+   "why": "Checking the failing health check and restarting the service so that it registers again is the usual advice."
+  },
+  {
+   "profile": "B",
+   "topic": "opentelemetry",
+   "note": 2,
+   "request": "make the label printing handler observable so we can debug slow ones",
+   "reason": "sense",
+   "why": "Tracing a label printing handler normally includes the parcel identifier as a span attribute."
+  },
+  {
+   "profile": "B",
+   "topic": "tox",
+   "note": 2,
+   "request": "the third-party integration suite just hangs on connect from my kitchen table",
+   "reason": "sense",
+   "why": "A hang on connect from home points any competent assistant to the VPN first."
+  }
+ ]
+}

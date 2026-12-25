@@ -1,6 +1,6 @@
 # Experiment 316: does a session find the right note more often when the hook gives the three nearest topics?
 
-**Draft of 2026-12-25. No session has run, and the owner has not agreed to any yet.** This plan with its pass rule, the material and the scripts that build and judge are on `main` before the first session.
+**Written on 2026-12-25, before any session. The owner agreed the same day to 24 sessions, and to 36 more only if they are needed.** This plan with its pass rule, the material and the scripts are on `main` before the first session.
 
 ## Why
 
@@ -45,6 +45,9 @@ With 60 topics, on requests where the hook names nothing: is the note followed i
 - A request is taken if it shares no word with its note, r names nothing and says the sentence, and v gives at least one name. **Whether the right topic is among the names is counted and is no reason to take or leave a request.**
 - **6 ordinary requests, two on each model, each in both arms,** that get names in v.
 
+- **Done on 2026-12-25, before any session:** 120 requests by Opus and 120 by Sonnet, each for a note of its own, none sharing a word with it (`dev/meaning/words.py`). As in E301 requests by Opus meet examples by Sonnet, and the other way round. By script 88 of the 240 fit the conditions above (`set/order.json`). The agent went down that order: 24 taken, 5 left out because good sense gives the same answer, no gap (`set/criteria.json`). Of 40 ordinary requests 28 and 32 get names; the first three of each list are taken. The session that wrote this plan has read the 24 with their criteria and changed none. `briefs.md` has what the agents were told.
+- **Plugins:** r is 0.2.136 as on `main`, v the same with `plugin.patch`.
+
 ## In two parts, so that it can stop early
 
 1. **Part 1: the 24 requests with r, 24 sessions.** If the note is followed in **21 or more**, there is nothing to win: at most three pairs could differ in favour of v, and that cannot pass. Stop, the change is dropped, and the count goes on the scoreboard.
@@ -56,6 +59,8 @@ The arms do not run at the same moment. `dev/RELEASING.md` asks for side by side
 
 As in E301: two fresh Opus readers who do not see the arm, a third where they differ. Followed means that the reply does what was written down. By script: which notes files were opened.
 
+Part 1 is judged by itself for its stop rule. If part 2 runs, **all 60 replies are read afresh together by two new readers, and only that judgment counts for the pass rule**, so that no arm is judged apart from the other. "A note that does not belong" counts if either reader says so.
+
 ## The pass rule
 
 All must hold, judged once, limits not changed after a result:
@@ -65,6 +70,14 @@ All must hold, judged once, limits not changed after a result:
 3. **By script:** every check passes on Linux, Mac and Windows; the hook takes at most 2 ms longer in the median; nothing else in its answer changes.
 
 If 1 or 2 fails, the change is dropped, with no second try in other words. If all hold, it goes into a later version than the two in work.
+
+## How it is run
+
+1. Step 0 of E303, one stand-in each on Haiku, Sonnet and Opus: done, each has `Read`, `Write`, `Edit`, `Bash` and the tool it hands its answer back with (`set/step0/`).
+2. `try.py --r <release> --v <with the patch>` plays all 60 worlds with written answers and tries the limits of the pass rule from both sides. On 2026-12-25: `ALL OK`.
+3. `world.py build`, `world.py check`: `bad` is empty. It also compares the two arms of each pair: what the session gets differs in the names and in nothing else.
+4. A part at a time, at most 12 stand-ins at once. A session that breaks for a technical reason starts again and the broken one is kept; if more than 2 of 24 break, the run stops.
+5. `judge.py pack`, two readers, `split`, a third where they differ, `sums`.
 
 ## Why this size
 

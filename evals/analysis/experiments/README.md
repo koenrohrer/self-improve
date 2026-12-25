@@ -11,6 +11,7 @@ This list is built by `evals/experiments_page.py`.
 | | What was asked | Released |
 |---|---|---|
 | [315](300-399/E315-many-topics.md) | Is the right note still named when there are many topics, and where is it lost? | no |
+| [314](300-399/E314-the-session-s-own-commit.md) | The trial of a new skill knows the session's own commit again | no |
 | [312](300-399/E312-second-sentence-again.md) | The second try: does Haiku keep more of what is said in passing, without saving what the task itself changes? | no |
 | [311](300-399/E311-is-a-repeat-still-a-skill.md) | Do sessions still make a skill from a repeated request, now that it has to be tried first? | no |
 | [310](300-399/E310-second-sentence.md) | Does Haiku keep more of what is said in passing when the hook asks about every task with a second sentence? | no |
