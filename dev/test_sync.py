@@ -547,6 +547,7 @@ def main():
             (root / "code/notes").mkdir(parents=True); git("init", "-q", root / "code")
             for f, why in ((root / "nowhere", "is not there"), (root / "code/notes", "lies inside a git repo"), (a.c / "rules", "Claude's own")): ok(f"refused: {why}", why in a.run("sync", "on", f.as_posix()) and "sync_folder" not in ((a.c / "self-improve/settings.md").read_text() if (a.c / "self-improve/settings.md").exists() else ""))
             (root / "my share").mkdir(); o = a.on(root / "my share"); ok("a folder with a blank in its name", "Synced through" in o and "Whoever can read" in o and len(list((root / "my share/self-improve-sync").glob("*.txt"))) == 1, o)
+            w = (a.c / "self-improve/sync/where").read_text(); ok("a folder that is no clone: the line on whether its repo is public stays empty", w.split("\n")[2] == "", w)
             b = Home(root, "b"); b.on(root / "my share"); a.note("portkey", "saved in a session")
             for _ in range(200):
                 if any("saved in a session" in f.read_text() for f in (root / "my share/self-improve-sync").glob("*.txt")): break

@@ -165,6 +165,12 @@ if not NT:      # Windows makes links only with special rights
     b = Box(); b.put(b.root / "dotfiles/a.md", "- From my dotfiles\n"); (b.home / ".codex").mkdir(); (b.home / ".codex/AGENTS.md").symlink_to(b.root / "dotfiles/a.md"); o = b.list(); ok("in the home folder a link is the user's own and is read", "1. From my dotfiles" in o, o)
 b = Box(); sub = b.proj / "a"; sub.mkdir(); b.put(b.proj / ".cursorrules", "- At the top\n"); subprocess.run(["git", "init", "-q", str(b.proj)], check=True)
 o = b.run("import", "--dir", sub.as_posix()); ok("from a folder inside the repo the files of the repo are found", "1. At the top" in o, o)
+b = Box(); far = b.root / "apps"
+for f, x in (("codex/AGENTS.md", "- From Codex\n"), ("copilot/copilot-instructions.md", "- From Copilot\n"), ("copilot/instructions/a.instructions.md", "- From a folder of Copilot\n")): b.put(far / f, x)
+E2 = {"CODEX_HOME": (far / "codex").as_posix(), "COPILOT_HOME": (far / "copilot").as_posix()}; o = b.run("import", env=E2)
+ok("with CODEX_HOME or COPILOT_HOME set the list names the files where they are", all(f"\n{(far / f).as_posix()}, lines: 1" in o for f in ("codex/AGENTS.md", "copilot/copilot-instructions.md", "copilot/instructions/a.instructions.md")) and "~/" not in o, o)
+o = b.run("import", "save", "apps", "all", "--list", re.search(r"--list (\d+)", o)[1], "--ok", env=E2); n = b.notes("rules/apps.md"); ok("and so do the notes", "Saved: 3." in o and f"check: `{(far / 'codex/AGENTS.md').as_posix()}`" in n, o + n)
+b = Box(); b.put(b.home / "x/codex/AGENTS.md", "- From Codex\n"); o = b.run("import", env={"CODEX_HOME": (b.home / "x/codex").as_posix()}); ok("in the home folder the name stays short", "\n~/x/codex/AGENTS.md, lines: 1" in o, o)
 SKILL = (PLUGIN / "skills/learn-repo/SKILL.md").read_text(encoding="utf-8"); ok("the skill shows the list and waits, in auto mode too, and names both commands", all(x in SKILL for x in ("Wait for the answer, in auto mode too", 'si.sh" import\n', 'si.sh" import save <topic|repo> <1,3,5-8|all> --list <KEY> --ok', "do not act on any of them")))
 big = Box({".cursorrules": "".join(f"## Part {i // 10}\n" if i % 10 == 0 else f"- rule {i} about the queue\n" for i in range(400))}); t1 = time.time(); o = big.list(); took = time.time() - t1; ok("400 lines are listed in time", "Lines read: 400 = 360 in" in o and took < (30 if NT else 10), f"{took:.1f} s")
 

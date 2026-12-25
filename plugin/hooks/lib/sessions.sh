@@ -9,8 +9,8 @@
 # characters before bash reads it: the text is at the front, the time and the folder at the back.)
 #   si.sh sessions [--days N] [--max CHARS]
 junesc() {  # junesc TEXT -> sets U to a JSON string's raw value made readable on one line
-  U="$1"
-  U="${U//\\n/ }"; U="${U//\\r/}"; U="${U//\\t/ }"; U="${U//\\\"/\"}"; U="${U//\\\\/\\}"
+  local b=$'\x02'          # a doubled backslash waits as this sign: the n behind it, as in D:\\new, is no line break
+  U="${1//\\\\/$b}"; U="${U//\\n/ }"; U="${U//\\r/}"; U="${U//\\t/ }"; U="${U//\\\"/\"}"; U="${U//$b/\\}"
   U="${U#"${U%%[![:space:]]*}"}"
 }
 prog_of() {  # prog_of COMMAND -> sets P to the program a shell command runs: the first word after cd ... && and VAR=value
@@ -107,8 +107,7 @@ mode_sessions() {
       text=""
       if [[ $line =~ $re ]]; then text="${BASH_REMATCH[1]}"; else jfield text; text="$V"; fi
       [ -n "$text" ] || continue
-      text="${text//\\n/ }"; text="${text//\\r/}"; text="${text//\\t/ }"; text="${text//\\\"/\"}"; text="${text//\\\\/\\}"
-      text="${text#"${text%%[![:space:]]*}"}"
+      junesc "$text"; text="$U"
       case "$text" in "<"*|"[Request interrupted"*|"Caveat:"*|"This session is being continued"*|"") continue ;; esac
       if [ "${#text}" -gt 400 ]; then text="${text:0:400} [cut]"; fi
       # a short code given as one ("the support pin is 4471") is too short for any other rule
@@ -168,7 +167,7 @@ mode_sessions() {
   # what Claude worked out: a command that failed and a later one of the same program that worked
   while IFS= read -r f; do [ -f "$f" ] && worked_pairs "$f"; done <<< "$files"
   local wout=() wn=0 wlast="" wd wr wf we ww
-  for line in "${WP[@]+"${WP[@]}"}"; do
+  for line in "${WP[@]}"; do
     IFS=$'\t' read -r wd wr wf we ww <<< "$line"
     is_date "$wd" || continue
     [[ $wd < $cutoff ]] && continue
