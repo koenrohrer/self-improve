@@ -1,0 +1,31 @@
+"""Builds the stack and the "stack without one change" that some experiments need as r. Nothing is pushed.
+  python3 dev/drafts/joint-136/stack.py <new folder> [commit ...]      the commits: changes that need no such r, each comes in by its own merge
+BASE holds 288 and 289. ALONE are the changes whose plan lists every file that differs: each r is BASE, the commits and all of ALONE but that one. V is the merge of these r, so each r is an ancestor of V.
+Last this branch comes in, for main, the plans and these scripts. The conflicts that resolve.py knows are solved; at any other it stops, with the worktree as it is.
+Then: write V and the r it prints into count.py and the plans, and run the checks."""
+import re, subprocess, sys
+from pathlib import Path
+BASE = "cb01a6ba"; ALONE = {287: "a8accddb", 291: "49fdef7d"}; HERE = Path(__file__).resolve().parent
+def git(*a, at, ok=(0,)):
+    p = subprocess.run(["git", "-c", "core.fsmonitor=false", "-c", "core.hooksPath=/dev/null", *a], cwd=at, capture_output=True); assert p.returncode in ok, (a, (p.stdout + p.stderr).decode()[-600:]); return p.stdout.decode().strip()
+def merge(to, commit, why):
+    git("merge", "--no-ff", "--no-commit", commit, at=to, ok=(0, 1)); open_ = git("diff", "--name-only", "--diff-filter=U", at=to).split()
+    if open_:
+        p = subprocess.run([sys.executable, "-I", str(HERE / "resolve.py")], cwd=to, capture_output=True); print(f"  conflict with {commit}: {' '.join(open_)}, {p.stdout.decode().strip()}")
+        assert open_ == ["plugin/hooks/win/si.ps1"] and p.returncode == 0, f"solve it by hand in {to}: {p.stderr.decode()[-300:]}"; git("add", "--", *open_, at=to)
+    git("commit", "-qm", why, "-m", "Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>", at=to); return git("rev-parse", "--short=8", "HEAD", at=to)
+def main():
+    to = Path(sys.argv[1]).resolve(); assert not to.exists(), f"{to} is there already"; top = git("rev-parse", "HEAD", at=HERE); assert not git("status", "--porcelain", "--untracked-files=no", at=HERE), "commit first"
+    git("worktree", "add", "-q", "--detach", str(to), BASE, at=HERE); base = BASE; r = {}
+    for c in sys.argv[2:]: base = merge(to, c, f"Stack for 0.2.136: {git('log', '-1', '--format=%s', c, at=to)}")
+    for n in ALONE:
+        git("checkout", "-q", "--detach", base, at=to)
+        for m, c in ALONE.items():
+            if m != n: r[n] = merge(to, c, f"Stack for 0.2.136 without {n}: experiment {m} comes in")
+    git("checkout", "-q", "--detach", r[next(iter(r))], at=to)
+    for x in list(r.values())[1:]: v = merge(to, x, "Stack for 0.2.136: every change")
+    head = merge(to, top, "Stack for 0.2.136: main, the plans and the scripts of the joint run")
+    assert git("rev-parse", f"{v}:plugin", at=to) == git("rev-parse", f"{head}:plugin", at=to), "the last merge changed the plugin"
+    print(f"V = {v}; HEAD of {to} is {head}")
+    for n, x in r.items(): print(f"r of {n} = {x}; differs from V in: " + " ".join(git("diff", "--name-only", "--no-renames", x, v, "--", "plugin", at=to).split()))
+if __name__ == "__main__": main()
