@@ -1,5 +1,5 @@
-"""Tries judge.py, with the judges behind it, on the logs of a rehearsal in which all held: python3 dev/drafts/joint-136/try_judges.py <folder of count.py> <the folder judge.py filled>
-As they are, every experiment has to hold. Then one fault at a time goes in, and exactly the experiments it belongs to have to say NO. Nothing is fetched and no run is started."""
+"""Tries judge.py, with the judges behind it, on the logs of a rehearsal: python3 dev/drafts/joint-136/try_judges.py <folder of count.py> <the folder judge.py filled>
+What does not hold in the rehearsal itself is said first and expected all along; a fault planted for such an experiment shows nothing. Then one fault at a time goes in, and exactly the experiments it belongs to have to say NO as well. Nothing is fetched and no run is started."""
 import json, re, subprocess, sys, tempfile, zipfile
 from pathlib import Path
 TREE, REAL = Path(sys.argv[1]).resolve(), Path(sys.argv[2]).resolve(); JUDGE = Path(__file__).with_name("judge.py"); PIECES = json.loads((TREE / "dev/drafts/joint-136/pieces.json").read_text())["pieces"]; ALL = set(PIECES)
@@ -48,9 +48,10 @@ if "291" in PIECES:
     j = "silent-guard windows powershell-5.1"; s = int(seed("291"))
     FAULTS += [("291: a third file differs", line(j, "files", lambda d: d["changed"].append("hooks/si.sh")), {"291"}), ("291: the guard is slow", text(j, lambda t: re.sub(r'(\{"part": "ordinary".*?"v": \{"edits": \d+, "ms": )[\d.]+', r"\g<1>9999", t)), {"291"})]
 def with_(f): l, e = dict(LOGS), {}; f(l, e); return l, e
-got = [("all is well", judged((dict(LOGS), {})), set(), 0), *[(n, judged(with_(f)), want, 1) for n, f, want in FAULTS]]
+BASE = judged((dict(LOGS), {}))[0]; print(f"does not hold in the rehearsal itself: {', '.join(sorted(BASE)) or 'none'}")
+got = [("as it is", judged((dict(LOGS), {})), set(), 0), *[(n, judged(with_(f)), want, 1) for n, f, want in FAULTS]]
 failed = with_(FAULTS[0][1]); own = next(j for j in LOGS if re.match(r"silent-guard |e\d", j))
 got += [("second attempt, the check passes", judged(failed, (dict(LOGS), {})), set(), 0), ("second attempt, it fails again", judged(failed, failed), ALL, 1), ("second attempt, an experiment's own job ran again", judged(failed, with_(text(own, lambda t: t + "again\n"))), set(), 1)]
-wrong = [(n, f"wanted NO for {sorted(want) or 'none'} and {end}, got {sorted(no)} and {rc}", said[-600:]) for n, (no, rc, said), want, end in got if (no, rc) != (want, end)]
+wrong = [(n, f"wanted NO for {sorted(want) or 'none'} and {end}, got {sorted(no)} and {rc}", said[-600:]) for n, (no, rc, said), want, end in got for want, end in [(set(), 1) if "own job" in n else (want | BASE, int(bool(end or BASE)))] if (no, rc) != (want, end)]
 for x in wrong: print("WRONG", *x)
 print(f"{len(got) - len(wrong)}/{len(got)} as they should be"); sys.exit(bool(wrong))
