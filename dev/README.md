@@ -30,7 +30,7 @@ What those run, each also on its own:
     python3 test_real.py           # evals/harness/real.py in dry mode: no call to a model
 
 `check.py --changed` needs to know which functions each section runs: `python3 check.py --map` notes that (half a minute; again
-after a section or a function was added). GitHub runs all of it on every push to `main`, on Ubuntu 26.04 and 24.04 and on macOS 15
+after a section or a function was added). GitHub runs all of them but `release_audit.py` on every push to `main`, on Ubuntu 26.04 and 24.04, macOS 15 and Windows 2025
 (`.github/workflows/checks.yml`), the notes page in a real browser included.
 
 `test_page.py` builds the page with the real hook script from generated profiles (empty, full, over the cap, 900 notes, odd characters, hostile text, Windows line endings, broken data and more) and opens each one in Chrome at desktop and phone width. It needs `pip install playwright` and a Chrome or Chromium; without them it says so and exits. `--shots DIR` saves screenshots, `-k word` runs the scenarios whose name contains the word.
