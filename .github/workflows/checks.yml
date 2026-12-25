@@ -11,6 +11,20 @@ concurrency:
   group: checks-${{ github.ref }}
   cancel-in-progress: true
 jobs:
+  e290:
+    strategy:
+      fail-fast: false
+      matrix: {os: [ubuntu-26.04, macos-15, windows-2025], seed: [1, 2, 3]}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    env: {PYTHONUTF8: "1", SEED: "${{ matrix.seed }}", SET: trial}
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
+      - shell: bash
+        run: |
+          mkdir ../r ../v && git archive 2f6c770c plugin | tar -x -C ../r && git archive 39767af310a1e80971aef2b5d2ee74438c8547ac plugin | tar -x -C ../v
+          for f in round copies; do ${{ matrix.os == 'windows-2025' && 'python' || 'python3' }} -B dev/drafts/secret-brackets/$f.py ../r/plugin ../v/plugin; done
   scripts:
     strategy:
       fail-fast: false
