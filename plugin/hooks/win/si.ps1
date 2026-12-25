@@ -35,15 +35,20 @@ function Read-Note([string]$f) {      # the lines of a note file, and its form: 
   $r.lines = @($l | ForEach-Object { if ($_.EndsWith("`r", [StringComparison]::Ordinal)) { $_.Substring(0, $_.Length - 1) } else { $_ } })
   return $r
 }
+function Is-Link([string]$f) { try { return [IO.File]::GetAttributes($f).HasFlag([IO.FileAttributes]::ReparsePoint) -and (Get-Item -LiteralPath $f -Force).LinkType -eq 'SymbolicLink' } catch { return $false } }      # a file in OneDrive has the same attribute
+function Real-File([string]$f) {      # the file a link leads to, so that a link into the user's own dotfiles stays one
+  for ($n_ = 0; $n_ -lt 20 -and (Is-Link $f); $n_++) { $to = [string]@((Get-Item -LiteralPath $f -Force).Target)[0]; if (-not $to) { break }; $f = if ([IO.Path]::IsPathRooted($to)) { $to } else { [IO.Path]::Combine([IO.Path]::GetDirectoryName($f), $to) } }
+  return $f
+}
 function Write-Note([string]$f, $lines, $form = @{}) {      # through a file beside the notes, so that nobody reads half of one
   $nl = if ($form.crlf) { "`r`n" } else { "`n" }
   $t = @($lines) -join $nl; if (@($lines).Count) { if (-not $form.open) { $t += $nl }; if ($form.bom) { $t = [string][char]0xFEFF + $t } }
-  $tmp = "$SI/write.tmp.$PID"
+  $tmp = "$SI/write.tmp.$PID"; $to = Real-File $f
   try {
     [IO.File]::WriteAllText($tmp, $t, $UTF8)
     When-Free {
-      if (-not [IO.File]::Exists($f)) { [IO.File]::Move($tmp, $f) }
-      else { try { [IO.File]::Replace($tmp, $f, [NullString]::Value) } catch { [IO.File]::Copy($tmp, $f, $true) } }      # another drive: Replace cannot
+      if (-not [IO.File]::Exists($to)) { [IO.File]::Move($tmp, $to) }
+      else { try { [IO.File]::Replace($tmp, $to, [NullString]::Value) } catch { [IO.File]::Copy($tmp, $to, $true) } }      # another drive: Replace cannot
     }
     if ($f -cne $LOG) { $script:WROTE = $true }
   } finally { if ([IO.File]::Exists($tmp)) { When-Free { [IO.File]::Delete($tmp) } } }
@@ -211,7 +216,7 @@ function Old-Line([string]$l) {      # a line that goes, for the log and the ans
   return $say
 }
 function Put-Note($t, $n) {      # write the lines, or take a topic file away that holds nothing but its title any more: then that is given back. Words of the user's own keep it
-  if (-not $t.repo -and -not @($n.lines | Where-Object { (Test-Fact $_) -or ($_.Trim($BLANKS) -and -not $_.StartsWith('# ', [StringComparison]::Ordinal) -and -not $_.Contains($MARK)) }).Count) { When-Free { [IO.File]::Delete($t.file) }; $script:WROTE = $true; return $n }
+  if (-not $t.repo -and -not (Is-Link $t.file) -and -not @($n.lines | Where-Object { (Test-Fact $_) -or ($_.Trim($BLANKS) -and -not $_.StartsWith('# ', [StringComparison]::Ordinal) -and -not $_.Contains($MARK)) }).Count) { When-Free { [IO.File]::Delete($t.file) }; $script:WROTE = $true; return $n }
   Write-Note $t.file $n.lines $n
 }
 

@@ -1340,6 +1340,7 @@ ok("own words: a topic in both folders becomes one file with all of them", all(g
 if not NT:      # a notes file that is a link into the user's own dotfiles
     kw = Box(); real = kw.root / "dotfiles/portkey.md"; real.parent.mkdir(); real.write_text("<!-- managed by self-improve -->\n# Portkey\n- One (2026-12, told by user)\n"); lk = kw.c / "rules/portkey.md"; lk.parent.mkdir(parents=True); lk.symlink_to("../../../dotfiles/portkey.md")
     note(kw, "portkey", "Two"); ok("link: a save goes into the file the link leads to, and the link stays", lk.is_symlink() and "Two" in real.read_text(), real.read_text())
+    kw.run("note", "portkey", "--remove", "One"); rc, out, err = kw.run("note", "portkey", "--remove", "Two"); ok("link: the removal of its last note is written into that file, and the link stays", lk.is_symlink() and "told by user" not in real.read_text() and "is gone" not in out, (out, real.read_text())); note(kw, "portkey", "Two")
     kw.write("self-improve/settings.md", "mode: auto\nloaded_notes: 10\n"); note(kw, "other", "Three"); ok("link: a linked topic is not moved out of the loaded notes, where its link would lead nowhere", lk.exists() and "Two" in lk.read_text() and "other.md" in str(list((kw.c / "self-improve/notes").glob("*.md"))), str(list(kw.c.rglob("*.md"))))
     if os.geteuid():      # nothing is unreadable to root
         kw = Box(); f = kw.proj / "CLAUDE.local.md"; f.write_text("my own text\n"); f.chmod(0); rc, out, err = note(kw, "repo", "One"); f.chmod(0o600)
