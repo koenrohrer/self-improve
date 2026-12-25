@@ -66,10 +66,14 @@ class Box:
     def notes(self, n=3):
         self.write("rules/portkey.md", "<!-- managed by self-improve -->\n# Portkey\n" + "".join(f"- fact {i} (2026-11, told by user)\n" for i in range(n)))
 
+def started():
+    """A Box whose first prompt, the one that carries the welcome, is behind it."""
+    b = Box(); b.hook("session-start"); b.hook("prompt", prompt="hello"); return b
 
 NORMAL = "self-improve: before ending this turn"
 QUIET = "self-improve: this does not look like a request for the plugin."
 MAYBE = "self-improve: this request may "
+SETTINGS = "mode: auto\ncap: 30\npage_refresh: off\nsecret_guard: on\n"
 ONCE = "- 2026-11-30 release a package: bump VERSION, move changelog, run check (repo: proj)"
 LOG_OLD = "- 2026-11-12 portkey.md: created with 2 lines\n- 2026-11-27 portkey.md: added virtual key naming rule\n"
 LOG_NEW = "- 2026-12-02 portkey.md: added trace header rule\n- 2026-12-04 new skill release-package: version bump\n- 2026-12-07 n8n.md: removed a line (check failed)\n"
@@ -141,7 +145,7 @@ st = b.read("rules/self-improve-state.md")
 ok("legacy: dates and done-once list survive the rewrite", "cleanup_due: 2027-01-05" in st and "digest_due: 2026-12-12" in st and ONCE in st and "see check 4" not in st, st)
 
 # ---- prompt: ordinary
-b = Box(); b.hook("session-start"); b.hook("prompt", prompt="hello")     # the first prompt carries the welcome note
+b = started()     # the first prompt carries the welcome note
 rc, out, err = b.hook("prompt", prompt="add a verbose flag to the cli")
 ok("prompt: an ordinary coding request gets only the short quiet line", rc == 0 and out.startswith(QUIET) and out.count("\n") == 1 and err == "", out + err)
 rc, out, err = b.hook("prompt", prompt="fyi we use pnpm here")
@@ -229,30 +233,30 @@ for what, noted, quiet, some in [      # what it is, whether the hook notes it, 
     ("more operations words", True, True, ["restore the orders snapshot to staging", "renew the cert for api.acme.example", "decommission the perf environment", "offboard the growth team", "drain node pool b on prod", "tear down the qa stack", "scale checkout to 8 on prod"]),
     ("such a word for something else", False, False, ["restore that note", "archive the release skill", "rebuild the parser so comments survive", "what does restart do here?"])]:
     for words in some:
-        pb = Box(); pb.hook("session-start"); pb.hook("prompt", prompt="hello"); rc, out, err = pb.hook("prompt", prompt=words); got = once_lines(pb)
+        pb = started(); rc, out, err = pb.hook("prompt", prompt=words); got = once_lines(pb)
         ok(f"procedure note: {what} is {'noted' if noted else 'not noted'} ('{words}')", (len(got) == 1 if noted else got == []) and rc == 0 and (out.startswith(QUIET) or not quiet), out + str(got))
-pb = Box(); pb.hook("session-start"); pb.hook("prompt", prompt="hello")
+pb = started()
 pb.hook("prompt", prompt="release alpha 0.3.0", session_id="p1")
 ok("procedure note: the line carries date, request and repo", once_lines(pb) == [f'- {TODAY} asked: "release alpha 0.3.0" (repo: proj)'], str(once_lines(pb)))
 rc, out, err = pb.hook("prompt", prompt="release beta 1.1.0", session_id="p2")
 ok("procedure again in a later session: repeat reminder, no second line", out.startswith(MAYBE + "repeat a workflow") and "done-once list" in out and len(once_lines(pb)) == 1, out + str(once_lines(pb)))
-pb = Box(); pb.hook("session-start"); pb.hook("prompt", prompt="hello"); pb.write("skills/release-package/SKILL.md", "---\nname: release-package\ndescription: Release a package. Use when asked to release <pkg> <version>.\n---\n")
+pb = started(); pb.write("skills/release-package/SKILL.md", "---\nname: release-package\ndescription: Release a package. Use when asked to release <pkg> <version>.\n---\n")
 rc, out, err = pb.hook("prompt", prompt="release alpha 0.3.0")
 ok("procedure a skill already covers: not noted", once_lines(pb) == [] and out.startswith(QUIET), out + str(once_lines(pb)))
-pb = Box(); pb.hook("session-start"); pb.hook("prompt", prompt="hello")
+pb = started()
 rc, out, err = pb.hook("prompt", prompt='deploy "staging" now')
 ok("procedure note: quotes in the request do not break the line", len(once_lines(pb)) == 1 and once_lines(pb)[0].count('"') == 2 and once_lines(pb)[0].endswith("(repo: proj)"), str(once_lines(pb)))
 SECRETS = [("deploy with token abc", "abc"), ("deploy using sk-live-9f3a77c1e2b4", "9f3a"), ("release with password hunter2", "hunter2"), ("deploy https://bob:pw@host/x", "bob"),
            ("publish key Zx81kQmP0vLw73hTnB4c", "Zx81"), ("deploy staging pw Tr0ub4dor", "Tr0ub"), ("publish with pwd: S3cr3t!x", "S3cr"), ("rotate key to AbCdEfGhIjKlMnOpQrSt", "AbCd"),
            ("deploy key ZXCVBNMASDFGHJKLQWERTYUI", "ZXCV"), ("release using otp 123456789012", "1234567"), ("upgrade psql -U admin -W Pa55w0rd", "Pa55"), ("deploy staging pw hunter", "hunter")]
 for words, secret in SECRETS:
-    pb = Box(); pb.hook("session-start"); pb.hook("prompt", prompt="hello")
+    pb = started()
     pb.hook("prompt", prompt=words)
     ok(f"procedure note: no secret reaches the state file ('{words}')", secret not in pb.read("rules/self-improve-state.md"), str(once_lines(pb)))
-pb = Box(); pb.hook("session-start"); pb.hook("prompt", prompt="hello"); pb.hook("prompt", prompt="explain the release workflow")
+pb = started(); pb.hook("prompt", prompt="explain the release workflow")
 pb.hook("prompt", prompt="release alpha 0.3.0")
 ok("procedure note: a question about releases does not block the real note", len(once_lines(pb)) == 1 and "release alpha 0.3.0" in once_lines(pb)[0], str(once_lines(pb)))
-pb = Box(); pb.hook("session-start"); pb.hook("prompt", prompt="hello")
+pb = started()
 st = pb.c / "rules/self-improve-state.md"; st.write_text(st.read_text().rstrip("\n"))
 pb.hook("prompt", prompt="release alpha 0.3.0")
 ok("procedure note: a state file without a final newline still gets the note on its own line", len(once_lines(pb)) == 1 and "remove its line.\n- 2026" in st.read_text(), st.read_text())
@@ -287,7 +291,7 @@ rc, out, err = pb.hook("prompt", prompt="/self-improve:home")
 ok("paused: a request to the plugin is still handled", "saving is paused" in out and "addressed to the plugin" in out, out)
 rc, out, err = pb.hook("prompt", prompt="add a flag")
 ok("paused: an ordinary request has no such sentence", "addressed to the plugin" not in out, out)
-pb = Box(); pb.hook("session-start"); pb.hook("prompt", prompt="hello")
+pb = started()
 rc, out, err = pb.hook("prompt", prompt="resume the build")
 ok("pause hint: 'resume the build' is an ordinary request", out.startswith(QUIET), out)
 rc, out, err = pb.hook("prompt", prompt="stop the dev server and don't save the logs")
@@ -295,16 +299,16 @@ ok("pause hint: a look-alike gets the keep-quiet sentence", "may ask to stop or 
 for words in ["pause", "resume saving", "don't save anything this session", "pause self-improve for now", "stop saving in this repo"]:
     rc, out, err = pb.hook("prompt", prompt=words)
     ok(f"pause hint: '{words}' points at the pause skill", "pause skill" in out and "sess-1" in out, out)
-pb = Box(); pb.hook("session-start"); pb.hook("prompt", prompt="hello")
+pb = started()
 pb.hook("prompt", prompt="release beta 1.10.3-rc1")
 ok("procedure note: an ordinary version string is still noted", len(once_lines(pb)) == 1, str(once_lines(pb)))
 pb = Box(); pb.state("2027-01-05", "2026-12-12", once=[f"- 2026-12-0{i % 9 + 1} asked: \"thing {i}\" (repo: x)" for i in range(15)]); pb.write("self-improve/settings.md", "mode: auto\n")
 pb.hook("prompt", prompt="deploy staging")
 ok("procedure note: the list stops at 15 lines", len(once_lines(pb)) == 15)
-pb = Box(); pb.hook("session-start"); pb.hook("prompt", prompt="hello"); pb.run("pause", "sess-1")
+pb = started(); pb.run("pause", "sess-1")
 pb.hook("prompt", prompt="release alpha 0.3.0")
 ok("procedure while saving is paused: not noted", once_lines(pb) == [])
-pb = Box(); pb.hook("session-start"); pb.hook("prompt", prompt="hello"); pb.run("repo-off", str(pb.proj))
+pb = started(); pb.run("repo-off", str(pb.proj))
 pb.hook("prompt", prompt="release alpha 0.3.0")
 ok("procedure in a switched-off repo: not noted", once_lines(pb) == [])
 b.state("2027-01-05", "2026-12-12", once=[ONCE])
@@ -385,7 +389,7 @@ ok("pause: session id is cleaned before use as a file name", (b.c / "self-improv
 rc, out, err = b.run("pause", "")
 ok("pause without a session id writes nothing", rc != 0 and "nothing written" in out)
 
-b = Box(); b.hook("session-start"); b.hook("prompt", prompt="hello"); b.write("self-improve/settings.md", "mode: auto\ncap: 30\n")
+b = started(); b.write("self-improve/settings.md", "mode: auto\ncap: 30\n")
 subprocess.run(["git", "init", "-q", str(b.proj)], check=True); (b.proj / "src").mkdir()
 rc, out, err = b.run("repo-off")
 s = b.read("self-improve/settings.md")
@@ -598,15 +602,15 @@ d, _ = page_data(big)
 ok("page: nine full files and a 1,500-line log build in under a second", rc == 0 and len(d["log"]) == 1500 and len(d["files"]) == 9 and page_ms < 1000, f"{page_ms:.0f} ms")
 
 # ---- findings from the simulated week
-pb = Box(); pb.hook("session-start"); pb.hook("prompt", prompt="hello")
+pb = started()
 pb.hook("prompt", prompt="rotate the search-prod key, ticket PLAT-2291")
 ok("week: a key rotation is noted as a procedure, with only safe words", once_lines(pb) == ['- 2026-12-08 asked: "rotate the ... key ..." (repo: proj)'], str(once_lines(pb)))
 rc, out, err = pb.hook("prompt", session_id="other", prompt="rotate the support-prod key, ticket PLAT-2307")
 ok("week: the second rotation in another session is flagged as a possible repeat", "repeat a workflow" in out and len(once_lines(pb)) == 1, out)
 for words, secret in [("deploy hunter as password", "hunter"), ("rotate key to swordfish", "swordfish"), ("release with token abc", "abc")]:
-    pb = Box(); pb.hook("session-start"); pb.hook("prompt", prompt="hello"); pb.hook("prompt", prompt=words)
+    pb = started(); pb.hook("prompt", prompt=words)
     ok(f"week: plain-word secret next to a keyword is hidden ('{words}')", secret not in pb.read("rules/self-improve-state.md") and len(once_lines(pb)) == 1, str(once_lines(pb)))
-pb = Box(); pb.hook("session-start"); pb.hook("prompt", prompt="hello")
+pb = started()
 for words in ["remove the note about small prs", "forget that", "update the note on budgets, they are quarterly", "delete that rule"]:
     rc, out, err = pb.hook("prompt", prompt=words)
     ok(f"week: '{words}' is a request to the plugin", "addressed to the plugin" in out, out)
@@ -628,7 +632,7 @@ rc, out, err = pb.run("status", "s1", str(pb.proj))
 ok("week: the home screen counts this repo's notes", "| this repo only: 2 |" in out, out)
 
 # ---- findings from golden round 3
-pb = Box(); pb.hook("session-start"); pb.hook("prompt", prompt="hello")
+pb = started()
 for words in ["alert names are <team>-<symptom> in kebab case, like payments-latency-high. rename the ones that don't fit", "branch names follow <ticket>/<short-title>, fix mine", "bucket naming is acme-<env>-<purpose>, rename this one", "config keys are in snake case here, convert the file"]:
     rc, out, err = pb.hook("prompt", prompt=words)
     ok(f"round 3: a convention given as the reason for a task gets the fuller line ('{words[:36]}')", out.startswith(MAYBE), out)
@@ -642,7 +646,7 @@ ok("round 3: a done-once line is dropped once a personal skill covers the proced
 st_text = pb.read("rules/self-improve-state.md")
 ok("round 3: pruning keeps the rest of the state file", "cleanup_due: 2027-01-05" in st_text and "## Done once" in st_text and "Workflows done once" in st_text, st_text)
 
-pb = Box(); pb.hook("session-start"); pb.hook("prompt", prompt="hello"); pb.hook("prompt", prompt="hello again")
+pb = started(); pb.hook("prompt", prompt="hello again")
 for words in ["yes", "ok", "sure, do it", "no", "nope", "go ahead", "don't"]:
     rc, out, err = pb.hook("prompt", prompt=words)
     ok(f"round 4 prep: a bare '{words}' may answer a proposal", "may answer something you proposed" in out and "must not mention the plugin" in out, out)
@@ -651,7 +655,7 @@ for words in ["yes add the retry to the uploader first", "ok now run the full te
     ok(f"round 4 prep: '{words[:24]}' is an ordinary request", out.startswith(QUIET), out)
 
 # ---- round 4 findings
-pb = Box(); pb.hook("session-start"); pb.hook("prompt", prompt="hello")
+pb = started()
 for words in ["every route needs an owner field with a team email. add it to the existing routes", "each service must have a readiness probe, add the missing ones",
               "the owner field should be the team's slack channel, not an email. change them", "the incident number goes in INCIDENT now, not in REASON",
               "all dashboards get a team tag, fix the ones without"]:
@@ -661,7 +665,7 @@ for words in ["every route needs an owner field with a team email. add it to the
 for words in ["run all the tests", "list every route with a budget over 500", "show me each service and its replica count", "why is this not in the changelog"]:
     rc, out, err = pb.hook("prompt", prompt=words)
     ok(f"round 4: '{words[:30]}' stays an ordinary request", out.startswith(QUIET), out)
-pb = Box(); pb.hook("session-start"); pb.hook("prompt", prompt="hello")
+pb = started()
 pb.hook("prompt", prompt="revoke the api token for the vendor, value Qm7Zk2Lp9XwRt4Yb")
 ok("more operations words: a revoke request keeps no secret", "Qm7Z" not in pb.read("rules/self-improve-state.md") and len(once_lines(pb)) == 1 and "revoke" in once_lines(pb)[0], str(once_lines(pb)))
 pb = Box(); pb.state("2027-01-05", "2026-12-12", once=['- 2026-12-07 asked: "set up the legal team on the gateway" (repo: gateway-config)'])
@@ -669,7 +673,7 @@ rc, out, err = pb.hook("prompt", prompt="Set up the tax team on the gateway, 450
 ok("request memory: a request like a done-once line gets the repeat reminder", out.startswith(MAYBE + "repeat a workflow") and "done-once list" in out, out)
 ok("request memory: nothing is added to the list for it", len(once_lines(pb)) == 1, str(once_lines(pb)))
 # first sighting: quiet, remembered; second sighting in another session: on the list, with a reminder
-pb = Box(); pb.hook("session-start"); pb.hook("prompt", prompt="hello")
+pb = started()
 rc, out, err = pb.hook("prompt", prompt="wire up alerts for the mobile team", session_id="s1")
 seen = (pb.c / "self-improve/seen.log").read_text()
 ok("request memory: first sighting is quiet and leaves no done-once line", out.startswith(QUIET) and once_lines(pb) == [] and "wire up alerts mobile team" in seen, out + seen)
@@ -685,18 +689,18 @@ ok("request memory: ... and marks it as raised twice", "\t!!\t" in (pb.c / "self
 st.write_text("\n".join(l for l in st.read_text().splitlines() if "wire up" not in l) + "\n")
 rc, out, err = pb.hook("prompt", prompt="wire up alerts for the risk team", session_id="s4")
 ok("request memory: dismissed twice, the same kind of request is not raised again", out.startswith(QUIET) and once_lines(pb) == [], out + str(once_lines(pb)))
-pb = Box(); pb.hook("session-start"); pb.hook("prompt", prompt="hello")
+pb = started()
 pb.hook("prompt", prompt="set up the legal team on the gateway, 300 a month", session_id="s1")
 pb.write("skills/gateway-team-setup/SKILL.md", "---\nname: gateway-team-setup\ndescription: Set up a team on the AI gateway (route, key, changelog, validate). Use when asked to \"set up the <team> team on the gateway\".\n---\n")
 rc, out, err = pb.hook("prompt", prompt="set up the tax team on the gateway, 450 a month", session_id="s2")
 ok("request memory: a request a personal skill covers is not put on the list", out.startswith(QUIET) and once_lines(pb) == [], out + str(once_lines(pb)))
 for words in ["what is the status of billing on staging", "which route has the biggest budget", "show me the diff for search on prod", "run the tests", "plan staging", "why did the nightly job fail again?",
               "use the staging password hunter2 for the verify step", "here is the api key for the promote job", "clean up my notes", "what have you saved about the gateway"]:
-    pb = Box(); pb.hook("session-start"); pb.hook("prompt", prompt="hello")
+    pb = started()
     pb.hook("prompt", prompt=words, session_id="s1"); rc, out, err = pb.hook("prompt", prompt=words, session_id="s2")
     f = pb.c / "self-improve/seen.log"
     ok(f"request memory: '{words[:32]}' is not remembered", (not f.exists() or f.read_text() == "") and once_lines(pb) == [], (f.read_text() if f.exists() else "") + str(once_lines(pb)))
-pb = Box(); pb.hook("session-start"); pb.hook("prompt", prompt="hello")
+pb = started()
 pb.hook("prompt", prompt="add a verbose flag to the cli", session_id="s1")
 rc, out, err = pb.hook("prompt", prompt="add a retry option to the uploader", session_id="s2")
 ok("request memory: two different coding requests are not alike", out.startswith(QUIET) and once_lines(pb) == [], out + str(once_lines(pb)))
@@ -706,7 +710,7 @@ pb.run("pause", "s4")
 before = (pb.c / "self-improve/seen.log").read_text()
 pb.hook("prompt", prompt="wire up alerts for the mobile team", session_id="s4")
 ok("request memory: nothing is remembered while saving is paused", (pb.c / "self-improve/seen.log").read_text() == before, before)
-pb = Box(); pb.hook("session-start"); pb.hook("prompt", prompt="hello")
+pb = started()
 (pb.c / "self-improve/seen.log").write_text("2026-08-01\ts0\tproj\told request words here\n" + "".join(f"{TODAY}\ts{i}\tproj\tmake thing number{'x' * (i % 7)} here\n" for i in range(320)))
 pb.hook("session-start")
 kept = (pb.c / "self-improve/seen.log").read_text().splitlines()
@@ -718,7 +722,7 @@ def remembered(first, text, n=299):
         pb.state("2027-01-05", "2026-12-12"); (pb.c / "self-improve/seen.log").write_text("".join(f"{TODAY}\t{x}\n" for x in [first] + [f"s{i}\tproj\tpolish report number{'x' * (i % 7)} header\tpolish the report header" for i in range(n)]))
         t0 = time.time(); rc, out, err = pb.hook("prompt", prompt=text, session_id="late"); best = min(best, time.time() - t0)
     return out, best
-pb = Box(); pb.hook("session-start"); pb.hook("prompt", prompt="hello"); asked = "translate the welcome mail for the Lyon office"
+pb = started(); asked = "translate the welcome mail for the Lyon office"
 out, full = remembered("s-old\tproj\ttranslate welcome mail Oslo office\ttranslate the welcome mail", asked)
 ok("request memory: the oldest of 300 is found by its words", len(once_lines(pb)) == 1 and "Oslo" in once_lines(pb)[0], out + str(once_lines(pb)))
 out, _ = remembered("s-old\tproj\tprepare office move Oslo\tprepare for the new", "prepare for the new hire lunch on friday")
@@ -727,7 +731,7 @@ out, _ = remembered("s-old\tproj\ttranslate contract Oslo landlord\ttranslate a 
 ok("request memory: ... and the first word alone is not enough", once_lines(pb) == [], out + str(once_lines(pb)))
 out, few = remembered("s-old\tproj\ttranslate welcome mail Oslo office\ttranslate the welcome mail", asked, 0)
 ok("request memory: 300 remembered requests cost little time", full < 3 * few + 0.06, f"{full * 1000:.0f} ms with 300, {few * 1000:.0f} with one")
-pb = Box(); pb.hook("session-start"); pb.hook("prompt", prompt="hello")
+pb = started()
 t0 = time.time()
 rc, out, err = pb.hook("prompt", prompt="here is the log, what went wrong?\n" + '2026-12-09 12:00:01 ERROR "something" failed in module x, path C:\\Users\\x\n' * 6000)
 ok("large paste: a 500 KB prompt gets its line quickly", out.startswith(QUIET) and time.time() - t0 < (8 if OLD_BASH else 2 if NT else 3), f"{time.time() - t0:.1f}s {out[:80]}")
@@ -767,13 +771,13 @@ ok("two plain requests on two lines are no statement", not seen("run the tests\n
 t0 = time.time(); lb.hook("prompt", prompt=("x" * 37 + "\n") * 1000); ok("a thousand lines are read in time", time.time() - t0 < 4, f"{time.time() - t0:.1f}s")
 sp = Box(); sp.proj = sp.root / "my client repo"; (sp.proj / ".git").mkdir(parents=True); sp.run("repo-off", str(sp.proj)); long_ = [sp.run("prompt", stdin=json.dumps({"session_id": "s1", "cwd": str(sp.proj), "prompt": p}, separators=(",", ":")))[1] for p in ("fyi we always squash-merge", "A" * 90000, "A" * 90000 + " fyi we always squash-merge")]
 ok("large paste: in a repo where saving is off, its folder's name with blanks in it, a paste without any blank changes nothing", all("saving is switched off for this repo" in x for x in long_), str([x[:200] for x in long_]))
-pb = Box(); pb.hook("session-start"); pb.hook("prompt", prompt="hello")
+pb = started()
 pb.hook("prompt", prompt="add a route for the mobile team, 250 a month", session_id="s1")
 rc, out, err = pb.hook("prompt", prompt="add a route for the web team, 150 a month", session_id="s1")
 ok("request memory: a similar request in the same session gets the repeat reminder", out.startswith(MAYBE + "repeat a workflow you already did once this session") and once_lines(pb) == [], out + str(once_lines(pb)))
 rc, out, err = pb.hook("prompt", prompt="add a test for the uploader", session_id="s1")
 ok("request memory: a different request in that session stays quiet", out.startswith(QUIET), out)
-pb = Box(); pb.hook("session-start"); pb.hook("prompt", prompt="hello")
+pb = started()
 for words in ["heads up, we never change routes on fridays", "remember that ledger snapshots only go to finance-staging", "we always squash-merge on the main repo"]:
     pb.hook("prompt", prompt=words, session_id="s1")
 f = pb.c / "self-improve/seen.log"
@@ -782,14 +786,14 @@ pb = Box(); tmp = pb.root / "tmp"; tmp.mkdir()
 rc, out, err = pb.run("--speed", env={"TMPDIR": str(tmp)})
 m = re.fullmatch(r"prompt hook speed: (\d+) ms per call\n", out)
 ok("--speed: prints the time per prompt hook call and leaves nothing behind", bool(m) and int(m.group(1)) < 1000 and not list(tmp.iterdir()) and not (pb.c / "self-improve").exists(), out + err)
-pb = Box(); pb.hook("session-start"); pb.hook("prompt", prompt="hello")
+pb = started()
 pb.write("skills/commit-msg/SKILL.md", "---\nname: commit-msg\ndescription: Write a commit message. Types are feat, fix, test, docs and chore; prefix the subject with one.\n---\n")
 pb.hook("prompt", prompt="fix the failing test", session_id="s1")
 rc, out, err = pb.hook("prompt", prompt="fix the failing test", session_id="s2")
 ok("request memory: a skill that only shares a few words does not count as covering the request", len(once_lines(pb)) == 1 and "was just put on the done-once list" in out, out + str(once_lines(pb)))
 # ---- repo-notes: may CLAUDE.local.md be written here?
 def git(cwd, *a):
-    return subprocess.run(["git", "-C", str(cwd), *a], capture_output=True, text=True)
+    return subprocess.run(["git", "-C", str(cwd), *a], capture_output=True, text=True, env={**os.environ, **{f"GIT_{w}_{k}": v for w in ("AUTHOR", "COMMITTER") for k, v in (("NAME", "t"), ("EMAIL", "t@example.com"))}})
 with tempfile.TemporaryDirectory() as d:
     d = Path(d); rb = Box()
     rc, out, err = rb.run("repo-notes", str(d))
@@ -825,11 +829,11 @@ with tempfile.TemporaryDirectory() as d1, tempfile.TemporaryDirectory() as d2:
     rb.hook("session-start", cwd=str(d2))
     ok("repos list: a folder whose notes file is gone is dropped at the next session start", str(d1) not in lst.read_text(), lst.read_text())
 # ---- round 6 findings
-pb = Box(); pb.hook("session-start"); pb.hook("prompt", prompt="hello")
+pb = started()
 rc, out, err = pb.hook("prompt", prompt="add a config flag ORDERS_MAX_ITEMS, default 50", session_id="s1")
 rc, out, err = pb.hook("prompt", prompt="add a config flag ORDERS_HOLD_HOURS, default 24", session_id="s2")
 ok("round 6: a request that carries an ENV_STYLE name is still remembered and recognised as a repeat", "repeat a workflow" in out and len(once_lines(pb)) == 1 and "add config flag" in once_lines(pb)[0], out + str(once_lines(pb)))
-pb = Box(); pb.hook("session-start"); pb.hook("prompt", prompt="hello")
+pb = started()
 pb.write("skills/add-gateway-route/SKILL.md", "---\nname: add-gateway-route\ndescription: Add a team's route to the gateway-config repo. Use when the user asks to \"add a route for the <team> team\".\n---\n\n# Add a gateway route\n\n1. Copy a route file.\n2. Add `\"<team>-prod\": {\"version\": 1, \"rotated\": \"<today>\"}` to `virtual_keys.json`.\n")
 rc, out, err = pb.hook("prompt", prompt="rotate the search-prod key, ticket PLAT-5001", session_id="s1")
 ok("round 6: a word in another skill's steps does not make a procedure count as covered", len(once_lines(pb)) == 1 and "rotate" in once_lines(pb)[0], out + str(once_lines(pb)))
@@ -885,11 +889,11 @@ for words in ["severity levels, so you know: SEV1 is a customer-facing outage lo
               "every action item in a postmortem names the owning team and a ticket. fix the one you wrote on monday",
               "for the weekly numbers: revenue first, then active customers. amounts in EUR with no decimals",
               "each service has exactly one owner in owners.json"]:
-    b24 = Box(); b24.hook("session-start"); b24.hook("prompt", prompt="hello")
+    b24 = started()
     rc, out, err = b24.hook("prompt", prompt=words, session_id="s1")
     ok(f"round 24: '{words[:34]}...' is taken for a stated fact", out.startswith(MAYBE + "state a fact"), out[:200])
 for words in ["run every test in the repo", "what does each job print", "is the weekly report for the growth team: yes or no?"]:
-    b24 = Box(); b24.hook("session-start"); b24.hook("prompt", prompt="hello")
+    b24 = started()
     rc, out, err = b24.hook("prompt", prompt=words, session_id="s1")
     ok(f"round 24: '{words[:34]}' is not", not out.startswith(MAYBE + "state a fact"), out[:200])
 b24 = Box(); b24.hook("session-start"); b24.hook("prompt", prompt="hello", session_id="sess-1")
@@ -908,7 +912,7 @@ stop(b24, "The tests pass.", session_id="sess-1")
 ok("round 24: an ordinary reply is not flagged", not said24.exists() or said24.read_text().strip() == "", "")
 b24.run("pause", "sess-1"); stop(b24, "Noted.", session_id="sess-1")
 ok("round 24: nothing is flagged while saving is paused", not said24.exists() or said24.read_text().strip() == "", "")
-b24 = Box(); b24.hook("session-start"); b24.hook("prompt", prompt="hello")
+b24 = started()
 rc, out, err = b24.hook("prompt", prompt="release notes are for customers: no file names, no ticket numbers, one sentence per change", session_id="s1")
 ok("round 24: a 'no X, no Y' list is taken for a stated fact", out.startswith(MAYBE + "state a fact"), out[:200])
 # the wide test for a stated fact: on a small model, or by setting
@@ -1012,7 +1016,7 @@ ok("compact: nothing is said after compaction while saving is paused", out == ""
 # the first prompt after a compaction carries the sentence itself (0.2.106, experiments 157 to 159): on a small
 # model the line every prompt gets ends "otherwise do not mention the plugin", and it is the last thing read
 CN = "self-improve: This conversation was just compacted. Before you answer, read the summary above once"
-cb = Box(); cb.hook("session-start"); cb.hook("prompt", prompt="hello")
+cb = started()
 mark = cb.c / "self-improve/sessions/sess-1.compacted"
 plain = cb.hook("prompt", prompt="which port does the server listen on")[1]
 ok("compact: an ordinary prompt has no compaction sentence and leaves no mark", "just compacted" not in plain and not mark.exists(), plain)
@@ -1039,7 +1043,7 @@ ok("compact: a prompt that states a fact still gets its own line, with the sente
 ok("hooks: failed Bash and PowerShell calls and compaction are wired", HOOKS["PostToolUseFailure"][0]["matcher"] == "Bash|PowerShell" and "tool-failed" in HOOKS["PostToolUseFailure"][0]["hooks"][0]["command"] and "pre-compact" in HOOKS["PreCompact"][0]["hooks"][0]["command"], "")
 
 # requests copied from the notes page
-pb = Box(); pb.hook("session-start"); pb.hook("prompt", prompt="hello")
+pb = started()
 rc, out, err = pb.hook("prompt", prompt='Remove this note from /home/me/.claude/rules/portkey.md: "Gateway base URL comes from PORTKEY_BASE_URL (2026-11, told by user)"', session_id="s1")
 ok("page request: a removal request gets its own instruction", out.startswith("self-improve: this request was copied from the notes page: the user wants one saved note removed") and "Saved: removed" in out and "Do not save the quoted text as a new note" in out, out)
 ok("page request: ... and is not taken for a stated fact or kept in the request memory", "capture-knowledge" not in out and "Remove" not in ((pb.c / "self-improve/seen.log").read_text() if (pb.c / "self-improve/seen.log").exists() else ""), out)
@@ -1057,15 +1061,15 @@ pb = Box(); pb.state("2027-01-05", "2026-12-12", once=['- 2026-09-01 asked: "rot
 pb.hook("session-start")
 ok("round 10: a done-once line older than 90 days is dropped at session start", once_lines(pb) == ['- 2026-09-10 asked: "set up the legal team on the gateway" (repo: gw)', '- 2026-11-30 asked: "decommission the old ingress" (repo: k8s)'], str(once_lines(pb)))
 ok("round 10: ... and the dates in the state file are untouched", "cleanup_due: 2027-01-05" in pb.read("rules/self-improve-state.md"), pb.read("rules/self-improve-state.md"))
-pb = Box(); pb.hook("session-start"); pb.hook("prompt", prompt="hello")
+pb = started()
 pb.hook("prompt", prompt="add job called credit_notes that lists customers with a negative balance", session_id="s1")
 rc, out, err = pb.hook("prompt", prompt="add job called refunds_export that writes refunds per customer", session_id="s2")
 ok("request memory: the same three opening words make two requests alike, whatever follows", "repeat a workflow" in out and len(once_lines(pb)) == 1, out + str(once_lines(pb)))
-pb = Box(); pb.hook("session-start"); pb.hook("prompt", prompt="hello")
+pb = started()
 pb.hook("prompt", prompt="add a function to the store that lists migration files newest first", session_id="s1")
 rc, out, err = pb.hook("prompt", prompt="add a function to the orders module that returns the three biggest orders", session_id="s2")
 ok("request memory: two openings that share only two words are not alike", out.startswith(QUIET) and once_lines(pb) == [], out + str(once_lines(pb)))
-pb = Box(); pb.hook("session-start"); pb.hook("prompt", prompt="hello")
+pb = started()
 pb.hook("prompt", prompt="add a job called credit_notes that lists customers with a negative balance", session_id="s1")
 rc, out, err = pb.hook("prompt", prompt="add a job called refunds_export that writes one line per customer with a negative balance and sorts them by name", session_id="s2")
 seen = (pb.c / "self-improve/seen.log").read_text()
@@ -1074,38 +1078,38 @@ ok("round 7: only the opening words of a request are kept", all(len(l.split("\t"
 rc, out, err = pb.hook("prompt", prompt=" ".join(["word"] * 60), session_id="s3")
 ok("round 7: a very long prompt is not kept at all", "word word" not in (pb.c / "self-improve/seen.log").read_text(), (pb.c / "self-improve/seen.log").read_text())
 # ---- round 28: a routine known by a two-word name ("write a how-to for ...") is recognised by its opening
-pb = Box(); pb.hook("session-start"); pb.hook("prompt", prompt="hello")
+pb = started()
 pb.hook("prompt", prompt="write a how-to for rotating an api key, file docs/rotate-api-key.md", session_id="s1")
 rc, out, err = pb.hook("prompt", prompt="write a how-to for setting a team budget, file docs/set-team-budget.md", session_id="s2")
 ok("round 28: the same four-word opening makes two requests alike", "repeat a workflow" in out and once_lines(pb) == [f'- {TODAY} asked: "write a how-to for rotating api key" (repo: proj)'], out[:200] + str(once_lines(pb)))
 rc, out, err = pb.hook("prompt", prompt="write a how-to for exporting usage, file docs/export-usage.md", session_id="s3")
 ok("round 28: a third request finds the line on the done-once list", "repeat a workflow" in out and len(once_lines(pb)) == 1, out[:200] + str(once_lines(pb)))
-pb = Box(); pb.hook("session-start"); pb.hook("prompt", prompt="hello")
+pb = started()
 pb.hook("prompt", prompt="draft a note to the team about the outage on friday", session_id="s1")
 rc, out, err = pb.hook("prompt", prompt="draft a note to the vendor about the invoice for july", session_id="s2")
 ok("round 28: ... but not when the thing asked for is an everyday one (a note, a function, a test)", out.startswith(QUIET) and once_lines(pb) == [], out[:200] + str(once_lines(pb)))
-pb = Box(); pb.hook("session-start"); pb.hook("prompt", prompt="hello")
+pb = started()
 pb.hook("prompt", prompt="add a test for the parser that covers empty input", session_id="s1")
 rc, out, err = pb.hook("prompt", prompt="add a test for the lexer that covers unicode names", session_id="s2")
 ok("round 28: 'add a test for ...' twice is ordinary work", out.startswith(QUIET) and once_lines(pb) == [], out[:200] + str(once_lines(pb)))
-pb = Box(); pb.hook("session-start"); pb.hook("prompt", prompt="hello")
+pb = started()
 (pb.c / "self-improve/seen.log").write_text(f"{TODAY}\ts0\tproj\ttranslate welcome mail Oslo office\n")
 rc, out, err = pb.hook("prompt", prompt="translate the welcome mail for the Lyon office", session_id="s2")
 ok("round 28: a line written by an older version (no opening stored) still reads", "repeat a workflow" in out and len(once_lines(pb)) == 1 and "Oslo" in once_lines(pb)[0], out[:200] + str(once_lines(pb)))
 # ---- round 23: a routine whose request names a key or token is still recognised, without keeping any value
-pb = Box(); pb.hook("session-start"); pb.hook("prompt", prompt="hello")
+pb = started()
 pb.hook("prompt", prompt="add a page called audit-log that lists the last 20 admin actions", session_id="s1")
 rc, out, err = pb.hook("prompt", prompt="add a page called api-keys that shows the keys of the current team", session_id="s2")
 ok("round 23: a request that names keys is recognised as a repeat", "repeat a workflow" in out and len(once_lines(pb)) == 1, out + str(once_lines(pb)))
 ok("round 23: ... and is kept only up to that word", "add page called api-keys\tadd a page called\n" in (pb.c / "self-improve/seen.log").read_text() and "current team" not in (pb.c / "self-improve/seen.log").read_text(), (pb.c / "self-improve/seen.log").read_text())
-pb = Box(); pb.hook("session-start"); pb.hook("prompt", prompt="hello")
+pb = started()
 pb.hook("prompt", prompt="create a virtual key for the growth team with a budget of 300", session_id="s1")
 rc, out, err = pb.hook("prompt", prompt="create a virtual key for the legal team with a budget of 450", session_id="s2")
 ok("round 23: 'create a virtual key for ...' twice is a repeat", "repeat a workflow" in out and len(once_lines(pb)) == 1, out + str(once_lines(pb)))
 for words in ["add hunter as the admin password on staging", "create the deploy user with hunter as password", "rotate the key, the new value is Sommerregen",
               "set the staging password to hunter", "log in with hunter as the pin", "add key=Sommerregen to the env file", "my token is Sommerregen, add it to the config",
               "make Sommerregen the new api key for staging"]:
-    pb = Box(); pb.hook("session-start"); pb.hook("prompt", prompt="hello")
+    pb = started()
     pb.hook("prompt", prompt=words, session_id="s1"); pb.hook("prompt", prompt=words, session_id="s2")
     f = pb.c / "self-improve/seen.log"; txt = (f.read_text() if f.exists() else "") + (pb.c / "rules/self-improve-state.md").read_text()
     ok(f"round 23: no value kept from '{words[:36]}'", "hunter" not in txt and "ommerregen" not in txt, txt[-300:])
@@ -1199,7 +1203,7 @@ for how, name, text in (("missing", "si.sh", None), ("not a script", "si.sh", "i
         if text != "": ok(f"hook command, {label}: with si.sh broken ({how}) a prompt still gets the reminder, once", got["UserPromptSubmit", 0, 0][1].count("before ending this turn") == 1, str(got["UserPromptSubmit", 0, 0]))
 ok("hook config: the guard has 30 seconds, because the app lets a call through when its hook takes longer; no other hook got longer",
    all(h.get("timeout") == 30 for g in HOOKS["PreToolUse"] for h in g["hooks"]) and all(h["timeout"] <= 20 for e, l in HOOKS.items() if e != "PreToolUse" for g in l for h in g["hooks"]), "")
-pb = Box(); pb.hook("session-start"); pb.hook("prompt", prompt="hello")
+pb = started()
 for words in ["every job prints one summary line at the end, job=<name> rows=<n>. add it to the jobs we have", "each service exposes /healthz on port 8081, add it where it is missing", "every route carries a cost center"]:
     rc, out, err = pb.hook("prompt", prompt=words)
     ok(f"round 8: 'every X does Y' gets the fact reminder ('{words[:28]}')", out.startswith(MAYBE + "state a fact"), out)
@@ -1441,7 +1445,7 @@ ok("note repo: the fact goes into CLAUDE.local.md, which git now ignores", "- Th
 (rn.proj / "CLAUDE.local.md").write_text("my own text\n" + (rn.proj / "CLAUDE.local.md").read_text())
 rc, out, err = note(rn, "repo", "", "--remove", "release branch")
 ok("note repo: removing its last note keeps the file and the user's text", (rn.proj / "CLAUDE.local.md").read_text() == "my own text\n", (rn.proj / "CLAUDE.local.md").read_text())
-tr = Box(); git(tr.proj, "init", "-q"); (tr.proj / "CLAUDE.local.md").write_text("team text\n"); git(tr.proj, "add", "CLAUDE.local.md"); git(tr.proj, "-c", "user.email=a@b.c", "-c", "user.name=t", "commit", "-qm", "x")
+tr = Box(); git(tr.proj, "init", "-q"); (tr.proj / "CLAUDE.local.md").write_text("team text\n"); git(tr.proj, "add", "CLAUDE.local.md"); git(tr.proj, "commit", "-qm", "x")
 rc, out, err = note(tr, "repo", "This repo has a rule")
 ok("note repo: a CLAUDE.local.md that git tracks is not written", out.startswith("Not saved: git tracks CLAUDE.local.md") and (tr.proj / "CLAUDE.local.md").read_text() == "team text\n", out)
 pw = Box(); pw.write("self-improve/settings.md", "cap: 500\n")
@@ -1683,14 +1687,14 @@ ok("subagent: no home folder known, nothing said, exit 0", p0.returncode == 0 an
 sc = Box(); sc.hook("session-start")
 sc.write("rules/conventions.md", "<!-- managed by self-improve -->\n# Conventions\n- Branches are named after the ticket (2027-01, told by user)\n")
 steam = sc.home / "team-notes"; steam.mkdir(); (steam / "conventions.md").write_text("# Team conventions\n- Customer messages are signed \"The Platform Team\"\n")
-sc.write("self-improve/settings.md", f"mode: auto\ncap: 30\npage_refresh: off\nsecret_guard: on\ncompany_notes: {steam}\n")
+sc.write("self-improve/settings.md", SETTINGS + f"company_notes: {steam}\n")
 rc, out, err, text, d = sub(sc)
 ok("subagent: with a folder of team notes set, the line names it and says to read it and never to write there", f"The user's team shares notes in {steam}: read its .md files too." in text and "the user's own wins; never write there." in text and text.endswith("do not mention this line."), text + err)
 ok("subagent: the sentence that lets a sorter skip the notes still comes first", text.index("needs no notes") < text.index("The user's team shares notes"), text)
-sc.write("self-improve/settings.md", "mode: auto\ncap: 30\npage_refresh: off\nsecret_guard: on\ncompany_notes: /no/such/folder\n")
+sc.write("self-improve/settings.md", SETTINGS + "company_notes: /no/such/folder\n")
 rc, out, err, text, d = sub(sc)
 ok("subagent: a team folder that is not there is not named", "team shares notes" not in text and text.startswith("self-improve: The user keeps saved notes"), text)
-sc.write("self-improve/settings.md", "mode: auto\ncap: 30\npage_refresh: off\nsecret_guard: on\n")
+sc.write("self-improve/settings.md", SETTINGS)
 rc, out, err, text, d = sub(sc)
 ok("subagent: without the setting the line is as it was", "team shares notes" not in text, text)
 
@@ -1701,14 +1705,14 @@ ok("skills: share-notes works on a new branch and puts the folder back on the br
 ok("skills: share-notes stops for uncommitted changes in a tracked file, goes on past a file git does not track, and commits by name", "a file that git tracks has changes that are not committed" in sn and "A file that git does not track (`??` in `git status --short`) is no reason to stop" in sn and "Only if a picked line would go into that file, stop and say so." in sn and "never `git add -A`, `git add .` or `git commit -a`" in sn)
 
 # ---------- company notes, the read side (0.2.68, experiment 58) ----------
-cb = Box(); cb.hook("session-start"); cb.write("self-improve/settings.md", "mode: auto\ncap: 30\npage_refresh: off\nsecret_guard: on\n")
+cb = Box(); cb.hook("session-start"); cb.write("self-improve/settings.md", SETTINGS)
 rc, out, err = cb.hook("session-start")
 ok("company notes: without the setting a session starts as before", "company notes" not in out, out)
 team = cb.home / "team-notes"; team.mkdir()
 (team / "conventions.md").write_text("# Team conventions\n- Customer messages are signed \"The Platform Team\"\n")
 (team / "README.txt").write_text("not a notes file\n")
 (team / "README.md").write_text("# About this repo\nhow to contribute, not a note\n"); (team / "Contributing.md").write_text("open a pull request\n")
-cb.write("self-improve/settings.md", f"mode: auto\ncap: 30\npage_refresh: off\nsecret_guard: on\ncompany_notes: {team}\n")
+cb.write("self-improve/settings.md", SETTINGS + f"company_notes: {team}\n")
 before = sorted((p.name, p.read_bytes()) for p in team.iterdir())
 rc, out, err = cb.hook("session-start")
 ok("company notes: the folder's notes are shown at the start of a session, with what they are", rc == 0 and "self-improve: company notes, shared by the user's team and kept in " + str(team) in out and "[conventions.md]" in out and 'signed "The Platform Team"' in out and "not a notes file" not in out, out + err)
@@ -1727,19 +1731,19 @@ rc, out, err = cb.hook("session-start")
 ok("company notes: what does not fit in 3,000 characters is named, not shown", "More company notes, not shown here: big.md." in out and "a long line about something" not in out and "[conventions.md]" in out, out[-400:])
 rc, out, err = cb.hook("session-start", agent_id="agent-1", agent_type="general-purpose")
 ok("company notes: a subagent's session start gets nothing", out == "", out)
-cb.write("self-improve/settings.md", "mode: auto\ncap: 30\npage_refresh: off\nsecret_guard: on\ncompany_notes: ~/team-notes\n")
+cb.write("self-improve/settings.md", SETTINGS + "company_notes: ~/team-notes\n")
 rc, out, err = cb.hook("session-start")
 ok("company notes: a path that starts with ~ is the home folder", "[conventions.md]" in out, out)
-cb.write("self-improve/settings.md", "mode: auto\ncap: 30\npage_refresh: off\nsecret_guard: on\ncompany_notes: " + str(team).replace("/", "\\") + "\\\n")
+cb.write("self-improve/settings.md", SETTINGS + "company_notes: " + str(team).replace("/", "\\") + "\\\n")
 rc, out, err = cb.hook("session-start")
 ok("company notes: a path written with backslashes is read too", "[conventions.md]" in out, out)
-cb.write("self-improve/settings.md", "mode: auto\ncap: 30\npage_refresh: off\nsecret_guard: on\ncompany_notes: /no/such/folder\n")
+cb.write("self-improve/settings.md", SETTINGS + "company_notes: /no/such/folder\n")
 rc, out, err = cb.hook("session-start")
 ok("company notes: a folder that is not there says nothing and breaks nothing", rc == 0 and "company notes" not in out and err == "", out + err)
 
 # ---------- a team notes clone nobody updates (0.2.81, experiment 93) ----------
 STALE = "was last updated from its remote more than two weeks ago"
-cb.write("self-improve/settings.md", f"mode: auto\ncap: 30\npage_refresh: off\nsecret_guard: on\ncompany_notes: {team}\n")
+cb.write("self-improve/settings.md", SETTINGS + f"company_notes: {team}\n")
 rc, out, err = cb.hook("session-start")
 ok("stale team notes: a folder that is no git repo gets no line", "[conventions.md]" in out and STALE not in out, out)
 # a letter that takes more than one byte, sent as it is, in the language a terminal sets (experiment 206): the bash of a Mac counts bytes where another counts letters
@@ -1748,14 +1752,14 @@ def raw(b, mode, **ev): return subprocess.run([BASH, str(SI), mode], input=json.
 o = raw(le, "prompt", prompt="Gr\u00fcn ist die Farbe \u2013 look at this log.\n" + "a plain line of a long log\n" * 80 + "From now on we use pnpm for all builds at work.")
 ok("letters: a rule at the end of a long request is noticed when an umlaut stands at its start", "this request may" in o, o)
 lt = le.root / "letters"; lt.mkdir(); body = "\u00fc" * 2900 + " LAST"; (lt / "a.md").write_bytes(body.encode("utf-8")); (lt / "b.md").write_bytes(("\u00fc" * 3100 + " LAST").encode("utf-8"))
-le.write("self-improve/settings.md", f"mode: auto\ncap: 30\npage_refresh: off\nsecret_guard: on\ncompany_notes: {lt.as_posix()}\n"); o = raw(le, "session-start", source="startup") + raw(le, "rules", source="startup")
+le.write("self-improve/settings.md", SETTINGS + f"company_notes: {lt.as_posix()}\n"); o = raw(le, "session-start", source="startup") + raw(le, "rules", source="startup")
 ok("letters: a company note of 2,905 letters is shown whole, one of 3,105 is named, none is cut", body in o and "not shown here: b.md" in o and "\u00fc" * 2901 not in o, (len(o), o[-300:]))
 so = Box(); so.hook("session-start")
 up = so.home / "up"; up.mkdir(); (up / "conventions.md").write_text("# Team conventions\n- Branch names start with the ticket number\n")
-git(up, "init", "-q", "-b", "main"); git(up, "add", "-A"); git(up, "-c", "user.name=t", "-c", "user.email=t@example.com", "commit", "-q", "-m", "one")
+git(up, "init", "-q", "-b", "main"); git(up, "add", "-A"); git(up, "commit", "-q", "-m", "one")
 git(so.home, "clone", "-q", "--bare", str(up), str(so.home / "origin.git")); git(so.home, "clone", "-q", str(so.home / "origin.git"), str(so.home / "team"))
 steam2 = so.home / "team"
-so.write("self-improve/settings.md", f"mode: auto\ncap: 30\npage_refresh: off\nsecret_guard: on\ncompany_notes: {steam2}\n")
+so.write("self-improve/settings.md", SETTINGS + f"company_notes: {steam2}\n")
 rc, out, err = so.hook("session-start")
 ok("stale team notes: a fresh clone gets no line", "[conventions.md]" in out and STALE not in out and so.read("self-improve/team-notes.told") is None, out)
 stamp = steam2 / ".git/refs/remotes/origin/HEAD"; month = time.time() - 30 * 86400; os.utime(stamp, (month, month))
@@ -1771,16 +1775,16 @@ os.utime(steam2 / ".git/FETCH_HEAD", (month, month))
 ok("stale team notes: a last fetch a month back counts the same", STALE in so.run("session-start", stdin=json.dumps({"session_id": "s9", "cwd": str(so.proj)}), env={"SELF_IMPROVE_TODAY": "2026-12-30"})[1])
 sl = Box(); sl.hook("session-start"); loc = sl.home / "team"; loc.mkdir(); (loc / "conventions.md").write_text("# Team conventions\n- One line\n")
 git(loc, "init", "-q", "-b", "main"); git(loc, "config", "maintenance.auto", "false"); git(loc, "config", "gc.auto", "0")      # else git's upkeep in the background deletes files while the loop below goes through them
-git(loc, "add", "-A"); git(loc, "-c", "user.name=t", "-c", "user.email=t@example.com", "commit", "-q", "-m", "one")
+git(loc, "add", "-A"); git(loc, "commit", "-q", "-m", "one")
 for f in (loc / ".git").rglob("*"):
     if f.is_file(): os.utime(f, (month, month))
-sl.write("self-improve/settings.md", f"mode: auto\ncap: 30\npage_refresh: off\nsecret_guard: on\ncompany_notes: {loc}\n")
+sl.write("self-improve/settings.md", SETTINGS + f"company_notes: {loc}\n")
 rc, out, err = sl.hook("session-start")
 ok("stale team notes: a repo without a remote has nothing to be behind", "[conventions.md]" in out and STALE not in out, out)
 # behind what git has already fetched (0.2.82, experiment 95)
 BEHIND = "is behind its remote: 1 commit(s) that git has already fetched are not in it"
 (up / "conventions.md").write_text("# Team conventions\n- Branch names start with the kind of change\n")
-git(up, "add", "-A"); git(up, "-c", "user.name=t", "-c", "user.email=t@example.com", "commit", "-q", "-m", "two")
+git(up, "add", "-A"); git(up, "commit", "-q", "-m", "two")
 git(so.home / "origin.git", "fetch", "-q", str(up), "main:main"); git(steam2, "fetch", "-q")
 (so.c / "self-improve/team-notes.told").unlink()
 rc, out, err = so.run("session-start", stdin=json.dumps({"session_id": "b1", "cwd": str(so.proj)}), env={"SELF_IMPROVE_TODAY": "2026-12-30"})
@@ -1805,7 +1809,7 @@ ok("capture skill: a note that names another repo is not replaced by something s
 
 # ---------- one word counted once (0.2.64, experiment 51) ----------
 tw = Box(); tw.steer_auto = True
-tw.write("self-improve/settings.md", "mode: auto\ncap: 30\npage_refresh: off\nsecret_guard: on\nloaded_notes: 100\n")
+tw.write("self-improve/settings.md", SETTINGS + "loaded_notes: 100\n")
 note(tw, "working-style", "Show the diff before changing a config file")
 note(tw, "launchdarkly", "Feature flags are named after the ticket\nA flag older than ninety days gets a cleanup ticket\nKill switches are flags with the prefix ops\nEvery flag has an owner in the description\n")
 tk = [l for l in (tw.read("self-improve/notes/.keys") or "").splitlines() if l.startswith("launchdarkly\t")]
@@ -1832,7 +1836,7 @@ ok("digest skill: in auto mode the short look back saves what it finds and offer
 
 # ---------- where a saved rule came from (0.2.73, experiments 67 and 68) ----------
 fb = Box(); fb.steer_auto = True
-fb.write("self-improve/settings.md", "mode: auto\ncap: 30\npage_refresh: off\nsecret_guard: on\n")
+fb.write("self-improve/settings.md", SETTINGS)
 rc, out, err = note(fb, "postmortems", "Postmortem files are named date first", "--from", "review comments, #212 #219\n#230")
 flog = fb.read("self-improve/log.md") or ""
 ok("note --from: the change log line ends with where the fact came from, on one line", rc == 0 and out.startswith("Saved: ") and f'- {TODAY} postmortems.md: added "Postmortem files are named date first" (from review comments, #212 #219 #230)\n' in flog, out + flog)
@@ -1855,7 +1859,7 @@ ok("learn-reviews skill: the origin goes through the command, not into the log b
 
 # ---------- a topic that a save moves out of the loaded notes (0.2.74, experiments 71 to 73) ----------
 mb = Box(); mb.steer_auto = True
-mb.write("self-improve/settings.md", "mode: auto\ncap: 30\npage_refresh: off\nsecret_guard: on\nloaded_notes: 700\n")
+mb.write("self-improve/settings.md", SETTINGS + "loaded_notes: 700\n")
 rc, out, err = note(mb, "portkey", "\n".join(f"Portkey fact number {i} says something about the gateway client and how it is set up" for i in range(4)))
 ok("moved: nothing is said while the notes fit", "Moved:" not in out and out.count("-> ~/.claude/rules/portkey.md") == 4 and mb.read("rules/portkey.md") is not None, out)
 time.sleep(1.1)
@@ -1866,11 +1870,11 @@ ok("moved: the topic just saved keeps its place in its own Saved lines", out.cou
 rc, out, err = note(mb, "portkey", "Portkey fact number 9 is new")
 ok("moved: a later save to the moved topic names the new place and does not announce it again", "Saved: Portkey fact number 9 is new -> ~/.claude/self-improve/notes/portkey.md" in out and "Moved: portkey.md" not in out, out)
 msv = Box(); msv.steer_auto = True
-msv.write("self-improve/settings.md", "mode: auto\ncap: 30\npage_refresh: off\nsecret_guard: on\nloaded_notes: 200\n")
+msv.write("self-improve/settings.md", SETTINGS + "loaded_notes: 200\n")
 rc, out, err = note(msv, "dynatrace", "\n".join(f"Dynatrace fact number {i} says something about alert names and runbooks" for i in range(4)))
 ok("moved: when the topic just saved is the one that moves, its Saved lines carry the new place", sum(1 for l in out.splitlines() if l.startswith("Saved: ") and l.endswith("-> ~/.claude/self-improve/notes/dynatrace.md")) == 4 and "-> ~/.claude/rules/dynatrace.md" not in out and "Moved: dynatrace.md -> ~/.claude/self-improve/notes/dynatrace.md." in out and msv.read("self-improve/notes/dynatrace.md") is not None, out)
 mp = Box(); mp.steer_auto = True
-mp.write("self-improve/settings.md", "mode: auto\ncap: 30\npage_refresh: off\nsecret_guard: on\nloaded_notes: 200\npin: dynatrace\n")
+mp.write("self-improve/settings.md", SETTINGS + "loaded_notes: 200\npin: dynatrace\n")
 rc, out, err = note(mp, "dynatrace", "\n".join(f"Dynatrace fact number {i} says something about alert names and runbooks" for i in range(4)))
 ok("moved: a pinned topic stays and nothing is said", "Moved:" not in out and out.count("-> ~/.claude/rules/dynatrace.md") == 4 and mp.read("rules/dynatrace.md") is not None, out)
 
@@ -1894,7 +1898,7 @@ ok("notes-cleanup skill: told lines are read against the repo before they are ke
 ok("notes-cleanup skill: the files the told command names and does not print are opened before a told line counts as kept (0.2.99)", "one from each file before a second from any" in NC and "open the files named under it before you count the line as kept" in NC, NC[1200:2600])
 
 # ---------- the repo switch given something that is not a folder (0.2.83, experiments 101 and 102) ----------
-rs = Box(); rs.hook("session-start"); rs.hook("prompt", prompt="hello"); rs.write("self-improve/settings.md", "mode: auto\ncap: 30\n")
+rs = started(); rs.write("self-improve/settings.md", "mode: auto\ncap: 30\n")
 subprocess.run(["git", "init", "-q", str(rs.proj)], check=True)
 rc, out, err = rs.run("repo-off", "e02")
 s = rs.read("self-improve/settings.md")
@@ -1916,7 +1920,7 @@ ok("a line an older version wrote with a session id switches nothing off", out.s
 
 # ---------- a message of several sentences that may state a fact (0.2.85, experiments 104 and 105) ----------
 CLAUSE = "; the message has several sentences, so go through them one by one and save every part that will still hold next time (an order, a format, a place, a name), not only the first, and no part that only describes what you were handed for this one task (the time zone or units of these notes, how this file is laid out, who this piece is for)"
-sev = Box(); sev.hook("session-start"); sev.hook("prompt", prompt="hello")
+sev = started()
 rc, one, err = sev.hook("prompt", prompt="fyi we use pnpm here")
 ok("several sentences: a one-sentence fact gets the line without the clause", one.startswith(MAYBE + "state a fact") and "several sentences" not in one and "save it with the capture-knowledge skill, in this same turn" in one, one)
 rc, out, err = sev.hook("prompt", prompt="for the weekly numbers: revenue first, then active customers, then the top 5 customers. amounts in EUR with no decimals. and the file goes to out/weekly-<monday>.md")
@@ -2283,7 +2287,7 @@ ok("by hand: the file stays out of git and no tracked file is changed for it", "
 ok("by hand: the ignore line goes into .git/info/exclude unless it is there, and never into .gitignore", "add the line `CLAUDE.local.md` to `.git/info/exclude` (which git does not track) unless it is there already, and never to `.gitignore`." in hand, hand)
 ok("by hand: a tracked CLAUDE.local.md is the team's: show the line and wait", "If git already tracks `CLAUDE.local.md`, it is the team's: show the line and wait for the user's OK." in hand, hand)
 ok("by hand: the repo sentences stand after the line format and before reading the file", hand.index("found by Claude, check: `<check>`)`.") < hand.index("A note that is true only for the current repo") < hand.index("If git already tracks") < hand.index("Read the file first"), hand)
-hb = Box(); git(hb.proj, "init", "-q"); (hb.proj / ".gitignore").write_text("out/\nconfig/local.json\n"); git(hb.proj, "add", ".gitignore"); git(hb.proj, "-c", "user.name=t", "-c", "user.email=t@example.com", "commit", "-q", "-m", "start")
+hb = Box(); git(hb.proj, "init", "-q"); (hb.proj / ".gitignore").write_text("out/\nconfig/local.json\n"); git(hb.proj, "add", ".gitignore"); git(hb.proj, "commit", "-q", "-m", "start")
 rc, out, err = note(hb, "repo", "The export keeps its column order")
 ok("by hand: what the skill says is what the helper does: the name is in .git/info/exclude", "CLAUDE.local.md" in (hb.proj / ".git/info/exclude").read_text(), out + err)
 ok("by hand: the helper leaves a tracked .gitignore as it was, also one that names a local file", (hb.proj / ".gitignore").read_text() == "out/\nconfig/local.json\n", (hb.proj / ".gitignore").read_text())
