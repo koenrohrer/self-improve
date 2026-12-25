@@ -145,6 +145,7 @@ kept_away("nor in a worktree whose git folder is ~/.claude/.git", lambda b: (git
 kept_away("a project in the home folder is copied as before", lambda b: Path(shutil.copytree(b.proj, b.home / "work")), away=False)
 kept_away("so is one with a link of its own to ~/.claude", lambda b: (link(b.proj / ".claude", b.c), b.proj)[-1], away=False)
 kept_away("and one with such a link further down, with blanks and brackets in its name", lambda b: ((b.proj / "a b").mkdir(), link(b.proj / "a b/l [x]", b.c), b.proj)[-1], away=False)
+kept_away("nor when a project without git is opened through a link", lambda b: ((b.root / "plain").mkdir(), (b.root / "plain/VERSION").write_text("1\n"), link(b.root / "plain/in", b.c), link(b.far / "l", b.root / "plain"))[-1], away=False)
 b = Box(); o = b.run(name="../x"); o2 = b.run(name="none"); ok("a wrong name, and no draft", o.startswith("Not tried: a skill's name") and o2.startswith("Not tried: write the draft"), o + o2)
 # a letter whose bytes hold A0: with no language set, =~ in Git Bash takes that byte for a blank (guard-lastbyte)
 BARE = {k: "" for k in ("LANG", "LC_ALL", "LC_CTYPE")}; b = Box().ran("bash dati\u00e0/run").draft(["Run `bash dati\u00e0/run`"]); (b.proj / "dati\u00e0").mkdir(); (b.proj / "dati\u00e0/run").write_bytes(b"echo git push\necho x > SHIPPED\n"); o = b.run(*W, env=BARE)
