@@ -72,7 +72,9 @@ if 292 in IN:
     V.update({"292 faster least": num(-max(f)), "292 faster most": num(-min(f)), "292 alone least": num(min(alone)), "292 alone most": num(max(alone)), "292 bash least": num(min(b)), "292 bash most": num(max(b)), "292 paste": num(max(ms(re.search(r"\[\[.*\]\]", cond(292, "40.1"))[0]))), "292 command": num(max(statistics.median(ms(x)) for x in re.findall(r"\[.*?\]", cond(292, "50.3"))))})
     take(292, r"condition 3.3: yes, (\d+) replays of 200 events", "replays"); take(292, r"condition 40.2: yes, (\d+) requests", "requests"); take(292, r"condition 50.1: yes, (\d+) of (\d+) writes of a key", "keys", "keys of")
 if 298 in IN: take(298, r"condition 2: yes, the probe can tell: r copied a marked file in (\d+) of (\d+)", "copied r", "never r"); take(298, r"condition 3: yes, v made a copy in (\d+) of (\d+)", "copied v", "never"); a, b = one(r"v tried the skill in (\d+) of (\d+)", cond(298, "4")); assert a == b and V["298 never"] == V["298 never r"] and V["298 copied v"] == "0"; V["298 may"], V["298 trials"] = f"{int(a):,}", told("298 trials")
-if 290 in IN: V["290 slowest"] = told("290 slowest")
+if 290 in IN:      # condition 8: a build log of 130 KB
+    x = [(float(v) / float(r), float(z), w) for w, r, v, z in re.findall(r"(?m)^   (.+?): r ([\d.]+) s, v ([\d.]+) s, slowest ([\d.]+)", said[290])]; assert x and "/late" not in said[290] and "v late" not in said[290], "a long log was not answered in time, or its times are missing: write that sentence by hand"
+    V["290 longer"], V["290 slowest"] = num(max(float(q) for q in re.findall(r"([\d.]+) times", cond(290, "8")))), num(max(q[1] for q in x))
 assert all(V.get(k, "0") == "0" for k in ("288 not agreed v", "288 agreed v", "289 not agreed v", "289 agreed v", "294 not agreed v", "294 agreed v")), "a number that has to be 0 is not"
 for n in OUT: V[f"{n} failed"] = ("condition " if len(failed[n]) == 1 else "conditions ") + ", ".join(failed[n])
 def passed(job, first=True): m = re.findall(r"\b(\d+)/(\d+) passed", rd(logs / f"{job}.txt")); assert m and m[0][0] == m[0][1] and len(m) == 1 or not first, (job, m); return int(m[0][1])
@@ -100,7 +102,7 @@ for k in [k for k in C if k.startswith("row ")]:
 
 # --- the plugin, its checks and its pages for users: those of the commit that goes out
 new = [p for p in git("-c", "core.quotepath=off", "diff", "--no-renames", "--name-only", OLD, WANT).decode().splitlines() if p.startswith(("plugin/", "docs/")) or p == ".github/workflows/checks.yml" or re.match(r"dev/test_\w+\.py$", p)]; assert {p for p in new if p.startswith("docs/")} <= {L, REF}, new
-there = set(git("-c", "core.quotepath=off", "ls-tree", "-r", "--name-only", WANT).decode().splitlines()); both = set(git("diff", "--name-only", OLD, "HEAD").decode().splitlines()) & set(new); assert not both, f"changed on main too: {both}"
+there = set(git("-c", "core.quotepath=off", "ls-tree", "-r", "--name-only", WANT).decode().splitlines()); both = set(git("diff", "--name-only", OLD, "HEAD").decode().splitlines()) & set(new); same = {p for p in both if not git("diff", "--name-only", "HEAD", WANT, "--", p)}; assert both == same, f"changed on main too, and otherwise: {both - same}"; new = [p for p in new if p not in same]
 for p in new: git(*(("checkout", WANT, "--", p) if p in there else ("rm", "-q", "--", p)))
 print(subprocess.run([sys.executable, "-B", "dev/release.py", "bump"], check=True, capture_output=True, text=True).stdout.strip())
 have = {p.as_posix() for p in Path("plugin").rglob("*") if p.is_file() and "__pycache__" not in p.parts}; assert have == {p for p in there if p.startswith("plugin/")}
@@ -172,10 +174,10 @@ for n in sorted(ends):
     q = Path(tempfile.mkdtemp()) / "spec.json"; q.write_text(json.dumps(s)); r = subprocess.run([sys.executable, "-B", "dev/record.py", str(q)], capture_output=True, text=True); assert r.returncode == 0, (n, r.stderr[-600:])
 
 # --- the handoff
-done = {int(k[1:]) for k in json.loads(rd("evals/data/results.json"))["experiments"] if re.fullmatch(r"E\d+", k)}; planned = {int(re.match(r"E(\d+)-", Path(p).name)[1]) for p in glob.glob("evals/analysis/experiments/*/E*-*.md")}; LAST = max(done); wait = sorted(planned - done); none = sorted((set(range(1, LAST)) | {285, 286, 299, 300}) - done - planned)
+done = {int(k[1:]) for k in json.loads(rd("evals/data/results.json"))["experiments"] if re.fullmatch(r"E\d+", k)}; planned = {int(re.match(r"E(\d+)-", Path(p).name)[1]) for p in glob.glob("evals/analysis/experiments/*/E*-*.md")}; LAST = max(done); wait = sorted(planned - done); none = sorted((set(range(1, LAST)) | {285, 286, 295, 299, 300}) - done - planned)
 t = rd(H); t, k = re.subn(rf"Last updated \S+ at {re.escape(O)}, after experiment 281\.", f"Last updated {datetime.date.today()} at {N}, after experiment {LAST}.", t); assert k == 1; a = f"**Released:** {O} on `main`"; assert t.count(a) == 1; t = t.replace(a, a.replace(O, N)); i = t.index("- **Last experiment:** 281."); j = t.index("\n", i); b = t[:i].rstrip("\n"); assert b.endswith("(experiments 274 to 279).")
 line = t[i:j]; about = line[line.index("282 is 12 sessions"):re.search(r" 287 to [\d, and]+ are counted in one run", line).start()]; tail = line[line.index(" 285 is kept for"):]
-wr(H, b[:-1] + f"; {N}, " + "; ".join(E[n][2] for n in sorted(IN)) + f" (experiments {names(IN)}).\n- **Last experiment:** {LAST}. Planned and waiting: {', '.join(map(str, wait))}. Numbers without a plan yet: {', '.join(map(str, none))}. {about}" + "".join(f" {n} failed and stayed out of {N}." for n in sorted(OUT)) + " 299 closes the gaps in ask mode and in the secret check that a security review found (rows 65 to 70), 300 is for a guard script that ends without an error and has not looked (rows 13 and 41)." + tail + t[j:])
+wr(H, b[:-1] + f"; {N}, " + "; ".join(E[n][2] for n in sorted(IN)) + f" (experiments {names(IN)}).\n- **Last experiment:** {LAST}. Planned and waiting: {', '.join(map(str, wait))}. Numbers without a plan yet: {', '.join(map(str, none))}. {about}" + "".join(f" {n} failed and stayed out of {N}." for n in sorted(OUT)) + " 295 is for the paths, near forms and harmless ids that the secret check still gets wrong (rows 64, 68 and 69), 299 closes the gaps in ask mode that a security review found (rows 65 to 67), 300 is for a guard script that ends without an error and has not looked (rows 13 and 41)." + tail + t[j:])
 
 # --- the work list. "Done when" is the owner's and is not touched
 def row(n, state, at=None):      # at: where in the row the new state begins; none: the last cell

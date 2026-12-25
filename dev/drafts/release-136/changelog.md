@@ -61,6 +61,7 @@
 - **What was wrong.** `password: (a generated password)` was saved: the check for secrets knew quotes and `<...>`, not round brackets. And after you took a secret out of a note, the plugin's own copies beside the note could keep it until the next session or longer.
 - **Now** such a value is refused when it stands right behind ":", "=" or "is". The copies follow at the end of the turn, whether the plugin took the secret out or you did it by hand.
 - **The evidence.** Experiment 290, by script on the same three systems: of 102 lines with a value in round brackets at least {{290 stopped}} are stopped, at most {{290 stopped r}} before. None of {{290 harmless}} harmless texts and lines is newly refused. {{290 copies}} values taken out of a note were gone from every copy, but for those the scan names.
+- **What it costs.** A log of 130 KB with many values in brackets takes up to {{290 longer}} times as long to check as with 0.2.135, {{290 slowest}} seconds at most on GitHub's machines.
 - **Not covered.** Near forms still pass: two blanks in front of the bracket, a second bracket, quotes inside, or words behind the value. Words and a number, "(Summer2026)", and a value without a digit are still taken for a remark. After a change by hand `log.md` and `history.md` keep the old line, as they are the record of changes; `/self-improve:doctor` runs the scan that names it. With `page_refresh: off` you have to build the notes page again. On Windows without Git Bash the plugin's count of how often notes came up (`track.tsv`) can keep a line you changed by hand past the end of the turn, at most until the first turn of your next session is over; we read that in the code and did not run it.
 [end]
 
@@ -122,7 +123,7 @@
   - 289, one trial, which held. A rehearsal then refused 2 of 3,936 agreed ones: the test had drawn the same made-up word twice, repaired in the test.
 [end]
 [290]
-  - 290, three trials. The first stopped at a fault of the test; in the second one text took too long to check, and the change was made faster. After them we found that it made the check 5 to 6 times slower on long logs with values in brackets, and refused some of 130 KB as too long. That was repaired before the count and was in no version: such a log takes {{290 slowest}} now on the slowest system.
+  - 290, three trials. The first stopped at a fault of the test; in the second one text took too long to check, and the change was made faster. After them we found that it made the check 5 to 6 times slower on long logs with values in brackets, and refused some of 130 KB as too long. That was repaired before the count and was in no version.
 [end]
 [291]
   - 291, three trials, which all held. After the second it was narrowed to the notes folders, because the owner had agreed to no more than that.
