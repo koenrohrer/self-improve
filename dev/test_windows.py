@@ -311,6 +311,7 @@ while IFS= read -r line; do SECONDS=0; find_in_escaped "$line"
     if r.stderr: print(what, r.stderr.decode("utf-8", "replace")[:1500])
     return o.read_text(encoding="utf-8").split("\n")[:-1]
 def both():
+    kept()
     every = cases(); empty = Path(tempfile.mkdtemp()); benv = {"HOME": str(empty)}
     with ThreadPoolExecutor(6) as pool:
         base = list(pool.map(lambda c: tg.run(None, raw=c[2], home=empty), every))
@@ -342,6 +343,33 @@ def both():
     for sh in SHELLS:
         with ThreadPoolExecutor(4) as pool: c = sum(pool.map(lambda s: sequences(sh, [s]), range(seed * 100, seed * 100 + int(os.environ.get("SEQ", "12")))), collections.Counter())
         print(f"notes, PowerShell {sh}: {dict(c)}: the same answers and the same bytes in every file as bash, also when the two take turns" if not c["different"] else f"notes, PowerShell {sh}: {dict(c)}", flush=True); COUNT[f"notes, PowerShell {sh}"] = {k: c[k] for k in ("steps", "add", "replace", "remove", "found", "secret", "undo", "history", "not without the user", "AGENTS.md kept or named", "different")}; ok("sequences ran", c["steps"] > 50, c)
+
+def kept():      # notes that were lost up to 0.2.137 (experiment 328). Beside bash, because git is needed
+    for sh in SHELLS:
+        P = f"PowerShell {sh}: "; plug = PLUGIN; t = Path(tempfile.mkdtemp(prefix="kept ")).resolve()
+        # words of the user's own keep the file when its last note goes
+        h = t / "kept words"; f = h / ".claude/rules/ci.md"; f.parent.mkdir(parents=True); (h / ".claude/self-improve").mkdir(); (h / ".claude/self-improve/settings.md").write_bytes(b"mode: auto\n"); e = env_for(h, plug); f.write_bytes((HEAD + "# CI\n- only (2026-10, told by user)\n- a rule typed by hand\n").encode())
+        rc, out, err = si(sh, plug, e, h, "note", "ci", "--remove", "only"); ok(P + "removing the last note leaves the user's own lines", f.exists() and f.read_bytes().replace(b"\r\n", b"\n") == (HEAD + "# CI\n- a rule typed by hand\n").encode() and "held nothing else" not in out and not err, (out, err))
+        # a repo note from a worktree inside the repo's main folder goes to the main folder
+        r = h / "repo"; r.mkdir(); g = lambda *a: subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@example.com", *a], cwd=r, capture_output=True, check=True); g("init", "-q"); g("commit", "-q", "--allow-empty", "-m", "one"); g("worktree", "add", "-q", ".claude/worktrees/x")
+        rc, out, err = si(sh, plug, e, r / ".claude/worktrees/x", "note", "repo", facts="kept past the worktree"); ok(P + "a repo note from a worktree inside the repo goes to its main folder", (r / "CLAUDE.local.md").exists() and not (r / ".claude/worktrees/x/CLAUDE.local.md").exists() and not err, (out, err))
+        # and ask mode watches it there from the worktree, for shell commands too; the main folder's other files are no matter
+        (h / ".claude/self-improve/settings.md").write_bytes(b"mode: ask\n"); m_ = r.as_posix(); F_ = r / "CLAUDE.local.md"; w_ = r / ".claude/worktrees/x"
+        def by_shell(c): return hook(sh, GUARD, {"session_id": "s-1", "cwd": str(w_), "hook_event_name": "PreToolUse", "tool_name": "PowerShell", "tool_input": {"command": c}}, e, w_)
+        x = {c: by_shell(c) for c in (f"Remove-Item '{F_}'", f"rm {m_}/CLAUDE.local.md", "rm ../../../CLAUDE.local.md", f"sed -i 1,9d {m_}/CLAUDE.local.md", f"Move-Item '{F_}' C:\\x.md", f"mv {m_}/CLAUDE.local.md C:/x.md", f"Set-Content '{F_}' 'x'", f"'x' > '{F_}'")}
+        ok(P + "ask mode in a worktree: a shell command that would lose a told line in the main folder is refused", all("the user told you this line" in y[1] for y in x.values()), x)
+        x = {c: by_shell(c) for c in (f"Get-Content '{F_}'", f"Remove-Item '{r / 'README.md'}'", f"sed -i s/a/b/ {m_}/app.py", f"Move-Item {m_}/a.md {m_}/b.md", f"'x' > '{r / 'notes.txt'}'", "git status")}
+        ok(P + "ask mode in a worktree: reading it, and commands on the main folder's other files, go through", all(y == (0, "", "") for y in x.values()), x)
+        (h / ".claude/self-improve/settings.md").write_bytes(b"mode: auto\n")
+        # a notes file that is a link into the user's own dotfiles stays one, and one that cannot be read is not replaced
+        real = h / "dotfiles/vpn.md"; real.parent.mkdir(); real.write_bytes((HEAD + "# VPN\n- one (2026-10, told by user)\n").encode()); lk = h / ".claude/rules/vpn.md"; lk.symlink_to(Path("../../dotfiles/vpn.md"))
+        rc, out, err = si(sh, plug, e, h, "note", "vpn", facts="two"); ok(P + "a linked notes file: a save goes into the file the link leads to", lk.is_symlink() and b"- two (" in real.read_bytes() and b"- one (" in real.read_bytes() and not err, (out, err))
+        si(sh, plug, e, h, "note", "vpn", "--remove", "one"); rc, out, err = si(sh, plug, e, h, "note", "vpn", "--remove", "two"); ok(P + "a linked notes file: the removal of its last note is written into it", lk.is_symlink() and b"told by user" not in real.read_bytes() and "is gone" not in out and not err, (out, err))
+        shut = h / ".claude/rules/shut.md"; body = (HEAD + "# Shut\n- kept (2026-10, told by user)\n").encode(); shut.write_bytes(body); me = os.environ["USERNAME"]; subprocess.run(["icacls", str(shut), "/deny", me + ":(RD)"], check=True, capture_output=True)
+        try: shut.read_bytes(); denied = False
+        except PermissionError: denied = True
+        rc, out, err = si(sh, plug, e, h, "note", "shut", facts="another"); subprocess.run(["icacls", str(shut), "/remove:d", me], check=True, capture_output=True); ok(P + "a notes file that cannot be read is not replaced", denied and shut.read_bytes() == body and "Saved:" not in out, (denied, out, err))
+        shutil.rmtree(t, ignore_errors=True)
 
 # ---------- without Git Bash ----------
 def alone():
@@ -485,28 +513,6 @@ def alone():
             rc, out, err = si(sh, plug, e, h, "undo", "1"); label = f"undo of a removal that emptied the file, its other lines in {'the same' if len(notes_) == 1 else 'a later'} change"
             if bad_: ok(P + label + ": with a secret among them neither they nor the note come back", went and once and not f.exists() and not err and out.startswith("Not undone: the note itself did not come back either, because another line of its file looks like it contains") and V32 not in out, (out.replace(V32, "<value>"), err))
             else: ok(P + label + ": all of it comes back", went and once and not err and out.startswith("Undone: saved again: ") and f.exists() and f.read_bytes().replace(b"\r\n", b"\n") == body.replace("- second (2026-10, told by user)\n", "").encode(), (out, err))
-        # words of the user's own keep the file when its last note goes
-        h = t / "kept words"; f = h / ".claude/rules/ci.md"; f.parent.mkdir(parents=True); (h / ".claude/self-improve").mkdir(); (h / ".claude/self-improve/settings.md").write_bytes(b"mode: auto\n"); e = env_for(h, plug); f.write_bytes((HEAD + "# CI\n- only (2026-10, told by user)\n- a rule typed by hand\n").encode())
-        rc, out, err = si(sh, plug, e, h, "note", "ci", "--remove", "only"); ok(P + "removing the last note leaves the user's own lines", f.exists() and f.read_bytes().replace(b"\r\n", b"\n") == (HEAD + "# CI\n- a rule typed by hand\n").encode() and "held nothing else" not in out and not err, (out, err))
-        # a repo note from a worktree inside the repo's main folder goes to the main folder
-        r = h / "repo"; r.mkdir(); g = lambda *a: subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@example.com", *a], cwd=r, capture_output=True, check=True); g("init", "-q"); g("commit", "-q", "--allow-empty", "-m", "one"); g("worktree", "add", "-q", ".claude/worktrees/x")
-        rc, out, err = si(sh, plug, e, r / ".claude/worktrees/x", "note", "repo", facts="kept past the worktree"); ok(P + "a repo note from a worktree inside the repo goes to its main folder", (r / "CLAUDE.local.md").exists() and not (r / ".claude/worktrees/x/CLAUDE.local.md").exists() and not err, (out, err))
-        # and ask mode watches it there from the worktree, for shell commands too; the main folder's other files are no matter
-        (h / ".claude/self-improve/settings.md").write_bytes(b"mode: ask\n"); m_ = r.as_posix(); F_ = r / "CLAUDE.local.md"; w_ = r / ".claude/worktrees/x"
-        def by_shell(c): return hook(sh, GUARD, {"session_id": "s-1", "cwd": str(w_), "hook_event_name": "PreToolUse", "tool_name": "PowerShell", "tool_input": {"command": c}}, e, w_)
-        x = {c: by_shell(c) for c in (f"Remove-Item '{F_}'", f"rm {m_}/CLAUDE.local.md", "rm ../../../CLAUDE.local.md", f"sed -i 1,9d {m_}/CLAUDE.local.md", f"Move-Item '{F_}' C:\\x.md", f"mv {m_}/CLAUDE.local.md C:/x.md", f"Set-Content '{F_}' 'x'", f"'x' > '{F_}'")}
-        ok(P + "ask mode in a worktree: a shell command that would lose a told line in the main folder is refused", all("the user told you this line" in y[1] for y in x.values()), x)
-        x = {c: by_shell(c) for c in (f"Get-Content '{F_}'", f"Remove-Item '{r / 'README.md'}'", f"sed -i s/a/b/ {m_}/app.py", f"Move-Item {m_}/a.md {m_}/b.md", f"'x' > '{r / 'notes.txt'}'", "git status")}
-        ok(P + "ask mode in a worktree: reading it, and commands on the main folder's other files, go through", all(y == (0, "", "") for y in x.values()), x)
-        (h / ".claude/self-improve/settings.md").write_bytes(b"mode: auto\n")
-        # a notes file that is a link into the user's own dotfiles stays one, and one that cannot be read is not replaced
-        real = h / "dotfiles/vpn.md"; real.parent.mkdir(); real.write_bytes((HEAD + "# VPN\n- one (2026-10, told by user)\n").encode()); lk = h / ".claude/rules/vpn.md"; lk.symlink_to(Path("../../dotfiles/vpn.md"))
-        rc, out, err = si(sh, plug, e, h, "note", "vpn", facts="two"); ok(P + "a linked notes file: a save goes into the file the link leads to", lk.is_symlink() and b"- two (" in real.read_bytes() and b"- one (" in real.read_bytes() and not err, (out, err))
-        si(sh, plug, e, h, "note", "vpn", "--remove", "one"); rc, out, err = si(sh, plug, e, h, "note", "vpn", "--remove", "two"); ok(P + "a linked notes file: the removal of its last note is written into it", lk.is_symlink() and b"told by user" not in real.read_bytes() and "is gone" not in out and not err, (out, err))
-        shut = h / ".claude/rules/shut.md"; body = (HEAD + "# Shut\n- kept (2026-10, told by user)\n").encode(); shut.write_bytes(body); me = os.environ["USERNAME"]; subprocess.run(["icacls", str(shut), "/deny", me + ":(RD)"], check=True, capture_output=True)
-        try: shut.read_bytes(); denied = False
-        except PermissionError: denied = True
-        rc, out, err = si(sh, plug, e, h, "note", "shut", facts="another"); subprocess.run(["icacls", str(shut), "/remove:d", me], check=True, capture_output=True); ok(P + "a notes file that cannot be read is not replaced", denied and shut.read_bytes() == body and "Saved:" not in out, (denied, out, err))
         # the check for secrets broken: nothing is saved unchecked, and the rest goes on
         sentence = re.search(r'echo "(Not saved: the check for secrets did not answer[^"]*)"', (PLUGIN / "hooks/lib/note.sh").read_text(encoding="utf-8"))[1]; whole = (PLUGIN / "hooks/win/find-secret.ps1").read_text(encoding="utf-8")
         ways = {"gone": None, "empty": "", "cut off in the middle": whole[:len(whole) // 2], "dying": "'hm'; throw 'x'\n", "with a rule that fails": whole + "\nfunction Find-Secret { throw 'x' }\n", "that always says no": whole + "\nfunction Find-InEscaped { return '' }\n"}
