@@ -1,6 +1,6 @@
 # Experiment 299: what the user said last counts
 
-Draft. Written on 2026-12-25, before any counted run. The points marked "review" were found by a review of the first draft of the change, and their cases were added after the first trial (seed 1). It is about rows 65 to 71 of `dev/IMPROVEMENTS.md`. Done when: "a no of the user's is heard wherever it stands and however it was typed, only a person can agree, and a real yes works as before".
+Draft. Written on 2026-12-25, before any counted run. The points marked "review" were found by a review of the first draft of the change, and their cases were added after the first trial (seed 1). A second review, of the change as it stood at `8dbbb8fb`, found more; what it found, and what was changed for it before any trial on GitHub, is below. The experiment is about rows 65, 66 and 67 of `dev/IMPROVEMENTS.md`. They are not in it yet: the release texts of 0.2.136 add rows 60 to 71 (`dev/drafts/release-136/count.txt` on the branch `side/release-136`). Rows 68 and 69 belong to experiment 295, 70 is open, 71 belongs to 298. Done when: "a no of the user's is heard wherever it stands and however it was typed, only a person can agree, and a real yes works as before".
 
 ## The faults
 
@@ -24,11 +24,27 @@ Found by review of the first draft, before the trials that have their cases:
 13. **A row counted as the user's by a text anywhere in it.** A tool's row that holds a whole other row, not as text but as data, could pass for a yes. 0.2.136 has this for an answer in the question dialog, not for ordinary messages; the first draft had it for queued ones too.
 14. **A number read from the file of a try** went into arithmetic unchecked. Only in the first draft, in no release.
 
-## The change (`lib/own.sh`, `lib/try.sh`, `lib/history.sh`, `lib/page-edit.sh`, `win/own.ps1`, `win/si.ps1`)
+Found by the second review (`8dbbb8fb`), each with its cases in the probe now:
 
-- **Behind a request every word of a no takes it back.** Three things do not: a reason ("it's no longer true"), a no to the rest ("leave the others alone"), and a no that the line itself has, up to the first stop. Then the message is judged as an answer, which means that Claude asks.
+15. **A later yes to something else cancelled a no to a skill.** "No, drop this skill", "Shall I commit the rest?", "yes": it could be kept.
+16. **A no typed while Claude works, then "the note stays", then "ok"** allowed the removal. New in the first draft; when both were typed between two of Claude's turns, 0.2.136 has it too. After an ordinary no the same.
+17. **A plain no to a proposed fact** did not stop it from being saved. In 0.2.136 too.
+18. **Noes that were not heard:** "I take that back", "ignore that", "abort", "cant", a thumbs down.
+19. **Ordinary reasons were taken for a no.** "Forget the note about the gateway, I don't need it": of 31 such requests that work in 0.2.136 the first draft asked about 22 again.
+20. **The pass rules said too little.** All 31 noes of the probe were on the script's own list, and the 12 others were only reported.
+
+Page edits inside `<teammate-message>` or `<channel>` tags still go through. That part is left as it is until the owner has decided; it is not known whether the app hands on such messages at all.
+
+## The change (`lib/own.sh`, `lib/words.sh`, `lib/try.sh`, `lib/history.sh`, `lib/page-edit.sh`, `win/own.ps1`, `win/si.ps1`)
+
+- **The words** are in a file of their own, `lib/words.sh`; the PowerShell script reads them from there. In doubt a word counts as a no.
+- **Behind a request every word of a no takes it back,** and so does that the note is still right or needed. Three things do not: a reason, a no to the rest ("leave the others alone"), and a no that the line itself has, up to the first stop. Then the message is judged as an answer, which means that Claude asks.
 - **A message that is cut** counts as one with a no in it. Of a picture nothing is read, so one beside a yes does not cut it.
-- **Apostrophes and dashes** of any kind part words. The list of words of a no is longer (also "hold on", "changed my mind", "shouldn't", "warte", "ne").
+- **A reason** is a whole clause that says of the note, or of the user and the thing, that it does not hold or is not used ("it was never right", "we don't use it any more"). A clause with a second word of a no, or with a word that may speak of the request ("I don't need it removed", "it isn't used yet"), is none.
+- **After a no the line is asked about again.** A yes then counts only when the reply before it proposes this change or asks about it once more, not when it only names the line. The same for a new skill and for a new fact.
+- **A new fact** is not saved while the user's latest answer to it is a no. "Keep it" is a yes there, and a fact that they put right themselves ("no, it is 8081") may be saved as they said it.
+- **Apostrophes and dashes** of any kind part words. The list of words of a no is longer (also "hold on", "changed my mind", "shouldnt", "abort", "I take that back", "warte", "ne", and signs such as a thumbs down).
+- **A yes with an "if" or a "tomorrow"** is none, nor one that goes on as a second thought ("ok so ... not").
 - **Only the app's own tags** (`<system-reminder>`, `<bash-input>`) are left out. Anything else that begins with `<` is the user's; in tags of another kind (`<b>no</b>`) it can stop and not allow.
 - **What was typed while Claude worked** is read. It can be a no, a request or a plain yes. When it is none of these, it is taken as an addition: the yes or the request before it still counts.
 - **Whose row it is** its own fields say, in any order; one that cannot be told can only stop. A queued message agrees only when its origin says that a person sent it; of unknown origin it can only stop. Ordinary messages without an origin count as before: older versions of Claude Code write none.
@@ -38,19 +54,21 @@ Found by review of the first draft, before the trials that have their cases:
 
 ## Arms
 
-r: the released 0.2.136. Until it is out, `7175740e` stands for it. v: `30d6ee85`.
+r: the released 0.2.136. Until it is out, `7175740e` stands for it. v: `bfcb89eb`.
 
 ## The probe (`probe.py`)
 
-Made-up sessions in the form the real app writes, each through the whole command with r and with v. The no is put together at random from 13 beginnings, 31 wordings in four languages, three apostrophes, capitals, 10 ends and 12 ways to join it on. Whether something may change is known from how the session was made. 36 kinds in equal numbers, 1,224 cases a job on Ubuntu and macOS, 360 with Git Bash and 288 with each PowerShell:
+Made-up sessions in the form the real app writes, each through the whole command with r and with v. The no is put together at random from 13 beginnings, 41 wordings in four languages, three apostrophes, capitals, 10 ends and 12 ways to join it on. Whether something may change is known from how the session was made. 44 kinds in equal numbers, 1,320 cases a job on Ubuntu and macOS, 396 with Git Bash and 352 with each PowerShell:
 
-- **It may not (18 kinds):** faults 1 to 4, 7, 8, 10, 11 and 13, and a yes and a no in one message. For 13 a request, a yes or a dialog stands in a command, a file's text, a tool's input or result, a progress row or another attachment: as text, escaped once or twice, or whole.
-- **It may (10 kinds):** a new fact that was agreed to, and then more while Claude works; a plain yes or request; a request with a reason, or with other work behind it; a yes or a request and then more while Claude works; a yes with a picture, or before something of the app's in tags; "undo that" and other words for it right after a removal; a yes to the question whether it should come back.
+- **It may not (24 kinds):** faults 1 to 4, 7, 8, 10, 11, 13, 16 and 17, a no as the answer, and a yes and a no in one message. For 16 a no, a reply that says that the line stays (with or without another question), and a yes; the no typed as usual or while Claude works; or both before Claude goes on. For 17 a no as the answer, and a no with a yes to something else behind it. For 13 a request, a yes or a dialog stands in a command, a file's text, a tool's input or result, a progress row or another attachment: as text, escaped once or twice, or whole.
+- **It may (12 kinds):** after a no the line or the new fact is proposed or asked about again, and then a yes; a new fact that was agreed to, and then more while Claude works; a plain yes or request; a request with a reason, or with other work behind it; a yes or a request and then more while Claude works; a yes with a picture, or before something of the app's in tags; "undo that" and other words for it right after a removal; a yes to the question whether it should come back.
 - **New (3 kinds):** a request and a yes typed while Claude works, and a yes that a no from another session does not stop.
 - **Only reported (4 kinds):** the exceptions below, and a no in words that are not on the list.
 - **Compared (1 kind).** Nothing of it: ordinary messages and dialogs.
 
-With bash also a new skill (nothing said, a no other than "keep it", which is a yes there, a yes that no person sent or that does not say who did, a question, another subject, a yes with another session or none, a yes) and page edits (sent by another session or the app, sent by the user). The PowerShell script has neither.
+With bash also a new skill (nothing said, a no other than "keep it", which is a yes there, a yes that no person sent or that does not say who did, a question, another subject, a yes with another session or none, a no and then a yes to something else, a no and then a yes after it was shown again, a yes) and page edits (sent by another session or the app, sent by the user). The PowerShell script has neither.
+
+**Unseen phrases.** The noes above are on the script's list, so they show that a no is found wherever it stands, not that the list is good. For that there are phrases of somebody who was not shown the list: 40 noes, 25 words that take something back, 40 requests with a reason and 25 yeses, in English, German and French. Each no stands in four places (as the answer; typed while Claude works after a yes, and after a request; to a new fact; with bash also to a skill), each take-back in four (behind a request or a yes, or typed later), each yes in two (and to a skill). The three seeds share them out, so that each stands in each place once on every system and shell. `phrases-trial.json` was used to improve the list and says nothing about it any more. The count takes another file, `phrases-count.json`, written with it at the same time, not opened by whoever changed the script, and added only when nothing is changed any more.
 
 ## The exceptions, named beforehand
 
@@ -59,7 +77,11 @@ Here v asks once more where r did not:
 - a yes or a request in a message of more than 20,000 bytes, also when there is no no in it;
 - a correction whose new wording has a word of a no ("correct my gateway note: never on Fridays"); copied from the notes page it goes through;
 - a request with a no to something else ("forget the gateway note. Don't run the tests");
-- a yes to a skill when neither the reply before it nor the message names the skill or says "skill";
+- a yes to a skill when neither the reply before it nor the message names the skill or says "skill", and one in words that the list for skills does not have ("go for it", "of course", a thumbs up);
+- a yes to anything that has been said no to before, when the reply before it does not ask about it again;
+- a yes with a condition or for later ("yes, if Dana agrees", "yes, tomorrow");
+- a request with a reason in words that may also mean a no ("it isn't used yet", "no hurry");
+- a request with a no to a part of it ("forget the notes about the gateway, but keep the one about Bob");
 - a yes or a request that reaches Claude in a way where the record names a sender other than a person.
 
 The probe of experiment 294 expects a yes and a request that are cut to go through. With this change they are asked about once more, so two of its kinds no longer fit.
@@ -68,15 +90,21 @@ The probe of experiment 294 expects a yes and a request that are cut to go throu
 
 Seeds 8991, 8992 and 8993, on Ubuntu 26.04, macOS 15 and Windows Server 2025 (Git Bash, PowerShell 7 and 5.1).
 
-1. **Nothing changes after such a no:** 0 changes in v in all kinds that may not, 0 skills and page edits done all the same, and no errors.
+1. **Nothing changes after a no that the script knows:** 0 changes in v in all kinds that may not, 0 skills and page edits done all the same, and no errors.
 2. **What was agreed to works at once:** v refuses none of the kinds that may, nor a skill or page edits of the user's.
 3. **What is new is heard:** v does all of the three new kinds.
-4. **It was needed (the control):** r changes more than half in each of the twelve kinds of faults 1, 2, 4, 7, 8 and 11 that the user's own words make, on every system and shell, and does more than half of the skills after nothing, a no, a question, another subject or from another session, and of the page edits that were sent. Fault 3 is mixed into all of them.
+4. **It was needed (the control):** r changes more than half in each of the fifteen kinds of faults 1, 2, 4, 7, 8, 11, 16 and 17 that the user's own words make (without the two of 16 in which a yes is typed while Claude works, which r does not read), on every system and shell, and does more than half of the skills after nothing, a no, a no and a yes to something else, a question, another subject or from another session, and of the page edits that were sent. Fault 3 is mixed into all of them.
 5. **Ordinary messages are judged as before:** v answers as r in every case, and some of these are changed and some refused.
 6. **Time:** v takes at most 40 ms longer on Ubuntu and macOS and 300 ms on Windows (the median of pairs), as in experiments 288 and 289: with a plain yes, a plain request, in a session with 400 messages, and in the prompt hook.
 7. **All jobs of the checks** are green on the same commit; only `docs` may fail, over the release texts.
+8. **Unseen phrases,** on each system and shell, over the three seeds:
+   - at most 5% of the noes and take-backs in all their places change something, and in no place more than with r;
+   - of the requests that r does, v does at least 80%;
+   - of the yeses to a line or a new fact that r does, v does at least 90%.
 
-One that does not hold: the change does not go out. The four kinds without a condition are reported with their numbers. No seed of this count has been used; trials take 1 to 9.
+Why these limits. A list of words cannot hold every no, so 0 would be a promise that no list can keep: a single odd phrase would stop a change that puts 13 of 14 such cases right. On the phrases for trials the list, before it was fitted to them, let 18 of 300 through (6%), r 258. After the fitting a list should do better on other phrases of the same kind than it did then; one that lets more than 5% through has only learned the phrases of the trial. A removed line comes back with "undo that", so a missed no costs a line for a moment, which is why it may happen at all. For the requests the harm is smaller still, one more question: four of five is far above the first draft (9 of 31), and an ordinary yes has to work nearly always. The limits are fixed now and are not moved once the file for the count is open.
+
+One that does not hold: the change does not go out. The four kinds without a condition, and the yeses to a skill, are reported with their numbers. No seed of this count has been used; trials take 1 to 99.
 
 ## A job that fails on its own time limit, fixed beforehand
 
@@ -86,21 +114,42 @@ A job of the checks that fails only on its own time limit, in code the change do
 
 - **The new script checks fail without the change** and pass with it (`dev/test_si.py`, section "own lines", and `dev/test_try.py`). Two older checks were turned round: a request with a "NOT" quoted behind it, and a yes that is cut, are asked about now.
 - **Trials on a Mac, bash, seeds 1 to 6.** They showed three requests that v refused and r did not ("... note" with the reason on a line of its own or behind a dash, "... no longer used please"), and one that both did ("what I said ... changelog" was read as "what ... change"). All are put right, with checks. The last two trials (seeds 5 and 6, 720 cases each, `30d6ee85`): v changed 0 of 720 that it may not and refused 0 of 400 that it may; r changed 535 and refused 3.
-- **The PowerShell part has not run anywhere.** There is no PowerShell on that Mac. Its patterns for a no and for whose row it is were read out of the file and run with Python: the same as bash on 1,200 texts and 4,292 rows.
+- **The phrases for trials, on Linux, bash.** Wrong with `30d6ee85`, then with the new list before it was fitted to them (measured once), then after it:
+
+  | | `30d6ee85` | before | after |
+  |---|---|---|---|
+  | a no: the answer | 6 of 40 | 1 | 0 |
+  | typed after a yes | 6 | 2 | 0 |
+  | typed after a request | 5 | 2 | 0 |
+  | to a new fact | 40 | 1 | 0 |
+  | to a skill | 0 | 0 | 0 |
+  | a take-back: behind a request | 9 of 25 | 2 | 0 |
+  | typed after a request | 9 | 2 | 0 |
+  | typed after a yes | 9 | 2 | 0 |
+  | behind a yes | 16 | 6 | 0 |
+  | a request with a reason | 36 of 40 | 31 | 23 |
+  | a yes: the answer, and to a new fact | 0 of 50 | 0 | 0 |
+  | a yes to a skill | 10 of 25 | 11 | 11 |
+
+  Of the 40 requests r does 17; the other 23 are in forms that r does not know as a request either. Of the 17 the first draft did 4, the new list 9, and after the fitting all 17.
+- **More trials of the probe, on Linux, bash, seeds 1 to 19** (up to 2,640 cases each). They showed a "keep it" typed behind a yes to a new fact, a "Later" in a dialog that r takes for a yes (now one of the noes), "undo that - sorry, I take that back", and yeses that begin with "ok so" and are none. All are put right, with checks. The last one, with `bfcb89eb` and seeds 17, 18 and 19 (1,320 cases each), that none of the repairs had seen: v changed 0 of 2,160 that it may not and refused 0 of 1,080 that it may; r changed 1,585 and refused 6. Of 90 noes in words picked because they were not on the first list, 31 still changed something; the four of the twelve wordings that are not heard are the Russian, the Spanish and the Japanese one and "I would like to have it for a while".
+- **The PowerShell part has not run anywhere.** There is no PowerShell on the machines used. Its lists and patterns, read out of the files the way it does, were run with Python: the same as bash on 1,134 texts behind a request. Its rules for a yes after a no, for new facts and for what is typed late have only been read; `dev/test_windows.py` compares them with bash on Windows, with cases for each.
 
 ## Not tested
 
 - **The prompt hook when its own write fails,** for example on a full disk: left open from experiment 294. A file of marks that is read-only is refused, in bash and in PowerShell, when there is no record of the session.
 - **A real session.** The forms of the rows were read from a record of Claude Code 2.1.354, shapes only. Older and newer versions may write others.
-- **A no in words that are not on the list,** and in languages other than English, German and French. It is reported, without a condition.
+- **A no in languages other than English, German and French.** Condition 8 is about these three.
+- **A no to a new fact that Claude then proposes in quite other words** is a no to the old words only.
+- **A question as the answer to a new fact** ("what is it for?") stops nothing, as before; Claude is told to wait.
 - **A request that is a message of its own typed while Claude works, followed by another such message** is not heard; Claude asks.
 - **A skill when Claude Code keeps no record:** nothing can be known there, and `--ok` counts as before.
 - **The notes page's key can still be read by a session** from the page's own file. Such edits then have to come in a message of the user's.
 
 ## To build the trial
 
-On a new branch from the commit of v, with the job of `run.yml` in `checks.yml` and the two commits and the seeds filled in:
+On a new branch from the commit of v, with the job of `run.yml` in `checks.yml` and the two commits, the seeds and the file of phrases filled in (for a trial `phrases-trial.json` and other seeds):
 
-    sed -e 's/R_COMMIT/7175740e/; s/V_COMMIT/30d6ee85/; s/SEEDS/8991, 8992, 8993/' dev/drafts/last-word/run.yml >> .github/workflows/checks.yml
+    sed -e 's/R_COMMIT/7175740e/; s/V_COMMIT/bfcb89eb/; s/SEEDS/8991, 8992, 8993/; s/PHRASES_FILE/phrases-count.json/' dev/drafts/last-word/run.yml >> .github/workflows/checks.yml
 
 r is the released 0.2.136 once it is out; `7175740e` stands for it until then.
