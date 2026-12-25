@@ -27,6 +27,6 @@ speed_test() { # how long one prompt hook call takes on this machine: a new bash
   json='{"session_id":"speed","cwd":"'"$tmp"'","prompt":"what does this function do?"}'
   calls() { for ((i = 0; i < n; i++)); do printf '%s' "$json" | HOME="$tmp" USERPROFILE="$tmp" bash "$0" prompt; done; }
   t="$(TIMEFORMAT=%3R; { time calls > /dev/null 2>&1; } 2>&1)"; t="${t//[!0-9]/}"      # in ms. EPOCHREALTIME is not there before bash 5, and a Mac has 3.2
-  case "$tmp" in */si-speed.*) rm -rf "$tmp" 2>/dev/null ;; esac
+  rm -rf "$tmp" 2>/dev/null
   echo "prompt hook speed: $(( 10#$t / n )) ms per call"
 }
