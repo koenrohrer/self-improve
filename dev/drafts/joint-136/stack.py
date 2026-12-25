@@ -31,8 +31,9 @@ def main():
             if m != n: r[n] = bring(to, m, f"Stack for 0.2.136 without {n}: experiment {m} comes in")
     git("checkout", "-q", "--detach", r[next(iter(r))], at=to)
     for x in list(r.values())[1:]: v = merge(to, x, "Stack for 0.2.136: every change")
-    for n in r:      # another order gives the same plugin and the same texts
-        git("checkout", "-q", "--detach", r[n], at=to); w = bring(to, n, "to compare"); assert not git("diff", "--name-only", v, w, at=to), f"with {n} last the stack is another one"
+    for n in r:      # another order gives the same plugin and the same texts, but for the order of the points in limits.md
+        git("checkout", "-q", "--detach", r[n], at=to); w = bring(to, n, "to compare"); other = git("diff", "--name-only", v, w, at=to).split(); points = lambda c: sorted(git("show", f"{c}:docs/limits.md", at=to).splitlines())
+        assert not other or other == ["docs/limits.md"] and points(v) == points(w), f"with {n} last the stack is another one: {other}"
     git("checkout", "-q", "--detach", v, at=to)
     head = merge(to, top, "Stack for 0.2.136: main, the plans and the scripts of the joint run")
     assert git("rev-parse", f"{v}:plugin", at=to) == git("rev-parse", f"{head}:plugin", at=to), "the last merge changed the plugin"
