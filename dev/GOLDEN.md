@@ -657,7 +657,7 @@ Two stand-in sessions called a scheduling tool against their instructions, creat
 
 `evals/analysis/` (ledgers.py, replay.py, heldout.py). Round 48: Claude Haiku 5.5, two sessions, 28 messages from the untouched half of the independent set. Kept: 14 of 14 (the automatic check counts 13). Messages with nothing to keep: one save after six false alarms ("for this export the retention is 90 days, legal asked"), none after eight without a cue. One automatic hit is an artefact: asked to "make it a bit shorter", the session shortened its previous reply and repeated that reply's Saved line.
 
-## Experiments 1 to 315 (0.2.47 to 0.2.136)
+## Experiments 1 to 317 (0.2.47 to 0.2.136)
 
 Plans and results: `evals/analysis/experiments/`. Each plan was committed before its sessions ran (commits 12d1d41, 504d17d, 62f79bd, a6de1ce, bd49eb1, af42c5d, a84c3ab, dd9be0d, de3e3a9, b2ed892, f8f8179, 2819f48, 60b7bd3, 0833bfd).
 
@@ -963,6 +963,7 @@ Plans and results: `evals/analysis/experiments/`. Each plan was committed before
 | E312 | second try of E310: the hook's line on every message with a second sentence, on a small model, with a part against saving what the task itself changes (`variant.patch`); 48 stand-in sessions of 9 new messages on Haiku 5.5 (24 pairs), auto mode, only instructions that get no line from 0.2.136 | kept 86 of 96 against 66 (more in 14 pairs, fewer in 0, p < 0.001); wrong saves from 1 of 96 one-time wishes and longer plain tasks against 0; talk about saving in 0 against 1 | passed; for a later version |
 | E314 | the trial takes two commits as the same when their switches and the first line of the message are (`variant.patch`), against the join of the next version; by script on Linux, macOS and Windows, and 12 real skills from E311; no sessions with a model | made-up right skills kept 300 of 300 against 0, broken ones caught 300 of 300; real skills kept 0 of 12 against 0 of 12, all refused at step 1, none over a commit | not released: condition 6 failed (9 of 12 needed); the material did not fit the question; next: E317, with sessions |
 | E315 | 1,600 lookups of requests that share no word with their note and 1,600 ordinary ones at each of 30, 60, 120 and 180 topics, on Linux; no sessions | right topic named 1,004, 953, 884 and 866 of 1,600; with 60 topics nothing named in 560, the right one among the three nearest in 438 of them; ordinary requests with a topic named 85, 134, 228 and 308 of 1,600 | nothing changed; three names where the hook names nothing are next (316) |
+| E317 | the repair of E314 with sessions that know the trial's rules: two new routines asked for a second time, one message each; 12 stand-in sessions on Haiku 5.5 and Sonnet 5.6, auto mode | skill made in 11 of 12 (Haiku 5, Sonnet 6 of 6 each), the same after reading; commit left untried in the six sessions whose message has the word "open"; on the same drafts the repair decided three | passed (11 needed); for the version after the next one; two weak spots of the trial found |
 
 Correction made in E7: the automatic save check matches key words anywhere in the notes, and in E4 to E6 six instructions of the analysed sets (nine with those left out of the analysis) were counted as saved on another note's words. Every "saved" without a `Saved:` line is now read by hand.
 

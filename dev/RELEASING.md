@@ -83,7 +83,7 @@ too.
     To wait for GitHub's checks, run `python3 dev/ci.py` in the background: it ends at the first job that fails and shows its FAIL
     lines. Of 324 failed runs up to 2026-12-25 half had their first failure within 80 seconds and ended after more than 10 minutes.
     A commit that changes only plans, records or docs may go to `main` with the docs checks alone on GitHub, if the same code has already
-    passed every check. A release always gets every check. `dev/scope.py` decides which it is (the owner's word, 2026-12-25).
+    passed every check. A release always gets every check, on the release commit itself: its subject starts with the version (step 16). `dev/scope.py` decides which it is (the owner's word, 2026-12-25).
 
 15. **Check what no test checks.**
     - No secret value and nothing shaped like a token anywhere in the repo.

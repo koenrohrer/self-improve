@@ -15268,6 +15268,31 @@
    "plugin": "0.2.136",
    "sessions": 0,
    "turns": 0
+  },
+  "E317": {
+   "question": "does a repeated request become a skill again, with the repair of the trial",
+   "sessions": 12,
+   "turns": 12,
+   "plugin": "the next version (4fec6ca4) with the repair (cc52b5de)",
+   "models": [
+    "Claude Haiku 5.5",
+    "Claude Sonnet 5.6"
+   ],
+   "skill_made": {
+    "with the repair": 11,
+    "with the repair, after reading": 11,
+    "needed": 11,
+    "of": 12
+   },
+   "by_model": {
+    "haiku": 5,
+    "sonnet": 6,
+    "of": 6
+   },
+   "commit_left_untried": 6,
+   "kept_only_because_of_the_repair": 3,
+   "started_again": 0,
+   "decision": "passed: the repair goes into the version after the next one"
   }
  }
 }
