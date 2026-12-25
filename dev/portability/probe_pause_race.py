@@ -1,7 +1,7 @@
 """Run with python3 dev/portability/probe_pause_race.py (Bash and Node).
 
-Characterize the unmodified helper. No host identity or approval is inferred.
-Keep synthetic traces in the disposable directory and report outcomes only.
+Only the control may save. A pause made while a note waits for the lock refuses it.
+No host identity or approval is inferred. Synthetic traces stay in the disposable directory.
 """
 import os
 from pathlib import Path
@@ -99,5 +99,5 @@ if __name__ == "__main__":
             for phase in ("before", "control", "waiting"):
                 result = replay(root, env, host + "-" + phase, phase)
                 print(host, phase, result)
-                if phase != "waiting" and result != ("refused" if phase == "before" else "saved"):
-                    raise RuntimeError("control failed")
+                if result != ("saved" if phase == "control" else "refused"):
+                    raise RuntimeError("unexpected outcome: " + result)

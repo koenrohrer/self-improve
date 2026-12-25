@@ -103,7 +103,7 @@ for h, subject, v in releases:
             got = [k for k in exps if (lambda c: c and order[c] < order[h])(first_commit(f"evals/analysis/experiments/E{k}-variant*.patch"))]
             if not got: bad["patch"] = f"no variant patch committed before the release for {['E%d' % k for k in exps]}"
         body = bodies[h]
-        if "Co-Authored-By:" not in body or ("Claude-Session:" not in body and tuple(map(int, v.split("."))) <= (0, 2, 111)): bad["commit"] = "a trailer line is missing"
+        if "Co-Authored-By:" not in body or ("Claude-Session:" not in body and ver(v) <= (0, 2, 111)): bad["commit"] = "a trailer line is missing"
         applies = {"version": True, "docs": True, "plan": bool(exps), "patch": bool(exps), "commit": True}
         for c in checks:
             if applies[c]:

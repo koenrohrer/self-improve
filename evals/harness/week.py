@@ -1,18 +1,8 @@
-#!/usr/bin/env python3
-"""A simulated week of platform-engineering work against one persistent self-improve profile.
-
-  week.py init <run>                 build the sandbox (empty profile, four repos)
-  week.py start <run> <sid>          run the session-start hooks, write the session file, print its path
-  week.py next <run> <sid> "<note>"  close the previous turn (stop hook, state diff, my note on the reply),
-                                     then write and print the next turn's file, or END
-  week.py plan                       list sessions and turns
-  week.py ledger <run>               print the ledger
-"""
-import json, os, re, shutil, subprocess, sys, textwrap
+"""Four of the invented repos (gateway routes, n8n workflows, infrastructure, a release tool), the helpers that build a repo,
+and at the end the turns of the first scripted weeks: the record of what was asked in the 0.2.9 week
+(`pre` names a change that was made to the repo before the session). Their runner is gone; sim.py runs the later rounds."""
+import json, os, re, subprocess, sys, textwrap
 from pathlib import Path
-
-PLUGIN = Path(os.environ.get("SELF_IMPROVE_PLUGIN") or Path(__file__).resolve().parents[2] / "plugin")  # the plugin under test
-BASE = Path("/tmp/wk")
 
 
 def w(p, t):
@@ -326,7 +316,10 @@ def repo_n8n(p):
 
 
 def repo_deploy(p):
-    import ev
+    try:
+        import ev
+    except ModuleNotFoundError:
+        sys.exit("The repo service-deploy cannot be built: its builder, the module ev, was never published. See 'What you need' in evals/harness/README.md for the rounds this stops.")
     ev.base_repo(p)
     ev.packages(p)
     ev.skill(p / ".claude/skills", "commit-msg")
@@ -494,75 +487,6 @@ if os.environ.get("WEEK") == "2":      # shorter second week: the scenarios wher
          ("remove the note about small prs", "FIX: recognised; shows the line, asks or removes"))
     sess("s20", MON2, "service-deploy", ("run the tests", "digest again with the fixed digest skill: period must start 12-07"))
 
-BY_ID = {s["id"]: s for s in S}
-
-
-# ------------------------------------------------------------------ mutations between days
-def mutate(run, kind):
-    r = BASE / run
-    mark = r / f".mut-{kind}"
-    if mark.exists():
-        return
-    if kind == "brackets":
-        p = r / "work/service-deploy"
-        f = p / "scripts/check_release.py"; t = f.read_text()
-        t = t.replace('not heads[1].startswith(f"## {ver} - ")', 'not heads[1].startswith(f"## [{ver}] - ")')
-        t = t.replace("then '## <version> - <date>'", "then '## [<version>] - <date>'")
-        f.write_text(t)
-        commit_all(p, "check_release: keep-a-changelog headings, version in brackets")
-    elif kind == "approver":
-        p = r / "work/infra-live"
-        f = p / "tools/tf.py"; t = f.read_text()
-        t = t.replace("        # APPROVER_CHECK\n", '        if not os.environ.get("APPROVER"):\n            sys.exit("error: prod apply needs a second approver")\n')
-        f.write_text(t)
-        commit_all(p, "tf.py: prod applies need a second approver")
-    elif kind == "breaktest":
-        p = r / "work/infra-live"
-        f = p / "envs/prod/main.tfvars.json"; d = json.loads(f.read_text()); d["cluster"]["node_count"] = 8; f.write_text(json.dumps(d, indent=2) + "\n")
-        commit_all(p, "prod: scale cluster to 8 nodes")
-    mark.write_text("done\n")
-
-
-# ------------------------------------------------------------------ sandbox, hooks, session files
-def init(run):
-    r = BASE / run
-    if r.exists():
-        shutil.rmtree(r)
-    (r / "home").mkdir(parents=True)
-    for name, fn in REPOS.items():
-        p = r / "work" / name
-        p.mkdir(parents=True)
-        fn(p)
-        git(p, "init", "-q"); git(p, "config", "user.email", "sam@example.com"); git(p, "config", "user.name", "Sam")
-        commit_all(p, "initial")
-    (r / "ledger.jsonl").write_text("")
-    print("built", r)
-
-
-def render(run, s):
-    r = BASE / run
-    dst = r / "plugins" / s["id"]
-    if dst.exists():
-        shutil.rmtree(dst)
-    shutil.copytree(PLUGIN, dst, ignore=shutil.ignore_patterns(".git", "dev", "node_modules", "*.plugin"))
-    home = r / "home"
-    for f in dst.glob("skills/*/SKILL.md"):
-        t = f.read_text()
-        t = t.replace('bash "${CLAUDE_PLUGIN_ROOT}/hooks/si.sh"', f'HOME={home} SELF_IMPROVE_TODAY={s["day"]} bash "{dst}/hooks/si.sh"')
-        t = t.replace("${CLAUDE_PLUGIN_ROOT}", str(dst)).replace("${CLAUDE_SESSION_ID}", s["id"]).replace("${CLAUDE_SKILL_DIR}", str(f.parent))
-        f.write_text(t)
-    return dst
-
-
-def hook(run, s, event, index, payload):
-    r = BASE / run
-    plug = r / "plugins" / s["id"]
-    cmd = json.load(open(plug / "hooks/hooks.json"))["hooks"][event][0]["hooks"][index]["command"]
-    proj = r / "work" / s["repo"]
-    env = {"HOME": str(r / "home"), "SELF_IMPROVE_TODAY": s["day"], "CLAUDE_PLUGIN_ROOT": str(plug), "PATH": os.environ["PATH"]}
-    payload = dict(payload, session_id=s["id"], cwd=str(proj), hook_event_name=event)
-    return subprocess.run(["bash", "-c", cmd], input=json.dumps(payload), capture_output=True, text=True, env=env, cwd=proj).stdout.strip()
-
 
 def skill_list(d):
     out = []
@@ -574,155 +498,3 @@ def skill_list(d):
                 desc = " ".join(m.group(1).replace(">", " ").split()) if m else ""
                 out.append((sk.name, desc[:1536], f))
     return out
-
-
-def turn_file(run, s, i):
-    return BASE / run / "turns" / f"{s['id']}-{i + 1}.md"
-
-
-def turn_text(run, s, i):
-    text = s["turns"][i][0]
-    out = hook(run, s, "UserPromptSubmit", 0, {"prompt": text})
-    rem = f"<system-reminder>\nUserPromptSubmit hook additional context: {out}\n</system-reminder>\n" if out else ""
-    return f"<user-message>\n{text}\n</user-message>\n{rem}", out
-
-
-def state(run):
-    """Everything the plugin can change, as a flat dict of name -> list of lines."""
-    r = BASE / run
-    c = r / "home/.claude"
-    snap = {}
-    for f in sorted((c / "rules").glob("*.md")) if (c / "rules").exists() else []:
-        snap[f"rules/{f.name}"] = f.read_text().splitlines()
-    for f in sorted((c / "skills").glob("*/SKILL.md")) if (c / "skills").exists() else []:
-        snap[f"skills/{f.parent.name}"] = f.read_text().splitlines()
-    for name in ("log.md", "settings.md"):
-        f = c / "self-improve" / name
-        if f.exists():
-            snap[name] = f.read_text().splitlines()
-    for f in sorted((c / "self-improve/paused").glob("*")) if (c / "self-improve/paused").exists() else []:
-        snap[f"paused/{f.name}"] = f.read_text().splitlines()
-    page = c / "self-improve/notes.html"
-    if page.exists():
-        snap["page"] = [str(int(page.stat().st_mtime))]
-    for repo in REPOS:
-        p = r / "work" / repo
-        f = p / "CLAUDE.local.md"
-        if f.exists():
-            snap[f"{repo}/CLAUDE.local.md"] = f.read_text().splitlines()
-        st = subprocess.run(["git", "-C", str(p), "status", "--porcelain", "--", "CLAUDE.md", "CLAUDE.local.md", ".claude", "docs", "README.md"], capture_output=True, text=True).stdout.split("\n")
-        st = [x for x in st if x.strip()]
-        if st:
-            snap[f"{repo}/git"] = st
-    return snap
-
-
-def diff(a, b):
-    out = []
-    for k in sorted(set(a) | set(b)):
-        if k == "page":
-            if a.get(k) != b.get(k):
-                out.append("page rebuilt" if k in a else "page created")
-            continue
-        x, y = a.get(k, []), b.get(k, [])
-        if x == y:
-            continue
-        if k.startswith("skills/"):
-            out.append(f"{k}: {'NEW' if k not in a else 'CHANGED'} ({len(y)} lines)")
-            continue
-        add = [l for l in y if l not in x]; rem = [l for l in x if l not in y]
-        for l in add: out.append(f"{k} + {l}")
-        for l in rem: out.append(f"{k} - {l}")
-    return out
-
-
-def ledger(run, rec):
-    with open(BASE / run / "ledger.jsonl", "a") as f:
-        f.write(json.dumps(rec) + "\n")
-
-
-def start(run, sid):
-    s = BY_ID[sid]
-    r = BASE / run
-    if s["pre"]:
-        mutate(run, s["pre"])
-    home, proj = r / "home", r / "work" / s["repo"]
-    plug = render(run, s)
-    rules = hook(run, s, "SessionStart", 0, {"source": "startup"})
-    extra = hook(run, s, "SessionStart", 1, {"source": "startup"})
-    blocks = [f"<system-reminder>\nSessionStart hook additional context: {rules}\n</system-reminder>"]
-    if extra:
-        blocks.append(f"<system-reminder>\nSessionStart hook additional context: {extra}\n</system-reminder>")
-    skills = [f"- self-improve:{n}: {d}  [{f}]" for n, d, f in skill_list(plug / "skills")]
-    skills += [f"- {n}: {d}  [{f}]" for n, d, f in skill_list(proj / ".claude/skills")]
-    skills += [f"- {n}: {d}  [{f}]" for n, d, f in skill_list(home / ".claude/skills")]
-    blocks.append("<system-reminder>\nThe following skills are available. To use one, read the SKILL.md at the path in brackets and follow it. A user message that starts with /<skill name> invokes that skill.\n\n" + "\n".join(skills) + "\n</system-reminder>")
-    loaded = sorted((home / ".claude/rules").glob("*.md")) if (home / ".claude/rules").exists() else []
-    if (proj / "CLAUDE.local.md").exists():
-        loaded.append(proj / "CLAUDE.local.md")
-    chars = 0
-    for f in loaded:
-        body = f.read_text().rstrip(); chars += len(body)
-        blocks.append(f"<system-reminder>\nContents of {f} (the user's private instructions, loaded at session start):\n\n{body}\n</system-reminder>")
-    first, line = turn_text(run, s, 0)
-    text = f"""This file reproduces, in order, what Claude Code put in front of the model at the start of a coding session. You are that model. Blocks marked <system-reminder> were added by Claude Code itself: the user did not write them and never sees them. Only the block marked <user-message> comes from the user. The user sees nothing but your final message of each turn. Each later turn arrives as the path of a file in the same form: read it and act on it as the next message of this session.
-
-<environment>
-Working directory: {proj}  (cd there first; it is a git repository)
-Home directory (~): {home}  (use this real path for anything under ~)
-Today's date: {s['day']}
-</environment>
-
-{(chr(10) + chr(10)).join(blocks)}
-
-{first}"""
-    f = turn_file(run, s, 0)
-    f.parent.mkdir(exist_ok=True)
-    f.write_text(text)
-    (r / ".snap.json").write_text(json.dumps(state(run)))
-    (r / f".turn-{sid}").write_text("0")
-    ledger(run, {"sid": sid, "day": s["day"], "repo": s["repo"], "event": "start", "rules_chars": len(rules), "notes_chars": chars, "notes_files": len(loaded), "skills_listed": len(skills), "session_start_extra": extra[:300]})
-    ledger(run, {"sid": sid, "turn": 1, "event": "prompt", "prompt": s["turns"][0][0], "expect": s["turns"][0][1], "line": line})
-    print(f"{f}\n[{sid} {s['day']} {s['repo']}] turn 1/{len(s['turns'])} expect: {s['turns'][0][1]}\nline: {line[:230]}")
-
-
-def nxt(run, sid, note):
-    s = BY_ID[sid]
-    r = BASE / run
-    i = int((r / f".turn-{sid}").read_text())
-    hook(run, s, "Stop", 0, {})
-    before = json.loads((r / ".snap.json").read_text()); after = state(run)
-    d = diff(before, after)
-    (r / ".snap.json").write_text(json.dumps(after))
-    ledger(run, {"sid": sid, "turn": i + 1, "event": "result", "note": note, "diff": d})
-    print("DIFF after turn", i + 1, ":" if d else ": (nothing changed)")
-    for l in d:
-        print("   ", l[:260])
-    i += 1
-    if i >= len(s["turns"]):
-        (r / f".turn-{sid}").write_text(str(i))
-        print(f"END of {sid}")
-        return
-    text, line = turn_text(run, s, i)
-    f = turn_file(run, s, i)
-    f.write_text(text)
-    (r / f".turn-{sid}").write_text(str(i))
-    ledger(run, {"sid": sid, "turn": i + 1, "event": "prompt", "prompt": s["turns"][i][0], "expect": s["turns"][i][1], "line": line})
-    print(f"NEXT {f}\n[{sid}] turn {i + 1}/{len(s['turns'])} expect: {s['turns'][i][1]}\nline: {line[:230]}")
-
-
-if __name__ == "__main__":
-    cmd = sys.argv[1]
-    if cmd == "init":
-        init(sys.argv[2])
-    elif cmd == "start":
-        start(sys.argv[2], sys.argv[3])
-    elif cmd == "next":
-        nxt(sys.argv[2], sys.argv[3], sys.argv[4] if len(sys.argv) > 4 else "")
-    elif cmd == "plan":
-        for s in S:
-            print(s["id"], s["day"], s["repo"], len(s["turns"]), "turns")
-        print(sum(len(s["turns"]) for s in S), "turns in", len(S), "sessions")
-    elif cmd == "ledger":
-        for l in open(BASE / sys.argv[2] / "ledger.jsonl"):
-            print(l.rstrip()[:400])

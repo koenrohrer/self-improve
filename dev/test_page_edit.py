@@ -37,8 +37,8 @@ def you(text, month="2026-11"):
     return f"- {text} ({month}, told by user)"
 
 
-def claude(text, check="", month="2026-11"):
-    return f"- {text} ({month}, found by Claude" + (f", check: `{check}`" if check else "") + ")"
+def claude(text, check=""):
+    return f"- {text} (2026-11, found by Claude" + (f", check: `{check}`" if check else "") + ")"
 
 
 class Home:
@@ -58,11 +58,11 @@ class Home:
         f.write_bytes("\n".join([MARK, f"# {name}", "", *lines, ""]).encode())
         return f
 
-    def run(self, *args, stdin="", cwd=None):
+    def run(self, *args, stdin=""):
         e = dict(os.environ, HOME=str(self.home), USERPROFILE=str(self.home), CLAUDE_PLUGIN_ROOT=str(ROOT), SELF_IMPROVE_TODAY="2026-12-08", LANG="en_US.UTF-8")        # the language of most Macs; their bash then counts more letters as control characters
         for k in [k for k in e if k.startswith("CLAUDE") and k != "CLAUDE_PLUGIN_ROOT"]: del e[k]
         e.update(self.env)
-        r = subprocess.run(["bash", str(SI), *args], cwd=str(cwd or self.repo), env=e, input=stdin.encode(), capture_output=True, timeout=300)
+        r = subprocess.run(["bash", str(SI), *args], cwd=str(self.repo), env=e, input=stdin.encode(), capture_output=True, timeout=300)
         self.err = r.stderr.decode(errors="replace")
         return r.stdout.decode(errors="replace")
 
@@ -70,11 +70,11 @@ class Home:
         self.run("page", str(self.repo))
         return self.c / "self-improve/notes.html"
 
-    def paste(self, text, wrap=True, after="", sid="s1", rest=True, ascii=False):
+    def paste(self, text, after="", rest=True, ascii=False):
         """The prompt hook, with the text as Claude Code hands it over; then the command it names, if it names one, as Claude would."""
-        body = f'<pasted_content id="7f3a">\n{text}\n</pasted_content id="7f3a">{after}' if wrap else text + after
+        body = f'<pasted_content id="7f3a">\n{text}\n</pasted_content id="7f3a">{after}'
         t = time.time()
-        out = self.run("prompt", stdin=json.dumps({"session_id": sid, "transcript_path": "/x.jsonl", "cwd": str(self.repo), "permission_mode": "default",
+        out = self.run("prompt", stdin=json.dumps({"session_id": "s1", "transcript_path": "/x.jsonl", "cwd": str(self.repo), "permission_mode": "default",
                                                    "hook_event_name": "UserPromptSubmit", "prompt": body}, ensure_ascii=ascii))
         self.secs = time.time() - t
         return out + self.run("page-edit") if rest and "page-edit`" in out else out
@@ -235,7 +235,7 @@ def _():
 def _():
     h = Home(); f = h.notes("tool", [you("one"), you("two")])
     h.run("note", "tool", "--replace", "one", stdin="one, reworded"); h.run("note", "tool", "--remove", "two"); h.run("note", "tool", stdin="three\nfour")
-    then = h.facts(f); pg = B.open(h.build())
+    pg = B.open(h.build())
     ok("undo: every change has a button", pg.evaluate("Array.from(document.querySelectorAll('#log button')).map(b => b.dataset.n).join()") == "3,3,2,1", text(pg, "#log"))
     pg.click('#log [data-n="2"]'); pg.wait_for_timeout(30)
     ok("undo: marked at once", "Taken back here, not saved yet" in text(pg, "#log") and "1 edit, not saved yet" in text(pg, "#traytext"), text(pg, "#log"))
@@ -416,7 +416,7 @@ def _():
 def _():
     n = ["family \U0001F468\u200d\U0001F469\u200d\U0001F467 first", "soft\u00adhyphen and zero\u200bwidth"]; h = Home(); f = h.notes("tool", [you(t) for t in n]); page = h.build(); pg = B.open(page)
     ok("joined: the page has every invisible character", all(t in page.read_text(encoding="utf-8") for t in n), "")
-    reword(pg, "#r0-0", n[0].replace("first", "last")); out = h.paste(copied(pg)); ok("joined: a new wording keeps them", h.facts(f) == [you(n[0].replace("first", "last"), "2026-12"), you(n[1])], ascii(h.facts(f))); quiet("joined", pg); h.close()
+    reword(pg, "#r0-0", n[0].replace("first", "last")); h.paste(copied(pg)); ok("joined: a new wording keeps them", h.facts(f) == [you(n[0].replace("first", "last"), "2026-12"), you(n[1])], ascii(h.facts(f))); quiet("joined", pg); h.close()
 
 
 @scenario("asked")
@@ -450,7 +450,7 @@ def _():
 @scenario("record")
 def _():
     # the track record goes on under the new words, stays while a change can be taken back, and is not on the page
-    h = Home(); f = h.notes("tool", [you("alpha one"), you("beta two"), you("gamma three")]); rec = h.c / "self-improve/track.tsv"
+    h = Home(); h.notes("tool", [you("alpha one"), you("beta two"), you("gamma three")]); rec = h.c / "self-improve/track.tsv"
     rec.write_text("# since 2026-10-01\n7\t2026-12-01\t0\t2\t2026-11-03\talpha one\n4\t2026-12-02\t0\t0\t\tbeta two\n3\t2026-12-03\t0\t0\t\tgamma three\n"); rows = lambda: sorted(rec.read_text().split("\n")[1:-1])
     page = h.build(); html = page.read_text(encoding="utf-8"); ok("record: not on the page", "2026-11-03" not in html and "since 2026-10-01" not in html, ""); pg = B.open(page)
     reword(pg, "#r0-0", "alpha changed"); remove(pg, "#r0-1"); h.paste(copied(pg)); renewed(pg)
@@ -458,7 +458,7 @@ def _():
     ok("record: a removed note's counts stay while it can come back", "4\t2026-12-02\t0\t0\t\tbeta two" in rows() and len(rows()) == 3, rows())
     show = h.run("track", "tool"); ok("record: the plugin shows them with the note", "alpha changed (2026-12, told by user) [came up 7 times, last 2026-12-01; corrected 1 time; re-checked 2 times, last 2026-11-03]" in show, show)
     pg.click('#log [data-n="2"]'); h.paste(copied(pg)); ok("record: undo brings the note back with its counts", "beta two (2026-11, told by user) [came up 4 times, last 2026-12-02]" in h.run("track", "tool"), h.run("track", "tool"))
-    many = h.notes("many", [you(f"item {i} x") for i in range(14)]); rec.write_text(rec.read_text() + "".join(f"{i + 1}\t2026-12-01\t0\t0\t\titem {i} x\n" for i in range(14))); page = h.build(); pg.context.close(); pg = B.open(page)
+    h.notes("many", [you(f"item {i} x") for i in range(14)]); rec.write_text(rec.read_text() + "".join(f"{i + 1}\t2026-12-01\t0\t0\t\titem {i} x\n" for i in range(14))); page = h.build(); pg.context.close(); pg = B.open(page)
     for i in range(14): reword(pg, f"#r0-{i}", f"item {i} y")
     h.paste(copied(pg)); ok("record: also in a long list, which the command saves", all(f"{i + 1}\t2026-12-01\t1\t0\t\titem {i} y" in rows() for i in range(14)), rows()); quiet("record", pg); h.close()
     h = Home(); h.notes("tool", [you("alpha one")]); pg = B.open(h.build()); (h.repo / "CLAUDE.local.md").write_text(you("here only") + "\n"); rec = h.c / "self-improve/track.tsv"; rec.write_text("# since 2026-10-01\n3\t2026-12-03\t0\t0\t\there only\n")
@@ -467,7 +467,7 @@ def _():
 
 @scenario("moved")
 def _():
-    h = Home(loaded_notes=400); f = h.notes("alpha", [you(f"alpha {i} " + "word " * 12) for i in range(6)]); g = h.notes("beta", [you(f"beta {i} " + "word " * 12) for i in range(3)]); pg = B.open(h.build())
+    h = Home(loaded_notes=400); f = h.notes("alpha", [you(f"alpha {i} " + "word " * 12) for i in range(6)]); h.notes("beta", [you(f"beta {i} " + "word " * 12) for i in range(3)]); pg = B.open(h.build())
     reword(pg, "#r0-0", "alpha first"); t = copied(pg); h.run("note", "beta", stdin="one more"); cold = h.c / "self-improve/notes/alpha.md"
     ok("moved: the topic has moved out of the loaded notes", cold.exists() and not f.exists(), ""); out = h.paste(t)
     ok("moved: the edit finds it there", h.facts(cold)[0] == you("alpha first", "2026-12"), out); quiet("moved", pg); h.close()
