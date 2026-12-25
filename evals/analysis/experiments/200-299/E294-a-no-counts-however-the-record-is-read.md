@@ -72,6 +72,10 @@ Conditions 3 to 6 held. 1, 2 and 7 did not, all three only with Git Bash and bec
 
 Condition 4 got its part on Ubuntu and Git Bash after that look: 0.2.135 changed 105 of 105 and 30 of 30 there. No condition on v was changed.
 
+## The second trial ([run](https://github.com/koenrohrer/self-improve/actions/runs/51727772643), seeds 27 to 29 again)
+
+With the repaired probe and checks all seven conditions held. Of 6,252 cases not agreed to r (0.2.135) changed 1,222 and v none; of 3,456 agreed to r refused 591 and v none; v said so for all of 1,500 records that could not be read; 594 ordinary cases were answered alike. v took -386.28 to 43.8 ms longer. 49 of 49 jobs of the checks, `docs` red over the changelog alone.
+
 ## Not tested
 
 - **A real session.** How often a real message is cut inside a letter was not counted.
