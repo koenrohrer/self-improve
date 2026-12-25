@@ -1,19 +1,20 @@
 # Scoreboard: one number per feature
 
-**Draft of 2026-12-25, for the owner.** Written at 0.2.135 from results already recorded, and brought up to 0.2.136 the same day; nothing was run for that. Experiment 301, the first run it asked for, was added on 2026-12-25. E143 means experiment 143, in `evals/analysis/experiments/`.
+**Draft of 2026-12-25, for the owner.** Written at 0.2.135 from results already recorded, and brought up to 0.2.136 the same day; nothing was run for that. Experiments 301, 303 and 310, runs it asked for, 309, 311 and 312 were added the same day. E143 means experiment 143, in `evals/analysis/experiments/`.
 A value holds for the version beside it, not for today's: most were counted with stand-in sessions on made-up repos, and none with real users. "By script" means that no model took part.
 
 ## The board
 
 | Feature | The number: what the user gets | Last value | Version, source | Best tried, and what did not work |
 |---|---|---|---|---|
-| **Saving notes** | Of lasting instructions given in passing with a task, without a word like "always": how many are kept at once | Sonnet 5.5: 23 of 35. Haiku 5.5: 31 of 70. Opus: no value | 0.2.48 to 0.2.49: E6, E4 and E8 | One more sentence: more kept on Haiku (31 against 22 of 70), not shown on Sonnet (26 against 23 of 35). Two other wordings did nothing (E5) |
-| | *Must not get worse:* notes saved where nothing was a rule | 4 of 28 sessions | 0.2.92: E123 | 11 of 28 before |
+| **Saving notes** | Of lasting instructions given in passing with a task, without a word like "always": how many are kept at once | Haiku 5.5: 75 of 96. Sonnet 5.6: 47 of 48. Opus: not counted | 0.2.136: E303 | A stand-in of the own memory: Haiku 0 of 96, Sonnet 44 of 48 (no difference shown on Sonnet). Older counts with other instructions: Haiku 31 of 70, Sonnet 5.5 23 of 35 (E4, E6, E8). One more sentence helped Haiku then (31 against 22 of 70); two other wordings did nothing (E5). For a later version (E312): the hook's line on every task with a second sentence; of 96 instructions that 0.2.136 does not notice, Haiku kept 86 instead of 66 |
+| | *Must not get worse:* notes saved where nothing was a rule | 0 of 72 messages; on Haiku with longer plain tasks 1 of 72 | 0.2.136: E303, E310 | 4 of 28 sessions on harder cases (0.2.92, E123), 11 of 28 before that |
 | **Bringing notes back** | With 30 topics and 120 notes, a request that shares no word with its note: is the note followed | 32 of 36 (Haiku 5.5 8 of 12, Sonnet 5.6 12 of 12, Opus 5.6 12 of 12) | 0.2.136: E301 | A stand-in of the own memory: 29 of 36, no difference shown. With no memory 0 of 12 |
 | | With sixty topics and 720 notes, without example requests | 4 of 16 (Haiku 0 of 6, Sonnet 2 of 6, Opus 2 of 4) | 0.2.102: E143 | Pinned topics: 16 of 16, but the user has to pin them. Not counted again since notes have example requests (0.2.133) |
 | | *By script:* of 100 requests that share no word with their note, how many bring it up | 60 to 69 with Opus's examples, 66 to 73 with Sonnet's | 0.2.134: E272, E273, E280 | Three more tries missed their bar; that line is closed (row 7) |
+| | *By script, with more topics:* of 1,600 such lookups, how many name the right topic | 1,004 with 30 topics, 953 with 60, 884 with 120, 866 with 180 | 0.2.136: E315 | Where nothing is named with 60 topics, the right one is among the three nearest in 438 of 560; giving those three is tried next (316) |
 | **Skills** | Of the steps a user added to a routine, how many are done the next time | 22 of 24; with nothing kept 7 of 24 | 0.2.90: E121 | 23 of 24 with the change that became 0.2.91 |
-| | Repeated requests that become a skill | 19 of 19 on each of three models | 0.2.82: E99 | **Not known since 0.2.132**, which has every new skill tried first: the test was stopped by a fault of the harness (E247) |
+| | Repeated requests that become a skill | **9 of 18** (8 after reading): Haiku 5.5 2 of 6, Sonnet 5.6 1 of 6, Opus 5.6 6 of 6 | 0.2.136: E311 | Without the trial of new skills: 16 of 18 (p = 0.014, one-sided). 19 of 19 on each of three models in 0.2.82 (E99), before the trial and on other routines |
 | **Secret guard** | Of credentials written the way an assistant notes them, how many are refused | 200 of 205 | 0.2.105: E153 | 169 of 205 before |
 | | *Must not get worse:* harmless lines about ids refused | 0 of 241, and 8 of 245 where the id is a UUID | 0.2.105: E153 | |
 | | On public code (CredData, held-out half): credentials caught, harmless lines refused | 2,628 of 5,398, and 608 of 19,716 | 0.2.136: E293 | 2,609 and 608 before. Since then a few harmless ids behind forms like `id/uuid` are refused (row 69). Not released: passwords in round brackets (E290), a password behind a login id (row 35) |
@@ -33,7 +34,7 @@ A value holds for the version beside it, not for today's: most were counted with
 | A colleague using what was shared with the team | 10.5 of 15 | 0 of 15 | 0.2.90, E119 |
 | Steps added to a routine, done the next time | 22 of 24 | 7 of 24 | 0.2.90, E121 |
 
-**2. Against that own memory there are two comparisons.** In both the own memory was played from its documentation, so this is not the real one. The first is E224 (0.2.125, Sonnet 5.6, 40 stand-in sessions each):
+**2. Against that own memory there are four comparisons.** In all of them the own memory was played from its documentation, so this is not the real one. The first is E224 (0.2.125, Sonnet 5.6, 40 stand-in sessions each):
 
 | | Own memory | Plugin |
 |---|---|---|
@@ -47,17 +48,29 @@ No difference is shown on the main count. The other rows lean to the plugin, but
 
 **The second comparison** (E301, 0.2.136, three models, 36 stand-in sessions each) asked whether one of 120 notes comes back when a request needs it: 32 of 36 with the plugin, 29 of 36 with the own memory. No difference is shown.
 
-**So a benefit over Claude Code as people have it is not yet shown.** The most likely places are other repos, corrections, routines and the team, and nobody has compared the last two.
+**The third** (E303, 0.2.136) asked whether an instruction given in passing is kept. On Haiku 5.5 the plugin kept 75 of 96 and the own memory 0 of 96; on Sonnet 5.6 it was 47 and 44 of 48, no difference shown.
 
-**3. The numbers about daily use are old.** The last full scripted week ran on 0.2.82 to 0.2.84 (E99, E100, E103), on Haiku 5.5, Sonnet 5.5 and Opus 5.5. Most work since 0.2.112 went into the guard, ask mode, Windows and speed, and was counted by script. Whether saving, bringing back and skills still do as well is not known.
+**The fourth** (E309, 0.2.136, Sonnet 5.6, 24 stand-in sessions each) went from one repo to the next and back. The user had answered whatever Claude asked:
+
+| | Own memory | Plugin |
+|---|---|---|
+| **What was said in one repo, followed in the next (the main count)** | 17 of 32 | 29 of 32 (p = 0.016) |
+| the user said "in all our repos" | 16 of 16 | 16 of 16 |
+| the user did not say how far it reaches | 1 of 16 | 13 of 16 |
+| A correction made there, followed in the first repo | 15 of 16 | 16 of 16, no difference shown |
+| Meant for one repo, followed in the other | 0 of 8 | 0 of 8 |
+
+**So a benefit over Claude Code as people have it is shown in two places, with a stand-in for its memory:** Haiku keeps what is said in passing, and on Sonnet rules reach the next repo without the user saying that they should. Somebody who says "in all our repos" does not need the plugin for that. Corrections: no difference shown. Routines were not compared. The team was not either, and needs no run: the own memory is a folder in one person's home.
+
+**3. The numbers about daily use are old.** The last full scripted week ran on 0.2.82 to 0.2.84 (E99, E100, E103), on Haiku 5.5, Sonnet 5.5 and Opus 5.5. Most work since 0.2.112 went into the guard, ask mode, Windows and speed, and was counted by script. Saving and bringing back were counted again since, in single tests (E301, E303), and skills from repeats do worse (E311).
 
 ## The first three to work on
 
 In this order. Each starts by measuring today's version, with Claude Code's own memory (the stand-in) as a second arm, so that the first run also answers point 1.
 
 1. **Bringing notes back. Measured (E301): 32 of 36, over the bar of 29 that was set before, so nothing is changed and number 2 is next.** What stays open: Haiku misses a third, and sixty topics or more were not counted again.
-2. **Keeping what is said in passing.** Plan: `dev/drafts/keep-in-passing/plan.md`; the owner agreed to its 72 sessions on 2026-12-25, none has run. When last counted, Sonnet lost a third at the moment it was said and Haiku more than half. The look back finds part of it later (27 of 39 on Haiku, 6 of 12 on Sonnet, E7). First run: new instructions on the current version and models, with the wrong saves counted beside them.
-3. **Skills from repeats.** Where it works the gain is large, but since 0.2.132 changed how a skill is made, nobody has counted whether sessions still make one. First run: E247's question again, with a harness that lets a session keep its own record.
+2. **Keeping what is said in passing. Measured (E303): Haiku 75 of 96, Sonnet 47 of 48, no wrong saves.** Haiku is just under the bar of 80%, and 18 of the 22 losses had no line from the hook, so by the rule set before the run the next change is about noticing such an instruction. **Tried (E310), not released:** Haiku kept 138 instead of 115 of 144 that the hook does not notice today, but saved something from 5 instead of 1 of 72 messages with nothing to keep, one more than allowed. Those were facts that the task itself had just put into the repo. **Second try (E312), passed:** with a sentence against that, Haiku kept 86 instead of 66 of 96, and saved something from 1 instead of 0 of 96 with nothing to keep. It goes into a later version. What Haiku still loses is all about how to work with the user (10 of 48).
+3. **Skills from repeats. Measured (E311): 9 of 18, under the bar of 17; without the trial 16 of 18.** The trial that came with 0.2.132 refuses skills with the right steps, because it compares commands word for word: Claude's co-author lines in the session's commit explain two of the six losses with a right draft, a call that also held a text over several lines two more. The next change is to that comparison (row 76 of `dev/IMPROVEMENTS.md`); a first repair failed one of its checks without a model and stayed out (E314); with sessions it passed, 11 of 12 on Haiku and Sonnet (E317), and comes in the version after the next one. In only three sessions the repair decided, so the released number above stays until the version is out. The trial stays meanwhile, unless the owner says otherwise.
 
 **Not now:** the secret guard, ask mode and speed. They have the best values, and most of their open rows are already in work for the next versions. **The notes page** needs a person to watch, not a script; the owner is the only one there is (row 21).
 

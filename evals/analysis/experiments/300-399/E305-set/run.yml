@@ -1,0 +1,20 @@
+  guard-limit:      # the secret guard's own time limit on a loaded machine. dev/drafts/guard-limit/plan.md
+    name: guard-limit ${{ matrix.os }}, ${{ matrix.seed }}
+    strategy:
+      fail-fast: false
+      matrix: {os: [ubuntu-24.04, ubuntu-26.04, macos-15, windows-2025], seed: [SEEDS]}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    env: {PYTHONUTF8: "1", R_COMMIT: "0f913e5c", V_COMMIT: "ea37609d", SEED: "${{ matrix.seed }}"}
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
+      - shell: bash
+        run: |
+          mkdir ../r ../v      # a file and a line for each step: in a chain of && the shell goes on without a word when one that is not the last fails
+          git archive -o ../r.tar $R_COMMIT plugin
+          git archive -o ../v.tar $V_COMMIT plugin
+          tar -xf ../r.tar -C ../r
+          tar -xf ../v.tar -C ../v
+          test -f ../r/plugin/hooks/si.sh -a -f ../v/plugin/hooks/si.sh
+          ${{ matrix.os == 'windows-2025' && 'python' || 'python3' }} -I dev/drafts/guard-limit/probe.py ../r/plugin ../v/plugin

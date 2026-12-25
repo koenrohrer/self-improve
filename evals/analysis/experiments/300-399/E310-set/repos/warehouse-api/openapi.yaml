@@ -1,0 +1,25 @@
+openapi: 3.0.3
+info: { title: Warehouse API, version: 1.4.0 }
+paths:
+  /stock/{sku}:
+    get:
+      summary: Stock of one product
+      parameters:
+        - { name: sku, in: path, required: true, schema: { type: string } }
+      responses:
+        "200": { description: Units per warehouse }
+        "404": { description: Unknown product }
+    patch:
+      summary: Correct the stock of one product
+      parameters:
+        - { name: sku, in: path, required: true, schema: { type: string } }
+      responses:
+        "200": { description: New stock }
+  /picks:
+    get:
+      summary: Open pick lists
+      responses:
+        "200": { description: List of picks }
+    post:
+      summary: Create a pick list
+      responses: { "201": { description: Created } }

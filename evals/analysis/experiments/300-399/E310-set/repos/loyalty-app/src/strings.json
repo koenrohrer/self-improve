@@ -1,0 +1,18 @@
+{
+  "en": {
+    "title": "Your card",
+    "points": "points",
+    "toGo": "to go",
+    "redeem": "Redeem",
+    "redeemed": "Voucher redeemed",
+    "error": "Something went wrong",
+    "help": "Help"
+  },
+  "nl": {
+    "title": "Je kaart",
+    "points": "punten",
+    "redeem": "Inwisselen",
+    "redeemed": "Voucher ingewisseld",
+    "help": "Hulp"
+  }
+}

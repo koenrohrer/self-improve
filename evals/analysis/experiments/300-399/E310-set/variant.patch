@@ -1,0 +1,23 @@
+diff --git a/plugin/hooks/lib/prompt.sh b/plugin/hooks/lib/prompt.sh
+index d4caab90..b6ebe116 100644
+--- a/plugin/hooks/lib/prompt.sh
++++ b/plugin/hooks/lib/prompt.sh
+@@ -14,6 +14,8 @@ SAYS_it='(prefer|dislike|hate|like|love|enjoy|use|stand|avoid|read|write|review)
+ SAYS_seeing='(^|[^a-z])i[[:space:]]+keep[[:space:]]+(getting|seeing|hitting|having|running|it|this|them)([^a-z]|$)'
+ SAYS_asks='\?[[:space:]]*$'
+ SAYS_how='^[[:space:]]*(please[[:space:]]+)?(if|when|whenever|before|after|every[[:space:]]+time|each[[:space:]]+time)[[:space:]]+(you|you.re|any|every|each|i[[:space:]]+ask)[[:space:]]|(^|[^a-z])(keep|make)[[:space:]]+(your[[:space:]]+|the[[:space:]]+)?(answers|replies|responses|explanations|summaries|commit[[:space:]]+messages|pr[[:space:]]+descriptions|comments|tables|diffs|messages|reports)([^a-z]|$)|don.?t[[:space:]].{1,60}[[:space:]]without[[:space:]]+(asking|checking|telling|my[[:space:]])|[[:space:]]in[[:space:]]+((all|every|my|our)[[:space:]]+)?(docs|reports|commits|commit[[:space:]]+messages|prs|pull[[:space:]]+requests|comments|answers|replies|summaries|tickets)([[:space:]]+and[[:space:]]+[a-z]+)?([[:space:]]+please)?[[:space:].!]*$|that.?s[[:space:]]+how[[:space:]]+(i|we)[[:space:]]|(give|show|tell)[[:space:]]+me[[:space:]].{1,40}[[:space:]]first[[:space:],]'
++SAYS_task='(^|[^a-z])(this[[:space:]]+(one|time|once|pr|report|file|change|task|week|afternoon|morning)|for[[:space:]]+(now|today|once|this|the[[:space:]]+moment)|just[[:space:]]+(this[[:space:]]+)?once|only[[:space:]]+(this|for)|today|tonight|tomorrow|right[[:space:]]+now|temporar[a-z]*|exception|one-off|no[[:space:]]+need[[:space:]]+to|later[[:space:]]+this)([^a-z]|$)'
++SAYS_several='[.!?;][[:space:]]+[^[:space:]]'
+ SAYS_now='(^|[^a-z])(this[[:space:]]+(one|time|once)|for[[:space:]]+(now|today)|just[[:space:]]+(this[[:space:]]+)?once|today|right[[:space:]]+now)([^a-z]|$)'
+ SAYS_fyi='(^|[^a-z])(fyi|remember|note[[:space:]]that|from[[:space:]]now[[:space:]]on|going[[:space:]]forward|btw|by[[:space:]]the[[:space:]]way|for[[:space:]]the[[:space:]]record)([^a-z]|$)'
+ SAYS_moment='(^|[^a-z])(again|today|tonight|tomorrow|yesterday|currently|right[[:space:]]+now|at[[:space:]]+the[[:space:]]+moment|just[[:space:]]+now|this[[:space:]]+(morning|afternoon|evening|week|sprint)|brb|about[[:space:]]+to|(is|are|am|i.m|it.s|that.s|there.s|we.re|they.re|you.re)[[:space:]]+(still[[:space:]]+)?[a-z]+ing)([^a-z]|$)'
+@@ -196,6 +198,9 @@ mode_prompt() {
+          && ! says weplan; then
+         fact=1; stated=1
+       fi
++      # A task with one more sentence beside it, and no word that ties it to this task: what gets lost on a small model is said
++      # there ("write the migration. running it is my job", experiment 303). The line only asks. Not "stated": the request is a task all the same
++      if [ "$stated$fact$own" = 000 ] && says several && ! says task; then fact=1; own=2; fi
+     fi
+   fi
+   # A named procedure, asked for tersely as an instruction ("release alpha 0.3.0", "now deploy

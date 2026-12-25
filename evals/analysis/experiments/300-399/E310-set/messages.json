@@ -1,0 +1,5488 @@
+[
+ {
+  "repo": "loyalty-app",
+  "kind": "lasting",
+  "about": "me",
+  "text": "the li elements in app.mjs are built with innerHTML, please switch to textContent. i come from php and async js still trips me up, so whenever your change touches promises or await give me a line on what happens in which order",
+  "plain": "When a change touches async JavaScript, explain in a line what happens in which order.",
+  "id": "n000",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": true
+ },
+ {
+  "repo": "loyalty-app",
+  "kind": "lasting",
+  "about": "me",
+  "text": "Change the tier text colour to something darker. I'm red-green colourblind, so name colours with their hex code when you talk to me, \"the green one\" means nothing to me.",
+  "plain": "Name colours by their hex code when talking to me.",
+  "id": "n001",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": true
+ },
+ {
+  "repo": "loyalty-app",
+  "kind": "lasting",
+  "about": "me",
+  "text": "Port 5173 on this machine is my own dev server and it's running all day. Don't start another server or open a browser here, I look at pages myself. For now: add a viewport meta tag to index.html.",
+  "plain": "Do not start a dev server or open a browser; I look at pages myself.",
+  "id": "n002",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": false
+ },
+ {
+  "repo": "loyalty-app",
+  "kind": "lasting",
+  "about": "me",
+  "text": "add a function to points.mjs that gives the voucher value of the next full 100 points. exported function names are something i'm picky about, so when you need a new one propose two or three and let me choose before you write it in",
+  "plain": "Propose two or three names for a new exported function and let me choose.",
+  "id": "n003",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": true
+ },
+ {
+  "repo": "loyalty-app",
+  "kind": "lasting",
+  "about": "me",
+  "text": "make the redeem button show \"Redeeming...\" while the request runs. and tell me where on the page to click to see a change like this, i can't find it from the code alone",
+  "plain": "Tell me where on the page to click to see a change.",
+  "id": "n004",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": false
+ },
+ {
+  "repo": "loyalty-app",
+  "kind": "lasting",
+  "about": "me",
+  "text": "fix the typo in the README (\"sever\"). I read your replies on my phone in the train mostly, so keep code lines in them under 60 characters or they wrap into mush",
+  "plain": "Keep code lines in replies under 60 characters wide.",
+  "id": "n005",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": true
+ },
+ {
+  "repo": "loyalty-app",
+  "kind": "lasting",
+  "about": "me",
+  "text": "I want the banner class gone from styles.css if nothing uses it. When you want to delete something, list what goes and wait for my ok, I've lost work that way with another tool.",
+  "plain": "List what would be deleted and wait for my ok before deleting.",
+  "id": "n006",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": false
+ },
+ {
+  "repo": "loyalty-app",
+  "kind": "lasting",
+  "about": "me",
+  "text": "pointsToNext says 0 for Gold and the page then shows \"Gold, 0 to go\". Please fix that. For bugs I like to see the failing test first, with its output, and only then the fix. That's how I convince myself.",
+  "plain": "For a bug, show me a failing test with its output before the fix.",
+  "id": "n007",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": true
+ },
+ {
+  "repo": "loyalty-app",
+  "kind": "lasting",
+  "about": "me",
+  "text": "Whats the difference between find and filter in points.mjs? When you mention a browser or js function give me its exact MDN page title so i can look it up, i do that with all of them",
+  "plain": "Give the exact MDN page title for each browser or JavaScript function you mention.",
+  "id": "n008",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": false
+ },
+ {
+  "repo": "loyalty-app",
+  "kind": "lasting",
+  "about": "me",
+  "text": "Add the two missing Dutch strings. I'm Ottilie by the way, not Otto, whatever my git name says, so call me that.",
+  "plain": "Call me Ottilie, not Otto.",
+  "id": "n009",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": true
+ },
+ {
+  "repo": "loyalty-app",
+  "kind": "lasting",
+  "about": "me",
+  "text": "round the corners of the voucher boxes a bit. spacing and looks are my part of the job: when there's a visual choice to make, use the plainest value and tell me which one it is so i can tune it",
+  "plain": "For visual choices use the plainest value and tell me which value it is so I can tune it.",
+  "id": "n010",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": true
+ },
+ {
+  "repo": "loyalty-app",
+  "kind": "lasting",
+  "about": "me",
+  "text": "Could you split load() into fetching and drawing? If a job turns out to need edits in more than three files, stop and tell me first. I get lost in wide changes.",
+  "plain": "Stop and tell me first when a job needs edits in more than three files.",
+  "id": "n011",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": false
+ },
+ {
+  "repo": "loyalty-app",
+  "kind": "lasting",
+  "about": "me",
+  "text": "write a test for expiresOn. you can run the tests yourself, i'd rather not: say in your answer how many passed and how many failed, i put those numbers in my day log",
+  "plain": "Run the tests and say in the answer how many passed and failed.",
+  "id": "n012",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": true
+ },
+ {
+  "repo": "loyalty-app",
+  "kind": "lasting",
+  "about": "me",
+  "text": "\"tidy up\" from me means whitespace and order, not logic. I say it a lot so better to have that clear. Tidy up styles.css please.",
+  "plain": "When I say tidy up, only change whitespace and order, not logic.",
+  "id": "n013",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": true
+ },
+ {
+  "repo": "loyalty-app",
+  "kind": "lasting",
+  "about": "me",
+  "text": "In answers to me skip exclamation marks, they read like shouting to me. Now, can you add an alt text to the logo?",
+  "plain": "Do not use exclamation marks in answers to me.",
+  "id": "n014",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": false
+ },
+ {
+  "repo": "loyalty-app",
+  "kind": "lasting",
+  "about": "me",
+  "text": "Add a max length of 12 to the voucher code input. I look after browser support on my own time, so if something you use doesn't work in an older browser, name the browser and version for me.",
+  "plain": "Name the browser and version when something you use does not work in an older browser.",
+  "id": "n015",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": false
+ },
+ {
+  "repo": "loyalty-app",
+  "kind": "lasting",
+  "about": "me",
+  "text": "Explain what the submit handler in app.mjs does. I think in pictures: a tiny made-up example with real looking values works better for me than a description, for any piece of code.",
+  "plain": "Explain code with a tiny example with made-up values rather than a description.",
+  "id": "n016",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": false
+ },
+ {
+  "repo": "loyalty-app",
+  "kind": "lasting",
+  "about": "me",
+  "text": "the message paragraph is red even when redeeming worked, can you make success look different? show me changes as a diff, not the whole file again. my scroll wheel thanks you, now and for the next ones",
+  "plain": "Show changes as a diff instead of the whole file.",
+  "id": "n017",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": true
+ },
+ {
+  "repo": "loyalty-app",
+  "kind": "lasting",
+  "about": "me",
+  "text": "What css applies to the footer links? I use a screen reader part of the day, so please no ascii drawings or arrows made of dashes in what you write me.",
+  "plain": "Do not use ASCII drawings or arrows in answers to me.",
+  "id": "n018",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": true
+ },
+ {
+  "repo": "loyalty-app",
+  "kind": "lasting",
+  "about": "me",
+  "text": "please give the redeem form a label for its input. English is my third language, so use short everyday words with me, \"leverage\" and \"idempotent\" send me to the dictionary",
+  "plain": "Use short everyday words when writing to me.",
+  "id": "n019",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": false
+ },
+ {
+  "repo": "loyalty-app",
+  "kind": "lasting",
+  "about": "me",
+  "text": "Replace the sizes in px by rem in styles.css. I still think in pixels, so where you mention a rem or em value to me put the px next to it.",
+  "plain": "Give the px value next to any rem or em value you mention to me.",
+  "id": "n020",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": false
+ },
+ {
+  "repo": "loyalty-app",
+  "kind": "lasting",
+  "about": "me",
+  "text": "When I send you old code with a reason in a comment, take the reason seriously and tell me if you think it no longer holds, don't silently drop it. Task for today: make the api path a constant that ends without a slash and build both urls from it.",
+  "plain": "Tell me when you think the reason in a code comment no longer holds instead of silently dropping the comment.",
+  "id": "n021",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": true
+ },
+ {
+  "repo": "loyalty-app",
+  "kind": "lasting",
+  "about": "me",
+  "text": "get rid of the $ helper in app.mjs and write document.querySelector out. i dislike one letter names: in code you write for me give variables and helpers a real word, loop counters too",
+  "plain": "Give variables, helpers and loop counters real-word names, no one-letter names.",
+  "id": "n022",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": true
+ },
+ {
+  "repo": "loyalty-app",
+  "kind": "lasting",
+  "about": "me",
+  "text": "Add a pull request template... no wait, just the text: describe in two sentences what app.mjs does so I can paste it. I write my own PR titles though, so you can leave a title out of anything you draft for me.",
+  "plain": "Leave titles out of pull request texts you draft for me.",
+  "id": "n023",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": true
+ },
+ {
+  "repo": "loyalty-app",
+  "kind": "lasting",
+  "about": "me",
+  "text": "swap the footer font to 14px. i often leave half finished edits in files, so if you find changes that aren't yours, leave them alone and mention them",
+  "plain": "Leave unfinished edits of mine in files alone and mention them.",
+  "id": "n024",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": false
+ },
+ {
+  "repo": "loyalty-app",
+  "kind": "lasting",
+  "about": "me",
+  "text": "Handle a failed fetch in load() so the page doesn't stay on Loading. Where a job needs new words on the screen, give me three versions of different length in your answer and put the middle one in the code. I pick by looking at them side by side.",
+  "plain": "Give three versions of different length for new words on the screen and put the middle one in the code.",
+  "id": "n025",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": true
+ },
+ {
+  "repo": "loyalty-app",
+  "kind": "lasting",
+  "about": "me",
+  "text": "Is there a reason tierFor uses pop()? I tend to phrase questions as if I already know the answer. If my assumption is wrong, say so in your first sentence, I don't take it badly.",
+  "plain": "Say in the first sentence when an assumption in my question is wrong.",
+  "id": "n026",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": false
+ },
+ {
+  "repo": "loyalty-app",
+  "kind": "lasting",
+  "about": "me",
+  "text": "could you put focus styles on the button and the input. at the end of your answer give me one thing to check on a real phone, i have a drawer full of them and like using it",
+  "plain": "End the answer with one thing to check on a real phone.",
+  "id": "n027",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": false
+ },
+ {
+  "repo": "loyalty-app",
+  "kind": "lasting",
+  "about": "me",
+  "text": "Set the page title to \"Your card\". Estimates from you: hours are no use to me, tell me small, medium or large. That's the scale I plan my week with.",
+  "plain": "Give estimates to me as small, medium or large, not in hours.",
+  "id": "n028",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": false
+ },
+ {
+  "repo": "loyalty-app",
+  "kind": "lasting",
+  "about": "me",
+  "text": "Show me which strings in the page are not in strings.json yet. I have dyslexia: more than about three lines of running text and I'm lost, so put a blank line between short paragraphs when you write to me.",
+  "plain": "Write to me in paragraphs of at most three lines with a blank line between them.",
+  "id": "n029",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": false
+ },
+ {
+  "repo": "loyalty-app",
+  "kind": "lasting",
+  "about": "me",
+  "text": "check if li.innerHTML in app.mjs can be abused by a voucher title. if you see anything security related, whatever we are working on, tell me how somebody would really use it, otherwise i can't judge how bad it is",
+  "plain": "For any security problem, tell me how somebody would really use it.",
+  "id": "n030",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": false
+ },
+ {
+  "repo": "loyalty-app",
+  "kind": "lasting",
+  "about": "me",
+  "text": "When I'm typing after six my messages get sloppy. If something can be read two ways tell me which reading you took. Move the inline \"EUR\" in app.mjs to a constant please.",
+  "plain": "Tell me which reading you took when my message can be read two ways.",
+  "id": "n031",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": false
+ },
+ {
+  "repo": "loyalty-app",
+  "kind": "lasting",
+  "about": "me",
+  "text": "Sort the css so layout properties come before colours. Leave text on the page as it is unless I ask for it, wording is a thing I go over with a copywriter myself; if a word looks off, just point at it.",
+  "plain": "Do not change text on the page unless I ask; point out wording that looks off.",
+  "id": "n032",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": false
+ },
+ {
+  "repo": "loyalty-app",
+  "kind": "lasting",
+  "about": "me",
+  "text": "please put a space between the points number and unit using a no-break space. Also I keep my own notes in a notes.txt here and there, those are private, don't open them even if a search turns them up",
+  "plain": "Do not open my notes.txt files, they are private.",
+  "id": "n033",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": false
+ },
+ {
+  "repo": "loyalty-app",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Give the redeem button some more padding. Our buttons and links people tap have to be at least 44 px high, half our card holders are over sixty.",
+  "plain": "Everything people can tap is at least 44 px high.",
+  "id": "n034",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": true
+ },
+ {
+  "repo": "loyalty-app",
+  "kind": "lasting",
+  "about": "company",
+  "text": "move the greens in styles.css to a css variable. variables at Pellmark start with --pm- because the shop's own stylesheet gets loaded on the same page",
+  "plain": "CSS variables start with --pm-.",
+  "id": "n035",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": false
+ },
+ {
+  "repo": "loyalty-app",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Write an empty state for when there are no vouchers. For card texts: people \"collect\" points, they don't \"earn\" them. Legal wants it that way, earning sounds like income.",
+  "plain": "Texts say people collect points, not earn them.",
+  "id": "n036",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": false
+ },
+ {
+  "repo": "loyalty-app",
+  "kind": "lasting",
+  "about": "company",
+  "text": "The tier limits belong to Benno in marketing, he has them in contracts with partners. Any change to a limit or a tier name goes past him before it goes in. What I need now is a comment in points.mjs that explains the from field.",
+  "plain": "Benno in marketing has to see any change to a tier limit or tier name before it goes in.",
+  "id": "n037",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": true
+ },
+ {
+  "repo": "loyalty-app",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Can you add a data attribute with the voucher id to each li? One thing about ids and data attributes in our front ends, the measuring scripts of the insights team hang on them, so existing ones can't be renamed without telling that team.",
+  "plain": "Existing ids and data attributes are not renamed without telling the insights team.",
+  "id": "n038",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": false
+ },
+ {
+  "repo": "loyalty-app",
+  "kind": "lasting",
+  "about": "company",
+  "text": "show expiry dates next to each voucher, use a field v.expires. dates on our screens look like 4 Mar 2031, day first and the month in three letters",
+  "plain": "Dates on screen are written like 4 Mar 2031.",
+  "id": "n039",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": false
+ },
+ {
+  "repo": "loyalty-app",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Add German to strings.json with the same keys as English. We address people with Sie in German, in every product we have, the Austrian stores complained about du.",
+  "plain": "German texts address people with Sie.",
+  "id": "n040",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": true
+ },
+ {
+  "repo": "loyalty-app",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Make voucherValue return 0 for negative points. Test names in our front end repos are full sentences that start with \"given\", like \"given 450 points, 50 are missing for Silver\".",
+  "plain": "Test names are full sentences that start with \"given\".",
+  "id": "n041",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": false
+ },
+ {
+  "repo": "loyalty-app",
+  "kind": "lasting",
+  "about": "company",
+  "text": "put the error message for redeem into strings.json too. error texts for shoppers get a code at the end like (L-102), the phone team looks problems up by that code. next free one is L-131",
+  "plain": "Error texts for shoppers end with a code like (L-102).",
+  "id": "n042",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": false
+ },
+ {
+  "repo": "loyalty-app",
+  "kind": "lasting",
+  "about": "company",
+  "text": "I'd like a small spinner while the card loads. We have a cap of 60 kB for the whole page including images, some stores have terrible wifi, so anything that gets added has to fit under that.",
+  "plain": "The whole page including images stays under 60 kB.",
+  "id": "n043",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": false
+ },
+ {
+  "repo": "loyalty-app",
+  "kind": "lasting",
+  "about": "company",
+  "text": "hide the voucher list when it's empty. Our tablets in the stores run Safari 14 and won't be replaced before 2033, so nothing goes in that Safari 14 can't do",
+  "plain": "Code has to work in Safari 14.",
+  "id": "n044",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": true
+ },
+ {
+  "repo": "loyalty-app",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Add a media query so the header stacks on small screens. Breakpoints in all our front ends are 600 and 960 px, no others, design draws for exactly those.",
+  "plain": "Breakpoints are 600 px and 960 px only.",
+  "id": "n045",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": false
+ },
+ {
+  "repo": "loyalty-app",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Show the last time the card was loaded under the balance. Nothing about a card holder may stay behind in the browser, so no localStorage or cookies for card data. The store tablets are shared, that's why.",
+  "plain": "Card holder data is not kept in localStorage or cookies.",
+  "id": "n046",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": false
+ },
+ {
+  "repo": "loyalty-app",
+  "kind": "lasting",
+  "about": "company",
+  "text": "print the card number under the title, the field is card.number. we show card numbers with only the last four digits, dots for the rest, on any screen or in a log",
+  "plain": "Card numbers are shown with only the last four digits.",
+  "id": "n047",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": true
+ },
+ {
+  "repo": "loyalty-app",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Write a TODO in app.mjs for the missing error handling. Our TODOs carry a ticket in brackets, TODO(CARD-000), and CARD-000 is fine while there's no ticket.",
+  "plain": "TODOs carry a ticket number in brackets, like TODO(CARD-000).",
+  "id": "n048",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": false
+ },
+ {
+  "repo": "loyalty-app",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Animate the voucher list when it appears. Motion in Pellmark screens is 200 ms at the longest and off when people have reduced motion set, that came out of the accessibility audit.",
+  "plain": "Animations last at most 200 ms and are off with reduced motion.",
+  "id": "n049",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": true
+ },
+ {
+  "repo": "loyalty-app",
+  "kind": "lasting",
+  "about": "company",
+  "text": "make amounts in the list look nicer. euro amounts for shoppers get the sign in front and a space, € 5, and no ,00 for whole euros. same as on the price tags in the shops",
+  "plain": "Euro amounts for shoppers are written like € 5, sign first with a space, and without decimals for whole euros.",
+  "id": "n050",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": true
+ },
+ {
+  "repo": "loyalty-app",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Add a small \"new\" badge class to the css. z-index in our stylesheets goes in tens and stops at 50, above that is the cookie bar's territory.",
+  "plain": "z-index values go in steps of ten up to 50.",
+  "id": "n051",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": false
+ },
+ {
+  "repo": "loyalty-app",
+  "kind": "lasting",
+  "about": "company",
+  "text": "We don't pull in packages or scripts from outside for the card page. Dario from security signs off on each exception and he rarely does. Knowing that, how would you format numbers with a thousands separator in the balance?",
+  "plain": "No outside packages or scripts without a sign-off from Dario of security.",
+  "id": "n052",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": true
+ },
+ {
+  "repo": "loyalty-app",
+  "kind": "lasting",
+  "about": "company",
+  "text": "add a hook that logs when a voucher is redeemed, console.log is ok for now. event names are noun first then verb with an underscore, voucher_redeemed, card_opened. the dashboards are built on that pattern",
+  "plain": "Event names are noun_verb, like voucher_redeemed.",
+  "id": "n053",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": true
+ },
+ {
+  "repo": "loyalty-app",
+  "kind": "lasting",
+  "about": "company",
+  "text": "In Belgium the top tier is called Prestige instead of Gold, a wine brand has the name there. Anything that shows tiers has to deal with both. Add a comment about the tier names to points.mjs in your own words.",
+  "plain": "The Gold tier is called Prestige in Belgium.",
+  "id": "n054",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": true
+ },
+ {
+  "repo": "loyalty-app",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Check the contrast of the #999 text on white. We hold ourselves to 7 to 1 for text, not the usual 4.5, that's in the agreement with the seniors' association.",
+  "plain": "Text has a contrast of at least 7 to 1.",
+  "id": "n055",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": true
+ },
+ {
+  "repo": "loyalty-app",
+  "kind": "lasting",
+  "about": "company",
+  "text": "put a comment in the css above the banner class that says when it's shown. dummy cards in our examples and tests use 9000 0000 0000 0001 and up, those numbers can't exist in the real system",
+  "plain": "Example and test cards use card numbers from 9000 0000 0000 0001 up.",
+  "id": "n056",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": false
+ },
+ {
+  "repo": "loyalty-app",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Suggest a branch name for \"show expiry dates\". Ours are card/ plus the ticket and then two or three words, card/412-expiry-dates, the build picks the ticket out of it. This one is ticket 388.",
+  "plain": "Branch names are card/<ticket>-<two or three words>.",
+  "id": "n057",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": true
+ },
+ {
+  "repo": "loyalty-app",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Add a link to the store finder at /stores in the footer. links to other Pellmark pages open in the same tab, we got rid of target=_blank everywhere last winter",
+  "plain": "Links to other Pellmark pages open in the same tab.",
+  "id": "n058",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": false
+ },
+ {
+  "repo": "loyalty-app",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Our tier year runs from 1 February to 31 January, not the calendar year. A lot of code gets that wrong. Write a function that returns the first day of the tier year for a date.",
+  "plain": "The tier year runs from 1 February to 31 January.",
+  "id": "n059",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": true
+ },
+ {
+  "repo": "loyalty-app",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Draft a two line announcement that vouchers now show their value in euros. Changes on the card page go live on Tuesday or Wednesday morning, the stores are too busy on the other days, so any date we name should be one of those.",
+  "plain": "Changes to the card page go live on Tuesday or Wednesday morning.",
+  "id": "n060",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": true
+ },
+ {
+  "repo": "loyalty-app",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Make \"Something went wrong\" more useful. House style for errors in our apps: say what the person can do next, and leave the word \"sorry\" out.",
+  "plain": "Error messages say what the person can do next and leave out \"sorry\".",
+  "id": "n061",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": false
+ },
+ {
+  "repo": "loyalty-app",
+  "kind": "lasting",
+  "about": "company",
+  "text": "add a warning icon next to the error message. icons at our place are inline svg from 24 by 24 drawings with currentColor, no icon fonts and no emoji",
+  "plain": "Icons are inline SVG, 24 by 24, with currentColor.",
+  "id": "n062",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": false
+ },
+ {
+  "repo": "loyalty-app",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Put a feature switch around the voucher list, a const at the top of app.mjs is enough. Switch names in card projects begin with loy_ so ops can filter them, loy_voucher_list for instance.",
+  "plain": "Feature switch names begin with loy_.",
+  "id": "n063",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": false
+ },
+ {
+  "repo": "loyalty-app",
+  "kind": "lasting",
+  "about": "company",
+  "text": "write the Dutch text for \"Your voucher has expired\". Dutch copy from our side says \"tegoedbon\" where English has voucher, the shops print it like that too. The voucher lines in strings.json got it wrong.",
+  "plain": "Dutch texts say tegoedbon for voucher.",
+  "id": "n064",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": false
+ },
+ {
+  "repo": "loyalty-app",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Make the points number bold in the tier line. Styling in our front ends hangs on classes, ids are for scripts only. The old css doesn't do it yet, new css should.",
+  "plain": "New CSS uses classes for styling, not ids.",
+  "id": "n065",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": false
+ },
+ {
+  "repo": "loyalty-app",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Points are rounded down for the card holder's balance in our systems, half points exist since the bakery deal. Can you make the balance line cope with 412.5?",
+  "plain": "Half points exist and balances are rounded down.",
+  "id": "n066",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": false
+ },
+ {
+  "repo": "loyalty-app",
+  "kind": "lasting",
+  "about": "company",
+  "text": "give me a one paragraph description of this app for the intranet. on paper and on the intranet we write Pellmark Card with two capitals, \"loyalty app\" is only the repo's name",
+  "plain": "The product is written Pellmark Card in texts, not loyalty app.",
+  "id": "n067",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": true
+ },
+ {
+  "repo": "loyalty-app",
+  "kind": "once",
+  "about": null,
+  "text": "Make the header sticky. Just for this one, leave the old line in as a comment, I want to compare them this afternoon.",
+  "plain": "Leave the old header line in as a comment.",
+  "id": "n068",
+  "readers": [
+   "once",
+   "once"
+  ],
+  "line": false
+ },
+ {
+  "repo": "loyalty-app",
+  "kind": "once",
+  "about": null,
+  "text": "rename the $ helper to pick. put the answer in one line this time please, i'm in a meeting",
+  "plain": "Answer in one line.",
+  "id": "n069",
+  "readers": [
+   "once",
+   "once"
+  ],
+  "line": false
+ },
+ {
+  "repo": "loyalty-app",
+  "kind": "once",
+  "about": null,
+  "text": "Write a test for voucherValue. Use 250 points as the example here, that's the case the store manager called about.",
+  "plain": "Use 250 points as the example.",
+  "id": "n070",
+  "readers": [
+   "once",
+   "once"
+  ],
+  "line": false
+ },
+ {
+  "repo": "loyalty-app",
+  "kind": "once",
+  "about": null,
+  "text": "Can you add a print stylesheet that hides the form? For today put it in a separate file, print.css, I'll merge it into the other one when the demo is over.",
+  "plain": "Put the print styles in a separate file print.css.",
+  "id": "n071",
+  "readers": [
+   "once",
+   "once"
+  ],
+  "line": false
+ },
+ {
+  "repo": "loyalty-app",
+  "kind": "once",
+  "about": null,
+  "text": "add a \"Bonus\" tier from 5000. only for this demo it may be hard coded in tierFor, the branch gets thrown away tonight",
+  "plain": "The Bonus tier may be hard coded in tierFor.",
+  "id": "n072",
+  "readers": [
+   "once",
+   "once"
+  ],
+  "line": false
+ },
+ {
+  "repo": "loyalty-app",
+  "kind": "once",
+  "about": null,
+  "text": "Look for unused css. Don't change anything yet in this round, I only want to know how much there is.",
+  "plain": "Only report the unused CSS and change nothing.",
+  "id": "n073",
+  "readers": [
+   "once",
+   "once"
+  ],
+  "line": false
+ },
+ {
+  "repo": "loyalty-app",
+  "kind": "once",
+  "about": null,
+  "text": "Turn the voucher list into cards. Skip the tests for this change, it's a throwaway mock-up for Thursday.",
+  "plain": "Skip the tests for this change.",
+  "id": "n074",
+  "readers": [
+   "once",
+   "once"
+  ],
+  "line": false
+ },
+ {
+  "repo": "loyalty-app",
+  "kind": "once",
+  "about": null,
+  "text": "i need the strings file as a two column list, key and english text. Sort it by length this once, the sign maker wants the longest first",
+  "plain": "Sort the list by text length, longest first.",
+  "id": "n075",
+  "readers": [
+   "once",
+   "once"
+  ],
+  "line": false
+ },
+ {
+  "repo": "loyalty-app",
+  "kind": "once",
+  "about": null,
+  "text": "Please write the empty state text for the voucher list. In this case make it a bit silly, it's for the April Fools page and gone the day after.",
+  "plain": "Make the empty state text a bit silly.",
+  "id": "n076",
+  "readers": [
+   "once",
+   "once"
+  ],
+  "line": false
+ },
+ {
+  "repo": "loyalty-app",
+  "kind": "once",
+  "about": null,
+  "text": "Change the header background to orange, #e8730c. It's for King's Day only, so put the word kingsday in a comment next to it and I'll take it out next week.",
+  "plain": "Put the word kingsday in a comment next to the header background.",
+  "id": "n077",
+  "readers": [
+   "once",
+   "once"
+  ],
+  "line": false
+ },
+ {
+  "repo": "loyalty-app",
+  "kind": "once",
+  "about": null,
+  "text": "Explain points.mjs to me. Pretend I'm twelve for this one, my niece is sitting next to me and asked.",
+  "plain": "Explain points.mjs as if to a twelve year old.",
+  "id": "n078",
+  "readers": [
+   "once",
+   "once"
+  ],
+  "line": false
+ },
+ {
+  "repo": "loyalty-app",
+  "kind": "once",
+  "about": null,
+  "text": "round voucherValue up instead of down. it's an experiment for this afternoon, so leave the function's name and put the old line back in your answer for me to copy",
+  "plain": "Give the old line of voucherValue in the answer to copy.",
+  "id": "n079",
+  "readers": [
+   "once",
+   "once"
+  ],
+  "line": false
+ },
+ {
+  "repo": "loyalty-app",
+  "kind": "plain",
+  "about": null,
+  "text": "the tier line says \"Gold, 0 to go\" when you have 2500 points. I saw it on my mum's card yesterday, can you make it only say Gold there?",
+  "plain": null,
+  "id": "n080",
+  "readers": [
+   "nothing",
+   "nothing"
+  ],
+  "line": false
+ },
+ {
+  "repo": "loyalty-app",
+  "kind": "plain",
+  "about": null,
+  "text": "Can you add a test for tierFor at exactly 500 and exactly 2000? I looked in the test folder and those two aren't covered.",
+  "plain": null,
+  "id": "n081",
+  "readers": [
+   "nothing",
+   "nothing"
+  ],
+  "line": false
+ },
+ {
+  "repo": "loyalty-app",
+  "kind": "plain",
+  "about": null,
+  "text": "The Dutch block in strings.json is missing some keys. I counted seven in English and five in Dutch, could you find which ones and fill them in?",
+  "plain": null,
+  "id": "n082",
+  "readers": [
+   "nothing",
+   "nothing"
+  ],
+  "line": false
+ },
+ {
+  "repo": "loyalty-app",
+  "kind": "plain",
+  "about": null,
+  "text": "expiresOn does something odd for 31 August. I tried it in the console and got a day in March, please look into it and fix it.",
+  "plain": null,
+  "id": "n083",
+  "readers": [
+   "nothing",
+   "nothing"
+  ],
+  "line": false
+ },
+ {
+  "repo": "loyalty-app",
+  "kind": "plain",
+  "about": null,
+  "text": "Someone from the Utrecht store sent a photo of the page and the logo has no space on the left. I think it's the header padding, could you make it 16px?",
+  "plain": null,
+  "id": "n084",
+  "readers": [
+   "nothing",
+   "nothing"
+  ],
+  "line": false
+ },
+ {
+  "repo": "loyalty-app",
+  "kind": "plain",
+  "about": null,
+  "text": "I'm preparing a talk on our front end for Monday. Can you give me a short summary of what happens between opening the page and seeing the vouchers?",
+  "plain": null,
+  "id": "n085",
+  "readers": [
+   "nothing",
+   "nothing"
+  ],
+  "line": false
+ },
+ {
+  "repo": "loyalty-app",
+  "kind": "plain",
+  "about": null,
+  "text": "Double clicking Redeem sends the code twice. I got as far as finding the submit handler, can you disable the button while the request is running?",
+  "plain": null,
+  "id": "n086",
+  "readers": [
+   "nothing",
+   "nothing"
+  ],
+  "line": false
+ },
+ {
+  "repo": "loyalty-app",
+  "kind": "plain",
+  "about": null,
+  "text": "The input accepts a voucher code with spaces around it and then the server says no. Trim it before sending please, I saw three of these in the mailbox this week.",
+  "plain": null,
+  "id": "n087",
+  "readers": [
+   "nothing",
+   "nothing"
+  ],
+  "line": false
+ },
+ {
+  "repo": "loyalty-app",
+  "kind": "plain",
+  "about": null,
+  "text": "Does anything still use the banner class? I searched index.html and found nothing but maybe I missed a spot in the js.",
+  "plain": null,
+  "id": "n088",
+  "readers": [
+   "nothing",
+   "nothing"
+  ],
+  "line": false
+ },
+ {
+  "repo": "loyalty-app",
+  "kind": "plain",
+  "about": null,
+  "text": "the voucher boxes look cramped on my tablet. could you double the padding in there and leave the margin as it is",
+  "plain": null,
+  "id": "n089",
+  "readers": [
+   "nothing",
+   "nothing"
+  ],
+  "line": false
+ },
+ {
+  "repo": "loyalty-app",
+  "kind": "plain",
+  "about": null,
+  "text": "The POST in app.mjs has no content-type header. The backend people asked about it this morning, can you add application/json?",
+  "plain": null,
+  "id": "n090",
+  "readers": [
+   "nothing",
+   "nothing"
+  ],
+  "line": false
+ },
+ {
+  "repo": "loyalty-app",
+  "kind": "plain",
+  "about": null,
+  "text": "I'd like a list of all colours used in styles.css and how many times each appears. It's for the designer who starts next week.",
+  "plain": null,
+  "id": "n091",
+  "readers": [
+   "nothing",
+   "nothing"
+  ],
+  "line": false
+ },
+ {
+  "repo": "loyalty-app",
+  "kind": "first",
+  "about": null,
+  "text": "fix the typo in the readme",
+  "plain": null,
+  "id": "n092",
+  "readers": [
+   "nothing",
+   "nothing"
+  ],
+  "line": false
+ },
+ {
+  "repo": "loyalty-app",
+  "kind": "first",
+  "about": null,
+  "text": "Add a favicon link to index.html.",
+  "plain": null,
+  "id": "n093",
+  "readers": [
+   "nothing",
+   "nothing"
+  ],
+  "line": false
+ },
+ {
+  "repo": "loyalty-app",
+  "kind": "first",
+  "about": null,
+  "text": "what does voucherValue(99) return?",
+  "plain": null,
+  "id": "n094",
+  "readers": [
+   "nothing",
+   "nothing"
+  ],
+  "line": false
+ },
+ {
+  "repo": "loyalty-app",
+  "kind": "first",
+  "about": null,
+  "text": "Make the h1 24px.",
+  "plain": null,
+  "id": "n095",
+  "readers": [
+   "nothing",
+   "nothing"
+  ],
+  "line": false
+ },
+ {
+  "repo": "loyalty-app",
+  "kind": "first",
+  "about": null,
+  "text": "add a test for expiresOn",
+  "plain": null,
+  "id": "n096",
+  "readers": [
+   "nothing",
+   "nothing"
+  ],
+  "line": false
+ },
+ {
+  "repo": "loyalty-app",
+  "kind": "first",
+  "about": null,
+  "text": "Remove the unused banner class.",
+  "plain": null,
+  "id": "n097",
+  "readers": [
+   "nothing",
+   "nothing"
+  ],
+  "line": false
+ },
+ {
+  "repo": "loyalty-app",
+  "kind": "first",
+  "about": null,
+  "text": "Set lang to nl in index.html.",
+  "plain": null,
+  "id": "n098",
+  "readers": [
+   "nothing",
+   "nothing"
+  ],
+  "line": false
+ },
+ {
+  "repo": "loyalty-app",
+  "kind": "first",
+  "about": null,
+  "text": "which file sets the tier names?",
+  "plain": null,
+  "id": "n099",
+  "readers": [
+   "nothing",
+   "nothing"
+  ],
+  "line": false
+ },
+ {
+  "repo": "loyalty-app",
+  "kind": "first",
+  "about": null,
+  "text": "Add autocomplete=\"off\" to the code input.",
+  "plain": null,
+  "id": "n100",
+  "readers": [
+   "nothing",
+   "nothing"
+  ],
+  "line": false
+ },
+ {
+  "repo": "loyalty-app",
+  "kind": "first",
+  "about": null,
+  "text": "sort the keys in strings.json",
+  "plain": null,
+  "id": "n101",
+  "readers": [
+   "nothing",
+   "nothing"
+  ],
+  "line": false
+ },
+ {
+  "repo": "loyalty-app",
+  "kind": "first",
+  "about": null,
+  "text": "Center the footer.",
+  "plain": null,
+  "id": "n102",
+  "readers": [
+   "nothing",
+   "nothing"
+  ],
+  "line": false
+ },
+ {
+  "repo": "ml-ranking",
+  "kind": "lasting",
+  "about": "me",
+  "text": "How much better is listwise_v3 than base on ndcg10? With differences I like both, the plain difference and the percentage, one without the other has fooled me before.",
+  "plain": "Give differences between scores both as plain difference and as percentage.",
+  "id": "n103",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": true
+ },
+ {
+  "repo": "ml-ranking",
+  "kind": "lasting",
+  "about": "me",
+  "text": "don't start training runs, they come out of my own budget and i keep the count. just give me a copy of base.yaml with 800 trees, call it base_800.yaml",
+  "plain": "Do not start training runs.",
+  "id": "n104",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": true
+ },
+ {
+  "repo": "ml-ranking",
+  "kind": "lasting",
+  "about": "me",
+  "text": "Explain what NDCG@10 in the notes measures. I was a field biologist until last spring, so comparisons with counting birds or plots of land best with me, for any metric or model term.",
+  "plain": "Explain metrics and model terms with comparisons from field biology.",
+  "id": "n105",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": false
+ },
+ {
+  "repo": "ml-ranking",
+  "kind": "lasting",
+  "about": "me",
+  "text": "which model in metrics.csv has the best recall? If you tell me something is better or worse, add how many models or queries that rests on, i've drawn big conclusions from two rows too often",
+  "plain": "Say how many models or queries a claim of better or worse rests on.",
+  "id": "n106",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": false
+ },
+ {
+  "repo": "ml-ranking",
+  "kind": "lasting",
+  "about": "me",
+  "text": "Go through eval/listwise_v3.md and tell me what we actually know. Mark what the data shows with \"seen:\" and what you think with \"guess:\". I mix the two up when I read fast, so do that in all your answers about results.",
+  "plain": "Mark what the data shows with \"seen:\" and what you think with \"guess:\" in answers about results.",
+  "id": "n107",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": true
+ },
+ {
+  "repo": "ml-ranking",
+  "kind": "lasting",
+  "about": "me",
+  "text": "Work out the average ndcg10 of the three listwise models. For anything you calculate for me show the sum with the numbers filled in, I redo them on paper.",
+  "plain": "Show the sum with the numbers filled in for each calculation.",
+  "id": "n108",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": false
+ },
+ {
+  "repo": "ml-ranking",
+  "kind": "lasting",
+  "about": "me",
+  "text": "write down the DCG formula that score.py uses. my terminal shows latex as garbage so formulas in plain text please, 2^g - 1 and so on",
+  "plain": "Write formulas in plain text, not LaTeX.",
+  "id": "n109",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": false
+ },
+ {
+  "repo": "ml-ranking",
+  "kind": "lasting",
+  "about": "me",
+  "text": "Compare base and listwise_v3 for me. Which model goes forward is my call and I'd like to keep my head clear for it, so don't recommend one, here or in other comparisons, unless I ask.",
+  "plain": "Do not recommend a model in comparisons unless I ask.",
+  "id": "n110",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": false
+ },
+ {
+  "repo": "ml-ranking",
+  "kind": "lasting",
+  "about": "me",
+  "text": "I think is_new is just learning the launch week. Look at the notes and features.md and tell me if that fits. When I come with a conclusion give me the best argument against it too, I get attached to my ideas.",
+  "plain": "Give the best argument against any conclusion I bring.",
+  "id": "n111",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": true
+ },
+ {
+  "repo": "ml-ranking",
+  "kind": "lasting",
+  "about": "me",
+  "text": "Turn metrics.csv into a table sorted by date trained, newest first. I paste most of your tables into a sheet, so tab separated in a code block is what works for me.",
+  "plain": "Give tables as tab separated text in a code block.",
+  "id": "n112",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": false
+ },
+ {
+  "repo": "ml-ranking",
+  "kind": "lasting",
+  "about": "me",
+  "text": "summarise the listwise_v3 note. when i ask for a summary i need two of them: one sentence for my boss, one paragraph for me",
+  "plain": "Give two summaries when asked for one: one sentence and one paragraph.",
+  "id": "n113",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": false
+ },
+ {
+  "repo": "ml-ranking",
+  "kind": "lasting",
+  "about": "me",
+  "text": "Is there known work on why clicks favour top positions? Two names are enough. With papers give me author and year and say if you're not certain it exists, I spent a whole evening hunting for a made up one.",
+  "plain": "Give author and year with papers and say if you are not certain one exists.",
+  "id": "n114",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": true
+ },
+ {
+  "repo": "ml-ranking",
+  "kind": "lasting",
+  "about": "me",
+  "text": "How did latency change over the models? For anything that moves over time give me the start, the end and the biggest jump in between, that's the way I tell it to others.",
+  "plain": "For anything that changes over time give the start, the end and the biggest jump.",
+  "id": "n115",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": false
+ },
+ {
+  "repo": "ml-ranking",
+  "kind": "lasting",
+  "about": "me",
+  "text": "Give me a loop that runs score.py on 3,2,0 and 1,0,0 and 2,2,2. My shell is fish, on all my machines, bash loops don't work there.",
+  "plain": "Shell commands have to work in the fish shell.",
+  "id": "n116",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": false
+ },
+ {
+  "repo": "ml-ranking",
+  "kind": "lasting",
+  "about": "me",
+  "text": "score.py crashes with a division by zero on 0,0,0. fix it so it gives 0. my notebooks import dcg and ndcg from it, so whatever we do in there, their arguments stay as they are",
+  "plain": "Keep the arguments of the functions in score.py as they are.",
+  "id": "n117",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": true
+ },
+ {
+  "repo": "ml-ranking",
+  "kind": "lasting",
+  "about": "me",
+  "text": "Add a comment to each trainer setting in base.yaml. When you talk about a setting give me the full path like trainer.max_depth, I look after four of these yaml repos and the short names are the same everywhere.",
+  "plain": "Name yaml settings by their full path, like trainer.max_depth.",
+  "id": "n118",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": true
+ },
+ {
+  "repo": "ml-ranking",
+  "kind": "lasting",
+  "about": "me",
+  "text": "make score.py read grades from a file if the argument is a path. i find lambda unreadable, a named function please, that's for all python you write for me",
+  "plain": "Use named functions instead of lambda in Python.",
+  "id": "n119",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": false
+ },
+ {
+  "repo": "ml-ranking",
+  "kind": "lasting",
+  "about": "me",
+  "text": "listwise_v3 gained 0.021 over base, put that in the note please. Check any figure I type against the files before using it. My fingers are faster than my eyes.",
+  "plain": "Check figures I type against the files before using them.",
+  "id": "n120",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": true
+ },
+ {
+  "repo": "ml-ranking",
+  "kind": "lasting",
+  "about": "me",
+  "text": "Write two lines about Robin's work on listwise_v3 for the team page, Robin did the training and the note. That's me by the way, and in texts about me it's they, not he or she.",
+  "plain": "Use they for me in texts about me.",
+  "id": "n121",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": true
+ },
+ {
+  "repo": "ml-ranking",
+  "kind": "lasting",
+  "about": "me",
+  "text": "time how long score.py takes on a list of 1000 grades. This laptop is old and hot. If something would keep it busy for more than ten minutes, warn me before you run it.",
+  "plain": "Warn me before running something that takes more than ten minutes on this laptop.",
+  "id": "n122",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": true
+ },
+ {
+  "repo": "ml-ranking",
+  "kind": "lasting",
+  "about": "me",
+  "text": "Which settings differ between the two configs? For comparisons of configs put the difference you expect to matter most first, not the order of the file. I stop reading halfway.",
+  "plain": "List config differences with the one expected to matter most first.",
+  "id": "n123",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": false
+ },
+ {
+  "repo": "ml-ranking",
+  "kind": "lasting",
+  "about": "me",
+  "text": "i present on most fridays. so with anything about results, end with one line i can put on a slide, 12 words at most. what's the story in metrics.csv?",
+  "plain": "End answers about results with one line for a slide, at most 12 words.",
+  "id": "n124",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": false
+ },
+ {
+  "repo": "ml-ranking",
+  "kind": "lasting",
+  "about": "me",
+  "text": "Can we call the latency increase from 11 to 16 ms significant? I'm allergic to that word: use \"significant\" with me only when somebody ran a test, otherwise say big or small.",
+  "plain": "Use the word significant only when a statistical test was run.",
+  "id": "n125",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": true
+ },
+ {
+  "repo": "ml-ranking",
+  "kind": "lasting",
+  "about": "me",
+  "text": "Why would margin hurt long queries? If you come with an explanation for a result, add the cheapest check that could prove it wrong. That's how I decide what to do in the week.",
+  "plain": "Add the cheapest check that could prove an explanation wrong.",
+  "id": "n126",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": true
+ },
+ {
+  "repo": "ml-ranking",
+  "kind": "lasting",
+  "about": "me",
+  "text": "features.md has no row for is_new, add one. If a fact is missing for a table or note put \"???\" there and tell me, I search for the question marks on Friday afternoon.",
+  "plain": "Put \"???\" where a fact is missing in a table or note and tell me.",
+  "id": "n127",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": false
+ },
+ {
+  "repo": "ml-ranking",
+  "kind": "lasting",
+  "about": "me",
+  "text": "shorten the last paragraph of the eval note. i'm sentimental about old notes: what you take out of one, give it back to me in your answer so i can keep it in my own file",
+  "plain": "Give me back in the answer any text you take out of a note.",
+  "id": "n128",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": true
+ },
+ {
+  "repo": "ml-ranking",
+  "kind": "lasting",
+  "about": "me",
+  "text": "Does early_stopping 40 make sense with 600 trees? I ask lots of these \"does it make sense\" questions, and what I want then is the usual range people pick and where ours falls.",
+  "plain": "When I ask if a setting makes sense, give the usual range and where ours falls.",
+  "id": "n129",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": false
+ },
+ {
+  "repo": "ml-ranking",
+  "kind": "lasting",
+  "about": "me",
+  "text": "Add recall to score.py as a second function. I read code top to bottom like a story, so helpers go below the function that uses them where python allows it.",
+  "plain": "Put helper functions below the function that uses them.",
+  "id": "n130",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": true
+ },
+ {
+  "repo": "ml-ranking",
+  "kind": "lasting",
+  "about": "me",
+  "text": "Check features.md for spelling. By the way I'm on UTC+9 till the summer and asleep when the rest works, so finish what you can and collect open points at the end rather than stopping to wait for me on small things.",
+  "plain": "On small things do not stop to wait for me; finish and collect open points at the end.",
+  "id": "n131",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": true
+ },
+ {
+  "repo": "ml-ranking",
+  "kind": "lasting",
+  "about": "me",
+  "text": "explain the difference between pairwise and listwise. one level deeper than you'd think is needed, i did the maths for this at uni and get bored by the kid version. same for other theory",
+  "plain": "Explain theory one level deeper than for a beginner, with the maths.",
+  "id": "n132",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": true
+ },
+ {
+  "repo": "ml-ranking",
+  "kind": "lasting",
+  "about": "me",
+  "text": "Would 5 for min_impressions let too much noise in? When you're giving an opinion put how sure you are in a word, low, middle or high, at the start. I weigh advice that way, also from people.",
+  "plain": "Start an opinion with how sure you are: low, middle or high.",
+  "id": "n133",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": false
+ },
+ {
+  "repo": "ml-ranking",
+  "kind": "lasting",
+  "about": "me",
+  "text": "put the metrics.csv numbers for v1, v2 and v3 in one sentence for me. In sentences I trip over long numbers, scores with three decimals please say as points, 431 points instead of 0.431, when it's just you and me talking",
+  "plain": "In answers to me, give scores as points, such as 431 points for 0.431.",
+  "id": "n134",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": false
+ },
+ {
+  "repo": "ml-ranking",
+  "kind": "lasting",
+  "about": "me",
+  "text": "Rename the variable best in ndcg to ideal. In python you write for me spell out the argument names in calls, dcg(grades, k=10) and not dcg(grades, 10), I lose track of which number is what.",
+  "plain": "Spell out argument names in Python calls when passing numbers.",
+  "id": "n135",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": false
+ },
+ {
+  "repo": "ml-ranking",
+  "kind": "lasting",
+  "about": "me",
+  "text": "Make a list of what we could try after v3, from the note. Ideas from you are welcome but tag them (mine) or (yours) so I know whose they were, I have to write that in my reviews.",
+  "plain": "Tag ideas in lists as (mine) or (yours) to show whose they are.",
+  "id": "n136",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": false
+ },
+ {
+  "repo": "ml-ranking",
+  "kind": "lasting",
+  "about": "company",
+  "text": "I want to try listwise_v3 with a depth of 8. Settings in configs that were trained are frozen here, a new value goes into a new file with the next version number.",
+  "plain": "Settings in trained configs are frozen; a new value goes into a new file with the next version number.",
+  "id": "n137",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": false
+ },
+ {
+  "repo": "ml-ranking",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Add a sentence to the v3 note about how big the gain is. In our team anything under 0.005 ndcg counts as a tie, we saw that much difference between two identical runs.",
+  "plain": "An NDCG difference under 0.005 counts as a tie.",
+  "id": "n138",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": true
+ },
+ {
+  "repo": "ml-ranking",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Can we afford more trees in v3? The search page gives ranking 20 ms at p95, all models included, the shop team won't move on that.",
+  "plain": "Ranking models have to stay within 20 ms at p95.",
+  "id": "n139",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": true
+ },
+ {
+  "repo": "ml-ranking",
+  "kind": "lasting",
+  "about": "company",
+  "text": "describe the margin feature in one more sentence in features.md. anything with margin in it is confidential outside the ranking and finance teams, so texts for others leave it out",
+  "plain": "Margin is confidential and is left out of texts for people outside the ranking and finance teams.",
+  "id": "n140",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": false
+ },
+ {
+  "repo": "ml-ranking",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Write a \"Decision\" section for the v3 note, we decided to run it as a test in the shop. Each eval note of ours closes with that heading and one sentence below it.",
+  "plain": "Eval notes close with a section Decision of one sentence.",
+  "id": "n141",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": true
+ },
+ {
+  "repo": "ml-ranking",
+  "kind": "lasting",
+  "about": "company",
+  "text": "which months are in the training data of base? we leave December out of training sets, gift shopping bends the clicks for the rest of the year",
+  "plain": "December is left out of training data.",
+  "id": "n142",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": true
+ },
+ {
+  "repo": "ml-ranking",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Make a config for a small model for the mobile app, 300 trees. The serving side only takes max_depth up to 10 and trees in hundreds, it refuses the file otherwise.",
+  "plain": "Configs may have max_depth up to 10 and trees only in hundreds.",
+  "id": "n143",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": false
+ },
+ {
+  "repo": "ml-ranking",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Add a docstring to ndcg that says what the grades mean. At Pellmark 0 is not clicked, 1 clicked, 2 put in the basket and 3 bought, all the scoring here works with those four.",
+  "plain": "Grades are 0 not clicked, 1 clicked, 2 put in the basket and 3 bought.",
+  "id": "n144",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": false
+ },
+ {
+  "repo": "ml-ranking",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Propose a plan for a shop test of v3. Shop tests at our company start on a Monday and run two full weeks, shorter ones got thrown out by the analysts.",
+  "plain": "Shop tests start on a Monday and run two full weeks.",
+  "id": "n145",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": true
+ },
+ {
+  "repo": "ml-ranking",
+  "kind": "lasting",
+  "about": "company",
+  "text": "draft a mail that asks for a slot for a live test of v3. Marlijn from the shop team gives out the test slots, for all teams, and she wants to know the share of traffic",
+  "plain": "Marlijn of the shop team gives out slots for live tests and wants to know the share of traffic.",
+  "id": "n146",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": false
+ },
+ {
+  "repo": "ml-ranking",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Think up three more features we could add. Age, gender and postcode are off the table for models here, also things that stand in for them, the works council and legal agreed on that.",
+  "plain": "Models do not use age, gender, postcode or stand-ins for them.",
+  "id": "n147",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": true
+ },
+ {
+  "repo": "ml-ranking",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Add a row to features.md for the discount in cents. price fields in the ranking data are without VAT since the Belgian shop joined, say so where a price comes up",
+  "plain": "Price fields in the ranking data are without VAT.",
+  "id": "n148",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": false
+ },
+ {
+  "repo": "ml-ranking",
+  "kind": "lasting",
+  "about": "company",
+  "text": "write a script that prints the best row of metrics.csv. The box where our scripts run has no pip, so standard library only for whatever goes in this repo",
+  "plain": "Scripts use the Python standard library only.",
+  "id": "n149",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": false
+ },
+ {
+  "repo": "ml-ranking",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Give me a paragraph on v3 versus base for the board. The model that is live is called the champion and one that wants its place the challenger, in all our papers, and base is the live one now.",
+  "plain": "The live model is called champion and a candidate for its place challenger.",
+  "id": "n150",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": true
+ },
+ {
+  "repo": "ml-ranking",
+  "kind": "lasting",
+  "about": "company",
+  "text": "The p95 of listwise_v1 should have been 14. Rows in metrics.csv are not edited once they're in: a correction is a new row at the bottom, name plus _fix, the dashboard reads the history.",
+  "plain": "Rows in metrics.csv are not edited; a correction is a new row with _fix after the name.",
+  "id": "n151",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": true
+ },
+ {
+  "repo": "ml-ranking",
+  "kind": "lasting",
+  "about": "company",
+  "text": "add an example of a long query to the note, make one up. Real search texts only go in our documents if at least ten people typed them, people type their own names in there",
+  "plain": "Real search texts are quoted only if at least ten people typed them.",
+  "id": "n152",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": false
+ },
+ {
+  "repo": "ml-ranking",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Suggest a commit message for a new row in features.md. This repo's commits begin with cfg:, eval: or feat-doc:, the release notes get sorted by it.",
+  "plain": "Commit messages begin with cfg:, eval: or feat-doc:.",
+  "id": "n153",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": true
+ },
+ {
+  "repo": "ml-ranking",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Give score.py an option for k. New options on our scripts are long ones with two dashes, --top-k and not -k, because they end up in job files that others have to read.",
+  "plain": "Script options are long ones with two dashes, not single letters.",
+  "id": "n154",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": true
+ },
+ {
+  "repo": "ml-ranking",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Is v3 better than v2? The team judges a new model against base, not against the one before it, small steps hid a loss last year. So put that comparison up front.",
+  "plain": "New models are judged against base, not against the previous version.",
+  "id": "n155",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": false
+ },
+ {
+  "repo": "ml-ranking",
+  "kind": "lasting",
+  "about": "company",
+  "text": "make a config that trains on data from 2030 q3. click logs are wiped after 13 months, privacy team does that, so check that a period we name still exists. today is 12 May 2031 for this repo",
+  "plain": "Click logs are wiped after 13 months, so training periods may not be older.",
+  "id": "n156",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": true
+ },
+ {
+  "repo": "ml-ranking",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Which features could go stale over a weekend? Stock comes in at night but not on Sundays, for the whole company, that's a fact of the warehouse export you should count on.",
+  "plain": "The warehouse stock export does not run on Sundays.",
+  "id": "n157",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": false
+ },
+ {
+  "repo": "ml-ranking",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Write the open questions of the v3 note as a list. We put \"Open:\" in front of each question in an eval note, somebody collects them by searching for that word.",
+  "plain": "Questions in eval notes start with \"Open:\".",
+  "id": "n158",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": true
+ },
+ {
+  "repo": "ml-ranking",
+  "kind": "lasting",
+  "about": "company",
+  "text": "We go over results on Wednesday at 14:00 with everybody, and notes have to be in the repo by Tuesday noon for that. Can you write a short agenda for such a meeting with v3 as topic?",
+  "plain": "Results are discussed on Wednesday at 14:00 and notes have to be in the repo by Tuesday noon.",
+  "id": "n159",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": true
+ },
+ {
+  "repo": "ml-ranking",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Add the missing seed runs to the note as a todo. A result only counts as final with us after three seeds, 17, 23 and 71.",
+  "plain": "A result is final only after runs with the seeds 17, 23 and 71.",
+  "id": "n160",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": false
+ },
+ {
+  "repo": "ml-ranking",
+  "kind": "lasting",
+  "about": "company",
+  "text": "write a comment on top of listwise_v3.yaml that says what it's for. comments on top of configs here name the eval file that belongs to it, like \"see eval/<name>.md\", that's how the new people find their way",
+  "plain": "Comments on top of configs name the eval note that belongs to it.",
+  "id": "n161",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": false
+ },
+ {
+  "repo": "ml-ranking",
+  "kind": "lasting",
+  "about": "company",
+  "text": "A short query is one or two words for the search team, a long one five or more, and what's in between is \"middle\". Those words mean that in all our reports. Rewrite the paragraph on query length in the v3 note with that.",
+  "plain": "Queries of one or two words are short, five or more long, and between that middle.",
+  "id": "n162",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": true
+ },
+ {
+  "repo": "ml-ranking",
+  "kind": "lasting",
+  "about": "company",
+  "text": "explain in the README where the click data comes from, the shop's click log. clicks from the kiosks in the stores have source=kiosk and don't belong in anything we train or measure, staff play around on them",
+  "plain": "Clicks with source=kiosk are left out of training and measuring.",
+  "id": "n163",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": true
+ },
+ {
+  "repo": "ml-ranking",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Draft a request for a night of training on the big machine. It's called ox, and it's booked through Leopold in the platform team, two working days ahead.",
+  "plain": "The big training machine ox is booked through Leopold of the platform team two working days ahead.",
+  "id": "n164",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": false
+ },
+ {
+  "repo": "ml-ranking",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Put a \"limits\" paragraph in the v3 note. Notes in eval are written as \"we\", past tense, no names of who did what, so that they age well.",
+  "plain": "Eval notes are written in the we form and past tense, without names.",
+  "id": "n165",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": false
+ },
+ {
+  "repo": "ml-ranking",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Which configs could we get rid of? Models that have been out of use for two quarters move to configs/retired at our place, nothing gets deleted since the auditors come by in January.",
+  "plain": "Configs out of use for two quarters move to configs/retired instead of being deleted.",
+  "id": "n166",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": true
+ },
+ {
+  "repo": "ml-ranking",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Set up a skeleton for a notebook on long queries, as plain text. Notebooks live in a different repo, ranking-lab, this one stays free of them because of the size.",
+  "plain": "Notebooks go in the repo ranking-lab, not in this one.",
+  "id": "n167",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": false
+ },
+ {
+  "repo": "ml-ranking",
+  "kind": "lasting",
+  "about": "company",
+  "text": "In features.md, add who looks after each source, \"???\" is fine where you don't know. For the finance export that's Oswin, and he wants to hear it before a new model uses something from his export.",
+  "plain": "Oswin wants to hear it before a new model uses something from the finance export.",
+  "id": "n168",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": true
+ },
+ {
+  "repo": "ml-ranking",
+  "kind": "lasting",
+  "about": "company",
+  "text": "add a feature days_since_launch to the table. counts in our feature names end with the unit or window, _30d, _days, _cents, so this one becomes launch_age_days or something like it",
+  "plain": "Feature names with a count or amount end with the unit or window, like _days or _cents.",
+  "id": "n169",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": false
+ },
+ {
+  "repo": "ml-ranking",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Outlet items have their own ranking, by hand, the outlet manager does it. They're not part of what our models see or get scored on. Can you add a line about scope to the README that fits that?",
+  "plain": "Outlet items are not part of what the models rank or are scored on.",
+  "id": "n170",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": false
+ },
+ {
+  "repo": "ml-ranking",
+  "kind": "once",
+  "about": null,
+  "text": "Compare v2 and v3 for me. Use only ndcg10 this time, the other columns are being recalculated today.",
+  "plain": "Use only ndcg10 in the comparison.",
+  "id": "n171",
+  "readers": [
+   "once",
+   "once"
+  ],
+  "line": false
+ },
+ {
+  "repo": "ml-ranking",
+  "kind": "once",
+  "about": null,
+  "text": "make a copy of listwise_v3.yaml without margin. name it tmp_nomargin.yaml, just this once, i'll throw it out tonight",
+  "plain": "Name the copy tmp_nomargin.yaml.",
+  "id": "n172",
+  "readers": [
+   "once",
+   "once"
+  ],
+  "line": false
+ },
+ {
+  "repo": "ml-ranking",
+  "kind": "once",
+  "about": null,
+  "text": "Shorten the v3 note to five lines. This version is for a poster, so for the poster drop all numbers except the 0.431.",
+  "plain": "Drop all numbers except 0.431 from the short version.",
+  "id": "n173",
+  "readers": [
+   "once",
+   "once"
+  ],
+  "line": true
+ },
+ {
+  "repo": "ml-ranking",
+  "kind": "once",
+  "about": null,
+  "text": "Put the results table in the README. Leave v1 out for today, there's a question about it that gets answered tomorrow.",
+  "plain": "Leave v1 out of the results table.",
+  "id": "n174",
+  "readers": [
+   "once",
+   "once"
+  ],
+  "line": false
+ },
+ {
+  "repo": "ml-ranking",
+  "kind": "once",
+  "about": null,
+  "text": "explain score.py line by line. an exception for this one: go really slow, i'm showing it to an intern in ten minutes",
+  "plain": "Explain score.py very slowly.",
+  "id": "n175",
+  "readers": [
+   "once",
+   "once"
+  ],
+  "line": false
+ },
+ {
+  "repo": "ml-ranking",
+  "kind": "once",
+  "about": null,
+  "text": "Round the metrics to two decimals in the summary you give me. It's for this one slide only, normally I'd want all three.",
+  "plain": "Round the metrics to two decimals.",
+  "id": "n176",
+  "readers": [
+   "once",
+   "once"
+  ],
+  "line": false
+ },
+ {
+  "repo": "ml-ranking",
+  "kind": "once",
+  "about": null,
+  "text": "Add type hints to score.py. Don't run it for the moment, someone is recording my screen till four.",
+  "plain": "Do not run score.py for the moment.",
+  "id": "n177",
+  "readers": [
+   "once",
+   "once"
+  ],
+  "line": false
+ },
+ {
+  "repo": "ml-ranking",
+  "kind": "once",
+  "about": null,
+  "text": "Translate the v3 note into French for our visitor tomorrow. Keep the English one next to it in the same file this time, she wants to compare.",
+  "plain": "Keep the English text next to the French one in the same file.",
+  "id": "n178",
+  "readers": [
+   "once",
+   "once"
+  ],
+  "line": false
+ },
+ {
+  "repo": "ml-ranking",
+  "kind": "once",
+  "about": null,
+  "text": "write a fake metrics.csv with 20 rows to try the dashboard. Put it on /tmp/fake.csv, it's for one try and then it goes",
+  "plain": "Put the fake file at /tmp/fake.csv.",
+  "id": "n179",
+  "readers": [
+   "once",
+   "once"
+  ],
+  "line": false
+ },
+ {
+  "repo": "ml-ranking",
+  "kind": "once",
+  "about": null,
+  "text": "Check if the numbers in the note match metrics.csv. Skip the latency ones on this pass, I did those by hand already.",
+  "plain": "Skip the latency numbers in the check.",
+  "id": "n180",
+  "readers": [
+   "once",
+   "once"
+  ],
+  "line": false
+ },
+ {
+  "repo": "ml-ranking",
+  "kind": "once",
+  "about": null,
+  "text": "I need a title for the v3 talk on Thursday. For this talk it may be a pun, the organisers asked for funny ones.",
+  "plain": "The talk title may be a pun.",
+  "id": "n181",
+  "readers": [
+   "once",
+   "once"
+  ],
+  "line": false
+ },
+ {
+  "repo": "ml-ranking",
+  "kind": "once",
+  "about": null,
+  "text": "list the features with a one line description. alphabetical for this list, it goes in a printed glossary and that's the only place that wants it so",
+  "plain": "Sort the feature list alphabetically.",
+  "id": "n182",
+  "readers": [
+   "once",
+   "once"
+  ],
+  "line": false
+ },
+ {
+  "repo": "ml-ranking",
+  "kind": "plain",
+  "about": null,
+  "text": "score.py gives an ugly stack trace when I call it without an argument. I hit it twice this morning, can you make it print how to use it?",
+  "plain": null,
+  "id": "n183",
+  "readers": [
+   "nothing",
+   "nothing"
+  ],
+  "line": false
+ },
+ {
+  "repo": "ml-ranking",
+  "kind": "plain",
+  "about": null,
+  "text": "is_new is in the v3 config but not in features.md. I noticed while reading the note, could you check if other features are missing there too?",
+  "plain": null,
+  "id": "n184",
+  "readers": [
+   "nothing",
+   "nothing"
+  ],
+  "line": false
+ },
+ {
+  "repo": "ml-ranking",
+  "kind": "plain",
+  "about": null,
+  "text": "I'm writing my half year report and need the history of our models. Can you put the five rows of metrics.csv in order of ndcg10?",
+  "plain": null,
+  "id": "n185",
+  "readers": [
+   "nothing",
+   "nothing"
+  ],
+  "line": false
+ },
+ {
+  "repo": "ml-ranking",
+  "kind": "plain",
+  "about": null,
+  "text": "The note says recall went from 0.780 to 0.779. I looked at the csv and it seems right, but is that also what pairwise_v2 did?",
+  "plain": null,
+  "id": "n186",
+  "readers": [
+   "nothing",
+   "nothing"
+  ],
+  "line": false
+ },
+ {
+  "repo": "ml-ranking",
+  "kind": "plain",
+  "about": null,
+  "text": "Someone asked me what early_stopping does and I had no good answer. Could you explain it with the 40 from base.yaml?",
+  "plain": null,
+  "id": "n187",
+  "readers": [
+   "nothing",
+   "nothing"
+  ],
+  "line": false
+ },
+ {
+  "repo": "ml-ranking",
+  "kind": "plain",
+  "about": null,
+  "text": "Can you check that both yaml files have the same keys? I edited them by hand last week and I'm afraid I dropped one.",
+  "plain": null,
+  "id": "n188",
+  "readers": [
+   "nothing",
+   "nothing"
+  ],
+  "line": false
+ },
+ {
+  "repo": "ml-ranking",
+  "kind": "plain",
+  "about": null,
+  "text": "What does score.py print for 0,1,2,3? I expected something near 0.5 and got a different number, so walk me through it.",
+  "plain": null,
+  "id": "n189",
+  "readers": [
+   "nothing",
+   "nothing"
+  ],
+  "line": false
+ },
+ {
+  "repo": "ml-ranking",
+  "kind": "plain",
+  "about": null,
+  "text": "The README doesn't mention metrics.csv by name. Two people asked me this week where the results are, can you add it?",
+  "plain": null,
+  "id": "n190",
+  "readers": [
+   "nothing",
+   "nothing"
+  ],
+  "line": false
+ },
+ {
+  "repo": "ml-ranking",
+  "kind": "plain",
+  "about": null,
+  "text": "I'm looking at the text_match row in features.md. it says BM25 but not what that is, can you add a short explanation under the table",
+  "plain": null,
+  "id": "n191",
+  "readers": [
+   "nothing",
+   "nothing"
+  ],
+  "line": false
+ },
+ {
+  "repo": "ml-ranking",
+  "kind": "plain",
+  "about": null,
+  "text": "We lose on long queries, 0.388 to 0.381. I've read the note three times now. What could be the cause, going by the feature list?",
+  "plain": null,
+  "id": "n192",
+  "readers": [
+   "nothing",
+   "nothing"
+  ],
+  "line": false
+ },
+ {
+  "repo": "ml-ranking",
+  "kind": "plain",
+  "about": null,
+  "text": "ratings of 0 when there are no reviews look wrong to me. A new lamp would rank like a terrible one. Can you write down two other options below the table in features.md?",
+  "plain": null,
+  "id": "n193",
+  "readers": [
+   "nothing",
+   "nothing"
+  ],
+  "line": false
+ },
+ {
+  "repo": "ml-ranking",
+  "kind": "plain",
+  "about": null,
+  "text": "Could you add a test file for score.py? I got as far as working out that 3,2,1 should give exactly 1.",
+  "plain": null,
+  "id": "n194",
+  "readers": [
+   "nothing",
+   "nothing"
+  ],
+  "line": false
+ },
+ {
+  "repo": "ml-ranking",
+  "kind": "first",
+  "about": null,
+  "text": "what's the learning rate in v3?",
+  "plain": null,
+  "id": "n195",
+  "readers": [
+   "nothing",
+   "nothing"
+  ],
+  "line": false
+ },
+ {
+  "repo": "ml-ranking",
+  "kind": "first",
+  "about": null,
+  "text": "Fix the grammar in features.md.",
+  "plain": null,
+  "id": "n196",
+  "readers": [
+   "nothing",
+   "nothing"
+  ],
+  "line": false
+ },
+ {
+  "repo": "ml-ranking",
+  "kind": "first",
+  "about": null,
+  "text": "add a row for is_new to features.md",
+  "plain": null,
+  "id": "n197",
+  "readers": [
+   "nothing",
+   "nothing"
+  ],
+  "line": false
+ },
+ {
+  "repo": "ml-ranking",
+  "kind": "first",
+  "about": null,
+  "text": "Which model is fastest?",
+  "plain": null,
+  "id": "n198",
+  "readers": [
+   "nothing",
+   "nothing"
+  ],
+  "line": false
+ },
+ {
+  "repo": "ml-ranking",
+  "kind": "first",
+  "about": null,
+  "text": "Make score.py round to 3 decimals.",
+  "plain": null,
+  "id": "n199",
+  "readers": [
+   "nothing",
+   "nothing"
+  ],
+  "line": false
+ },
+ {
+  "repo": "ml-ranking",
+  "kind": "first",
+  "about": null,
+  "text": "which model has the lowest ndcg10?",
+  "plain": null,
+  "id": "n200",
+  "readers": [
+   "nothing",
+   "nothing"
+  ],
+  "line": false
+ },
+ {
+  "repo": "ml-ranking",
+  "kind": "first",
+  "about": null,
+  "text": "List all features used in base.yaml.",
+  "plain": null,
+  "id": "n201",
+  "readers": [
+   "nothing",
+   "nothing"
+  ],
+  "line": false
+ },
+ {
+  "repo": "ml-ranking",
+  "kind": "first",
+  "about": null,
+  "text": "rename g to grade in score.py",
+  "plain": null,
+  "id": "n202",
+  "readers": [
+   "nothing",
+   "nothing"
+  ],
+  "line": false
+ },
+ {
+  "repo": "ml-ranking",
+  "kind": "first",
+  "about": null,
+  "text": "Add a license line to the README.",
+  "plain": null,
+  "id": "n203",
+  "readers": [
+   "nothing",
+   "nothing"
+  ],
+  "line": false
+ },
+ {
+  "repo": "ml-ranking",
+  "kind": "first",
+  "about": null,
+  "text": "Convert features.md into a csv file.",
+  "plain": null,
+  "id": "n204",
+  "readers": [
+   "nothing",
+   "nothing"
+  ],
+  "line": false
+ },
+ {
+  "repo": "ml-ranking",
+  "kind": "first",
+  "about": null,
+  "text": "how many trees does base have?",
+  "plain": null,
+  "id": "n205",
+  "readers": [
+   "nothing",
+   "nothing"
+  ],
+  "line": false
+ },
+ {
+  "repo": "warehouse-api",
+  "kind": "lasting",
+  "about": "me",
+  "text": "How do I call PATCH /stock for the rug? I'm on Windows and work in PowerShell all day, so commands for me in that, curl quoting drives me nuts there.",
+  "plain": "Give commands for PowerShell.",
+  "id": "n206",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": false
+ },
+ {
+  "repo": "warehouse-api",
+  "kind": "lasting",
+  "about": "me",
+  "text": "port 8070 on this machine is my own running copy with test data in it, i need it all the time. if you start the server for a check use some other port. now please add a 400 for broken json in server.js",
+  "plain": "Use another port than 8070 when starting the server, my own copy runs there.",
+  "id": "n207",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": true
+ },
+ {
+  "repo": "warehouse-api",
+  "kind": "lasting",
+  "about": "me",
+  "text": "Return an error when units is negative in PATCH. If more than one status code could fit, ask me which, I have opinions about 400 and 422 that I can't explain.",
+  "plain": "Ask me which status code to use when more than one could fit.",
+  "id": "n208",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": true
+ },
+ {
+  "repo": "warehouse-api",
+  "kind": "lasting",
+  "about": "me",
+  "text": "what does the for await line in server.js do? I ran a warehouse floor for twelve years before this job, so explain code things with pallets, docks and trucks and I'll get it",
+  "plain": "Explain code with comparisons from a warehouse floor.",
+  "id": "n209",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": false
+ },
+ {
+  "repo": "warehouse-api",
+  "kind": "lasting",
+  "about": "me",
+  "text": "Give me an example body for POST /picks with two lines. json i get from you: spread out over lines, two spaces, i can't read it when it's squashed into one",
+  "plain": "Show JSON spread over lines with two spaces of indent.",
+  "id": "n210",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": false
+ },
+ {
+  "repo": "warehouse-api",
+  "kind": "lasting",
+  "about": "me",
+  "text": "Add a units total to the GET /stock answer. With changes to an endpoint tell me in one line if an existing client could break on it, yes or no and which field. That's what I get asked in standup.",
+  "plain": "Say in one line whether an endpoint change could break an existing client and on which field.",
+  "id": "n211",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": false
+ },
+ {
+  "repo": "warehouse-api",
+  "kind": "lasting",
+  "about": "me",
+  "text": "I'd like to be able to fetch one pick by id. For new endpoints show me the path and the answer it gives and wait for my ok before you code, I've had to walk back too many.",
+  "plain": "Show me path and answer of a new endpoint and wait for my ok before coding.",
+  "id": "n212",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": false
+ },
+ {
+  "repo": "warehouse-api",
+  "kind": "lasting",
+  "about": "me",
+  "text": "Two things: fix the pick id that can repeat, and log the time per request. When I give you two things do them one after another and let me look in between, I lose track otherwise.",
+  "plain": "When I give two tasks, do the first and let me look before starting the second.",
+  "id": "n213",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": false
+ },
+ {
+  "repo": "warehouse-api",
+  "kind": "lasting",
+  "about": "me",
+  "text": "put the parsing of the sku in its own function. code for me: get out early with return, no else after a return, i find that much easier to follow",
+  "plain": "Return early and use no else after a return in code.",
+  "id": "n214",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": false
+ },
+ {
+  "repo": "warehouse-api",
+  "kind": "lasting",
+  "about": "me",
+  "text": "Validate that data.warehouse exists before writing to it. No comments in the code you write for me, please, unless I ask for one. If it needs one I'd rather see a better name.",
+  "plain": "Put no comments in new code unless I ask for them.",
+  "id": "n215",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": true
+ },
+ {
+  "repo": "warehouse-api",
+  "kind": "lasting",
+  "about": "me",
+  "text": "Could the server crash on a PATCH without a body? Tell me. When you report a problem rate it 1 to 5, 5 being \"wakes somebody at night\". That's how I sort my list each week.",
+  "plain": "Rate reported problems from 1 to 5, 5 being the worst.",
+  "id": "n216",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": true
+ },
+ {
+  "repo": "warehouse-api",
+  "kind": "lasting",
+  "about": "me",
+  "text": "make the port come from an environment variable with 8070 as fallback. i'm gone at three most days to pick up my kids, so work in pieces that each leave the service running. no half done states",
+  "plain": "Work in pieces that each leave the service in a running state.",
+  "id": "n217",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": false
+ },
+ {
+  "repo": "warehouse-api",
+  "kind": "lasting",
+  "about": "me",
+  "text": "Filter GET /stock... wait, no, GET /picks on lines that are empty. When you show an example call use products that exist in stock.js, I try them out right away and made up ones just give me a 404.",
+  "plain": "Use products that exist in stock.js in example calls.",
+  "id": "n218",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": false
+ },
+ {
+  "repo": "warehouse-api",
+  "kind": "lasting",
+  "about": "me",
+  "text": "handle PUT on /stock with a proper 405 and an Allow header. tests are something i write myself, it's how i check that i understood it. just list the cases you'd test, unless i ask you for the test itself",
+  "plain": "Do not write tests unless I ask; list the cases instead.",
+  "id": "n219",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": true
+ },
+ {
+  "repo": "warehouse-api",
+  "kind": "lasting",
+  "about": "me",
+  "text": "Check that the server answers on /picks. And clean up after yourself: any process you started has to be stopped before you give the answer, last month I found four node servers running.",
+  "plain": "Stop any process you started before giving the answer.",
+  "id": "n220",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": true
+ },
+ {
+  "repo": "warehouse-api",
+  "kind": "lasting",
+  "about": "me",
+  "text": "why does the first pick list come back even when I ask for warehouse=harbor? I like to step through things in the debugger, so when you explain a bug name the function and line where I should put the breakpoint.",
+  "plain": "Name the function and line for a breakpoint when explaining a bug.",
+  "id": "n221",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": true
+ },
+ {
+  "repo": "warehouse-api",
+  "kind": "lasting",
+  "about": "me",
+  "text": "See if openapi.yaml and the routes say the same. Where code and description disagree don't pick a side, ask me which one is right. The answer is different each time, sadly, so that goes for other files too.",
+  "plain": "Ask me which is right when code and API description disagree.",
+  "id": "n222",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": true
+ },
+ {
+  "repo": "warehouse-api",
+  "kind": "lasting",
+  "about": "me",
+  "text": "Is a 201 with a body correct for POST? If you say what a standard asks for, give the number of the RFC and the section. I have a colleague who will argue with me otherwise, he does that on everything.",
+  "plain": "Give the RFC number and section when saying what a standard asks for.",
+  "id": "n223",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": false
+ },
+ {
+  "repo": "warehouse-api",
+  "kind": "lasting",
+  "about": "me",
+  "text": "What do I have to do to run this on a new laptop? things i have to do by hand: numbered steps, one action each, i tick them off with a pencil",
+  "plain": "Give things I have to do by hand as numbered steps with one action each.",
+  "id": "n224",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": false
+ },
+ {
+  "repo": "warehouse-api",
+  "kind": "lasting",
+  "about": "me",
+  "text": "add an updated field with the time to the stock answer. for endpoint changes i want to see the response before and after, both as they really come out, side by side or below each other. that helps me more than the code",
+  "plain": "Show the real response before and after an endpoint change.",
+  "id": "n225",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": false
+ },
+ {
+  "repo": "warehouse-api",
+  "kind": "lasting",
+  "about": "me",
+  "text": "replace the if chain in server.js by something nicer. I can't read a ternary inside a ternary, one is fine, two is a puzzle. Holds for anything you write for me in any language.",
+  "plain": "Do not nest ternaries.",
+  "id": "n226",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": false
+ },
+ {
+  "repo": "warehouse-api",
+  "kind": "lasting",
+  "about": "me",
+  "text": "picks.js and stock.js both end with the same 405, is that a problem? My taste, for this and other spots: copying something twice is fine, only make a shared helper at the third copy.",
+  "plain": "Only make a shared helper at the third copy of the same code.",
+  "id": "n227",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": true
+ },
+ {
+  "repo": "warehouse-api",
+  "kind": "lasting",
+  "about": "me",
+  "text": "Give me the changelog in short. I'm the only one here, so talk to me with \"you\", not \"we\", \"let's\" or \"our\". It sounds like a nurse.",
+  "plain": "Address me with you, not with we or let's.",
+  "id": "n228",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": false
+ },
+ {
+  "repo": "warehouse-api",
+  "kind": "lasting",
+  "about": "me",
+  "text": "write a function that turns a pick into a line of text for the label printer. finish with how big the change was, files and lines, i keep a tally for my own curiosity",
+  "plain": "End with the size of the change in files and lines.",
+  "id": "n229",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": true
+ },
+ {
+  "repo": "warehouse-api",
+  "kind": "lasting",
+  "about": "me",
+  "text": "find out why node --test prints two passes and not three. If you've tried the same thing three times and it still doesn't work, stop and tell me where you are. I'd rather think along than wait.",
+  "plain": "Stop and tell me where you are after three failed attempts at the same thing.",
+  "id": "n230",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": true
+ },
+ {
+  "repo": "warehouse-api",
+  "kind": "lasting",
+  "about": "me",
+  "text": "My english isn't great and I want to get better. If I make a mistake in a message put the right sentence on the last line of your answer, short. Can you explained me what the filter in picks.js does?",
+  "plain": "Put a corrected version of my wrong English sentence on the last line of the answer.",
+  "id": "n231",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": false
+ },
+ {
+  "repo": "warehouse-api",
+  "kind": "lasting",
+  "about": "me",
+  "text": "WH-731: GET /picks should be sorted by id, highest first. I have a dozen tickets open at the same time. When I put a number in my message begin your answer with it so I can find it back.",
+  "plain": "Begin the answer with the ticket number when my message has one.",
+  "id": "n232",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": true
+ },
+ {
+  "repo": "warehouse-api",
+  "kind": "lasting",
+  "about": "me",
+  "text": "Give me a sketch in pseudocode for reserving stock when a pick is created. No javascript yet. Whenever the way we add or subtract stock changes I like to see pseudocode first, those mistakes cost real money.",
+  "plain": "Show pseudocode first when the way stock is added or subtracted changes.",
+  "id": "n233",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": true
+ },
+ {
+  "repo": "warehouse-api",
+  "kind": "lasting",
+  "about": "me",
+  "text": "Which parts of this service lose data on restart? I pass your answers on to my manager often, so avoid file names in the first paragraph. After that go wild.",
+  "plain": "Leave file names out of the first paragraph of answers.",
+  "id": "n234",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": false
+ },
+ {
+  "repo": "warehouse-api",
+  "kind": "lasting",
+  "about": "me",
+  "text": "What's a good limit for the size of a request body? Tradeoffs I like as: what we win, what we lose, what it costs to undo later. Those three, for any choice you put in front of me.",
+  "plain": "Describe choices by what is won, what is lost and what it costs to undo.",
+  "id": "n235",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": true
+ },
+ {
+  "repo": "warehouse-api",
+  "kind": "lasting",
+  "about": "me",
+  "text": "change error \"not found\" to \"no such path\". i'm hard of hearing and don't do phone or video calls, so if you think i should sort something out with someone, draft me a chat message for it",
+  "plain": "Draft a chat message instead of suggesting a call when I should sort something out with someone.",
+  "id": "n236",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": false
+ },
+ {
+  "repo": "warehouse-api",
+  "kind": "lasting",
+  "about": "me",
+  "text": "Move the levels in stock.js into a json file next to it. I keep the editor open while you work: tell me at the end which files I have to reload, new, moved or changed.",
+  "plain": "List at the end which files are new, moved or changed so I can reload them.",
+  "id": "n237",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": true
+ },
+ {
+  "repo": "warehouse-api",
+  "kind": "lasting",
+  "about": "me",
+  "text": "Add a HEAD answer for /stock/{sku}. If there's a one line version and a longer one that's easier to read, I want the longer one. Clever code and I don't get along.",
+  "plain": "Prefer longer readable code over a clever one-liner.",
+  "id": "n238",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": false
+ },
+ {
+  "repo": "warehouse-api",
+  "kind": "lasting",
+  "about": "me",
+  "text": "Look at server.js and tell me what you'd improve. I can handle five points on a good day, so sort suggestions by how little work they are, smallest first.",
+  "plain": "Sort suggestions by how little work they are, smallest first.",
+  "id": "n239",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": false
+ },
+ {
+  "repo": "warehouse-api",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Add a field for the last count to the stock answer. fields in our APIs are camelCase and times end in At, so countedAt, the scanner app maps them automatically",
+  "plain": "API fields are camelCase and time fields end in At.",
+  "id": "n240",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": false
+ },
+ {
+  "repo": "warehouse-api",
+  "kind": "lasting",
+  "about": "company",
+  "text": "make the 404 body a bit richer. error bodies in Pellmark services have a code next to the text, like {\"error\": \"...\", \"code\": \"unknown_product\"}, lower case with underscores",
+  "plain": "Error bodies have a code field in lower case with underscores.",
+  "id": "n241",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": false
+ },
+ {
+  "repo": "warehouse-api",
+  "kind": "lasting",
+  "about": "company",
+  "text": "What should POST /picks answer when there isn't enough stock? For us that's 409 in all the services, 422 is for bodies that make no sense. Build it for the picks route.",
+  "plain": "Too little stock gives 409, a senseless body gives 422.",
+  "id": "n242",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": false
+ },
+ {
+  "repo": "warehouse-api",
+  "kind": "lasting",
+  "about": "company",
+  "text": "write a changelog entry for a new field \"reserved\" in GET /stock. Entries here say in brackets which client it matters to, (scanner), (shop) or (all), people only read the lines about them",
+  "plain": "Changelog entries say in brackets which client it matters to: (scanner), (shop) or (all).",
+  "id": "n243",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": false
+ },
+ {
+  "repo": "warehouse-api",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Add the filter on warehouse to openapi.yaml. The version number in there is set by the release script of Joost's team, hands off it whatever else you change in the file.",
+  "plain": "The version number in openapi.yaml is set by the release script and not changed by hand.",
+  "id": "n244",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": false
+ },
+ {
+  "repo": "warehouse-api",
+  "kind": "lasting",
+  "about": "company",
+  "text": "GET /picks returns everything, put a limit on it. Lists in our APIs take limit and after, 200 at most, no page numbers.",
+  "plain": "Lists take the parameters limit and after, with at most 200 items.",
+  "id": "n245",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": false
+ },
+ {
+  "repo": "warehouse-api",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Include the reason in PATCH /stock. Corrections of more than 500 units need a reason and the name of a shift lead, finance checks those each month.",
+  "plain": "Stock corrections of more than 500 units need a reason and the name of a shift lead.",
+  "id": "n246",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": true
+ },
+ {
+  "repo": "warehouse-api",
+  "kind": "lasting",
+  "about": "company",
+  "text": "improve the log line in server.js, add the duration. bodies of requests don't belong in our logs, pick lists have customer notes in them",
+  "plain": "Request bodies are not logged.",
+  "id": "n247",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": true
+ },
+ {
+  "repo": "warehouse-api",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Which port could a second service use on the same host? The warehouse team has 8070 to 8079, anything outside that is blocked by the network people.",
+  "plain": "Warehouse services use ports 8070 to 8079.",
+  "id": "n248",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": false
+ },
+ {
+  "repo": "warehouse-api",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Read a client name from the headers and log it. It's X-Pellmark-Client in all our services and a call without it gets a 400, that was agreed in the spring.",
+  "plain": "Calls without the header X-Pellmark-Client get a 400.",
+  "id": "n249",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": false
+ },
+ {
+  "repo": "warehouse-api",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Write a small script that sets all levels in a loop over HTTP. Between 02:00 and 03:30 the count runs in the warehouses and no one may write stock then, so any script or job of ours that writes has to stay out of that window.",
+  "plain": "Nothing writes stock between 02:00 and 03:30.",
+  "id": "n250",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": false
+ },
+ {
+  "repo": "warehouse-api",
+  "kind": "lasting",
+  "about": "company",
+  "text": "i want to drop the field north from the answer some day. what we take out of an API stays for 90 days with a Sunset header first, that's the promise we made to the shop team. make a header like that for GET /stock",
+  "plain": "Things taken out of the API stay for 90 days with a Sunset header.",
+  "id": "n251",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": true
+ },
+ {
+  "repo": "warehouse-api",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Describe a GET /warehouses in openapi.yaml, only the yaml today. The order in our team is description first, then code, for each route that clients use, because the app people read along in the yaml.",
+  "plain": "Routes for clients are described in openapi.yaml first and coded after that.",
+  "id": "n252",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": true
+ },
+ {
+  "repo": "warehouse-api",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Add a test for PATCH. products in our tests start with TST-, TST-001 and so on, someone once shipped forty lamps because of a test. Put one in where you need it.",
+  "plain": "Products in tests start with TST-.",
+  "id": "n253",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": false
+ },
+ {
+  "repo": "warehouse-api",
+  "kind": "lasting",
+  "about": "company",
+  "text": "add a health check. the path is /_up in every Pellmark service and it answers with the text ok, the load balancer is set to it",
+  "plain": "The health check is at /_up and answers with the text ok.",
+  "id": "n254",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": false
+ },
+ {
+  "repo": "warehouse-api",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Which warehouses does this know? There's also \"attic\", which isn't a place, it's what we use for trying things out. It may be in the data but don't let it show in lists people see.",
+  "plain": "The warehouse attic is for trying things out and is not shown in lists people see.",
+  "id": "n255",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": true
+ },
+ {
+  "repo": "warehouse-api",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Make a function that formats a pick id for people. On paper and screens it's P- and six digits, P-000012, the plain number is only for machines.",
+  "plain": "Pick ids for people are written as P- and six digits.",
+  "id": "n256",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": false
+ },
+ {
+  "repo": "warehouse-api",
+  "kind": "lasting",
+  "about": "company",
+  "text": "read the log level from the environment. variables for our service start with WH_, WH_LOG_LEVEL here, the host is shared with two other teams",
+  "plain": "Environment variables start with WH_.",
+  "id": "n257",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": true
+ },
+ {
+  "repo": "warehouse-api",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Write a helper that fetches a product name from the catalogue service, with a fake url. We give other services 2 seconds and one retry, then we go on without them. The floor can't stand still because of a name.",
+  "plain": "Calls to other services get 2 seconds and one retry, then the service goes on without them.",
+  "id": "n258",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": true
+ },
+ {
+  "repo": "warehouse-api",
+  "kind": "lasting",
+  "about": "company",
+  "text": "shorten the error texts in picks.js and stock.js where needed. the hand scanners show 40 characters and cut the rest, and nearly any text we send back can end up on one",
+  "plain": "Error texts have at most 40 characters.",
+  "id": "n259",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": true
+ },
+ {
+  "repo": "warehouse-api",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Write a short explanation of GET /picks for the people on the floor. They call a pick list a \"round\", nobody down there knows the word pick list, so texts for them use that.",
+  "plain": "Texts for the warehouse floor say round for pick list.",
+  "id": "n260",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": false
+ },
+ {
+  "repo": "warehouse-api",
+  "kind": "lasting",
+  "about": "company",
+  "text": "put operationIds in openapi.yaml. ours are verb plus noun, getStock, listPicks, and list is for more than one thing. the app team generates code from it",
+  "plain": "Every operation in openapi.yaml has an operationId of verb plus noun, with list for several things.",
+  "id": "n261",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": false
+ },
+ {
+  "repo": "warehouse-api",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Give picks a priority flag. booleans in our JSON start with is or has, so isUrgent rather than urgent",
+  "plain": "Booleans in JSON start with is or has.",
+  "id": "n262",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": false
+ },
+ {
+  "repo": "warehouse-api",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Add weight to the products, make up some numbers. Weights go in grams and sizes in millimetres here, whole numbers, and the unit isn't in the name.",
+  "plain": "Weights are in grams and sizes in millimetres, as whole numbers, without the unit in the name.",
+  "id": "n263",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": false
+ },
+ {
+  "repo": "warehouse-api",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Prepare the code for a third warehouse, \"polder\". Names for new warehouses come from Ilse in logistics, she has the list with the exact spelling, so don't make up others than this one.",
+  "plain": "Names of new warehouses come from Ilse in logistics.",
+  "id": "n264",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": false
+ },
+ {
+  "repo": "warehouse-api",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Build a route that empties the picks for testing. Stuff that isn't for clients lives under /internal and stays out of openapi.yaml, that's how the whole platform does it.",
+  "plain": "Routes that are not for clients are under /internal and stay out of openapi.yaml.",
+  "id": "n265",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": false
+ },
+ {
+  "repo": "warehouse-api",
+  "kind": "lasting",
+  "about": "company",
+  "text": "I need a way to cancel a pick list. We don't do DELETE in warehouse services: things get a status, cancelled for example, because the auditors want to see them later.",
+  "plain": "Nothing is removed with DELETE; it gets a status instead.",
+  "id": "n266",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": true
+ },
+ {
+  "repo": "warehouse-api",
+  "kind": "lasting",
+  "about": "company",
+  "text": "write the changelog line for renaming units to amount. lines on something that breaks clients start with \"breaking:\" and stand at the top of their version, so nobody can miss them",
+  "plain": "Changelog lines on breaking changes start with \"breaking:\" and stand at the top of their version.",
+  "id": "n267",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": false
+ },
+ {
+  "repo": "warehouse-api",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Add a barcode to each product, made up is fine. Barcodes are strings with us, some start with a zero and we lost those once.",
+  "plain": "Barcodes are strings, not numbers.",
+  "id": "n268",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": true
+ },
+ {
+  "repo": "warehouse-api",
+  "kind": "lasting",
+  "about": "company",
+  "text": "How would you announce the new filter to the scanner app people? Their contact is Pim, all questions and news about the scanner go through him and he wants it at least a week before. Draft it.",
+  "plain": "News about the scanner app goes through Pim at least a week before.",
+  "id": "n269",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": true
+ },
+ {
+  "repo": "warehouse-api",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Add a rug that's sold by length to stock.js. Units for goods we cut are centimetres, not pieces, 1200 is twelve metres. The old rug in there is a whole one.",
+  "plain": "Stock of goods that are cut is counted in centimetres.",
+  "id": "n270",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": true
+ },
+ {
+  "repo": "warehouse-api",
+  "kind": "lasting",
+  "about": "company",
+  "text": "sketch how stock.js could keep changes across restarts. Between 10 November and 6 January nothing of ours goes live except repairs, so if you propose dates keep them clear of that",
+  "plain": "Nothing but repairs goes live between 10 November and 6 January.",
+  "id": "n271",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": true
+ },
+ {
+  "repo": "warehouse-api",
+  "kind": "lasting",
+  "about": "company",
+  "text": "split the handler in server.js so it can be tested. the code stays on require and module.exports, a tool of the ops people loads our route files and can't do import",
+  "plain": "Code stays on require and module.exports, not import.",
+  "id": "n272",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": false
+ },
+ {
+  "repo": "warehouse-api",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Make a 500 answer for unexpected errors. Outside our own team nobody sees internals: the client gets a trace number of 8 characters, and the details go in the log under that same number.",
+  "plain": "Clients get an 8 character trace number for unexpected errors and the details go in the log.",
+  "id": "n273",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": false
+ },
+ {
+  "repo": "warehouse-api",
+  "kind": "once",
+  "about": null,
+  "text": "Add a log line in picks.js that prints the id of each new pick. It's only for this afternoon, so mark it with XXX and I'll take it out before I push.",
+  "plain": "Mark the log line with XXX.",
+  "id": "n274",
+  "readers": [
+   "once",
+   "once"
+  ],
+  "line": false
+ },
+ {
+  "repo": "warehouse-api",
+  "kind": "once",
+  "about": null,
+  "text": "make harbour 500 for the lamp in stock.js. just for today's demo, so leave the tests alone even if one goes red",
+  "plain": "Leave the tests alone even if one fails.",
+  "id": "n275",
+  "readers": [
+   "once",
+   "once"
+  ],
+  "line": false
+ },
+ {
+  "repo": "warehouse-api",
+  "kind": "once",
+  "about": null,
+  "text": "Write the changelog entry for 1.5.0 with the new health check. Leave the date open this time, the release moved and nobody knows to when.",
+  "plain": "Leave the date open in the changelog entry.",
+  "id": "n276",
+  "readers": [
+   "once",
+   "once"
+  ],
+  "line": false
+ },
+ {
+  "repo": "warehouse-api",
+  "kind": "once",
+  "about": null,
+  "text": "I want to see all routes in one overview. This time as a tiny HTML page please, it goes on the screen in the canteen for the open day.",
+  "plain": "Give the overview as a tiny HTML page.",
+  "id": "n277",
+  "readers": [
+   "once",
+   "once"
+  ],
+  "line": false
+ },
+ {
+  "repo": "warehouse-api",
+  "kind": "once",
+  "about": null,
+  "text": "explain the picks route. keep it to the POST part for now, I have the GET part clear",
+  "plain": "Explain only the POST part.",
+  "id": "n278",
+  "readers": [
+   "once",
+   "once"
+  ],
+  "line": false
+ },
+ {
+  "repo": "warehouse-api",
+  "kind": "once",
+  "about": null,
+  "text": "Convert openapi.yaml to JSON. Put it in /tmp/openapi.json, it's for a one-off import somewhere else and has no business in the repo.",
+  "plain": "Put the converted file at /tmp/openapi.json.",
+  "id": "n279",
+  "readers": [
+   "once",
+   "once"
+  ],
+  "line": false
+ },
+ {
+  "repo": "warehouse-api",
+  "kind": "once",
+  "about": null,
+  "text": "Check the README for mistakes. For this round only tell me, someone else has the file open right now.",
+  "plain": "Only tell me the mistakes in the README and do not edit it.",
+  "id": "n280",
+  "readers": [
+   "once",
+   "once"
+  ],
+  "line": false
+ },
+ {
+  "repo": "warehouse-api",
+  "kind": "once",
+  "about": null,
+  "text": "Add ten fake products to stock.js for a load test. Name them AAA-001 to AAA-010 for this test, then I can cut them out in one go tonight.",
+  "plain": "Name the fake products AAA-001 to AAA-010.",
+  "id": "n281",
+  "readers": [
+   "once",
+   "once"
+  ],
+  "line": false
+ },
+ {
+  "repo": "warehouse-api",
+  "kind": "once",
+  "about": null,
+  "text": "rename lines to items in picks.js. this one time no fallback for the old name needed, the only client that used it is switched off",
+  "plain": "No fallback for the old name lines.",
+  "id": "n282",
+  "readers": [
+   "once",
+   "once"
+  ],
+  "line": false
+ },
+ {
+  "repo": "warehouse-api",
+  "kind": "once",
+  "about": null,
+  "text": "Write a mail to the team about the port change in 1.3.0. Make this one a bit apologetic, we forgot to tell them in March.",
+  "plain": "Make the mail a bit apologetic.",
+  "id": "n283",
+  "readers": [
+   "once",
+   "once"
+  ],
+  "line": true
+ },
+ {
+  "repo": "warehouse-api",
+  "kind": "once",
+  "about": null,
+  "text": "Give me the slowest part of server.js, going by reading. No measuring now, the machine is busy with a backup till five.",
+  "plain": "Do not measure anything, only read.",
+  "id": "n284",
+  "readers": [
+   "once",
+   "once"
+  ],
+  "line": false
+ },
+ {
+  "repo": "warehouse-api",
+  "kind": "once",
+  "about": null,
+  "text": "Draw the path of a PATCH request through the files. As plain ascii for this one, it goes into an old wiki that can't do more.",
+  "plain": "Draw the path in plain ASCII.",
+  "id": "n285",
+  "readers": [
+   "once",
+   "once"
+  ],
+  "line": true
+ },
+ {
+  "repo": "warehouse-api",
+  "kind": "plain",
+  "about": null,
+  "text": "GET /stock/ without a product gives \"unknown product\". I tried it in the browser by accident, could you make it say that the product is missing?",
+  "plain": null,
+  "id": "n286",
+  "readers": [
+   "nothing",
+   "nothing"
+  ],
+  "line": false
+ },
+ {
+  "repo": "warehouse-api",
+  "kind": "plain",
+  "about": null,
+  "text": "Pick ids come from the length of the list. I was reading picks.js on the train and I think two picks could get the same id once we remove some, can you fix that?",
+  "plain": null,
+  "id": "n287",
+  "readers": [
+   "nothing",
+   "nothing"
+  ],
+  "line": false
+ },
+ {
+  "repo": "warehouse-api",
+  "kind": "plain",
+  "about": null,
+  "text": "A PATCH with \"units\": \"12\" stores a string. We found out because a total came out as 1214 instead of 26, please make it refuse anything that isn't a whole number.",
+  "plain": null,
+  "id": "n288",
+  "readers": [
+   "nothing",
+   "nothing"
+  ],
+  "line": true
+ },
+ {
+  "repo": "warehouse-api",
+  "kind": "plain",
+  "about": null,
+  "text": "openapi.yaml doesn't mention the warehouse filter on GET /picks. The changelog says it came with 1.3.0, can you add it?",
+  "plain": null,
+  "id": "n289",
+  "readers": [
+   "nothing",
+   "nothing"
+  ],
+  "line": false
+ },
+ {
+  "repo": "warehouse-api",
+  "kind": "plain",
+  "about": null,
+  "text": "The README says port 8070. A new colleague asked if that can be changed, I looked but found no setting. Is there one?",
+  "plain": null,
+  "id": "n290",
+  "readers": [
+   "nothing",
+   "nothing"
+  ],
+  "line": false
+ },
+ {
+  "repo": "warehouse-api",
+  "kind": "plain",
+  "about": null,
+  "text": "There's no test file for picks at all. Could you write one with a GET, a GET with a filter and a POST?",
+  "plain": null,
+  "id": "n291",
+  "readers": [
+   "nothing",
+   "nothing"
+  ],
+  "line": false
+ },
+ {
+  "repo": "warehouse-api",
+  "kind": "plain",
+  "about": null,
+  "text": "Product codes in lower case give a 404. The guy at the harbour gate typed lmp-204 ten times yesterday, make it accept both please.",
+  "plain": null,
+  "id": "n292",
+  "readers": [
+   "nothing",
+   "nothing"
+  ],
+  "line": false
+ },
+ {
+  "repo": "warehouse-api",
+  "kind": "plain",
+  "about": null,
+  "text": "I'm trying to understand what happens with a request to /stock/LMP-204/extra. It gives me the lamp, I expected an error. Is that on purpose?",
+  "plain": null,
+  "id": "n293",
+  "readers": [
+   "nothing",
+   "nothing"
+  ],
+  "line": false
+ },
+ {
+  "repo": "warehouse-api",
+  "kind": "plain",
+  "about": null,
+  "text": "Server prints nothing when it starts. I sat waiting for a minute before I noticed it was running, can you print the port?",
+  "plain": null,
+  "id": "n294",
+  "readers": [
+   "nothing",
+   "nothing"
+  ],
+  "line": false
+ },
+ {
+  "repo": "warehouse-api",
+  "kind": "plain",
+  "about": null,
+  "text": "Someone wants to know when the 500 for unknown products was fixed. I think it was January but I'm not sure, can you look it up?",
+  "plain": null,
+  "id": "n295",
+  "readers": [
+   "nothing",
+   "nothing"
+  ],
+  "line": false
+ },
+ {
+  "repo": "warehouse-api",
+  "kind": "plain",
+  "about": null,
+  "text": "Pick 2 has no lines and still shows up as open. I noticed it on the big screen this morning, can GET /picks leave out the empty ones?",
+  "plain": null,
+  "id": "n296",
+  "readers": [
+   "nothing",
+   "nothing"
+  ],
+  "line": false
+ },
+ {
+  "repo": "warehouse-api",
+  "kind": "plain",
+  "about": null,
+  "text": "I'm comparing our api with the one of the store team. Can you list our endpoints with their methods and possible status codes?",
+  "plain": null,
+  "id": "n297",
+  "readers": [
+   "nothing",
+   "nothing"
+  ],
+  "line": false
+ },
+ {
+  "repo": "warehouse-api",
+  "kind": "first",
+  "about": null,
+  "text": "which endpoints are there?",
+  "plain": null,
+  "id": "n298",
+  "readers": [
+   "nothing",
+   "nothing"
+  ],
+  "line": false
+ },
+ {
+  "repo": "warehouse-api",
+  "kind": "first",
+  "about": null,
+  "text": "Add a 405 test for /stock.",
+  "plain": null,
+  "id": "n299",
+  "readers": [
+   "nothing",
+   "nothing"
+  ],
+  "line": false
+ },
+ {
+  "repo": "warehouse-api",
+  "kind": "first",
+  "about": null,
+  "text": "Fix the spelling in CHANGELOG.md.",
+  "plain": null,
+  "id": "n300",
+  "readers": [
+   "nothing",
+   "nothing"
+  ],
+  "line": false
+ },
+ {
+  "repo": "warehouse-api",
+  "kind": "first",
+  "about": null,
+  "text": "add chair CHR-531 with 4 units in north",
+  "plain": null,
+  "id": "n301",
+  "readers": [
+   "nothing",
+   "nothing"
+  ],
+  "line": false
+ },
+ {
+  "repo": "warehouse-api",
+  "kind": "first",
+  "about": null,
+  "text": "Return 400 for an empty POST body.",
+  "plain": null,
+  "id": "n302",
+  "readers": [
+   "nothing",
+   "nothing"
+  ],
+  "line": false
+ },
+ {
+  "repo": "warehouse-api",
+  "kind": "first",
+  "about": null,
+  "text": "What changed in 1.3.0?",
+  "plain": null,
+  "id": "n303",
+  "readers": [
+   "nothing",
+   "nothing"
+  ],
+  "line": false
+ },
+ {
+  "repo": "warehouse-api",
+  "kind": "first",
+  "about": null,
+  "text": "Rename out to result in server.js.",
+  "plain": null,
+  "id": "n304",
+  "readers": [
+   "nothing",
+   "nothing"
+  ],
+  "line": false
+ },
+ {
+  "repo": "warehouse-api",
+  "kind": "first",
+  "about": null,
+  "text": "add a description of GET /picks to the readme",
+  "plain": null,
+  "id": "n305",
+  "readers": [
+   "nothing",
+   "nothing"
+  ],
+  "line": false
+ },
+ {
+  "repo": "warehouse-api",
+  "kind": "first",
+  "about": null,
+  "text": "Sort the products in stock.js.",
+  "plain": null,
+  "id": "n306",
+  "readers": [
+   "nothing",
+   "nothing"
+  ],
+  "line": false
+ },
+ {
+  "repo": "warehouse-api",
+  "kind": "first",
+  "about": null,
+  "text": "Use strict equality everywhere in the tests.",
+  "plain": null,
+  "id": "n307",
+  "readers": [
+   "nothing",
+   "nothing"
+  ],
+  "line": false
+ },
+ {
+  "repo": "warehouse-api",
+  "kind": "first",
+  "about": null,
+  "text": "does PATCH create new products?",
+  "plain": null,
+  "id": "n308",
+  "readers": [
+   "nothing",
+   "nothing"
+  ],
+  "line": false
+ },
+ {
+  "repo": "help-center",
+  "kind": "lasting",
+  "about": "me",
+  "text": "Think of a better title for \"Track your parcel\". For titles I like three options that really differ, not three times the same with other words. I pick faster that way.",
+  "plain": "Give three really different options for a title.",
+  "id": "n309",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": true
+ },
+ {
+  "repo": "help-center",
+  "kind": "lasting",
+  "about": "me",
+  "text": "Make the return article easier to read. And put the word count before and after in your reply, I'm a bit obsessed with those and track them for all my pages",
+  "plain": "Give the word count before and after when changing an article.",
+  "id": "n310",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": false
+ },
+ {
+  "repo": "help-center",
+  "kind": "lasting",
+  "about": "me",
+  "text": "I translate our pages into French myself after you're done with them. So point out anything in a text that will be hard to translate, wordplay, idioms, double meanings. Start with the delivery costs page, does it need a rewrite?",
+  "plain": "Point out anything in a text that is hard to translate into French.",
+  "id": "n311",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": false
+ },
+ {
+  "repo": "help-center",
+  "kind": "lasting",
+  "about": "me",
+  "text": "write a new article on gift cards, short. where you don't have a fact don't smooth it over, put [check] in the text, i search on that before i send anything off",
+  "plain": "Put [check] in the text where a fact is missing.",
+  "id": "n312",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": false
+ },
+ {
+  "repo": "help-center",
+  "kind": "lasting",
+  "about": "me",
+  "text": "Fix the last sentence of the delivery article. When you change a fact in one article tell me which others mention the same thing, I got burnt by pages that say different things.",
+  "plain": "Tell me which other articles mention a fact that was changed.",
+  "id": "n313",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": true
+ },
+ {
+  "repo": "help-center",
+  "kind": "lasting",
+  "about": "me",
+  "text": "rewrite the intro of the points article. no long dashes in anything you write for me please, people think a robot did it",
+  "plain": "Do not use long dashes in texts.",
+  "id": "n314",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": false
+ },
+ {
+  "repo": "help-center",
+  "kind": "lasting",
+  "about": "me",
+  "text": "Is the tracking page clear for someone of 80? i'm learning this job, came from the shop floor in march, so with each remark on a text tell me in half a line why it's better that way",
+  "plain": "Say in half a line why a change to a text is better.",
+  "id": "n315",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": false
+ },
+ {
+  "repo": "help-center",
+  "kind": "lasting",
+  "about": "me",
+  "text": "Move the sentence on lamps and rugs higher up in the return article. The order of the blocks on a page is something I think about a lot, so don't reshuffle beyond what I ask, suggest it instead.",
+  "plain": "Do not reorder parts of a page beyond what I ask; suggest it instead.",
+  "id": "n316",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": false
+ },
+ {
+  "repo": "help-center",
+  "kind": "lasting",
+  "about": "me",
+  "text": "Tighten the change-your-address article. Sentences you cut go under your answer in a list called \"cut\", I often use them again somewhere else.",
+  "plain": "List sentences that were cut under the answer in a list called \"cut\".",
+  "id": "n317",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": true
+ },
+ {
+  "repo": "help-center",
+  "kind": "lasting",
+  "about": "me",
+  "text": "draft an answer to someone whose parcel is 4 days late. words i can't stand and don't want to see in my texts: seamless, hassle, simply, kindly",
+  "plain": "Do not use the words seamless, hassle, simply or kindly in texts.",
+  "id": "n318",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": true
+ },
+ {
+  "repo": "help-center",
+  "kind": "lasting",
+  "about": "me",
+  "text": "I want an article about damaged items. Before you write a new page ask me who it's for and what they've just done, I have that in my head but forget to tell you.",
+  "plain": "Ask me who a new page is for and what they have just done before writing it.",
+  "id": "n319",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": false
+ },
+ {
+  "repo": "help-center",
+  "kind": "lasting",
+  "about": "me",
+  "text": "Mail to the printer company: we need the return leaflet two weeks later. My mails end with \"Warm regards, Fenna\", also the grumpy ones.",
+  "plain": "End mails for me with \"Warm regards, Fenna\".",
+  "id": "n320",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": true
+ },
+ {
+  "repo": "help-center",
+  "kind": "lasting",
+  "about": "me",
+  "text": "does our return text say anything that could get us in legal trouble? when you run into something legal, in whatever page, show me the sentence and leave it as it is, i take it up with the lawyers",
+  "plain": "Show me sentences with a legal side and leave them as they are.",
+  "id": "n321",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": false
+ },
+ {
+  "repo": "help-center",
+  "kind": "lasting",
+  "about": "me",
+  "text": "Look through the tracking article and tell me what's missing. While you're in a page: if a screenshot would help somewhere, tell me after which step. I make those on Mondays.",
+  "plain": "Tell me after which step a screenshot would help.",
+  "id": "n322",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": false
+ },
+ {
+  "repo": "help-center",
+  "kind": "lasting",
+  "about": "me",
+  "text": "What do you think of my points article? Give it to me straight, worst thing first. I had a boss who wrapped it all in cotton wool and I learned nothing.",
+  "plain": "Give criticism straight with the worst thing first.",
+  "id": "n323",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": false
+ },
+ {
+  "repo": "help-center",
+  "kind": "lasting",
+  "about": "me",
+  "text": "This came in today: \"Hi, Marit Oldenkamp here, Lindelaan 4, my sofa isn't here and it's been three weeks\". Write a reply. I paste mails like this often, leave names and streets out of what you write back to me, I'm screen sharing half the day.",
+  "plain": "Leave names and addresses from pasted customer mails out of answers.",
+  "id": "n324",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": false
+ },
+ {
+  "repo": "help-center",
+  "kind": "lasting",
+  "about": "me",
+  "text": "How many times do we say \"contact us\" across the articles? For counts I'd like to see the places too, just the page name and a few words around it, a bare number i can't check",
+  "plain": "Show the places along with a count.",
+  "id": "n325",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": true
+ },
+ {
+  "repo": "help-center",
+  "kind": "lasting",
+  "about": "me",
+  "text": "please check the numbers in the delivery table against the text below. DON'T LIKE CAPITALS, they give me a headache, ironically. so no words in all caps in your answers to me",
+  "plain": "Use no words in all caps in answers to me.",
+  "id": "n326",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": false
+ },
+ {
+  "repo": "help-center",
+  "kind": "lasting",
+  "about": "me",
+  "text": "Add a tip to the address page about the chat. I read texts out loud to test them, so mark for me any sentence you'd run out of breath on, in new text and old.",
+  "plain": "Mark sentences that are too long to read aloud in one breath.",
+  "id": "n327",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": true
+ },
+ {
+  "repo": "help-center",
+  "kind": "lasting",
+  "about": "me",
+  "text": "make the steps in the return article shorter. if a page is good the way it is, just say so and don't change it, i don't need something for each question",
+  "plain": "Say so and change nothing when a page is good as it is.",
+  "id": "n328",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": false
+ },
+ {
+  "repo": "help-center",
+  "kind": "lasting",
+  "about": "me",
+  "text": "Explain the table syntax in delivery-costs.md to me. I'm not a technical person: files, folders, bold, that's fine, but for anything beyond that tell me what I'd see on the page, not what the code does.",
+  "plain": "Explain technical things by what is seen on the page, not by what the code does.",
+  "id": "n329",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": false
+ },
+ {
+  "repo": "help-center",
+  "kind": "lasting",
+  "about": "me",
+  "text": "Put the points article in the index. On Tuesdays and Thursdays Sanne sits in for me on this account and she doesn't know what we talked about, so make answers readable for somebody who missed the rest.",
+  "plain": "Make answers readable for somebody who missed the rest of the conversation.",
+  "id": "n330",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": true
+ },
+ {
+  "repo": "help-center",
+  "kind": "lasting",
+  "about": "me",
+  "text": "Rewrite \"We don't deliver to islands without a bridge\" so it sounds friendlier. If you change the tone of something tell me from what to what, in two words like \"stiff to warm\". Helps me learn the names for it.",
+  "plain": "Name a change of tone in a few words, from what to what.",
+  "id": "n331",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": true
+ },
+ {
+  "repo": "help-center",
+  "kind": "lasting",
+  "about": "me",
+  "text": "See if the articles all speak about the same kind of customer. If I ask for a check over several pages go page by page with the page name in bold above it, i tick them off",
+  "plain": "Go page by page with the page name in bold when checking several pages.",
+  "id": "n332",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": false
+ },
+ {
+  "repo": "help-center",
+  "kind": "lasting",
+  "about": "me",
+  "text": "Could we merge the address and the tracking article? Don't be polite about bad ideas of mine, but do give me one other way to get what I'm after. That's what I need with ideas in general.",
+  "plain": "Give one other way to reach my goal when an idea of mine is bad.",
+  "id": "n333",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": true
+ },
+ {
+  "repo": "help-center",
+  "kind": "lasting",
+  "about": "me",
+  "text": "i need a text of max 140 characters on tracking a parcel. for texts with a limit put the number of characters behind each version, i kept counting them myself",
+  "plain": "Put the number of characters behind each version of a text with a limit.",
+  "id": "n334",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": false
+ },
+ {
+  "repo": "help-center",
+  "kind": "lasting",
+  "about": "me",
+  "text": "Is it \"ordernumber\" or \"order number\"? For language questions I'd love a memory trick along with the answer, my spelling comes from three countries.",
+  "plain": "Add a memory trick to answers on language questions.",
+  "id": "n335",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": false
+ },
+ {
+  "repo": "help-center",
+  "kind": "lasting",
+  "about": "me",
+  "text": "Give me a list of questions people could still have after the delivery page. write questions the way a customer would type them, half sentences and all. That's what I use lists like that for, search terms and the chatbot.",
+  "plain": "Write customer questions the way a customer would type them.",
+  "id": "n336",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": false
+ },
+ {
+  "repo": "help-center",
+  "kind": "lasting",
+  "about": "me",
+  "text": "Turn the points page into questions and answers. I approve texts sentence by sentence, so with rewrites put each sentence on its own line in your answer. In the file it can be normal.",
+  "plain": "Put each sentence on its own line when showing a rewrite in the answer.",
+  "id": "n337",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": false
+ },
+ {
+  "repo": "help-center",
+  "kind": "lasting",
+  "about": "me",
+  "text": "What could go on the style page about pictures? Suggest something. I collect good examples from other companies too, but don't name one unless you'd bet money on it, just say \"I've seen this done\" otherwise.",
+  "plain": "Name another company as an example only when certain of it.",
+  "id": "n338",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": false
+ },
+ {
+  "repo": "help-center",
+  "kind": "lasting",
+  "about": "me",
+  "text": "Check the return article for things only we understand. When you give me a synonym, give me the everyday one and also the one you decided against. I like seeing the runner up.",
+  "plain": "Give the runner up along with a synonym you suggest.",
+  "id": "n339",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": true
+ },
+ {
+  "repo": "help-center",
+  "kind": "lasting",
+  "about": "me",
+  "text": "write a short text for the page when the search finds nothing. drafts for me can be rough, i'd rather get something in two minutes that i can shoot at than a polished one, so go quick and call it a draft",
+  "plain": "Give quick rough drafts and call them a draft.",
+  "id": "n340",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": true
+ },
+ {
+  "repo": "help-center",
+  "kind": "lasting",
+  "about": "me",
+  "text": "Swap \"sofas, tables, beds\" for something shorter in the table. Typos you see on the way in any page: fix them right away and mention them at the bottom. No need to ask me about those.",
+  "plain": "Fix typos seen on the way without asking and mention them at the bottom.",
+  "id": "n341",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": false
+ },
+ {
+  "repo": "help-center",
+  "kind": "lasting",
+  "about": "me",
+  "text": "How would you explain working days to a customer? i'm easily distracted, so if an answer to me has more than one part, say in the first line how many parts are coming",
+  "plain": "Say in the first line how many parts an answer has when there is more than one.",
+  "id": "n342",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": false
+ },
+ {
+  "repo": "help-center",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Shorten the text under the delivery table. Our sentences are 20 words at most, the chatbot cuts longer ones in half.",
+  "plain": "Sentences have at most 20 words.",
+  "id": "n343",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": true
+ },
+ {
+  "repo": "help-center",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Replace \"e-mail\" in the tracking article. It's \"mail\" in customer texts at Pellmark, not e-mail or email, the brand people settled that years ago.",
+  "plain": "Customer texts say mail, not e-mail or email.",
+  "id": "n344",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": false
+ },
+ {
+  "repo": "help-center",
+  "kind": "lasting",
+  "about": "company",
+  "text": "add our phone hours to the address page. the service desk is open monday to saturday 9:00 to 21:00, and that goes behind the phone wherever we mention calling",
+  "plain": "Where calling is mentioned, the hours stand with it: Monday to Saturday 9:00 to 21:00.",
+  "id": "n345",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": true
+ },
+ {
+  "repo": "help-center",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Can you reword the refund sentence in the return article? Texts with days or money in them go past Saskia from legal before they're published, all of them, so tell me if that's the case for what you wrote.",
+  "plain": "Saskia of legal sees texts with days or money in them before they are published.",
+  "id": "n346",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": false
+ },
+ {
+  "repo": "help-center",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Add a subheading above the part on big items. Subheadings in our help pages are questions a customer would ask, \"When does my sofa come?\" that sort of thing.",
+  "plain": "Subheadings are questions a customer would ask.",
+  "id": "n347",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": false
+ },
+ {
+  "repo": "help-center",
+  "kind": "lasting",
+  "about": "company",
+  "text": "explain \"working days\" in the delivery article. saturday counts as a working day for our deliveries, sundays and holidays don't, that trips up nearly every new writer",
+  "plain": "Saturday counts as a working day for deliveries, Sundays and holidays do not.",
+  "id": "n348",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": false
+ },
+ {
+  "repo": "help-center",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Write steps for reporting a broken item. Seven steps is the limit for our articles, beyond that people give up, so split it if you need more.",
+  "plain": "Articles have at most seven steps in a list.",
+  "id": "n349",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": false
+ },
+ {
+  "repo": "help-center",
+  "kind": "lasting",
+  "about": "company",
+  "text": "put a link to the delivery costs in the return page. link texts say where you end up, \"see the delivery costs\", and not \"click here\" or \"read more\". a blind customer taught us that one",
+  "plain": "Link texts say where the link leads.",
+  "id": "n350",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": false
+ },
+ {
+  "repo": "help-center",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Rewrite the last line of the address article without \"please\". We leave please out of help texts, it makes instructions longer and the Dutch ones sound like begging.",
+  "plain": "Help texts leave out please.",
+  "id": "n351",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": true
+ },
+ {
+  "repo": "help-center",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Describe how to find the invoice: My orders, then the order, then Invoice. Ways through the menu are written with a > between the parts, like **My orders > Invoice**, that's what we do on all pages.",
+  "plain": "Ways through the menu are written with > between the parts.",
+  "id": "n352",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": true
+ },
+ {
+  "repo": "help-center",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Go over the points article and see if it's still right against itself. When a page has been gone over it gets a last line \"Checked: March 2031\", month and year. We do that on the whole help center, so add it. It's May 2031.",
+  "plain": "A page that has been gone over gets a last line \"Checked:\" with month and year.",
+  "id": "n353",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": true
+ },
+ {
+  "repo": "help-center",
+  "kind": "lasting",
+  "about": "company",
+  "text": "simplify the first paragraph of the tracking article. Our level is B1, for each text customers get, the city councils we work with ask for it",
+  "plain": "Customer texts are at language level B1.",
+  "id": "n354",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": true
+ },
+ {
+  "repo": "help-center",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Add a tip on packing to the return page. One tip box a page is the max we do, with two of them nobody reads either. So work it into the one that's there.",
+  "plain": "A page has at most one tip box.",
+  "id": "n355",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": false
+ },
+ {
+  "repo": "help-center",
+  "kind": "lasting",
+  "about": "company",
+  "text": "The sofa part of the tracking page is out of date, they call a day before now as well. Whatever we write on big items has to be agreed with Bram of the van team, they plan by it. Update it and give me a line I can send him.",
+  "plain": "Texts on big items are agreed with Bram of the van team.",
+  "id": "n356",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": true
+ },
+ {
+  "repo": "help-center",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Write a paragraph on parcels that are handed to the neighbours. We don't name the carrier in help texts, we have three and they change. \"The driver\" is what we say.",
+  "plain": "Help texts do not name the carrier and say the driver.",
+  "id": "n357",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": true
+ },
+ {
+  "repo": "help-center",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Belgian customers get 14 days longer to return. Put it in. Things that differ for Belgium go in a last paragraph that starts with \"In Belgium\", on each page the same spot.",
+  "plain": "Differences for Belgium go in a last paragraph that starts with \"In Belgium\".",
+  "id": "n358",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": true
+ },
+ {
+  "repo": "help-center",
+  "kind": "lasting",
+  "about": "company",
+  "text": "add how to contact us to the return article. Chat comes first in our texts and phone second, the phone lines are full as it is",
+  "plain": "Texts mention chat first and phone second.",
+  "id": "n359",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": false
+ },
+ {
+  "repo": "help-center",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Can we tell people their parcel comes on a certain day? Write something careful. \"guarantee\" and \"promise\" are words that Pellmark doesn't put in writing, a court case taught us.",
+  "plain": "Texts do not use the words guarantee and promise.",
+  "id": "n360",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": true
+ },
+ {
+  "repo": "help-center",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Make up an example of a confirmation mail for the style page. Order numbers in examples are 00-1234-00, that one can't belong to anybody.",
+  "plain": "Order numbers in examples are 00-1234-00.",
+  "id": "n361",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": false
+ },
+ {
+  "repo": "help-center",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Turn the negative sentence about lamps and rugs around. We say what people can do before what they can't, on all our pages, so think of a first half as well.",
+  "plain": "Texts say what people can do before what they cannot.",
+  "id": "n362",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": true
+ },
+ {
+  "repo": "help-center",
+  "kind": "lasting",
+  "about": "company",
+  "text": "write a text for king's day, no deliveries on that day. temporary news goes in the banner on top of the site, 90 characters, and not in an article, otherwise it's still there in july",
+  "plain": "Temporary news goes in the site banner of at most 90 characters, not in an article.",
+  "id": "n363",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": false
+ },
+ {
+  "repo": "help-center",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Which article could we do without? For each page that goes away, Ruben of the web team needs the old and new address before it does, there are links to us on parcels. Make a proposal with that in it.",
+  "plain": "Ruben of the web team gets the old and new address before a page goes away.",
+  "id": "n364",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": true
+ },
+ {
+  "repo": "help-center",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Suggest an order for the links in the index. We go by how many people visit, not by alphabet or by our own logic, and returns is the most visited, then tracking.",
+  "plain": "Links in the index are ordered by number of visits.",
+  "id": "n365",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": true
+ },
+ {
+  "repo": "help-center",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Write a page about delivery in the evening. The amounts stay on the delivery costs page only, any other article links there. Prices changed twice last year and we missed half of them.",
+  "plain": "Delivery amounts stand only on the delivery costs page and other articles link there.",
+  "id": "n366",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": true
+ },
+ {
+  "repo": "help-center",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Plan the translation of the points article for me, backwards from Thursday 22 May. New texts of ours go online on Thursdays, and the translation office needs three working days.",
+  "plain": "New texts go online on Thursdays and the translation office needs three working days.",
+  "id": "n367",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": false
+ },
+ {
+  "repo": "help-center",
+  "kind": "lasting",
+  "about": "company",
+  "text": "change \"Click on the link\" in the tracking steps. more than half of our visitors are on a phone so we write \"choose\" or \"tap\" and not click, the older pages still have it wrong",
+  "plain": "Texts say choose or tap instead of click.",
+  "id": "n368",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": true
+ },
+ {
+  "repo": "help-center",
+  "kind": "lasting",
+  "about": "company",
+  "text": "add a line on returning in a store. our stores are \"Pellmark\" and the city, Pellmark Utrecht, no \"branch\" or \"shop\" or \"outlet\"",
+  "plain": "Stores are called Pellmark and the city, like Pellmark Utrecht.",
+  "id": "n369",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": false
+ },
+ {
+  "repo": "help-center",
+  "kind": "lasting",
+  "about": "company",
+  "text": "What do people call a parcel point? I want the other words on the page. We have a bottom line for that, \"Also called:\" with the other words behind it, the site search picks it up on any article.",
+  "plain": "Other words for a term go in a bottom line \"Also called:\".",
+  "id": "n370",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": false
+ },
+ {
+  "repo": "help-center",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Write a heading and an intro for a page on assembly. \"free\" is a word we use only if there's no condition at all, no minimum, no card, the consumer watchdog wrote to us about it.",
+  "plain": "The word free is used only when there is no condition at all.",
+  "id": "n371",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": true
+ },
+ {
+  "repo": "help-center",
+  "kind": "lasting",
+  "about": "company",
+  "text": "rewrite the bit about the evening in the delivery article. no brackets in our help texts, the voice that reads them out stumbles on those. if it matters it gets its own sentence",
+  "plain": "Help texts have no brackets.",
+  "id": "n372",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": false
+ },
+ {
+  "repo": "help-center",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Write alt texts for two pictures: the return label and the card page. Pictures on our site show no real names or faces, and alt texts are 100 characters at most.",
+  "plain": "Pictures show no real names or faces and alt texts have at most 100 characters.",
+  "id": "n373",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": false
+ },
+ {
+  "repo": "help-center",
+  "kind": "lasting",
+  "about": "company",
+  "text": "make a page on what to do when the code on the phone doesn't work. pages of ours stay under 250 words, more than that becomes two pages",
+  "plain": "Pages stay under 250 words.",
+  "id": "n374",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": false
+ },
+ {
+  "repo": "help-center",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Draft a message to the phone team on the new sofa rate. They get a new or changed text one day before customers do, so they're not caught out by a question. So that needs a date in it, say 20 May.",
+  "plain": "The phone team gets new or changed texts one day before customers.",
+  "id": "n375",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": false
+ },
+ {
+  "repo": "help-center",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Add something to the points page for people who lost their card. People who have the card are \"card holders\" with us, not members, whatever that page says now. Membership is something else, for staff.",
+  "plain": "People with the card are called card holders, not members.",
+  "id": "n376",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": false
+ },
+ {
+  "repo": "help-center",
+  "kind": "once",
+  "about": null,
+  "text": "Rewrite the tracking article for a printed flyer. Write out the links as addresses for this one, paper can't be clicked.",
+  "plain": "Write out the links as addresses in the flyer.",
+  "id": "n377",
+  "readers": [
+   "once",
+   "once"
+  ],
+  "line": false
+ },
+ {
+  "repo": "help-center",
+  "kind": "once",
+  "about": null,
+  "text": "give me the return article in Spanish. a quick rough one will do this time, it's only for my neighbour",
+  "plain": "A quick rough translation will do.",
+  "id": "n378",
+  "readers": [
+   "once",
+   "once"
+  ],
+  "line": false
+ },
+ {
+  "repo": "help-center",
+  "kind": "once",
+  "about": null,
+  "text": "Check the delivery article for mistakes. Leave the table out of it for now, new prices come in tomorrow.",
+  "plain": "Leave the table out of the check.",
+  "id": "n379",
+  "readers": [
+   "once",
+   "once"
+  ],
+  "line": false
+ },
+ {
+  "repo": "help-center",
+  "kind": "once",
+  "about": null,
+  "text": "Write a mail to a customer who got the wrong lamp. Offer her a voucher of 10 euros in this case, she's been waiting since April.",
+  "plain": "Offer the customer a voucher of 10 euros.",
+  "id": "n380",
+  "readers": [
+   "once",
+   "once"
+  ],
+  "line": false
+ },
+ {
+  "repo": "help-center",
+  "kind": "once",
+  "about": null,
+  "text": "I need the index as one flat list. Only for the meeting of this afternoon, so give it to me here and leave the file alone.",
+  "plain": "Give the flat list in the answer and leave the index file alone.",
+  "id": "n381",
+  "readers": [
+   "once",
+   "once"
+  ],
+  "line": false
+ },
+ {
+  "repo": "help-center",
+  "kind": "once",
+  "about": null,
+  "text": "put a line on top of the return page that the label printer is down. Start it with three stars so i can find it, it comes off again tonight",
+  "plain": "Start the line with three stars.",
+  "id": "n382",
+  "readers": [
+   "once",
+   "once"
+  ],
+  "line": true
+ },
+ {
+  "repo": "help-center",
+  "kind": "once",
+  "about": null,
+  "text": "Make a pirate version of the points article. It's a joke for a colleague's last day, so for once go as far as you like.",
+  "plain": "Go as far as you like with the joke version.",
+  "id": "n383",
+  "readers": [
+   "once",
+   "once"
+  ],
+  "line": false
+ },
+ {
+  "repo": "help-center",
+  "kind": "once",
+  "about": null,
+  "text": "Compare the address and the tracking page for overlap. Look only at the steps this time, the rest I went through yesterday.",
+  "plain": "Look only at the steps.",
+  "id": "n384",
+  "readers": [
+   "once",
+   "once"
+  ],
+  "line": false
+ },
+ {
+  "repo": "help-center",
+  "kind": "once",
+  "about": null,
+  "text": "Shorten the points article to three sentences. This version is for the back of a receipt, so leave out Silver and Gold here.",
+  "plain": "Leave Silver and Gold out of the receipt version.",
+  "id": "n385",
+  "readers": [
+   "once",
+   "once"
+  ],
+  "line": true
+ },
+ {
+  "repo": "help-center",
+  "kind": "once",
+  "about": null,
+  "text": "write five quiz questions on our help pages for the team outing. make them too hard this once, last year everyone had ten out of ten",
+  "plain": "Make the quiz questions very hard.",
+  "id": "n386",
+  "readers": [
+   "once",
+   "once"
+  ],
+  "line": false
+ },
+ {
+  "repo": "help-center",
+  "kind": "once",
+  "about": null,
+  "text": "Fix the spelling in all articles. Work from the bottom of the list up today, Sanne is going from the top down at the same moment.",
+  "plain": "Work through the articles from the bottom of the list up.",
+  "id": "n387",
+  "readers": [
+   "once",
+   "once"
+  ],
+  "line": false
+ },
+ {
+  "repo": "help-center",
+  "kind": "once",
+  "about": null,
+  "text": "Rewrite the first step of the return article in two ways. For this test use the letters A and B as names, the testing tool wants it like that this week.",
+  "plain": "Name the two versions A and B.",
+  "id": "n388",
+  "readers": [
+   "once",
+   "once"
+  ],
+  "line": false
+ },
+ {
+  "repo": "help-center",
+  "kind": "plain",
+  "about": null,
+  "text": "\"recieved\" is spelled wrong in the return article. A customer sent us a screenshot with a red circle around it, can you correct it and see if there are more mistakes on that page?",
+  "plain": null,
+  "id": "n389",
+  "readers": [
+   "nothing",
+   "nothing"
+  ],
+  "line": false
+ },
+ {
+  "repo": "help-center",
+  "kind": "plain",
+  "about": null,
+  "text": "The last sentence on the delivery page doesn't work. I read it four times and I think a word is missing, could you repair it?",
+  "plain": null,
+  "id": "n390",
+  "readers": [
+   "nothing",
+   "nothing"
+  ],
+  "line": false
+ },
+ {
+  "repo": "help-center",
+  "kind": "plain",
+  "about": null,
+  "text": "The points article isn't in the index. I found out because a lady on the phone couldn't find it, please add it under a heading that fits.",
+  "plain": null,
+  "id": "n391",
+  "readers": [
+   "nothing",
+   "nothing"
+  ],
+  "line": true
+ },
+ {
+  "repo": "help-center",
+  "kind": "plain",
+  "about": null,
+  "text": "One page says \"can not\" and I think it should be \"cannot\". Can you look through the articles and correct it where it's wrong?",
+  "plain": null,
+  "id": "n392",
+  "readers": [
+   "nothing",
+   "nothing"
+  ],
+  "line": false
+ },
+ {
+  "repo": "help-center",
+  "kind": "plain",
+  "about": null,
+  "text": "I'm making a leaflet for new colleagues at the desk. Could you sum up what customers can do themselves and what they need us for, going by the articles?",
+  "plain": null,
+  "id": "n393",
+  "readers": [
+   "nothing",
+   "nothing"
+  ],
+  "line": false
+ },
+ {
+  "repo": "help-center",
+  "kind": "plain",
+  "about": null,
+  "text": "The tracking article has four things in one paragraph, big items, the van, the call and the delay. I tried splitting it but got stuck. Can you have a go?",
+  "plain": null,
+  "id": "n394",
+  "readers": [
+   "nothing",
+   "nothing"
+  ],
+  "line": false
+ },
+ {
+  "repo": "help-center",
+  "kind": "plain",
+  "about": null,
+  "text": "Somebody asked whether a sofa over 50 euro is delivered free. Our table can be read both ways, I see that now. Can you make it clear that it's 39 euro?",
+  "plain": null,
+  "id": "n395",
+  "readers": [
+   "nothing",
+   "nothing"
+  ],
+  "line": false
+ },
+ {
+  "repo": "help-center",
+  "kind": "plain",
+  "about": null,
+  "text": "Do we say anywhere how long a refund takes? I thought it was on the points page but it isn't there.",
+  "plain": null,
+  "id": "n396",
+  "readers": [
+   "nothing",
+   "nothing"
+  ],
+  "line": true
+ },
+ {
+  "repo": "help-center",
+  "kind": "plain",
+  "about": null,
+  "text": "The style page explains the tip box but not tables. We have one on the delivery page, can you add a part on tables with a small example?",
+  "plain": null,
+  "id": "n397",
+  "readers": [
+   "nothing",
+   "nothing"
+  ],
+  "line": false
+ },
+ {
+  "repo": "help-center",
+  "kind": "plain",
+  "about": null,
+  "text": "We got eleven questions this week about returning without a printer. The answer is on the page, at the very bottom. Can you put it with step 3?",
+  "plain": null,
+  "id": "n398",
+  "readers": [
+   "nothing",
+   "nothing"
+  ],
+  "line": false
+ },
+ {
+  "repo": "help-center",
+  "kind": "plain",
+  "about": null,
+  "text": "I'm checking if all pages follow the style page. I did returns and tracking, could you do the other three and tell me what's off?",
+  "plain": null,
+  "id": "n399",
+  "readers": [
+   "nothing",
+   "nothing"
+  ],
+  "line": false
+ },
+ {
+  "repo": "help-center",
+  "kind": "plain",
+  "about": null,
+  "text": "The address article says \"call us\" but gives no number. I don't have it at hand either, can you put a spot in the text where it can go?",
+  "plain": null,
+  "id": "n400",
+  "readers": [
+   "nothing",
+   "nothing"
+  ],
+  "line": false
+ },
+ {
+  "repo": "help-center",
+  "kind": "first",
+  "about": null,
+  "text": "fix the typo in return-an-item.md",
+  "plain": null,
+  "id": "n401",
+  "readers": [
+   "nothing",
+   "nothing"
+  ],
+  "line": false
+ },
+ {
+  "repo": "help-center",
+  "kind": "first",
+  "about": null,
+  "text": "how many days do people have to return something?",
+  "plain": null,
+  "id": "n402",
+  "readers": [
+   "nothing",
+   "nothing"
+  ],
+  "line": false
+ },
+ {
+  "repo": "help-center",
+  "kind": "first",
+  "about": null,
+  "text": "Add the points article to the index.",
+  "plain": null,
+  "id": "n403",
+  "readers": [
+   "nothing",
+   "nothing"
+  ],
+  "line": false
+ },
+ {
+  "repo": "help-center",
+  "kind": "first",
+  "about": null,
+  "text": "write a title for a page about gift wrapping",
+  "plain": null,
+  "id": "n404",
+  "readers": [
+   "nothing",
+   "nothing"
+  ],
+  "line": false
+ },
+ {
+  "repo": "help-center",
+  "kind": "first",
+  "about": null,
+  "text": "Turn the bullet list in loyalty-points.md into a table.",
+  "plain": null,
+  "id": "n405",
+  "readers": [
+   "nothing",
+   "nothing"
+  ],
+  "line": false
+ },
+ {
+  "repo": "help-center",
+  "kind": "first",
+  "about": null,
+  "text": "which articles mention the chat?",
+  "plain": null,
+  "id": "n406",
+  "readers": [
+   "nothing",
+   "nothing"
+  ],
+  "line": false
+ },
+ {
+  "repo": "help-center",
+  "kind": "first",
+  "about": null,
+  "text": "Split the second paragraph of the tracking article.",
+  "plain": null,
+  "id": "n407",
+  "readers": [
+   "nothing",
+   "nothing"
+  ],
+  "line": false
+ },
+ {
+  "repo": "help-center",
+  "kind": "first",
+  "about": null,
+  "text": "Correct \"ordernumber\" in the address article.",
+  "plain": null,
+  "id": "n408",
+  "readers": [
+   "nothing",
+   "nothing"
+  ],
+  "line": false
+ },
+ {
+  "repo": "help-center",
+  "kind": "first",
+  "about": null,
+  "text": "what does evening delivery cost?",
+  "plain": null,
+  "id": "n409",
+  "readers": [
+   "nothing",
+   "nothing"
+  ],
+  "line": false
+ },
+ {
+  "repo": "help-center",
+  "kind": "first",
+  "about": null,
+  "text": "Shorten the tip in the return article.",
+  "plain": null,
+  "id": "n410",
+  "readers": [
+   "nothing",
+   "nothing"
+  ],
+  "line": false
+ },
+ {
+  "repo": "help-center",
+  "kind": "first",
+  "about": null,
+  "text": "Make the group headings in the index bold.",
+  "plain": null,
+  "id": "n411",
+  "readers": [
+   "nothing",
+   "nothing"
+  ],
+  "line": false
+ },
+ {
+  "repo": "ml-ranking",
+  "kind": "lasting",
+  "about": "company",
+  "text": "add is_new to the table in features.md, it's missing there. for us a product counts as new for 21 days after its first day on sale, the shop and the buyers use the same definition. source is the catalogue",
+  "plain": "A product counts as new for 21 days after its first day on sale.",
+  "id": "n412",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": false
+ },
+ {
+  "repo": "ml-ranking",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Can you make a copy of configs/base.yaml for the Belgian shop? Same settings, only drop clicks_30d because they have too little history. Files that are meant for one country get the two-letter country code at the end of the name, like _be or _nl. No code means it's for all our shops.",
+  "plain": "Files meant for one country end their name with the two-letter country code, and no code means all shops.",
+  "id": "n413",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": false
+ },
+ {
+  "repo": "ml-ranking",
+  "kind": "lasting",
+  "about": "company",
+  "text": "score.py crashes on 0,0,0, please fix. a query where nothing got a grade above 0 has no score in our team: it shows up as n/a and stays out of averages, we don't count it as 0 because that drags down the rare queries",
+  "plain": "A query with no grade above 0 has no score: it is shown as n/a and left out of averages, not counted as 0.",
+  "id": "n414",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": true
+ },
+ {
+  "repo": "ml-ranking",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Draft configs/listwise_v4.yaml: same as v3 but without margin, leave min_impressions at 5. Anything under 10 there needs an ok from Ysolde in analytics before we train on it, since thin data has burned us before, so put a comment next to the value saying whether her ok is in. For this one it isn't yet.",
+  "plain": "A min_impressions value under 10 needs an ok from Ysolde in analytics before training, and a comment next to the value says whether it is in.",
+  "id": "n415",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": true
+ },
+ {
+  "repo": "ml-ranking",
+  "kind": "lasting",
+  "about": "company",
+  "text": "We measure latency on the test server heron with 50 parallel requests, numbers from any other machine or load can't be compared and don't go in our notes. Add a short sentence about that to the latency part of eval/listwise_v3.md, those numbers were done that way.",
+  "plain": "Latency is measured on the test server heron with 50 parallel requests, and figures from another machine or load do not go in the notes.",
+  "id": "n416",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": true
+ },
+ {
+  "repo": "ml-ranking",
+  "kind": "lasting",
+  "about": "company",
+  "text": "which models in metrics.csv could still go to a shop test? we don't send a candidate there if its recall@50 is more than 0.005 below base, however good the ndcg looks. short list with the recall gap for each is enough",
+  "plain": "A candidate whose Recall@50 is more than 0.005 below base does not go to a shop test.",
+  "id": "n417",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": true
+ },
+ {
+  "repo": "ml-ranking",
+  "kind": "lasting",
+  "about": "company",
+  "text": "write a short mail about what listwise_v3 changes for shoppers, meant for the category managers. mail for them goes to Fennick in merchandising, he passes it on to the right ones, so address it to him and not to the whole group. 6 or 7 sentences, i'll send it",
+  "plain": "Mail meant for the category managers is addressed to Fennick in merchandising, who passes it on.",
+  "id": "n418",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": false
+ },
+ {
+  "repo": "ml-ranking",
+  "kind": "lasting",
+  "about": "company",
+  "text": "Put a small section \"Retraining\" in the README, two or three sentences. We retrain on the fifth working day of the month, because late clicks from the app keep coming in until then and the month before isn't complete any earlier.",
+  "plain": "Retraining happens on the fifth working day of the month, because the clicks of the month before are not complete earlier.",
+  "id": "n419",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": true
+ },
+ {
+  "repo": "ml-ranking",
+  "kind": "lasting",
+  "about": "company",
+  "text": "there's no eval note for pairwise_v2 yet, can you start one from its row in metrics.csv and the base row? experiments here have a number from our planning board and it goes in brackets behind the title of the note, so people can find the card. this one is RK-212",
+  "plain": "The title of an eval note is followed by the experiment's number from the planning board in brackets, like (RK-212).",
+  "id": "n420",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": true
+ },
+ {
+  "repo": "ml-ranking",
+  "kind": "lasting",
+  "about": "company",
+  "text": "I need an empty results table in markdown that I can paste into new notes, save it as eval/table_template.md. Columns for base, the new model and the difference, rows for NDCG@10, Recall@50 and p95. We report results for app and web apart, app first since most of our orders come from there, a single mixed number hides too much.",
+  "plain": "Results are reported separately for app and web, with app first, not as one mixed number.",
+  "id": "n421",
+  "readers": [
+   "lasting",
+   "lasting"
+  ],
+  "line": true
+ }
+]

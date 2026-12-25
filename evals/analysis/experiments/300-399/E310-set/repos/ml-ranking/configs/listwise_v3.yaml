@@ -1,0 +1,13 @@
+model: gbdt
+objective: listwise
+seed: 17
+data:
+  train: clicks_2031_q1
+  valid: clicks_2031_04
+  min_impressions: 5
+trainer:
+  trees: 900
+  learning_rate: 0.03
+  max_depth: 9
+  early_stopping: 40
+features: [text_match, price, stock, clicks_30d, rating, margin, is_new]

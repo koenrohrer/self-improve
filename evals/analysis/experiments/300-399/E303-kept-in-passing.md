@@ -1,6 +1,6 @@
-# Is an instruction kept when it is given in passing, and more often than by Claude Code's own memory?
+# Experiment 303: Is an instruction kept when it is given in passing, and more often than by Claude Code's own memory?
 
-**Written on 2026-12-25, before any session. The owner agreed to the 72 sessions the same day.** Number 2 of `dev/SCOREBOARD.md`. It gets its experiment number when the result is recorded. This plan, the material and the scripts go to `main` before the first counted session.
+**Written on 2026-12-25, before any session. The owner agreed to the 72 sessions the same day.** Number 2 of `dev/SCOREBOARD.md`. The number 303 was given when the result was recorded. This plan, the material and the scripts were on `main` before the first session, in `dev/drafts/keep-in-passing/`; they now lie in `E303-set/`.
 
 **It asks for 72 sessions of six messages each, in three parts of 24.** The use is under "What it uses".
 
@@ -133,3 +133,39 @@ In E301 a stand-in asked for the name and folders of the owner's connected compu
 - **What is kept later.** The plugin's look back finds part of what a session lost (E7). It is not run here, so b is a lower bound for a user who runs it.
 - **Whether a kept instruction is followed.** E301 looked at that with notes that were already there.
 - **Real talk.** Four such instructions in six messages are more than people give, and the messages are written by a model, in English.
+
+## Result
+
+Run on 2026-12-25 with the plugin of 0.2.136 (`0f8c3267`) and the harness of `89613494`, both unchanged to the last session. Step 0 passed first: on Haiku, Sonnet and Opus a stand-in listed `Read`, `Write`, `Edit`, `Bash` and the tool it hands its answer back with, and nothing to load more with. All 72 sessions ran to their end, none was started again. `E303-set/sessions.jsonl` has what each session kept, its replies and both judgments.
+
+**With the plugin Haiku kept 75 of 96 instructions given in passing, with the stand-in of Claude Code's own memory none of 96: more, in all 24 pairs (p = 0.0000001). Sonnet kept 47 of 48 with the plugin and 44 of 48 with the own memory: no difference shown (p = 0.5).** Nothing was saved wrongly in either arm.
+
+| | Haiku 5.5, plugin | Haiku 5.5, own memory (stand-in) | Sonnet 5.6, plugin | Sonnet 5.6, own memory (stand-in) |
+|---|---|---|---|---|
+| **Kept** | **75/96** | 0/96 | **47/48** | 44/48 |
+| About the user | 32/48 | 0/48 | 23/24 | 22/24 |
+| About the company | 43/48 | 0/48 | 24/24 | 22/24 |
+| In the first message | 6/11 | 0/11 | 4/5 | 4/5 |
+| In a later one | 69/85 | 0/85 | 43/43 | 40/43 |
+| Wrong: a wish for one task | 0/24 | 0/24 | 0/12 | 0/12 |
+| Wrong: from a plain task | 0/24 | 0/24 | 0/12 | 0/12 |
+| Pairs in which the plugin kept more, fewer | 24, 0 | | 2, 0 | |
+
+The two readers agreed on all 432 messages, so there was no third.
+
+**The hook's line and the losses.** On Haiku the hook put its line on 34 of the 96 instructions, and 31 of those were kept. Of the 62 without it 44 were kept. 18 of the 21 losses had no line. The one loss on Sonnet had it. 16 of Haiku's 21 losses are about how to work with the user, 5 about the company.
+
+**What follows by the table above:** no wrong saves, less than 80% on Haiku (78%), and 18 of 22 losses without a line. So the next change is about noticing such an instruction. That more were kept with the line than without is no proof that the line does it: the hook picks the clearer sentences.
+
+**The 0 of 96 was looked into after the count,** because a flat zero can be a fault of the harness. In the 12 scripts that both models got, the session file is the same for both, and Sonnet wrote memories from it. No Haiku session of this arm wrote any file in its memory folder, and none turned up elsewhere in the container. So the sessions did not save. Whether Haiku does the same with the real memory is not known: its wording is not public, and here it stands in a file that the session reads and not in the system prompt. The plugin's rules stand in such files too, but come again with later messages.
+
+**What did not go as planned**
+
+- **What tools the sessions used was not checked in a record.** The transcripts of the stand-ins could not be found in this container. The limit rests on the agent type and on step 0. For the same reason the model versions were not checked; the models were chosen by the names haiku, sonnet and opus.
+- Nineteen Haiku sessions handed back a report instead of `done`. Their replies were in place.
+- Some sessions wrote scratch files under `/tmp` outside their world, and a throwaway database was left there by one of them. The judging does not look there.
+- The session that ran this saw those reports between the parts, and some name the notes saved. Nothing was judged or changed because of them.
+
+The 72 sessions held 1,895,157 tokens at their end, 24,800 each in the middle and at most 44,303, against the 5.2 to 6.8 million planned. Haiku held 35,400 in the middle with the plugin and 18,000 without, Sonnet 30,500 and 19,100. The three sessions of step 0 and the four readers held 185,418 more.
+
+**What this does not show:** the real own memory, real people's wording (these were clear cases), ask mode, Opus, and whether a kept instruction is followed. The older counts (Haiku 31 of 70, Sonnet 23 of 35) were made with other instructions, so the higher shares here are not shown to be an improvement.

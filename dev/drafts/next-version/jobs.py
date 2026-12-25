@@ -1,5 +1,5 @@
 """Puts the jobs of the eight experiments behind those of .github/workflows/checks.yml, on a branch of its own, never on main.
-  python3 dev/drafts/next-version/jobs.py trial|count <commit of v> 7=<commit> 295=<commit> 300=<commit> 297=<commit> [seed of the trial, 1 to 7]
+  python3 dev/drafts/next-version/jobs.py trial|count <commit of v> 7=<commit> [295=<commit>] 300=<commit> 297=<commit> [seed of the trial, 1 to 7]
 Each job comes from the run.yml of its plan; only the two commits, the seeds, the words and the numbers of cases are filled in. r is the released 0.2.136, but where two experiments of the join
 change the same thing: 7 is v with a limit of 7 seconds, 295 is v without experiment 295, 300 without experiment 300, and 297 without 297 and 300. ARMS says who is compared with whom."""
 import re, sys
@@ -18,6 +18,7 @@ def job(name, way, commits, first):
     return t
 if __name__ == "__main__":
     way, v, *rest = sys.argv[1:]; commits = {"released": RELEASED, "v": v, **dict(a.split("=") for a in rest if "=" in a)}; first = next((int(a) for a in rest if "=" not in a), 1)
+    if "295" not in commits: [COUNT.pop(n) for n in ("path-words", "last-word")]; commits["295"] = v      # 295 and 299 did not hold in the count: v is the join without them, and the other six run
     assert way in ("trial", "count") and set(commits) == {"released", "v", "7", "295", "300", "297"} and 1 <= first <= 7
     p = TOP / ".github/workflows/checks.yml"; t = p.read_text(encoding="utf-8").rstrip("\n") + "\n"; assert "dev/drafts/" not in t.split("\njobs:")[1], "the jobs are there already"
     p.write_text(t + "".join(job(n, way, commits, first) for n in COUNT), encoding="utf-8")

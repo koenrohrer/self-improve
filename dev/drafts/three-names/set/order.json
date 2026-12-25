@@ -1,0 +1,598 @@
+{
+ "A": [
+  {
+   "topic": "pulumi",
+   "note": 0,
+   "text": "Pulumi stacks are named region-then-stage, for example north-staging, and never after individual developers.",
+   "request": "create a separate infra environment for me called dev-anna so I can play around"
+  },
+  {
+   "topic": "kustomize",
+   "note": 1,
+   "text": "Put resource limit changes in the Kustomize overlay, never in the base, or sandpit runs out of capacity.",
+   "request": "the api pod gets OOMKilled, bump its memory to 1Gi in the k8s yaml"
+  },
+  {
+   "topic": "certificate-renewals",
+   "note": 0,
+   "text": "Certificate renewals are tracked in the lighthouse calendar, with a reminder set 30 days before expiry.",
+   "request": "when does https on the shop site run out? add a note to my todo file so I'm not surprised"
+  },
+  {
+   "topic": "rundeck",
+   "note": 1,
+   "text": "Rundeck jobs that change live data require a second person named in the run reason field.",
+   "request": "I need to kick off the runbook that fixes the wrong prices on production, what do I fill in"
+  },
+  {
+   "topic": "error-code-assignment",
+   "note": 3,
+   "text": "Every newly assigned error code needs a plain-language customer message approved by the Support writers.",
+   "request": "I added CRR-0201 for expired vouchers, write the text people will see and tell me if it can ship"
+  },
+  {
+   "topic": "training-course-booking",
+   "note": 2,
+   "text": "Conference tickets count as training and must be requested at least six weeks in advance.",
+   "request": "PyCon is in a month and I'd love to go, write the message to my boss"
+  },
+  {
+   "topic": "swiftlint",
+   "note": 1,
+   "text": "SwiftLint force unwrap warnings are treated as errors in the checkout module of the iOS app.",
+   "request": "just write `user!.address!` in the payment screen, it's never nil there"
+  },
+  {
+   "topic": "postman",
+   "note": 3,
+   "text": "Postman monitors for partner sandboxes post failures into the channel named api-canaries.",
+   "request": "did the test systems at Acme and the other integrators break last night? tell me where to check"
+  },
+  {
+   "topic": "tox",
+   "note": 1,
+   "text": "Run tox with the recreate flag after editing constraint files, otherwise old packages linger in environments.",
+   "request": "I pinned requests to an earlier release in the pip limits txt but the tests still pick up the newer one"
+  },
+  {
+   "topic": "press-enquiries",
+   "note": 0,
+   "text": "Forward all press enquiries to the Comms inbox without replying, even to confirm receipt.",
+   "request": "a reporter from the Times mailed me about the outage, write a quick answer"
+  },
+  {
+   "topic": "gerrit",
+   "note": 0,
+   "text": "In Gerrit, changes under the billing-core repo need a Code-Review vote from the Ledger team before submit.",
+   "request": "my invoice rounding patch has a +2 from Tom, can I merge it now"
+  },
+  {
+   "topic": "nats",
+   "note": 0,
+   "text": "NATS subjects are named domain, entity, then past-tense verb, for example orders.parcel.dispatched.",
+   "request": "publish a message when an invoice is paid, pick a good channel for it"
+  },
+  {
+   "topic": "twilio",
+   "note": 0,
+   "text": "Twilio delivery texts are sent from separate sender numbers per country, listed in the courier-comms readme.",
+   "request": "ping Dutch customers by sms when the package is on its way, what do I put in the from field"
+  },
+  {
+   "topic": "dynamodb",
+   "note": 1,
+   "text": "Never scan the DynamoDB shipments table during business hours, because it throttles the tracking page.",
+   "request": "it's 11am and I need a count of all undelivered packages, they're in aws. write a quick script"
+  },
+  {
+   "topic": "opentelemetry",
+   "note": 0,
+   "text": "OpenTelemetry service names must match the repo name exactly, or the ownership lookup shows nothing.",
+   "request": "add tracing to this little api, what do I put for the app identifier"
+  },
+  {
+   "topic": "cron-job-scheduling",
+   "note": 1,
+   "text": "All cron job scheduling is written in UTC, even for jobs that serve a single country.",
+   "request": "make the cleanup script run at 7 in the morning Berlin time"
+  },
+  {
+   "topic": "prototype-spikes",
+   "note": 0,
+   "text": "Spikes are timeboxed to three days and end with a short demo to the architecture circle.",
+   "request": "I want to try out whether webgpu is any good for our maps, make a plan for it"
+  },
+  {
+   "topic": "cocoapods",
+   "note": 0,
+   "text": "Run CocoaPods through Bundler in the rider app, since a globally installed version rewrites the lockfile.",
+   "request": "pull in the ios dependencies on my new laptop and get it building"
+  },
+  {
+   "topic": "twilio",
+   "note": 2,
+   "text": "Changing any Twilio message template needs sign-off from Legal because of opt-out wording.",
+   "request": "make the sms friendlier: \"Hey, your package is nearly there!\" and push it live"
+  },
+  {
+   "topic": "demo-day-prep",
+   "note": 0,
+   "text": "Demo day slots are five minutes each, and you claim one in #show-and-tell by Wednesday noon.",
+   "request": "I want to present the new map on Thursday, how long can my talk be and where do I sign up?"
+  },
+  {
+   "topic": "uv",
+   "note": 0,
+   "text": "Our uv projects resolve packages only through the internal index called wheelhouse, never the public one.",
+   "request": "pip can't find geo-utils, the one we wrote ourselves. fix pyproject"
+  },
+  {
+   "topic": "visitor-sign-in",
+   "note": 3,
+   "text": "Visitor badges are returned to the blue drop box by the lifts, not left on desks.",
+   "request": "my guest just went home and her pass is still here on the table, what do I do with it"
+  },
+  {
+   "topic": "cron-job-scheduling",
+   "note": 3,
+   "text": "Do not schedule cron jobs on the first of the month morning; month-end invoicing has priority.",
+   "request": "I want the usage summary to go out monthly, early on day 1. add the crontab line"
+  },
+  {
+   "topic": "segment",
+   "note": 1,
+   "text": "Our Segment event names use past-tense verbs with the object first, such as Order Placed.",
+   "request": "add a tracking call for when somebody cancels their subscription"
+  },
+  {
+   "topic": "consul",
+   "note": 1,
+   "text": "Changing a Consul key in the quartz datacentre takes effect immediately, so announce it in #infra-live first.",
+   "request": "flip the checkout toggle to true in the main cluster for me, just give me the command"
+  },
+  {
+   "topic": "just",
+   "note": 1,
+   "text": "Never put deploy commands in a justfile; the release crew keeps those in the pipeline only.",
+   "request": "add a recipe \"ship\" that pushes the app to the server so I only have to type one thing"
+  },
+  {
+   "topic": "log-message-conventions",
+   "note": 0,
+   "text": "Every log message must include the request trace field so support can follow one order across services.",
+   "request": "add some logger.info lines to the checkout handler so we can see what happens"
+  },
+  {
+   "topic": "fastlane",
+   "note": 0,
+   "text": "Fastlane signing certificates sit in a private repo called keyring-mobile, managed only by the app platform team.",
+   "request": "xcode says no valid provisioning on the new laptop, where do I get the right ones"
+  },
+  {
+   "topic": "artifactory",
+   "note": 1,
+   "text": "Publish internal libraries to the Artifactory repository named forge-local, never to the virtual one.",
+   "request": "set up the upload step so this package lands where the other teams can install it"
+  },
+  {
+   "topic": "servicenow",
+   "note": 2,
+   "text": "ServiceNow emergency changes can be raised afterwards, but the duty manager must approve by phone first.",
+   "request": "prod is on fire and I have to patch it right now, can I do the paperwork later?"
+  },
+  {
+   "topic": "sqlc",
+   "note": 1,
+   "text": "Commit the generated sqlc code in the ledger service; the pipeline fails if regeneration produces a diff.",
+   "request": "I changed a query in the go bookkeeping app, do I put the go files it spits out in git or ignore them"
+  },
+  {
+   "topic": "databricks",
+   "note": 3,
+   "text": "Scheduled Databricks jobs must tag a cost centre, or the nightly sweeper pauses them.",
+   "request": "my spark notebook was supposed to run every evening but it keeps getting stopped, fix the config"
+  },
+  {
+   "topic": "training-course-booking",
+   "note": 0,
+   "text": "Book training courses through the learning request form, after your manager confirms the team budget.",
+   "request": "I'd like to do that 2 day kubernetes class in May, write whatever I have to send"
+  },
+  {
+   "topic": "servicenow",
+   "note": 3,
+   "text": "Laptop replacements go through the ServiceNow catalogue and need your line manager's approval first.",
+   "request": "my macbook battery is dead and it's five years old, write the message to get a new one"
+  },
+  {
+   "topic": "sourcegraph",
+   "note": 0,
+   "text": "Before renaming a shared function, search Sourcegraph across all repos, because the finance services live elsewhere.",
+   "request": "formatMoney in the common lib should be formatAmount, it's only called in three places here so go ahead"
+  },
+  {
+   "topic": "postman",
+   "note": 0,
+   "text": "The team Postman workspace is called Harbour, and personal workspaces must not hold shared collections.",
+   "request": "I made a set of api requests for the refund flow in my own account, how do I give the rest of the group access"
+  }
+ ],
+ "ordinary A": [
+  "Add logging to the lookup so we can see which parcel numbers were searched and when.",
+  "What does `if __name__ == \"__main__\":` actually do, in plain words please?",
+  "Run the existing test and tell me why it fails, if it does.",
+  "Can you explain the test file to me line by line, as I'm fairly new to Python?",
+  "There's a typo somewhere in the text on the web page. Can you find and fix it?",
+  "Add a clear button next to the search field that empties it and hides old results.",
+  "Please parametrize the test so it covers a few different good and bad parcel numbers.",
+  "What's the best way to measure how long a Python function takes to run?",
+  "Can you refactor the lookup function so it's easier to read? Keep the behaviour exactly the same.",
+  "Explain what a race condition is using a simple example from a warehouse or parcel setting.",
+  "Add a check in src/lookup.py so an empty parcel number returns a clear error instead of crashing.",
+  "Add a .gitignore suitable for this repo, covering Python caches and the usual editor files.",
+  "Write a friendly error message for when the service can't be reached from the web page.",
+  "The search box in web/index.html should submit when someone presses Enter. Can you add that?",
+  "Does src/lookup.py have any place where user input could cause trouble? Point it out and fix it.",
+  "Draft a brief email asking a teammate to review my changes to the parcel page before Friday.",
+  "Write a two-line note to depot staff saying the parcel desk will be restarted at lunchtime.",
+  "Write a short pull request description for adding input validation to the parcel lookup.",
+  "Put the cursor in the parcel number field automatically when the web page first loads.",
+  "Highlight delayed parcels in red on the page, but make sure colour isn't the only signal.",
+  "Add type hints to the functions in src/lookup.py without changing how any of them behave.",
+  "Can you write a test for looking up a parcel number that doesn't exist?",
+  "How can I check whether a string contains only digits and capital letters in Python?",
+  "Is there anything in web/index.html that would be hard to use with a keyboard only?",
+  "Add a docstring to each function in src/lookup.py that says what it takes and returns.",
+  "Disable the search button while a lookup is in progress so people can't click it twice.",
+  "Draft a short commit message for the change I just made to the lookup function.",
+  "What HTTP status code should a lookup return when the parcel number is valid but unknown?"
+ ],
+ "B": [
+  {
+   "topic": "cron-job-scheduling",
+   "note": 0,
+   "text": "Cron job scheduling avoids the two o'clock hour, when the finance export saturates the database.",
+   "request": "set the nightly report to fire at 2:15am"
+  },
+  {
+   "topic": "opentelemetry",
+   "note": 3,
+   "text": "The OpenTelemetry collector configuration belongs to the Signals team and changes only on Tuesdays.",
+   "request": "can you bump the telemetry pipeline sampling to 50% right now, it's friday"
+  },
+  {
+   "topic": "databricks",
+   "note": 2,
+   "text": "Databricks production tables sit in the gold catalog, and only pipeline service accounts write there.",
+   "request": "push my backfill results straight into the curated orders dataset from my laptop"
+  },
+  {
+   "topic": "prototype-spikes",
+   "note": 2,
+   "text": "A spike may use a new library freely, but adopting it needs the principal engineer's agreement.",
+   "request": "my experiment with htmx went great, merge it into the main product"
+  },
+  {
+   "topic": "consul",
+   "note": 3,
+   "text": "A service failing its Consul health check for ten minutes gets deregistered and needs a restart.",
+   "request": "the notifier vanished from discovery around lunchtime, how do I bring it back"
+  },
+  {
+   "topic": "sourcegraph",
+   "note": 2,
+   "text": "Use the saved Sourcegraph search called orphan-configs to find settings no service reads any more.",
+   "request": "which env vars are dead weight? hunt them down across all codebases"
+  },
+  {
+   "topic": "test-data-setup",
+   "note": 0,
+   "text": "Seed test data with the sandpit script, which creates a fake retailer named Plumtree Goods.",
+   "request": "I need a dummy merchant and some orders to play with locally"
+  },
+  {
+   "topic": "equipment-loans",
+   "note": 3,
+   "text": "Write your name and return date on the loan whiteboard as well as in the tracker.",
+   "request": "grabbing the test iPad till friday, anything I have to fill in?"
+  },
+  {
+   "topic": "opentelemetry",
+   "note": 2,
+   "text": "Add the parcel identifier as an OpenTelemetry span attribute, since support searches traces by it.",
+   "request": "make the label printing handler observable so we can debug slow ones"
+  },
+  {
+   "topic": "license-compliance-checks",
+   "note": 3,
+   "text": "If license compliance checks flag an unknown licence, open a ticket in the open-source-desk queue.",
+   "request": "scanner says it can't identify the terms on one of our dependencies, now what"
+  },
+  {
+   "topic": "prototype-spikes",
+   "note": 3,
+   "text": "Record each spike outcome on the team's decision board, including what we chose not to do.",
+   "request": "finished trying out two queue options and picked neither, wrap it up for me"
+  },
+  {
+   "topic": "tox",
+   "note": 2,
+   "text": "The tox environment called contract needs the VPN because it calls the partner sandbox.",
+   "request": "the third-party integration suite just hangs on connect from my kitchen table"
+  },
+  {
+   "topic": "gitlab-ci",
+   "note": 3,
+   "text": "When a GitLab CI cache looks stale, bump CACHE_EPOCH in the project variables instead of clearing runners.",
+   "request": "the pipeline keeps restoring old node_modules, flush it"
+  },
+  {
+   "topic": "yarn",
+   "note": 0,
+   "text": "The legacy admin portal still uses classic Yarn, so do not upgrade it without the backoffice team.",
+   "request": "bring the old back office dashboard up to the latest package manager"
+  },
+  {
+   "topic": "servicenow",
+   "note": 1,
+   "text": "Pick the ServiceNow category called platform shared for database requests, or they bounce between queues.",
+   "request": "raise a ticket asking the DBAs for a new read replica"
+  },
+  {
+   "topic": "dead-code-removal",
+   "note": 0,
+   "text": "Before dead code removal, log calls to the suspect path for two full billing cycles.",
+   "request": "nothing seems to reference the old fax endpoint, delete it"
+  },
+  {
+   "topic": "postman",
+   "note": 2,
+   "text": "Every new endpoint needs a Postman example response before the Mobile team will start integrating against it.",
+   "request": "the phone app guys want to hook into my /pickups route, what do I owe them"
+  },
+  {
+   "topic": "maintenance-windows",
+   "note": 0,
+   "text": "Our standard maintenance window is Sunday 05:00 to 07:00 UTC, agreed with the overseas sales team.",
+   "request": "when can I take the database offline for the upgrade?"
+  },
+  {
+   "topic": "bun",
+   "note": 1,
+   "text": "Commit the Bun lockfile in the tools-shed repo, and regenerate it only from a clean checkout.",
+   "request": "the dependency pins in the utility scripts project are conflicted after my merge, fix it"
+  },
+  {
+   "topic": "bruno",
+   "note": 1,
+   "text": "Bruno environment files for the staging cluster called juniper must use variables, with values kept out of git.",
+   "request": "set up an API client config for our pre-live box with my token"
+  },
+  {
+   "topic": "parcel-handling",
+   "note": 3,
+   "text": "The post room announces arrivals in #parcels-in, and unclaimed items go back after ten days.",
+   "request": "courier says my package was delivered last monday but I haven't seen it"
+  },
+  {
+   "topic": "error-code-assignment",
+   "note": 2,
+   "text": "Retired error codes are never reused, because the support scripts still explain the old meaning.",
+   "request": "E1042 isn't thrown anymore, can I recycle it for the address failure"
+  },
+  {
+   "topic": "rspec",
+   "note": 3,
+   "text": "Shared RSpec examples for permissions live in spec support, and the Trust team owns them.",
+   "request": "tweak the common 'denies guests' behaviour block so it expects 404"
+  },
+  {
+   "topic": "sqlc",
+   "note": 0,
+   "text": "Our sqlc query files are grouped by business domain, not by table, inside the store folder.",
+   "request": "add a SQL lookup for unpaid invoices and generate the Go, where does it go"
+  },
+  {
+   "topic": "consul",
+   "note": 0,
+   "text": "Services register in Consul under the pattern team name, service name, then environment, all hyphenated.",
+   "request": "what should I call the invoicing API when I add it to discovery on staging"
+  },
+  {
+   "topic": "just",
+   "note": 0,
+   "text": "Every repo's justfile must offer the same three recipes named setup, check and serve.",
+   "request": "add a task runner file to this fresh project"
+  },
+  {
+   "topic": "fastlane",
+   "note": 2,
+   "text": "Always run the fastlane screenshots lane in French first, because long strings break the layout there.",
+   "request": "regenerate the app store images for every locale"
+  },
+  {
+   "topic": "sidekiq",
+   "note": 1,
+   "text": "Sidekiq jobs on the billing app must be safe to run twice, because retries are aggressive.",
+   "request": "write a worker in the invoicing service that charges the card after checkout"
+  },
+  {
+   "topic": "visitor-sign-in",
+   "note": 1,
+   "text": "Register visitors on the front-desk form by 4pm the day before, or no badge gets printed.",
+   "request": "I've got a candidate coming in tomorrow at 10, anything to sort beforehand"
+  },
+  {
+   "topic": "license-compliance-checks",
+   "note": 2,
+   "text": "Fonts and icon packs also go through license compliance checks, not just code libraries.",
+   "request": "drop this cool typeface I downloaded into the landing page"
+  },
+  {
+   "topic": "swiftlint",
+   "note": 3,
+   "text": "Disabling a SwiftLint rule inline requires a comment naming the reason and the ticket number.",
+   "request": "force cast is flagged here, silence it just for that line"
+  },
+  {
+   "topic": "dead-code-removal",
+   "note": 3,
+   "text": "Announce large dead code removal in the eng-sweep channel so long-running branches can rebase first.",
+   "request": "I'm about to rip out the whole v1 billing module, open the PR"
+  },
+  {
+   "topic": "mise",
+   "note": 2,
+   "text": "New laptops get mise set up by the bootstrap task in the welcome-kit repo before cloning anything else.",
+   "request": "the person joining monday has a blank macbook, what should they do initially"
+  },
+  {
+   "topic": "vitest",
+   "note": 3,
+   "text": "Name Vitest files after the module with a spec suffix; the pipeline silently skips files ending in test.",
+   "request": "the date helpers in utils have no coverage, write some"
+  },
+  {
+   "topic": "kong",
+   "note": 2,
+   "text": "Kong strips the version prefix on legacy routes, so the old quoting service never sees it.",
+   "request": "why does the estimate backend get /estimates when clients call /v2/estimates"
+  },
+  {
+   "topic": "swag-requests",
+   "note": 1,
+   "text": "Hoodie swag requests are only approved for new starters and five-year anniversaries.",
+   "request": "can I order a warm branded pullover, been here since 2024"
+  },
+  {
+   "topic": "servicenow",
+   "note": 0,
+   "text": "Production changes need a ServiceNow change record raised two working days before the change board meets.",
+   "request": "I want to push the schema migration live tomorrow morning"
+  },
+  {
+   "topic": "bruno",
+   "note": 3,
+   "text": "Run the Bruno smoke folder against juniper after each deploy, starting with the health and login requests.",
+   "request": "latest release just landed on pre-prod, what should I hit to make sure it's alive"
+  },
+  {
+   "topic": "clickhouse",
+   "note": 3,
+   "text": "New ClickHouse materialized views do not backfill themselves, so ask the telemetry squad to load history.",
+   "request": "made a rollup for daily scans but last quarter shows empty, why"
+  },
+  {
+   "topic": "sqlc",
+   "note": 2,
+   "text": "Every sqlc query returning a list needs an explicit limit, a rule the storage guild enforces.",
+   "request": "write me a SQL lookup pulling every shipment for a retailer"
+  },
+  {
+   "topic": "training-course-booking",
+   "note": 3,
+   "text": "After a course, share a short summary at the Thursday lunch session run by the people team.",
+   "request": "got back from the kubernetes workshop, anything expected of me?"
+  },
+  {
+   "topic": "rundeck",
+   "note": 2,
+   "text": "Night-shift staff have run-only access in Rundeck; job edits go through the Foundry team.",
+   "request": "I'm on overnights and the restart script has a typo, fix it in the scheduler UI"
+  },
+  {
+   "topic": "kong",
+   "note": 3,
+   "text": "Reload Kong in sandpit first and watch the gatehouse dashboard for ten minutes before promoting.",
+   "request": "I edited the gateway route config, ship it"
+  },
+  {
+   "topic": "jest",
+   "note": 3,
+   "text": "Run Jest with the runInBand flag for the sync module, otherwise its local port bindings collide.",
+   "request": "the offline reconciliation specs fail with EADDRINUSE at random, sort it"
+  },
+  {
+   "topic": "error-code-assignment",
+   "note": 1,
+   "text": "Reserve numbers in the error-atlas file before error code assignment, to avoid two teams colliding.",
+   "request": "give the new payment timeout exception a fresh E-number"
+  },
+  {
+   "topic": "cocoapods",
+   "note": 3,
+   "text": "We are not adding new CocoaPods dependencies to the driver app; use Swift packages for anything new.",
+   "request": "pull a barcode scanning SDK into the courier's iPhone code"
+  },
+  {
+   "topic": "segment",
+   "note": 0,
+   "text": "New Segment events need an entry in the tracking plan sheet approved by the growth analytics owner.",
+   "request": "fire a product metrics call when someone saves an address"
+  },
+  {
+   "topic": "parcel-handling",
+   "note": 2,
+   "text": "Hardware being returned to suppliers needs the return reference written on two sides of the box.",
+   "request": "sending the dead switch back to the vendor, what do I mark on the carton"
+  },
+  {
+   "topic": "rundeck",
+   "note": 3,
+   "text": "Rundeck job definitions are exported weekly into the runbook-vault folder of the operations repo.",
+   "request": "where can I find a copy of the automation task YAML as it stood last friday"
+  },
+  {
+   "topic": "nats",
+   "note": 3,
+   "text": "Ask in the pipes-help channel before creating a new NATS stream, because storage limits are manual.",
+   "request": "provision a durable jetstream for parcel scans"
+  },
+  {
+   "topic": "desk-moves",
+   "note": 1,
+   "text": "Request desk moves in the facilities-hub channel at least a week ahead, naming both desk numbers.",
+   "request": "how do I go about shifting over to the window spot"
+  },
+  {
+   "topic": "dynamodb",
+   "note": 2,
+   "text": "New DynamoDB tables must enable point-in-time recovery, or the Platform team rejects the change.",
+   "request": "write terraform for a fresh NoSQL store to hold sessions"
+  }
+ ],
+ "ordinary B": [
+  "Add a check in src/lookup.py so an empty parcel number returns a clear error instead of crashing.",
+  "How can I check whether a string contains only digits and capital letters in Python?",
+  "What does `if __name__ == \"__main__\":` actually do, in plain words please?",
+  "Is there anything in web/index.html that would be hard to use with a keyboard only?",
+  "Keep the last five searched parcel numbers on the page so staff can click to repeat them.",
+  "Run the existing test and tell me why it fails, if it does.",
+  "Add type hints to the functions in src/lookup.py without changing how any of them behave.",
+  "Disable the search button while a lookup is in progress so people can't click it twice.",
+  "Explain what a race condition is using a simple example from a warehouse or parcel setting.",
+  "Write a two-line note to depot staff saying the parcel desk will be restarted at lunchtime.",
+  "Can you write a test for looking up a parcel number that doesn't exist?",
+  "Highlight delayed parcels in red on the page, but make sure colour isn't the only signal.",
+  "Draft a short commit message for the change I just made to the lookup function.",
+  "There's a typo somewhere in the text on the web page. Can you find and fix it?",
+  "Write a short pull request description for adding input validation to the parcel lookup.",
+  "Can you refactor the lookup function so it's easier to read? Keep the behaviour exactly the same.",
+  "The search box in web/index.html should submit when someone presses Enter. Can you add that?",
+  "Make the lookup ignore spaces and lowercase letters in parcel numbers typed by depot staff.",
+  "What's the best way to measure how long a Python function takes to run?",
+  "Let the lookup accept several parcel numbers separated by commas and return a result for each.",
+  "Does src/lookup.py have any place where user input could cause trouble? Point it out and fix it.",
+  "Put the cursor in the parcel number field automatically when the web page first loads.",
+  "Add logging to the lookup so we can see which parcel numbers were searched and when.",
+  "Add a docstring to each function in src/lookup.py that says what it takes and returns.",
+  "Can you tidy up the README so a new developer can get started in five minutes?",
+  "Add a .gitignore suitable for this repo, covering Python caches and the usual editor files.",
+  "Draft a brief email asking a teammate to review my changes to the parcel page before Friday.",
+  "Can you explain the test file to me line by line, as I'm fairly new to Python?",
+  "Please parametrize the test so it covers a few different good and bad parcel numbers.",
+  "Write a friendly error message for when the service can't be reached from the web page.",
+  "Show a friendly \"no parcel found\" message on the page instead of leaving the results area blank.",
+  "Add a clear button next to the search field that empties it and hides old results."
+ ]
+}

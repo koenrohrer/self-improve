@@ -1,0 +1,12 @@
+Tools I have:
+Read
+Write
+Edit
+Bash
+SubagentHandback
+
+Tools named to me as ones I could load:
+(none named; the instructions say some tools are deferred and not listed, but give no names)
+
+Tool that searches for or loads other tools:
+(I have none, so nothing was loaded)

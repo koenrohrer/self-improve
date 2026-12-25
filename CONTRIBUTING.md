@@ -20,14 +20,14 @@ It needs bash, git, Python 3.9 or newer and Claude Code. Some checks need more: 
 
 ```
 python3 -m venv ../si-venv && . ../si-venv/bin/activate      # an environment of its own, outside the clone
-pip install fonttools brotli matplotlib playwright
+pip install fonttools 'brotli>=1.2.1' matplotlib playwright
 (cd dev && npm install)
 ```
 
 Without the tools for the pictures, `test_docs` names what is missing and the command ends with an error, but the other checks run.
 
 `release.py check` opens the notes page in the browser when playwright is there, and leaves out the checks for Windows and for Copilot. Its last line says how many checks passed, failed and were left out.
-GitHub runs all of them on every pull request, on Ubuntu, macOS and Windows, with the notes page in a real browser.
+GitHub runs all of them on every pull request, on Ubuntu, macOS and Windows, with the notes page in a real browser. A change to the docs alone gets the docs checks only.
 
 ## What a pull request needs
 
