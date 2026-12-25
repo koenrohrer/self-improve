@@ -3,16 +3,24 @@ on:
   push:
     branches: ["koen/project-thread-n9han0"]
 jobs:
-  wait:      # row 86: where the five minutes go, and whether the repair ends them. Not for main
+  stop:      # before experiment 327: the new check with and without the repair, the checks that end other programs, and the time. Not for main
     strategy:
       fail-fast: false
       matrix:
-        n: [1, 2, 3, 4]
+        part: [try-with, try-without, team, windows, time]
     runs-on: windows-2025
-    timeout-minutes: 25
+    timeout-minutes: 30
     defaults: {run: {shell: bash}}
     env: {PYTHONUTF8: "1"}
     steps:
       - uses: actions/checkout@v5
         with: {fetch-depth: 0}
-      - run: git worktree add -q --detach ../base ffead965 && git worktree add -q --detach ../stop ffead965 && git -C ../stop apply "$PWD/dev/drafts/stop-late/variant.patch" && python3 dev/drafts/slow-checks/look_wait.py 8 4 ../base/plugin ../stop/plugin
+      - run: |
+          git worktree add -q --detach ../base ffead965; git worktree add -q --detach ../stop ffead965; git -C ../stop apply "$PWD/dev/drafts/stop-late/variant.patch"
+          case ${{ matrix.part }} in
+            try-with) cd ../stop && python3 dev/test_try.py ;;
+            try-without) cd ../stop && git checkout -q -- plugin && python3 dev/test_try.py > out.txt && { cat out.txt; exit 1; }; cat out.txt; grep -q '^FAIL a job that is stopped' out.txt ;;
+            team) cd ../stop && python3 dev/test_team.py ;;
+            windows) cd ../stop && python3 dev/test_windows.py ;;
+            time) python3 dev/drafts/stop-late/look_wait.py --judge 40 1 ../base/plugin ../stop/plugin ;;
+          esac

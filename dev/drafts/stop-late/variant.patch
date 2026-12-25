@@ -1,3 +1,20 @@
+diff --git a/dev/test_try.py b/dev/test_try.py
+index 4192864f..be2e4552 100644
+--- a/dev/test_try.py
++++ b/dev/test_try.py
+@@ -235,6 +235,12 @@ if not NT and not Path("/.dockerenv").exists():      # the whole way, on a Mac w
+         b = Box(mode).ran(*RUN).draft(GOOD); plug = b.root / "plug"; shutil.copytree(SI.parent.parent, plug); f = plug / "hooks/lib/try.sh"; f.write_bytes(f.read_bytes().replace(b"/usr/bin/sandbox-exec", b"/none/sandbox-exec").replace(b"command -v bwrap", b"command -v no-bwrap")); e = {"si": plug / "hooks/si.sh", "env": {"OSTYPE": "linux-gnu", "CLAUDE_PLUGIN_ROOT": plug.as_posix()}}
+         o = [b.run(*W, **e)] + ([b.run(*W, "--ok", **e)] if mode == "ask" else []); b.draft(GOOD, name="again"); o.append(b.run(*W, name="again", **e)); ok(f"{mode} mode: said once, not again for the next skill", ["without a sandbox" in x for x in o] == [True] + [False] * (len(o) - 1) and all("without a sandbox" not in b.kept(n) for n in ("release", "again")), "\n".join(o) + b.err)
+     last = b; b = Box().ran(*RUN).draft(["Push: `git push origin main`"]); o = b.run(*W, **e); ok("nor when no step was run", o.startswith("Saved:") and "without a sandbox" not in o, o)      # last: the plugin that E names lies in its folder, which goes with it
++# -- a job that is stopped on Windows while it starts other programs
++if NT:
++    HALF = '. "$0"; for i in 1 2 3 4 5 6; do set -m; ( while :; do ( : ); done ) > /dev/null 2>&1 & p=$!; set +m; sleep 0.5; win_stop "$p"; wait "$p"; echo "$i"; done'
++    try: o = subprocess.run([BASH, "-c", HALF, (SI.parent / "lib/stop.sh").as_posix()], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, timeout=90).stdout.decode()
++    except subprocess.TimeoutExpired as e: o = "after 90 seconds: " + (e.stdout or b"").decode()
++    ok("a job that is stopped while it starts a program is not waited for: no half-started one is left", o.split() == list("123456"), o)
+ bad = [r for r in results if not r[1]]
+ for name, good, detail in bad: print("FAIL", name, "\n    ", detail.strip()[:900])
+ print(f"{len(results) - len(bad)}/{len(results)} passed"); sys.exit(1 if bad else 0)
 diff --git a/plugin/hooks/lib/stop.sh b/plugin/hooks/lib/stop.sh
 index 7e168caf..68725a06 100644
 --- a/plugin/hooks/lib/stop.sh
