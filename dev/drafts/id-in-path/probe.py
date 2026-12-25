@@ -76,7 +76,7 @@ for e in ENGINES:
         say(part=part, engine=e, of=len(L), refused=d)
 
 # 4: time, r and v in turn, the difference inside each pair
-ID30 = "\n".join(f"- {rnd.choice(ID)} of app {i}: {uuid()}, in /srv/id_{i}/log after the token refresh" for i in range(300))
+ID30 = "\n".join(f"- {rnd.choice(ID)} {i} from /srv/id_{i}/log when the token expired: {uuid()}" for i in range(280))      # every line reaches the rule
 for what, text, n in (("a note", "- Alerts go to the channel ops-alerts (owner: Dana) (2027-04, told by user)\n", 101), ("a note with an id", f"- Request id from /srv/id_3/log when the token expired: {uuid()}\n", 101), ("30 KB with ids and paths", ID30, 15)):
     ms = {"r": [], "v": []}
     for i in range(n):
