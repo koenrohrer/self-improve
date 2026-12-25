@@ -17,4 +17,6 @@ Written on 2026-12-25, before its trial. Nothing here is counted.
 
 **Conditions:** 1 to 9 of `plan.md`, unchanged, judged by `judge.py`; in 8 and 9 "0.2.135" is now r. The wordings of the count were seen in the first count. No rule was changed because of them.
 
+**Not covered:** condition 5 times the end of a turn in Git Bash only. In PowerShell it takes 141 to 185 ms longer, in the background; `dev/drafts/next-version/README.md` has the measurement. Found after the fourth trial. The condition stays as it is, and the delay is told with the result.
+
 **Seeds.** Trials 51 to 53; the count 8331, 8332 and 8333, which nobody has used.
