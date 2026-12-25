@@ -1,5 +1,5 @@
 diff --git a/dev/test_import.py b/dev/test_import.py
-index 6834f39f..70927eaf 100644
+index 6834f39f..72d90735 100644
 --- a/dev/test_import.py
 +++ b/dev/test_import.py
 @@ -151,6 +151,9 @@ b = Box({".cursorrules": "## Style\n- Use tabs\n"}); b.run("note", "conventions"
@@ -7,7 +7,7 @@ index 6834f39f..70927eaf 100644
  bare = Path(tempfile.mkdtemp(prefix="imp-")) / "plugin"; shutil.copytree(PLUGIN, bare); (bare / "hooks/secret-guard.sh").unlink()
  b = Box(RULES, plugin=bare); o = b.list(); ok("without the secret guard nothing is listed", o.startswith("Not listed: the secret guard") and "One" not in o, o)
 +guard = (PLUGIN / "hooks/secret-guard.sh").read_text(encoding="utf-8")
-+for how, text in (("is empty", ""), ("is cut short", "".join(guard.splitlines(True)[:20])), ("is cut in the middle", guard[:len(guard) // 2]), ("is cut before its last lines", "".join(guard.splitlines(True)[:-14]))):
++for how, text in (("is empty", ""), ("is cut short", "".join(guard.splitlines(True)[:20])), ("is cut in the middle", guard[:len(guard) // 2]), ("is cut before its last lines", guard[:guard.rindex("\nDONE=") + 1])):
 +    (bare / "hooks/secret-guard.sh").write_bytes(text.encode()); b = Box(RULES, plugin=bare); o = b.list(); ok(f"when the secret guard {how} nothing is listed", o.startswith("Not listed: the secret guard") and "One" not in o, o)
  b = Box(RULES, {".claude/self-improve/settings.md": "secret_guard: off\n"}); b.put(b.proj / ".cursorrules", f"- The admin password is {SECRET}\n"); o = b.list(); ok("a guard that is switched off still keeps secrets out of the list", SECRET not in o and "left out: it looks like it contains" in o, o)
  b = Box({".cursorrules": "- Use tabs (2026-12, told by user) always\n- Use pnpm (2026-12, told by user)\n- Ask ops, found by Claude\n"}); o = b.list(); ok("a line that claims to come from the user is not offered, a closing mark is dropped", "  1. Use pnpm  [line 2]" in o and "  2. " not in o and o.count("the words that say who a note came from") == 2, o)
@@ -128,7 +128,7 @@ index c3aae8d1..7eedfb23 100644
          extra += 1
          if not good: fails += 1; print("FAIL scan", name, o, o2, o3, o4)
 diff --git a/dev/test_si.py b/dev/test_si.py
-index eb769b56..1320ada0 100644
+index eb769b56..7646d4c6 100644
 --- a/dev/test_si.py
 +++ b/dev/test_si.py
 @@ -1202,13 +1202,32 @@ ok("hook config: the guard is filtered to the plugin's files for Edit, Write and
@@ -434,12 +434,14 @@ index eb769b56..1320ada0 100644
  # the same for a file edited by hand, through the hook that guards the notes
  told2 = 'Paths like C:\\new and "quotes" – müssen bleiben'; b = ask_box("clean up my notes", told=told2); f = str(b.c / "rules/gateway.md"); full = b.read("rules/gateway.md")
  def no(p): return p.returncode == 0 and '"permissionDecision":"deny"' in p.stdout and "told you this line" in json.loads(p.stdout)["hookSpecificOutput"]["permissionDecisionReason"]
-@@ -2668,7 +2873,7 @@ ok("own lines by hand: an edit of another line, and a new month, go through", ye
+@@ -2668,7 +2873,9 @@ ok("own lines by hand: an edit of another line, and a new month, go through", ye
  ok("own lines by hand: every place of a replace_all counts", no(by_hand(b, "Edit", file_path=f, old_string="e", new_string="E", replace_all=True)), "")
  ok("own lines by hand: a file written new without the line is refused, with it not", no(by_hand(b, "Write", file_path=f, content=full.replace("bleiben", "gehen"))) and yes(by_hand(b, "Write", file_path=f, content=full + "- One more (2026-12, told by user)\n")), "")
  mine = next(l for l in full.split("\n") if told2 in l); got = [n for n in ("- It is wrong that " + mine, mine + " but no longer true", mine + " " * 150 + "is no longer true") if not no(by_hand(b, "Write", file_path=f, content=full.replace(mine, n)))]; ok("own lines by hand: the line has to stay a line of its own", not got and yes(by_hand(b, "Write", file_path=f, content=full.replace("\n", "\r\n"))), str(got))
 -o = subprocess.run([BASH, str(PLUGIN / "hooks/si.sh"), "own-edit", "7"], input=json.dumps({"session_id": "s-1", "cwd": str(b.proj), "tool_name": "Write", "tool_input": {"file_path": f, "content": full}}), capture_output=True, text=True, env={"HOME": str(b.home), "USERPROFILE": str(b.home), "PATH": os.environ["PATH"], "CLAUDE_PLUGIN_ROOT": str(PLUGIN)}, cwd=b.proj).stdout; ok("own lines by hand: what cannot be checked in time is not written", '"deny"' in o and "in time" in o, o)
-+early, o = (subprocess.run([BASH, str(PLUGIN / "hooks/si.sh"), "own-edit", gone], input=json.dumps({"session_id": "s-1", "cwd": str(b.proj), "tool_name": "Write", "tool_input": {"file_path": f, "content": full}}), capture_output=True, text=True, env={"HOME": str(b.home), "USERPROFILE": str(b.home), "PATH": os.environ["PATH"], "CLAUDE_PLUGIN_ROOT": str(PLUGIN)}, cwd=b.proj).stdout for gone in ("10", "15")); ok("own lines by hand: what cannot be checked in time is not written: 15 seconds, together with the check for secrets before it", "the user told you this line" in early and '"deny"' in o and "in time" in o, early + o)
++early, o = (subprocess.run([BASH, str(PLUGIN / "hooks/si.sh"), "own-edit", gone], input=json.dumps({"session_id": "s-1", "cwd": str(b.proj), "tool_name": "Write", "tool_input": {"file_path": f, "content": full}}), capture_output=True, text=True, env={"HOME": str(b.home), "USERPROFILE": str(b.home), "PATH": os.environ["PATH"], "CLAUDE_PLUGIN_ROOT": str(PLUGIN)}, cwd=b.proj).stdout for gone in ("10", "15"))
++g5, g12 = (subprocess.run([BASH, str(PLUGIN / "hooks/secret-guard.sh")], input=json.dumps({"session_id": "s-1", "cwd": str(b.proj), "tool_name": "Write", "tool_input": {"file_path": f, "content": full}}), capture_output=True, text=True, env={"HOME": str(b.home), "USERPROFILE": str(b.home), "PATH": os.environ["PATH"], "CLAUDE_PLUGIN_ROOT": str(PLUGIN), "SECONDS": gone}, cwd=b.proj).stdout for gone in ("5", "12"))      # bash counts on from the SECONDS it is given, and so does the second one it starts: 5 are 10 there
++ok("own lines by hand: what cannot be checked in time is not written: 15 seconds, together with the check for secrets before it", "the user told you this line" in early and '"deny"' in o and "in time" in o and "the user told you this line" in g5 and '"deny"' in g12 and "in time" in g12, early + o + g5 + g12)
  ok("own lines by hand: several edits in one call", no(by_hand(b, "MultiEdit", file_path=f, edits=[{"old_string": "set to 3", "new_string": "set to 5"}, {"old_string": "müssen bleiben", "new_string": "gehen"}])) and yes(by_hand(b, "MultiEdit", file_path=f, edits=[{"old_string": "set to 3", "new_string": "set to 5"}])), "")
  SHELL_NO = ["rm ~/.claude/rules/gateway.md", "sed -i '' 's|a|b|; s/x/y/' ~/.claude/rules/gateway.md", "perl -pi -e 's/a/b/' ~/.claude/rules/gateway.md", "cat > ~/.claude/rules/gateway.md <<'X'\nhi\nX", "cd ~/.claude/rules && mv /tmp/new gateway.md", "cp /tmp/new.md ~/.claude/rules/gateway.md", "python3 -c \"open('$HOME/.claude/rules/gateway.md','w').write('x')\"", "echo x | tee ~/.claude/rules/gateway.md"]
  SHELL_NO += ["rm -r ~/.claude/rules/", "rm ~/.claude/rules/*.md", "cd ~/.claude/rules && rm -f g*.md", "F=~/.claude/rules/gateway.md; sed -i s/a/b/ \"$F\"", "for f in ~/.claude/rules/*.md; do perl -i -pe 's/a/b/' \"${f}\"; done", "find ~/.claude/rules -name '*.md' -delete", "mv ~/.claude/rules /tmp/old", "cp /tmp/gateway.md ~/.claude/rules/"]

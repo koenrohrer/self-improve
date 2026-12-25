@@ -1,6 +1,6 @@
 # Experiment 305: the secret guard looks for up to 15 seconds, not 7
 
-**The count.** r: `47c02582`. v: `c5c98402`. Seeds 9721, 9722 and 9723, which nobody has used. Counted once, in one run with 295, 296, 297, 299, 300, 304, 305 and 307; `dev/drafts/next-version/README.md` says who is compared with whom, and why. `E305-variant.patch` is the difference between the two. The probes and the judge are in `E305-set/`.
+**The count.** r: `a9dc0a5c`. v: `634eb6cb`. Seeds 9721, 9722 and 9723, which nobody has used. Counted once, in one run with 295, 296, 297, 299, 300, 304, 305 and 307; `dev/drafts/next-version/README.md` says who is compared with whom, and why. `E305-variant.patch` is the difference between the two. The probes and the judge are in `E305-set/`.
 
 About row 13 of `dev/IMPROVEMENTS.md`, for a version after 0.2.136. Written on 2026-12-25, before any run on GitHub. The owner has agreed that this experiment is planned, on GitHub's machines only. Nothing is released by it without the conditions below.
 
@@ -56,6 +56,8 @@ The hook's own command from `hooks.json`, started as the app starts it, with 0, 
 At rest also twelve short notes, the text that is too long as the plugin asks before a save of its own, and the same as Copilot asks on Windows.
 
 ## Conditions, fixed before the first trial on GitHub
+
+**After a trial, before the count:** one answer took 25.28 s (Git Bash, four busy processes a core, ask mode). The second check is no longer started when less than 3 of the 15 seconds are left. The limit of condition 4 stays.
 
 Trials take seeds 1 to 9. The count takes 9721, 9722 and 9723, which nobody has used. Ubuntu 24.04 and 26.04, macOS 15, Windows Server 2025 with Git Bash, PowerShell 7 and PowerShell 5.1. `judge.py <folder with all logs of the run>` applies them, once. **Released** if all hold:
 

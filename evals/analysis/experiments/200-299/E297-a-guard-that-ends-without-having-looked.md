@@ -1,6 +1,6 @@
 # Experiment 297: a guard that ends without having looked counts as no answer
 
-**The count.** r: `809ddbd3`. v: `72f59740`. Seeds 9701, 9702 and 9703, which nobody has used. Counted once, in one run with 295, 296, 297, 299, 300, 304, 305 and 307; `dev/drafts/next-version/README.md` says who is compared with whom, and why. `E297-variant.patch` is the difference between the two. The probes and the judge are in `E297-set/`.
+**The count.** r: `d168223b`. v: `4b736d7e`. Seeds 9701, 9702 and 9703, which nobody has used. Counted once, in one run with 295, 296, 297, 299, 300, 304, 305 and 307; `dev/drafts/next-version/README.md` says who is compared with whom, and why. `E297-variant.patch` is the difference between the two. The probes and the judge are in `E297-set/`.
 
 The rest of row 41 of `dev/IMPROVEMENTS.md` that lies inside the owner's yes of 2026-12-24 (file edits in the notes folders only), for the version after 0.2.136. Written on 2026-12-24, before any run in the app.
 

@@ -171,10 +171,10 @@ index 2fdc6499..a1c7fd22 100644
    [ "$LEFT" -gt 0 ] && return 0
    rm -f "$EDITS" 2>/dev/null
 diff --git a/plugin/hooks/secret-guard.sh b/plugin/hooks/secret-guard.sh
-index fbe6d12d..8a4564b3 100755
+index ada5eb23..5f221c51 100755
 --- a/plugin/hooks/secret-guard.sh
 +++ b/plugin/hooks/secret-guard.sh
-@@ -876,7 +876,7 @@ if [ "${1:-}" = "--self-test" ]; then
+@@ -878,7 +878,7 @@ if [ "${1:-}" = "--self-test" ]; then
  fi
  
  read_input

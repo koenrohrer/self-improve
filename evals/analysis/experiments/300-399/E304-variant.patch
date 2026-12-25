@@ -176,7 +176,7 @@ index 6942b7dc..affd49c7 100644
    # the reply of the turn that just ended: a gotcha described and nothing saved is flagged for the next prompt
    local msg
 diff --git a/plugin/hooks/secret-guard.sh b/plugin/hooks/secret-guard.sh
-index c9015795..e0ff65ae 100755
+index c9015795..10e9a291 100755
 --- a/plugin/hooks/secret-guard.sh
 +++ b/plugin/hooks/secret-guard.sh
 @@ -8,8 +8,8 @@
@@ -239,7 +239,7 @@ index c9015795..e0ff65ae 100755
      esac
    fi
    # "n8n login for the admin account uses the password x": what follows a verb is its own statement again
-@@ -376,47 +378,78 @@ unwrap() { # unwrap TEXT: OUT = the text, and under it once more each generated
+@@ -376,47 +378,80 @@ unwrap() { # unwrap TEXT: OUT = the text, and under it once more each generated
      first=0; c+=$p; [ "${#c}" -le 200 ] || c=${c:${#c}-200}
    done
  }
@@ -312,7 +312,9 @@ index c9015795..e0ff65ae 100755
    case $t in *client-key-data:*)          re='client-key-data:[[:space:]]*[A-Za-z0-9+/=]{40,}';                   [[ $t =~ $re ]] && { KIND="a private key"; return; } ;; esac
  
    case $t in *[\<\{]*) case $t in *[\>\}]*) unwrap "$t"; t=$OUT ;; esac ;; esac
-+  re='[:=][[:space:]]?\(|[[:space:]]is[[:space:]]\('; [[ $t =~ $re ]] && { OUT=$t; unwrap_round "$t"; t=$OUT; }
++  # Is one of the words that name a secret in the text at all, in any of the three lists below? Most notes have none, and then one look does for the three.
++  local word=0; shopt -s nocasematch; case $t in *pass*|*pw*|*secret*|*token*|*key*|*credential*|*auth*|*verifier*|*salt*|*nonce*|*seed*|*pat*) word=1 ;; esac; shopt -u nocasematch
++  re='[:=][[:space:]]?\(|[[:space:]]is[[:space:]]\('; [ "$word" = 1 ] && [[ $t =~ $re ]] && { OUT=$t; unwrap_round "$t"; t=$OUT; }
  
    rest=$t; re='(^|[^A-Za-z0-9])(sk|pk|rk)-([A-Za-z0-9_-]{12,})'
 -  while [[ $rest =~ $re ]]; do
@@ -336,7 +338,15 @@ index c9015795..e0ff65ae 100755
      m=${BASH_REMATCH[0]}; v=${BASH_REMATCH[2]}
      if [ "${#v}" -ge 6 ]; then
        if ! placeholder "$v"; then KIND="a password inside a URL"; return; fi
-@@ -432,8 +465,9 @@ find_secret() { # find_secret <text>: sets KIND to the kind of secret found, or
+@@ -426,14 +461,15 @@ find_secret() { # find_secret <text>: sets KIND to the kind of secret found, or
+     rest=${rest#*"$m"}
+   done
+ 
+-  # Is one of the words that name a secret in the text at all? Asked once, cheaply, before the expressions below.
++  # Is there one that the expressions below know? Asked once, cheaply.
+   local hasname=0
+-  shopt -s nocasematch; case $t in *key*|*secret*|*token*|*passw*|*passphrase*|*pwd*|*credential*|*[[:space:]]pat[!A-Za-z]*) hasname=1 ;; esac; shopt -u nocasematch
++  [ "$word" = 0 ] || { shopt -s nocasematch; case $t in *key*|*secret*|*token*|*passw*|*passphrase*|*pwd*|*credential*|*[[:space:]]pat[!A-Za-z]*) hasname=1 ;; esac; shopt -u nocasematch; }
  
    # "password: x", "password = x" and, as people write it in a sentence, "the password is x"
    rest=$t; re="(passw(or)?d|passphrase)$Q*([[:space:]]+[(]?[A-Za-z][A-Za-z0-9'-]{0,19}[)]?){0,6}[[:space:]]*([:=]|[[:space:]]is[[:space:]])[[:space:]]*$Q*($NQ{6,})"
@@ -347,7 +357,7 @@ index c9015795..e0ff65ae 100755
      [ "$hit" = 0 ] || break
      m=${BASH_REMATCH[0]}; v=${BASH_REMATCH[5]}
      case $v in *\(*|\{SHA*|\{SSHA*|\$2[aby]\$*|\$[156]\$*|\$apr1\$*) rest=${rest#*"$m"}; continue ;; esac     # code, or a stored hash
-@@ -446,25 +480,37 @@ find_secret() { # find_secret <text>: sets KIND to the kind of secret found, or
+@@ -446,25 +482,37 @@ find_secret() { # find_secret <text>: sets KIND to the kind of secret found, or
    done
  
    # Formats with a fixed opening: an NKEY seed (NATS) and an NTLM message.
@@ -361,7 +371,7 @@ index c9015795..e0ff65ae 100755
 -  local ln piece lines named KW='pass|pwd|secret|token|key|credential|auth|verifier|salt|nonce|seed|(^|[^a-z])pw'
 -  shopt -s nocasematch; [[ $t =~ $KW ]]; named=$?; shopt -u nocasematch
 +  local ln piece lines named near=$t pend="" KW='pass|pwd|secret|token|key|credential|auth|verifier|salt|nonce|seed|(^|[^a-z])pw'
-+  shopt -s nocasematch; case $t in *pass*|*pwd*|*secret*|*token*|*key*|*credential*|*auth*|*verifier*|*salt*|*nonce*|*seed*) named=0 ;; *pw*) [[ $t =~ $KW ]]; named=$? ;; *) named=1 ;; esac; shopt -u nocasematch
++  named=1; [ "$word" = 0 ] || { shopt -s nocasematch; case $t in *pass*|*pwd*|*secret*|*token*|*key*|*credential*|*auth*|*verifier*|*salt*|*nonce*|*seed*) named=0 ;; *pw*) [[ $t =~ $KW ]]; named=$? ;; esac; shopt -u nocasematch; }
    if [ "$named" = 0 ]; then
 +    near=""      # for the last two rules: only the lines that can hold a match: one with a name and the next one that is not blank, when a long value stands in one of them
      local IFS=$'\n'; set -f; lines=($t); set +f; IFS=$' \t\n'     # split into lines in memory: reading 250 KB line by line is slow
@@ -392,7 +402,7 @@ index c9015795..e0ff65ae 100755
    fi
  
    # "<name of a secret> : <value>", "<name> = <value>", "<name> is <value>", and "key is <value>".
-@@ -489,8 +535,8 @@ find_secret() { # find_secret <text>: sets KIND to the kind of secret found, or
+@@ -489,8 +537,8 @@ find_secret() { # find_secret <text>: sets KIND to the kind of secret found, or
    for re in "$NAMES[,)]?$Q*$GAP[[:blank:]]*$SEPS[[:space:]]*$Q*$VAL" \
              "$NAMES$Q*([[:blank:]]+\\([^)]{1,60}\\))?[[:blank:]]+$Q*$VAL"; do
      rest=$t
@@ -403,7 +413,7 @@ index c9015795..e0ff65ae 100755
        [ "$hit" = 0 ] || break
        m=${BASH_REMATCH[0]}
        # "key: x" and "key = x" with nothing between belong to the rules for code and config above, which know a test key
-@@ -540,7 +586,7 @@ ask_mode() { # true when the user wants to be asked before a note is written
+@@ -540,7 +588,7 @@ ask_mode() { # true when the user wants to be asked before a note is written
  }
  
  LT=""; GT=""                                                       # what \u003c and \u003e become in unescape; empty: a letter, like every other escape
@@ -412,7 +422,7 @@ index c9015795..e0ff65ae 100755
  find_in_parts() { # find_in_parts TEXT: find_secret, for a long text on one part after the other, so that the time grows with its length and
    # not with the square of it (bash 3.2: over twenty seconds for 200 KB, and a hook that takes too long stops nothing).
    # Parts end at a line's end, or else at a space, and begin some lines before the end of the last one.
-@@ -557,8 +603,8 @@ find_in_parts() { # find_in_parts TEXT: find_secret, for a long text on one part
+@@ -557,8 +605,8 @@ find_in_parts() { # find_in_parts TEXT: find_secret, for a long text on one part
      if [ "$at" -gt 0 ]; then case ${part:0:500} in *$'\n'*) part=${part#*$'\n'} ;; esac; fi
      find_secret "$part"
      [ -z "$KIND" ] && [ "$next" -lt "$n" ] || return 0
@@ -423,7 +433,7 @@ index c9015795..e0ff65ae 100755
      at=$next
    done
  }
-@@ -750,7 +796,8 @@ speed_test() { # how long one real call takes on this machine: a new bash, the i
+@@ -750,7 +798,8 @@ speed_test() { # how long one real call takes on this machine: a new bash, the i
  as_saved() { local had=${LC_ALL+x} old=${LC_ALL-}; LC_ALL=C; plain_signs "$1"; if [ -n "$had" ]; then LC_ALL=$old; else unset LC_ALL; fi; }      # a line as the check of a save reads it
  scan() { # scan [FILE...]: the lines already saved that look like they hold a secret, by file and number, never the value. Without a file:
    # the notes, the log, the backups, the skills and the CLAUDE.local.md of this folder. An older guard may have let one in.
@@ -433,7 +443,7 @@ index c9015795..e0ff65ae 100755
    local -a list L
    list=("$@")
    if [ $# = 0 ]; then
-@@ -759,13 +806,15 @@ scan() { # scan [FILE...]: the lines already saved that look like they hold a se
+@@ -759,13 +808,15 @@ scan() { # scan [FILE...]: the lines already saved that look like they hold a se
    fi
    for f in "${list[@]}"; do
      [ -f "$f" ] && [ -r "$f" ] || continue
@@ -451,7 +461,7 @@ index c9015795..e0ff65ae 100755
        done
        [ "${#L[@]}" -gt 0 ] || break
        SECONDS=0; printf -v line '%s\n' "${L[@]}"; as_saved "$line"; find_in_parts "$OUT"          # forty lines at once; one by one only where there is something
-@@ -782,7 +831,10 @@ scan() { # scan [FILE...]: the lines already saved that look like they hold a se
+@@ -782,7 +833,10 @@ scan() { # scan [FILE...]: the lines already saved that look like they hold a se
      done < "$f"
    done
    if [ "$hits" = 0 ]; then echo "secret guard scan: nothing that looks like a secret in $files files"
@@ -463,7 +473,7 @@ index c9015795..e0ff65ae 100755
  }
  
  if [ "${1:-}" = "--scan" ]; then
-@@ -799,9 +851,11 @@ if [ "${1:-}" = "--self-test" ]; then
+@@ -799,14 +853,20 @@ if [ "${1:-}" = "--self-test" ]; then
  fi
  
  read_input
@@ -476,14 +486,19 @@ index c9015795..e0ff65ae 100755
  guard
  if [ $? -eq 2 ]; then
    printf '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"%s"}}\n' "$REASON"
-@@ -809,4 +863,4 @@ elif [[ $INPUT == *'"session_id"'* ]] && ask_mode; then      # lines the user to
-   printf '%s' "$INPUT" | bash "${BASH_SOURCE[0]%/*}/si.sh" own-edit "$SECONDS" 2>/dev/null ||
+ elif [[ $INPUT == *'"session_id"'* ]] && ask_mode; then      # lines the user told, in ask mode: lib/own.sh. Without a session it is a note being checked for secrets (note_secret)
+-  printf '%s' "$INPUT" | bash "${BASH_SOURCE[0]%/*}/si.sh" own-edit "$SECONDS" 2>/dev/null ||
++  # That check starts a shell of its own, which on a busy Windows machine needs ten seconds for a long text: less than 3 left are not enough
++  if [ "$SECONDS" -ge $((LATE_AT - 3)) ]; then
++    printf '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"%s"}}\n' "self-improve: not run. Ask mode is on, and this is $LATE for the lines the user told. Do it in smaller parts."
++  else printf '%s' "$INPUT" | bash "${BASH_SOURCE[0]%/*}/si.sh" own-edit "$SECONDS" 2>/dev/null ||
      printf '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"%s"}}\n' "self-improve: not run. Ask mode is on, and the check for lines the user told did not answer. Try once more; if it stays so, tell the user in one line: /self-improve:doctor finds the cause."
++  fi
  fi
 -exit 0
 +exit "$DONE"
 diff --git a/plugin/hooks/win/find-secret.ps1 b/plugin/hooks/win/find-secret.ps1
-index 505faa8e..1af859f7 100644
+index 505faa8e..33cc0d1c 100644
 --- a/plugin/hooks/win/find-secret.ps1
 +++ b/plugin/hooks/win/find-secret.ps1
 @@ -11,7 +11,8 @@ function Rx([string]$p, [switch]$i) {      # \z where the bash script has $: her
@@ -515,14 +530,58 @@ index 505faa8e..1af859f7 100644
  # ---------- the rules for one line of code or config ----------
  $RHexKey = Rx "((^|[^A-Za-z])key|secret|seed)[A-Za-z0-9_]*${QU}?$WS*(=>|:=|[:=])$WS*${QU}?([0-9a-fA-F]{32,})([^0-9a-fA-F]|\z)" -i
  $NAME = '([A-Za-z0-9_.-]*)(passw(or)?d|passwd|passphrase|secret[_-]?key|secret|token|api[_-]?key|access[_-]?key|credentials?|(^|[^A-Za-z])(pass|pwd?))([_-]?(key|token|secret|value|val|string|str|text|plain|raw|[0-9]+))?'
-@@ -229,6 +242,7 @@ $RPublic = Rx "(public|pub)$WS*\z" -i; $RBareKey = Rx "^$WS[Kk][Ee][Yy]$WS*[:=]"
+@@ -170,7 +183,9 @@ function Find-InLine([string]$t) {
+     $rest = After $rest $x.Value
+   }
+   if ($RAssignName.IsMatch($t)) {
++    $eq = $t.Contains('='); $quote = $t.Contains('"') -or $t.Contains("'")
+     for ($f = 0; $f -lt 4; $f++) {
++      if (($f -ge 2 -and -not $eq) -or ($f -eq 0 -and -not $quote)) { continue }      # the last two begin with NAME=, the first needs a quote
+       $rest = $t
+       while (($x = $RAssign[$f][0].Match($rest)).Success) {
+         if (Test-Late) { return $script:Late }
+@@ -195,7 +210,7 @@ function Find-InLine([string]$t) {
+ # ---------- the rules for a text ----------
+ $NA = '(^|[^A-Za-z0-9])'
+ $Fixed = @(      # what has to be in the text before the pattern is tried, the pattern, the kind
+-  @('PRIVATE KEY', '-----BEGIN [A-Z ]*PRIVATE KEY( BLOCK)?-----', 'a private key'), @('A', ($NA + '(AKIA|ASIA)[0-9A-Z]{16}([^A-Za-z0-9]|\z)'), 'an AWS access key'),
++  @('PRIVATE KEY', '-----BEGIN [A-Z ]*PRIVATE KEY( BLOCK)?-----', 'a private key'), @('IA', ($NA + '(AKIA|ASIA)[0-9A-Z]{16}([^A-Za-z0-9]|\z)'), 'an AWS access key'),
+   @('_', ($NA + '(gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,})'), 'a GitHub token'), @('xox', ($NA + 'xox[abeprs]-[A-Za-z0-9-]{10,}'), 'a Slack token'),
+   @('AIza', ($NA + 'AIza[0-9A-Za-z_-]{30,}'), 'a Google API key'), @('eyJ', ($NA + 'eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{6,}'), 'a signed token (JWT)'),
+   @('k_', ($NA + '(sk|pk|rk)_(live|test|prod)_[A-Za-z0-9]{10,}'), 'an API key'), @('', ($NA + '(glpat-[A-Za-z0-9_-]{20,}|hf_[A-Za-z0-9]{30,}|npm_[A-Za-z0-9]{30,})'), 'an access token'),
+@@ -229,9 +244,10 @@ $RPublic = Rx "(public|pub)$WS*\z" -i; $RBareKey = Rx "^$WS[Kk][Ee][Yy]$WS*[:=]"
  function Find-Secret([string]$t) {      # the kind of secret found, or ''
    foreach ($r in $Fixed) { if ($t.Contains($r[0]) -and $r[1].IsMatch($t)) { return $r[2] } }
    if ($t.IndexOfAny('<{'.ToCharArray()) -ge 0 -and $t.IndexOfAny('>}'.ToCharArray()) -ge 0) { $t = Unwrap $t }
 +  if ($t.Contains('(')) { $t = UnwrapRound $t }
  
+-  $rest = $t
+-  while (($x = $RSk.Match($rest)).Success) { if ($x.Groups[3].Value -match '[0-9]') { return 'an API key' }; $rest = After $rest $x.Value }
++  $rest = $t      # first asked for the fixed letters in it, as in the bash script: that costs next to nothing, and a pattern over a long text does
++  while ($t.Contains('k-') -and ($x = $RSk.Match($rest)).Success) { if ($x.Groups[3].Value -match '[0-9]') { return 'an API key' }; $rest = After $rest $x.Value }
    $rest = $t
-   while (($x = $RSk.Match($rest)).Success) { if ($x.Groups[3].Value -match '[0-9]') { return 'an API key' }; $rest = After $rest $x.Value }
+   while (($x = $RBearer.Match($rest)).Success) { $v = $x.Groups[2].Value; if ((Test-Random $v) -and -not (Test-Placeholder $v)) { return 'a bearer token' }; $rest = After $rest $x.Value }
+   $rest = $t
+@@ -248,7 +264,7 @@ function Find-Secret([string]$t) {      # the kind of secret found, or ''
+     $rest = After $rest $m
+   }
+   if ($RNkey.IsMatch($t)) { return 'an NKEY seed' }
+-  if ($RNtlm.IsMatch($t)) { return 'an NTLM token' }
++  if ($t.Contains('TlRMTVNTUAA') -and $RNtlm.IsMatch($t)) { return 'an NTLM token' }
+ 
+   if ($RLineWord.IsMatch($t)) {
+     foreach ($ln in $t.Split([char]10)) {
+@@ -278,6 +294,10 @@ function Find-Secret([string]$t) {      # the kind of secret found, or ''
+ 
+ function Find-InParts([string]$t) {      # part after part, so that the time grows with the length and not with its square; the same parts as in the bash script
+   $n = $t.Length; $at = 0
++  if ($n -gt 30000) {      # the one that reads all of a long text is built once more as a program: some milliseconds, and each reading takes half the time or less
++    $o = $RLineWord.Options -bor [Text.RegularExpressions.RegexOptions]::Compiled
++    $RLineWord = New-Object Text.RegularExpressions.Regex($RLineWord.ToString(), $o, $RLineWord.MatchTimeout)
++  }
+   while ($true) {
+     $part = $t.Substring($at, [Math]::Min(6000, $n - $at)); $next = $n
+     if ($at + 6000 -lt $n) {
 diff --git a/plugin/hooks/win/track.ps1 b/plugin/hooks/win/track.ps1
 index 8467837a..23141d2d 100644
 --- a/plugin/hooks/win/track.ps1

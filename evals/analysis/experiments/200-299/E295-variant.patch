@@ -1,5 +1,5 @@
 diff --git a/plugin/hooks/secret-guard.sh b/plugin/hooks/secret-guard.sh
-index e0ff65ae..8a4564b3 100755
+index 10e9a291..5f221c51 100755
 --- a/plugin/hooks/secret-guard.sh
 +++ b/plugin/hooks/secret-guard.sh
 @@ -307,34 +307,43 @@ lower_head() { # bash 3.2 replaces with an eye on capitals even under nocasematc
@@ -117,17 +117,17 @@ index e0ff65ae..8a4564b3 100755
      [ "${#c}" -le 400 ] || c=${c:${#c}-200}
      b=$p
    done
-@@ -432,7 +457,7 @@ find_secret() { # find_secret <text>: sets KIND to the kind of secret found, or
-   case $t in *client-key-data:*)          re='client-key-data:[[:space:]]*[A-Za-z0-9+/=]{40,}';                   [[ $t =~ $re ]] && { KIND="a private key"; return; } ;; esac
- 
+@@ -434,7 +459,7 @@ find_secret() { # find_secret <text>: sets KIND to the kind of secret found, or
    case $t in *[\<\{]*) case $t in *[\>\}]*) unwrap "$t"; t=$OUT ;; esac ;; esac
--  re='[:=][[:space:]]?\(|[[:space:]]is[[:space:]]\('; [[ $t =~ $re ]] && { OUT=$t; unwrap_round "$t"; t=$OUT; }
-+  case $t in *\(*) OUT=$t; unwrap_round "$t"; t=$OUT ;; esac
+   # Is one of the words that name a secret in the text at all, in any of the three lists below? Most notes have none, and then one look does for the three.
+   local word=0; shopt -s nocasematch; case $t in *pass*|*pw*|*secret*|*token*|*key*|*credential*|*auth*|*verifier*|*salt*|*nonce*|*seed*|*pat*) word=1 ;; esac; shopt -u nocasematch
+-  re='[:=][[:space:]]?\(|[[:space:]]is[[:space:]]\('; [ "$word" = 1 ] && [[ $t =~ $re ]] && { OUT=$t; unwrap_round "$t"; t=$OUT; }
++  [ "$word" = 0 ] || case $t in *\(*) OUT=$t; unwrap_round "$t"; t=$OUT ;; esac
  
    rest=$t; re='(^|[^A-Za-z0-9])(sk|pk|rk)-([A-Za-z0-9_-]{12,})'
    while [[ $rest == *[spr]k-* && $rest =~ $re ]]; do
 diff --git a/plugin/hooks/win/find-secret.ps1 b/plugin/hooks/win/find-secret.ps1
-index 1af859f7..b52e4ea0 100644
+index 33cc0d1c..a26ca523 100644
 --- a/plugin/hooks/win/find-secret.ps1
 +++ b/plugin/hooks/win/find-secret.ps1
 @@ -98,16 +98,24 @@ function After([string]$t, [string]$m) { $k = $t.IndexOf($m, [StringComparison]:
@@ -176,7 +176,7 @@ index 1af859f7..b52e4ea0 100644
  }
  
  # ---------- values in brackets ----------
-@@ -153,14 +161,39 @@ function Unwrap([string]$t) {      # the text, and under it once more each gener
+@@ -153,14 +161,47 @@ function Unwrap([string]$t) {      # the text, and under it once more each gener
    return $out.ToString()
  }
  
@@ -195,12 +195,20 @@ index 1af859f7..b52e4ea0 100644
 +function UnwrapRound([string]$t) {      # the same for a generated value that opens a round bracket behind ":", "=", "is", " - " or the name of a secret, as in the bash script
 +  if (-not $RWords.IsMatch($t)) { return $t }
 +  $out = New-Object Text.StringBuilder $t; $names = $RWords.Matches($t); $j = 0; $skip = " `t`n`r`f`v(".ToCharArray()
-+  foreach ($m in $ROpens.Matches($t)) {
++  $all = $ROpens.Matches($t); $next = 0; $far = $false
++  while ($true) {
++    if ($far) {      # too far behind this name, and so is each bracket before the next name: the first one behind that is looked up by halves, for a step costs time and a long log has very many
++      $far = $false; if ($j + 1 -ge $names.Count) { break }
++      $stop = $names[$j + 1].Index; $hi = $all.Count
++      while ($next -lt $hi) { $k = ($next + $hi) -shr 1; $m = $all[$k]; if ($m.Index + $m.Length -gt $stop) { $hi = $k } else { $next = $k + 1 } }
++    }
++    if ($next -ge $all.Count) { break }
++    $m = $all[$next]; $next++
 +    # only a name on its own line or the one before counts, and the nearest one is the first to do so: most brackets of a long log are done with here
 +    while ($j + 1 -lt $names.Count -and $names[$j + 1].Index -lt $m.Index + $m.Length) { $j++ }
 +    $x = $names[$j]; if ($x.Index -ge $m.Index + $m.Length) { continue }
-+    $k = $m.Index - $x.Index - $x.Length; if ($k -gt 600) { continue }
-+    if ($k -gt 0) { $o = $t.Substring($x.Index + $x.Length, $k); $k = $o.IndexOf([char]10); if ($k -ge 0 -and $o.Substring($k).Trim($skip).Length -gt 8) { continue } }
++    $k = $m.Index - $x.Index - $x.Length; if ($k -gt 600) { $far = $true; continue }
++    if ($k -gt 0) { $o = $t.Substring($x.Index + $x.Length, $k); $k = $o.IndexOf([char]10); if ($k -ge 0 -and $o.Substring($k).Trim($skip).Length -gt 8) { $far = $true; continue } }
 +    $v = $m.Groups[1].Value; $at = $m.Index + $m.Length; $e = $t.IndexOfAny([char[]]'()', $at)
 +    if ($e -lt 0 -or $t[$e] -ceq '(' -or -not (Test-Generated $v '>')) { continue }
 +    $s = $x.Index; if ($s -and $t[$s] -ceq "`n") { $s++ }; if ($s) { $s = $t.LastIndexOf([char]10, $s - 1) + 1 }; $s = [Math]::Max($s, $at - 1000)      # from the line of that name on: only the last 200 letters count
@@ -224,3 +232,16 @@ index 1af859f7..b52e4ea0 100644
    }
    return $out.ToString()
  }
+@@ -294,9 +335,9 @@ function Find-Secret([string]$t) {      # the kind of secret found, or ''
+ 
+ function Find-InParts([string]$t) {      # part after part, so that the time grows with the length and not with its square; the same parts as in the bash script
+   $n = $t.Length; $at = 0
+-  if ($n -gt 30000) {      # the one that reads all of a long text is built once more as a program: some milliseconds, and each reading takes half the time or less
+-    $o = $RLineWord.Options -bor [Text.RegularExpressions.RegexOptions]::Compiled
+-    $RLineWord = New-Object Text.RegularExpressions.Regex($RLineWord.ToString(), $o, $RLineWord.MatchTimeout)
++  if ($n -gt 30000) {      # the two that read all of a long text are built once more as programs: some milliseconds, and each reading takes half the time or less
++    $o = $RWords.Options -bor [Text.RegularExpressions.RegexOptions]::Compiled
++    $RWords = New-Object Text.RegularExpressions.Regex($RWords.ToString(), $o, $RWords.MatchTimeout); $RLineWord = New-Object Text.RegularExpressions.Regex($RLineWord.ToString(), $o, $RLineWord.MatchTimeout)
+   }
+   while ($true) {
+     $part = $t.Substring($at, [Math]::Min(6000, $n - $at)); $next = $n

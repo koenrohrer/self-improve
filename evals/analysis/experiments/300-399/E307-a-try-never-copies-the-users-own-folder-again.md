@@ -1,6 +1,6 @@
 # Experiment 307: a try of a new skill never copies ~/.claude, second attempt
 
-**The count.** r: `0f8c3267`. v: `c5c98402`. Seeds 7441, 7442 and 7443, which nobody has used. Counted once, in one run with 295, 296, 297, 299, 300, 304, 305 and 307; `dev/drafts/next-version/README.md` says who is compared with whom, and why. `E307-variant.patch` has the files this change is in. Neighbours in the same run change some of these files too, so it holds parts of theirs; the whole difference between 0.2.136 and the join is `dev/drafts/next-version/join.patch`. The probes and the judge are in `E307-set/`.
+**The count.** r: `0f8c3267`. v: `634eb6cb`. Seeds 7441, 7442 and 7443, which nobody has used. Counted once, in one run with 295, 296, 297, 299, 300, 304, 305 and 307; `dev/drafts/next-version/README.md` says who is compared with whom, and why. `E307-variant.patch` has the files this change is in. Neighbours in the same run change some of these files too, so it holds parts of theirs; the whole difference between 0.2.136 and the join is `dev/drafts/next-version/join.patch`. The probes and the judge are in `E307-set/`.
 
 Written on 2026-12-25, before its trial. Nothing here is counted.
 
@@ -10,7 +10,7 @@ Written on 2026-12-25, before its trial. Nothing here is counted.
 
 **What is different now.** Only the probe: its own git runs without upkeep, and when something differs the line names the files. No case, condition or limit changed. The plugin's change is that of 298, now with `lib/try.sh` as the join has it (296 changed how large projects are copied) and the same rule in PowerShell.
 
-**Arms.** r: the released 0.2.136. v: the join, `c5c98402`.
+**Arms.** r: the released 0.2.136. v: the join, `634eb6cb`.
 
 **Conditions:** 1 to 6 of `E307-set/plan-of-298.md`, unchanged, judged by `judge.py`. If one fails, the change stays out again, with what in 296 needs it (`try_cp`, `try_private`).
 

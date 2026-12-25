@@ -1,6 +1,6 @@
 # Experiment 300: the plugin's own saves ask for the guard's sign, and a damaged si.sh stops nothing
 
-**The count.** r: `72f59740`. v: `c5c98402`. Seeds 9711, 9712 and 9713, which nobody has used. Counted once, in one run with 295, 296, 297, 299, 300, 304, 305 and 307; `dev/drafts/next-version/README.md` says who is compared with whom, and why. `E300-variant.patch` is the difference between the two. The probes and the judge are in `E300-set/`.
+**The count.** r: `4b736d7e`. v: `634eb6cb`. Seeds 9711, 9712 and 9713, which nobody has used. Counted once, in one run with 295, 296, 297, 299, 300, 304, 305 and 307; `dev/drafts/next-version/README.md` says who is compared with whom, and why. `E300-variant.patch` is the difference between the two. The probes and the judge are in `E300-set/`.
 
 The two points that experiment 297 left open in row 41 of `dev/IMPROVEMENTS.md`, on top of 297. Written on 2026-12-25, before any run on GitHub.
 

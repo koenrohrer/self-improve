@@ -200,7 +200,7 @@ index c5f43be3..69034d9c 100644
              "onFailure": "continue"
            },
 diff --git a/plugin/hooks/secret-guard.sh b/plugin/hooks/secret-guard.sh
-index fe617e4d..fbe6d12d 100755
+index c8858c8b..ada5eb23 100755
 --- a/plugin/hooks/secret-guard.sh
 +++ b/plugin/hooks/secret-guard.sh
 @@ -8,8 +8,8 @@
@@ -214,7 +214,7 @@ index fe617e4d..fbe6d12d 100755
  #
  # Speed matters: this runs before every file write and shell command. Starting a
  # program is slow on Windows (Git Bash), and so is reading a pipe with bash's own
-@@ -876,9 +876,10 @@ if [ "${1:-}" = "--self-test" ]; then
+@@ -878,9 +878,10 @@ if [ "${1:-}" = "--self-test" ]; then
  fi
  
  read_input
@@ -226,9 +226,9 @@ index fe617e4d..fbe6d12d 100755
  [[ $INPUT != *'"session_id"'* ]] || LATE_AT=15      # a call of Claude Code. The same number: lib/own.sh, win/secret-guard.ps1, win/own.ps1. The other 15 seconds are for the start of the shell and the last step
  guard
  if [ $? -eq 2 ]; then
-@@ -887,4 +888,4 @@ elif [[ $INPUT == *'"session_id"'* ]] && ask_mode; then      # lines the user to
-   printf '%s' "$INPUT" | bash "${BASH_SOURCE[0]%/*}/si.sh" own-edit "$SECONDS" 2>/dev/null ||
+@@ -893,4 +894,4 @@ elif [[ $INPUT == *'"session_id"'* ]] && ask_mode; then      # lines the user to
      printf '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"%s"}}\n' "self-improve: not run. Ask mode is on, and the check for lines the user told did not answer. Try once more; if it stays so, tell the user in one line: /self-improve:doctor finds the cause."
+   fi
  fi
 -exit 0
 +exit "$DONE"

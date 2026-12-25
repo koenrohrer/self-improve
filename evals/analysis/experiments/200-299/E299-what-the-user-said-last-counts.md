@@ -1,6 +1,6 @@
 # Experiment 299: what the user said last counts
 
-**The count.** r: `0f8c3267`. v: `c5c98402`. Seeds 8991, 8992 and 8993, which nobody has used. Counted once, in one run with 295, 296, 297, 299, 300, 304, 305 and 307; `dev/drafts/next-version/README.md` says who is compared with whom, and why. `E299-variant.patch` has the files this change is in. Neighbours in the same run change some of these files too, so it holds parts of theirs; the whole difference between 0.2.136 and the join is `dev/drafts/next-version/join.patch`. The probes and the judge are in `E299-set/`.
+**The count.** r: `0f8c3267`. v: `634eb6cb`. Seeds 8991, 8992 and 8993, which nobody has used. Counted once, in one run with 295, 296, 297, 299, 300, 304, 305 and 307; `dev/drafts/next-version/README.md` says who is compared with whom, and why. `E299-variant.patch` has the files this change is in. Neighbours in the same run change some of these files too, so it holds parts of theirs; the whole difference between 0.2.136 and the join is `dev/drafts/next-version/join.patch`. The probes and the judge are in `E299-set/`.
 
 Written on 2026-12-25, before any counted run. The points marked "review" were found by a review of the first draft of the change, and their cases were added after the first trial (seed 1). A second review, of the change as it stood at `8dbbb8fb`, found more; what it found, and what was changed for it before any trial on GitHub, is below. The experiment is about rows 65, 66 and 67 of `dev/IMPROVEMENTS.md`. They are not in it yet: the release texts of 0.2.136 add rows 60 to 71 (`dev/drafts/release-136/count.txt` on the branch `side/release-136`). Rows 68 and 69 belong to experiment 295, 70 is open, 71 belongs to 298. Done when: "a no of the user's is heard wherever it stands and however it was typed, only a person can agree, and a real yes works as before".
 
@@ -80,7 +80,7 @@ A dozen noes in other words came from the review of `b6b087e8` too ("ask Bob fir
 
 ## Arms
 
-r: the released 0.2.136. v: the join, `c5c98402`. Before 0.2.136 was out, `7175740e` stood for it. The trials below name theirs.
+r: the released 0.2.136. v: the join, `634eb6cb`. Before 0.2.136 was out, `7175740e` stood for it. The trials below name theirs.
 
 ## The probe (`probe.py`)
 
