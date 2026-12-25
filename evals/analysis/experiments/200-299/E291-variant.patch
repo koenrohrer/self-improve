@@ -54,7 +54,7 @@ index d699e76a..b2ebcbe2 100644
              "type": "command",
              "if": "Write(//**/.claude/rules/**)",
 diff --git a/plugin/hooks/secret-guard.sh b/plugin/hooks/secret-guard.sh
-index 1399015a..514a0ddc 100755
+index af337d60..fdddb0d3 100755
 --- a/plugin/hooks/secret-guard.sh
 +++ b/plugin/hooks/secret-guard.sh
 @@ -8,7 +8,8 @@

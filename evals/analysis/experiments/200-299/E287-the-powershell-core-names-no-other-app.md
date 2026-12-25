@@ -4,7 +4,7 @@ Written on 2026-12-24, before its counted run. The probe, the judge and the jobs
 
 ## Counted together with others
 
-Experiments 287 to 292 are counted in one run, on one commit that holds all their changes, with the jobs of the count on top. `dev/drafts/joint-136/` puts it together and judges it: r, v and the seeds stand in one table in `count.py`.
+Experiments 287 to 293 are counted in one run, on one commit that holds all their changes, with the jobs of the count on top. `dev/drafts/joint-136/` puts it together and judges it: r, v and the seeds stand in one table in `count.py`.
 
 - **v is not this change alone, but the stack with every change.** So what is seen is what a user of the next version gets. Here r is the stack without this change, because condition 3 asks for every file that differs.
 - **The jobs of the checks** are judged on all changes together.
@@ -16,7 +16,7 @@ On Windows without Git Bash, `win/si.ps1` and `win/secret-guard.ps1` name Copilo
 
 ## The change
 
-r: `ba75f5b1`, the stack without this change: 0.2.135 with those of 288 to 292. v: `b2d83bb0`, the stack with all six, so the two differ by this change alone. The trials had r `2f6c770c` (0.2.135) and v `b3473916`, which differ by the same change (`E287-variant.patch`; its checks are `E287-set/tests.patch`).
+r: `e67a0312`, the stack without this change: 0.2.135 with those of 288 to 293. v: `49e7a2d3`, the stack with all seven, so the two differ by this change alone. The trials had r `2f6c770c` (0.2.135) and v `b3473916`, which differ by the same change (`E287-variant.patch`; its checks are `E287-set/tests.patch`).
 
 - `hooks/win/copilot.ps1` moves to `hooks/win/apps/copilot.ps1`, as `hooks/lib/apps/copilot.sh` lies on the bash side. Two of its functions get a name that fits every app: `Invoke-AppStart` and `ConvertFrom-App`. The rest of it changes in two comments only.
 - `si.ps1 <app>-start` and `secret-guard.ps1 --<app>` load `apps/<app>.ps1`. Copilot's hook file still gives the same two commands, so it does not change.
@@ -110,3 +110,7 @@ Then 291 came in and brought a second command for the guard. The probe stopped a
 | 21 to 23 ([run](https://github.com/koenrohrer/self-improve/actions/runs/51706685980)) | complete, with 292 | all conditions held; at most 8.4 ms; 49 of 49 |
 
 One check job failed there, for a reason outside this change: the real app without Git Bash, where the guard let one key through. The test's home folder has a random name, and a name with `id` as a part of its own in front of the value makes the guard take the value for an id. The name was not printed, so this is the likely cause and not a proven one; the bash guard of 0.2.135 does the same on a Mac.
+
+Rehearsals 1 to 4 were made without the change of 293, which came in afterwards and closes the gap with `id`.
+
+@@FIFTH287@@

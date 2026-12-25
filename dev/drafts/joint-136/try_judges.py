@@ -50,6 +50,11 @@ if "291" in PIECES:
 if "292" in PIECES:
     s = seed("292")
     FAULTS += [("292: another answer to a long request", line(f"e292-same (linux, {s})", "same answers", lambda d: d.update(same=119)), {"292"}), ("292: a key is written", line(f"e292-folder (no, {s})", "writes", lambda d: d.update(stopped=13), arm="PowerShell 7, v"), {"292"})]
+if "293" in PIECES:
+    j = f"e293 (windows-2025, {seed('293')})"; c = "e293-creddata (held)"
+    FAULTS += [("293: secrets behind a path go through", line(j, "behind a path", lambda d: d["refused"].update(v=0), engine="pwsh"), {"293"}), ("293: something r stops passes v", line(j, "older secrets", lambda d: d["refused"].update({"only r": 1}), engine="bash"), {"293"}),
+               ("293: an id is refused", line(j, "an id", lambda d: d["refused"].update({"only v": 1}), engine="powershell"), {"293"}), ("293: CredData is not there", lambda l, e: l.pop(c), {"293"}), ("293: another new false alarm", text(c, lambda t: t.replace("DONE held", "DIFFERS v refuses F data/0/a.json 1\nDONE held")), {"293"}),
+               ("293: the control is gone", text(j, lambda t: re.sub(r'(?m)^.*\{"part": "control".*\n', "", t)), {"293"}), ("293: the words of the count", text(j, lambda t: t.replace('"set": "trial"', '"set": "counted"')), {"293"})]
 def with_(f): l, e = dict(LOGS), {}; f(l, e); return l, e
 BASE = judged((dict(LOGS), {}))[0]; print(f"does not hold in the rehearsal itself: {', '.join(sorted(BASE)) or 'none'}")
 got = [("as it is", judged((dict(LOGS), {})), set(), 0), *[(n, judged(with_(f)), want, 1) for n, f, want in FAULTS]]

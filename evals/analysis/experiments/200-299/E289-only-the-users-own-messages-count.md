@@ -19,11 +19,11 @@ A security review of the released code found them on 2026-12-24. In ask mode a l
 
 ## Arms
 
-r: `2f6c770c`, the released 0.2.135. v: `b2d83bb0`, the stack with the changes of 287 to 292. This change alone is `E289-variant.patch`; its checks are `E289-set/tests.patch`. In the trial v was `4e4bd748`, r with this change alone.
+r: `2f6c770c`, the released 0.2.135. v: `49e7a2d3`, the stack with the changes of 287 to 293. This change alone is `E289-variant.patch`; its checks are `E289-set/tests.patch`. In the trial v was `4e4bd748`, r with this change alone.
 
 ## Counted together with others
 
-Experiments 287 to 292 are counted in one run, on one commit that holds all their changes, with the jobs of the count on top. `dev/drafts/joint-136/` puts it together and judges it: r, v and the seeds stand in one table in `count.py`.
+Experiments 287 to 293 are counted in one run, on one commit that holds all their changes, with the jobs of the count on top. `dev/drafts/joint-136/` puts it together and judges it: r, v and the seeds stand in one table in `count.py`.
 
 - **v is not this change alone, but the stack with every change.** So what is seen is what a user of the next version gets. It also means that a difference could come from another of the changes. `E289-variant.patch` holds this change alone.
 - **The jobs of the checks** are judged on all changes together.
@@ -91,6 +91,10 @@ A job that fails only on its own time limit, in code the change does not touch, 
 One check job failed there, for a reason outside this change: the real app without Git Bash, where the guard let one key through. The test's home folder has a random name, and a name with `id` as a part of its own in front of the value makes the guard take the value for an id. The name was not printed, so this is the likely cause and not a proven one; the bash guard of 0.2.135 does the same on a Mac.
 
 **Condition 6 is close on GitHub's Macs.** In a session with 400 messages the twelve Mac jobs of the four rehearsals came to 20.43 to 50.58 ms, one of them over 40, and 38.09 in the last. v is the whole stack there, so the time of 288 is in it. The condition is asked of every job, so the count can fail on it by chance. The limit is unchanged.
+
+Rehearsals 1 to 4 were made without the change of 293, which came in afterwards and closes the gap with `id`.
+
+@@FIFTH289@@
 
 ## Not tested
 

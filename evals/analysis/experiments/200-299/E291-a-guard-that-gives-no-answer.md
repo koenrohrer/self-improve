@@ -17,8 +17,8 @@ Claude Code's public documentation, read on 2026-12-24:
 
 ## Arms
 
-- **r:** `dd8975c5`, the stack without this change: 0.2.135 with those of 287 to 290 and 292. **v:** `b2d83bb0`, the stack with all six, so the two differ by this change alone (`E291-variant.patch`; its checks are `E291-set/tests.patch`). In `E291-set/run.yml` the commits of trial 3 stand; `dev/drafts/joint-136/count.py` puts in those of the count.
-- Experiments 287 to 292 are counted in one run, on one commit that holds all their changes. `dev/drafts/joint-136/` puts it together and judges it. If one does not hold, its change is taken out and all release checks run again on what is left.
+- **r:** `21ef3f48`, the stack without this change: 0.2.135 with those of 287 to 290, 292 and 293. **v:** `49e7a2d3`, the stack with all seven, so the two differ by this change alone (`E291-variant.patch`; its checks are `E291-set/tests.patch`). In `E291-set/run.yml` the commits of trial 3 stand; `dev/drafts/joint-136/count.py` puts in those of the count.
+- Experiments 287 to 293 are counted in one run, on one commit that holds all their changes. `dev/drafts/joint-136/` puts it together and judges it. If one does not hold, its change is taken out and all release checks run again on what is left.
 - In v `hooks.json` has the guard with `"onFailure": "block"` for Edit and Write of `~/.claude/rules/**` and `~/.claude/self-improve/notes/**`. Its command ends with 1 and one sentence for the session when the guard ends with an error, where it said `|| true` before. The entries that were there stay as they are.
 - Left as it is, on purpose: shell commands, a repo's `CLAUDE.local.md`, skills, the plugin's settings and log, Claude Code's own memory, rules and skills in a repo, notebooks. Settings stay open so that Claude can still switch the guard off for a user whose guard is broken.
 - For a file in these folders the guard now starts twice, side by side: the old entry covers `.claude/rules` of every repo as well, and a filter cannot leave a folder out.
@@ -48,6 +48,10 @@ Rehearsals of the joint run, r and v in ms, median over the seeds:
 | 21 to 23 ([run](https://github.com/koenrohrer/self-improve/actions/runs/51706685980)) | complete | 318 and 394, 24% | 582 and 721, 24% | 53 and 62 | all held, 49 of 49 |
 
 In each of them v stopped 732 of 732 edits of a notes file with a guard that gave no answer, and r none. One check job failed there, for a reason outside this change: the real app without Git Bash, where the guard let one key through. The test's home folder has a random name, and a name with `id` as a part of its own in front of the value makes the guard take the value for an id. The name was not printed, so this is the likely cause and not a proven one; the bash guard of 0.2.135 does the same on a Mac.
+
+Rehearsals 1 to 4 were made without the change of 293, which came in afterwards and closes the gap with `id`.
+
+@@FIFTH291@@
 
 ## Counting
 

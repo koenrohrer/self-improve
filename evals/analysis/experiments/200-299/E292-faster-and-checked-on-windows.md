@@ -4,11 +4,11 @@ Written on 2026-12-24, before its counted run. One change with three parts, for 
 
 ## In the joint count
 
-Experiments 287 to 292 are counted in one run, on one commit that holds all their changes. `dev/drafts/joint-136/` puts it together and judges it. If one does not hold, its change is taken out and all release checks run again on what is left.
+Experiments 287 to 293 are counted in one run, on one commit that holds all their changes. `dev/drafts/joint-136/` puts it together and judges it. If one does not hold, its change is taken out and all release checks run again on what is left.
 
-- **v** is `b2d83bb0`, the stack with the changes of 287 to 292. So a difference could also come from another of the changes. This change alone, on the stack before it, is `E292-variant.patch`; its checks are `E292-set/tests.patch`. In the trials v was this change alone, on 0.2.135.
+- **v** is `49e7a2d3`, the stack with the changes of 287 to 293. So a difference could also come from another of the changes. This change alone, on the stack without it, is `E292-variant.patch`; its checks are `E292-set/tests.patch`. In the trials v was this change alone, on 0.2.135.
 - **r** is `2f6c770c`, 0.2.135, as the three plans say, for all conditions but 40.2.
-- **For condition 40.2 r is another one than its plan says, settled before the count:** `fdd8627a`, the stack right before this change, with only the number set to 16,000 (`same.py` does that itself, the plain way). The plan has 0.2.135 there. But 289 changes what the prompt hook answers to messages that were sent, and against 0.2.135 that would count as a difference of this change. With the stack before it, what is compared is what is released. The control, with 6,000 characters, comes from `fdd8627a` too. The condition itself is unchanged: no difference at all.
+- **For condition 40.2 r is another one than its plan says, settled before the count:** `ae6c676d`, the stack without this change, with only the number set to 16,000 (`same.py` does that itself, the plain way). The plan has 0.2.135 there. But 289 changes what the prompt hook answers to messages that were sent, and against 0.2.135 that would count as a difference of this change. With the stack without it, what is compared is what is released. The control, with 6,000 characters, comes from `ae6c676d` too. The condition itself is unchanged: no difference at all.
 - **The jobs of the checks** ("the script checks pass") are judged on all changes together.
 
 ## Trials
@@ -26,6 +26,10 @@ Rehearsal of the complete stack, seeds 21 to 23 ([run](https://github.com/koenro
 | 40.2 | 1,440 requests, no difference; the new way taken by 660 (awk) and 192 (cut) |
 | 50.1, 50.2 | 126 of 126 writes of a key stopped; no hook failed |
 | 50.3 | an ordinary command, median of three: 25.0 ms with PowerShell 7, 15.5 with 5.1, 7.2 with Git Bash; limit 30 |
+
+Rehearsals 1 to 4 were made without the change of 293, which came in afterwards and closes the gap with `id`.
+
+@@FIFTH292@@
 
 ## Row 3: the track record costs a request at most 5 ms on Windows, and is kept without Git Bash
 

@@ -39,11 +39,15 @@ Known limits: words and a number, "(Summer2026)", are taken for a remark, as in 
 - Rehearsal of the complete stack, seeds 21 to 23 ([run](https://github.com/koenrohrer/self-improve/actions/runs/51706685980)), still with the probe as it was: conditions 1 to 5 held. 101 of 102 lines or more stopped, no harmless text refused, 360 values gone from every copy the scan does not name; 30 KB of code with brackets at most 49.75 ms longer, a note changed by hand 631.4 ms. 49 of 49 jobs of the checks. The repaired probe ran once on a Mac after that, seed 6, to its end.
 - Condition 6 has not been measured on the stack yet. That is done on a quiet Mac before the count.
 
+Rehearsals 1 to 4 were made without the change of 293, which came in afterwards and closes the gap with `id`.
+
+@@FIFTH290@@
+
 ## Arms
 
-r: `2f6c770c`, 0.2.135. v: `b2d83bb0`, the stack with the changes of 287 to 292. These two changes alone are `E290-variant.patch`; their checks are `E290-set/tests.patch`. In trial 3 v was `03be698a`, r with these two changes alone.
+r: `2f6c770c`, 0.2.135. v: `49e7a2d3`, the stack with the changes of 287 to 293. These two changes alone are `E290-variant.patch`; their checks are `E290-set/tests.patch`. In trial 3 v was `03be698a`, r with these two changes alone.
 
-Experiments 287 to 292 are counted in one run, on one commit that holds all their changes. `dev/drafts/joint-136/` puts it together and judges it. So a difference could also come from another of the changes. If one does not hold, its change is taken out and all release checks run again on what is left.
+Experiments 287 to 293 are counted in one run, on one commit that holds all their changes. `dev/drafts/joint-136/` puts it together and judges it. So a difference could also come from another of the changes. If one does not hold, its change is taken out and all release checks run again on what is left.
 
 ## The probes
 
@@ -59,7 +63,7 @@ Trial seeds 1 to 9 with the trial's wordings. Counted seeds 8290, 8291 and 8292 
 3. **The planted ones:** v finds at least 38 of the 40, in both forms, names none of the clean lines and prints no value (Ubuntu and macOS).
 4. **No copy:** from the end of the turn on, no file holds the value or a half of it. Excepted after an edit of the note alone: `log.md` and `history.md` if the scan names both, and the page and the use record, which are made from them. Excepted after a cure by hand with `page_refresh: off`: the page, if the scan says so. No value in any reply.
 5. **Time, v less r, median of the pairs:** a note at most 1 ms (Windows 5 ms); 30 KB at most a tenth of r's time, and never judged below 1 ms (Windows 5 ms); the end of a turn in which nothing changed at most 5 ms (Windows 40 ms); one after a change by hand at most 400 ms (Windows 3,000 ms). That last limit was 150 ms in the first draft, a guess; tried on a Mac before the trial, the turn took 935 ms longer, and 236 ms after `topic_keys` was made to start one program per file instead of one per note. The hook runs in the background, so no one waits for it, and a save by the plugin has always done the same work.
-6. **The limits of experiment 281, on a quiet Mac:** 200 KB of ordinary text in under 1.5 s, a note in under 15 ms, median, with `timing.py` of `E281-set/`, on the plugin of v, seed 8293, once. The script does not start on a busy Mac.
+6. **The limits of experiment 281, on a quiet Mac:** 200 KB of ordinary text in under 1.5 s, a note in under 15 ms, median, with `timing.py` of `E281-set/`, on the plugin of v, seed 8296, once. The script does not start on a busy Mac.
 7. **All jobs of the checks pass** on the commit of the run, the comparison of bash with PowerShell included. One check of `test_docs.py` is excepted, known before the run: the changelog's newest entry has the number of checks of 0.2.135 until the release writes its own.
 
 `judge.py` judges 1 to 5 from the logs, `dev/drafts/joint-136/judge.py` the jobs of the checks, and `timing.py` prints its own answer for 6. A missing or broken line is a NO. If a condition does not hold, the change it belongs to is not released.
