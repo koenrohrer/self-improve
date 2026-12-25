@@ -9,7 +9,7 @@ out = []
 for l in t.split("\n"):
     m = re.match(r"function (Own-(?:Talk|Turns|Held|Judge|Request|Wants|Asked|Tie|Names|Offers|Keeps|Plain))\b", l); out.append(l)
     if m and not re.search(r"\}\s*(#.*)?$", l): out.append("  " + mark(m[1]))
-t = "\n".join(out); t = t.replace("  $script:TkRows = $rows.ToArray(); Own-Turns $late;", "  " + mark("walk") + " $script:TkRows = $rows.ToArray(); Own-Turns $late; " + mark("walked")); f.write_text(t, encoding="utf-8", newline="")
+t = "\n".join(out); t = t.replace("  $script:TkRows = $last.ToArray(); Own-Turns $late;", "  " + mark("walk") + " $script:TkRows = $last.ToArray(); Own-Turns $late; " + mark("walked")); f.write_text(t, encoding="utf-8", newline="")
 C = T / "cache"; shutil.copytree(P, C); f = C / "hooks/win/own.ps1"; f.write_text("[Text.RegularExpressions.Regex]::CacheSize = 200\n" + f.read_text(encoding="utf-8"), encoding="utf-8", newline="")
 K = T / "compiled"; shutil.copytree(P, K); f = K / "hooks/win/own.ps1"; x = f.read_text(encoding="utf-8"); y = """  return -not $re.IsMatch((Own-Plain $was.ToString()))"""; assert y in x
 f.write_text(x.replace(y, """  $was = Own-Plain $was.ToString(); return -not (New-Object Text.RegularExpressions.Regex($re.ToString(), 'CultureInvariant, Singleline, Compiled')).IsMatch($was)"""), encoding="utf-8", newline="")

@@ -71,7 +71,7 @@ function Own-Talk([string]$sid, [bool]$late = $false, [long]$from = 0) {      # 
     foreach ($d in $dirs) { if ([IO.File]::Exists("$d/$sid.jsonl")) { $f = "$d/$sid.jsonl"; break } }
   }
   if (-not $f) { foreach ($d in $dirs) { [void][IO.Directory]::GetFiles($d, "$sid.jsonl") }; $script:TkBad = $false; return $false }      # a folder that cannot be opened is an error here
-  $rows = New-Object Collections.Generic.Queue[string]; $s = New-Object IO.FileStream($f, 'Open', 'Read', 'ReadWrite, Delete'); $size = $s.Length; [void]$s.Seek($from, 'Begin'); $r = New-Object IO.StreamReader($s, (New-Object Text.UTF8Encoding($false)))      # Claude Code may be writing to it
+  $rows = New-Object Collections.Generic.List[string]; $s = New-Object IO.FileStream($f, 'Open', 'Read', 'ReadWrite, Delete'); $size = $s.Length; [void]$s.Seek($from, 'Begin'); $r = New-Object IO.StreamReader($s, (New-Object Text.UTF8Encoding($false)))      # Claude Code may be writing to it
   try {
     while ($null -ne ($l = $r.ReadLine())) {
       $u = $l.Contains('"type":"queued_command"'); $k = if ($u -or $l.Contains('"type":"user"')) { 0 } else { $l.IndexOf('"role":"assistant"', [StringComparison]::Ordinal) }
@@ -80,14 +80,20 @@ function Own-Talk([string]$sid, [bool]$late = $false, [long]$from = 0) {      # 
       $m = $l.IndexOf('"origin":{', [StringComparison]::Ordinal); if ($m -ge 0 -and -not $l.Contains('"tool_use_id"') -and ($l -cnotmatch '"origin":\{[^}]*"kind":"human"' -or $l -cmatch '"origin":\{[^}]*"kind":"(?!human")')) { continue }      # where the record says who sent a message, only a person's counts
       if ($l.Contains('"type":"base64"')) { $l = [regex]::Replace($l, '"data":"[A-Za-z0-9+/=]*"', '"data":""') }      # of a picture nothing
       if ($l.Contains('"tool_use_id"') -and -not $l.Contains('"toolUseResult":{"questions"') -and -not $l.Contains('"holdsPersonsWords":true') -and -not $l.Contains('"type":"text","text":"')) { continue }      # a tool's result with nothing said in it: most of a long record
-      $kind = Own-Kind $l; if (-not $kind) { continue }
-      if ($kind -ceq 'assistant') { $l = '"assistant"' + $l } elseif ($kind -ceq 'refused') { $l = '"refused"' } elseif ($kind -cne 'user') { $l = $kind }
-      elseif ($l.Contains('"tool_use_id"') -and (-not $l.Contains('"toolUseResult":{"questions"') -or $l.IndexOf('"toolUseResult":', [StringComparison]::Ordinal) -ne $l.LastIndexOf('"toolUseResult":', [StringComparison]::Ordinal))) { $l = Own-Said $l; if (-not $l) { continue } }
-      $rows.Enqueue($l); if ($rows.Count -gt 300) { [void]$rows.Dequeue() }
+      $rows.Add($l)
     }
     if ($s.Length -lt $size) { return $false }      # it got shorter meanwhile
   } finally { $r.Close() }
-  $script:TkRows = $rows.ToArray(); Own-Turns $late; $script:TkBad = $false; return $true
+  # only the last 300 count, so whose row it is is asked from the end on: asking it of each took a fifth of a second in a long session
+  $last = New-Object Collections.Generic.List[string]
+  for ($i = $rows.Count - 1; $i -ge 0 -and $last.Count -lt 300; $i--) {
+    $l = $rows[$i]; $kind = Own-Kind $l; if (-not $kind) { continue }
+    if ($kind -ceq 'assistant') { $l = '"assistant"' + $l } elseif ($kind -ceq 'refused') { $l = '"refused"' } elseif ($kind -cne 'user') { $l = $kind }
+    elseif ($l.Contains('"tool_use_id"') -and (-not $l.Contains('"toolUseResult":{"questions"') -or $l.IndexOf('"toolUseResult":', [StringComparison]::Ordinal) -ne $l.LastIndexOf('"toolUseResult":', [StringComparison]::Ordinal))) { $l = Own-Said $l; if (-not $l) { continue } }
+    $last.Add($l)
+  }
+  $last.Reverse()
+  $script:TkRows = $last.ToArray(); Own-Turns $late; $script:TkBad = $false; return $true
   } catch { return $false }
 }
 function Own-Turns([bool]$late = $false) {      # after Own-Talk: TkN messages of the user's, TkLast the latest, TkSaid what was replied between the last two; TkQ and TkA the questions and answers when it came from the question dialog, TkAsk what was offered there, TkPick what was picked beside a reply of their own, TkNote the notes they added to their answers, and what they said since when they refused or allowed a tool (a no, when the message was not read to its end). TkQueued when the latest was typed while Claude worked; with $late such messages are none of their own: TkLate holds what they say behind the latest other one, and like a note it can only stop
