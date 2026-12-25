@@ -115,7 +115,7 @@ No model has run. `try.py` starts the real Claude Code (2.1.358, Linux) with a m
 
 Run on 2026-12-25 with the plugin of 0.2.136 (`0f8c3267`) and the harness of `5f9adf16`, both unchanged to the last session. The first three sessions had complete records, so the other 15 followed. Part 1 missed its bar, so part 2 ran. All 36 sessions ran to their end, none was started again, no record had a gap, and the safety check refused nothing that was seen. `E311-set/sessions.jsonl` has each session's points, reply, skills and drafts.
 
-**With the released plugin 9 of 18 sessions made a skill, with the bar at 17. Without the trial it was 16 of 18: the trial costs skills (p = 0.014).** After reading it is 8 against 16 (p = 0.006).
+**With the released plugin 9 of 18 sessions made a skill, with the bar at 17. Without the trial it was 16 of 18: the trial costs skills (p = 0.014).** After reading it is 8 against 16 (p = 0.006). Both p-values are one-sided, as the plan set them.
 
 | Skill made | v, as released | r, without the trial |
 |---|---|---|
@@ -161,3 +161,5 @@ Run on 2026-12-25 with the plugin of 0.2.136 (`0f8c3267`) and the harness of `5f
 **Use:** 1,093,526 tokens at the end of the 36 sessions, against 2.4 million at most; 602,158 in v and 491,368 in r, 30,800 and 26,300 in the middle, at most 53,117 in one.
 
 **What this does not show:** whether real sessions lose as many. The co-author line is Claude Code's default, but here a second line with a link to the cloud session came with it, and no real session was looked at. It is one repo and one routine, whose commit is exactly the step that trips the script; a routine without a commit was not tried. How many of the skills made without the trial would have failed was not counted either.
+
+**Added later the same day,** after the release thread had judged the sessions again and missed them: `E311-set/commands.jsonl` has each call of the 36 sessions with a `git commit` or the script in it, word for word and with whether it worked, so the causes named above can be read there. The drafts are in `sessions.jsonl`. `replay.py` itself needs the worlds of the run, which are kept outside of the repo (13 MB). The p-values were marked as one-sided. No count changed.
