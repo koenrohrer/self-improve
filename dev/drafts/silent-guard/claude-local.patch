@@ -1,0 +1,41 @@
+diff --git b/dev/test_si.py a/dev/test_si.py
+index b04528ae..fc92a496 100644
+--- b/dev/test_si.py
++++ a/dev/test_si.py
+@@ -1189,7 +1189,7 @@ ok("hook config: the guard is filtered to the plugin's files for Edit, Write and
+    and all(f"PowerShell({q})" in conds for q in ("*.claude*", "*CLAUDE.local.md*")) and not any(str(c).startswith("Bash(") for c in conds)
+    and [len(g["hooks"]) for g in HOOKS["PreToolUse"] if g["matcher"] == "Bash"] == [1], str(conds))
+ STOPS = {h.get("if") for g in HOOKS["PreToolUse"] for h in g["hooks"] if h.get("onFailure") != "continue"}
+-ok("hook config: a guard that gives no answer stops a file edit in the notes folders, and nothing else: no shell command, no other file", STOPS == {f"{t}({q})" for t in ("Edit", "Write") for q in ("~/.claude/rules/**", "~/.claude/self-improve/notes/**")}, str(STOPS))
++ok("hook config: a guard that gives no answer stops a file edit in the notes folders, and nothing else: no shell command, no other file", STOPS == {f"{t}({q})" for t in ("Edit", "Write") for q in ("~/.claude/rules/**", "~/.claude/self-improve/notes/**", "//**/CLAUDE.local.md")}, str(STOPS))
+ bad_guard = Box().root / "broken"
+ for how, text in (("missing", None), ("not a script", "if then fi (\n"), ("killed", "kill -9 $$\n"), ("an error", "exit 7\n")):
+     shutil.rmtree(bad_guard, ignore_errors=True); shutil.copytree(PLUGIN, bad_guard); f = bad_guard / "hooks/secret-guard.sh"; f.unlink() if text is None else f.write_text(text)
+diff --git b/plugin/hooks/hooks.json a/plugin/hooks/hooks.json
+index 57204bb1..7a317271 100644
+--- b/plugin/hooks/hooks.json
++++ a/plugin/hooks/hooks.json
+@@ -98,9 +98,9 @@
+           {
+             "type": "command",
+             "if": "Edit(//**/CLAUDE.local.md)",
+-            "command": "echo \"\\\" <# \" >/dev/null\nf=\"${CLAUDE_PLUGIN_ROOT}/hooks/secret-guard.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) . \"$f\" ;; *) bash \"$f\" ;; esac || true\nexit\n: <<'PS'\n#> > $null\n& \"${CLAUDE_PLUGIN_ROOT}/hooks/win/secret-guard.ps1\"\n<#\nPS\n#>",
++            "command": "echo \"\\\" <# \" >/dev/null\nf=\"${CLAUDE_PLUGIN_ROOT}/hooks/secret-guard.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) . \"$f\" ;; *) bash \"$f\" ;; esac || { echo \"self-improve: the check for secrets did not run, so nothing was written to the notes. Do not write it another way. Tell the user in one line: /self-improve:doctor finds the cause.\" >&2; exit 1; }\nexit\n: <<'PS'\n#> > $null\n$ErrorActionPreference = 'Stop'; try { & \"${CLAUDE_PLUGIN_ROOT}/hooks/win/secret-guard.ps1\"; if ($LASTEXITCODE) { throw } } catch { [Console]::Error.WriteLine('self-improve: the check for secrets did not run, so nothing was written to the notes. Do not write it another way. Tell the user in one line: /self-improve:doctor finds the cause.'); exit 1 }\n<#\nPS\n#>",
+             "timeout": 30,
+-            "onFailure": "continue"
++            "onFailure": "block"
+           },          {
+             "type": "command",
+             "if": "Edit(//**/.claude/projects/*/memory/**)",
+@@ -158,9 +158,9 @@
+           {
+             "type": "command",
+             "if": "Write(//**/CLAUDE.local.md)",
+-            "command": "echo \"\\\" <# \" >/dev/null\nf=\"${CLAUDE_PLUGIN_ROOT}/hooks/secret-guard.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) . \"$f\" ;; *) bash \"$f\" ;; esac || true\nexit\n: <<'PS'\n#> > $null\n& \"${CLAUDE_PLUGIN_ROOT}/hooks/win/secret-guard.ps1\"\n<#\nPS\n#>",
++            "command": "echo \"\\\" <# \" >/dev/null\nf=\"${CLAUDE_PLUGIN_ROOT}/hooks/secret-guard.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) . \"$f\" ;; *) bash \"$f\" ;; esac || { echo \"self-improve: the check for secrets did not run, so nothing was written to the notes. Do not write it another way. Tell the user in one line: /self-improve:doctor finds the cause.\" >&2; exit 1; }\nexit\n: <<'PS'\n#> > $null\n$ErrorActionPreference = 'Stop'; try { & \"${CLAUDE_PLUGIN_ROOT}/hooks/win/secret-guard.ps1\"; if ($LASTEXITCODE) { throw } } catch { [Console]::Error.WriteLine('self-improve: the check for secrets did not run, so nothing was written to the notes. Do not write it another way. Tell the user in one line: /self-improve:doctor finds the cause.'); exit 1 }\n<#\nPS\n#>",
+             "timeout": 30,
+-            "onFailure": "continue"
++            "onFailure": "block"
+           },          {
+             "type": "command",
+             "if": "Write(//**/.claude/projects/*/memory/**)",
