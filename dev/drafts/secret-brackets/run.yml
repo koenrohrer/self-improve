@@ -1,0 +1,14 @@
+  e290:
+    strategy:
+      fail-fast: false
+      matrix: {os: [ubuntu-26.04, macos-15, windows-2025], seed: [SEEDS]}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    env: {PYTHONUTF8: "1", SEED: "${{ matrix.seed }}", SET: WORDS}
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
+      - shell: bash
+        run: |
+          mkdir ../r ../v && git archive R_COMMIT plugin | tar -x -C ../r && git archive V_COMMIT plugin | tar -x -C ../v
+          for f in round copies; do ${{ matrix.os == 'windows-2025' && 'python' || 'python3' }} -B dev/drafts/secret-brackets/$f.py ../r/plugin ../v/plugin; done
