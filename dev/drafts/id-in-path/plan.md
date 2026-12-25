@@ -23,6 +23,8 @@ Not covered, seen and left as it is:
 ## Trials so far
 
 - Trial 1, seeds 1 to 3, run 51713807857: a NO. Conditions 1 to 3 hold in all three shells, and 7 does. Condition 4 does not: two more false alarms in the tuning half of CredData (322 for 320), with 5 more credentials caught there and 19 in the held-out half, where the false alarms stay at 608; `differ.py` lists the lines. Condition 5 does not: in one of three runs on macOS a note took 1.17 ms longer; in the same run a note that never reaches the rule took 0.76 ms longer. The 30 KB text did not reach the rule at all, a fault of the probe, repaired. The limits stay.
+- Trial 2, seeds 4 to 6, run 51716659725, only its own jobs: a NO. Conditions 1 to 3 hold again. Condition 4 as before; the lines are read. The two false alarms are one recorded answer of GitHub's API in two test files of one project: `{"id": .., "app": {.., "client_id": ".."}, "token": "<47 signs>", ..}` as a text inside JSON. The id there is that of another field, and the value is a token by its name and its form; CredData calls it no credential as it is test data. Such a line should be stopped. The 24 credentials caught in addition are 22 nonces and 2 tokens. Condition 5: in one of nine runs, on macOS, the 30 KB took 169 ms longer in the median of the pairs, 145 allowed, of 7.3 s; the medians of r and v are 0.4% apart. The time on the clock of a shared machine is too coarse for this: from here on it is processor time, but for Windows. The limits stay.
+- Condition 6: on the 16 texts of 200 KB (seed 1) the changed rule is never reached, 0 calls, and the processor time in pairs is the same: median text 990 ms with r and 985 with v, slowest 1,530 and 1,520, measured beside other work on that Mac.
 
 ## Arms
 
