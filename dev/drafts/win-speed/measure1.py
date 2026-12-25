@@ -21,11 +21,11 @@ class Home:
         cmd = [BASH, (s.plug / "hooks/si.sh").as_posix(), *a]
         if trace: cmd = [BASH, "-c", f"exec 9>'{trace.as_posix()}'; BASH_XTRACEFD=9; PS4='+$EPOCHREALTIME ${{BASH_SOURCE##*/}}:$LINENO '; set -x; . '{(s.plug / 'hooks/si.sh').as_posix()}' {a[0]}"]
         data = json.dumps({"session_id": "s1", "cwd": s.proj.as_posix(), **f}).encode(); t = time.perf_counter(); q = subprocess.run(cmd, input=data, capture_output=True, env=s.env(), cwd=s.proj); s.ms = (time.perf_counter() - t) * 1000; s.out = q.stdout; return q
-def pairs(H, base, rounds, n=3, **f):
+def pairs(H, base, rounds, n=3, also=None, **f):
     t = {a: [] for a in H}; o = list(H)
     for i in range(rounds):
         for a in o[i % len(o):] + o[:i % len(o)]: t[a].append(min((H[a].run("prompt", **f), H[a].ms)[1] for _ in range(n)))
-    return {a: [round(st.median(t[a]), 1), round(st.median(y - x for x, y in zip(t[base], t[a])), 1)] for a in H}
+    return {a: [round(st.median(t[a]), 1), *(round(st.median(y - x for x, y in zip(t[b], t[a])), 1) for b in (base, also) if b)] for a in H}
 def top(h, n, **f):
     d = collections.defaultdict(list)
     for k in range(5):

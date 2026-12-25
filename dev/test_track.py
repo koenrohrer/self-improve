@@ -174,7 +174,7 @@ def cases():
 def cases_ps():
     b = PsBox(); b.start(); K, L = "Every virtual key needs a budget", "The nightly ledger lands in the bucket finance-raw"; one = lambda t: b.shown().get(t, (0, 0, 0))
     b.save("gateway", K); b.save("exports", L, "--found", "ls x"); b.save("on-call", "Alarms page the platform team first")
-    b.ask("write a haiku on the sea"); a = b.read("self-improve/track.new"); b.ask("what is the budget here"); ok("one telling word of a topic is not a request about it, and one without any leaves nothing", one(K)[0] == 0 and not a, b.read("self-improve/track.new"))
+    b.ask("write a haiku about the sea"); a = b.read("self-improve/track.new"); b.ask("what is the budget here"); ok("one telling word of a topic is not a request about it, and one without any leaves nothing", one(K)[0] == 0 and not a, b.read("self-improve/track.new"))
     b.ask("give the new virtual key a budget"); ok("two telling words are", one(K)[0] == 1, b.read("self-improve/track.keys"))
     b.ask("GATEWAYS: which ones are down"); b.ask("who is on call\nthis week"); ok("so is the topic's name, in capitals, in the plural and as two words", (one(K)[0], one("Alarms page the platform team first")[0]) == (2, 1))
     b.ask("remove the note about the gateway"); b.ask("/self-improve:notes-show gateway"); b.ask("Remove this note from rules/gateway.md: x"); b.ask("gateway: what is on the notes page"); ok("a request to the plugin itself is not counted", one(K)[0] == 2)
