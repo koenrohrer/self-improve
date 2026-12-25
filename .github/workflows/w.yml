@@ -1,0 +1,9 @@
+name: look, does the stop hold the numbers
+on: {push: {branches: ["ci/held-327"]}}
+jobs:
+  held:
+    runs-on: windows-2025
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - run: powershell.exe -NoProfile -File held.ps1
