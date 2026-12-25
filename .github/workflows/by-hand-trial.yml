@@ -13,7 +13,7 @@ jobs:
       matrix:
         os: [ubuntu-26.04, macos-15, windows-2025]
         engine: [bash, "5.1", "7"]
-        seed: [1]
+        seed: [2]
         exclude: [{os: ubuntu-26.04, engine: "5.1"}, {os: ubuntu-26.04, engine: "7"}, {os: macos-15, engine: "5.1"}, {os: macos-15, engine: "7"}]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45
@@ -23,5 +23,15 @@ jobs:
         with: {fetch-depth: 0}
       - shell: bash
         run: |
-          mkdir ../r ../v && git archive 0f8c3267 plugin | tar -x -C ../r && git archive a1facc24 plugin | tar -x -C ../v
+          mkdir ../r ../v && git archive 0f8c3267 plugin | tar -x -C ../r && git archive 4d77bb4d plugin | tar -x -C ../v
           for a in r v; do ARM=$a ${{ matrix.os == 'windows-2025' && 'python' || 'python3' }} -B dev/drafts/by-hand/probe.py ../$a/plugin $([ $a = v ] && echo ../r/plugin); done
+  track:
+    strategy:
+      fail-fast: false
+      matrix: {shell: ["5.1", "7"]}
+    runs-on: windows-2025
+    timeout-minutes: 30
+    env: {PYTHONUTF8: "1"}
+    steps:
+      - uses: actions/checkout@v5
+      - run: python dev/test_track.py --powershell ${{ matrix.shell }}
