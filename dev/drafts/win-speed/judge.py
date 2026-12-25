@@ -35,7 +35,7 @@ def r3_text():
 def r40_time():
     x = {j: [row(j, part=p)["v"][0] for p in ("500 KB of a log", "500 KB of many different words")] for j in BASH}; return [f"{j}: {v}" for j, v in x.items() if max(v) >= 1000], f"500 KB of a log, and of many different words: {list(x.values())} ms, under 1,000"
 def r40_same(): return ["not compared yet: see plan-40.md"], ""
-def folder(shell, s, **k): return row(f"{E}-folder ({SHELLS[shell]}, {s})", **k)
+def folder(sh_, s, **k): return row(f"{E}-folder ({SHELLS[sh_]}, {s})", **k)
 def r50_stopped():
     bad = []; k = n = 0
     for sh in SHELLS:
