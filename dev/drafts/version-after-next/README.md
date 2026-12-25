@@ -1,13 +1,13 @@
 # The version after the next one: what is joined
 
-Begun on 2026-12-25 on `koen/project-thread-gzlx75`. It stands on `side/next-join` (plugin `634eb6cb`), which is final only after its own count; when its plugin changes, it is merged again. Nothing of this goes to `main` before the next version is released. A part goes in only when its own deciding run has passed.
+Begun on 2026-12-25 on `koen/project-thread-gzlx75`. It stands on `side/next-join` (plugin `634eb6cb`, merged at `4fec6ca4`), which is final only after its own count; when its plugin changes, it is merged again. Nothing of this goes to `main` before the next version is released. A part goes in only when its own deciding run has passed.
 
 | Experiment | What | Files under `plugin/` | State |
 |---|---|---|---|
 | 313 (row 70) | a value taken out of a note by hand leaves the track record | `hooks/lib/track.sh`, `hooks/lib/turn.sh`, `hooks/win/track.ps1` | passed, joined. Texts: `dev/drafts/by-hand-2/README.md` |
 | 312 | a small model is asked about every task with a second sentence | `hooks/lib/prompt.sh` | conditions 1 to 3 passed, joined (`5491d99e`). Condition 4 waits for Mac and Windows; if it fails, it is taken out |
-| 308 (rows 74, 75) | a faster secret check on text full of quotes; a trial that was cut off says so | `hooks/secret-guard.sh`, `hooks/si.sh`, `skills/skill-upkeep/SKILL.md` | not counted, not joined |
-| 314 | the trial of a new skill keeps right skills | `hooks/lib/try.sh`, `hooks/win/try.ps1` | not counted, not joined (`e4952e1d`) |
+| 308 (rows 74, 75) | a faster secret check on text full of quotes; a trial that was cut off says so | `hooks/secret-guard.sh`, `hooks/si.sh`, `hooks/lib/try.sh`, `skills/skill-upkeep/SKILL.md` | not counted, not joined (`24905558`) |
+| 314 | the trial of a new skill keeps right skills | `hooks/lib/try.sh`, `hooks/lib/try-commit.sh`, `hooks/win/try.ps1`, `hooks/si.sh` | not counted, not joined (`cc52b5de`) |
 
 ## Where the parts meet
 
@@ -17,9 +17,11 @@ Begun on 2026-12-25 on `koen/project-thread-gzlx75`. It stands on `side/next-joi
 
 ## Tried here, on Linux
 
-All four together merge without a conflict (308 at `c1536c9c`, 314 at `e4952e1d`), in a copy that is not pushed. That says nothing about their deciding runs.
+All four together merge without a conflict (308 at `24905558`, 314 at `cc52b5de`), in a copy that is not pushed. That says nothing about their deciding runs.
 
-Found this way, and told to the threads that work on them:
+With them `check.py parts` passes 421 of 421 and `test_try.py` 206 of 206. The whole of `test_si.py` passed 1,572 of 1,572 with the older 308 (`c1536c9c`), and was not run again with the newer one.
+
+Found this way, all three repaired since:
 
 - 314: `hooks/lib/try.sh` has 612 lines, 600 are allowed (`dev/test_si.py`).
 - 308: the check "parts: 'try-skill' loads every part it can reach" is no longer run, since the entry in `si.sh` takes more than one line.
