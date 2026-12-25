@@ -452,12 +452,11 @@ Only note, history, undo, pause, resume, track and checked are there. For anothe
   if ($w) { $text += "`n`n$w" }
   Say $text; Start-Track
 }
-function Came-Up([string]$m) {      # for the track record: which telling words of loaded topics the request M has. Which topics that makes is worked out when the turn ends (Topics-Of in track.ps1), so that nobody waits for it; track.look holds the patterns, made there too
+function Came-Up([string]$m) {      # for the track record: which words of loaded topics the request M has. Which topics that makes is worked out when the turn ends (Topics-Of in track.ps1), so that nobody waits for it; the pattern in track.look is made there too
   if (-not [IO.File]::Exists("$SI/track.look")) { return }
   if ($m.Length -gt 40000) { $m = $m.Substring(0, 16000) + ' ' + $m.Substring($m.Length - 16000) }
-  $words, $names, $direct = [IO.File]::ReadAllText("$SI/track.look").Split([char]10)
-  $low = $m.ToLowerInvariant(); $has = [regex]::Matches($low, $words) -join ' . '; if ($names) { $has += ' . ' + ([regex]::Matches($low, $names) -join ' . ') }
-  if ($has.Length -gt 3 -and $m -notmatch $direct[0]) { $l = "$TODAY`t?`t$(Field 'cwd')`t$has`n"; try { [IO.File]::AppendAllText("$SI/track.new", $l) } catch { When-Free { [IO.File]::AppendAllText("$SI/track.new", $l) } } }      # a request to the plugin itself is not one about a topic
+  $has = [regex]::Matches($m, [IO.File]::ReadAllText("$SI/track.look")) -join ' . '
+  if ($has) { $l = "$TODAY`t?`t$(Field 'cwd')`t$has`n"; try { [IO.File]::AppendAllText("$SI/track.new", $l) } catch { When-Free { [IO.File]::AppendAllText("$SI/track.new", $l) } } }
 }
 function Invoke-Prompt {      # the fixed reminder: what the bash script finds out about a request is not known here
   Read-Hook; $repo = Off-Repo (Field 'cwd'); $sid = Clean-Id (Field 'session_id')

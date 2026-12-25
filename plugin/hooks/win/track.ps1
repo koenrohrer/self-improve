@@ -1,6 +1,6 @@
 # self-improve on Windows without Git Bash: the track record of each note, ../lib/track.sh for PowerShell. si.ps1 loads it for the commands that need it.
 # Same files and same counts: track.new (what came up since the last count), track.tsv (the record), track.keys (the telling words of each topic).
-# Only here: track.look, those words as patterns for the prompt hook, which writes down what it found of them (Came-Up in si.ps1); such a line has a "?" after its day.
+# Only here: track.look, those words as a pattern for the prompt hook, which writes down what it found of them (Came-Up in si.ps1); such a line has a "?" after its day.
 # Plain ASCII, see find-secret.ps1.
 $TRACK = "$SI/track.tsv"; $TNEW = "$SI/track.new"; $TKEYS = "$SI/track.keys"; $TLOOK = "$SI/track.look"
 
@@ -23,6 +23,7 @@ function Rec([string]$t) {      # the record of the note T, a new one when it ha
 }
 function Later([string]$a, [string]$b) { if ([string]::CompareOrdinal($a, $b) -gt 0) { return $a }; return $b }
 function Topics-Of([string]$found, [string]$cwd) {      # the loaded topics that a request with these words is about: it has the topic's name or two of its telling words (topic_hit and track_came in ../lib/related.sh)
+  if ($found.StartsWith(' ', [StringComparison]::Ordinal)) { return }      # an empty match in front: a request to the plugin itself, see Write-Look
   $flat = " $($found.Replace('.', ' ')) "; $has = New-Object 'Collections.Generic.HashSet[string]' ([StringComparer]::OrdinalIgnoreCase)
   foreach ($w in $flat.Split(' ')) { if ($has.Add($w) -and $w -match 's\z') { [void]$has.Add($w.Substring(0, $w.Length - 1)) } }      # a word counts with or without a plural s
   foreach ($l in @(Lines $TKEYS)) {
@@ -35,12 +36,11 @@ function Topics-Of([string]$found, [string]$cwd) {      # the loaded topics that
     if ($repo -or [IO.File]::Exists("$RULES/$name.md")) { $name }
   }
 }
-function Write-Look($lines) {      # three patterns, a line each: a name or telling word; a name of several words, written with blanks; a request to the plugin itself, as lib/prompt.sh has it. The first two are for small letters: that is quicker than a pattern that takes both
-  $any = { param($w) $w = @($w | Where-Object { $_ } | ForEach-Object { $_.ToLowerInvariant() } | Sort-Object -Unique | ForEach-Object { [regex]::Escape($_) -replace 's\z', 's?' }); if ($w.Count) { "(?<![a-z0-9_-])(?:$($w -join '|'))s?(?![a-z0-9_-])" } }
-  $names = @(foreach ($l in $lines) { $l.Split([char]9)[0] } ) | Where-Object { $_ -and -not $_.Contains('/') }
-  $says = [IO.File]::ReadAllText("$ROOT/hooks/lib/prompt.sh"); $direct = foreach ($k in 'page', 'plugin') { [regex]::Match($says, "(?m)^SAYS_$k='([^'\n]*)'").Groups[1].Value.Replace('[:space:]', ' \t\n\r\f\v') }
-  $words = & $any (@($names) + @(foreach ($l in $lines) { $l.Split([char]9)[1].Split(' ') }))
-  if ($words) { Write-Note $TLOOK @($words, [string](& $any @($names | Where-Object { $_.Contains('-') } | ForEach-Object { $_.Replace('-', ' ') })), ($direct -join '|')) } elseif ([IO.File]::Exists($TLOOK)) { [IO.File]::Delete($TLOOK) }
+function Write-Look($lines) {      # one pattern, since each step more costs a request a millisecond. At the start of a request to the plugin itself (the patterns of lib/prompt.sh) it matches nothing at all; then it takes names and telling words, those side by side as one, since a name may be written with blanks
+  $words = @(foreach ($l in $lines) { $name, $keys = $l.Split([char]9); if (-not $name.Contains('/')) { $name; $name.Split('-') }; ([string]$keys).Split(' ') }) | Where-Object { $_ } | Sort-Object -Unique | ForEach-Object { [regex]::Escape($_) -replace 's\z', 's?' }
+  if (-not $words) { if ([IO.File]::Exists($TLOOK)) { [IO.File]::Delete($TLOOK) }; return }
+  $says = [IO.File]::ReadAllText("$ROOT/hooks/lib/prompt.sh"); $self = foreach ($k in 'page', 'plugin') { [regex]::Match($says, "(?m)^SAYS_$k='([^'\n]*)'").Groups[1].Value.Replace('[:space:]', ' \t\n\r\f\v') }
+  $one = "(?:$($words -join '|'))s?(?![a-z0-9_-])"; Write-Note $TLOOK "(?i)\A(?=[\s\S]*?(?:$($self -join '|')))|(?<![a-z0-9_-])$one(?: $one)*" @{ open = $true }
 }
 function Read-Track([string]$dir, [string]$new, $ops) {      # the record with the lines of the file NEW counted in, then the operations: @(1 | -1 | 'check', old line, new line)
   $script:REC = New-Object 'Collections.Generic.Dictionary[string,object]' ([StringComparer]::Ordinal); $script:ORDER = New-Object Collections.Generic.List[object]; $script:SINCE = ''
