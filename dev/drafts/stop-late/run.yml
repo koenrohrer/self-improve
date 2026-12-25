@@ -7,6 +7,7 @@ jobs:
   run:
     strategy:
       fail-fast: false
+      max-parallel: 5      # so that other counts get machines too; what is counted is the same
       matrix:
         part: [wait 1, wait 2, wait 3, wait 4, strangers 1, strangers 2, strangers 3, strangers 4, careless, network]
     runs-on: windows-2025
