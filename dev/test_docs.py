@@ -86,6 +86,10 @@ if not lacks("evals README and experiments page rebuilt from the data", pip("mat
 site = subprocess.run([sys.executable, str(ROOT / "dev/test_experiments_page.py")], capture_output=True, text=True)
 ok("experiments page: every number is the repo's", site.returncode == 0, (site.stdout + site.stderr)[-300:])
 
+# the script that waits for GitHub's checks stops when it should
+waits = subprocess.run([sys.executable, str(ROOT / "dev/test_ci.py")], capture_output=True, text=True)
+ok("dev/ci.py: stops at the first failure, and passes nothing that did not pass", waits.returncode == 0, (waits.stdout + waits.stderr)[-300:])
+
 # the README's pictures are what their script draws from the repo as it is, and every picture it shows exists
 if not lacks("README pictures", pip("fontTools"), pip("brotli", "brotlicffi"), ((ROOT / "dev/node_modules/@fontsource").exists(), "the typefaces (npm install in dev)")):
     art = subprocess.run([sys.executable, str(ROOT / "dev/readme_art.py"), "--check"], capture_output=True, text=True)
