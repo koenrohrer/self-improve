@@ -552,6 +552,7 @@ step behind its own experiment with the plan committed first:
      Experiment 310: the hook's line on every task with a second sentence, on Haiku; 138 instead of 115 of 144 kept, but 5 instead of 1 of 72 saved wrongly, one more than allowed; not released.
      Experiment 311: does a repeated request still become a skill; 9 of 18 with the trial of new skills, 16 of 18 without it (fewer with it); nothing changed; next: a trial that does not refuse right skills.
      Experiment 312: the second try of 310, with a sentence against saving what the task itself changes; 86 instead of 66 of 96 kept, 1 instead of 0 of 96 saved wrongly; passed, for a later version.
+     Experiment 314: the trial of a new skill knows the session's own commit again; made-up skills all judged right, 0 of 12 real skills kept; not released: condition 6 failed; next: 317, with sessions.
      Next: the undo history and the split of `si.sh` (items 15 and 16 of `dev/IMPROVEMENTS.md`); then an experiment on
      what a session does with a line of the user's that the repo contradicts (29 of 108 first replies
      proposed replacing it, 2 of 108 replaced it without asking in ask mode); then an experiment on reading a check's script
