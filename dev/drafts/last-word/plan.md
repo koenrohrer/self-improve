@@ -78,7 +78,7 @@ A dozen noes in other words came from the review of `b6b087e8` too ("ask Bob fir
 
 ## Arms
 
-r: the released 0.2.136. v: the join, `a63a89c1`. Before 0.2.136 was out, `7175740e` stood for it. The trials below name theirs.
+r: the released 0.2.136. v: the join, `634eb6cb`. Before 0.2.136 was out, `7175740e` stood for it. The trials below name theirs.
 
 ## The probe (`probe.py`)
 
