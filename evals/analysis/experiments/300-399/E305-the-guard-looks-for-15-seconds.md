@@ -93,3 +93,30 @@ sed 's/\[SEEDS\]/[1, 2, 3]/' E305-set/run.yml >> .github/workflows/checks.yml
 ```
 
 Then the logs of the whole run go into one folder, and `SEEDS="1 2 3" python3 E305-set/judge.py <folder>` judges them.
+
+## Result
+
+Counted once on 2026-12-25, together with the seven others of the next version, on commit `4b23e683` ([run](https://github.com/koenrohrer/self-improve/actions/runs/51826854304)), judged with this experiment's judge:
+
+```
+condition 1: yes, 12 runs
+condition 2: yes, r refused 65 of 108 harmless texts as too long on a loaded machine
+condition 3: yes, harmless texts refused as too long, r and v: ubuntu-24.04 bash 8 and 0, ubuntu-26.04 bash 9 and 0, macos-15 bash 9 and 0, windows-2025 Git Bash 18 and 6, windows-2025 PowerShell 7 9 and 1, windows-2025 PowerShell 5.1 12 and 3
+condition 4: yes, the slowest answer in v took 21.01 s (windows-2025 9721, Git Bash, load 4, too long)
+condition 5: yes, 324 texts with a key or over a told line
+condition 6: yes, 36 calls, the slowest 7.27 s
+condition 7: yes, ubuntu-24.04 bash 10 and 10 ms, ubuntu-26.04 bash 10 and 10 ms, macos-15 bash 10 and 10 ms, windows-2025 Git Bash 40 and 40 ms, windows-2025 PowerShell 7 460 and 460 ms, windows-2025 PowerShell 5.1 410 and 410 ms
+condition 8: yes, 58 of 58 jobs
+a text that is too long, r: refused after 7.199999999999999 s, the middle of 54
+a text that is too long, v: refused after 15.045 s, the middle of 54
+v refused as too long before 14 s: ubuntu-24.04 9723, bash, load 4, told, windows-2025 9722, Git Bash, load 2, told
+ALL HOLD
+```
+
+**All conditions hold.** It comes in the version after 0.2.136, without 295 and 299, whose counts did not hold. Of the 171 jobs of the run 170 passed. `docs` failed only over the number of checks in the changelog, which is written at the release, as the plan allows.
+
+In v 10 harmless texts were still refused as too long, all on Windows with four busy processes for each core; in r 65.
+
+**The counted version also held 295 and 299.** One part of this change lies in the check for lines the user told: it is not started when less than 3 of the 15 seconds are left. That check was in 0.2.136 already, and the part was made for condition 4 of this plan, so it belongs here and stays. What leaves with 299 is only 299's own part inside that check, and with 295 its rules. So the version that goes out is not to the letter the one that was counted, and this experiment runs once more on it with trial seeds. That is a check of the join, not a second judgement; the numbers above are the count.
+
+**Whoever repeats the judging** takes the tree of `4b23e683`. The judge reads the list of jobs from the workflow file, and `main` has had a new job since.

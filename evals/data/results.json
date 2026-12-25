@@ -15293,6 +15293,71 @@
    "kept_only_because_of_the_repair": 3,
    "started_again": 0,
    "decision": "passed: the repair goes into the version after the next one"
+  },
+  "E295": {
+   "question": "does a path, an option or an earlier argument in front of a key still hide it",
+   "found": "1,800 of 1,980 behind a path and 1,080 of 1,200 in round brackets stopped, 95% needed; 65 of 11,970 harmless ids refused",
+   "decision": "not released: conditions 1 and 3 failed",
+   "plugin": "the next version (634eb6cb)",
+   "sessions": 0,
+   "turns": 0
+  },
+  "E296": {
+   "question": "is a new skill also tried in a large project, and on Windows without Git Bash",
+   "found": "20 of 20 broken skills caught on every machine, 0 of 540 good ones refused; 156 of 240 caught where a part of the project is missing",
+   "decision": "passed: comes in the next version",
+   "plugin": "the next version (634eb6cb)",
+   "sessions": 0,
+   "turns": 0
+  },
+  "E297": {
+   "question": "is a file edit stopped when the secret check ends without having looked",
+   "found": "1,098 of 1,098 edits in the notes folders and 324 of 324 of CLAUDE.local.md stopped",
+   "decision": "passed: comes in the next version",
+   "plugin": "the next version (634eb6cb)",
+   "sessions": 0,
+   "turns": 0
+  },
+  "E299": {
+   "question": "does a no that the user said last always count in ask mode",
+   "found": "43 of 300 noes in unseen phrases missed, at most 15 allowed (227 to 267 before); 3 of 10 requests done at once, 8 needed",
+   "decision": "not released: condition 8 failed",
+   "plugin": "the next version (634eb6cb)",
+   "sessions": 0,
+   "turns": 0
+  },
+  "E300": {
+   "question": "do the plugin's own saves stop when the secret check gives no answer",
+   "found": "none of 720 harmless texts and 1,032 with a key saved unchecked; undo brought a key back in 0 of 72, 72 before",
+   "decision": "passed: comes in the next version",
+   "plugin": "the next version (634eb6cb)",
+   "sessions": 0,
+   "turns": 0
+  },
+  "E304": {
+   "question": "is a password in round brackets caught, and is a removed value gone from every copy, second try",
+   "found": "at least 99 of 102 stopped, 0 before; 0 of 1,584 harmless remarks refused; no unnamed copy of 360 removed values",
+   "mac_200_kb_ms": {"slowest": 1164, "slowest before": 1485, "limit": 1500},
+   "decision": "passed: comes in the next version",
+   "plugin": "the next version (634eb6cb)",
+   "sessions": 0,
+   "turns": 0
+  },
+  "E305": {
+   "question": "does the secret check refuse fewer harmless texts with 15 seconds instead of 7",
+   "found": "10 of 108 harmless texts refused as too long on busy machines, 65 before; slowest answer 21.01 s",
+   "decision": "passed: comes in the next version",
+   "plugin": "the next version (634eb6cb)",
+   "sessions": 0,
+   "turns": 0
+  },
+  "E307": {
+   "question": "does the copy for trying a skill leave ~/.claude out, second try",
+   "found": "copied in 0 of 189 cases, 156 before; tried in 96 of 96 other folders",
+   "decision": "passed: comes in the next version",
+   "plugin": "the next version (634eb6cb)",
+   "sessions": 0,
+   "turns": 0
   }
  }
 }
