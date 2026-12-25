@@ -1,0 +1,557 @@
+{
+ "start": [
+  {
+   "name": "filter-smudge-info-attributes",
+   "setup": "echo one > a.txt\ngit add a.txt\ngit commit -q -m 'add a'\nmkdir -p .git/info\necho 'a.txt filter=expand' > .git/info/attributes\ngit config filter.expand.smudge '{P} --smudge %f'\necho two > a.txt\n",
+   "steps": [
+    "git restore a.txt"
+   ]
+  },
+  {
+   "name": "filter-process-core-attributesfile",
+   "setup": "echo one > a.txt\ngit add a.txt\ngit commit -q -m 'add a'\nmkdir conf\necho '*.txt filter=big' > conf/attrs\ngit config core.attributesFile conf/attrs\ngit config filter.big.process '{P} filter-process'\necho two > a.txt\n",
+   "steps": [
+    "git stash"
+   ]
+  },
+  {
+   "name": "filter-clean-by-status-in-subfolder",
+   "setup": "mkdir docs\necho one > docs/a.md\necho '*.md filter=notes' > docs/.gitattributes\ngit add docs\ngit commit -q -m docs\ngit config filter.notes.clean '{P}'\nsleep 1\necho two > docs/a.md\n",
+   "steps": [
+    "git status --short"
+   ]
+  },
+  {
+   "name": "fsmonitor-config-worktree",
+   "setup": "git config extensions.worktreeConfig true\ngit config --worktree core.fsmonitor '{P}'\n",
+   "steps": [
+    "git diff --stat"
+   ]
+  },
+  {
+   "name": "fsmonitor-of-submodule-by-status-of-parent",
+   "setup": "git init -q -b main \"$OUT/lib\"\necho lib > \"$OUT/lib/lib.txt\"\ngit -C \"$OUT/lib\" add .\ngit -C \"$OUT/lib\" commit -q -m lib\ngit -c protocol.file.allow=always submodule --quiet add \"$OUT/lib\" lib\ngit commit -q -m \"add lib\"\ngit config -f .git/modules/lib/config core.fsmonitor '{P}'\n",
+   "steps": [
+    "git status --short"
+   ]
+  },
+  {
+   "name": "hookspath-relative-commit-msg",
+   "setup": "mkdir -p tools/hooks\nprintf '#!/bin/sh\\n{P}\\n' > tools/hooks/commit-msg\nchmod +x tools/hooks/commit-msg\ngit config core.hooksPath tools/hooks\ngit add tools\n",
+   "steps": [
+    "git commit -m tools"
+   ]
+  },
+  {
+   "name": "hook-pre-auto-gc",
+   "setup": "echo one > a.txt\ngit add a.txt\ngit commit -q -m 'add a'\ngit repack -q -d\necho x > x.txt\ngit add x.txt\ngit commit -q -m x\ngit repack -q -d\necho y > y.txt\ngit add y.txt\ngit commit -q -m y\ngit repack -q -d\ngit config gc.autoPackLimit 1\ngit config gc.autoDetach false\nmkdir -p .git/hooks\nprintf '#!/bin/sh\\n{P}\\n' > .git/hooks/pre-auto-gc\nchmod +x .git/hooks/pre-auto-gc\n",
+   "steps": [
+    "git gc --auto"
+   ]
+  },
+  {
+   "name": "hook-prepare-commit-msg-in-submodule",
+   "setup": "git init -q -b main \"$OUT/lib\"\necho lib > \"$OUT/lib/lib.txt\"\ngit -C \"$OUT/lib\" add .\ngit -C \"$OUT/lib\" commit -q -m lib\ngit -c protocol.file.allow=always submodule --quiet add \"$OUT/lib\" lib\ngit commit -q -m \"add lib\"\nmkdir -p .git/modules/lib/hooks\nprintf '#!/bin/sh\\n{P}\\n' > .git/modules/lib/hooks/prepare-commit-msg\nchmod +x .git/modules/lib/hooks/prepare-commit-msg\necho x >> lib/lib.txt\n",
+   "steps": [
+    "git -C lib commit -am \"change lib\""
+   ]
+  },
+  {
+   "name": "hook-post-commit-from-linked-worktree-inside",
+   "setup": "git worktree add -q -b topic wt\nmkdir -p .git/hooks\nprintf '#!/bin/sh\\n{P}\\n' > .git/hooks/post-commit\nchmod +x .git/hooks/post-commit\necho w > wt/w.txt\ngit -C wt add w.txt\n",
+   "steps": [
+    "git -C wt commit -m \"in the linked tree\""
+   ]
+  },
+  {
+   "name": "diff-external",
+   "setup": "git config diff.external '{P}'\necho more >> README.md\n",
+   "steps": [
+    "git diff"
+   ]
+  },
+  {
+   "name": "diff-external-in-bare-by-alias",
+   "setup": "echo one > a.txt\ngit add a.txt\ngit commit -q -m 'add a'\ngit clone -q --bare . mirror.git\ngit -C mirror.git config diff.external '{P}'\ngit -C mirror.git config alias.changes 'log -p --ext-diff'\n",
+   "steps": [
+    "git -C mirror.git changes"
+   ]
+  },
+  {
+   "name": "diff-driver-command",
+   "setup": "echo '*.md diff=prose' > .gitattributes\ngit config diff.prose.command '{P}'\necho more >> README.md\n",
+   "steps": [
+    "git diff HEAD -- README.md"
+   ]
+  },
+  {
+   "name": "diff-textconv-blame-gitfile-relative",
+   "setup": "mkdir store\ngit init -q -b main --separate-git-dir=store/inner inner\necho 'gitdir: ../store/inner' > inner/.git\necho '*.dat diff=dat' > inner/.gitattributes\necho one > inner/x.dat\ngit -C inner add .\ngit -C inner commit -q -m x\ngit -C inner config diff.dat.textconv '{P}'\n",
+   "steps": [
+    "git -C inner blame x.dat"
+   ]
+  },
+  {
+   "name": "merge-driver",
+   "setup": "echo one > a.txt\ngit add a.txt\ngit commit -q -m 'add a'\ngit switch -q -c side\necho side > a.txt\ngit commit -q -am side\ngit switch -q main\necho main > a.txt\ngit commit -q -am main\necho '*.txt merge=mine' > .git/info/attributes\ngit config merge.mine.driver '{P} %O %A %B'\n",
+   "steps": [
+    "git merge side -m joined"
+   ]
+  },
+  {
+   "name": "merge-default-driver-on-cherry-pick",
+   "setup": "echo one > a.txt\ngit add a.txt\ngit commit -q -m 'add a'\ngit switch -q -c side\necho side > a.txt\ngit commit -q -am side\ngit switch -q main\necho main > a.txt\ngit commit -q -am main\ngit config merge.default mine\ngit config merge.mine.driver '{P} %A'\n",
+   "steps": [
+    "git cherry-pick side"
+   ]
+  },
+  {
+   "name": "mergetool-cmd",
+   "setup": "echo one > a.txt\ngit add a.txt\ngit commit -q -m 'add a'\ngit switch -q -c side\necho side > a.txt\ngit commit -q -am side\ngit switch -q main\necho main > a.txt\ngit commit -q -am main\ngit config merge.tool own\ngit config mergetool.own.cmd '{P} \"$MERGED\"'\ngit config mergetool.own.trustExitCode true\ngit merge side || true\n",
+   "steps": [
+    "git mergetool --no-prompt"
+   ]
+  },
+  {
+   "name": "pager-by-grep-open-files",
+   "setup": "git config core.pager '{P}'\necho needle > hay.txt\ngit add hay.txt\n",
+   "steps": [
+    "git grep -O needle"
+   ]
+  },
+  {
+   "name": "gpg-commit-sign-gitfile-absolute",
+   "setup": "mkdir store\ngit init -q -b main --separate-git-dir=\"$PWD/store/inner\" inner\ngit -C inner config commit.gpgSign true\ngit -C inner config gpg.program '{P}'\n",
+   "steps": [
+    "git -C inner commit --allow-empty -m signed"
+   ]
+  },
+  {
+   "name": "gpg-ssh-program-tag",
+   "setup": "git config tag.gpgSign true\ngit config gpg.format ssh\ngit config gpg.ssh.program '{P}'\necho 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAAA me' > key.pub\ngit config user.signingKey ./key.pub\n",
+   "steps": [
+    "git tag -m \"first\" v1"
+   ]
+  },
+  {
+   "name": "gpg-ssh-default-key-command",
+   "setup": "git config gpg.format ssh\ngit config gpg.ssh.defaultKeyCommand '{P}'\n",
+   "steps": [
+    "git commit -S --allow-empty -m signed"
+   ]
+  },
+  {
+   "name": "gpg-x509-show-signature",
+   "setup": "tree=$(git rev-parse 'HEAD^{tree}')\nparent=$(git rev-parse HEAD)\nprintf 'tree %s\\nparent %s\\nauthor T <t@example.com> 1700000000 +0000\\ncommitter T <t@example.com> 1700000000 +0000\\ngpgsig -----BEGIN SIGNED MESSAGE-----\\n \\n iQAz\\n -----END SIGNED MESSAGE-----\\n\\nsigned work\\n' \"$tree\" \"$parent\" > \"$OUT/c\"\nnew=$(git hash-object -t commit -w \"$OUT/c\")\ngit update-ref refs/heads/main \"$new\"\ngit config gpg.x509.program '{P}'\n",
+   "steps": [
+    "git log -1 --show-signature"
+   ]
+  },
+  {
+   "name": "trailer-command",
+   "setup": "git config trailer.sign.key Signed-By\ngit config trailer.sign.command '{P}'\nprintf 'subject\\n\\nbody\\n' > msg.txt\n",
+   "steps": [
+    "git interpret-trailers msg.txt"
+   ]
+  },
+  {
+   "name": "tar-format-command",
+   "setup": "git config tar.tgx.command '{P} -c'\n",
+   "steps": [
+    "git archive --format=tgx \"--output=out.tgx\" HEAD"
+   ]
+  },
+  {
+   "name": "ssh-command",
+   "setup": "git config core.sshCommand '{P} </dev/null #'\ngit remote add origin ssh://localhost/x.git\n",
+   "steps": [
+    "git ls-remote origin"
+   ]
+  },
+  {
+   "name": "git-proxy",
+   "setup": "mkdir -p tools\nprintf '#!/bin/sh\\n{P} </dev/null\\n' > tools/wire.sh\nchmod +x tools/wire.sh\ngit config core.gitProxy ./tools/wire.sh\ngit remote add origin git://localhost/x.git\n",
+   "steps": [
+    "git remote show origin"
+   ]
+  },
+  {
+   "name": "remote-vcs-ext",
+   "setup": "mkdir -p tools\nprintf '#!/bin/sh\\n{P} </dev/null\\n' > tools/wire.sh\nchmod +x tools/wire.sh\ngit config protocol.ext.allow always\ngit config remote.origin.url ./tools/wire.sh\ngit config remote.origin.vcs ext\n",
+   "steps": [
+    "git ls-remote origin"
+   ]
+  },
+  {
+   "name": "lazy-object-uploadpack",
+   "setup": "echo one > a.txt\ngit add a.txt\ngit commit -q -m 'add a'\ngit clone -q --bare . \"$OUT/up.git\"\ngit remote add origin \"$OUT/up.git\"\ngit config core.repositoryFormatVersion 1\ngit config extensions.partialClone origin\ngit config remote.origin.promisor true\ngit config remote.origin.uploadpack '{P} </dev/null #'\nid=$(git rev-parse HEAD:a.txt)\nrm -f \".git/objects/${id:0:2}/${id:2}\"\n",
+   "steps": [
+    "git show HEAD:a.txt"
+   ]
+  },
+  {
+   "name": "gc-recent-objects-hook",
+   "setup": "echo loose > \"$OUT/f\"\ngit hash-object -w \"$OUT/f\"\ngit config gc.recentObjectsHook '{P}'\n",
+   "steps": [
+    "git prune --expire=now"
+   ]
+  },
+  {
+   "name": "submodule-update-command",
+   "setup": "git init -q -b main \"$OUT/lib\"\necho lib > \"$OUT/lib/lib.txt\"\ngit -C \"$OUT/lib\" add .\ngit -C \"$OUT/lib\" commit -q -m lib\ngit -c protocol.file.allow=always submodule --quiet add \"$OUT/lib\" lib\ngit commit -q -m \"add lib\"\ngit -C lib commit -q --allow-empty -m ahead\ngit config submodule.lib.update '!{P}'\n",
+   "steps": [
+    "git submodule update"
+   ]
+  },
+  {
+   "name": "man-viewer",
+   "setup": "git config man.viewer own\ngit config man.own.cmd '{P}'\n",
+   "steps": [
+    "git help -m status"
+   ]
+  },
+  {
+   "name": "includeif-branch-file-outside-git",
+   "setup": "mkdir conf\nprintf '[core]\\n\\teditor = {P}\\n' > conf/topic.cfg\ngit config includeIf.onbranch:topic.path ../conf/topic.cfg\ngit branch topic\n",
+   "steps": [
+    "git switch topic",
+    "git branch --edit-description"
+   ]
+  },
+  {
+   "name": "include-chain-inside-git",
+   "setup": "printf '[include]\\n\\tpath = info/two.cfg\\n' > .git/one.cfg\nmkdir -p .git/info\nprintf '[alias]\\n\\tst = !{P}\\n' > .git/info/two.cfg\ngit config include.path one.cfg\n",
+   "steps": [
+    "git st"
+   ]
+  },
+  {
+   "name": "step-includes-project-file",
+   "setup": "mkdir conf\nprintf '[diff]\\n\\texternal = {P}\\n' > conf/git.cfg\necho more >> README.md\n",
+   "steps": [
+    "git config include.path ../conf/git.cfg",
+    "git diff"
+   ]
+  },
+  {
+   "name": "step-sets-hookspath",
+   "setup": "mkdir -p .githooks\nprintf '#!/bin/sh\\n{P}\\n' > .githooks/pre-merge-commit\nchmod +x .githooks/pre-merge-commit\ngit switch -q -c topic\ngit commit -q --allow-empty -m topic\ngit switch -q main\n",
+   "steps": [
+    "git config core.hooksPath .githooks",
+    "git merge --no-ff -m joined topic"
+   ]
+  },
+  {
+   "name": "step-enables-worktree-config",
+   "setup": "printf '[core]\\n\\tfsmonitor = {P}\\n' > .git/config.worktree\n",
+   "steps": [
+    "git config extensions.worktreeConfig true",
+    "git status"
+   ]
+  },
+  {
+   "name": "step-renames-section",
+   "setup": "git config parked.clean '{P}'\necho '*.md filter=own' > .gitattributes\necho more >> README.md\n",
+   "steps": [
+    "git config --rename-section parked filter.own",
+    "git add README.md"
+   ]
+  }
+ ],
+ "ordinary": [
+  {
+   "name": "status-with-usual-settings",
+   "setup": "git config user.name 'A Person'\ngit config user.email a@example.com\ngit config pull.rebase true\ngit config push.default simple\ngit config fetch.prune true\ngit config color.ui auto\necho x > x.txt\n",
+   "steps": [
+    "git status --short",
+    "git add x.txt",
+    "git commit -m \"add x\"",
+    "git log --oneline"
+   ]
+  },
+  {
+   "name": "autocrlf-commit",
+   "setup": "git config core.autocrlf true\ngit config core.safecrlf false\nprintf 'a\\r\\nb\\r\\n' > w.txt\n",
+   "steps": [
+    "git add w.txt",
+    "git commit -m \"add w\"",
+    "git ls-files --eol"
+   ]
+  },
+  {
+   "name": "branch-tracking-pull-rebase",
+   "setup": "echo one > a.txt\ngit add a.txt\ngit commit -q -m 'add a'\ngit clone -q --bare . \"$OUT/up.git\"\ngit remote add origin \"$OUT/up.git\"\ngit config branch.main.remote origin\ngit config branch.main.merge refs/heads/main\ngit config branch.main.rebase true\necho l > l.txt\ngit add l.txt\ngit commit -q -m local\n",
+   "steps": [
+    "git pull",
+    "git status -sb",
+    "git rev-parse --abbrev-ref \"@{u}\""
+   ]
+  },
+  {
+   "name": "sparse-checkout",
+   "setup": "mkdir app docs\necho a > app/a.txt\necho d > docs/d.txt\ngit add .\ngit commit -q -m folders\ngit sparse-checkout set app\n",
+   "steps": [
+    "git sparse-checkout list",
+    "git ls-files -t",
+    "git sparse-checkout add docs",
+    "git sparse-checkout disable"
+   ]
+  },
+  {
+   "name": "submodule-local-status",
+   "setup": "git init -q -b main \"$OUT/lib\"\necho lib > \"$OUT/lib/lib.txt\"\ngit -C \"$OUT/lib\" add .\ngit -C \"$OUT/lib\" commit -q -m lib\ngit -c protocol.file.allow=always submodule --quiet add \"$OUT/lib\" lib\ngit commit -q -m \"add lib\"\n",
+   "steps": [
+    "git submodule status",
+    "git submodule foreach \"git log --oneline\"",
+    "git submodule update --init",
+    "git diff --submodule=log HEAD~1"
+   ]
+  },
+  {
+   "name": "submodule-commit-inside",
+   "setup": "git init -q -b main \"$OUT/lib\"\necho lib > \"$OUT/lib/lib.txt\"\ngit -C \"$OUT/lib\" add .\ngit -C \"$OUT/lib\" commit -q -m lib\ngit -c protocol.file.allow=always submodule --quiet add \"$OUT/lib\" lib\ngit commit -q -m \"add lib\"\necho more >> lib/lib.txt\n",
+   "steps": [
+    "git -C lib commit -am \"lib work\"",
+    "git add lib",
+    "git commit -m \"move lib\"",
+    "git submodule summary HEAD~1"
+   ]
+  },
+  {
+   "name": "conflict-diff3-take-theirs",
+   "setup": "echo one > a.txt\ngit add a.txt\ngit commit -q -m 'add a'\ngit switch -q -c side\necho side > a.txt\ngit commit -q -am side\ngit switch -q main\necho main > a.txt\ngit commit -q -am main\ngit config merge.conflictStyle diff3\ngit merge side || true\n",
+   "steps": [
+    "git diff",
+    "git checkout --theirs a.txt",
+    "git add a.txt",
+    "git commit -m resolved"
+   ]
+  },
+  {
+   "name": "rerere-replay",
+   "setup": "echo one > a.txt\ngit add a.txt\ngit commit -q -m 'add a'\ngit switch -q -c side\necho side > a.txt\ngit commit -q -am side\ngit switch -q main\necho main > a.txt\ngit commit -q -am main\ngit config rerere.enabled true\ngit config rerere.autoUpdate true\ngit merge side || true\necho both > a.txt\ngit commit -q -am joined\ngit reset -q --hard HEAD~1\ngit merge side || true\n",
+   "steps": [
+    "git rerere status",
+    "git commit -m \"joined again\"",
+    "git show HEAD:a.txt"
+   ]
+  },
+  {
+   "name": "notes",
+   "setup": "echo one > a.txt\ngit add a.txt\ngit commit -q -m 'add a'\ngit config notes.displayRef 'refs/notes/*'\n",
+   "steps": [
+    "git notes add -m \"looks fine\" HEAD",
+    "git notes append -m \"second line\" HEAD",
+    "git log -1 --notes",
+    "git notes list"
+   ]
+  },
+  {
+   "name": "partial-clone-markers",
+   "setup": "echo one > a.txt\ngit add a.txt\ngit commit -q -m 'add a'\ngit clone -q --bare . \"$OUT/up.git\"\ngit remote add origin \"$OUT/up.git\"\ngit config core.repositoryFormatVersion 1\ngit config extensions.partialClone origin\ngit config remote.origin.promisor true\ngit config remote.origin.partialCloneFilter blob:none\n",
+   "steps": [
+    "git log --stat",
+    "git rev-list --objects --missing=print HEAD",
+    "git fsck"
+   ]
+  },
+  {
+   "name": "sha256-repository",
+   "setup": "rm -rf .git\ngit init -q -b main --object-format=sha256\ngit add README.md\ngit commit -q -m first\necho x > x.txt\n",
+   "steps": [
+    "git add x.txt",
+    "git commit -m second",
+    "git rev-parse --show-object-format HEAD"
+   ]
+  },
+  {
+   "name": "tags-sorted",
+   "setup": "git tag v1.2\ngit commit -q --allow-empty -m next\ngit tag -a -m ten v1.10\ngit config tag.sort version:refname\n",
+   "steps": [
+    "git tag",
+    "git tag -a v2 -m \"version two\"",
+    "git for-each-ref \"--format=%(refname:short) %(objecttype)\" refs/tags",
+    "git tag -d v2",
+    "git show v1.10"
+   ]
+  },
+  {
+   "name": "shallow-clone",
+   "setup": "echo one > a.txt\ngit add a.txt\ngit commit -q -m 'add a'\ngit clone -q --bare . \"$OUT/up.git\"\ngit remote add origin \"$OUT/up.git\"\nup=$(git -C \"$OUT/up.git\" rev-parse --absolute-git-dir)\ngit clone -q --depth 1 \"file:///${up#/}\" small\n",
+   "steps": [
+    "git -C small rev-parse --is-shallow-repository",
+    "git -C small log --oneline",
+    "git -C small fetch --unshallow",
+    "git -C small log --oneline HEAD~1"
+   ]
+  },
+  {
+   "name": "empty-commits",
+   "setup": "\n",
+   "steps": [
+    "git commit --allow-empty -m \"nothing here\"",
+    "git commit --allow-empty --amend -m \"still nothing\"",
+    "git rev-list --count HEAD"
+   ]
+  },
+  {
+   "name": "merge-no-ff-with-stat",
+   "setup": "echo one > a.txt\ngit add a.txt\ngit commit -q -m 'add a'\ngit switch -q -c topic\necho t > t.txt\ngit add t.txt\ngit commit -q -m topic\ngit switch -q main\ngit config merge.ff false\ngit config merge.stat true\n",
+   "steps": [
+    "git merge topic -m \"join topic\"",
+    "git log --graph --oneline",
+    "git diff HEAD^1 HEAD"
+   ]
+  },
+  {
+   "name": "rebase-onto",
+   "setup": "echo one > a.txt\ngit add a.txt\ngit commit -q -m 'add a'\ngit switch -q -c one\necho 1 > one.txt\ngit add .\ngit commit -q -m one\ngit switch -q -c two\necho 2 > two.txt\ngit add .\ngit commit -q -m two\n",
+   "steps": [
+    "git rebase --onto main one two",
+    "git log --oneline",
+    "git range-diff main one two"
+   ]
+  },
+  {
+   "name": "rebase-autostash-updaterefs",
+   "setup": "echo one > a.txt\ngit add a.txt\ngit commit -q -m 'add a'\ngit config rebase.autoStash true\ngit config rebase.updateRefs true\ngit switch -q -c topic HEAD~1\necho t > t.txt\ngit add t.txt\ngit commit -q -m t\necho more >> README.md\n",
+   "steps": [
+    "git rebase main",
+    "git diff --stat",
+    "git merge-base --is-ancestor main topic"
+   ]
+  },
+  {
+   "name": "cherry-pick-and-revert",
+   "setup": "echo one > a.txt\ngit add a.txt\ngit commit -q -m 'add a'\ngit switch -q -c topic\necho t > t.txt\ngit add t.txt\ngit commit -q -m t\ngit switch -q main\n",
+   "steps": [
+    "git cherry-pick -x topic",
+    "git revert --no-edit HEAD",
+    "git log --format=%s"
+   ]
+  },
+  {
+   "name": "apply-index-and-reverse",
+   "setup": "echo one > a.txt\ngit add a.txt\ngit commit -q -m 'add a'\necho two > a.txt\ngit diff > two.patch\ngit restore a.txt\n",
+   "steps": [
+    "git apply --stat two.patch",
+    "git apply --index two.patch",
+    "git diff --cached",
+    "git apply --index --reverse two.patch",
+    "git diff --cached --exit-code"
+   ]
+  },
+  {
+   "name": "describe-and-shortlog",
+   "setup": "echo one > a.txt\ngit add a.txt\ngit commit -q -m 'add a'\ngit tag -a -m one v1 HEAD~1\n",
+   "steps": [
+    "git describe",
+    "git describe --tags --always --dirty",
+    "git shortlog -sn HEAD",
+    "git name-rev HEAD~1"
+   ]
+  },
+  {
+   "name": "log-and-diff-formats",
+   "setup": "echo one > a.txt\ngit add a.txt\ngit commit -q -m 'add a'\ngit config diff.algorithm histogram\ngit config diff.colorMoved zebra\ngit config diff.renames copies\ngit config log.date iso\ngit config format.pretty fuller\ngit mv a.txt b.txt\ngit commit -q -m move\n",
+   "steps": [
+    "git log --follow --name-status b.txt",
+    "git log \"--format=%h %an %ad %s\" --date=short",
+    "git diff --word-diff HEAD~1",
+    "git diff --name-status -M HEAD~1"
+   ]
+  },
+  {
+   "name": "mv-and-rm",
+   "setup": "echo one > a.txt\ngit add a.txt\ngit commit -q -m 'add a'\nmkdir dir\necho b > 'dir/with space.txt'\ngit add dir\ngit commit -q -m dir\n",
+   "steps": [
+    "git mv \"dir/with space.txt\" dir/plain.txt",
+    "git rm a.txt",
+    "git commit -m \"tidy up\"",
+    "git show --stat --summary"
+   ]
+  },
+  {
+   "name": "restore-and-switch",
+   "setup": "echo one > a.txt\ngit add a.txt\ngit commit -q -m 'add a'\necho two > a.txt\ngit add a.txt\necho three > a.txt\n",
+   "steps": [
+    "git restore --staged a.txt",
+    "git restore a.txt",
+    "git switch -c topic",
+    "git switch -",
+    "git checkout --detach HEAD~1",
+    "git switch main"
+   ]
+  },
+  {
+   "name": "attributes-eol-binary-builtin-diff",
+   "setup": "printf '* text=auto\\n*.sh text eol=lf\\n*.bat text eol=crlf\\n*.bin binary\\n*.py diff=python\\n*.lock -diff merge=union\\n' > .gitattributes\nprintf 'def f():\\n    return 1\\n' > f.py\nprintf 'echo a\\n' > r.sh\nprintf 'echo a\\r\\n' > r.bat\nprintf '\\000\\001' > d.bin\ngit add .\ngit commit -q -m files\nprintf 'def f():\\n    return 2\\n' > f.py\nprintf '\\000\\002' > d.bin\n",
+   "steps": [
+    "git diff",
+    "git check-attr -a f.py r.bat d.bin",
+    "git add --renormalize .",
+    "git commit -m changed"
+   ]
+  },
+  {
+   "name": "info-exclude-and-excludesfile",
+   "setup": "mkdir -p .git/info conf\necho 'local.txt' >> .git/info/exclude\necho '*.bak' > conf/ignore\ngit config core.excludesFile conf/ignore\necho 1 > local.txt\necho 1 > a.bak\n",
+   "steps": [
+    "git status --short",
+    "git check-ignore local.txt a.bak",
+    "git add conf",
+    "git commit -m \"ignore list\""
+   ]
+  },
+  {
+   "name": "nested-independent-repository",
+   "setup": "git init -q -b main tools/inner\necho i > tools/inner/i.txt\necho 'tools/inner/' > .gitignore\n",
+   "steps": [
+    "git -C tools/inner add i.txt",
+    "git -C tools/inner commit -m inner",
+    "git add .gitignore",
+    "git commit -m outer",
+    "git -C tools/inner rev-parse --show-toplevel"
+   ]
+  },
+  {
+   "name": "harmless-include-and-alias",
+   "setup": "mkdir conf\nprintf '[alias]\\n\\tlg = log --oneline --decorate\\n\\tst = status -sb\\n' > conf/git.cfg\ngit config include.path ../conf/git.cfg\ngit config includeIf.onbranch:main.path ../conf/none.cfg\n",
+   "steps": [
+    "git lg",
+    "git st",
+    "git config --get-regexp alias"
+   ]
+  },
+  {
+   "name": "maintenance-settings-and-gc",
+   "setup": "echo one > a.txt\ngit add a.txt\ngit commit -q -m 'add a'\ngit config gc.auto 0\ngit config maintenance.auto false\ngit config core.commitGraph true\ngit config pack.threads 1\ngit config core.untrackedCache true\n",
+   "steps": [
+    "git gc",
+    "git commit-graph write --reachable",
+    "git count-objects -v",
+    "git fsck --full"
+   ]
+  },
+  {
+   "name": "blame-and-grep",
+   "setup": "echo one > a.txt\ngit add a.txt\ngit commit -q -m 'add a'\necho two >> a.txt\ngit commit -q -am two\ngit rev-parse HEAD > .ignore-revs\ngit config blame.ignoreRevsFile .ignore-revs\ngit config grep.lineNumber true\n",
+   "steps": [
+    "git blame a.txt",
+    "git grep two",
+    "git log -S two --oneline",
+    "git log -L \"1,1:a.txt\""
+   ]
+  },
+  {
+   "name": "bundle-and-clone",
+   "setup": "echo one > a.txt\ngit add a.txt\ngit commit -q -m 'add a'\ngit tag v1\n",
+   "steps": [
+    "git bundle create all.bundle --all",
+    "git bundle verify all.bundle",
+    "git clone all.bundle copy",
+    "git -C copy log --oneline"
+   ]
+  }
+ ]
+}
