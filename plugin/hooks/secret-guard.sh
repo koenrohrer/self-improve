@@ -389,8 +389,18 @@ unwrap_round() { # unwrap_round TEXT: adds to OUT the same for a generated value
   # "password: (Qw7h...)", "password (Qw7h..., for prod)". Elsewhere they hold a remark or the arguments of a call. Judged like a short value in <...>: "(none)",
   # "(see 1Password)" and "(OPS-1234)" are no values, and a hex string is one only when it stands alone behind ":", "=" or "is": "the token rule (56e33f97)" names a commit.
   local p v w x c="" b="(" a named from="" tail NAMED='pass|pwd|secret|token|key|credential|auth|verifier|salt|nonce|seed|(^|[^a-z])(pw|pat)'
-  shopt -s nocasematch; [[ $1 =~ $NAMED ]]; named=$?; shopt -u nocasematch; [ "$named" = 0 ] || return      # no name of a secret: no rule would look at the values, and in a long text each costs time
-  local IFS='('      # b: the text between the last bracket and this one, c: what stands before this one, 200 to 400 signs of it, from: what the bracket stands behind
+  shopt -s nocasematch; [[ $1 =~ $NAMED ]]; named=$?; shopt -u nocasematch; [ "$named" = 0 ] || return      # no name of a secret: no rule would look at the values
+  # Only a line with the name of a secret and the one behind it can hold such a value: the others are left out first, for in a build log each bracket costs time
+  local IFS=$'\n' near="" left=0 open=0; set -f; a=(${1//$'\n\n'/$'\n.\n'}); set +f      # a blank line stays one between two others
+  shopt -s nocasematch
+  for p in "${a[@]}"; do
+    if [[ $p =~ $NAMED ]]; then left=1; elif [ "$left" = 1 ]; then left=0
+    else [ "$open" = 0 ] || case $p in *[\(\)]*) open=0; case ${p%%\(*} in *\)*) near+=$')\n' ;; esac ;; esac; continue; fi      # the end of a bracket that opened in a line kept
+    near+=$p$'\n'; case $p in *[\(\)]*) case ${p##*\(} in *\)*) open=0 ;; *) open=1 ;; esac ;; esac
+  done
+  shopt -u nocasematch
+  case $near in *\(*) set -- "$near" ;; *) return ;; esac
+  IFS='('      # b: the text between the last bracket and this one, c: what stands before this one, 200 to 400 signs of it, from: what the bracket stands behind
   set -f; a=($1.); set +f; IFS=$' \t\n'
   for p in "${a[@]}"; do
     case $b in
