@@ -36,7 +36,8 @@ The phrases for the count of 299 lie sealed in the project's files (`next-versio
 - **Row 23**, needs no count: "**accepted by the owner on 2026-12-25, not done.** Experiment 224: no difference shown for rules used in one repo, 48 of 48 in all three arms, 40 stand-in sessions each. The built-in memory was played from its documentation, because its own wording is not public. The comparison with the real one is not made: it would cost about 120 sessions and change nothing for users."
 - **Row 41**, only after the counts of 291, 297 and 300: as row 13, without the sentence on 305.
 - **Row 50**, only after the count of 292: put "accepted by the owner" in place of "part done", and "**Accepted by the owner on 2026-12-25, as named limits:**" in place of "**Not met:**" in front of the folder reached through a link or a short name and the others named there.
-- **Rows 64, 68, 69** (295), **65, 66, 67** (299), **70** and the numbers that `side/stack-136` gave to later rows (72, 73): their experiments' plans have the text. The numbers are looked up in the released list first.
+- **Row 70**: "part done", not "done". A line cut out by hand is clean at the end of the turn (24 of 24 made-up cases in bash on Linux, a trial, with `c5c98402`). Three gaps stay, 32 cases of that trial, none worse than in 0.2.136, where all 66 cases kept the value: a whole file deleted or renamed (`working-style`, `conventions`, `about-me`, and topics outside the session), an older copy put back with its old date, and a line cut out while another session holds the lock. Experiment 306 repairs them, in the version after this one. PowerShell was not probed. The changelog and `docs/limits.md` name the gaps.
+- **Rows 64, 68, 69** (295), **65, 66, 67** (299) and the numbers that `side/stack-136` gave to later rows (72, 73): their experiments' plans have the text. The numbers are looked up in the released list first.
 
 ## Experiment 284 (row 12)
 
