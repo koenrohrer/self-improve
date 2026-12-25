@@ -324,7 +324,8 @@ modifier_of_other() { # modifier_of_other <text before the name of a secret> <fr
     head=${head//secret version/}; head=${head//secret name/}; head=${head//key version/}; head=${head//key name/}; head=${head//token name/}
     case "$head $two" in
       *key*|*secret*|*token*|*passw*|*passphrase*|*pwd*|*credential*) ;;
-      *) [[ $line =~ $OWNID ]] && { shopt -u nocasematch; return 0; } ;;
+      *) case " $line " in *[[:space:]]id[[:space:]]*|*[[:space:]]ids[[:space:]]*|*[[:space:]]uuid[[:space:]]*|*[[:space:]]guid[[:space:]]*) shopt -u nocasematch; return 0 ;; esac      # what OWNID finds too, without its price
+         [[ $line =~ $OWNID ]] && { shopt -u nocasematch; return 0; } ;;
     esac
   fi
   # "n8n login for the admin account uses the password x": what follows a verb is its own statement again
