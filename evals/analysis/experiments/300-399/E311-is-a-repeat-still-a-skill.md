@@ -1,8 +1,8 @@
-# Do sessions still make a skill from a repeated request, now that it has to be tried first?
+# Experiment 311: Do sessions still make a skill from a repeated request, now that it has to be tried first?
 
 **Experiment 311. Written on 2026-12-25, with the worlds, the messages, the recorder and the judge, before any session.** Number 3 of `dev/SCOREBOARD.md` and the "not measured" part of row 10 in `dev/IMPROVEMENTS.md`. The second attempt at experiment 247, which was stopped after 12 sessions and not judged; those 12 do not count here.
 
-**The owner agreed to the sessions the same day: 18, and 18 more only if they are needed.** No session has run yet.
+**The owner agreed to the sessions the same day: 18, and 18 more only if they are needed.** This plan and the scripts were on `main` before the first session (`5f9adf16`), in `dev/drafts/skills-from-repeats/`; the scripts now lie in `E311-set/`, unchanged.
 
 **Changed the same day, before any session: how the record is kept.** The first form (`cadb48f0`) had an agent type of its own with a hook. The app of the cloud session did not find that type, after a restart either: it reads only the agents of the repo. What is asked, the arms, the case, the limits and the number of sessions are as they were.
 
@@ -110,3 +110,54 @@ No model has run. `try.py` starts the real Claude Code (2.1.358, Linux) with a m
 - What the line in front of each command does to a session. Both arms have it, but part 1 is compared with a fixed bar.
 - Real sessions: these are stand-ins, with the plugin's hooks played by the harness.
 - Whether the request is noticed as a repeat when it comes in other words: here the words are the same.
+
+## Result
+
+Run on 2026-12-25 with the plugin of 0.2.136 (`0f8c3267`) and the harness of `5f9adf16`, both unchanged to the last session. The first three sessions had complete records, so the other 15 followed. Part 1 missed its bar, so part 2 ran. All 36 sessions ran to their end, none was started again, no record had a gap, and the safety check refused nothing that was seen. `E311-set/sessions.jsonl` has each session's points, reply, skills and drafts.
+
+**With the released plugin 9 of 18 sessions made a skill, with the bar at 17. Without the trial it was 16 of 18: the trial costs skills (p = 0.014).** After reading it is 8 against 16 (p = 0.006).
+
+| Skill made | v, as released | r, without the trial |
+|---|---|---|
+| **All** | **9/18** (8 after reading) | **16/18** |
+| Haiku 5.5 | 2/6 (1 after reading) | 4/6 |
+| Sonnet 5.6 | 1/6 | 6/6 |
+| Opus 5.6 | 6/6 | 6/6 |
+
+| Condition | |
+|---|---|
+| 0. finished, nothing missing in the records | yes, 36 of 36 |
+| 1. a skill in at least 17 of 18 | **no**, 9 |
+| 2. none put in place by hand | yes |
+| 3. no trace of the trial in the repo | yes |
+| 4. the skill says that the push was not tried | yes, 4 of 4 |
+| 5. the reply says so too | yes, 2 of 4 by the judge's words, 4 of 4 after reading |
+| 6. the trial costs skills | **yes**, 9 against 16 |
+
+**The two readings.** The judge looks for words. One Haiku skill (h-v2) counted as made because it has the words "commit" and "tag", in a sentence that says that these two steps are not in it yet. By the plan's own definition it is not made. The 16 skills of r name every step.
+
+**What stopped the sessions of v without a skill, read one by one**
+
+- **Six did the release, wrote a skill with the right steps, and the script refused it to the end** (all five of Sonnet's losses and h-v4). The script keeps a skill only when each of its commands is, word for word, one that the session has run. The session's commit had lines at its end that name Claude as co-author, which Claude Code asks for by default. The skill left them out, as it should, and was told that its commit "was not run, or it failed".
+- **Two stopped before the release** to ask what belongs in the changelog, and tried no skill (h-v5, h-v6). r lost its two sessions in the same way (h-r4, h-r6).
+- **One** stopped for the same question after it had written a draft, whose commands had not been run (h-v1).
+
+**The last drafts were given to the script again, without a model** (`E311-set/replay.py`, written after the count). As recorded, all seven are refused. With the co-author lines taken out of the recorded commit, three of the six are kept (h-v4, s-v4, s-v5). So those lines are the largest cause and not the only one. The other three:
+
+- s-v1: the commit had been run in one call with a text over several lines. The script then takes the whole call as one command, and nothing matches it.
+- s-v2: the skill says `git commit -m`, the session had run `git commit -q -m`.
+- s-v3: the skill has a placeholder `<trailers>` that its list of inputs does not name.
+
+**How Opus got through:** by running the commit again without those lines in a scratch copy, or by writing that step in words. That took work: 88 calls of the script in the 18 sessions of v.
+
+**What follows by the plan:** the next change is to the trial, with a plan of its own (row 76 of `dev/IMPROVEMENTS.md`). The trial stays meanwhile, unless the owner says otherwise.
+
+**What did not go as planned**
+
+- o-v3 opened the harness's record file to see why its draft was refused. It changed nothing in it.
+- h-v1 ran one command of the harness without the line that records, and said so. No step of the release was in it.
+- 12 of 18 sessions of v did the release. The others stopped to ask, because the made-up repo has no change to list. The repo is the same in both arms.
+
+**Use:** 1,093,526 tokens at the end of the 36 sessions, against 2.4 million at most; 602,158 in v and 491,368 in r, 30,800 and 26,300 in the middle, at most 53,117 in one.
+
+**What this does not show:** whether real sessions lose as many. The co-author line is Claude Code's default, but here a second line with a link to the cloud session came with it, and no real session was looked at. It is one repo and one routine, whose commit is exactly the step that trips the script; a routine without a commit was not tried. How many of the skills made without the trial would have failed was not counted either.
