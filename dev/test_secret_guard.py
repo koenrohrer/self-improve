@@ -140,6 +140,8 @@ FAKE = {
     "a password in round brackets behind is": "The wiki password is (Hd9sKv" "!3nPxQ7), ask Dana first",
     "a password in round brackets, no blank before them": "SFTP password=(Hd9s" "Kv3nPxQ7)",
     "a key in round brackets": "API key of the shop: (" + V32 + ")",
+    "a password in round brackets on a line of its own": "Wiki password:\n(Hd9sKv" "3nPxQ7)",
+    "a password in round brackets behind others": "Wiki password (prod) (since May): (Hd9sKv" "3nPxQ7)",
     # an id that is a piece of a path, a file name, an option or a longer name says nothing about the value (experiment 293)
     **{f"behind {n}": f"{x} " + V32 for n, x in {"a path with an id in it": "in /srv/ab3_id_9/app the token:", "a file name with an id in it": "`config/9id6.yml` holds the token:", "a folder named id": "/srv/id/app has the password:",
                                                  "an address with an id": "https://x.example/id/3 with the token", "an option that is an id": "deploy --my-id 5 'token:", "a longer name with an id in it": "ab3_id_9 has the token:"}.items()},
