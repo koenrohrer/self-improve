@@ -1,0 +1,6 @@
+name: receipts
+queue: receipts
+replicas: 2
+resources:
+  limits:
+    memory: 512Mi
