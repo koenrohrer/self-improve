@@ -1,6 +1,6 @@
 {
  "about": "Every number in evals/README.md and its charts comes from this file. The file is written by hand from the grader output and the hand checks recorded in dev/GOLDEN.md. Run evals/build.py after changing it.",
- "plugin_version": "0.2.136",
+ "plugin_version": "0.2.137",
  "models": {
   "Sonnet": "Claude Sonnet 5.5",
   "Haiku": "Claude Haiku 5.5"
@@ -15305,7 +15305,7 @@
   "E296": {
    "question": "is a new skill also tried in a large project, and on Windows without Git Bash",
    "found": "20 of 20 broken skills caught on every machine, 0 of 540 good ones refused; 156 of 240 caught where a part of the project is missing",
-   "decision": "passed: comes in the next version",
+   "decision": "released in 0.2.137",
    "plugin": "the next version (634eb6cb)",
    "sessions": 0,
    "turns": 0
@@ -15313,7 +15313,7 @@
   "E297": {
    "question": "is a file edit stopped when the secret check ends without having looked",
    "found": "1,098 of 1,098 edits in the notes folders and 324 of 324 of CLAUDE.local.md stopped",
-   "decision": "passed: comes in the next version",
+   "decision": "released in 0.2.137",
    "plugin": "the next version (634eb6cb)",
    "sessions": 0,
    "turns": 0
@@ -15329,7 +15329,7 @@
   "E300": {
    "question": "do the plugin's own saves stop when the secret check gives no answer",
    "found": "none of 720 harmless texts and 1,032 with a key saved unchecked; undo brought a key back in 0 of 72, 72 before",
-   "decision": "passed: comes in the next version",
+   "decision": "released in 0.2.137",
    "plugin": "the next version (634eb6cb)",
    "sessions": 0,
    "turns": 0
@@ -15337,8 +15337,12 @@
   "E304": {
    "question": "is a password in round brackets caught, and is a removed value gone from every copy, second try",
    "found": "at least 99 of 102 stopped, 0 before; 0 of 1,584 harmless remarks refused; no unnamed copy of 360 removed values",
-   "mac_200_kb_ms": {"slowest": 1164, "slowest before": 1485, "limit": 1500},
-   "decision": "passed: comes in the next version",
+   "mac_200_kb_ms": {
+    "slowest": 1164,
+    "slowest before": 1485,
+    "limit": 1500
+   },
+   "decision": "released in 0.2.137",
    "plugin": "the next version (634eb6cb)",
    "sessions": 0,
    "turns": 0
@@ -15346,7 +15350,7 @@
   "E305": {
    "question": "does the secret check refuse fewer harmless texts with 15 seconds instead of 7",
    "found": "10 of 108 harmless texts refused as too long on busy machines, 65 before; slowest answer 21.01 s",
-   "decision": "passed: comes in the next version",
+   "decision": "released in 0.2.137",
    "plugin": "the next version (634eb6cb)",
    "sessions": 0,
    "turns": 0
@@ -15354,7 +15358,7 @@
   "E307": {
    "question": "does the copy for trying a skill leave ~/.claude out, second try",
    "found": "copied in 0 of 189 cases, 156 before; tried in 96 of 96 other folders",
-   "decision": "passed: comes in the next version",
+   "decision": "released in 0.2.137",
    "plugin": "the next version (634eb6cb)",
    "sessions": 0,
    "turns": 0

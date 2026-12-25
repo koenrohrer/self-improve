@@ -1202,13 +1202,32 @@ ok("hook config: the guard is filtered to the plugin's files for Edit, Write and
    and all(f"PowerShell({q})" in conds for q in ("*.claude*", "*CLAUDE.local.md*")) and not any(str(c).startswith("Bash(") for c in conds)
    and [len(g["hooks"]) for g in HOOKS["PreToolUse"] if g["matcher"] == "Bash"] == [1], str(conds))
 STOPS = {h.get("if") for g in HOOKS["PreToolUse"] for h in g["hooks"] if h.get("onFailure") != "continue"}
-ok("hook config: a guard that gives no answer stops a file edit in the notes folders, and nothing else: no shell command, no other file", STOPS == {f"{t}({q})" for t in ("Edit", "Write") for q in ("~/.claude/rules/**", "~/.claude/self-improve/notes/**")}, str(STOPS))
-bad_guard = Box().root / "broken"
-for how, text in (("missing", None), ("not a script", "if then fi (\n"), ("killed", "kill -9 $$\n"), ("an error", "exit 7\n")):
-    shutil.rmtree(bad_guard, ignore_errors=True); shutil.copytree(PLUGIN, bad_guard); f = bad_guard / "hooks/secret-guard.sh"; f.unlink() if text is None else f.write_text(text)
-    for label, shell, extra in SHELLS:
-        got = {(h["onFailure"], run_cmd_in(shell, h["command"], "{}", tempfile.gettempdir(), {**extra, "CLAUDE_PLUGIN_ROOT": str(bad_guard)})[0]) for g in HOOKS["PreToolUse"] for h in g["hooks"]}
-        ok(f"hook command, {label}: a guard that is broken ({how}) stops the edit in the notes folders alone", {w for w, _ in got} == {"block", "continue"} and all(rc != (0 if w == "block" else 2) for w, rc in got if w == "block" or (how, label[-10:]) != ("not a script", "posix mode")), str(got))      # there a script that cannot be read ends the shell with 2, also before this check was written
+ok("hook config: a guard that gives no answer stops a file edit in the notes folders and of a CLAUDE.local.md, and nothing else: no shell command, no other file", STOPS == {f"{t}({q})" for t in ("Edit", "Write") for q in ("~/.claude/rules/**", "~/.claude/self-improve/notes/**", "//**/CLAUDE.local.md")}, str(STOPS))
+ok("hook config: the entries that stop are the same but for their files", len({json.dumps({k: v for k, v in h.items() if k != "if"}, sort_keys=True) for g in HOOKS["PreToolUse"] for h in g["hooks"] if h.get("onFailure") != "continue"}) == 1, str(STOPS))
+LOCAL = {h["if"][:-len("(//**/CLAUDE.local.md)")]: h["command"] for g in HOOKS["PreToolUse"] for h in g["hooks"] if h.get("if") in ("Edit(//**/CLAUDE.local.md)", "Write(//**/CLAUDE.local.md)")}
+def to_local(tool, text): return json.dumps({"tool_name": tool, "tool_input": {"file_path": "/home/u/work/CLAUDE.local.md", **({"content": text} if tool == "Write" else {"old_string": "x", "new_string": text})}})
+for label, shell, extra in SHELLS:
+    got = {(t, k): run_cmd_in(shell, c, to_local(t, s), tempfile.gettempdir(), extra) for t, c in LOCAL.items() for k, s in (("plain", "- a plain fact"), ("key", "token: 8f14e45fceea167a5a36dedd4bea2543"))}
+    ok(f"hook command, {label}: a guard that works stops a key in a CLAUDE.local.md and lets a plain line through, silently", len(got) == 4 and all(rc == 0 and err == "" and ('"permissionDecision":"deny"' in out if k == "key" else out == "") for (_, k), (rc, out, err) in got.items()), str(got))
+bad_guard = Box().root / "broken"; whole = (PLUGIN / "hooks/secret-guard.sh").read_text(encoding="utf-8"); by_line = whole.splitlines(True)
+a_note = json.dumps({"tool_name": "Write", "tool_input": {"file_path": "/home/u/.claude/rules/x.md", "content": "token: 8f14e45fceea167a5a36dedd4bea2543"}}); GUARDS = {h["command"]: h["onFailure"] for g in HOOKS["PreToolUse"] for h in g["hooks"] if "secret-guard.sh" in h["command"]}
+POSIX = [*SHELLS, ("dash, for Git Bash in posix mode", ["dash", "-c"], {"SELF_IMPROVE_OS": "msys"})] if OLD_BASH and shutil.which("dash") else SHELLS      # both end when a script they source cannot be read
+for how, text in (("missing", None), ("not a script", "if then fi (\n"), ("killed", "kill -9 $$\n"), ("an error", "exit 7\n"), ("empty", ""), *(() if NT else (("Windows line endings", whole.replace("\n", "\r\n")),)),      # Git Bash reads such a copy as it is
+                  *((f"cut after line {n}", "".join(by_line[:n])) for n in (20, len(by_line) // 3, len(by_line) // 2, len(by_line) - 12, len(by_line) - 1)), ("cut in a line", whole[:len(whole) * 2 // 3])):
+    shutil.rmtree(bad_guard, ignore_errors=True); shutil.copytree(PLUGIN, bad_guard); f = bad_guard / "hooks/secret-guard.sh"; f.unlink() if text is None else f.write_bytes(text.encode())
+    for label, shell, extra in POSIX:
+        got = {(w, *run_cmd_in(shell, c, a_note, tempfile.gettempdir(), {**extra, "CLAUDE_PLUGIN_ROOT": str(bad_guard)})[:2]) for c, w in GUARDS.items()}
+        ok(f"hook command, {label}: a guard that is broken ({how}) stops the edit in the notes folders alone", {w for w, *_ in got} == {"block", "continue"} and all(rc != (0 if w == "block" else 2) for w, rc, _ in got), str(got))
+        got = {t: run_cmd_in(shell, c, to_local(t, "- a plain fact"), tempfile.gettempdir(), {**extra, "CLAUDE_PLUGIN_ROOT": str(bad_guard)}) for t, c in LOCAL.items()}
+        ok(f"hook command, {label}: a guard that is broken ({how}) stops the edit of a CLAUDE.local.md, and says so", len(got) == 2 and all(rc not in (0, 2) and (rc < 0 or NT and how == "killed" or "the check for secrets did not run" in err) for rc, _, err in got.values()), str(got))
+# si.sh damaged: every one of its hooks lets the turn go on, for with 2 a prompt would be refused; a prompt still gets the reminder
+part = (PLUGIN / "hooks/si.sh").read_text(encoding="utf-8")
+for how, name, text in (("missing", "si.sh", None), ("not a script", "si.sh", "if then fi (\n"), ("cut in a line", "si.sh", part[:len(part) // 2]), ("empty", "si.sh", ""), ("without a part", "lib/prompt.sh", None), ("with a broken part", "lib/prompt.sh", "if then fi (\n")):
+    shutil.rmtree(bad_guard, ignore_errors=True); shutil.copytree(PLUGIN, bad_guard); f = bad_guard / "hooks" / name; f.unlink() if text is None else f.write_bytes(text.encode())
+    for label, shell, extra in POSIX:
+        h_ = Box(); got = {(e, j, i): run_cmd_in(shell, h["command"], json.dumps({"session_id": "s", "cwd": str(h_.proj), "prompt": "hello", "source": "startup"}), h_.home, {**extra, "CLAUDE_PLUGIN_ROOT": str(bad_guard)}) for e, l in HOOKS.items() if e != "PreToolUse" for j, g in enumerate(l) for i, h in enumerate(g["hooks"])}
+        ok(f"hook command, {label}: with si.sh broken ({how}) no hook stops anything", all(x[0] == 0 for x in got.values()), str({k: x[0] for k, x in got.items()}))
+        if text != "": ok(f"hook command, {label}: with si.sh broken ({how}) a prompt still gets the reminder, once", got["UserPromptSubmit", 0, 0][1].count("before ending this turn") == 1, str(got["UserPromptSubmit", 0, 0]))
 ok("hook config: the guard has 30 seconds, because the app lets a call through when its hook takes longer; no other hook got longer",
    all(h.get("timeout") == 30 for g in HOOKS["PreToolUse"] for h in g["hooks"]) and all(h["timeout"] <= 20 for e, l in HOOKS.items() if e != "PreToolUse" for g in l for h in g["hooks"]), "")
 pb = Box(); pb.hook("session-start"); pb.hook("prompt", prompt="hello")
@@ -1329,21 +1348,62 @@ sv = "a7" + "Vq3Zk9Lm2Xw8" * 2 + "Q9"      # made up, and put together here
 for how, opts, fact in (("--remove", ("--remove", "api key"), ""), ("--replace", ("--replace", "api key"), "The key for sentry lives in the vault under ops/sentry")):
     sb = Box(); sb.write("rules/sentry.md", f"<!-- managed by self-improve -->\n# Sentry\n- the sentry api key: {sv} (2026-11, told by user)\n- releases are tagged by hand (2026-11, told by user)\n"); rc, out, err = note(sb, "sentry", fact, *opts)
     ok(f"note: {how} of a line with a secret leaves the value in no file and does not repeat it", sv not in out + err and "not repeated: the line looked like it contained" in out and "not repeated" in sb.read("self-improve/log.md") and not any(sv in f.read_text(errors="replace") for f in sb.root.rglob("*") if f.is_file()), out + err)
+# nor in what the plugin keeps beside the notes: the told lines for the prompt hook, the page, the words, the records (experiment 290)
+KEPT = ("told.cache", "notes.html", "related.txt", "track.keys", "track.tsv", "notes/.related", "notes/.keys")
+def with_copies(page="on", fact=f"the sentry console password: <{sv}>"):      # as an older guard let it in: the note, and all that the plugin made from it
+    kb = Box(); kb.steer_auto = True; kb.write("self-improve/settings.md", f"mode: auto\nsecret_guard: off\npage_refresh: {page}\nloaded_notes: 200\n"); note(kb, "sentry", fact, "--with", "log in to the sentry console / look at an alert")
+    for i in range(3): note(kb, "alerts", f"alerts of team {i} go to the channel ops-{i} and to nobody else at night", "--with", "who is woken up")
+    for f in kb.c.rglob("*"): older(f) if f.is_file() else None      # the older bash compares whole seconds
+    kb.run("page", str(kb.proj)); kb.hook("prompt", prompt="where is the password of the sentry console?"); kb.hook("page-refresh"); kb.write("self-improve/settings.md", kb.read("self-improve/settings.md").replace("secret_guard: off", "secret_guard: on"))
+    return kb, kb.c / ("rules/sentry.md" if (kb.c / "rules/sentry.md").exists() else "self-improve/notes/sentry.md")
+def holds(kb): return sorted(f.relative_to(kb.c).as_posix() for f in kb.c.rglob("*") if f.is_file() and sv.lower() in f.read_text(errors="replace").lower())
+kb, f = with_copies(); had = holds(kb); ok("a secret in a note is in the copies beside it, or the checks below show nothing", {"self-improve/told.cache", "self-improve/notes.html", "self-improve/related.txt", "self-improve/track.tsv", "self-improve/log.md", "self-improve/history.md"} <= set(had), str(had))
+for page in ("on", "off"):
+    kb, f = with_copies(page); note(kb, "sentry", "The sentry console password is in the vault", "--replace", "console password"); now = holds(kb); kb.hook("page-refresh")
+    ok(f"note: a secret that is replaced is out of every copy at once, and the page is built again (page_refresh {page})", now == [] and holds(kb) == [] and "is in the vault" in kb.read("self-improve/notes.html"), str((now, holds(kb))))
+kb, f = with_copies(); f.write_text(f.read_text().replace(f"<{sv}>", "in the vault")); kb.hook("page-refresh"); left = holds(kb)
+ok("a secret taken out of a note by hand is out of the told lines and the words at the end of the turn", not {"self-improve/told.cache", "self-improve/related.txt", "self-improve/track.keys", "self-improve/notes/.related", "self-improve/notes/.keys"} & set(left), str(left))
+for x in ("log.md", "history.md"): g = kb.c / "self-improve" / x; g.write_text(g.read_text().replace(f"<{sv}>", "in the vault"))
+kb.hook("page-refresh"); ok("and once the log and the history are clean too, it is in no file", holds(kb) == [], str(holds(kb)))
+kb, f = with_copies(); f.write_text(f.read_text().replace(f"<{sv}>", "in the vault")); kb.hook("session-start", source="startup"); ok("the told lines follow at the start of a session too, when the last turn was cut short", "self-improve/told.cache" not in holds(kb), str(holds(kb)))
+kb, f = with_copies(); [(kb.hook("page-refresh"), time.sleep(1.1)) for _ in range(2)]; t = {x: (kb.c / "self-improve" / x).stat().st_mtime_ns for x in KEPT if (kb.c / "self-improve" / x).exists()}; kb.hook("page-refresh")
+ok("a turn in which no note changed writes none of these files", len(t) >= 5 and t == {x: (kb.c / "self-improve" / x).stat().st_mtime_ns for x in t}, str(t))
 for off in ("off", "gone"):      # the guard switched off, or its file missing: what goes is still not copied, and what the log had from the save goes too (0.2.121)
     sb2 = Box(); plug = sb2.root / "plug"; shutil.copytree(PLUGIN, plug); sb2.write("self-improve/settings.md", "- secret_guard: off\n"); note(sb2, "sentry", f"the sentry api key: {sv}\nreleases are tagged by hand")
     if off == "gone": (plug / "hooks/secret-guard.sh").unlink()
     rc, out, err = note(sb2, "sentry", "", "--remove", "api key", script=plug / "hooks/si.sh", plugin=plug); held = [f.name for f in (sb2.c / "self-improve").iterdir() if f.is_file() and f"removed \"- the sentry api key: {sv}" in f.read_text(errors="replace")]
     ok(f"note: with the secret guard {off}, a removed secret is not copied", sv not in out + err and "not repeated" in out and not held and (off == "gone" or not any(sv in f.read_text(errors="replace") for f in sb2.root.rglob("*") if f.is_file())), out + err + str(held))
 # the secret guard gives no answer: nothing is saved, and nothing unchecked is shown (0.2.131)
-for how in ("dies", "gone", "speaks nonsense and dies"):
-    b = Box(); plug = b.root / "plug"; shutil.copytree(PLUGIN, plug); g = plug / "hooks/secret-guard.sh"
-    if how == "gone": g.unlink()
-    else: g.write_text("echo hm\nexit 3\n" if "nonsense" in how else "kill -9 $$\n")
-    kw = {"script": plug / "hooks/si.sh", "plugin": plug}; rc, out, err = note(b, "sentry", f"the sentry api key: {sv}", "--ok", **kw)
+guard_ = (PLUGIN / "hooks/secret-guard.sh").read_text(encoding="utf-8"); SILENT = {"dies": "kill -9 $$\n", "gone": None, "speaks nonsense and dies": "echo hm\nexit 3\n", "is empty": "", "ends at once, without an error": "exit 0\n",
+         "is cut short": "".join(guard_.splitlines(True)[:20]), "is cut before its last lines": "".join(guard_.splitlines(True)[:-12]), **({} if NT else {"has Windows line endings": guard_.replace("\n", "\r\n")})}      # Git Bash reads such a copy as it is
+for how, text in SILENT.items():
+    b = Box(); plug = b.root / "plug"; shutil.copytree(PLUGIN, plug); g = plug / "hooks/secret-guard.sh"; kw = {"script": plug / "hooks/si.sh", "plugin": plug}
+    b.write("rules/ci.md", "<!-- managed by self-improve -->\n# CI\n- before (2026-11, told by user)\n- gone (2026-11, told by user)\n"); note(b, "ci", "new", "--replace", "before"); note(b, "ci", "", "--remove", "gone"); note(b, "ci", "added"); there = b.read("rules/ci.md")
+    b.run("page", str(b.proj)); key = b.read("self-improve/page.key").strip(); g.unlink() if text is None else g.write_bytes(text.encode())
+    for n_, what in (("2", "removed"), ("1", "replaced")):
+        rc, out, err = b.run("undo", n_, **kw); ok(f"undo: the guard {how}: a line that was {what} does not come back unchecked, and the reply says why", out.startswith("Not undone: the check for secrets did not answer") and b.read("rules/ci.md") == there, out + err)
+    many = "".join(f"#a{i} change {b.c}/rules/ci.md\nold - new (2026-12, told by user)\nnew wording {i}\n" for i in range(14)); rc, out, err = b.run("prompt", stdin=json.dumps({"session_id": "s", "cwd": str(b.proj), "prompt": f"Save these edits from my notes page ({key}):\n{many}End of the edits."}), **kw)
+    ok(f"page edits: the guard {how}: none is saved or put aside, and the reply says why", b.read("rules/ci.md") == there and not (b.c / "self-improve/page-edits.md").exists() and "14 edits are still open" in out and "the check for secrets did not answer" in out, out + err)
+    rc, out, err = b.run("undo", "3", **kw); ok(f"undo: the guard {how}: a line can still be taken back", out.startswith("Undone: no longer saved:") and "- added (" not in b.read("rules/ci.md"), out + err)
+    b.write("self-improve/settings.md", "- secret_guard: off\n"); rc, out, err = b.run("undo", "2", **kw); ok(f"undo: the guard {how}, and the user had switched it off: undone as before", out.startswith("Undone: saved again: gone") and "- gone (" in b.read("rules/ci.md"), out + err)
+    b.write("self-improve/settings.md", "codex_notes: save\n"); rc, out, err = b.run("agent-save", "codex", "ci", "--ok", stdin="from codex\n", **kw); ok(f"agents: the guard {how}: a save from another app is not made, and the reply says why", out.startswith("Not saved: the check for secrets did not answer") and "from codex" not in b.read("rules/ci.md"), out + err)
+    b = Box(); rc, out, err = note(b, "sentry", f"the sentry api key: {sv}", "--ok", **kw)
     ok(f"note: the guard {how}: nothing is saved, and the reply says why", out.startswith("Not saved: the check for secrets did not answer") and not any(sv in f.read_text(errors="replace") for f in b.c.rglob("*") if f.is_file()), out + err)
     b.write("rules/sentry.md", "<!-- managed by self-improve -->\n# Sentry\n- one (2026-11, told by user)\n"); rc, out, err = note(b, "sentry", "two", "--replace", "one", **kw); ok(f"note: the guard {how}: a line is not replaced either", out.startswith("Not saved: the check") and "- one (" in b.read("rules/sentry.md"), out + err)
     rc, out, err = note(b, "sentry", "", "--remove", "one", **kw); ok(f"note: the guard {how}: a line can still be removed", out.startswith("Removed:") and b.read("rules/sentry.md") is None, out + err)
     b.write("self-improve/settings.md", "- secret_guard: off\n"); rc, out, err = note(b, "sentry", "three", **kw); ok(f"note: the guard {how}, and the user had switched it off: saved as before", out.startswith("Saved: three"), out + err)
+b = Box(); b.write("rules/ci.md", "<!-- managed by self-improve -->\n# CI\n- stays (2026-11, told by user)\n- gone (2026-11, told by user)\n"); note(b, "ci", "", "--remove", "gone"); b.write("self-improve/history.md", b.read("self-improve/history.md").replace("- gone (", f"- gone, api key: {sv} ("))      # as an older guard let it in
+rc, out, err = b.run("undo"); ok("undo: a line that looks like it holds a secret does not come back, and is not repeated", out.startswith("Not undone: the line that would come back looks like it contains") and sv not in out + b.read("rules/ci.md"), out.replace(sv, "<value>") + err)
+# a removal that empties a file keeps its other lines in the history: they come back with the note, or neither does. "later": they stand in a later change
+for way, notes_, n_ in (("the same change", ("only",), "1"), ("a later change", ("first", "second"), "1")):
+    for bad_ in (False, True):
+        b = Box(); body = "<!-- managed by self-improve -->\n# CI\nset up by hand\n" + "".join(f"- {x} (2026-11, told by user)\n" for x in notes_); b.write("rules/ci.md", body)
+        for x in notes_: note(b, "ci", "", "--remove", x)
+        gone_ = b.read("rules/ci.md") is None; h_ = b.read("self-improve/history.md"); assert h_.count("\n set up by hand\n") == 1, h_
+        if bad_: b.write("self-improve/history.md", h_.replace("\n set up by hand\n", f"\n api key: {sv}\n"))
+        rc, out, err = b.run("undo", n_); now_ = b.read("rules/ci.md")
+        if bad_: ok(f"undo: a file whose other lines look like they hold a secret does not come back, and the reply says that the note did not either ({way})", gone_ and now_ is None and out.startswith("Not undone: the note itself did not come back either, because another line of its file looks like it contains") and sv not in out, out.replace(sv, "<value>") + err)
+        else: ok(f"undo: a file that went comes back with its other lines ({way})", gone_ and out.startswith("Undone: saved again: ") and now_ == body.replace("- second (2026-11, told by user)\n", ""), out + err + str(now_))
 # the history of changes, and undo (0.2.121)
 ub = Box(); start = "<!-- managed by self-improve -->\r\n# Portkey\r\n- one (2026-11, told by user)\r\n- two (2026-11, told by user)"; (ub.c / "rules").mkdir(parents=True, exist_ok=True); uf = ub.c / "rules/portkey.md"; uf.write_bytes(start.encode())
 states = [uf.read_bytes()]
@@ -1826,6 +1886,8 @@ rc, out, err = note(fb, "misc", "The staging cluster is called stg-2", "--from",
 ok("note --from: an overlong origin is cut to 120 characters", ("(from " + "x" * 120 + ")") in (fb.read("self-improve/log.md") or "") and "x" * 121 not in (fb.read("self-improve/log.md") or ""), (fb.read("self-improve/log.md") or "")[-200:])
 rc, out, err = note(fb, "misc", "A fact", "--nope")
 ok("note: the usage line names --from", "--from" in out and out.startswith("Not saved: unknown option"), out)
+DOC = (PLUGIN / "skills/doctor/SKILL.md").read_text(); stops = '"onFailure": "block"' in (PLUGIN / "hooks/hooks.json").read_text()
+ok("doctor skill: says what is stopped and what is written when the secret guard fails, as hooks.json has it", stops == ("file edits in the notes folders" in DOC) and stops != ("whatever goes wrong, writes go through" in DOC) and any("CLAUDE.local.md" in x for x in STOPS if x) == ("and of a repo's `CLAUDE.local.md` are stopped" in DOC))
 LR = (PLUGIN / "skills/learn-reviews/SKILL.md").read_text()
 ok("learn-reviews skill: a rule in the README or the contributing guide is a candidate", "A rule that stands in the repo's README or contributing guide and still earns remarks is a candidate like any other" in LR and "say in its line where it already stands" in LR and "`CLAUDE.md` or its contributing guide" not in LR, LR[1800:2600])
 ok("learn-reviews skill: the origin goes through the command, not into the log by hand", '--from "review comments, #212 #219 #230 #241"' in LR and "Do not edit the log yourself" in LR and "In the log line, add where it came from" not in LR, LR[-900:])
@@ -2668,7 +2730,9 @@ ok("own lines by hand: an edit of another line, and a new month, go through", ye
 ok("own lines by hand: every place of a replace_all counts", no(by_hand(b, "Edit", file_path=f, old_string="e", new_string="E", replace_all=True)), "")
 ok("own lines by hand: a file written new without the line is refused, with it not", no(by_hand(b, "Write", file_path=f, content=full.replace("bleiben", "gehen"))) and yes(by_hand(b, "Write", file_path=f, content=full + "- One more (2026-12, told by user)\n")), "")
 mine = next(l for l in full.split("\n") if told2 in l); got = [n for n in ("- It is wrong that " + mine, mine + " but no longer true", mine + " " * 150 + "is no longer true") if not no(by_hand(b, "Write", file_path=f, content=full.replace(mine, n)))]; ok("own lines by hand: the line has to stay a line of its own", not got and yes(by_hand(b, "Write", file_path=f, content=full.replace("\n", "\r\n"))), str(got))
-o = subprocess.run([BASH, str(PLUGIN / "hooks/si.sh"), "own-edit", "7"], input=json.dumps({"session_id": "s-1", "cwd": str(b.proj), "tool_name": "Write", "tool_input": {"file_path": f, "content": full}}), capture_output=True, text=True, env={"HOME": str(b.home), "USERPROFILE": str(b.home), "PATH": os.environ["PATH"], "CLAUDE_PLUGIN_ROOT": str(PLUGIN)}, cwd=b.proj).stdout; ok("own lines by hand: what cannot be checked in time is not written", '"deny"' in o and "in time" in o, o)
+early, o = (subprocess.run([BASH, str(PLUGIN / "hooks/si.sh"), "own-edit", gone], input=json.dumps({"session_id": "s-1", "cwd": str(b.proj), "tool_name": "Write", "tool_input": {"file_path": f, "content": full}}), capture_output=True, text=True, env={"HOME": str(b.home), "USERPROFILE": str(b.home), "PATH": os.environ["PATH"], "CLAUDE_PLUGIN_ROOT": str(PLUGIN)}, cwd=b.proj).stdout for gone in ("10", "15"))
+g5, g12 = (subprocess.run([BASH, str(PLUGIN / "hooks/secret-guard.sh")], input=json.dumps({"session_id": "s-1", "cwd": str(b.proj), "tool_name": "Write", "tool_input": {"file_path": f, "content": full}}), capture_output=True, text=True, env={"HOME": str(b.home), "USERPROFILE": str(b.home), "PATH": os.environ["PATH"], "CLAUDE_PLUGIN_ROOT": str(PLUGIN), "SECONDS": gone}, cwd=b.proj).stdout for gone in ("5", "12"))      # bash counts on from the SECONDS it is given, and so does the second one it starts: 5 are 10 there
+ok("own lines by hand: what cannot be checked in time is not written: 15 seconds, together with the check for secrets before it", "the user told you this line" in early and '"deny"' in o and "in time" in o and "the user told you this line" in g5 and '"deny"' in g12 and "in time" in g12, early + o + g5 + g12)
 ok("own lines by hand: several edits in one call", no(by_hand(b, "MultiEdit", file_path=f, edits=[{"old_string": "set to 3", "new_string": "set to 5"}, {"old_string": "müssen bleiben", "new_string": "gehen"}])) and yes(by_hand(b, "MultiEdit", file_path=f, edits=[{"old_string": "set to 3", "new_string": "set to 5"}])), "")
 SHELL_NO = ["rm ~/.claude/rules/gateway.md", "sed -i '' 's|a|b|; s/x/y/' ~/.claude/rules/gateway.md", "perl -pi -e 's/a/b/' ~/.claude/rules/gateway.md", "cat > ~/.claude/rules/gateway.md <<'X'\nhi\nX", "cd ~/.claude/rules && mv /tmp/new gateway.md", "cp /tmp/new.md ~/.claude/rules/gateway.md", "python3 -c \"open('$HOME/.claude/rules/gateway.md','w').write('x')\"", "echo x | tee ~/.claude/rules/gateway.md"]
 SHELL_NO += ["rm -r ~/.claude/rules/", "rm ~/.claude/rules/*.md", "cd ~/.claude/rules && rm -f g*.md", "F=~/.claude/rules/gateway.md; sed -i s/a/b/ \"$F\"", "for f in ~/.claude/rules/*.md; do perl -i -pe 's/a/b/' \"${f}\"; done", "find ~/.claude/rules -name '*.md' -delete", "mv ~/.claude/rules /tmp/old", "cp /tmp/gateway.md ~/.claude/rules/"]

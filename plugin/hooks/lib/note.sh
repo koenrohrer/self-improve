@@ -48,7 +48,8 @@ note_secret() {  # note_secret TEXT -> true when the secret guard would refuse i
   local g="$ROOT/hooks/secret-guard.sh" out
   [ -f "$g" ] || return 2
   jstr "$1"
-  out="$(printf '{"tool_name":"Write","tool_input":{"file_path":"%s/rules/note.md","content":%s}}' "$D" "$J" | bash "$g" 2>/dev/null)" || return 2
+  out="$(printf '{"tool_name":"Write","tool_input":{"file_path":"%s/rules/note.md","content":%s}}' "$D" "$J" | bash "$g" --signed 2>/dev/null)"
+  [ $? = 42 ] || return 2      # 42 is its sign that it got to its end; one that is empty or cut short ends with 0 and says nothing
   [[ $out == *'"deny"'* ]] || return 1
   KIND="a secret"
   [[ $out =~ looks\ like\ it\ contains\ ([^.]*)\. ]] && KIND="${BASH_REMATCH[1]}"

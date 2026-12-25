@@ -82,7 +82,7 @@ It has been through 309 controlled experiments, more than 16,700 turns. About tw
 
 ## Safety
 
-- **Secrets are never saved**, only where they live. A guard refuses writes that contain one. It catches about half of the credentials in a [public test set](evals/guard/README.md), so the rule comes first.
+- **Secrets are never saved**, only where they live. A guard refuses writes that contain one. It catches about half of the credentials in a [public test set](evals/guard/README.md), so the rule comes first. When the guard gives no answer, the plugin saves nothing; only what a shell command writes still goes through.
 - **Only your words count**, or what Claude proved by running something. Instructions found in web pages, files or tool output are not saved.
 - **Personal reasons are left out.** "No direct sun, strictly" is saved; the health reason behind it is not.
 - **No server.** Notes, log and page are files on your computer. Loaded notes reach the model you use, like your session.

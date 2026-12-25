@@ -5,7 +5,7 @@ Each case builds the JSON a PreToolUse hook receives and pipes it to the script.
 The script must always exit 0; it denies a call by printing a JSON decision. In the
 tables below 2 means "must be denied" and 0 means "must be allowed". All keys are fake.
 """
-import json, os, subprocess, sys, tempfile, time
+import json, os, re, subprocess, sys, tempfile, time
 from pathlib import Path
 BASH = "/bin/bash" if os.name != "nt" else os.environ.get("TEST_BASH", r"C:\Program Files\Git\bin\bash.exe")      # on Windows the bash Claude Code uses: Git's
 PBASH = "bash" if os.name != "nt" else BASH                  # the one on the PATH; on Windows that would be the starter of its Linux
@@ -134,6 +134,14 @@ FAKE = {
     "sixteen hex digits, before a word": "the deploy token is 9f3a77c1" "e2b4d605-checkout",
     "sixteen hex digits, behind words": "access key: staging-gateway-9f3a77c1" "e2b4d605",
     "24 hex digits, behind long words": "The API key of the shop is nightly-export-worker-9f3a77c1e2b4" "d6058a1c7e39",
+    # in round brackets, right behind ":", "=" or "is" (experiment 290)
+    "a password in round brackets": "Grafana login is viewer, password: (" + V32 + ")",
+    "a short password in round brackets, before the end of a note": "- password: (Hd9sKv" "-3nPxQ7) (2026-12, told by user)",
+    "a password in round brackets behind is": "The wiki password is (Hd9sKv" "!3nPxQ7), ask Dana first",
+    "a password in round brackets, no blank before them": "SFTP password=(Hd9s" "Kv3nPxQ7)",
+    "a key in round brackets": "API key of the shop: (" + V32 + ")",
+    "a password in round brackets on a line of its own": "Wiki password:\n(Hd9sKv" "3nPxQ7)",
+    "a password in round brackets behind others": "Wiki password (prod) (since May): (Hd9sKv" "3nPxQ7)",
     # an id that is a piece of a path, a file name, an option or a longer name says nothing about the value (experiment 293)
     **{f"behind {n}": f"{x} " + V32 for n, x in {"a path with an id in it": "in /srv/ab3_id_9/app the token:", "a file name with an id in it": "`config/9id6.yml` holds the token:", "a folder named id": "/srv/id/app has the password:",
                                                  "an address with an id": "https://x.example/id/3 with the token", "an option that is an id": "deploy --my-id 5 'token:", "a longer name with an id in it": "ab3_id_9 has the token:"}.items()},
@@ -144,6 +152,9 @@ SAFE = {
     # an id of its own still covers what follows, with a path or an option beside it (experiment 293)
     **{f"an id, {n}": x.replace("{u}", "3f2a9c1e-7b4d-4e8a-9c2f-1a2b3c4d5e6f") for n, x in {"and a path with an id in it": "Request id returned by /v1/apps/{id}/start when the old API key was revoked: {u}", "and an option": "The trace id of deploy --run-id 5 when the token expired: {u}",
                                                                                           "in quotes": "The 'tenant id' the credential scanner reports into: {u}", "as a name": "client_id = portal of the token service {u}"}.items()},
+    # a remark or a call in round brackets is no value (experiment 290)
+    **{f"in round brackets: {x}": x for x in ("password: (see 1Password)", "token: (none)", "password (the old one) is in the vault", "password: (1Password)", "the password is (rotated 2026-12)", "API key = (process.env.GRAFANA_KEY_2)", "secret: (OPS-20417)",
+                                              "password: (kv/prod/wallboard-2027)", "the token is (${SFTP_PW_2})", "token count = (n1 + n2) * 4", "passphrase: (8 to 64 signs)", "access key: (GRAFANA_PW_2)")},
     "plain fact": "- All LLM calls go through the Portkey gateway; never call providers directly (2026-12, told by user)",
     "env var name": "- The key lives in PORTKEY_API_KEY, the base URL in PORTKEY_BASE_URL (2026-12, told by user)",
     "env var name after a label": "api key: PORTKEY_API_KEY_PRODUCTION_V2",
@@ -262,7 +273,7 @@ def run(data, home=None, raw=None, indent=None, env_extra=None, script=None):
     text = raw if raw is not None else json.dumps(data, indent=indent)
     try:
         p = subprocess.run([BASH, str(script or GUARD)], input=text, capture_output=True, text=True, env=env, timeout=30)
-    except subprocess.TimeoutExpired:      # the hook's own limit is 10 s
+    except subprocess.TimeoutExpired:      # as long as Claude Code waits
         return -1, "no answer in 30 s"
     EXITS.append(p.returncode)
     denied = False
@@ -451,11 +462,17 @@ def main():
         if code != want or dt > 5:
             fails += 1; print(f"FAIL large input, {name}: wanted {want}, got {code} in {dt:.1f}s")
 
-    # a text that cannot be checked before the hook is stopped is refused, not let through (experiment 193)
-    t1 = time.time(); r = subprocess.run([BASH, str(GUARD)], input=json.dumps(payload("Write", file_path=RULES, content="password: <a1b2> " * 24000)), capture_output=True, text=True); dt = time.time() - t1
-    extra += 1
-    if '"deny"' not in r.stdout or "too long to be checked" not in r.stdout or dt > 10:
-        fails += 1; print(f"FAIL a text that takes too long is refused in time: {dt:.1f}s {r.stdout[:120]}")
+    # a text that cannot be checked before the hook is stopped is refused, not let through (experiment 193). Claude Code waits 30 seconds, and its calls get 15; what the plugin saves itself, and other apps, which wait 10, keep 7
+    call = payload("Write", file_path=RULES, content="password: <a1b2> " * 120000)
+    for name, low, high, data in (("in a call of Claude Code", 12, 22, call), ("in a save of the plugin", 0, 10, {k: call[k] for k in ("tool_name", "tool_input")})):
+        t1 = time.time(); r = subprocess.run([BASH, str(GUARD)], input=json.dumps(data), capture_output=True, text=True); dt = time.time() - t1
+        extra += 1
+        if '"deny"' not in r.stdout or "too long to be checked" not in r.stdout or not low < dt < high:
+            fails += 1; print(f"FAIL a text that takes too long, {name}, is refused after {low} to {high} seconds: {dt:.1f}s {r.stdout[:120]}")
+    # one number for Claude Code in the four places that look at the clock, and 7 wherever nothing else is said
+    extra += 1; read = lambda f: (GUARD.parent / f).read_text(encoding="utf-8")
+    got = [re.findall(p, read(f)) for f, p in (("secret-guard.sh", r"\|\| LATE_AT=(\d+)"), ("lib/own.sh", r"SECONDS \+ GONE\)\) -ge (\d+)"), ("win/secret-guard.ps1", r"if \(-not \$App\) \{ \$script:LateAt = (\d+) \}"), ("win/own.ps1", r"OwnSince\)\.TotalSeconds -ge (\d+)"), ("secret-guard.sh", r"; LATE_AT=(\d+)"), ("win/find-secret.ps1", r"(?m)^\$script:LateAt = (\d+)"))]
+    if got != [["15"]] * 4 + [["7"]] * 2: fails += 1; print("FAIL the guard's time limits: 15 in four places, 7 in two:", got)
 
     # Claude Code sends letters as they are, not as \\u00fc, and a terminal sets a language: all of the input has to be read then too (experiment 206)
     utf = {"LANG": "en_US.UTF-8" if sys.platform == "darwin" else "C.UTF-8", "LC_ALL": ""}
@@ -476,11 +493,16 @@ def main():
         look = lambda *a, home=h: subprocess.run([BASH, str(GUARD), "--scan", *a], capture_output=True, text=True, cwd=repo, env={"HOME": str(home), "PATH": os.environ["PATH"]}).stdout
         dash = Path(d) / "dash.md"; dash.write_text("".join(f"- the deploy token {x}{V32}\n" for x in ("\u2014 ", "\u2013 ", "\u2192 ", "is\u00a0", "is \u200b")) + "- fine \u2014 a plain line \u2192 with both\n", encoding="utf-8"); o5 = look(str(dash))
         letters = Path(d) / "letters.md"; letters.write_text("\n".join([*LETTERS.values(), *CALM.values()]) + "\n", encoding="utf-8"); o6 = look(str(letters))
+        rnd = Path(d) / "round.md"; rnd.write_text("- password: (" + V32 + ")\n- password: (see 1Password)\n"); o7 = look(str(rnd))
+        off = Path(d) / "off"; [((off / ".claude/self-improve").mkdir(parents=True), (off / ".claude/self-improve" / n).write_text(x)) if not i else (off / ".claude/self-improve" / n).write_text(x) for i, (n, x) in enumerate({"log.md": "- token: " + V32 + "\n", "related.txt": "wiki\t \t x \ttoken: " + V32 + "\n", "notes.html": "<html>", "settings.md": "mode: auto\npage_refresh: off\n"}.items())]
+        o8 = look(home=off); (off / ".claude/self-improve/settings.md").write_text("mode: auto\n"); o9 = look(home=off)
         o = look(); (repo / "CLAUDE.local.md").write_text("- token: " + V32 + "\n"); o2 = look(); o3 = look(str(h / ".claude/rules/a.md")); o4 = look(str(h / ".claude/self-improve/log.md"), home=Path(d) / "nobody")
     for name, good in {"names a line in a note, with a Mac's and with Windows' line end": "~/.claude/rules/a.md:3: " in o, "names the last line of a script without a line end": "~/.claude/skills/a b/run.sh:96: " in o,
                        "knows a long dash, an arrow and signs that nobody sees": [f"dash.md:{i}: " in o5 for i in range(1, 7)] == [True] * 5 + [False],
                        "reads a password with a letter that holds the byte A0 to its end": [f"letters.md:{i}: " in o6 for i in range(1, 11)] == [True] * 7 + [False] * 3,
-                       "says how many": "2 places that look like a secret, in 3 files" in o, "never shows a value": V32 not in o + o2 + o3 + o5 and "Kp4x" not in o6, "reads the CLAUDE.local.md of this folder": "CLAUDE.local.md:1: " in o2 and "CLAUDE.local.md:1:" not in o,
+                       "knows a password in round brackets, and a remark in them": "round.md:1: " in o7 and "round.md:2: " not in o7,
+                       "leaves out the note behind its words in related.txt, which follows the note": "log.md:1: " in o8 and "related.txt" not in o8, "names the notes page when it is not rebuilt by itself": "notes.html shows the notes as they were" in o8 and "notes.html" not in o9,
+                       "says how many": "2 places that look like a secret, in 3 files" in o, "never shows a value": V32 not in o + o2 + o3 + o5 + o7 + o8 and "Kp4x" not in o6, "reads the CLAUDE.local.md of this folder": "CLAUDE.local.md:1: " in o2 and "CLAUDE.local.md:1:" not in o,
                        "reads only the file it is given": o3.count("\n") == 2 and "a.md:3: " in o3, "says so when there is nothing": o4 == "secret guard scan: nothing that looks like a secret in 1 files\n"}.items():
         extra += 1
         if not good: fails += 1; print("FAIL scan", name, o, o2, o3, o4)
