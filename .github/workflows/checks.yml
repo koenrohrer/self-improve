@@ -1,4 +1,4 @@
-# Condition 8 of 295 against the released 0.2.136: how long a long log takes. A look with trial seeds, not for main
+# Where the time goes in a long log, in PowerShell. Not for main
 name: look
 on:
   push:
@@ -6,34 +6,13 @@ on:
 permissions:
   contents: read
 jobs:
-  long:
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-26.04, macos-15, windows-2025]
-        seed: [1, 2, 3]
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 20
-    env: {PYTHONUTF8: "1", SEED: "${{ matrix.seed }}", SET: trial}
-    steps:
-      - uses: actions/checkout@v5
-        with: {fetch-depth: 0}
-      - shell: bash
-        run: |
-          mkdir ../r ../v && git archive 0f8c3267 plugin | tar -x -C ../r && git archive 9049d092 plugin | tar -x -C ../v
-          python3 -B dev/drafts/path-words/long.py ../r/plugin ../v/plugin
-  same:
-    strategy:
-      fail-fast: false
-      matrix:
-        shell: [powershell, pwsh]
-        seed: [1, 2]
+  where:
     runs-on: windows-2025
-    timeout-minutes: 20
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v5
         with: {fetch-depth: 0}
       - shell: bash
         run: |
-          mkdir ../o ../v && git archive c5c98402 plugin | tar -x -C ../o && git archive 9049d092 plugin | tar -x -C ../v
-          ${{ matrix.shell }} -NoProfile -ExecutionPolicy Bypass -File dev/drafts/look/unwrap.ps1 ../o/plugin ../v/plugin ${{ matrix.seed }} 4000
+          for a in r:0f8c3267 b:1da845b9 v:9049d092; do mkdir ../${a%%:*} && git archive ${a##*:} plugin | tar -x -C ../${a%%:*}; done
+          for s in powershell pwsh; do for x in b v; do $s -NoProfile -ExecutionPolicy Bypass -File dev/drafts/look/where.ps1 ../r/plugin ../$x/plugin 1; done; done
