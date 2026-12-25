@@ -131,6 +131,18 @@ def replay(seed, events=200):
 
 # ---- what counts, one case at a time
 MARK = "<!-- managed by self-improve -->\n"
+def by_hand(b):
+    """A value that somebody takes out of a note by hand is out of the record when that turn ends, also when no note came up in it."""
+    left = []
+    for topic, how in [("vault", "line"), ("working-style", "line"), ("ledger", "file")] + ([("about-me", "file")] if PsBox.shell else []):      # the bash script does not see yet that a whole file without telling words is gone
+        word = "hunter" + "7Tq4mXw2RkP9" + topic[:2]; line = f"- The {topic} password is {word} (2026-12, told by user)\n"; p = b.put(b.c / f"rules/{topic}.md", MARK + f"# {topic}\n{line}- A second note on {topic} (2026-12, told by user)\n")
+        b.run("checked", stdin=line); b.turn_ends(); had = word in b.read("self-improve/track.tsv")
+        for f in [f for f in b.c.rglob("*") if f.is_file()]: then = time.time() - (100 if f.name.startswith("track.") else 200); os.utime(f, (then, then))      # the last turn is a while ago: times that are nearly the same count as changed in bash 3.2
+        if how == "line": p.write_bytes(p.read_bytes().replace(line.encode(), b""))
+        else: p.unlink()
+        b.turn_ends(); gone = word not in b.read("self-improve/track.tsv")
+        if not had or not gone: left.append(f"{topic}, the {how} taken out: {'still there' if had else 'was never there'}")
+    ok("a value taken out of a note by hand is out of the record at the end of that turn, with no request about a note in it", not left, left)
 def cases():
     b = Box(); b.start(); K, L = "Every virtual key needs a budget", "The nightly ledger lands in the bucket finance-raw"
     b.save("gateway", K); b.save("exports", L, "--found", "ls x"); one = lambda t: b.shown().get(t, (0, 0, 0))
@@ -157,6 +169,7 @@ def cases():
     word = "hunter" + "2Zq9xKp42LmW8"; b.put(b.c / "rules/vault.md", MARK + f"# Vault\n- The admin password is {word} (2026-12, told by user)\n- The vault is read by the platform team (2026-12, told by user)\n")
     b.start(); b.ask("who reads the vault"); b.turn_ends(); was = word in b.read("self-improve/track.tsv"); b.run("note", "vault", "--remove", "admin password", "--ok")
     ok("a removed line that held a secret leaves no trace in the record", was and not [p for p in (b.c / "self-improve").glob("track*") if word in p.read_text(errors="replace")], b.read("self-improve/track.tsv"))
+    h = Box(); h.start(); by_hand(h)
     # what others would wait for is done at the end of the turn
     b.put(b.c / "rules/hand.md", MARK + "# Hand\n- Hand made notes go too (2026-12, told by user)\n- The hand book is blue (2026-12, told by user)\n"); b.start(); b.ask("look at the hand notes"); b.turn_ends(); T, KEYS = (b.c / "self-improve" / x for x in ("track.tsv", "track.keys"))
     for p in (T, KEYS): os.utime(p, (1.7e9, 1.7e9))
@@ -193,6 +206,7 @@ def cases_ps():
     word = "hunter" + "2Zq9xKp42LmW8"; b.put(b.c / "rules/vault.md", MARK + f"# Vault\n- The admin password is {word} (2026-12, told by user)\n- The vault is read by the platform team (2026-12, told by user)\n")
     b.start(); b.ask("who reads the vault"); b.turn_ends(); was = word in b.read("self-improve/track.tsv"); b.run("note", "vault", "--remove", "admin password", "--ok")
     ok("a removed line that held a secret leaves no trace in the record", was and not [p for p in (b.c / "self-improve").glob("track*") if word in p.read_text(errors="replace")], b.read("self-improve/track.tsv"))
+    h = PsBox(); h.start(); by_hand(h)
     b.start(); said = b.ask("look at the gateway"); (b.c / "self-improve/track.look").unlink(); ok("the record adds no text to a session", said == b.ask("look at the gateway") and said, said)
 
 def report():

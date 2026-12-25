@@ -1878,6 +1878,8 @@ rc, out, err = note(fb, "misc", "The staging cluster is called stg-2", "--from",
 ok("note --from: an overlong origin is cut to 120 characters", ("(from " + "x" * 120 + ")") in (fb.read("self-improve/log.md") or "") and "x" * 121 not in (fb.read("self-improve/log.md") or ""), (fb.read("self-improve/log.md") or "")[-200:])
 rc, out, err = note(fb, "misc", "A fact", "--nope")
 ok("note: the usage line names --from", "--from" in out and out.startswith("Not saved: unknown option"), out)
+DOC = (PLUGIN / "skills/doctor/SKILL.md").read_text(); stops = '"onFailure": "block"' in (PLUGIN / "hooks/hooks.json").read_text()
+ok("doctor skill: says what is stopped and what is written when the secret guard fails, as hooks.json has it", stops == ("file edits in the notes folders" in DOC) and stops != ("whatever goes wrong, writes go through" in DOC))
 LR = (PLUGIN / "skills/learn-reviews/SKILL.md").read_text()
 ok("learn-reviews skill: a rule in the README or the contributing guide is a candidate", "A rule that stands in the repo's README or contributing guide and still earns remarks is a candidate like any other" in LR and "say in its line where it already stands" in LR and "`CLAUDE.md` or its contributing guide" not in LR, LR[1800:2600])
 ok("learn-reviews skill: the origin goes through the command, not into the log by hand", '--from "review comments, #212 #219 #230 #241"' in LR and "Do not edit the log yourself" in LR and "In the log line, add where it came from" not in LR, LR[-900:])
