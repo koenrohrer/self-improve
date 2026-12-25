@@ -482,6 +482,7 @@ mode_sync() {  # sync on|off|status|now|keep|auto
       sync_folder "$p" new || { echo "Not changed: $PROBLEM"; return 1; }
       norm "$(cd "$D" 2>/dev/null && pwd -P)"; rc="$N"; norm "$(cd "$FOLDER" 2>/dev/null && pwd -P)"
       [[ -n $rc && $N/ == "$rc"/* ]] && { echo "Not changed: that folder is Claude's own. Name one that your other computers have too."; return 1; }
+      rc=""
       sync_lock 100 || { echo "Not changed: another sync is running. Try again."; return 1; }
       if [ -n "$URL" ]; then
         sync_public; rc=$?
