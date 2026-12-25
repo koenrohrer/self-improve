@@ -44,3 +44,27 @@ It is released when all of these hold, and otherwise stays out:
 2. no made-up text got another answer in the comparison before the run, and no check of the guard fails;
 3. a small call takes no more than 5 ms longer at the median;
 4. each trial that is ended by force says so and keeps no skill, and no other check of a trial changes.
+
+## Result (2026-12-25, run 51839851845, commit b28db0d6 on `ci/slow-checks-308`)
+
+**It did not pass: condition 4 does not hold on the Mac. Nothing of it is released.** Eight of nine jobs passed; none was run again.
+
+| | Windows | macOS | Linux |
+|---|---|---|---|
+| "full of escaped quotes", median: 0.2.136, ac72c5bb, this change | 2.246, 1.884, 1.214 s | 3.796, 3.507, 1.641 s | 1.134, 0.990, 0.573 s |
+| "key at the end", the same | 2.232, 1.877, 1.204 s | 3.420, 3.352, 1.459 s | 1.131, 1.001, 0.575 s |
+| a small call, the same | 35, 36, 36 ms | 9, 10, 10 ms | 6, 5, 5 ms |
+| checks of the guard | 418 of 418 | 418 of 418 | 418 of 418 |
+| checks of a trial | 167 of 167 | **175 of 176** | 173 of 173 |
+
+1. Holds: 0.54 of the time of 0.2.136 on Windows for both checks, 0.43 on macOS.
+2. Holds: 0 of 12,000 answers differed before the run, and no check of the guard failed.
+3. Holds: at most 1 ms longer.
+4. **Does not hold.** On the Mac "a trial that is ended by the system says that it was cut off" failed: the trial was kept, `Saved: new skill release`.
+
+Why, read afterwards: the fault is in the test, not in the plugin. It ended the trial with `kill -9 $BASHPID`, and the Mac's bash 3.2 has no `BASHPID`; `kill` printed its usage
+and the trial went on to its end. So nothing was ended by force there, and what the plugin does then was not seen on a Mac. The other two forced ends passed there. The
+limits said that all trials have to pass, and that no job is run again, so this stays a failed run. It could have been seen before: the new tests had run in the bash 5 of Linux
+only, not on a Mac.
+
+What follows: a second attempt, declared as one, with its own number. The plugin's change stays the same byte for byte; only the test ends the trial in another way.
