@@ -2046,6 +2046,10 @@ ok("learn-repo: .env is opened by no command, and the skill says how to search w
 SETTINGS_SKILL = (PLUGIN / "skills/settings/SKILL.md").read_text()
 ok("settings skill: the light level is described with the sentence that names the loaded topics", "on a prompt in which the hook saw nothing only one sentence that names the topics of the loaded notes (no line at all when there are none)" in SETTINGS_SKILL and "and no line on a prompt in which the hook saw nothing" not in SETTINGS_SKILL, SETTINGS_SKILL[SETTINGS_SKILL.find("`steer`"):][:300])
 
+ln = Box(); ln.steer_auto = True
+for t in ("working-style", "conventions", "about-me"): ln.write(f"rules/{t}.md", "# rules I wrote myself\n"); note(ln, t, f"{t}: show the diff first")
+rc, out, err = ln.hook("prompt", prompt="refactor the parser module in src")
+ok("loaded topics: nor are the notes beside a working-style, conventions or about-me file of the user's own", (ln.c / "rules/working-style-notes.md").exists() and (ln.c / "rules/about-me-notes.md").exists() and out == "", out)
 # ---------- a new skill starts with a look before anything is changed (0.2.91, experiment 121) ----------
 UPKEEP = (PLUGIN / "skills/skill-upkeep/SKILL.md").read_text()
 ok("skill-upkeep: the first step of a new skill is a look, with the command and a stop", "Make the first step of the skill a look, not a change." in UPKEEP and "with the command that shows it, and that the run stops and tells the user when it is not there" in UPKEEP

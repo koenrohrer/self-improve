@@ -513,7 +513,7 @@ mode_prompt() {
     for wf in "$RULES"/*.md; do
       [ -f "$wf" ] || continue
       wname="${wf##*/}"; wname="${wname%.md}"
-      case "$wname" in self-improve-*|working-style|conventions|about-me) continue ;; esac
+      case "$wname" in self-improve-*|working-style|working-style-notes|conventions|conventions-notes|about-me|about-me-notes) continue ;; esac
       IFS= read -r wfirst < "$wf" 2>/dev/null || true
       [[ $wfirst == "<!-- managed by self-improve"* ]] || continue
       if [ "${#wn[@]}" -lt 8 ]; then wn+=("$wname"); else wmore=$((wmore + 1)); fi
