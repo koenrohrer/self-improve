@@ -7,7 +7,8 @@ Begun on 2026-12-25 on `koen/project-thread-gzlx75`. It stands on `side/next-joi
 | 313 (row 70) | a value taken out of a note by hand leaves the track record | `hooks/lib/track.sh`, `hooks/lib/turn.sh`, `hooks/win/track.ps1` | passed, joined. Texts: `dev/drafts/by-hand-2/README.md` |
 | 312 | a small model is asked about every task with a second sentence | `hooks/lib/prompt.sh` | passed, joined (`5491d99e`). Condition 4: 56 of 57 jobs on Linux, Mac and Windows; `docs` fails only over the number of checks in the changelog, written at the release |
 | 308 (rows 74, 75) | a faster secret check on text full of quotes; a trial that was cut off says so | `hooks/secret-guard.sh`, `hooks/si.sh`, `hooks/lib/try.sh`, `skills/skill-upkeep/SKILL.md` | not counted, not joined (`24905558`) |
-| 314 | the trial of a new skill keeps right skills | `hooks/lib/try.sh`, `hooks/lib/try-commit.sh`, `hooks/win/try.ps1`, `hooks/si.sh` | **failed, stays out** (`cc52b5de`): condition 6 of its plan, 0 of 12 real skills kept, 9 needed |
+| 314, 317 (row 76) | the trial of a new skill keeps right skills | `hooks/lib/try.sh`, `hooks/lib/try-commit.sh`, `hooks/win/try.ps1`, `hooks/si.sh` | passed in 317, joined (`cc52b5de`). 314 had failed on material that did not fit; 317 ran the same commit in 12 sessions: 11 made a skill, 11 needed. The release thread judges it again. The changelog has to say that in half of the sessions the commit was left untried, because of the word "open" (row 79) |
+| 318 (row 79) | a word in quotes is no program in the trial of a new skill | `hooks/lib/try.sh`, `hooks/win/try.ps1` | being made, not joined |
 
 ## Where the parts meet
 
@@ -29,4 +30,4 @@ Found this way, all three repaired since:
 
 ## Texts for the release
 
-313: `dev/drafts/by-hand-2/README.md`. 312: `notice-in-passing/312/release-texts.md` in the project's files. 308: `dev/drafts/slow-checks/texts.md` on `koen/project-thread-n9han0`, its numbers still blank. 314: not written yet.
+313: `dev/drafts/by-hand-2/README.md`. 312: `notice-in-passing/312/release-texts.md` in the project's files. 308: `dev/drafts/slow-checks/texts.md` on `koen/project-thread-n9han0`, its numbers still blank. 317: in the record `2f7dfe57` on `koen/project-thread-nz2rha`.
