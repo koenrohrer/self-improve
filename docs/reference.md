@@ -213,6 +213,8 @@ Main count, both against own memory: no difference shown (p = 1). Every side was
 
 The own memory's misses in a correction, an undo and the other repo all come from 5 of its 8 worlds. There Claude noted the new value for that repo, said that `~/.claude/CLAUDE.md` still had the old one and asked whether to change it. The scripted user never answered; somebody who says yes may not see these misses.
 
+**Compared again over two repos (experiment 309, 2026-12-25, 48 stand-in sessions, Sonnet 5.6), with a user who does answer.** Rules said in one repo and followed in the next: 17 of 32 with the own memory, 29 of 32 with the plugin added. If the user said that a rule holds in all repos it was 16 of 16 both ways; if not, 1 and 13 of 16. A correction made in the second repo was followed in the first in 15 and 16 of 16, no difference shown.
+
 ## Safety rules built in
 
 - What you say about yourself is saved as an instruction ("No direct sun in activity suggestions, strictly"). When the reason you give is about your health, body, family, beliefs or money, the reason is left out. Every save shows as a `Saved:` line, "undo that" removes it, and "don't save personal things" is itself saved and followed.

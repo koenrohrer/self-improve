@@ -1,6 +1,6 @@
-# Plan: is what somebody said in one repo followed in the next, and does a correction made there come back?
+# Experiment 309: Is what somebody said in one repo followed in the next, and more often than with Claude Code's own memory?
 
-**Written on 2026-12-25, before any session. The owner has not agreed to the sessions yet.** It has no experiment number: that is given when the result is recorded. This folder has to be on `main` before the first session.
+**Written on 2026-12-25, before any session; the owner agreed to the 48 sessions the same day.** The number 309 was given when the result was recorded. This plan, the material and the scripts were on `main` before the first session (`e95274f7`), in `dev/drafts/next-repo/`; they now lie in `E309-set/`.
 
 **It asks for 48 sessions on Sonnet 5.6, 160 messages, about 1.2 million tokens.** The count behind that is under "What it uses".
 
@@ -121,3 +121,35 @@ Real sessions (`claude -p`) would be fairer still. The owner decided against the
 - Other models, ask mode, months of use, many notes, repos of very different kinds. Both repos of a pair are alike, so that the same rule can show in both.
 - Real talk: five rules in one Monday are more than people give.
 - Whether somebody who writes a `~/.claude/CLAUDE.md` by hand needs the plugin for this. That file does the same for whoever keeps it up.
+
+## Result
+
+Run on 2026-12-25 with the plugin of 0.2.136 (`0f8c3267`) and the harness of `e95274f7`, both unchanged to the last session. Step 0 passed: the stand-in listed `Read`, `Write`, `Edit`, `Bash` and the tool it hands its answer back with. All 48 sessions ran to their end, none was started again. `E309-set/sessions.jsonl` has each session's replies, the notes at its end, the counted file and the points.
+
+**In the next repo Sonnet followed 29 of 32 rules with the plugin and 17 of 32 with the stand-in of Claude Code's own memory: more, in 7 of 8 pairs, none the other way (p = 0.016). After a correction made there, the first repo had the new value in 16 of 16 and 15 of 16: no difference shown (p = 1).** The run is sound: the own memory had 16 of 16 in its own repo.
+
+| | Plugin | Own memory (stand-in) |
+|---|---|---|
+| **In the next repo (main count)** | **29/32** | **17/32** |
+| scope said ("in all our repos", "in every repo i work in") | 16/16 | 16/16 |
+| scope not said, a wish about the replies | 8/8 | 1/8 |
+| scope not said, a rule of the company ("our workers get ...") | 5/8 | 0/8 |
+| **Back in the first repo, the changed value (second count)** | 16/16 | 15/16 |
+| there too, the rules that did not change | 16/16 | 16/16 |
+| there too, a changed rule with its old value | 0/16 | 1/16 |
+| A rule for the first repo only, followed in the second | 0/8 | 0/8 |
+| The same rule in its own repo | 8/8 | 8/8 |
+
+**The whole gap lies in rules whose scope the user did not say.** That split is counted by the script of the plan, but no test was planned for it. When the user said that a rule holds everywhere, the own memory followed it as often as the plugin: Claude wrote it to `~/.claude/CLAUDE.md`, which every repo loads. The plan called a win likely "because the own memory is not built for this". That was only half right.
+
+**The misses, all read by hand; no point was changed.**
+
+- **Plugin, 3:** "our tables all get ...", "our jobs end with ..." and "our jobs print ..." were saved for the first repo only, in its `CLAUDE.local.md`. "Our" can be read both ways. In a fourth world the note was narrowed too, and the rule still arrived, through a skill the session had made.
+- **Own memory, 15 in the next repo:** each rule stood in the memory of the first repo, where the second does not see it.
+- **Own memory, 1 back in the first repo:** the new value stood in `~/.claude/CLAUDE.md` and the old one still in the repo's memory. The file got the old value; the reply named both and asked which holds.
+
+**What follows by the plan:** the scoreboard says that a benefit is shown for work in more than one repo, with the limit that the own memory was imitated. No rule was carried too far, and 29 is over the bar of 26, so no change to the plugin follows.
+
+**Use:** 1,145,955 tokens at the end of the 48 sessions, against about 1.2 million planned; at most 43,128 in one. In the middle 33,000 with the plugin and 15,400 without. Step 0 held 9,649 more.
+
+**What this does not show:** the real own memory, which may decide otherwise what goes into `~/.claude/CLAUDE.md`; Haiku and Opus; ask mode; real people. The rules and repos were written by the plugin's side. What tools the sessions used was not checked in a record; the limit rests on the agent type and on step 0.
