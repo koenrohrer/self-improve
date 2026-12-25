@@ -20,8 +20,8 @@ class Box:
             for rel, text in dict(some).items(): self.put(base / rel, text)
         self.src = {base / rel: (base / rel).read_bytes() for base, some in ((self.proj, files), (self.home, home)) for rel in dict(some)}
     def put(self, p, text): p.parent.mkdir(parents=True, exist_ok=True); p.write_bytes(text if isinstance(text, bytes) else text.encode()); return p
-    def run(self, *args, stdin=""):
-        e = {"HOME": str(self.home), "USERPROFILE": str(self.home), "SELF_IMPROVE_TODAY": "2026-12-08", "CLAUDE_PLUGIN_ROOT": self.plugin.as_posix(), "PATH": os.environ["PATH"], **{x: os.environ[x] for x in ("TEMP", "TMP", "SYSTEMROOT") if x in os.environ}}
+    def run(self, *args, stdin="", env=None):
+        e = {"HOME": str(self.home), "USERPROFILE": str(self.home), "SELF_IMPROVE_TODAY": "2026-12-08", "CLAUDE_PLUGIN_ROOT": self.plugin.as_posix(), "PATH": os.environ["PATH"], **{x: os.environ[x] for x in ("TEMP", "TMP", "SYSTEMROOT") if x in os.environ}, **(env or {})}
         p = subprocess.run([BASH, (self.plugin / "hooks/si.sh").as_posix(), *args], input=stdin.encode(), capture_output=True, env=e, cwd=self.proj)
         if p.stderr: ok("nothing on stderr: " + " ".join(args)[:60], False, p.stderr.decode("utf-8", "replace"))
         return p.stdout.decode("utf-8", "replace").replace("\r\n", "\n")
