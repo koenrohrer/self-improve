@@ -127,7 +127,7 @@ function Try-Same($a, $b) {      # is pipeline A the very one that B was, but fo
     $free = Try-Free $p
     for ($k = 0; $k -lt $p.words.Count; $k++) {
       $w = $p.words[$k]
-      if ($w.Contains($TRY_IN) -and ($free -lt 0 -or $k -lt $free -or $w -cmatch "^-[^=:]*$TRY_IN" -or ($p.name -ceq 'git' -and $k -and $p.words[$k - 1] -ceq '-c'))) { return $false }
+      if ($w.Contains($TRY_IN) -and ($free -lt 0 -or $k -lt $free -or $w -cmatch "^-[^=:]*$TRY_IN" -or ($p.name -ceq 'git' -and $k -and $p.words[$k - 1] -ceq '-c' -and ($k -eq 1 -or $p.words[$k - 2] -cnotin 'switch', 'commit')))) { return $false }
       if (-not (Try-SameWord $w $q.words[$k])) { return $false }
     }
   }
