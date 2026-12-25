@@ -1,4 +1,4 @@
-  # The count of experiment 314, part 1a. dev/drafts/right-skills/plan.md. R_COMMIT and V_COMMIT as in the plan
+  # The count of experiment 314, part 1a. E314-the-session-s-own-commit.md. When it ran, the scripts lay in dev/drafts/right-skills/. R_COMMIT and V_COMMIT as in the plan
   e314:
     strategy:
       fail-fast: false
