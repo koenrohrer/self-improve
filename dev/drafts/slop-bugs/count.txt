@@ -1,0 +1,132 @@
+## probe (windows-2025, 31903)
+ok   Git Bash: 1. the switch is read as the plugin's other settings are | wrong in r [0, 1, 2, 3, 4], in v [] of 14
+ok   Git Bash: 2. a password with a typed pair is refused like its twin, in at least 95 of 100 | of 60: r 41, v 60
+ok   Git Bash: 3. nothing that r refuses is let through | []
+ok   Git Bash: 4. at most 2 in 100 harmless lines are refused that r lets through | 0 of 240, kinds []
+ok   Git Bash: 5. commands get the same answer | 8 of 32 refused
+ok   Git Bash: every call was answered | []
+ok   PowerShell 7: 1. the switch is read as the plugin's other settings are | wrong in r [0, 1, 2, 3, 4], in v [] of 14
+ok   PowerShell 7: 2. a password with a typed pair is refused like its twin, in at least 95 of 100 | of 60: r 41, v 60
+ok   PowerShell 7: 3. nothing that r refuses is let through | []
+ok   PowerShell 7: 4. at most 2 in 100 harmless lines are refused that r lets through | 0 of 240, kinds []
+ok   PowerShell 7: 5. commands get the same answer | 8 of 32 refused
+ok   PowerShell 7: every call was answered | []
+ok   PowerShell 5.1: 1. the switch is read as the plugin's other settings are | wrong in r [0, 1, 2, 3, 4], in v [] of 14
+ok   PowerShell 5.1: 2. a password with a typed pair is refused like its twin, in at least 95 of 100 | of 60: r 41, v 60
+ok   PowerShell 5.1: 3. nothing that r refuses is let through | []
+ok   PowerShell 5.1: 4. at most 2 in 100 harmless lines are refused that r lets through | 0 of 240, kinds []
+ok   PowerShell 5.1: 5. commands get the same answer | 8 of 32 refused
+ok   PowerShell 5.1: every call was answered | []
+ok   Git Bash: 6. a small note takes at most 15 ms longer, a clean one of 200 KB at most a tenth | r small 46 ms, v small 46 ms, r big 870 ms, v big 874 ms; small, pair by pair +0.3, big 1.00 times; 209323 letters
+ok   Git Bash: 7. the start of a session, a prompt and the end of a turn take at most 15 ms longer | session-start 192 ms, v -0.4, prompt 106 ms, v +0.2, page-refresh 282 ms, v -4.6
+ok   PowerShell 7: 6. a small note takes at most 15 ms longer, a clean one of 200 KB at most a tenth | r small 529 ms, v small 516 ms, r big 716 ms, v big 724 ms; small, pair by pair +3.5, big 1.00 times; 209323 letters
+ok   PowerShell 5.1: 6. a small note takes at most 15 ms longer, a clean one of 200 KB at most a tenth | r small 433 ms, v small 433 ms, r big 995 ms, v big 941 ms; small, pair by pair +1.0, big 1.01 times; 209323 letters
+experiment 319, seed 31903 win32 holds
+## probe (ubuntu-24.04, 31901)
+ok   bash: 1. the switch is read as the plugin's other settings are | wrong in r [0, 1, 2, 3, 4], in v [] of 14
+ok   bash: 2. a password with a typed pair is refused like its twin, in at least 95 of 100 | of 60: r 43, v 60
+ok   bash: 3. nothing that r refuses is let through | []
+ok   bash: 4. at most 2 in 100 harmless lines are refused that r lets through | 0 of 240, kinds []
+ok   bash: 5. commands get the same answer | 8 of 32 refused
+ok   bash: every call was answered | []
+ok   bash: 6. a small note takes at most 5 ms longer, a clean one of 200 KB at most a tenth | r small 10 ms, v small 10 ms, r big 515 ms, v big 521 ms; small, pair by pair +0.1, big 1.01 times; 209146 letters
+ok   bash: 7. the start of a session, a prompt and the end of a turn take at most 5 ms longer | session-start 20 ms, v -0.3, prompt 32 ms, v +0.1, page-refresh 22 ms, v -0.2
+experiment 319, seed 31901 linux holds
+## probe (macos-15, 31902)
+ok   bash: 1. the switch is read as the plugin's other settings are | wrong in r [0, 1, 2, 3, 4], in v [] of 14
+ok   bash: 2. a password with a typed pair is refused like its twin, in at least 95 of 100 | of 60: r 41, v 60
+ok   bash: 3. nothing that r refuses is let through | []
+ok   bash: 4. at most 2 in 100 harmless lines are refused that r lets through | 0 of 240, kinds []
+ok   bash: 5. commands get the same answer | 8 of 32 refused
+ok   bash: every call was answered | []
+ok   bash: 6. a small note takes at most 5 ms longer, a clean one of 200 KB at most a tenth | r small 10 ms, v small 11 ms, r big 885 ms, v big 911 ms; small, pair by pair +0.2, big 1.03 times; 209386 letters
+ok   bash: 7. the start of a session, a prompt and the end of a turn take at most 5 ms longer | session-start 35 ms, v -0.2, prompt 60 ms, v -0.6, page-refresh 44 ms, v +0.3
+experiment 319, seed 31902 darwin holds
+## probe (ubuntu-24.04, 31903)
+ok   bash: 1. the switch is read as the plugin's other settings are | wrong in r [0, 1, 2, 3, 4], in v [] of 14
+ok   bash: 2. a password with a typed pair is refused like its twin, in at least 95 of 100 | of 60: r 41, v 60
+ok   bash: 3. nothing that r refuses is let through | []
+ok   bash: 4. at most 2 in 100 harmless lines are refused that r lets through | 0 of 240, kinds []
+ok   bash: 5. commands get the same answer | 8 of 32 refused
+ok   bash: every call was answered | []
+ok   bash: 6. a small note takes at most 5 ms longer, a clean one of 200 KB at most a tenth | r small 12 ms, v small 12 ms, r big 644 ms, v big 652 ms; small, pair by pair +0.1, big 1.01 times; 209323 letters
+ok   bash: 7. the start of a session, a prompt and the end of a turn take at most 5 ms longer | session-start 24 ms, v -0.4, prompt 39 ms, v +0.1, page-refresh 26 ms, v -0.1
+experiment 319, seed 31903 linux holds
+## probe (windows-2025, 31902)
+ok   Git Bash: 1. the switch is read as the plugin's other settings are | wrong in r [0, 1, 2, 3, 4], in v [] of 14
+ok   Git Bash: 2. a password with a typed pair is refused like its twin, in at least 95 of 100 | of 60: r 41, v 60
+ok   Git Bash: 3. nothing that r refuses is let through | []
+ok   Git Bash: 4. at most 2 in 100 harmless lines are refused that r lets through | 0 of 240, kinds []
+ok   Git Bash: 5. commands get the same answer | 8 of 32 refused
+ok   Git Bash: every call was answered | []
+ok   PowerShell 7: 1. the switch is read as the plugin's other settings are | wrong in r [0, 1, 2, 3, 4], in v [] of 14
+ok   PowerShell 7: 2. a password with a typed pair is refused like its twin, in at least 95 of 100 | of 60: r 41, v 60
+ok   PowerShell 7: 3. nothing that r refuses is let through | []
+ok   PowerShell 7: 4. at most 2 in 100 harmless lines are refused that r lets through | 0 of 240, kinds []
+ok   PowerShell 7: 5. commands get the same answer | 8 of 32 refused
+ok   PowerShell 7: every call was answered | []
+ok   PowerShell 5.1: 1. the switch is read as the plugin's other settings are | wrong in r [0, 1, 2, 3, 4], in v [] of 14
+ok   PowerShell 5.1: 2. a password with a typed pair is refused like its twin, in at least 95 of 100 | of 60: r 41, v 60
+ok   PowerShell 5.1: 3. nothing that r refuses is let through | []
+ok   PowerShell 5.1: 4. at most 2 in 100 harmless lines are refused that r lets through | 0 of 240, kinds []
+ok   PowerShell 5.1: 5. commands get the same answer | 8 of 32 refused
+ok   PowerShell 5.1: every call was answered | []
+ok   Git Bash: 6. a small note takes at most 15 ms longer, a clean one of 200 KB at most a tenth | r small 47 ms, v small 46 ms, r big 947 ms, v big 952 ms; small, pair by pair -0.3, big 1.01 times; 209386 letters
+ok   Git Bash: 7. the start of a session, a prompt and the end of a turn take at most 15 ms longer | session-start 229 ms, v +1.4, prompt 140 ms, v +1.3, page-refresh 327 ms, v -2.6
+ok   PowerShell 7: 6. a small note takes at most 15 ms longer, a clean one of 200 KB at most a tenth | r small 558 ms, v small 563 ms, r big 904 ms, v big 903 ms; small, pair by pair +4.7, big 0.99 times; 209386 letters
+ok   PowerShell 5.1: 6. a small note takes at most 15 ms longer, a clean one of 200 KB at most a tenth | r small 508 ms, v small 509 ms, r big 981 ms, v big 993 ms; small, pair by pair +2.4, big 1.02 times; 209386 letters
+experiment 319, seed 31902 win32 holds
+## probe (macos-15, 31903)
+ok   bash: 1. the switch is read as the plugin's other settings are | wrong in r [0, 1, 2, 3, 4], in v [] of 14
+ok   bash: 2. a password with a typed pair is refused like its twin, in at least 95 of 100 | of 60: r 41, v 60
+ok   bash: 3. nothing that r refuses is let through | []
+ok   bash: 4. at most 2 in 100 harmless lines are refused that r lets through | 0 of 240, kinds []
+ok   bash: 5. commands get the same answer | 8 of 32 refused
+ok   bash: every call was answered | []
+ok   bash: 6. a small note takes at most 5 ms longer, a clean one of 200 KB at most a tenth | r small 13 ms, v small 13 ms, r big 869 ms, v big 880 ms; small, pair by pair +0.0, big 1.03 times; 209323 letters
+ok   bash: 7. the start of a session, a prompt and the end of a turn take at most 5 ms longer | session-start 31 ms, v -0.4, prompt 56 ms, v +0.5, page-refresh 39 ms, v -0.4
+experiment 319, seed 31903 darwin holds
+## probe (ubuntu-24.04, 31902)
+ok   bash: 1. the switch is read as the plugin's other settings are | wrong in r [0, 1, 2, 3, 4], in v [] of 14
+ok   bash: 2. a password with a typed pair is refused like its twin, in at least 95 of 100 | of 60: r 41, v 60
+ok   bash: 3. nothing that r refuses is let through | []
+ok   bash: 4. at most 2 in 100 harmless lines are refused that r lets through | 0 of 240, kinds []
+ok   bash: 5. commands get the same answer | 8 of 32 refused
+ok   bash: every call was answered | []
+ok   bash: 6. a small note takes at most 5 ms longer, a clean one of 200 KB at most a tenth | r small 7 ms, v small 7 ms, r big 514 ms, v big 521 ms; small, pair by pair +0.1, big 1.01 times; 209386 letters
+ok   bash: 7. the start of a session, a prompt and the end of a turn take at most 5 ms longer | session-start 20 ms, v -0.3, prompt 31 ms, v +0.1, page-refresh 22 ms, v +0.0
+experiment 319, seed 31902 linux holds
+## probe (windows-2025, 31901)
+ok   Git Bash: 1. the switch is read as the plugin's other settings are | wrong in r [0, 1, 2, 3, 4], in v [] of 14
+ok   Git Bash: 2. a password with a typed pair is refused like its twin, in at least 95 of 100 | of 60: r 43, v 60
+ok   Git Bash: 3. nothing that r refuses is let through | []
+ok   Git Bash: 4. at most 2 in 100 harmless lines are refused that r lets through | 0 of 240, kinds []
+ok   Git Bash: 5. commands get the same answer | 8 of 32 refused
+ok   Git Bash: every call was answered | []
+ok   PowerShell 7: 1. the switch is read as the plugin's other settings are | wrong in r [0, 1, 2, 3, 4], in v [] of 14
+ok   PowerShell 7: 2. a password with a typed pair is refused like its twin, in at least 95 of 100 | of 60: r 43, v 60
+ok   PowerShell 7: 3. nothing that r refuses is let through | []
+ok   PowerShell 7: 4. at most 2 in 100 harmless lines are refused that r lets through | 0 of 240, kinds []
+ok   PowerShell 7: 5. commands get the same answer | 8 of 32 refused
+ok   PowerShell 7: every call was answered | []
+ok   PowerShell 5.1: 1. the switch is read as the plugin's other settings are | wrong in r [0, 1, 2, 3, 4], in v [] of 14
+ok   PowerShell 5.1: 2. a password with a typed pair is refused like its twin, in at least 95 of 100 | of 60: r 43, v 60
+ok   PowerShell 5.1: 3. nothing that r refuses is let through | []
+ok   PowerShell 5.1: 4. at most 2 in 100 harmless lines are refused that r lets through | 0 of 240, kinds []
+ok   PowerShell 5.1: 5. commands get the same answer | 8 of 32 refused
+ok   PowerShell 5.1: every call was answered | []
+ok   Git Bash: 6. a small note takes at most 15 ms longer, a clean one of 200 KB at most a tenth | r small 49 ms, v small 49 ms, r big 941 ms, v big 942 ms; small, pair by pair +0.1, big 1.00 times; 209146 letters
+ok   Git Bash: 7. the start of a session, a prompt and the end of a turn take at most 15 ms longer | session-start 221 ms, v -1.8, prompt 122 ms, v -0.0, page-refresh 318 ms, v -1.8
+ok   PowerShell 7: 6. a small note takes at most 15 ms longer, a clean one of 200 KB at most a tenth | r small 535 ms, v small 536 ms, r big 837 ms, v big 838 ms; small, pair by pair +2.8, big 1.01 times; 209146 letters
+ok   PowerShell 5.1: 6. a small note takes at most 15 ms longer, a clean one of 200 KB at most a tenth | r small 476 ms, v small 479 ms, r big 939 ms, v big 947 ms; small, pair by pair +1.8, big 1.01 times; 209146 letters
+experiment 319, seed 31901 win32 holds
+## probe (macos-15, 31901)
+ok   bash: 1. the switch is read as the plugin's other settings are | wrong in r [0, 1, 2, 3, 4], in v [] of 14
+ok   bash: 2. a password with a typed pair is refused like its twin, in at least 95 of 100 | of 60: r 43, v 60
+ok   bash: 3. nothing that r refuses is let through | []
+ok   bash: 4. at most 2 in 100 harmless lines are refused that r lets through | 0 of 240, kinds []
+ok   bash: 5. commands get the same answer | 8 of 32 refused
+ok   bash: every call was answered | []
+ok   bash: 6. a small note takes at most 5 ms longer, a clean one of 200 KB at most a tenth | r small 17 ms, v small 20 ms, r big 1173 ms, v big 1191 ms; small, pair by pair +0.7, big 1.02 times; 209146 letters
+ok   bash: 7. the start of a session, a prompt and the end of a turn take at most 5 ms longer | session-start 44 ms, v -0.1, prompt 86 ms, v +4.4, page-refresh 54 ms, v -1.6
+experiment 319, seed 31901 darwin holds

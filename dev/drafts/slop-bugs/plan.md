@@ -1,6 +1,6 @@
-# Experiment 319, draft plan: two gaps in the secret guard, and the other bugs that the audit found in the plugin (row 81)
+# Experiment 319: two gaps in the secret guard, and the other bugs that the audit found in the plugin (row 81)
 
-It goes to `main` before the deciding run, which is judged once. The change is `variant.patch` in this folder, against `02f5c775`: the coming 0.2.138. Its plugin differs from `d9bdb275`, on which the trials ran, in the version number only.
+**The plan was on `main` as `ce7ebebe` before the deciding run, which was judged once. It passed; the result is at the end.** The change is `variant.patch` in this folder, against `02f5c775`: the coming 0.2.138. Its plugin differs from `d9bdb275`, on which the trials ran, in the version number only.
 All passwords and keys here and in the probe are made up.
 
 ## What was wrong
@@ -50,3 +50,29 @@ A job that ends by a fault of the machine, before it has measured anything, is r
 - Whether a subagent heeds the caution: no session with a model is run. The words are those the session start already uses.
 - A password written into a note by a shell command, with such a pair in it, still gets through. So does one whose pair is followed by another backslash or stands right behind "=" or ":". Both go to `docs/limits.md`.
 - 200 KB of nothing but Windows paths took 1.5 s in place of 0.3 s here on Linux. The guard's own time limit still holds, and a text that runs into it is refused.
+
+## Result, 2026-12-25: passed
+
+Run 51846436624 on commit `ffcbc94b`, seeds 31901 to 31903, nine jobs, 15 pairs of shell and seed; its lines are in `count.txt`. The script checks: run 51846435114, started by hand on the same commit.
+
+| Condition | Result |
+|---|---|
+| 1. the switch | v right in 14 of 14 settings files, in all 15; r wrong in exactly the first five |
+| 2. passwords with a typed pair | v refuses 180 of 180 in every shell, r 125 of 180. All 180 twins are refused |
+| 3. let through that r refuses | none |
+| 4. harmless lines newly refused | 0 of 720 in every shell |
+| 5. shell commands | the same answers, 24 of 96 refused |
+| 6. times of the guard | a small note at most 0.7 ms longer in bash, 0.3 in Git Bash, 4.7 in PowerShell; 200 KB of clean notes at most 1.03 times |
+| 7. times of the other hooks | at most 4.4 ms longer, for a prompt on one of three Macs (86 ms). The limit is 5. On the other two Macs it was 0.5 ms longer and 0.6 shorter, on Linux 0.1 longer |
+| 8. script checks | 60 of 61 jobs passed. `docs` failed only over the number of checks in the changelog: it says 1540, 1539 ran |
+
+**Read by hand, by the release thread before the run,** on a Mac with bash 3.2: 406 settings files (a real "off" is honoured, no file that kept the guard on switches it off now) and 27 harmless lines of its own, none newly refused.
+
+**What the numbers hide**
+
+- The passwords are made by a random rule with capitals, small letters and digits. A password that the guard does not take for one without such a pair, it does not find with one either: in trials with 1,500 looser ones on Linux 628 were
+  refused before and 1,180 now, and 1,103 of their twins.
+- The harmless lines are of eight kinds. In trials with 1,500 made-up Windows paths behind words such as "the password file is", 25 were refused in place of 10.
+- A text full of such pairs takes much longer than before. The times are in `texts.md`, for `docs/limits.md`.
+
+**What follows:** the change goes into 0.2.138.
