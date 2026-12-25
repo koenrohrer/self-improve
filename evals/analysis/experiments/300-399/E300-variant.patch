@@ -1,0 +1,210 @@
+diff --git a/plugin/hooks/hooks.json b/plugin/hooks/hooks.json
+index 69034d9c..352c0ec4 100644
+--- a/plugin/hooks/hooks.json
++++ b/plugin/hooks/hooks.json
+@@ -12,7 +12,7 @@
+           },
+           {
+             "type": "command",
+-            "command": "echo \"\\\" <# \" >/dev/null\nf=\"${CLAUDE_PLUGIN_ROOT}/hooks/si.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) . \"$f\" session-start ;; *) bash \"$f\" session-start ;; esac || true\nexit\n: <<'PS'\n#> > $null\n& \"${CLAUDE_PLUGIN_ROOT}/hooks/win/si.ps1\" session-start\n<#\nPS\n#>",
++            "command": "echo \"\\\" <# \" >/dev/null\nf=\"${CLAUDE_PLUGIN_ROOT}/hooks/si.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) trap 'exit 0' EXIT; . \"$f\" session-start ;; *) bash \"$f\" session-start ;; esac || true\nexit\n: <<'PS'\n#> > $null\n& \"${CLAUDE_PLUGIN_ROOT}/hooks/win/si.ps1\" session-start\n<#\nPS\n#>",
+             "timeout": 10,
+             "onFailure": "continue"
+           }
+@@ -24,7 +24,7 @@
+         "hooks": [
+           {
+             "type": "command",
+-            "command": "echo \"\\\" <# \" >/dev/null\nf=\"${CLAUDE_PLUGIN_ROOT}/hooks/si.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) . \"$f\" subagent ;; *) bash \"$f\" subagent ;; esac || true\nexit\n: <<'PS'\n#> > $null\n<#\nPS\n#>",
++            "command": "echo \"\\\" <# \" >/dev/null\nf=\"${CLAUDE_PLUGIN_ROOT}/hooks/si.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) trap 'exit 0' EXIT; . \"$f\" subagent ;; *) bash \"$f\" subagent ;; esac || true\nexit\n: <<'PS'\n#> > $null\n<#\nPS\n#>",
+             "timeout": 5,
+             "onFailure": "continue"
+           }
+@@ -36,7 +36,7 @@
+         "hooks": [
+           {
+             "type": "command",
+-            "command": "echo \"\\\" <# \" >/dev/null\nf=\"${CLAUDE_PLUGIN_ROOT}/hooks/si.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) . \"$f\" prompt ;; *) bash \"$f\" prompt ;; esac || echo 'self-improve: before ending this turn, apply your self-improvement rules. Act only if one of these happened: a skill you used failed as written; the user asked for a workflow you already did once this session or that is on your done-once list (create a skill for it); the user stated a fact or corrected you; you worked out something non-obvious. If none of this happened, your reply must not mention the plugin, its instructions or this reminder at all.'\nexit\n: <<'PS'\n#> > $null\n& \"${CLAUDE_PLUGIN_ROOT}/hooks/win/si.ps1\" prompt\n<#\nPS\n#>",
++            "command": "echo \"\\\" <# \" >/dev/null\nf=\"${CLAUDE_PLUGIN_ROOT}/hooks/si.sh\"; trap '[ $? = 0 ] || echo \"self-improve: before ending this turn, apply your self-improvement rules. Act only if one of these happened: a skill you used failed as written; the user asked for a workflow you already did once this session or that is on your done-once list (create a skill for it); the user stated a fact or corrected you; you worked out something non-obvious. If none of this happened, your reply must not mention the plugin, its instructions or this reminder at all.\"; exit 0' EXIT; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) . \"$f\" prompt ;; *) bash \"$f\" prompt ;; esac\nexit\n: <<'PS'\n#> > $null\n& \"${CLAUDE_PLUGIN_ROOT}/hooks/win/si.ps1\" prompt\n<#\nPS\n#>",
+             "timeout": 5,
+             "onFailure": "continue"
+           }
+@@ -48,7 +48,7 @@
+         "hooks": [
+           {
+             "type": "command",
+-            "command": "echo \"\\\" <# \" >/dev/null\nf=\"${CLAUDE_PLUGIN_ROOT}/hooks/si.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) . \"$f\" page-refresh ;; *) bash \"$f\" page-refresh ;; esac || true\nexit\n: <<'PS'\n#> > $null\n& \"${CLAUDE_PLUGIN_ROOT}/hooks/win/si.ps1\" page-refresh\n<#\nPS\n#>",
++            "command": "echo \"\\\" <# \" >/dev/null\nf=\"${CLAUDE_PLUGIN_ROOT}/hooks/si.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) trap 'exit 0' EXIT; . \"$f\" page-refresh ;; *) bash \"$f\" page-refresh ;; esac || true\nexit\n: <<'PS'\n#> > $null\n& \"${CLAUDE_PLUGIN_ROOT}/hooks/win/si.ps1\" page-refresh\n<#\nPS\n#>",
+             "timeout": 20,
+             "async": true,
+             "onFailure": "continue"
+@@ -260,7 +260,7 @@
+         "hooks": [
+           {
+             "type": "command",
+-            "command": "echo \"\\\" <# \" >/dev/null\nf=\"${CLAUDE_PLUGIN_ROOT}/hooks/si.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) . \"$f\" tool-failed ;; *) bash \"$f\" tool-failed ;; esac || true\nexit\n: <<'PS'\n#> > $null\n<#\nPS\n#>",
++            "command": "echo \"\\\" <# \" >/dev/null\nf=\"${CLAUDE_PLUGIN_ROOT}/hooks/si.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) trap 'exit 0' EXIT; . \"$f\" tool-failed ;; *) bash \"$f\" tool-failed ;; esac || true\nexit\n: <<'PS'\n#> > $null\n<#\nPS\n#>",
+             "timeout": 10,
+             "onFailure": "continue"
+           }
+@@ -272,7 +272,7 @@
+         "hooks": [
+           {
+             "type": "command",
+-            "command": "echo \"\\\" <# \" >/dev/null\nf=\"${CLAUDE_PLUGIN_ROOT}/hooks/si.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) . \"$f\" pre-compact ;; *) bash \"$f\" pre-compact ;; esac || true\nexit\n: <<'PS'\n#> > $null\n<#\nPS\n#>",
++            "command": "echo \"\\\" <# \" >/dev/null\nf=\"${CLAUDE_PLUGIN_ROOT}/hooks/si.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) trap 'exit 0' EXIT; . \"$f\" pre-compact ;; *) bash \"$f\" pre-compact ;; esac || true\nexit\n: <<'PS'\n#> > $null\n<#\nPS\n#>",
+             "timeout": 10,
+             "onFailure": "continue"
+           }
+diff --git a/plugin/hooks/lib/agents.sh b/plugin/hooks/lib/agents.sh
+index 4dc80c18..063abe80 100644
+--- a/plugin/hooks/lib/agents.sh
++++ b/plugin/hooks/lib/agents.sh
+@@ -88,7 +88,8 @@ mode_agents() {  # agents on|save|off APP, agents status
+   return 0
+ }
+ agent_guard() {  # agent_guard JSON_STRING -> OUT = what the secret guard says; false when it did not run to its end. The user's switch for local saves does not count here
+-  OUT="$(printf '{"tool_name":"Write","tool_input":{"file_path":"%s/rules/note.md","content":%s}}' "$D" "$1" | SECRET_GUARD_IGNORE_SETTINGS=1 bash "$ROOT/hooks/secret-guard.sh" 2>/dev/null)"
++  OUT="$(printf '{"tool_name":"Write","tool_input":{"file_path":"%s/rules/note.md","content":%s}}' "$D" "$1" | SECRET_GUARD_IGNORE_SETTINGS=1 bash "$ROOT/hooks/secret-guard.sh" --signed 2>/dev/null)"
++  [ $? = 42 ]      # its sign, as in note_secret (lib/note.sh)
+ }
+ agent_clean() { agent_guard "$1" && [ -z "$OUT" ]; }      # only "ran, and found nothing" counts as clean
+ mode_agent_start() {  # agent-start APP: the hook. Anything unexpected: no notes, no error
+@@ -142,7 +143,7 @@ mode_agent_save() {  # agent-save APP TOPIC [--replace PART | --remove PART] [--
+   for a in "$@"; do case "$a" in --found|--from|--dir|--session) echo "Not saved: $a cannot be used from here."; return 2 ;; esac; done
+   out="$(mode_note "$topic" --from "$APP_NAME" "$@")"; a=$?
+   while IFS= read -r line; do
+-    case "$line" in "  "*|"The other notes in this file."*) continue ;; esac
++    case "$line" in "  "*|"The other notes in this file."*) continue ;; "Not saved: the check for secrets did not answer"*) echo "$line"; continue ;; esac
+     line="${line/ Its notes:/}"
+     jstr "$line"; agent_clean "$J" || line="Done, but the line is not shown: it looks like it holds a secret. The user can see it in Claude Code."
+     echo "$line"
+diff --git a/plugin/hooks/lib/history.sh b/plugin/hooks/lib/history.sh
+index 253a43a1..7c58f693 100644
+--- a/plugin/hooks/lib/history.sh
++++ b/plugin/hooks/lib/history.sh
+@@ -80,6 +80,22 @@ mode_undo() {  # undo [ID] [--session ID] [--answer WORDS]: take back one change
+       own_asked "$answer" "$sid" "${HADD[$i]}" "${name%.md}" undo "$given" || { own_shown "${HADD[$i]}"; echo "Not undone: the user told you this line, and in ask mode it goes only when they say so: \"$FT\" ($shown). $WHY"; note_unlock; return 0; }
+     fi
+   done
++  for i in "${ids[@]}"; do                               # what comes back is checked like a new fact, and so is what else was in a file that is gone
++    [ -n "${HOLD[$i]}" ] || continue
++    cur=("${HOLD[$i]}"); undo_file "${HWHERE[$i]}"
++    if [ "${HOP[$i]}" = remove ] && [ ! -f "$f" ]; then
++      for (( j = i; j < ${#HID[@]}; j++ )); do [ -n "${HREST[$j]}" ] && undo_counts && cur[1]="${HREST[$j]}"; done
++    fi
++    new="the line that would come back"
++    for line in "${cur[@]}"; do
++      note_secret "$line"; k=$?; [ "$k" != 2 ] || { setting secret_guard on; [ "$V" != off ] || k=1; }
++      case "$k" in
++        0) echo "Not undone: $new looks like it contains $KIND. A secret value is never saved. Tell the user in one line."; note_unlock; return 0 ;;
++        2) echo "Not undone: the check for secrets did not answer, and nothing is saved unchecked. Tell the user in one line; /self-improve:doctor finds the cause."; note_unlock; return 0 ;;
++      esac
++      new="the note itself did not come back either, because another line of its file"
++    done
++  done
+   HNEW=(); HMAX=$((HMAX + 1))
+   track_write "$HERE"
+   for i in "${ids[@]}"; do                               # the last line of the command first
+diff --git a/plugin/hooks/lib/import.sh b/plugin/hooks/lib/import.sh
+index a6b12750..f62e0742 100644
+--- a/plugin/hooks/lib/import.sh
++++ b/plugin/hooks/lib/import.sh
+@@ -206,11 +206,11 @@ imp_read() {  # imp_read INDEX: file INDEX, line by line -> F_MARK, F_LEN, and w
+ imp_ask() {  # for each entry of CHK that the secret guard would refuse: its number and what it looks like; "done" at the end. Runs in a process of its own
+   # Each text is judged alone: in one text with others, an open bracket further up can hide a secret from the guard. To start it once and not
+   # for every text, its functions are read in; its last lines, which answer a hook, then find no input and must not end this process.
+-  local i
++  local i DONE=""
+   exit() { :; }
+   . "$ROOT/hooks/secret-guard.sh" < /dev/null > /dev/null 2>&1
+   unset -f exit
+-  declare -F guard > /dev/null || return 1
++  [ -n "$DONE" ] || return 1      # set in its last lines: all of it was read
+   SECRET_GUARD_IGNORE_SETTINGS=1
+   for i in "${CHK[@]}"; do
+     jstr "${C_TEXT[$i]}"; INPUT="{\"tool_name\":\"Write\",\"tool_input\":{\"file_path\":\"/.claude/rules/note.md\",\"content\":$J}}"
+diff --git a/plugin/hooks/lib/note.sh b/plugin/hooks/lib/note.sh
+index 2c98cc40..020a9a22 100644
+--- a/plugin/hooks/lib/note.sh
++++ b/plugin/hooks/lib/note.sh
+@@ -48,7 +48,8 @@ note_secret() {  # note_secret TEXT -> true when the secret guard would refuse i
+   local g="$ROOT/hooks/secret-guard.sh" out
+   [ -f "$g" ] || return 2
+   jstr "$1"
+-  out="$(printf '{"tool_name":"Write","tool_input":{"file_path":"%s/rules/note.md","content":%s}}' "$D" "$J" | bash "$g" 2>/dev/null)" || return 2
++  out="$(printf '{"tool_name":"Write","tool_input":{"file_path":"%s/rules/note.md","content":%s}}' "$D" "$J" | bash "$g" --signed 2>/dev/null)"
++  [ $? = 42 ] || return 2      # 42 is its sign that it got to its end; one that is empty or cut short ends with 0 and says nothing
+   [[ $out == *'"deny"'* ]] || return 1
+   KIND="a secret"
+   [[ $out =~ looks\ like\ it\ contains\ ([^.]*)\. ]] && KIND="${BASH_REMATCH[1]}"
+diff --git a/plugin/hooks/lib/page-edit.sh b/plugin/hooks/lib/page-edit.sh
+index 2fdc6499..a1c7fd22 100644
+--- a/plugin/hooks/lib/page-edit.sh
++++ b/plugin/hooks/lib/page-edit.sh
+@@ -108,7 +108,8 @@ edits_sift() {  # edits_sift A B: TODO[A] to TODO[B - 1] may wait in a file once
+     lines+=("#${EID[${TODO[$i]}]} ${EOP[${TODO[$i]}]} ${EWHERE[${TODO[$i]}]}"); while IFS= read -r l; do [ -n "$l" ] && lines+=("$l"); done <<< "${ETEXT[${TODO[$i]}]}"
+   done
+   for l in "${lines[@]}"; do jstr "$l"; json+="${J:1:$((${#J} - 2))}\\n"; done            # line by line: the bash of a Mac needs half a minute for all of it at once
+-  out="$(printf '{"tool_name":"Write","tool_input":{"file_path":"%s/rules/note.md","content":"%s"}}' "$D" "$json" | bash "$ROOT/hooks/secret-guard.sh" 2>/dev/null)" || { OPEN=$((OPEN + $2 - $1)); return; }
++  out="$(printf '{"tool_name":"Write","tool_input":{"file_path":"%s/rules/note.md","content":"%s"}}' "$D" "$json" | bash "$ROOT/hooks/secret-guard.sh" --signed 2>/dev/null)"
++  [ $? = 42 ] || { OPEN=$((OPEN + $2 - $1)); WHYOPEN="the check for secrets did not answer, and nothing is saved unchecked. /self-improve:doctor finds the cause."; return; }      # its sign, as in note_secret (lib/note.sh)
+   if [[ $out != *'"deny"'* ]]; then WAIT+=("${lines[@]}"); LEFT=$((LEFT + $2 - $1))
+   elif [ $(($2 - $1)) = 1 ]; then edit_do "${TODO[$1]}"
+   else edits_sift "$1" $((($1 + $2) / 2)); edits_sift $((($1 + $2) / 2)) "$2"; fi
+@@ -116,7 +117,7 @@ edits_sift() {  # edits_sift A B: TODO[A] to TODO[B - 1] may wait in a file once
+ ASKED="edited on the notes page"
+ edits_apply() {  # edits_apply SECONDS [UNTIL]: apply what was read, for so long; the rest waits in $EDITS for "page-edit". In the hook UNTIL is when to stop looking at it.
+   # REPLY_ = lines for the reply, LEFT = how many wait. OPEN ones are neither done nor waiting: the page still has them
+-  local i t0=$SECONDS done_=" " n=${#EID[@]} dir="" UNTIL="${2:-99999}"
++  local i t0=$SECONDS done_=" " n=${#EID[@]} dir="" UNTIL="${2:-99999}" WHYOPEN="press Copy there and paste again."
+   OWN_APP=1      # lib/own.sh: the user made these edits on the page, so they are the answer that ask mode wants
+   LEFT=0; OPEN=0; OKS=0; GOOD=""; BAD=""; MOVED=""; TODO=(); WAIT=(); load_settings
+   read_lines "$EDITS_DONE"; for i in "${L[@]}"; do done_+="${i%% *} "; done
+@@ -130,7 +131,7 @@ edits_apply() {  # edits_apply SECONDS [UNTIL]: apply what was read, for so long
+   read_lines "$EDITS_DONE"; [ "${#L[@]}" -gt 400 ] && { W=("${L[@]:$((${#L[@]} - 300))}"); write_file "$EDITS_DONE"; }
+   [ "$OKS" -gt 8 ] && GOOD="Saved: $OKS edits from the notes page."$'\n'
+   REPLY_="$GOOD$BAD$MOVED"
+-  [ "$OPEN" = 0 ] || REPLY_+="$OPEN edits are still open on the notes page: press Copy there and paste again."$'\n'
++  [ "$OPEN" = 0 ] || REPLY_+="$OPEN edits are still open on the notes page: $WHYOPEN"$'\n'
+   [ -n "$REPLY_" ] || [ "$LEFT" -gt 0 ] || REPLY_="Nothing new: these edits were handled before."$'\n'
+   [ "$LEFT" -gt 0 ] && return 0
+   rm -f "$EDITS" 2>/dev/null
+diff --git a/plugin/hooks/secret-guard.sh b/plugin/hooks/secret-guard.sh
+index fbe6d12d..8a4564b3 100755
+--- a/plugin/hooks/secret-guard.sh
++++ b/plugin/hooks/secret-guard.sh
+@@ -876,7 +876,7 @@ if [ "${1:-}" = "--self-test" ]; then
+ fi
+ 
+ read_input
+-DONE=0; [ "${1:-}" = --signed ] && DONE=42      # hooks.json asks so for a file edit in the notes folders or of a CLAUDE.local.md, and takes any other end, a quiet one too, for no answer
++DONE=0; [ "${1:-}" = --signed ] && DONE=42      # hooks.json asks so for a file edit in the notes folders or of a CLAUDE.local.md, and the plugin for its own saves (note_secret); any other end, a quiet one too, is no answer. lib/import.sh looks whether DONE is set
+ # Fast path: most calls never mention these files.
+ names_record() { local r t="${INPUT#*\"tool_input\"}"; shopt -s nocasematch; [[ $t == *.jsonl* && $t == *.claude*projects* ]]; r=$?; shopt -u nocasematch; return $r; }      # a record of Claude Code's; that of the session itself stands in front of the tool's input in every call
+ in_scope "$INPUT" any || [[ $INPUT =~ si\.sh.*(note|undo|agent-save|prompt)|agent-notes\.sh ]] || names_record || exit "$DONE"
+diff --git a/plugin/hooks/win/si.ps1 b/plugin/hooks/win/si.ps1
+index c807c279..ca535495 100644
+--- a/plugin/hooks/win/si.ps1
++++ b/plugin/hooks/win/si.ps1
+@@ -375,6 +375,20 @@ function Invoke-Undo {
+         return "Not undone: the user told you this line, and in ask mode it goes only when they say so: `"$(Own-Shown $e.new)`" ($($t.shown)). $($script:WHY)"
+       }
+     }
++    foreach ($i in $ids) {      # what comes back is checked like a new fact, and so is what else was in a file that is gone
++      $e = $all[$i]; $t = Where-Is $e.where; $back = @($e.old); $what = 'the line that would come back'
++      if (-not $e.old -or $(try { Test-GuardOff } catch { (Setting 'secret_guard' 'on') -ceq 'off' })) { continue }
++      if ($e.op -ceq 'remove' -and -not $t.repo -and -not [IO.File]::Exists($t.file)) {
++        $x = $null; for ($j = $i; $j -lt $all.Count; $j++) { if ($all[$j].rest.Count -and (Test-Counts $all[$j] $e $want)) { $x = $all[$j] } }
++        if ($x) { $back += ($x.rest -join "`n") }
++      }
++      foreach ($l in $back) {
++        $kind = Test-Secret $l
++        if ($kind -ceq '?') { return 'Not undone: the check for secrets did not answer, and nothing is saved unchecked. Tell the user in one line; /self-improve:doctor finds the cause.' }
++        if ($kind) { return "Not undone: $what looks like it contains $kind. A secret value is never saved. Tell the user in one line." }
++        $what = 'the note itself did not come back either, because another line of its file'
++      }
++    }
+     $script:MAX++; $here = $PWD.ProviderPath.Replace('\', '/'); $ops = @(); Track-Write $here
+     foreach ($i in $ids) {
+       $e = $all[$i]; $t = Where-Is $e.where; $pos = $e.line      # where the line stands now: later changes to the same file have moved it

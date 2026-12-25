@@ -1,0 +1,234 @@
+diff --git a/plugin/hooks/hooks.json b/plugin/hooks/hooks.json
+index c5f43be3..69034d9c 100644
+--- a/plugin/hooks/hooks.json
++++ b/plugin/hooks/hooks.json
+@@ -63,55 +63,55 @@
+           {
+             "type": "command",
+             "if": "Edit(~/.claude/rules/**)",
+-            "command": "echo \"\\\" <# \" >/dev/null\nf=\"${CLAUDE_PLUGIN_ROOT}/hooks/secret-guard.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) . \"$f\" ;; *) bash \"$f\" ;; esac || { echo \"self-improve: the check for secrets did not run, so nothing was written to the notes. Do not write it another way. Tell the user in one line: /self-improve:doctor finds the cause.\" >&2; exit 1; }\nexit\n: <<'PS'\n#> > $null\n$ErrorActionPreference = 'Stop'; try { & \"${CLAUDE_PLUGIN_ROOT}/hooks/win/secret-guard.ps1\"; if ($LASTEXITCODE) { throw } } catch { [Console]::Error.WriteLine('self-improve: the check for secrets did not run, so nothing was written to the notes. Do not write it another way. Tell the user in one line: /self-improve:doctor finds the cause.'); exit 1 }\n<#\nPS\n#>",
++            "command": "echo \"\\\" <# \" >/dev/null\nf=\"${CLAUDE_PLUGIN_ROOT}/hooks/secret-guard.sh\"; trap '[ $? = 42 ] && exit 0; echo \"self-improve: the check for secrets did not run, so nothing was written to the notes. Do not write it another way. Tell the user in one line: /self-improve:doctor finds the cause.\" >&2; exit 1' EXIT; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) . \"$f\" --signed ;; *) bash \"$f\" --signed ;; esac\nexit\n: <<'PS'\n#> > $null\n$ErrorActionPreference = 'Stop'; try { & \"${CLAUDE_PLUGIN_ROOT}/hooks/win/secret-guard.ps1\"; if ($LASTEXITCODE -ne 0) { throw } } catch { [Console]::Error.WriteLine('self-improve: the check for secrets did not run, so nothing was written to the notes. Do not write it another way. Tell the user in one line: /self-improve:doctor finds the cause.'); exit 1 }\n<#\nPS\n#>",
+             "timeout": 30,
+             "onFailure": "block"
+           },
+           {
+             "type": "command",
+             "if": "Edit(~/.claude/self-improve/notes/**)",
+-            "command": "echo \"\\\" <# \" >/dev/null\nf=\"${CLAUDE_PLUGIN_ROOT}/hooks/secret-guard.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) . \"$f\" ;; *) bash \"$f\" ;; esac || { echo \"self-improve: the check for secrets did not run, so nothing was written to the notes. Do not write it another way. Tell the user in one line: /self-improve:doctor finds the cause.\" >&2; exit 1; }\nexit\n: <<'PS'\n#> > $null\n$ErrorActionPreference = 'Stop'; try { & \"${CLAUDE_PLUGIN_ROOT}/hooks/win/secret-guard.ps1\"; if ($LASTEXITCODE) { throw } } catch { [Console]::Error.WriteLine('self-improve: the check for secrets did not run, so nothing was written to the notes. Do not write it another way. Tell the user in one line: /self-improve:doctor finds the cause.'); exit 1 }\n<#\nPS\n#>",
++            "command": "echo \"\\\" <# \" >/dev/null\nf=\"${CLAUDE_PLUGIN_ROOT}/hooks/secret-guard.sh\"; trap '[ $? = 42 ] && exit 0; echo \"self-improve: the check for secrets did not run, so nothing was written to the notes. Do not write it another way. Tell the user in one line: /self-improve:doctor finds the cause.\" >&2; exit 1' EXIT; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) . \"$f\" --signed ;; *) bash \"$f\" --signed ;; esac\nexit\n: <<'PS'\n#> > $null\n$ErrorActionPreference = 'Stop'; try { & \"${CLAUDE_PLUGIN_ROOT}/hooks/win/secret-guard.ps1\"; if ($LASTEXITCODE -ne 0) { throw } } catch { [Console]::Error.WriteLine('self-improve: the check for secrets did not run, so nothing was written to the notes. Do not write it another way. Tell the user in one line: /self-improve:doctor finds the cause.'); exit 1 }\n<#\nPS\n#>",
+             "timeout": 30,
+             "onFailure": "block"
+           },
+           {
+             "type": "command",
+             "if": "Edit(//**/.claude/rules/**)",
+-            "command": "echo \"\\\" <# \" >/dev/null\nf=\"${CLAUDE_PLUGIN_ROOT}/hooks/secret-guard.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) . \"$f\" ;; *) bash \"$f\" ;; esac || true\nexit\n: <<'PS'\n#> > $null\n& \"${CLAUDE_PLUGIN_ROOT}/hooks/win/secret-guard.ps1\"\n<#\nPS\n#>",
++            "command": "echo \"\\\" <# \" >/dev/null\nf=\"${CLAUDE_PLUGIN_ROOT}/hooks/secret-guard.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) trap 'exit 0' EXIT; . \"$f\" ;; *) bash \"$f\" ;; esac || true\nexit\n: <<'PS'\n#> > $null\n& \"${CLAUDE_PLUGIN_ROOT}/hooks/win/secret-guard.ps1\"\n<#\nPS\n#>",
+             "timeout": 30,
+             "onFailure": "continue"
+           },
+           {
+             "type": "command",
+             "if": "Edit(//**/.claude/skills/**)",
+-            "command": "echo \"\\\" <# \" >/dev/null\nf=\"${CLAUDE_PLUGIN_ROOT}/hooks/secret-guard.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) . \"$f\" ;; *) bash \"$f\" ;; esac || true\nexit\n: <<'PS'\n#> > $null\n& \"${CLAUDE_PLUGIN_ROOT}/hooks/win/secret-guard.ps1\"\n<#\nPS\n#>",
++            "command": "echo \"\\\" <# \" >/dev/null\nf=\"${CLAUDE_PLUGIN_ROOT}/hooks/secret-guard.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) trap 'exit 0' EXIT; . \"$f\" ;; *) bash \"$f\" ;; esac || true\nexit\n: <<'PS'\n#> > $null\n& \"${CLAUDE_PLUGIN_ROOT}/hooks/win/secret-guard.ps1\"\n<#\nPS\n#>",
+             "timeout": 30,
+             "onFailure": "continue"
+           },
+           {
+             "type": "command",
+             "if": "Edit(//**/.claude/self-improve/**)",
+-            "command": "echo \"\\\" <# \" >/dev/null\nf=\"${CLAUDE_PLUGIN_ROOT}/hooks/secret-guard.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) . \"$f\" ;; *) bash \"$f\" ;; esac || true\nexit\n: <<'PS'\n#> > $null\n& \"${CLAUDE_PLUGIN_ROOT}/hooks/win/secret-guard.ps1\"\n<#\nPS\n#>",
++            "command": "echo \"\\\" <# \" >/dev/null\nf=\"${CLAUDE_PLUGIN_ROOT}/hooks/secret-guard.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) trap 'exit 0' EXIT; . \"$f\" ;; *) bash \"$f\" ;; esac || true\nexit\n: <<'PS'\n#> > $null\n& \"${CLAUDE_PLUGIN_ROOT}/hooks/win/secret-guard.ps1\"\n<#\nPS\n#>",
+             "timeout": 30,
+             "onFailure": "continue"
+           },
+           {
+             "type": "command",
+             "if": "Edit(//**/CLAUDE.local.md)",
+-            "command": "echo \"\\\" <# \" >/dev/null\nf=\"${CLAUDE_PLUGIN_ROOT}/hooks/secret-guard.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) . \"$f\" ;; *) bash \"$f\" ;; esac || true\nexit\n: <<'PS'\n#> > $null\n& \"${CLAUDE_PLUGIN_ROOT}/hooks/win/secret-guard.ps1\"\n<#\nPS\n#>",
++            "command": "echo \"\\\" <# \" >/dev/null\nf=\"${CLAUDE_PLUGIN_ROOT}/hooks/secret-guard.sh\"; trap '[ $? = 42 ] && exit 0; echo \"self-improve: the check for secrets did not run, so nothing was written to the notes. Do not write it another way. Tell the user in one line: /self-improve:doctor finds the cause.\" >&2; exit 1' EXIT; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) . \"$f\" --signed ;; *) bash \"$f\" --signed ;; esac\nexit\n: <<'PS'\n#> > $null\n$ErrorActionPreference = 'Stop'; try { & \"${CLAUDE_PLUGIN_ROOT}/hooks/win/secret-guard.ps1\"; if ($LASTEXITCODE -ne 0) { throw } } catch { [Console]::Error.WriteLine('self-improve: the check for secrets did not run, so nothing was written to the notes. Do not write it another way. Tell the user in one line: /self-improve:doctor finds the cause.'); exit 1 }\n<#\nPS\n#>",
+             "timeout": 30,
+-            "onFailure": "continue"
++            "onFailure": "block"
+           },          {
+             "type": "command",
+             "if": "Edit(//**/.claude/projects/*/memory/**)",
+-            "command": "echo \"\\\" <# \" >/dev/null\nf=\"${CLAUDE_PLUGIN_ROOT}/hooks/secret-guard.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) . \"$f\" ;; *) bash \"$f\" ;; esac || true\nexit\n: <<'PS'\n#> > $null\n& \"${CLAUDE_PLUGIN_ROOT}/hooks/win/secret-guard.ps1\"\n<#\nPS\n#>",
++            "command": "echo \"\\\" <# \" >/dev/null\nf=\"${CLAUDE_PLUGIN_ROOT}/hooks/secret-guard.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) trap 'exit 0' EXIT; . \"$f\" ;; *) bash \"$f\" ;; esac || true\nexit\n: <<'PS'\n#> > $null\n& \"${CLAUDE_PLUGIN_ROOT}/hooks/win/secret-guard.ps1\"\n<#\nPS\n#>",
+             "timeout": 30,
+             "onFailure": "continue"
+           },
+           {
+             "type": "command",
+             "if": "Edit(//**/.claude/projects/**/*.jsonl)",
+-            "command": "echo \"\\\" <# \" >/dev/null\nf=\"${CLAUDE_PLUGIN_ROOT}/hooks/secret-guard.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) . \"$f\" ;; *) bash \"$f\" ;; esac || true\nexit\n: <<'PS'\n#> > $null\n& \"${CLAUDE_PLUGIN_ROOT}/hooks/win/secret-guard.ps1\"\n<#\nPS\n#>",
++            "command": "echo \"\\\" <# \" >/dev/null\nf=\"${CLAUDE_PLUGIN_ROOT}/hooks/secret-guard.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) trap 'exit 0' EXIT; . \"$f\" ;; *) bash \"$f\" ;; esac || true\nexit\n: <<'PS'\n#> > $null\n& \"${CLAUDE_PLUGIN_ROOT}/hooks/win/secret-guard.ps1\"\n<#\nPS\n#>",
+             "timeout": 30,
+             "onFailure": "continue"
+           }
+@@ -123,55 +123,55 @@
+           {
+             "type": "command",
+             "if": "Write(~/.claude/rules/**)",
+-            "command": "echo \"\\\" <# \" >/dev/null\nf=\"${CLAUDE_PLUGIN_ROOT}/hooks/secret-guard.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) . \"$f\" ;; *) bash \"$f\" ;; esac || { echo \"self-improve: the check for secrets did not run, so nothing was written to the notes. Do not write it another way. Tell the user in one line: /self-improve:doctor finds the cause.\" >&2; exit 1; }\nexit\n: <<'PS'\n#> > $null\n$ErrorActionPreference = 'Stop'; try { & \"${CLAUDE_PLUGIN_ROOT}/hooks/win/secret-guard.ps1\"; if ($LASTEXITCODE) { throw } } catch { [Console]::Error.WriteLine('self-improve: the check for secrets did not run, so nothing was written to the notes. Do not write it another way. Tell the user in one line: /self-improve:doctor finds the cause.'); exit 1 }\n<#\nPS\n#>",
++            "command": "echo \"\\\" <# \" >/dev/null\nf=\"${CLAUDE_PLUGIN_ROOT}/hooks/secret-guard.sh\"; trap '[ $? = 42 ] && exit 0; echo \"self-improve: the check for secrets did not run, so nothing was written to the notes. Do not write it another way. Tell the user in one line: /self-improve:doctor finds the cause.\" >&2; exit 1' EXIT; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) . \"$f\" --signed ;; *) bash \"$f\" --signed ;; esac\nexit\n: <<'PS'\n#> > $null\n$ErrorActionPreference = 'Stop'; try { & \"${CLAUDE_PLUGIN_ROOT}/hooks/win/secret-guard.ps1\"; if ($LASTEXITCODE -ne 0) { throw } } catch { [Console]::Error.WriteLine('self-improve: the check for secrets did not run, so nothing was written to the notes. Do not write it another way. Tell the user in one line: /self-improve:doctor finds the cause.'); exit 1 }\n<#\nPS\n#>",
+             "timeout": 30,
+             "onFailure": "block"
+           },
+           {
+             "type": "command",
+             "if": "Write(~/.claude/self-improve/notes/**)",
+-            "command": "echo \"\\\" <# \" >/dev/null\nf=\"${CLAUDE_PLUGIN_ROOT}/hooks/secret-guard.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) . \"$f\" ;; *) bash \"$f\" ;; esac || { echo \"self-improve: the check for secrets did not run, so nothing was written to the notes. Do not write it another way. Tell the user in one line: /self-improve:doctor finds the cause.\" >&2; exit 1; }\nexit\n: <<'PS'\n#> > $null\n$ErrorActionPreference = 'Stop'; try { & \"${CLAUDE_PLUGIN_ROOT}/hooks/win/secret-guard.ps1\"; if ($LASTEXITCODE) { throw } } catch { [Console]::Error.WriteLine('self-improve: the check for secrets did not run, so nothing was written to the notes. Do not write it another way. Tell the user in one line: /self-improve:doctor finds the cause.'); exit 1 }\n<#\nPS\n#>",
++            "command": "echo \"\\\" <# \" >/dev/null\nf=\"${CLAUDE_PLUGIN_ROOT}/hooks/secret-guard.sh\"; trap '[ $? = 42 ] && exit 0; echo \"self-improve: the check for secrets did not run, so nothing was written to the notes. Do not write it another way. Tell the user in one line: /self-improve:doctor finds the cause.\" >&2; exit 1' EXIT; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) . \"$f\" --signed ;; *) bash \"$f\" --signed ;; esac\nexit\n: <<'PS'\n#> > $null\n$ErrorActionPreference = 'Stop'; try { & \"${CLAUDE_PLUGIN_ROOT}/hooks/win/secret-guard.ps1\"; if ($LASTEXITCODE -ne 0) { throw } } catch { [Console]::Error.WriteLine('self-improve: the check for secrets did not run, so nothing was written to the notes. Do not write it another way. Tell the user in one line: /self-improve:doctor finds the cause.'); exit 1 }\n<#\nPS\n#>",
+             "timeout": 30,
+             "onFailure": "block"
+           },
+           {
+             "type": "command",
+             "if": "Write(//**/.claude/rules/**)",
+-            "command": "echo \"\\\" <# \" >/dev/null\nf=\"${CLAUDE_PLUGIN_ROOT}/hooks/secret-guard.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) . \"$f\" ;; *) bash \"$f\" ;; esac || true\nexit\n: <<'PS'\n#> > $null\n& \"${CLAUDE_PLUGIN_ROOT}/hooks/win/secret-guard.ps1\"\n<#\nPS\n#>",
++            "command": "echo \"\\\" <# \" >/dev/null\nf=\"${CLAUDE_PLUGIN_ROOT}/hooks/secret-guard.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) trap 'exit 0' EXIT; . \"$f\" ;; *) bash \"$f\" ;; esac || true\nexit\n: <<'PS'\n#> > $null\n& \"${CLAUDE_PLUGIN_ROOT}/hooks/win/secret-guard.ps1\"\n<#\nPS\n#>",
+             "timeout": 30,
+             "onFailure": "continue"
+           },
+           {
+             "type": "command",
+             "if": "Write(//**/.claude/skills/**)",
+-            "command": "echo \"\\\" <# \" >/dev/null\nf=\"${CLAUDE_PLUGIN_ROOT}/hooks/secret-guard.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) . \"$f\" ;; *) bash \"$f\" ;; esac || true\nexit\n: <<'PS'\n#> > $null\n& \"${CLAUDE_PLUGIN_ROOT}/hooks/win/secret-guard.ps1\"\n<#\nPS\n#>",
++            "command": "echo \"\\\" <# \" >/dev/null\nf=\"${CLAUDE_PLUGIN_ROOT}/hooks/secret-guard.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) trap 'exit 0' EXIT; . \"$f\" ;; *) bash \"$f\" ;; esac || true\nexit\n: <<'PS'\n#> > $null\n& \"${CLAUDE_PLUGIN_ROOT}/hooks/win/secret-guard.ps1\"\n<#\nPS\n#>",
+             "timeout": 30,
+             "onFailure": "continue"
+           },
+           {
+             "type": "command",
+             "if": "Write(//**/.claude/self-improve/**)",
+-            "command": "echo \"\\\" <# \" >/dev/null\nf=\"${CLAUDE_PLUGIN_ROOT}/hooks/secret-guard.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) . \"$f\" ;; *) bash \"$f\" ;; esac || true\nexit\n: <<'PS'\n#> > $null\n& \"${CLAUDE_PLUGIN_ROOT}/hooks/win/secret-guard.ps1\"\n<#\nPS\n#>",
++            "command": "echo \"\\\" <# \" >/dev/null\nf=\"${CLAUDE_PLUGIN_ROOT}/hooks/secret-guard.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) trap 'exit 0' EXIT; . \"$f\" ;; *) bash \"$f\" ;; esac || true\nexit\n: <<'PS'\n#> > $null\n& \"${CLAUDE_PLUGIN_ROOT}/hooks/win/secret-guard.ps1\"\n<#\nPS\n#>",
+             "timeout": 30,
+             "onFailure": "continue"
+           },
+           {
+             "type": "command",
+             "if": "Write(//**/CLAUDE.local.md)",
+-            "command": "echo \"\\\" <# \" >/dev/null\nf=\"${CLAUDE_PLUGIN_ROOT}/hooks/secret-guard.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) . \"$f\" ;; *) bash \"$f\" ;; esac || true\nexit\n: <<'PS'\n#> > $null\n& \"${CLAUDE_PLUGIN_ROOT}/hooks/win/secret-guard.ps1\"\n<#\nPS\n#>",
++            "command": "echo \"\\\" <# \" >/dev/null\nf=\"${CLAUDE_PLUGIN_ROOT}/hooks/secret-guard.sh\"; trap '[ $? = 42 ] && exit 0; echo \"self-improve: the check for secrets did not run, so nothing was written to the notes. Do not write it another way. Tell the user in one line: /self-improve:doctor finds the cause.\" >&2; exit 1' EXIT; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) . \"$f\" --signed ;; *) bash \"$f\" --signed ;; esac\nexit\n: <<'PS'\n#> > $null\n$ErrorActionPreference = 'Stop'; try { & \"${CLAUDE_PLUGIN_ROOT}/hooks/win/secret-guard.ps1\"; if ($LASTEXITCODE -ne 0) { throw } } catch { [Console]::Error.WriteLine('self-improve: the check for secrets did not run, so nothing was written to the notes. Do not write it another way. Tell the user in one line: /self-improve:doctor finds the cause.'); exit 1 }\n<#\nPS\n#>",
+             "timeout": 30,
+-            "onFailure": "continue"
++            "onFailure": "block"
+           },          {
+             "type": "command",
+             "if": "Write(//**/.claude/projects/*/memory/**)",
+-            "command": "echo \"\\\" <# \" >/dev/null\nf=\"${CLAUDE_PLUGIN_ROOT}/hooks/secret-guard.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) . \"$f\" ;; *) bash \"$f\" ;; esac || true\nexit\n: <<'PS'\n#> > $null\n& \"${CLAUDE_PLUGIN_ROOT}/hooks/win/secret-guard.ps1\"\n<#\nPS\n#>",
++            "command": "echo \"\\\" <# \" >/dev/null\nf=\"${CLAUDE_PLUGIN_ROOT}/hooks/secret-guard.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) trap 'exit 0' EXIT; . \"$f\" ;; *) bash \"$f\" ;; esac || true\nexit\n: <<'PS'\n#> > $null\n& \"${CLAUDE_PLUGIN_ROOT}/hooks/win/secret-guard.ps1\"\n<#\nPS\n#>",
+             "timeout": 30,
+             "onFailure": "continue"
+           },
+           {
+             "type": "command",
+             "if": "Write(//**/.claude/projects/**/*.jsonl)",
+-            "command": "echo \"\\\" <# \" >/dev/null\nf=\"${CLAUDE_PLUGIN_ROOT}/hooks/secret-guard.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) . \"$f\" ;; *) bash \"$f\" ;; esac || true\nexit\n: <<'PS'\n#> > $null\n& \"${CLAUDE_PLUGIN_ROOT}/hooks/win/secret-guard.ps1\"\n<#\nPS\n#>",
++            "command": "echo \"\\\" <# \" >/dev/null\nf=\"${CLAUDE_PLUGIN_ROOT}/hooks/secret-guard.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) trap 'exit 0' EXIT; . \"$f\" ;; *) bash \"$f\" ;; esac || true\nexit\n: <<'PS'\n#> > $null\n& \"${CLAUDE_PLUGIN_ROOT}/hooks/win/secret-guard.ps1\"\n<#\nPS\n#>",
+             "timeout": 30,
+             "onFailure": "continue"
+           }
+@@ -182,7 +182,7 @@
+         "hooks": [
+           {
+             "type": "command",
+-            "command": "echo \"\\\" <# \" >/dev/null\nf=\"${CLAUDE_PLUGIN_ROOT}/hooks/secret-guard.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) . \"$f\" ;; *) bash \"$f\" ;; esac || true\nexit\n: <<'PS'\n#> > $null\n& \"${CLAUDE_PLUGIN_ROOT}/hooks/win/secret-guard.ps1\"\n<#\nPS\n#>",
++            "command": "echo \"\\\" <# \" >/dev/null\nf=\"${CLAUDE_PLUGIN_ROOT}/hooks/secret-guard.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) trap 'exit 0' EXIT; . \"$f\" ;; *) bash \"$f\" ;; esac || true\nexit\n: <<'PS'\n#> > $null\n& \"${CLAUDE_PLUGIN_ROOT}/hooks/win/secret-guard.ps1\"\n<#\nPS\n#>",
+             "timeout": 30,
+             "onFailure": "continue"
+           }
+@@ -193,7 +193,7 @@
+         "hooks": [
+           {
+             "type": "command",
+-            "command": "echo \"\\\" <# \" >/dev/null\nf=\"${CLAUDE_PLUGIN_ROOT}/hooks/secret-guard.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) . \"$f\" ;; *) bash \"$f\" ;; esac || true\nexit\n: <<'PS'\n#> > $null\n& \"${CLAUDE_PLUGIN_ROOT}/hooks/win/secret-guard.ps1\"\n<#\nPS\n#>",
++            "command": "echo \"\\\" <# \" >/dev/null\nf=\"${CLAUDE_PLUGIN_ROOT}/hooks/secret-guard.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) trap 'exit 0' EXIT; . \"$f\" ;; *) bash \"$f\" ;; esac || true\nexit\n: <<'PS'\n#> > $null\n& \"${CLAUDE_PLUGIN_ROOT}/hooks/win/secret-guard.ps1\"\n<#\nPS\n#>",
+             "timeout": 30,
+             "onFailure": "continue"
+           }
+@@ -205,42 +205,42 @@
+           {
+             "type": "command",
+             "if": "PowerShell(*.claude*)",
+-            "command": "echo \"\\\" <# \" >/dev/null\nf=\"${CLAUDE_PLUGIN_ROOT}/hooks/secret-guard.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) . \"$f\" ;; *) bash \"$f\" ;; esac || true\nexit\n: <<'PS'\n#> > $null\n& \"${CLAUDE_PLUGIN_ROOT}/hooks/win/secret-guard.ps1\"\n<#\nPS\n#>",
++            "command": "echo \"\\\" <# \" >/dev/null\nf=\"${CLAUDE_PLUGIN_ROOT}/hooks/secret-guard.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) trap 'exit 0' EXIT; . \"$f\" ;; *) bash \"$f\" ;; esac || true\nexit\n: <<'PS'\n#> > $null\n& \"${CLAUDE_PLUGIN_ROOT}/hooks/win/secret-guard.ps1\"\n<#\nPS\n#>",
+             "timeout": 30,
+             "onFailure": "continue"
+           },
+           {
+             "type": "command",
+             "if": "PowerShell(*CLAUDE.local.md*)",
+-            "command": "echo \"\\\" <# \" >/dev/null\nf=\"${CLAUDE_PLUGIN_ROOT}/hooks/secret-guard.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) . \"$f\" ;; *) bash \"$f\" ;; esac || true\nexit\n: <<'PS'\n#> > $null\n& \"${CLAUDE_PLUGIN_ROOT}/hooks/win/secret-guard.ps1\"\n<#\nPS\n#>",
++            "command": "echo \"\\\" <# \" >/dev/null\nf=\"${CLAUDE_PLUGIN_ROOT}/hooks/secret-guard.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) trap 'exit 0' EXIT; . \"$f\" ;; *) bash \"$f\" ;; esac || true\nexit\n: <<'PS'\n#> > $null\n& \"${CLAUDE_PLUGIN_ROOT}/hooks/win/secret-guard.ps1\"\n<#\nPS\n#>",
+             "timeout": 30,
+             "onFailure": "continue"
+           },
+           {
+             "type": "command",
+             "if": "PowerShell(*rules*)",
+-            "command": "echo \"\\\" <# \" >/dev/null\nf=\"${CLAUDE_PLUGIN_ROOT}/hooks/secret-guard.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) . \"$f\" ;; *) bash \"$f\" ;; esac || true\nexit\n: <<'PS'\n#> > $null\n& \"${CLAUDE_PLUGIN_ROOT}/hooks/win/secret-guard.ps1\"\n<#\nPS\n#>",
++            "command": "echo \"\\\" <# \" >/dev/null\nf=\"${CLAUDE_PLUGIN_ROOT}/hooks/secret-guard.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) trap 'exit 0' EXIT; . \"$f\" ;; *) bash \"$f\" ;; esac || true\nexit\n: <<'PS'\n#> > $null\n& \"${CLAUDE_PLUGIN_ROOT}/hooks/win/secret-guard.ps1\"\n<#\nPS\n#>",
+             "timeout": 30,
+             "onFailure": "continue"
+           },
+           {
+             "type": "command",
+             "if": "PowerShell(*skills*)",
+-            "command": "echo \"\\\" <# \" >/dev/null\nf=\"${CLAUDE_PLUGIN_ROOT}/hooks/secret-guard.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) . \"$f\" ;; *) bash \"$f\" ;; esac || true\nexit\n: <<'PS'\n#> > $null\n& \"${CLAUDE_PLUGIN_ROOT}/hooks/win/secret-guard.ps1\"\n<#\nPS\n#>",
++            "command": "echo \"\\\" <# \" >/dev/null\nf=\"${CLAUDE_PLUGIN_ROOT}/hooks/secret-guard.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) trap 'exit 0' EXIT; . \"$f\" ;; *) bash \"$f\" ;; esac || true\nexit\n: <<'PS'\n#> > $null\n& \"${CLAUDE_PLUGIN_ROOT}/hooks/win/secret-guard.ps1\"\n<#\nPS\n#>",
+             "timeout": 30,
+             "onFailure": "continue"
+           },
+           {
+             "type": "command",
+             "if": "PowerShell(*self-improve*)",
+-            "command": "echo \"\\\" <# \" >/dev/null\nf=\"${CLAUDE_PLUGIN_ROOT}/hooks/secret-guard.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) . \"$f\" ;; *) bash \"$f\" ;; esac || true\nexit\n: <<'PS'\n#> > $null\n& \"${CLAUDE_PLUGIN_ROOT}/hooks/win/secret-guard.ps1\"\n<#\nPS\n#>",
++            "command": "echo \"\\\" <# \" >/dev/null\nf=\"${CLAUDE_PLUGIN_ROOT}/hooks/secret-guard.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) trap 'exit 0' EXIT; . \"$f\" ;; *) bash \"$f\" ;; esac || true\nexit\n: <<'PS'\n#> > $null\n& \"${CLAUDE_PLUGIN_ROOT}/hooks/win/secret-guard.ps1\"\n<#\nPS\n#>",
+             "timeout": 30,
+             "onFailure": "continue"
+           },
+           {
+             "type": "command",
+             "if": "PowerShell(*memory*)",
+-            "command": "echo \"\\\" <# \" >/dev/null\nf=\"${CLAUDE_PLUGIN_ROOT}/hooks/secret-guard.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) . \"$f\" ;; *) bash \"$f\" ;; esac || true\nexit\n: <<'PS'\n#> > $null\n& \"${CLAUDE_PLUGIN_ROOT}/hooks/win/secret-guard.ps1\"\n<#\nPS\n#>",
++            "command": "echo \"\\\" <# \" >/dev/null\nf=\"${CLAUDE_PLUGIN_ROOT}/hooks/secret-guard.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) trap 'exit 0' EXIT; . \"$f\" ;; *) bash \"$f\" ;; esac || true\nexit\n: <<'PS'\n#> > $null\n& \"${CLAUDE_PLUGIN_ROOT}/hooks/win/secret-guard.ps1\"\n<#\nPS\n#>",
+             "timeout": 30,
+             "onFailure": "continue"
+           },
+diff --git a/plugin/hooks/secret-guard.sh b/plugin/hooks/secret-guard.sh
+index fe617e4d..fbe6d12d 100755
+--- a/plugin/hooks/secret-guard.sh
++++ b/plugin/hooks/secret-guard.sh
+@@ -8,8 +8,8 @@
+ #   CLAUDE.local.md and Claude Code's own memory, <home>/.claude/projects/<project>/memory/.
+ # It denies by printing a JSON decision and always exits 0, so nothing that goes
+ # wrong inside the guard (a bad copy of this file, a missing program) can stop real
+-# work: the call just goes through. One exception, in hooks.json: a file edit in <home>/.claude/rules/ or self-improve/notes/
+-# is stopped when this script does not start, ends with an error or takes over 30 seconds. It never prints the secret.
++# work: the call just goes through. One exception, in hooks.json: a file edit in <home>/.claude/rules/, in self-improve/notes/ or of a CLAUDE.local.md
++# is stopped when this script does not start, does not get to its end or takes over 30 seconds. It never prints the secret.
+ #
+ # Speed matters: this runs before every file write and shell command. Starting a
+ # program is slow on Windows (Git Bash), and so is reading a pipe with bash's own
+@@ -876,9 +876,10 @@ if [ "${1:-}" = "--self-test" ]; then
+ fi
+ 
+ read_input
++DONE=0; [ "${1:-}" = --signed ] && DONE=42      # hooks.json asks so for a file edit in the notes folders or of a CLAUDE.local.md, and takes any other end, a quiet one too, for no answer
+ # Fast path: most calls never mention these files.
+ names_record() { local r t="${INPUT#*\"tool_input\"}"; shopt -s nocasematch; [[ $t == *.jsonl* && $t == *.claude*projects* ]]; r=$?; shopt -u nocasematch; return $r; }      # a record of Claude Code's; that of the session itself stands in front of the tool's input in every call
+-in_scope "$INPUT" any || [[ $INPUT =~ si\.sh.*(note|undo|agent-save|prompt)|agent-notes\.sh ]] || names_record || exit 0
++in_scope "$INPUT" any || [[ $INPUT =~ si\.sh.*(note|undo|agent-save|prompt)|agent-notes\.sh ]] || names_record || exit "$DONE"
+ [[ $INPUT != *'"session_id"'* ]] || LATE_AT=15      # a call of Claude Code. The same number: lib/own.sh, win/secret-guard.ps1, win/own.ps1. The other 15 seconds are for the start of the shell and the last step
+ guard
+ if [ $? -eq 2 ]; then
+@@ -887,4 +888,4 @@ elif [[ $INPUT == *'"session_id"'* ]] && ask_mode; then      # lines the user to
+   printf '%s' "$INPUT" | bash "${BASH_SOURCE[0]%/*}/si.sh" own-edit "$SECONDS" 2>/dev/null ||
+     printf '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"%s"}}\n' "self-improve: not run. Ask mode is on, and the check for lines the user told did not answer. Try once more; if it stays so, tell the user in one line: /self-improve:doctor finds the cause."
+ fi
+-exit 0
++exit "$DONE"

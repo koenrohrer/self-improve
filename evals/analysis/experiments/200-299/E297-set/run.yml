@@ -1,0 +1,39 @@
+  quiet-guard:      # the guard ends without having looked, in the real app and without it. dev/drafts/quiet-guard/plan.md
+    name: quiet-guard ${{ matrix.machine }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {machine: ubuntu-24.04, os: ubuntu-24.04}
+          - {machine: ubuntu-26.04, os: ubuntu-26.04}
+          - {machine: macos-15, os: macos-15}
+          - {machine: windows git-bash, os: windows-2025}
+          - {machine: windows powershell-7, os: windows-2025}
+          - {machine: windows powershell-5.1, os: windows-2025}
+          - {machine: ubuntu old-app, os: ubuntu-24.04, app: "@2.1.290"}      # before onFailure
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    env: {PYTHONUTF8: "1", R_COMMIT: "49e7a2d3", V_COMMIT: "fa732c9d", SEEDS: "9701 9702 9703"}
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
+      - shell: bash
+        run: |
+          mkdir ../r ../v && git archive $R_COMMIT plugin | tar -xf - -C ../r && git archive $V_COMMIT plugin dev .claude-plugin | tar -xf - -C ../v
+          cp dev/drafts/quiet-guard/probe.py ../quiet-guard.py; cp dev/drafts/quiet-guard/scripts.py ../quiet-scripts.py
+          npm install -g @anthropic-ai/claude-code${{ matrix.app }} && claude --version
+      - if: startsWith(matrix.machine, 'windows powershell')
+        shell: pwsh
+        run: |
+          foreach ($d in 'C:\Program Files\Git', 'C:\Program Files (x86)\Git', 'C:\msys64', 'C:\cygwin64') { if (Test-Path $d) { Rename-Item $d ($d + '.away') } }
+          $wsl = 'C:\Windows\System32\bash.exe'
+          if (Test-Path $wsl) { takeown /f $wsl | Out-Null; icacls $wsl /grant 'Administrators:F' | Out-Null; Rename-Item $wsl 'bash.exe.away' }
+      - if: matrix.machine == 'windows powershell-5.1'
+        shell: powershell
+        run: Rename-Item 'C:\Program Files\PowerShell\7' '7.away'
+      - if: runner.os == 'Windows'
+        shell: powershell
+        run: cd ../v; foreach ($s in $env:SEEDS.Split(' ')) { $env:SEED = $s; python -I ../quiet-scripts.py ../r/plugin ../v/plugin; python -I ../quiet-guard.py ../r/plugin ../v/plugin }
+      - if: runner.os != 'Windows'
+        env: {OLD_APP: "${{ matrix.app }}"}
+        run: cd ../v && for s in $SEEDS; do export SEED=$s; python3 -I ../quiet-scripts.py ../r/plugin ../v/plugin; python3 -I ../quiet-guard.py ../r/plugin ../v/plugin; done
