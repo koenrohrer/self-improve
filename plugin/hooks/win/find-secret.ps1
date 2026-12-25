@@ -168,12 +168,20 @@ $ROpens = Rx '(?:[:=][ \t\n\r\f\v]{0,2}|[ \t\n\r\f\v](?:is|-)[ \t\n\r\f\v]|(?i:k
 function UnwrapRound([string]$t) {      # the same for a generated value that opens a round bracket behind ":", "=", "is", " - " or the name of a secret, as in the bash script
   if (-not $RWords.IsMatch($t)) { return $t }
   $out = New-Object Text.StringBuilder $t; $names = $RWords.Matches($t); $j = 0; $skip = " `t`n`r`f`v(".ToCharArray()
-  foreach ($m in $ROpens.Matches($t)) {
+  $all = $ROpens.Matches($t); $next = 0; $far = $false
+  while ($true) {
+    if ($far) {      # too far behind this name, and so is each bracket before the next name: the first one behind that is looked up by halves, for a step costs time and a long log has very many
+      $far = $false; if ($j + 1 -ge $names.Count) { break }
+      $stop = $names[$j + 1].Index; $hi = $all.Count
+      while ($next -lt $hi) { $k = ($next + $hi) -shr 1; $m = $all[$k]; if ($m.Index + $m.Length -gt $stop) { $hi = $k } else { $next = $k + 1 } }
+    }
+    if ($next -ge $all.Count) { break }
+    $m = $all[$next]; $next++
     # only a name on its own line or the one before counts, and the nearest one is the first to do so: most brackets of a long log are done with here
     while ($j + 1 -lt $names.Count -and $names[$j + 1].Index -lt $m.Index + $m.Length) { $j++ }
     $x = $names[$j]; if ($x.Index -ge $m.Index + $m.Length) { continue }
-    $k = $m.Index - $x.Index - $x.Length; if ($k -gt 600) { continue }
-    if ($k -gt 0) { $o = $t.Substring($x.Index + $x.Length, $k); $k = $o.IndexOf([char]10); if ($k -ge 0 -and $o.Substring($k).Trim($skip).Length -gt 8) { continue } }
+    $k = $m.Index - $x.Index - $x.Length; if ($k -gt 600) { $far = $true; continue }
+    if ($k -gt 0) { $o = $t.Substring($x.Index + $x.Length, $k); $k = $o.IndexOf([char]10); if ($k -ge 0 -and $o.Substring($k).Trim($skip).Length -gt 8) { $far = $true; continue } }
     $v = $m.Groups[1].Value; $at = $m.Index + $m.Length; $e = $t.IndexOfAny([char[]]'()', $at)
     if ($e -lt 0 -or $t[$e] -ceq '(' -or -not (Test-Generated $v '>')) { continue }
     $s = $x.Index; if ($s -and $t[$s] -ceq "`n") { $s++ }; if ($s) { $s = $t.LastIndexOf([char]10, $s - 1) + 1 }; $s = [Math]::Max($s, $at - 1000)      # from the line of that name on: only the last 200 letters count
@@ -216,7 +224,9 @@ function Find-InLine([string]$t) {
     $rest = After $rest $x.Value
   }
   if ($RAssignName.IsMatch($t)) {
+    $eq = $t.Contains('='); $quote = $t.Contains('"') -or $t.Contains("'")
     for ($f = 0; $f -lt 4; $f++) {
+      if (($f -ge 2 -and -not $eq) -or ($f -eq 0 -and -not $quote)) { continue }      # the last two begin with NAME=, the first needs a quote
       $rest = $t
       while (($x = $RAssign[$f][0].Match($rest)).Success) {
         if (Test-Late) { return $script:Late }
@@ -241,7 +251,7 @@ function Find-InLine([string]$t) {
 # ---------- the rules for a text ----------
 $NA = '(^|[^A-Za-z0-9])'
 $Fixed = @(      # what has to be in the text before the pattern is tried, the pattern, the kind
-  @('PRIVATE KEY', '-----BEGIN [A-Z ]*PRIVATE KEY( BLOCK)?-----', 'a private key'), @('A', ($NA + '(AKIA|ASIA)[0-9A-Z]{16}([^A-Za-z0-9]|\z)'), 'an AWS access key'),
+  @('PRIVATE KEY', '-----BEGIN [A-Z ]*PRIVATE KEY( BLOCK)?-----', 'a private key'), @('IA', ($NA + '(AKIA|ASIA)[0-9A-Z]{16}([^A-Za-z0-9]|\z)'), 'an AWS access key'),
   @('_', ($NA + '(gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,})'), 'a GitHub token'), @('xox', ($NA + 'xox[abeprs]-[A-Za-z0-9-]{10,}'), 'a Slack token'),
   @('AIza', ($NA + 'AIza[0-9A-Za-z_-]{30,}'), 'a Google API key'), @('eyJ', ($NA + 'eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{6,}'), 'a signed token (JWT)'),
   @('k_', ($NA + '(sk|pk|rk)_(live|test|prod)_[A-Za-z0-9]{10,}'), 'an API key'), @('', ($NA + '(glpat-[A-Za-z0-9_-]{20,}|hf_[A-Za-z0-9]{30,}|npm_[A-Za-z0-9]{30,})'), 'an access token'),
@@ -277,8 +287,8 @@ function Find-Secret([string]$t) {      # the kind of secret found, or ''
   if ($t.IndexOfAny('<{'.ToCharArray()) -ge 0 -and $t.IndexOfAny('>}'.ToCharArray()) -ge 0) { $t = Unwrap $t }
   if ($t.Contains('(')) { $t = UnwrapRound $t }
 
-  $rest = $t
-  while (($x = $RSk.Match($rest)).Success) { if ($x.Groups[3].Value -match '[0-9]') { return 'an API key' }; $rest = After $rest $x.Value }
+  $rest = $t      # first asked for the fixed letters in it, as in the bash script: that costs next to nothing, and a pattern over a long text does
+  while ($t.Contains('k-') -and ($x = $RSk.Match($rest)).Success) { if ($x.Groups[3].Value -match '[0-9]') { return 'an API key' }; $rest = After $rest $x.Value }
   $rest = $t
   while (($x = $RBearer.Match($rest)).Success) { $v = $x.Groups[2].Value; if ((Test-Random $v) -and -not (Test-Placeholder $v)) { return 'a bearer token' }; $rest = After $rest $x.Value }
   $rest = $t
@@ -295,7 +305,7 @@ function Find-Secret([string]$t) {      # the kind of secret found, or ''
     $rest = After $rest $m
   }
   if ($RNkey.IsMatch($t)) { return 'an NKEY seed' }
-  if ($RNtlm.IsMatch($t)) { return 'an NTLM token' }
+  if ($t.Contains('TlRMTVNTUAA') -and $RNtlm.IsMatch($t)) { return 'an NTLM token' }
 
   if ($RLineWord.IsMatch($t)) {
     foreach ($ln in $t.Split([char]10)) {
@@ -325,6 +335,10 @@ function Find-Secret([string]$t) {      # the kind of secret found, or ''
 
 function Find-InParts([string]$t) {      # part after part, so that the time grows with the length and not with its square; the same parts as in the bash script
   $n = $t.Length; $at = 0
+  if ($n -gt 30000) {      # the two that read all of a long text are built once more as programs: some milliseconds, and each reading takes half the time or less
+    $o = $RWords.Options -bor [Text.RegularExpressions.RegexOptions]::Compiled
+    $RWords = New-Object Text.RegularExpressions.Regex($RWords.ToString(), $o, $RWords.MatchTimeout); $RLineWord = New-Object Text.RegularExpressions.Regex($RLineWord.ToString(), $o, $RLineWord.MatchTimeout)
+  }
   while ($true) {
     $part = $t.Substring($at, [Math]::Min(6000, $n - $at)); $next = $n
     if ($at + 6000 -lt $n) {
