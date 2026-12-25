@@ -1,6 +1,6 @@
 # Experiment 330: does somebody who looks for a note find it on the notes page, and change or remove it?
 
-**Written on 2026-12-25, before the count. By script, no session with a model.** It gives the notes page its first value on `dev/SCOREBOARD.md` and tries one change. (If 330 is taken when this is joined, it gets the next free number.)
+**Written on 2026-12-25, before the count, and changed once before it: short words (below). By script, no session with a model.** It gives the notes page its first value on `dev/SCOREBOARD.md` and tries one change. (If 330 is taken when this is joined, it gets the next free number.)
 
 **The searcher is a script, not a person.** It knows words of the note and types them. It cannot show whether a real person understands the page, thinks of such words, or trusts it. That still needs somebody to watch (row 21).
 
@@ -15,7 +15,9 @@ The page of 0.2.137 in a browser, with 31, 125 and 365 made-up notes, at 1280 x 
 
 ## The change
 
-`variant.patch`, in `dev/notes-page.src.html` and the built template. What is typed is looked for as it stands, as today. **Only when nothing has it like that**, each word is looked for by itself: a note has to have all of them, in any order, and the ending of a long word may differ (deploy, deploys). Wherever 0.2.137 finds something, the result stays the same.
+`variant.patch`, in `dev/notes-page.src.html` and the built template. What is typed is looked for as it stands, as today. **Only when nothing has it like that**, each word is looked for by itself: a note has to have all of them, in any order, and the ending of a long word may differ (deploy, deploys). A word of up to three letters counts only where a word starts: "ops" is found in "ops-team" and "PROD_OPS", not in "stops". Wherever 0.2.137 finds something, the result stays the same.
+
+**The rule for short words was added after the plan was first on `main`** (`63dd6f6`) and before any count. The join had found that such a word also counted inside longer ones. The practice notes alone were used for it: without the rule 40 of 240 searches with a short word showed notes that have it only inside another word, up to 16 of them; with it none.
 
 Tried on the practice notes and dropped: without the endings (98 instead of 110 of 114 below), and always word by word (it lost 88 of the results that 0.2.137 shows on the screen, with phrases like "use the").
 
@@ -33,6 +35,8 @@ What is typed, for each note, drawn by the seed:
 | two words | two words of the note in any order | the easy case. The change finds these almost by definition |
 | topic and word | the topic's name and a word | |
 | any words | the two longest words of such a request, also if the note does not have them | the hard case; reported, no condition |
+| short word | a word of the note with up to three letters, often a small one like "the", and a longer one | the gap found at the join |
+| small words | two such words, some broken off after one letter | what stands there while somebody is still typing; reported, no condition |
 | one word, as written | one word; two words side by side | must not get worse |
 | nowhere | a word of a note and one that is in no note | must show nothing |
 
@@ -44,40 +48,44 @@ r: the plugin of 0.2.137, `79b41ee`. v: the same with `variant.patch`. If 0.2.13
 
 ## Conditions, fixed before the count
 
-`judge.py` judges 1 to 6. Something missing is a NO. Counted once.
+`judge.py` judges 1 to 7. Something missing is a NO. Counted once.
 
 1. **Found:** of the searches with own words, v has at least 80% on the screen, in each of the four cases (two sizes, two widths), and more than r (exact one-sided test on the pairs, p at most 0.01).
 2. **Nothing lost:** wherever r shows something, v shows as many notes, and the note that was looked for just as well. 0 exceptions.
 3. **Nothing made up:** of 180 searches with a word that is in no note, v shows something in at most 3, in each case.
-4. **No flood:** where r shows nothing and v something, v shows at most 3 notes in the median and never more than 12.
+4. **No flood:** where r shows nothing and v something, v shows at most 3 notes in the median and never more than 12. Short words have a rule of their own (7), small words none.
 5. **The whole way:** v ends with the right files in at least 54 of 60; no wrong file in either arm; typing key by key gives the same as the phrase at once.
 6. **Time:** one input takes v at most 15 ms longer, in the median.
-7. `dev/test_page.py` with `tests.patch` and `dev/test_page_edit.py` pass on v.
+7. **Short words:** no search shows a note that has the short word only inside another word (the probe works that out by itself, with code of its own). Where r shows nothing, v has the note in at least 95%, shows at most 3 notes in the median, and more than 12 in at most 5% of these searches.
+8. `dev/test_page.py` with `tests.patch` and `dev/test_page_edit.py` pass on v.
 
 ## What follows
 
 - The scoreboard gets r's count of own words with 360 notes on a desktop, and "any words" beside it, whatever v does. "By script, not a person" stands with it.
-- All seven hold: the change can go into a later release, with every check of `dev/RELEASING.md` on that commit. One does not: it stays out, and a second try gets other notes.
+- All eight hold: the change can go into a later release, with every check of `dev/RELEASING.md` on that commit. One does not: it stays out, and a second try gets other notes.
 - "any words" shows what is left. If v finds less than half of them, the next try is about what the page says when no note has every word.
 
 ## How to run it
 
-From the top of the repo, about four minutes, no key needed: `python3 dev/drafts/notes-page-find/probe.py <plugin r> <plugin v> out.jsonl`, then `python3 dev/drafts/notes-page-find/judge.py out.jsonl`. With `--trial` it takes the practice notes, and the judge then says that the file is not whole. Needs `playwright` and Chromium. Linux is enough for conditions 1 to 6, because the change is in the page alone.
+From the top of the repo, about five minutes, no key needed: `python3 dev/drafts/notes-page-find/probe.py <plugin r> <plugin v> out.jsonl`, then `python3 dev/drafts/notes-page-find/judge.py out.jsonl`. With `--trial` it takes the practice notes, and the judge then says that the file is not whole. Needs `playwright` and Chromium. Linux is enough for conditions 1 to 7, because the change is in the page alone.
 
-## Trial, on the practice notes
+## Trial, on the practice notes, with the rule for short words
 
 | | r | v |
 |---|---|---|
 | **own words**, in each of the four cases | 14 of 114 | 110 of 114 |
 | two words | 12 of 240 | 240 of 240 |
 | topic and word | 18 of 240 | 238 of 240 |
+| short word, 240 notes, desktop | 12 of 240 | 210 of 240, and 16 more further down the page |
 | any words | 3 of 120 | 34 of 120 |
 | one word, 240 notes, phone | 179 of 240 | 179 of 240 |
 | nowhere: something shown | 0 of 120 | 0 of 120 |
 | the whole way, files right | 2 of 40 | 40 of 40 |
-| one input, desktop and phone | 24 and 34 ms | 25 and 36 ms |
+| one input, desktop and phone | 24 and 35 ms | 26 and 38 ms |
 
-Results of r that v changes: 0 of 2,120. Shown where r shows nothing: 1 note in the median, 4 at most. `test_page.py` 799 of 799 and `test_page_edit.py` 169 of 169 on v. The first of the three new checks in `tests.patch` fails without the change.
+Results of r that v changes: 0 of 2,832. Shown where r shows nothing, without short and small words: 1 note in the median, 4 at most. Short words: 0 searches with a note that does not belong; where r shows nothing, v has the note in 864 of 864, 1 note in the median, 31 at most ("user not"), more than 12 in 22. The limit in condition 7 was set after seeing these numbers. Small words alone: 2 notes in the median with r and 6 with v, 57 and 188 at most. "Any words": in 14 of the 150 searches where v shows something, the note is not among them; the judge prints that number.
+
+`test_page.py` with the new checks 805 of 805 and `test_page_edit.py` 169 of 169 on v. Of the six new checks two fail on r, and "a short word is not found inside a longer one" fails without the rule.
 
 ## What this cannot show
 
@@ -85,5 +93,5 @@ Results of r that v changes: 0 of 2,120. Shown where r shows nothing: 1 note in 
 - Other languages than English, notes with other wording, Safari and Firefox.
 - A phone as people have it: the page is a file on the computer, so the narrow width stands for a narrow window.
 - Finding a note by leafing through the page.
-- Too many notes for short words. The script never types a word of fewer than four letters, and such a word is also found inside a longer one ("ops" in "stops"). Tried at the join, by a copy of the search in Python on the practice notes: of 99 searches with a short word and another word of the same note, 7 also showed a note that has the short word only inside another word, 6 notes at most. Searches made only of small words, such as "i m", showed up to 207 of 240; no condition would notice that.
-- Whether what is shown is the right note, where only wrong ones are shown. Condition 4 counts how many are shown, not which. On the practice notes that was 3 of the 32 "any words" searches that showed something, and none of the other kinds.
+- Whether many notes for small words alone ("a to" shows most of them) bother anybody. That comes from words nobody looks for, or from half a phrase, and the last letters settle it. No condition looks at it; the judge prints it.
+- Whether what is shown is the right note, where only wrong ones are shown. Condition 4 counts how many are shown, not which. The judge prints how often that happens with "any words"; no condition looks at it.

@@ -17,6 +17,11 @@ NOTES = {s: load(s, "notes.json") for s in FOLDERS}
 tell = lambda text: list(dict.fromkeys(w for w in re.findall(r"[a-z0-9][a-z0-9-]*[a-z0-9]", text.lower()) if len(w) >= 4 and w not in FILLER))
 
 
+def starts(short, text):
+    """Is there a word in the text that begins with the short one? Worked out here, apart from the page's own code."""
+    return any(w.startswith(short) for w in re.split(r"[^a-z0-9]+", text.lower()))
+
+
 def akin(a, b):
     """The same word in another form, as a reader would say: one begins the other, or the first five letters agree."""
     return a.startswith(b) or b.startswith(a) or (len(a) > 5 and len(b) > 5 and a[:5] == b[:5])
@@ -24,12 +29,16 @@ def akin(a, b):
 
 def phrases(s):
     """(kind, topic, number of the note, what is typed). Each note gets its phrases from the seed; the words of `own` come from requests that a model wrote for other experiments."""
-    out, rnd = [], random.Random(f"{SEED}-{s}")
+    out, rnd, few = [], random.Random(f"{SEED}-{s}"), random.Random(f"{SEED}-{s}-short")
     for topic, notes in NOTES[s].items():
         for i, text in enumerate(notes):
             words = tell(text); two = rnd.sample(words, 2); at = text.lower().split(); k = rnd.randrange(len(at) - 1)
             out += [("two words", topic, i, " ".join(two)), ("topic and word", topic, i, f"{topic} {rnd.choice([w for w in words if w not in topic])}"),
                     ("one word", topic, i, rnd.choice(words)), ("as written", topic, i, " ".join(at[k:k + 2]))]
+            small = [w for w in dict.fromkeys(re.findall(r"[a-z0-9]+", text.lower())) if len(w) < 4]
+            if small:
+                w = few.choice(small); out.append(("short word", topic, i, " ".join(few.sample([w, few.choice(words)], 2))))
+            if len(small) > 1: out.append(("small words", topic, i, " ".join(x[:few.choice((1, 3))] for x in few.sample(small, 2))))      # as somebody types them, some broken off after a letter
     for a in load(s, "same-words.json"):
         note = tell(NOTES[s][a["topic"]][a["note"]] + " " + a["topic"]); own = [w for w in tell(a["request"]) if any(akin(w, n) for n in note)][:3]
         if len(own) > 1: out.append(("own words", a["topic"], a["note"], " ".join(own)))
@@ -64,8 +73,8 @@ class Home:
 
 COPY = "window.__copied = []; Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: t => { window.__copied.push(t); return Promise.resolve(); } } });"
 LOOK = """want => { const rows = [...document.querySelectorAll('.row')].filter(d => d.offsetParent), at = rows.findIndex(d => { const f = d.querySelector('.row-fact'); return f && f.textContent === want; });
-  if (at < 0) return [rows.length, false, false]; const b = rows[at].querySelector('.row-fact').getBoundingClientRect(), bar = document.querySelector('.tools').getBoundingClientRect().bottom;
-  return [rows.length, true, b.top >= bar - 1 && b.bottom <= innerHeight + 1]; }"""
+  if (at < 0) return [rows.length, false, false, rows.map(d => d.dataset.text)]; const b = rows[at].querySelector('.row-fact').getBoundingClientRect(), bar = document.querySelector('.tools').getBoundingClientRect().bottom;
+  return [rows.length, true, b.top >= bar - 1 && b.bottom <= innerHeight + 1, rows.map(d => d.dataset.text)]; }"""
 
 
 def opened(b, home, screen):
@@ -90,8 +99,9 @@ def search(job):
         b = pw.chromium.launch(args=["--no-sandbox"]); pg = opened(b, home, screen)
         for s in sets:
             for kind, topic, i, phrase in phrases(s):
-                n, there, seen = put(pg, phrase, NOTES[s][topic][i] if topic else "")
-                rows.append({"part": "search", "arm": arm, "notes": len(sets) * 120, "screen": screen, "set": s, "kind": kind, "topic": topic, "note": i, "typed": phrase, "shown": n, "there": there, "seen": seen})
+                n, there, seen, texts = put(pg, phrase, NOTES[s][topic][i] if topic else "")
+                rows.append({"part": "search", "arm": arm, "notes": len(sets) * 120, "screen": screen, "set": s, "kind": kind, "topic": topic, "note": i, "typed": phrase, "shown": n, "there": there, "seen": seen,
+                             "wrong": sum(phrase not in x and not all(starts(w, x) for w in phrase.split() if len(w) < 4) for x in texts) if kind in ("short word", "small words") else 0})
         b.close()
     home.close(); return rows
 
@@ -104,7 +114,7 @@ def tasks(job):
         b = pw.chromium.launch(args=["--no-sandbox"])
         for n, (_, topic, i, phrase) in enumerate(todo):
             home = Home(Path(plugin), [s]); pg = opened(b, home, screen); before = home.lines(); text = NOTES[s][topic][i]; op = ("change", "remove")[n % 2]; new = "The new rule for this is written down in handbook chapter seven."; why = ""
-            typed(pg, phrase); _, there, seen = pg.evaluate(LOOK, text)
+            typed(pg, phrase); _, there, seen, _ = pg.evaluate(LOOK, text)
             if not seen: why = "the note is not on the screen"
             else:
                 row = pg.locator(".row:not(.hidden)", has=pg.locator(".row-fact", has_text=text)).first; row.locator("summary").click(); row.get_by_role("button", name="Change" if op == "change" else "Remove", exact=True).click()
