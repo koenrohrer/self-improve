@@ -9,14 +9,16 @@
 # settings keeps a topic loaded.
 STOP_WORDS=' about above after again always also another before being below between both cannot could does doing done down during each either every from have having here into just like more most must need needs never only other over same should some such than that their them then there these they this those through under until very were what when where which while with without would your will goes gets only uses used using make makes made named name names called lives comes come holds hold file files line lines told user found claude check repo repos rule rules '
 topic_keys() {  # topic_keys FILE TOPIC -> KEYS = up to 10 telling words from the file's notes, NFACTS = how many notes
-  local line w n low picked seen=" $2 ${2//-/ } "
+  local line w n=0 low facts="" picked seen=" $2 ${2//-/ } "
   KEYS=""; NFACTS=0
   read_lines "$1"
   for line in "${L[@]}"; do
     is_fact "$line" || continue
     NFACTS=$((NFACTS + 1))
-    fact_text "$line"
-    if (( BASH_VERSINFO[0] >= 4 )); then low="${FT,,}"; else low="$(printf '%s' "$FT" | tr '[:upper:]' '[:lower:]')"; fi
+    fact_text "$line"; facts+="$FT"$'\n'
+  done
+  if (( BASH_VERSINFO[0] >= 4 )); then facts="${facts,,}"; else facts="$(printf '%s' "$facts" | tr '[:upper:]' '[:lower:]')"; fi      # once for the file: each start of tr takes some 3 ms
+  while IFS= read -r low; do
     low="${low//[^a-z0-9_]/ }"
     picked=0
     for w in $low; do
@@ -26,13 +28,17 @@ topic_keys() {  # topic_keys FILE TOPIC -> KEYS = up to 10 telling words from th
       # the singular and the plural of one word are one word: keeping both spends two of the ten on it, and a
       # request that holds it once would count as holding two of the topic's words
       [[ $seen == *" ${w}s "* || $seen == *" ${w%s} "* ]] && continue
-      seen+="$w "; KEYS+="${KEYS:+ }$w"; picked=$((picked + 1))
+      seen+="$w "; KEYS+="${KEYS:+ }$w"; picked=$((picked + 1)); n=$((n + 1))
+      [ "$n" -ge 10 ] && break 2
       [ "$picked" -ge 3 ] && break
     done
-  done
-  n=0; low=""
-  for w in $KEYS; do n=$((n + 1)); [ "$n" -le 10 ] && low+="${low:+ }$w"; done
-  KEYS="$low"
+  done <<< "$facts"
+}
+told_follow() {  # told.cache holds told lines word for word: when one of the files it was made from has changed or is gone it is emptied, and the next request that needs it fills it
+  local cache="$SI/told.cache" line="" f IFS='|'
+  [ -s "$cache" ] || return 0
+  IFS= read -r line < "$cache"
+  set -f; for f in $line; do [ -f "$f" ] && ! newer "$f" "$cache" || { : > "$cache"; break; }; done 2>/dev/null; set +f
 }
 write_index() {  # rewrite the index of topics that are not loaded; no such topics, no index
   # The index loads in every session too, so it has a bound of its own: the topics written most recently get
