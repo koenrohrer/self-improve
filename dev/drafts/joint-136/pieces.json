@@ -1,0 +1,24 @@
+{
+ "branch": "ci/stack-136-1",
+ "kind": "rehearsal",
+ "pieces": {
+  "287": {
+   "draft": "adapters-17",
+   "seeds": "11 12 13",
+   "args": [],
+   "env": {}
+  },
+  "288": {
+   "draft": "said-beside",
+   "seeds": "11 12 13",
+   "args": [],
+   "env": {}
+  },
+  "289": {
+   "draft": "own-messages",
+   "seeds": "11 12 13",
+   "args": [],
+   "env": {}
+  }
+ }
+}
