@@ -2,8 +2,12 @@
 # self-improve helper: the plugin's deterministic bookkeeping, so Claude does not have to do it.
 #
 #   si.sh session-start          SessionStart hook (JSON on stdin): first-run welcome, state file, upkeep
+#   si.sh rules                  the other SessionStart hook: the standing rules, the short ones or the long ones
+#   si.sh subagent               SubagentStart hook (JSON on stdin): the line that sends a subagent to the notes
 #   si.sh prompt                 UserPromptSubmit hook (JSON on stdin): a reminder, only when the request calls for one
 #   si.sh page-refresh          Stop hook (JSON on stdin): rebuild the notes page when what it shows has changed
+#   si.sh tool-failed            PostToolUseFailure hook (JSON on stdin): the first failed command of a turn, with a reminder
+#   si.sh pre-compact            PreCompact hook: what the summary has to keep
 #   si.sh page [--open] [dir]    build the notes page now (notes-page skill)
 #   si.sh page-edit              apply the edits from the notes page that the prompt hook had no time for
 #   si.sh try-skill NAME ...    run a drafted skill's steps once in a throwaway copy, then keep it
@@ -11,6 +15,8 @@
 #   si.sh pause|resume <session> pause or resume saving for one session
 #   si.sh repo-off|repo-on [dir] switch saving off or on for one repo
 #   si.sh repo-notes [dir]       say whether CLAUDE.local.md may be written in this repo, and make git ignore it
+#   si.sh own-memory [dir]       where Claude Code's own memory of this repo is, and whether it is on
+#   si.sh note <topic|repo> ...  save, reword or remove a note, the facts on stdin (capture-knowledge skill); history [N] lists the changes, undo [ID] takes one back
 #   si.sh agents on|save|off <app>   give new sessions of another app (lib/apps/) the saved notes, read only or with saving (settings skill); agents status
 #   si.sh agent-start <app>        that app's session start hook (JSON on stdin): the notes, in the app's own format
 #   si.sh agent-save <app> <topic> [--replace PART | --remove PART] [--ok]   a save from there, the fact on stdin
@@ -21,8 +27,10 @@
 #   si.sh sync on <folder>|off|status|now|keep   the same notes on more than one computer, through a folder the user names (settings skill)
 #   si.sh stale [dir]            the notes that may be out of date, each with what speaks against it (notes-cleanup skill)
 #   si.sh told [dir]             for each "told by user" line, the lines of this repo that use the same words (notes-cleanup skill)
+#   si.sh sessions [--days N]    what the user typed in recent sessions (look-back skill)
 #   si.sh import [save ...]      what CLAUDE.md and the rule files of other tools already say, as a numbered list; saves the chosen numbers (learn-repo skill)
 #   si.sh team-update            bring the team's shared notes up to date now (settings skill); with company_update on, every session start does it in the background
+#   si.sh team-news <session>    what the team changed in its shared notes while this session was open; the prompt hook calls it
 #   si.sh --self-test            check the helpers
 #   si.sh --speed                time one prompt hook call on this machine
 #
@@ -70,6 +78,7 @@ OWN_UNREAD='The record of this session could not be read to its end, so their an
 HAVE_INPUT=
 BARE_NOTES=
 INK=$'[^ \t\r\n\v\f]'     # in a pattern: the last character of a text. Not [^[:space:]]: with no language set, =~ in Git Bash takes the single byte A0 for a space, and an a with a grave accent and many other letters end in it
+NO_SAVE='^[[:space:]]*-?[[:space:]]*no_save:[[:space:]]*(.*'"$INK"')[[:space:]]*$'     # a line of the settings that switches saving off for a folder
 
 # ---------- dates (pure bash, no `date` program needed for the arithmetic) ----------
 today() {  # sets T
@@ -82,11 +91,11 @@ is_date() { case "$1" in [0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]) return 0 ;;
 add_days() {  # add_days YYYY-MM-DD N -> sets OUT
   local y=$((10#${1:0:4})) m=$((10#${1:5:2})) d=$((10#${1:8:2})) n=$2
   [ "$m" -le 2 ] && y=$((y - 1))
-  local era=$(( (y >= 0 ? y : y - 399) / 400 ))
+  local era=$(( y / 400 ))
   local yoe=$(( y - era * 400 )) mp=$(( (m + 9) % 12 ))
   local doy=$(( (153 * mp + 2) / 5 + d - 1 ))
   local z=$(( era * 146097 + yoe * 365 + yoe / 4 - yoe / 100 + doy + n ))
-  era=$(( (z >= 0 ? z : z - 146096) / 146097 ))
+  era=$(( z / 146097 ))
   local doe=$(( z - era * 146097 ))
   yoe=$(( (doe - doe / 1460 + doe / 36524 - doe / 146096) / 365 ))
   y=$(( yoe + era * 400 ))
@@ -376,11 +385,11 @@ paused() { # paused SESSION
 repo_off() {  # repo_off DIR -> true when DIR is inside a repo listed as no_save; sets OFF_REPO
   OFF_REPO=""
   [ -n "$1" ] || return 1
-  local line re='^[[:space:]]*-?[[:space:]]*no_save:[[:space:]]*(.*'"$INK"')[[:space:]]*$' here
+  local line here
   local listed off=()
   norm "$1"; here="$N"
   for line in "${SET[@]}"; do
-    if [[ $line =~ $re ]]; then
+    if [[ $line =~ $NO_SAVE ]]; then
       listed="${BASH_REMATCH[1]}"; off+=("$listed"); norm "$listed"
       if [[ $here == "$N" || $here == "$N"/* ]]; then OFF_REPO="$listed"; return 0; fi
     fi
@@ -396,6 +405,12 @@ repo_off() {  # repo_off DIR -> true when DIR is inside a repo listed as no_save
   done
   return 1
 }
+small_model() {  # small_model SESSION MODEL: the marker that a session runs on a small model, set or taken away
+  shopt -s nocasematch
+  if [[ $2 == *haiku* ]]; then mkdir -p "$SI/sessions" 2>/dev/null && : > "$SI/sessions/$1.small" 2>/dev/null
+  else rm -f "$SI/sessions/$1.small" 2>/dev/null; fi
+  shopt -u nocasematch
+}
 clean_id() { ID="${1//[^A-Za-z0-9_-]/}"; ID="${ID:0:80}"; }
 
 FALLBACK_HEAD='self-improve: before ending this turn, apply your self-improvement rules. Act only if one of these happened: a skill you used failed as written; the user asked for a workflow you already did once this session'
@@ -410,8 +425,6 @@ ASKED_YES='and, although this is ask mode, at once: asking you to remember it is
 WELCOME_ASK='so propose saves instead of writing them, unless the reminder on a message says that it is their yes.'
 WELCOME_ANSWER='If the user answers "save automatically", set mode to auto with the settings skill and reply with its one confirmation line. If they answer "keep asking", change nothing and reply with the one line `Keeping ask mode.` Either way, do not repeat the welcome.'
 
-# One self-contained HTML file: the page template with the raw lines of the notes, the log and
-# the personal skills put in as JSON. All parsing happens in the page itself.
 jsub() {  # jsub CHAR TEXT: every CHAR in v becomes TEXT. No pattern replacement: bash 4.2 and older (macOS's
   # /bin/bash 3.2) keep the double quotes written in a replacement and bash 5.2 may read "&" in one, so the
   # text is split at each CHAR instead, which every bash since 3.1 does the same way.
@@ -435,10 +448,6 @@ hook_dir() {  # sets DIR to the project folder of the session whose hook JSON is
   if [ -z "$DIR" ]; then jfield cwd; DIR="${V//\\\\//}"; fi
   DIR="${DIR//\\//}"
 }
-# The "told" command: the looking that a check of told lines needs, done the same way every time. For each "told by
-# user" line of the notes it prints the lines of this repo that use the same words, so that a line the repo now
-# contradicts somewhere it does not name (another time, another name, another number) is in front of the session.
-# It does not judge and it changes nothing. One pass over the repo's text files, whatever the number of lines.
 TOLD_STOP=' about above after again all also always and any are aren because been before being below between both but can cannot could did does doing done down during each either else every for from get gets had has have having here how into its just keep keeps kept like made make makes many may might more most much must need needs never new next none not now off once one only onto other our out over own per same shall should since some such than that the their them then there these they this those through too two under until upon use used uses using very via was way were what when where which while who whom whose why will with within without would yes yet you your told user claude repo repos file files line lines note notes goes before '
 
 told_words() {  # told_words TEXT [lc] -> array KW: the words worth looking for (lower case, endings cut, no repeats, eight at most)
@@ -471,9 +480,6 @@ repo_root() {  # sets R to the repo root of DIR (or DIR itself outside git), for
   R="${R//\\//}"
   while [[ $R == */ && ${#R} -gt 1 ]]; do R="${R%/}"; done
 }
-# Claude Code keeps notes of its own per repo, in <home>/.claude/projects/<project>/memory/, unless it
-# is switched off. The plugin does not write there; it needs to know the folder so that the two stores
-# can be compared, and whether the secret guard watches it (it does not watch a custom folder).
 main_root() {  # main_root DIR -> sets R to the repo's main folder (a worktree gives the repo it belongs to), found without starting git
   local p="${1//\\//}" line
   while [[ $p == */ && ${#p} -gt 1 ]]; do p="${p%/}"; done
@@ -581,5 +587,5 @@ case "${1:-}" in
   own-edit)      read_input; mode_own_edit "${2:-0}" ;;
   --self-test)   self_test ;;
   --speed)       speed_test ;;
-  *) echo "usage: si.sh rules|session-start|prompt|subagent|page-refresh|page|status|pause|resume|repo-off|repo-on|repo-notes|own-memory|told|track|checked|stale|team-update|note|related|history|undo|sessions|--self-test|--speed" >&2; exit 64 ;;
+  *) echo "usage: si.sh <command>; the commands are listed at the top of $SRC" >&2; exit 64 ;;
 esac

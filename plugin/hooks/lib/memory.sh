@@ -1,6 +1,9 @@
 # self-improve helper, one part: where Claude Code's own memory of this repo is. si.sh loads it and says for which commands.
 
 # ---------- Claude Code's own memory (auto memory) ----------
+# Claude Code keeps notes of its own per repo, in <home>/.claude/projects/<project>/memory/, unless it
+# is switched off. The plugin does not write there; it needs to know the folder so that the two stores
+# can be compared, and whether the secret guard watches it (it does not watch a custom folder).
 own_memory() {  # own_memory DIR [TRANSCRIPT]: sets AM (on|off), AM_DIR (the folder for this repo), AM_N (entries), AM_WATCHED (yes|no)
   local dir="${1//\\//}" tp="${2:-}" f buf name c custom=""
   local on='"autoMemoryEnabled"[[:space:]]*:[[:space:]]*(true|false)' where='"autoMemoryDirectory"[[:space:]]*:[[:space:]]*"(([^"\\]|\\.)*)"'
