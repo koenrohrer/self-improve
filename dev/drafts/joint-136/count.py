@@ -5,14 +5,16 @@ Without numbers all experiments that are in the stack. The folder becomes a work
 Everything that changes with the stack is set here, in one place."""
 import json, re, subprocess, sys
 from pathlib import Path
-V = "4be1a3e8"       # the stack: every change, the plugin of all of them. HEAD has to hold the same plugin
+V = "b739495a"       # the stack: every change, the plugin of all of them. HEAD has to hold the same plugin
 OLD = "2f6c770c"     # 0.2.135
 USUAL = {"R_COMMIT": "{r}", "V_COMMIT": "{v}", "[SEEDS]": "[{commas}]"}      # the stand-ins of a run.yml and what comes in their place; {spaces}: the seeds with spaces between
 PIECES = {      # r: the plugin before; draft: the folder in dev/drafts with run.yml and judge.py, as they are in HEAD
     # swap: other stand-ins than USUAL. The key of each job has to begin with e<number>, or the judges take it for a job of the checks. args, env: what the judge gets besides the folder and SEEDS
-    287: dict(draft="adapters-17", r="cb01a6ba", seeds="8841 8842 8843"),      # r: the stack without 287 alone, because its condition 3 wants four files to differ and no other
+    287: dict(draft="adapters-17", r="70872f30", seeds="8841 8842 8843"),      # r: the stack without 287 alone, because its condition 3 names every file that differs
     288: dict(draft="said-beside", r=OLD, seeds="8811 8812 8813"),
     289: dict(draft="own-messages", r=OLD, seeds="8891 8892 8893"),
+    291: dict(draft="silent-guard", r="6d5b6ce3", seeds="9401 9402 9403",      # r: the stack without 291 alone, for its condition 1
+              swap={"  silent-guard:": "  e291-silent:", '"2f6c770c"': '"{r}"', '"f23b6cb5"': '"{v}"', '"9401 9402 9403"': '"{spaces}"'}),
 }
 ROOT = Path(__file__).resolve().parents[3]; Y = ".github/workflows/checks.yml"; HERE = "dev/drafts/joint-136"
 def git(*a, at=ROOT):

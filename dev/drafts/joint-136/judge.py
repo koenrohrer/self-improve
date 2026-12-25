@@ -44,7 +44,7 @@ def checks(tree, logs):
         t = L.get(n, ""); bad = [x for x in re.findall(r"(?m)^\S* ?FAIL (.*)", t) if not x.startswith("changelog:")]
         if "Cleaning up orphan processes" not in t: wrong.append(n + ": no whole log")
         elif "##[error]" in t and (n != "docs" or bad or "FAIL changelog:" not in t): wrong.append(n + ": failed")
-    return len(names), wrong
+    return names, wrong
 def main():
     tree, out = Path(sys.argv[1]).resolve(), Path(sys.argv[2]).resolve(); attempt = int(sys.argv[3]) if sys.argv[3:] else 1; assert attempt in (1, 2), "started again once, not more"; out.mkdir(parents=True, exist_ok=True)
     commit = subprocess.run(["git", "-c", "core.fsmonitor=false", "rev-parse", "HEAD"], cwd=tree, capture_output=True, check=True).stdout.decode().strip(); run = json.loads((tree / "dev/drafts/joint-136/pieces.json").read_text(encoding="utf-8")); logs = out / f"logs-{attempt}"; assert not logs.exists(), f"{logs} is there: each attempt is judged once"
@@ -54,10 +54,10 @@ def main():
     if attempt == 2:
         again = unpack(out / "attempt-2.zip", logs); other = sorted(j for j, b in again.items() if first.get(j) != b); print("other logs in the second attempt: " + (", ".join(j[:-4] for j in other) or "none"))
         for j in other: print(f"  first, {j[:-4]}: " + (" / ".join(re.sub(r"(?m)^\S+Z ", "", x).replace("\n", " ")[:300] for x in re.findall(r"(?m)^\S+Z FAIL .*\n?.*", first.get(j, b"").decode(errors="replace"))[:3]) or "no FAIL line"))      # to be read: only a limit on time in code the change does not touch allows a second attempt
-        own = [j[:-4] for j in other if re.match(r"e\d", j)]
+        names = checks(tree, logs)[0]; own = [j[:-4] for j in other if j[:-4] not in names]
         if own: sys.exit("NOT: the experiments' own jobs get no second go: " + ", ".join(own))
     (logs / "jobs.json").write_bytes((out / f"jobs-{attempt}.json").read_bytes())
-    n, wrong = checks(tree, logs); print(f"{run['kind']}, jobs of the checks: {n - len(wrong)} of {n}" + (", wrong: " + " | ".join(wrong) if wrong else "")); bad = []
+    names, wrong = checks(tree, logs); n = len(names); print(f"{run['kind']}, jobs of the checks: {n - len(wrong)} of {n}" + (", wrong: " + " | ".join(wrong) if wrong else "")); bad = []
     for e, p in run["pieces"].items():
         q = subprocess.run([sys.executable, "-I", str(tree / "dev/drafts" / p["draft"] / "judge.py"), str(logs), *p["args"]], capture_output=True, env={**os.environ, "SEEDS": p["seeds"], **p["env"]}); said = q.stdout.decode(errors="replace") + q.stderr.decode(errors="replace")
         holds = q.returncode == 0 and said.rstrip().endswith("ALL HOLD") and "condition 1: yes" in said and not wrong; bad += [] if holds else [e]

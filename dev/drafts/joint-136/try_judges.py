@@ -41,9 +41,12 @@ if "288" in PIECES:
 if "289" in PIECES:
     j = f"e289-lock (windows-2025, powershell, {seed('289')})"
     FAULTS += [("289: v refuses an agreed one", line(j, "lock", lambda d: d.update({"refused all the same": 1}), arm="v"), {"289"}), ("289: slow", line(j, "times", lambda d: d["v less r, ms"].update({k: 301 for k in d["v less r, ms"]})), {"289"}), ("289: another seed", text(j, lambda t: t.replace(f'"seed": {seed("289")}', '"seed": 4')), {"289"})]
+if "291" in PIECES:
+    j = "silent-guard windows powershell-5.1"; s = int(seed("291"))
+    FAULTS += [("291: a third file differs", line(j, "files", lambda d: d["changed"].append("hooks/si.sh")), {"291"}), ("291: the guard is slow", text(j, lambda t: re.sub(r'(\{"part": "ordinary".*?"v": \{"edits": \d+, "ms": )[\d.]+', r"\g<1>9999", t)), {"291"})]
 def with_(f): l, e = dict(LOGS), {}; f(l, e); return l, e
 got = [("all is well", judged((dict(LOGS), {})), set(), 0), *[(n, judged(with_(f)), want, 1) for n, f, want in FAULTS]]
-failed = with_(FAULTS[0][1]); own = next(j for j in LOGS if re.match(r"e\d", j))
+failed = with_(FAULTS[0][1]); own = next(j for j in LOGS if re.match(r"silent-guard |e\d", j))
 got += [("second attempt, the check passes", judged(failed, (dict(LOGS), {})), set(), 0), ("second attempt, it fails again", judged(failed, failed), ALL, 1), ("second attempt, an experiment's own job ran again", judged(failed, with_(text(own, lambda t: t + "again\n"))), set(), 1)]
 wrong = [(n, f"wanted NO for {sorted(want) or 'none'} and {end}, got {sorted(no)} and {rc}", said[-600:]) for n, (no, rc, said), want, end in got if (no, rc) != (want, end)]
 for x in wrong: print("WRONG", *x)
