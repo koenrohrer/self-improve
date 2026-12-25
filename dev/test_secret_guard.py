@@ -5,7 +5,7 @@ Each case builds the JSON a PreToolUse hook receives and pipes it to the script.
 The script must always exit 0; it denies a call by printing a JSON decision. In the
 tables below 2 means "must be denied" and 0 means "must be allowed". All keys are fake.
 """
-import json, os, subprocess, sys, tempfile, time
+import json, os, re, subprocess, sys, tempfile, time
 from pathlib import Path
 BASH = "/bin/bash" if os.name != "nt" else os.environ.get("TEST_BASH", r"C:\Program Files\Git\bin\bash.exe")      # on Windows the bash Claude Code uses: Git's
 PBASH = "bash" if os.name != "nt" else BASH                  # the one on the PATH; on Windows that would be the starter of its Linux
@@ -286,7 +286,7 @@ def run(data, home=None, raw=None, indent=None, env_extra=None, script=None):
     text = raw if raw is not None else json.dumps(data, indent=indent)
     try:
         p = subprocess.run([BASH, str(script or GUARD)], input=text, capture_output=True, text=True, env=env, timeout=30)
-    except subprocess.TimeoutExpired:      # the hook's own limit is 10 s
+    except subprocess.TimeoutExpired:      # as long as Claude Code waits
         return -1, "no answer in 30 s"
     EXITS.append(p.returncode)
     denied = False
@@ -477,11 +477,17 @@ def main():
         if code != want or dt > 5:
             fails += 1; print(f"FAIL large input, {name}: wanted {want}, got {code} in {dt:.1f}s")
 
-    # a text that cannot be checked before the hook is stopped is refused, not let through (experiment 193)
-    t1 = time.time(); r = subprocess.run([BASH, str(GUARD)], input=json.dumps(payload("Write", file_path=RULES, content="password: <a1b2> " * 24000)), capture_output=True, text=True); dt = time.time() - t1
-    extra += 1
-    if '"deny"' not in r.stdout or "too long to be checked" not in r.stdout or dt > 10:
-        fails += 1; print(f"FAIL a text that takes too long is refused in time: {dt:.1f}s {r.stdout[:120]}")
+    # a text that cannot be checked before the hook is stopped is refused, not let through (experiment 193). Claude Code waits 30 seconds, and its calls get 15; what the plugin saves itself, and other apps, which wait 10, keep 7
+    call = payload("Write", file_path=RULES, content="password: <a1b2> " * 120000)
+    for name, low, high, data in (("in a call of Claude Code", 12, 22, call), ("in a save of the plugin", 0, 10, {k: call[k] for k in ("tool_name", "tool_input")})):
+        t1 = time.time(); r = subprocess.run([BASH, str(GUARD)], input=json.dumps(data), capture_output=True, text=True); dt = time.time() - t1
+        extra += 1
+        if '"deny"' not in r.stdout or "too long to be checked" not in r.stdout or not low < dt < high:
+            fails += 1; print(f"FAIL a text that takes too long, {name}, is refused after {low} to {high} seconds: {dt:.1f}s {r.stdout[:120]}")
+    # one number for Claude Code in the four places that look at the clock, and 7 wherever nothing else is said
+    extra += 1; read = lambda f: (GUARD.parent / f).read_text(encoding="utf-8")
+    got = [re.findall(p, read(f)) for f, p in (("secret-guard.sh", r"\|\| LATE_AT=(\d+)"), ("lib/own.sh", r"SECONDS \+ GONE\)\) -ge (\d+)"), ("win/secret-guard.ps1", r"if \(-not \$App\) \{ \$script:LateAt = (\d+) \}"), ("win/own.ps1", r"OwnSince\)\.TotalSeconds -ge (\d+)"), ("secret-guard.sh", r"; LATE_AT=(\d+)"), ("win/find-secret.ps1", r"(?m)^\$script:LateAt = (\d+)"))]
+    if got != [["15"]] * 4 + [["7"]] * 2: fails += 1; print("FAIL the guard's time limits: 15 in four places, 7 in two:", got)
 
     # Claude Code sends letters as they are, not as \\u00fc, and a terminal sets a language: all of the input has to be read then too (experiment 206)
     utf = {"LANG": "en_US.UTF-8" if sys.platform == "darwin" else "C.UTF-8", "LC_ALL": ""}
