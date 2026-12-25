@@ -594,7 +594,7 @@ mode_own_edit() {  # mode_own_edit SECONDS-GONE, the hook's JSON in INPUT: print
   own_deny "not written. Ask mode is on, and the user told you this line of $name, which would be changed or lost: \"$FT\". It changes only after their answer. If they have not been asked, end your reply with a Proposed: line that gives the old text and the new one, and wait. If they have agreed, use the note command of the capture-knowledge skill with --replace or --remove, --ok and --answer \"<their words>\". Other lines of the file can still be edited."
 }
 own_late() {  # true, with a refusal, when the hook's time is nearly over, or at once with "now"
-  [ -n "${1:-}" ] || [ $((SECONDS + GONE)) -ge 15 ] || return 1      # LATE_AT of secret-guard.sh, which has used GONE of it
+  [ -n "${1:-}" ] || [ $((SECONDS + GONE)) -ge 7 ] || return 1
   own_deny "not run. Ask mode is on, and this is more than could be checked in time for the lines the user told. Do it in smaller parts."
 }
 own_deny() { jstr "self-improve: $1"; printf '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":%s}}\n' "$J"; }

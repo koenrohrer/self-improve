@@ -11,8 +11,7 @@ function Rx([string]$p, [switch]$i) {      # \z where the bash script has $: her
 }
 $script:Late = 'more than could be checked in time'
 $script:Since = [DateTime]::Now            # the hook sets it to the start of the process
-$script:LateAt = 7                         # seconds; secret-guard.ps1 sets 15 for a call of Claude Code
-function Test-Late { return ([DateTime]::Now - $script:Since).TotalSeconds -ge $script:LateAt }
+function Test-Late { return ([DateTime]::Now - $script:Since).TotalSeconds -ge 7 }
 
 $WS = '[ \t\n\r\f\v]'; $NW = '[^ \t\n\r\f\v]'; $BL = '[ \t]'; $QU = '["''`*]'; $VA = '[A-Za-z0-9/+_.=-]{16,}'
 # ---------- small tests on one value ----------
