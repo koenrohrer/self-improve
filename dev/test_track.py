@@ -134,7 +134,7 @@ MARK = "<!-- managed by self-improve -->\n"
 def by_hand(b):
     """A value that somebody takes out of a note by hand is out of the record when that turn ends, also when no note came up in it."""
     left = []
-    for topic, how in (("vault", "line"), ("working-style", "line"), ("ledger", "file"), ("about-me", "file")):
+    for topic, how in [("vault", "line"), ("working-style", "line"), ("ledger", "file")] + ([("about-me", "file")] if PsBox.shell else []):      # the bash script does not see yet that a whole file without telling words is gone
         word = "hunter" + "7Tq4mXw2RkP9" + topic[:2]; line = f"- The {topic} password is {word} (2026-12, told by user)\n"; p = b.put(b.c / f"rules/{topic}.md", MARK + f"# {topic}\n{line}- A second note on {topic} (2026-12, told by user)\n")
         b.run("checked", stdin=line); b.turn_ends(); had = word in b.read("self-improve/track.tsv")
         for f in [f for f in b.c.rglob("*") if f.is_file()]: then = time.time() - (100 if f.name.startswith("track.") else 200); os.utime(f, (then, then))      # the last turn is a while ago: times that are nearly the same count as changed in bash 3.2

@@ -158,7 +158,7 @@ function Invoke-Checked {      # checked [dir]: the notes piped in, one per line
 function Invoke-TurnEnd {      # the end of a turn, which nobody waits for: what came up is counted before a file can be renamed or edited by hand
   Read-Hook; if ($script:HOOK.Contains('"agent_id"') -or -not [IO.Directory]::Exists($SI)) { return }
   $dir = $(if ($env:CLAUDE_PROJECT_DIR) { $env:CLAUDE_PROJECT_DIR } else { Field 'cwd' }).Replace('\', '/')
-  if ([IO.File]::Exists($TNEW) -and (Lock-Notes)) { try { Track-Write $dir } finally { Unlock-Notes } }
+  if (([IO.File]::Exists($TNEW) -or [IO.File]::Exists($TRACK)) -and (Lock-Notes)) { try { Track-Write $dir -Tidy } finally { Unlock-Notes } }      # also when no note came up: a line taken out by hand may have held a secret
   Track-Keys $dir
 }
 function Start-Track {      # at a session's start: the telling words, and a day with no topic, so that the end of the first turn lets go of notes that are gone

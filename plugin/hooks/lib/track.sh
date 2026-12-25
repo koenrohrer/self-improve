@@ -98,7 +98,7 @@ track_keys() {  # the telling words of the topics that ARE loaded, for the promp
   for (( i = 0; i < ${#TF[@]}; i++ )); do
     f="${TF[$i]}"; name="${f##*/}"; name="${name%.md}"
     case "$f" in "$COLD"/*) newer "$f" "$out" && again=1; continue ;; */CLAUDE.local.md) name="$f" ;; esac
-    case "$name" in self-improve-*|working-style|working-style-notes|conventions|conventions-notes|about-me|about-me-notes) continue ;; esac
+    case "$name" in self-improve-*) continue ;; working-style|working-style-notes|conventions|conventions-notes|about-me|about-me-notes) newer "$f" "$out" && again=1; continue ;; esac
     if ! newer "$f" "$out"; then for line in "${old[@]}"; do [ "${line%%$'\t'*}" = "$name" ] && { W+=("$line"); continue 2; }; done; fi
     IFS= read -r line < "$f" || true
     [[ $name == */* || $line == *"$MARK"* ]] || continue
