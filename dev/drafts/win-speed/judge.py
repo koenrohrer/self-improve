@@ -56,5 +56,12 @@ def r50_stopped():
 def r50_quiet(): bad = [f"{sh}, {s}: {n}" for sh in SHELLS for s in SEEDS if (n := folder(sh, s, arm=f"{sh}, v", part="writes")["hooks that failed"])]; return bad, "hooks that failed: " + str(len(bad))
 def r50_ms():
     d = {sh: [folder(sh, s, shell=sh)["an ordinary command"]["v - r, median of pairs"] for s in SEEDS] for sh in SHELLS}; return [f"{sh}: {sorted(x)[len(x) // 2]:+} ms" for sh, x in d.items() if sorted(x)[len(x) // 2] > 30], f"an ordinary command, v less r: {d} ms, the median at most 30"
-for n, f in {"3.1": r3_bash, "3.2": r3_alone, "3.3": r3_counts, "3.4": r3_text, "40.1": r40_time, "40.2": r40_same, "50.1": r50_stopped, "50.2": r50_quiet, "50.3": r50_ms}.items(): condition(n, f)
+def r50_planted():      # each job says how many of its checks passed
+    said = {}; bad = []
+    for j in ("windows-without-git-bash (planted)", "windows-without-git-bash (app)", f"{E}-planted (2.1.138)", f"{E}-planted (2.1.139)"):
+        m = [x for x in (re.fullmatch(r"(\d+)/(\d+) passed", l.strip()) for l in log(j)) if x]; said[j] = m[-1][0] if m else "no answer"
+        did = "Run python dev/test_windows.py planted" if j.endswith("bash (planted)") else "no planted program is started"      # that script names a check only when it fails, so there it is the call that counts
+        if not m or m[-1][1] != m[-1][2] or m[-1][1] == "0" or not any(did in l for l in log(j)): bad.append(f"{j}: {said[j]}")
+    return bad, f"no planted program started: {', '.join(said.values())}"
+for n, f in {"3.1": r3_bash, "3.2": r3_alone, "3.3": r3_counts, "3.4": r3_text, "40.1": r40_time, "40.2": r40_same, "50.1": r50_stopped, "50.2": r50_quiet, "50.3": r50_ms, "50.5": r50_planted}.items(): condition(n, f)
 print("FAILED: " + " ".join(FAILED) if FAILED else "ALL HOLD"); sys.exit(bool(FAILED))

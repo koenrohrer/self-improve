@@ -16,7 +16,8 @@ ARGS = sum("args" in h for l in ALL.values() for m in l for h in m["hooks"]); AL
 say("files", differ=sorted(f for f in {**a, **b} if a.get(f) != b.get(f)), entries_with_args_left_out=ARGS)
 for e, l in ALL.items():
     for i, h in enumerate(h for m in l for h in m["hooks"]): CLAUDE.setdefault(f"{e} {i}" if e == "SessionStart" else e, h["command"])      # two at the start: the rules, and the rest
-assert {h["command"] for l in ALL.values() for m in l for h in m["hooks"]} == set(CLAUDE.values()), "a hook is left out"
+GUARDS = [h["command"] for m in ALL["PreToolUse"] for h in m["hooks"]]; CLAUDE["PreToolUse"] = max(GUARDS, key=GUARDS.count); GUARDS = sorted(set(GUARDS))      # since experiment 291 there are two: one of them stops an edit when the guard gives no answer. The usual one is timed, and each event draws one
+assert {h["command"] for l in ALL.values() for m in l for h in m["hooks"]} == {*CLAUDE.values(), *GUARDS}, "a hook is left out"
 CO = json.loads(a["com.github.copilot/hooks/hooks.json"])["hooks"]; assert set(CO) == {"sessionStart", "preToolUse"}; START, GUARD = CO["sessionStart"][0], CO["preToolUse"][0]
 
 def clean(s): return re.sub(r"\b1[78]\d{8}\b", "NOW", re.sub(r"20\d\d-\d\d-\d\d \d\d:\d\d(:\d\d)?", "NOW", re.sub(r'("build":|siStamp\()"[^"]*"', r"\1NOW", s)))      # the real clock, and the page's build number, which has it in it
@@ -62,12 +63,13 @@ def draw(r, u, texts):
     if k < .58:
         e = r.choice(["SessionStart 0", "SessionStart 1", "SessionStart 1", "UserPromptSubmit", "UserPromptSubmit", "Stop", "SubagentStart", "PostToolUseFailure", "PreCompact"] + ["PreToolUse"] * 9); d = {"session_id": sid, "transcript_path": "@H/.claude/projects/-p/s-1.jsonl", "cwd": P, "hook_event_name": e.split()[0]}
         if e == "PreToolUse":
-            if r.random() < .5: return ("Claude Code", e, CLAUDE[e], r.choice(CASES)[2].encode())
+            guard = r.choice(GUARDS)
+            if r.random() < .5: return ("Claude Code", e, guard, r.choice(CASES)[2].encode())
             d.update(r.choice([{"tool_name": "Write", "tool_input": {"file_path": path, "content": text}}, {"tool_name": "Edit", "tool_input": {"file_path": path, "old_string": "u1", "new_string": text}}, {"tool_name": r.choice(["Bash", "PowerShell"]), "tool_input": {"command": r.choice([f"echo '{text}' >> {path}", f"rm {path}", f"cat {path}", "ls"])}}]))
         elif e == "UserPromptSubmit": d["prompt"] = r.choice(["run the tests", "remember that we deploy on friday", "yes", "<task-notification> done", text])
         elif e == "PostToolUseFailure": d.update(tool_name="Bash", error="exit 1")
         else: d["source"] = r.choice(["startup", "resume", "clear", "compact"])
-        return ("Claude Code", e, CLAUDE[e], spoil(r, packed(**d)))
+        return ("Claude Code", e, guard if e == "PreToolUse" else CLAUDE[e], spoil(r, packed(**d)))
     if PART == "bash":
         app = r.choice(["codex", "copilot"])
         if k < .7: return ("", "command", ["agents", r.choice(["on", "on", "save", "save", "off", "status"]), app], "")
@@ -80,10 +82,10 @@ def draw(r, u, texts):
     old = {"hook_event_name": "PreToolUse", "session_id": sid, "cwd": P, "tool_name": r.choice(["create_file", "run_in_terminal", "replace_string_in_file"]), "tool_input": {"filePath": path, "content": text, "explanation": text}}      # the older kind of session
     return ("Copilot", "guard", GUARD, spoil(r, packed(**r.choice([{"sessionId": sid, "timestamp": 1797910429666, "cwd": P, "toolCallId": "c", "toolName": n, "toolArgs": x}] * 4 + [old]))))
 def start_of(app, r, sid="s-1", P="@P", source="startup"): return (app.title(), "start", app, (spoil(r, packed(session_id=sid, sessionId=sid, cwd=P, source=source)) if r else packed(session_id=sid, sessionId=sid, cwd=P, source=source)))
-def opening(s):      # what is not left to chance: first sessions, and in bash a start with notes in both apps
+def opening(s):      # what is not left to chance: first sessions, and in bash three starts in both apps, right after they are switched on
     begin = ("Claude Code", "SessionStart 1", CLAUDE["SessionStart 1"], packed(session_id="s-1", cwd="@P", source="startup", hook_event_name="SessionStart"))
     if s < 2: return [begin if s or PART == "bash" else ("Copilot", "start", START, packed(sessionId="s-1", cwd="@P", source="new"))]
-    return [x for app in ("codex", "copilot") for x in (("", "command", ["agents", "on", app], ""), start_of(app, None))] if PART == "bash" else []
+    return [x for app in ("codex", "copilot") for x in (("", "command", ["agents", "on", app], ""), *(start_of(app, None, n) for n in ("s-1", "s-2", "s-3")))] if PART == "bash" else []
 def run(sh, ev, home, proj, plug):
     app, kind, what, i = ev; raw = (i if isinstance(i, bytes) else i.encode()).replace(b"@H", home.as_posix().encode()).replace(b"@P", proj.as_posix().encode())
     if sh != "bash":

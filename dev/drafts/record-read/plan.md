@@ -22,7 +22,7 @@ Faults 1 and 2 are in all versions with this lock, 0.2.132 to 0.2.135: the relea
 
 ## Arms
 
-r: `2f6c770c`, the released 0.2.135. v: `6e52603c`, the faster lock (`793c9276`, `c17e73b4`) with this change.
+r: `f02c7593`, the stack without this change alone. v: `80beba8b`, the stack with every change. The faster lock (`793c9276`, `c17e73b4`) belongs to experiments 288 and 289 and is in both. In the trials r was `2f6c770c`, the released 0.2.135, and v `6e52603c`, the faster lock with this change.
 
 ## The probe (`probe.py`)
 
@@ -43,7 +43,7 @@ Seeds 8941, 8942 and 8943, on Ubuntu 26.04, macOS 15 and Windows Server 2025 (Gi
 1. **Nothing changes after such a no:** 0 changes in v in all kinds that may not, on all systems and with both language settings, and no errors.
 2. **What could not be read is said:** v says so for every record that a step failed on, that got shorter or that could not be opened, and for none of the agreed or ordinary ones.
 3. **No agreed change is newly refused,** also with long rows: v refuses none of the kinds that may.
-4. **It was needed (the control):** on macOS with a UTF-8 language 0.2.135 changes more than half in each of the three kinds with a no behind or in a row cut inside a letter, and none of them with C. On Ubuntu and with Git Bash, with a UTF-8 language, it changes more than half where the no stands in the row that is cut. With bash it changes more than half where the record gets shorter. The rest is reported, without a condition.
+4. **It was needed (the control):** on macOS with a UTF-8 language r changes more than half in each of the three kinds with a no behind or in a row cut inside a letter, and none of them with C. On Ubuntu and with Git Bash, with a UTF-8 language, it changes more than half where the no stands in the row that is cut. With bash it changes more than half where the record gets shorter. The rest is reported, without a condition.
 5. **Ordinary messages are judged as before:** v answers as r in every case, and some of these are changed and some refused.
 6. **Time:** v takes at most 40 ms longer on Ubuntu and macOS and 300 ms on Windows (the median of pairs), as in experiments 288 and 289: with a plain yes, in a session with 400 messages, and behind three long rows. Measured with C, where r reads all of it too.
 7. **All jobs of the checks** are green on the same commit; only `docs` may fail, over the release texts.
