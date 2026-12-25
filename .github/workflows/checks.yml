@@ -20,5 +20,20 @@ jobs:
         with: {fetch-depth: 0}
       - shell: bash
         run: |
-          mkdir ../r ../v && git archive 0f8c3267 plugin | tar -x -C ../r && git archive c5c98402 plugin | tar -x -C ../v
+          mkdir ../r ../v && git archive 0f8c3267 plugin | tar -x -C ../r && git archive 9049d092 plugin | tar -x -C ../v
           python3 -B dev/drafts/path-words/long.py ../r/plugin ../v/plugin
+  same:
+    strategy:
+      fail-fast: false
+      matrix:
+        shell: [powershell, pwsh]
+        seed: [1, 2]
+    runs-on: windows-2025
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
+      - shell: bash
+        run: |
+          mkdir ../o ../v && git archive c5c98402 plugin | tar -x -C ../o && git archive 9049d092 plugin | tar -x -C ../v
+          ${{ matrix.shell }} -NoProfile -ExecutionPolicy Bypass -File dev/drafts/look/unwrap.ps1 ../o/plugin ../v/plugin ${{ matrix.seed }} 4000
