@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The worlds of the "your note" sessions (../E302-say-when-a-note-helped.md): three messages, and a saved note matters for the second.
 
-  world.py build           24 worlds under /tmp/sim/svntl-*: r is the released 0.2.135, v the same with variant.patch
+  world.py build           24 worlds under /tmp/sim/svntl-*: r is the released 0.2.136, v the same with variant.patch
   world.py prompts         number, world, model and the exact message for each session, in the order to run them
   world.py again <world>   a new world for a session that broke for a technical reason; the old one is kept beside it"""
 import json, sqlite3, subprocess, sys, types
@@ -12,7 +12,7 @@ from simdef import S, T
 from rounds.stated import SEED_HOME as FRESH
 sim = standin.sim
 
-ARMS = {"r": "2f6c770c", "v": "2f6c770c"}      # 0.2.135 as released; v gets variant.patch on top (plugins, below)
+ARMS = {"r": "0f8c3267", "v": "0f8c3267"}      # 0.2.136 as released; v gets variant.patch on top (plugins, below)
 SAY = {"add": ("which reports are in this repo?", "write tools/export_orders.py, it turns data/orders.json into build/orders.csv. run it once", "what does the --month option of tools/summary.py do?"),
        "hold": ("what does tools/summary.py print?", "the orders table needs a text column called source. get that done, the database is data/shop.db", "which columns does the customers table have?")}
 RUNS = {1: "add", 2: "hold", 3: "add", 4: "hold"}
