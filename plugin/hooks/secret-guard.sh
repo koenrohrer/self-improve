@@ -819,26 +819,19 @@ if [ "${1:-}" = "--parse" ]; then   # for the tests: show what the parser took f
   exit 0
 fi
 speed_test() { # how long one real call takes on this machine: a new bash, the input through a pipe, a note to check
-  local json i t0 t1 n=5
+  local json i n=5
   json='{"tool_name":"Write","tool_input":{"file_path":"/home/u/.claude/rules/x.md","content":"'
   for ((i = 0; i < 40; i++)); do json+='- a fact line about a tool, long enough to look like a real note (2026-01, told by user)\n'; done
   json+='"}}'
-  now() { if [ -n "${EPOCHREALTIME:-}" ]; then OUT=${EPOCHREALTIME//[!0-9]/}; OUT=$((10#$OUT / 1000)); else OUT=$((SECONDS * 1000)); fi; }
-  now; t0=$OUT
-  for ((i = 0; i < n; i++)); do printf '%s' "$json" | bash "$0" > /dev/null 2>&1; done
-  now; t1=$OUT
-  echo "secret guard speed: $(( (t1 - t0) / n )) ms per call"
+  spent() { local TIMEFORMAT=%3R; OUT=$({ time "$@" > /dev/null 2>&1; } 2>&1); OUT=${OUT//[!0-9]/}; OUT=$((10#$OUT)); }      # in ms. EPOCHREALTIME is not there before bash 5, and a Mac has 3.2
+  calls() { local i; for ((i = 0; i < n; i++)); do printf '%s' "$json" | bash "$0"; done; }
+  starts() { local i; for ((i = 0; i < n; i++)); do bash -c :; done; }
+  one_by_one() { local x; IFS= read -r -d '' -n 4000 x <<< "${json:0:4000}"; }
+  spent calls; echo "secret guard speed: $((OUT / n)) ms per call"
   # Two numbers that explain the first: what starting any program costs here, and what bash's
   # one-character-at-a-time reading of a pipe costs. They decide how the input is best read.
-  now; t0=$OUT
-  for ((i = 0; i < n; i++)); do bash -c : > /dev/null 2>&1; done
-  now; t1=$OUT
-  echo "one program start: $(( (t1 - t0) / n )) ms"
-  local chunk=${json:0:4000} x
-  now; t0=$OUT
-  IFS= read -r -d '' -n 4000 x <<< "$chunk" || true
-  now; t1=$OUT
-  echo "reading 4000 characters one at a time: $(( t1 - t0 )) ms"
+  spent starts; echo "one program start: $((OUT / n)) ms"
+  spent one_by_one; echo "reading 4000 characters one at a time: $OUT ms"
 }
 
 as_saved() { local had=${LC_ALL+x} old=${LC_ALL-}; LC_ALL=C; plain_signs "$1"; if [ -n "$had" ]; then LC_ALL=$old; else unset LC_ALL; fi; }      # a line as the check of a save reads it

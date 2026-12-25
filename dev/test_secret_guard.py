@@ -613,6 +613,13 @@ def main():
     m = _re.fullmatch(r"secret guard speed: (\d+) ms per call\none program start: \d+ ms\nreading 4000 characters one at a time: \d+ ms\n", sp.stdout)
     if not m or int(m.group(1)) > 1000:
         fails += 1; print("FAIL --speed:", sp.stdout.strip(), sp.stderr.strip())
+    # a Mac's bash has no clock in milliseconds: there the number must not go in steps of 200
+    with tempfile.TemporaryDirectory() as d:
+        old = Path(d) / "secret-guard.sh"; old.write_bytes(GUARD.read_bytes().replace(b"${EPOCHREALTIME", b"${NO_SUCH_CLOCK"))
+        sp = subprocess.run([PBASH, str(old), "--speed"], capture_output=True, text=True); m = _re.match(r"secret guard speed: (\d+) ms per call\n", sp.stdout)
+    extra += 1
+    if not m or int(m.group(1)) % 200 == 0:
+        fails += 1; print("FAIL --speed on an old bash:", sp.stdout.strip(), sp.stderr.strip())
     # the app takes "> file" off a shell command before it compares it with "if", so a filter would hide `echo ... > note` (experiment 215)
     extra += 1
     sh = [h for g in json.loads((GUARD.parent / "hooks.json").read_text(encoding="utf-8"))["hooks"]["PreToolUse"] if "Bash" in g["matcher"].split("|") for h in g["hooks"]]
