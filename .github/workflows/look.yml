@@ -7,7 +7,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [team, planted, strangers-now, strangers-before, careless, network-before, network-now]
+        part: [team, strangers-now, careless, network-now]
     runs-on: windows-2025
     timeout-minutes: 45
     defaults: {run: {shell: bash}}

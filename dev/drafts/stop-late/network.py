@@ -4,6 +4,7 @@ The team's remote is one that never answers, so git is stopped after two seconds
 import os, socket, subprocess, sys, tempfile, time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+bad = 0
 BASH = r"C:\Program Files\Git\bin\bash.exe"; STOPS = int(sys.argv[1]); P = Path(sys.argv[2]).resolve(); deaf = socket.socket(); deaf.bind(("127.0.0.1", 0)); deaf.listen(500)
 def team(i):
     d = Path(tempfile.mkdtemp()); (d / "home/.claude/self-improve").mkdir(parents=True); t = d / "team"; t.mkdir(); (t / "a.md").write_text("- a\n"); g = lambda *a: subprocess.run(["git", "-C", str(t), "-c", "user.name=t", "-c", "user.email=t@example.com", *a], check=True, capture_output=True)
@@ -17,3 +18,5 @@ def job(kind):
 for name, f in (("team-update, the remote never answers", team), ("sync_stop, a job that waits", job("{ sleep 600 | head -c 9; }")), ("sync_stop, a job that starts programs", job("( while :; do ( : ); done )"))):
     with ThreadPoolExecutor(4) as ex: got = list(ex.map(f, range(STOPS)))
     print(f"{name}: {sum(t > 30 for t, _, _ in got)} of {STOPS} took over 30 seconds, highest {max(t for t, _, _ in got):.0f}; {sum(not ok for _, ok, _ in got)} did not end as they should", next((x for _, ok, x in got if not ok), ""), flush=True)
+    bad += sum(t > 30 or not ok for t, ok, _ in got)
+sys.exit(bool(bad))

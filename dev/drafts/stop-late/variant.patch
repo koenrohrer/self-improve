@@ -1,5 +1,5 @@
 diff --git a/dev/test_team.py b/dev/test_team.py
-index e7bc3dfc..b42126ba 100644
+index e7bc3dfc..53bc73e3 100644
 --- a/dev/test_team.py
 +++ b/dev/test_team.py
 @@ -164,14 +164,18 @@ if NT:      # Git Bash hands a signal on to programs that are not ours (lib/stop
@@ -13,7 +13,7 @@ index e7bc3dfc..b42126ba 100644
 -        head = "$rows = @(" + ", ".join(f"[pscustomobject]@{{ ProcessId = {i}; ParentProcessId = {up}; CreationDate = '202612010000{b:02}.000000+000'; Now = {n} }}" for i, up, b, n in rows) + ")\n"
 +        for a, b in (('([wmisearcher]"SELECT ProcessId, ParentProcessId, CreationDate FROM Win32_Process").Get()', "(Rows)"), ("[Diagnostics.Process]::GetProcessById($p.Id)", "(Now $p.Id)"), ("[datetime]::Now", "([datetime]::new(2026, 12, 1, 0, 0, 20, [DateTimeKind]::Utc).ToLocalTime())")): assert text.count(a) == 1, a; text = text.replace(a, b)
 +        named = lambda rows: "@(" + ", ".join(f"[pscustomobject]@{{ ProcessId = {i}; ParentProcessId = {up}; CreationDate = '202612010000{b:02}.000000+000'; Now = {n} }}" for i, up, b, n in rows) + ")"
-+        head = f"$rows = {named(rows)}; $late = {named(rows if late in (None, 'fail') else late)}; $script:reads = 0\nfunction Rows {{ $script:reads++; if ($script:reads -eq 1) {{ return $rows }}; {'throw 1' if late == 'fail' else '$script:rows = $late; return $late'} }}\n"
++        head = f"$rows = {named(rows)}; $again = {named(rows if late in (None, 'fail') else late)}; $script:reads = 0\nfunction Rows {{ $script:reads++; if ($script:reads -eq 1) {{ return $rows }}; {'throw 1' if late == 'fail' else 'return $again'} }}\n"
          head += "function Now($id) { $r = $rows | Where-Object { $_.ProcessId -eq $id }; [pscustomobject]@{ Id = $id; StartTime = [datetime]::new(2026, 12, 1, 0, 0, $r.Now, [DateTimeKind]::Utc).ToLocalTime() } | Add-Member -PassThru ScriptMethod Kill { [Console]::WriteLine($this.Id) } }\n"
          r = subprocess.run(["powershell", "-NoProfile", "-Command", head + text], capture_output=True, text=True, env={**os.environ, "SI_STOP": sent}); return r.returncode, r.stdout.split(), r.stderr
      at = calendar.timegm((2026, 12, 1, 0, 0, 4)); r = play([(10, 5, 3, 3), (11, 10, 4, 4), (12, 11, 5, 5), (20, 10, 1, 1), (21, 20, 6, 6), (13, 10, 4, 9), (30, 1, 6, 6)], f"{at}500000 10 30")
@@ -42,7 +42,7 @@ index 4192864f..be2e4552 100644
  for name, good, detail in bad: print("FAIL", name, "\n    ", detail.strip()[:900])
  print(f"{len(results) - len(bad)}/{len(results)} passed"); sys.exit(1 if bad else 0)
 diff --git a/plugin/hooks/lib/stop.sh b/plugin/hooks/lib/stop.sh
-index 7e168caf..68725a06 100644
+index 7e168caf..0613160c 100644
 --- a/plugin/hooks/lib/stop.sh
 +++ b/plugin/hooks/lib/stop.sh
 @@ -3,17 +3,29 @@
@@ -71,7 +71,7 @@ index 7e168caf..68725a06 100644
  }
  foreach ($p in $all) { if ($job[1..$job.Count] -contains [string]$p.Id -and $p.Began.ToUniversalTime() -le $read) { End-Tree $p } }
 +for ($i = 0; $i -lt 5; $i++) {
-+  $late = @(foreach ($c in Get-All) { $up = $dead[[string]$c.Up]; if ($up -and -not $dead[[string]$c.Id] -and $c.Began -ge $up.Began -and $c.Began -le $up.Ended) { $c } })
++  try { $late = @(foreach ($c in Get-All) { $up = $dead[[string]$c.Up]; if ($up -and -not $dead[[string]$c.Id] -and $c.Began -ge $up.Began -and $c.Began -le $up.Ended) { $c } }) } catch { break }
 +  if (-not $late) { break }
 +  foreach ($c in $late) { End-Tree $c }
 +}
