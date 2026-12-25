@@ -71,3 +71,7 @@ Its plan and its `world.py` name 0.2.135 (`2f6c770c`), and 0.2.136 changes the c
 - A real Copilot chat, Windows 10 and 11, a computer whose administrator limits PowerShell.
 - A real session with a model for any part of this version.
 - On the owner's Mac: bash 3.2 and the timings at rest, as far as the plans ask for them.
+
+## Seen in the review, before the count
+
+A session that had not written any of it read and ran the join `4fec6ca4` (plugin `634eb6cb`) on Linux and found nothing grave. Two things are worse than in 0.2.136 and belong in the changelog: in ask mode "oops, undo" brings a removed line back only after one more question, and a checksum in round brackets behind the name of a secret is refused. Neither is a case of a plan here, so no condition is touched, and the plugin stays as it is. Both are in `docs/limits.md`, and with the wordings that still get a password past the guard in rows 77 and 78 of `dev/IMPROVEMENTS.md`.
