@@ -2,7 +2,7 @@
 """Judges experiment 320 by the conditions of plan.md: judge.py <folder with one log per job>. SEEDS="1 2 3" for a trial. A line that is missing or broken is a NO."""
 import json, os, re, sys
 from pathlib import Path
-SEEDS = os.environ.get("SEEDS", "8341 8342 8343").split(); SYSTEMS = ["ubuntu-26.04", "macos-15", "windows-2025"]; WORDS = "trial" if "SEEDS" in os.environ else "counted"; failed = []
+SEEDS = os.environ.get("SEEDS", "9221 9222 9223").split(); SYSTEMS = ["ubuntu-26.04", "macos-15", "windows-2025"]; WORDS = "trial" if "SEEDS" in os.environ else "counted"; failed = []
 LOGS = {re.sub(r"^-?\d+_|\.(txt|log)$", "", f.name): f.read_text(encoding="utf-8", errors="replace") for f in Path(sys.argv[1]).iterdir() if f.is_file()}
 EXPLAINED = set()      # none read yet; those of experiment 293 are refused by r too
 PARTS = ("behind a path", "in round brackets", "older secrets", "an id", "kept", "repo"); X, broken = [], []
