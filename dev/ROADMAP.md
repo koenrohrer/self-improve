@@ -548,6 +548,7 @@ step behind its own experiment with the plan committed first:
      Experiment 301: does a saved note come back when it is needed; 32 of 36, 29 with Claude Code's own memory, no difference shown; nothing changed.
      Experiment 302: the reply says when a note helped; 9 of 12 do so already, 12 of 12 when asked, no difference shown; not released.
      Experiment 303: is an instruction given in passing kept; Haiku 75 of 96, Sonnet 47 of 48, with a stand-in of the own memory 0 of 96 and 44 of 48; nothing changed; next: noticing more of them on Haiku.
+     Experiment 310: the hook's line on every task with a second sentence, on Haiku; 138 instead of 115 of 144 kept, but 5 instead of 1 of 72 saved wrongly, one more than allowed; not released.
      Next: the undo history and the split of `si.sh` (items 15 and 16 of `dev/IMPROVEMENTS.md`); then an experiment on
      what a session does with a line of the user's that the repo contradicts (29 of 108 first replies
      proposed replacing it, 2 of 108 replaced it without asking in ask mode); then an experiment on reading a check's script

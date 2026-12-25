@@ -1,6 +1,6 @@
 # Scoreboard: one number per feature
 
-**Draft of 2026-12-25, for the owner.** Written at 0.2.135 from results already recorded, and brought up to 0.2.136 the same day; nothing was run for that. Experiments 301 and 303, the first two runs it asked for, were added the same day. E143 means experiment 143, in `evals/analysis/experiments/`.
+**Draft of 2026-12-25, for the owner.** Written at 0.2.135 from results already recorded, and brought up to 0.2.136 the same day; nothing was run for that. Experiments 301, 303 and 310, runs it asked for, were added the same day. E143 means experiment 143, in `evals/analysis/experiments/`.
 A value holds for the version beside it, not for today's: most were counted with stand-in sessions on made-up repos, and none with real users. "By script" means that no model took part.
 
 ## The board
@@ -8,7 +8,7 @@ A value holds for the version beside it, not for today's: most were counted with
 | Feature | The number: what the user gets | Last value | Version, source | Best tried, and what did not work |
 |---|---|---|---|---|
 | **Saving notes** | Of lasting instructions given in passing with a task, without a word like "always": how many are kept at once | Haiku 5.5: 75 of 96. Sonnet 5.6: 47 of 48. Opus: not counted | 0.2.136: E303 | A stand-in of the own memory: Haiku 0 of 96, Sonnet 44 of 48 (no difference shown on Sonnet). Older counts with other instructions: Haiku 31 of 70, Sonnet 5.5 23 of 35 (E4, E6, E8). One more sentence helped Haiku then (31 against 22 of 70); two other wordings did nothing (E5) |
-| | *Must not get worse:* notes saved where nothing was a rule | 0 of 72 messages | 0.2.136: E303 | 4 of 28 sessions on harder cases (0.2.92, E123), 11 of 28 before that |
+| | *Must not get worse:* notes saved where nothing was a rule | 0 of 72 messages; on Haiku with longer plain tasks 1 of 72 | 0.2.136: E303, E310 | 4 of 28 sessions on harder cases (0.2.92, E123), 11 of 28 before that |
 | **Bringing notes back** | With 30 topics and 120 notes, a request that shares no word with its note: is the note followed | 32 of 36 (Haiku 5.5 8 of 12, Sonnet 5.6 12 of 12, Opus 5.6 12 of 12) | 0.2.136: E301 | A stand-in of the own memory: 29 of 36, no difference shown. With no memory 0 of 12 |
 | | With sixty topics and 720 notes, without example requests | 4 of 16 (Haiku 0 of 6, Sonnet 2 of 6, Opus 2 of 4) | 0.2.102: E143 | Pinned topics: 16 of 16, but the user has to pin them. Not counted again since notes have example requests (0.2.133) |
 | | *By script:* of 100 requests that share no word with their note, how many bring it up | 60 to 69 with Opus's examples, 66 to 73 with Sonnet's | 0.2.134: E272, E273, E280 | Three more tries missed their bar; that line is closed (row 7) |
@@ -58,7 +58,7 @@ No difference is shown on the main count. The other rows lean to the plugin, but
 In this order. Each starts by measuring today's version, with Claude Code's own memory (the stand-in) as a second arm, so that the first run also answers point 1.
 
 1. **Bringing notes back. Measured (E301): 32 of 36, over the bar of 29 that was set before, so nothing is changed and number 2 is next.** What stays open: Haiku misses a third, and sixty topics or more were not counted again.
-2. **Keeping what is said in passing. Measured (E303): Haiku 75 of 96, Sonnet 47 of 48, no wrong saves.** Haiku is just under the bar of 80%, and 18 of the 22 losses had no line from the hook, so by the rule set before the run the next change is about noticing such an instruction. Plan and patch: `dev/drafts/notice-in-passing/`; its 72 sessions wait for the owner.
+2. **Keeping what is said in passing. Measured (E303): Haiku 75 of 96, Sonnet 47 of 48, no wrong saves.** Haiku is just under the bar of 80%, and 18 of the 22 losses had no line from the hook, so by the rule set before the run the next change is about noticing such an instruction. **Tried (E310), not released:** Haiku kept 138 instead of 115 of 144 that the hook does not notice today, but saved something from 5 instead of 1 of 72 messages with nothing to keep, one more than allowed. The next try starts from those five: facts that the task itself had just put into the repo.
 3. **Skills from repeats.** Where it works the gain is large, but since 0.2.132 changed how a skill is made, nobody has counted whether sessions still make one. First run: E247's question again. Plan: `dev/drafts/skills-from-repeats/plan.md`, with a harness that keeps the record beside the session, tried without a model; 18 sessions and 18 more only if they miss the bar, waiting for the owner's yes.
 
 **Not now:** the secret guard, ask mode and speed. They have the best values, and most of their open rows are already in work for the next versions. **The notes page** needs a person to watch, not a script; the owner is the only one there is (row 21).

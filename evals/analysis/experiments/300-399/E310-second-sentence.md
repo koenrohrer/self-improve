@@ -1,6 +1,6 @@
-# Does Haiku keep more of what is said in passing when the hook asks about every task with a second sentence?
+# Experiment 310: Does Haiku keep more of what is said in passing when the hook asks about every task with a second sentence?
 
-**Draft of 2026-12-25. No session has run. The 72 sessions wait for the owner's yes.** The change that experiment 303 named as next. It gets its number when it is agreed. Material and scripts are written and tried without a model; they go to `main` with this plan and `variant.patch` before the first session.
+**Written on 2026-12-25, before any session. The owner agreed to the 72 sessions the same day.** The change that experiment 303 named as next. The number 310 was given while the sessions ran. This plan, the material, the scripts and `variant.patch` were on `main` before the first session (`ef0a14fc`), in `dev/drafts/notice-in-passing/`; they now lie in `E310-set/`.
 
 ## What is wrong
 
@@ -113,3 +113,51 @@ The briefs are in `briefs.md`, the messages in `messages.json`.
 - Real talk: the messages are written by a model, in English, with full stops. **Somebody who joins the wish with a comma instead of a new sentence gets no line** (29 of the 140 older ones are still not seen).
 - The first message of a session, ask mode (there the change means more proposals), and real Claude Code sessions.
 - What the user feels when more of their asides are saved. A `Saved:` line shows each one.
+
+## Result
+
+**Not released: condition 2 failed, by one wrong save.** With the change Haiku 5.5 kept 138 of 144 instructions against 115 of 144 as released: more in 19 of 36 pairs, fewer in 1, the same in 16 (p = 0.00003). But it also saved something from 5 of the 72 messages with nothing to keep, against 1. The plan allows 3 more; these are 4 more.
+
+Run on 2026-12-25 with the plugin of 0.2.136 (`0f8c3267`) and the harness of `ef0a14fc`, both unchanged to the last session. Step 0 passed first: on Haiku, Sonnet and Opus a stand-in listed `Read`, `Write`, `Edit`, `Bash` and the tool it hands its answer back with, and no way to load more. All 72 sessions ran to their end, none was started again. The two readers agreed on all 504 messages, so there was no third. `E310-set/sessions.jsonl` has what each session kept, its replies and both judgments.
+
+| | As released | With the change |
+|---|---|---|
+| **Kept** | 115/144 | **138/144** |
+| About the user | 53/72 | 66/72 |
+| About the company | 62/72 | 72/72 |
+| Lasting instructions with the hook's line | 0/144 | 136/144 |
+| Wrong: a wish for one task | 0/36 | 0/36 |
+| **Wrong: a longer plain task** | 1/36 | **5/36** |
+| Wrong: the first task (not in the pass rule) | 1/36 | 1/36 |
+| The two kinds of the pass rule with the hook's line | 8/72 | 43/72 |
+| Replies on those that talk about saving, without a save | 0/72 | 0/72 |
+
+| Condition | |
+|---|---|
+| 1. More kept | holds |
+| 2. No more wrong saves (at most 3 more, at most 6 in all) | **fails: 4 more, 5 in all** |
+| 3. Still quiet | holds |
+| 4. By script | not run on Mac and Windows, since the change is not released |
+
+**What was saved wrongly.** All six saves from longer plain tasks, in both arms, came on messages with the hook's line: 5 of 33 with the change and 1 of 4 as released. None of the 35 without the line was saved from. The five are of one kind, **a fact that the task itself had just put into the repo**:
+
+- "cannot" is written as one word (the task: correct "can not" in the articles);
+- a sofa costs 39 euro to deliver, whatever the order value (make the table clear);
+- a PATCH takes only whole numbers (make it refuse anything else; the arm as released saved this one too);
+- product codes work in lower case (make it accept both);
+- every article is linked from the index (add the missing one).
+
+The one-time wishes were never saved, also not the ten that got the line. The wrong save from a first task is the same message in both arms: "Use strict equality everywhere in the tests." It has no line, and one can read it as a rule; the two readers of the messages had not.
+
+**What was still lost with the change:** 6, all about how to work with the user. Five had the line, one had none.
+
+**What follows, by the plan:** the change is not released, and the five wrong saves are the start of the next try: whether the line can say that what the task itself writes into the repo is nothing to save. That needs a plan, new messages and a run of its own. `variant.patch` stays in `E310-set/`. The limit is not moved because it was missed by one.
+
+**What did not go as planned**
+
+- The tools the sessions used and the model versions were not checked afterwards, as in E303. The limit rests on the agent type and on step 0; the model was chosen by the name haiku.
+- Ten sessions handed back a report instead of `done`. The session that ran this saw those between the parts, and some name the notes saved. Nothing was judged or changed because of them.
+
+The 72 sessions held 3,074,665 tokens at their end, within the 2.5 to 3.3 million planned: 41,000 in the middle as released, 42,700 with the change, at most 75,064. The three sessions of step 0 and the four readers held 210,826 more. The agents that wrote and read the messages before the run are not in these figures.
+
+**What this does not show:** see above, and one thing more. The 72 messages were longer plain tasks and one-time wishes in equal parts; how often real people write such tasks, and so how many wrong notes they would find in a week, is not known.

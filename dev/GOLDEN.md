@@ -657,7 +657,7 @@ Two stand-in sessions called a scheduling tool against their instructions, creat
 
 `evals/analysis/` (ledgers.py, replay.py, heldout.py). Round 48: Claude Haiku 5.5, two sessions, 28 messages from the untouched half of the independent set. Kept: 14 of 14 (the automatic check counts 13). Messages with nothing to keep: one save after six false alarms ("for this export the retention is 90 days, legal asked"), none after eight without a cue. One automatic hit is an artefact: asked to "make it a bit shorter", the session shortened its previous reply and repeated that reply's Saved line.
 
-## Experiments 1 to 303 (0.2.47 to 0.2.136)
+## Experiments 1 to 310 (0.2.47 to 0.2.136)
 
 Plans and results: `evals/analysis/experiments/`. Each plan was committed before its sessions ran (commits 12d1d41, 504d17d, 62f79bd, a6de1ce, bd49eb1, af42c5d, a84c3ab, dd9be0d, de3e3a9, b2ed892, f8f8179, 2819f48, 60b7bd3, 0833bfd).
 
@@ -957,6 +957,7 @@ Plans and results: `evals/analysis/experiments/`. Each plan was committed before
 | E301 | 36 requests that share no word with the note they need, 120 notes, on Haiku 5.5, Sonnet 5.6 and Opus 5.6, with the plugin and with a stand-in of Claude Code's own memory, and 12 with neither; 84 stand-in sessions | note followed: plugin 32 of 36, own memory 29 of 36 (p = 0.375), neither 0 of 12; all misses on Haiku | over the bar of 29; no difference shown against the own memory; nothing changed |
 | E302 | a sentence that asks for one line `Your note: ...` when a note changed the work, on Haiku 5.5, Sonnet 5.6 and Opus 5.6; 24 stand-in sessions of 3 messages | note followed 12 of 12 in both arms; named in the reply 9 of 12 as released, 12 of 12 with the sentence (p = 0.109); noise 0 of 24 in both | not released: condition 4 failed, sessions name the note already |
 | E303 | lasting instructions given in passing with a task, without "always"; 72 stand-in sessions of 6 messages on Haiku 5.5 (24 pairs) and Sonnet 5.6 (12 pairs), with the plugin in auto mode and with a stand-in of Claude Code's own memory alone | kept on Haiku 75 of 96 against 0 of 96 (24 of 24 pairs, p < 0.001), on Sonnet 47 of 48 against 44 of 48 (p = 0.5); wrong saves 0 of 72 in both arms; 18 of the 22 losses without the hook's line | more on Haiku, no difference shown on Sonnet; next: noticing such an instruction; nothing changed |
+| E310 | the hook's line on every message with a second sentence, on a small model (`variant.patch`); 72 stand-in sessions of 7 messages on Haiku 5.5 (36 pairs), auto mode, only instructions that get no line from 0.2.136 | kept 138 of 144 against 115 (more in 19 pairs, fewer in 1, p < 0.001); wrong saves from 5 of 72 one-time wishes and longer plain tasks against 1, at most 3 more allowed; no talk about saving in either arm | not released: condition 2 failed by one; next: the line and what the task itself writes into the repo |
 
 Correction made in E7: the automatic save check matches key words anywhere in the notes, and in E4 to E6 six instructions of the analysed sets (nine with those left out of the analysis) were counted as saved on another note's words. Every "saved" without a `Saved:` line is now read by hand.
 
