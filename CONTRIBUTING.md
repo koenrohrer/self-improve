@@ -13,11 +13,21 @@ made-up value.
 git clone https://github.com/koenrohrer/self-improve && cd self-improve
 claude --plugin-dir plugin          # a session with your copy, nothing installed
 python3 dev/check.py --changed      # only the checks your change can reach, in seconds
-python3 dev/release.py check        # every check at the same time, about half a minute
+python3 dev/release.py check        # the checks of a release, for a Mac or Linux: some minutes
 ```
 
-It needs bash, git, Python 3.9 or newer and Claude Code. The README's pictures are checked too: `pip install fonttools brotli matplotlib`, and `npm install` in `dev`. Without those, that one check fails and the rest
-runs. GitHub runs everything on every pull request, on Ubuntu and macOS, and the notes page in a real browser.
+It needs bash, git, Python 3.9 or newer and Claude Code. Some checks need more: fonttools, brotli, matplotlib and two typefaces for the pictures, and playwright with Chrome for the notes page. To install them:
+
+```
+python3 -m venv ../si-venv && . ../si-venv/bin/activate      # an environment of its own, outside the clone
+pip install fonttools brotli matplotlib playwright
+(cd dev && npm install)
+```
+
+Without the tools for the pictures, `test_docs` names what is missing and the command ends with an error, but the other checks run.
+
+`release.py check` opens the notes page in the browser when playwright is there, and leaves out the checks for Windows and for Copilot. Its last line says how many checks passed, failed and were left out.
+GitHub runs all of them on every pull request, on Ubuntu, macOS and Windows, with the notes page in a real browser.
 
 ## What a pull request needs
 
