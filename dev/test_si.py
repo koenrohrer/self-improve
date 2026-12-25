@@ -1203,12 +1203,15 @@ ok("hook config: the guard is filtered to the plugin's files for Edit, Write and
    and [len(g["hooks"]) for g in HOOKS["PreToolUse"] if g["matcher"] == "Bash"] == [1], str(conds))
 STOPS = {h.get("if") for g in HOOKS["PreToolUse"] for h in g["hooks"] if h.get("onFailure") != "continue"}
 ok("hook config: a guard that gives no answer stops a file edit in the notes folders, and nothing else: no shell command, no other file", STOPS == {f"{t}({q})" for t in ("Edit", "Write") for q in ("~/.claude/rules/**", "~/.claude/self-improve/notes/**")}, str(STOPS))
-bad_guard = Box().root / "broken"
-for how, text in (("missing", None), ("not a script", "if then fi (\n"), ("killed", "kill -9 $$\n"), ("an error", "exit 7\n")):
-    shutil.rmtree(bad_guard, ignore_errors=True); shutil.copytree(PLUGIN, bad_guard); f = bad_guard / "hooks/secret-guard.sh"; f.unlink() if text is None else f.write_text(text)
-    for label, shell, extra in SHELLS:
-        got = {(h["onFailure"], run_cmd_in(shell, h["command"], "{}", tempfile.gettempdir(), {**extra, "CLAUDE_PLUGIN_ROOT": str(bad_guard)})[0]) for g in HOOKS["PreToolUse"] for h in g["hooks"]}
-        ok(f"hook command, {label}: a guard that is broken ({how}) stops the edit in the notes folders alone", {w for w, _ in got} == {"block", "continue"} and all(rc != (0 if w == "block" else 2) for w, rc in got if w == "block" or (how, label[-10:]) != ("not a script", "posix mode")), str(got))      # there a script that cannot be read ends the shell with 2, also before this check was written
+bad_guard = Box().root / "broken"; whole = (PLUGIN / "hooks/secret-guard.sh").read_text(encoding="utf-8"); by_line = whole.splitlines(True)
+a_note = json.dumps({"tool_name": "Write", "tool_input": {"file_path": "/home/u/.claude/rules/x.md", "content": "token: 8f14e45fceea167a5a36dedd4bea2543"}}); GUARDS = {h["command"]: h["onFailure"] for g in HOOKS["PreToolUse"] for h in g["hooks"] if "secret-guard.sh" in h["command"]}
+POSIX = [*SHELLS, ("dash, for Git Bash in posix mode", ["dash", "-c"], {"SELF_IMPROVE_OS": "msys"})] if OLD_BASH and shutil.which("dash") else SHELLS      # both end when a script they source cannot be read
+for how, text in (("missing", None), ("not a script", "if then fi (\n"), ("killed", "kill -9 $$\n"), ("an error", "exit 7\n"), ("empty", ""), *(() if NT else (("Windows line endings", whole.replace("\n", "\r\n")),)),      # Git Bash reads such a copy as it is
+                  *((f"cut after line {n}", "".join(by_line[:n])) for n in (20, len(by_line) // 3, len(by_line) // 2, len(by_line) - 12, len(by_line) - 1)), ("cut in a line", whole[:len(whole) * 2 // 3])):
+    shutil.rmtree(bad_guard, ignore_errors=True); shutil.copytree(PLUGIN, bad_guard); f = bad_guard / "hooks/secret-guard.sh"; f.unlink() if text is None else f.write_bytes(text.encode())
+    for label, shell, extra in POSIX:
+        got = {(w, *run_cmd_in(shell, c, a_note, tempfile.gettempdir(), {**extra, "CLAUDE_PLUGIN_ROOT": str(bad_guard)})[:2]) for c, w in GUARDS.items()}
+        ok(f"hook command, {label}: a guard that is broken ({how}) stops the edit in the notes folders alone", {w for w, *_ in got} == {"block", "continue"} and all(rc != (0 if w == "block" else 2) for w, rc, _ in got), str(got))
 ok("hook config: the guard has 30 seconds, because the app lets a call through when its hook takes longer; no other hook got longer",
    all(h.get("timeout") == 30 for g in HOOKS["PreToolUse"] for h in g["hooks"]) and all(h["timeout"] <= 20 for e, l in HOOKS.items() if e != "PreToolUse" for g in l for h in g["hooks"]), "")
 pb = Box(); pb.hook("session-start"); pb.hook("prompt", prompt="hello")

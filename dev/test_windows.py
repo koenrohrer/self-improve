@@ -512,7 +512,8 @@ def alone():
         COUNT[P + "ms"]["look at the folder"] = round(1000 * sorted(ms)[len(ms) // 2]); print(P + f"the look at the folder {COUNT[P + 'ms']['look at the folder']} ms", flush=True)
         # a computer that lets no script run
         rc, out, err = hook(sh, HOOKS["SessionStart"][0]["hooks"][0]["command"], {"session_id": "s", "cwd": str(proj)}, env, proj, policy="Restricted"); ok(P + "where scripts are blocked the rules still arrive, with a word about it", "# Self-improvement rules" in out and "does not let the scripts of the plugin run" in out, out[-400:] + err)
-        for what, k, there in (("where scripts are blocked", {"policy": "Restricted"}, plug), ("with the guard gone", {}, t / "nowhere")):
+        quiet = t / "quiet"; shutil.copytree(plug, quiet / "empty"); shutil.copytree(plug, quiet / "cut"); (quiet / "empty/hooks/win/secret-guard.ps1").write_bytes(b""); g_ = quiet / "cut/hooks/win/secret-guard.ps1"; g_.write_bytes(g_.read_bytes().split(b"\nif ($why) {")[0])
+        for what, k, there in (("where scripts are blocked", {"policy": "Restricted"}, plug), ("with the guard gone", {}, t / "nowhere"), ("with an empty guard", {}, quiet / "empty"), ("with a guard that lost its last part", {}, quiet / "cut")):
             got = {(h["onFailure"], hook(sh, h["command"], {"tool_name": "Write"}, {**env, "CLAUDE_PLUGIN_ROOT": str(there)}, proj, **k)[0]) for g in HOOKS["PreToolUse"] for h in g["hooks"]}; ok(P + what + " an edit in the notes folders is stopped, and nothing else", {w for w, _ in got} == {"block", "continue"} and all(rc != (0 if w == "block" else 2) for w, rc in got), got)
         shutil.rmtree(t, ignore_errors=True)
         rc, out, err = tool(sh, "Set-StrictMode -Version Latest; . " + q(str(PLUGIN / "hooks/win/find-secret.ps1")) + "; 'all there'", env_for(Path.home(), PLUGIN)); ok(P + "no pattern is built from a name that does not exist", out.strip() == "all there" and not err, out + err)
