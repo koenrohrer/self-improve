@@ -26,7 +26,12 @@
           box && echo "bwrap works with a profile of its own"
       - shell: bash
         run: |
-          mkdir ../r ../v && git archive R_COMMIT plugin | tar -x -C ../r && git archive V_COMMIT plugin | tar -x -C ../v
+          mkdir ../r ../v      # a file and a line for each step: in a chain of && the shell goes on without a word when one that is not the last fails
+          git archive -o ../r.tar R_COMMIT plugin
+          git archive -o ../v.tar V_COMMIT plugin
+          tar -xf ../r.tar -C ../r
+          tar -xf ../v.tar -C ../v
+          test -f ../r/plugin/hooks/si.sh -a -f ../v/plugin/hooks/si.sh
           PY=${{ matrix.os == 'windows-2025' && 'python' || 'python3' }}
           $PY -B dev/drafts/try-everywhere/probe_large.py ../r/plugin ../v/plugin
           if [ "$WAY" = parts ]; then echo "projects under the limit:"; $PY -B evals/analysis/experiments/200-299/E236-probe.py ../r/plugin ../v/plugin | sed 's/"part"/"small"/'; fi
