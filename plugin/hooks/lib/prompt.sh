@@ -213,14 +213,13 @@ mode_prompt() {
     stem="${BASH_REMATCH[3]}"; stem="${stem//[ -]/}"; stem="${stem:0:6}"
     if [ -n "$sid" ] && [ ! -f "$SI/sessions/$sid" ]; then mkdir -p "$SI/sessions" 2>/dev/null && : > "$SI/sessions/$sid" 2>/dev/null; fi
     for line2 in "${ONCE[@]}"; do
-      flat="${line2#*\"}"; flat="${flat%\"*}"; flat="${flat//[ -]/}"
-      [[ $flat == *"$stem"* ]] && known=1
+      flat="${line2#*\"}"; flat="${flat%\"*}"
+      has_verb "$flat" "$stem" && known=1
     done
     if [ "$known" = 0 ]; then
       for f in "$D"/skills/*/SKILL.md "${cwd:-.}"/.claude/skills/*/SKILL.md; do
         [ -f "$f" ] || continue
-        skill_head "$f"; flat="${HEAD//[ -]/}"
-        [[ $flat == *"$stem"* ]] && { covered=1; break; }
+        skill_head "$f"; has_verb "$HEAD" "$stem" && { covered=1; break; }
       done
       if [ "$covered" = 0 ] && [ -f "$STATE" ] && [ "${#ONCE[@]}" -lt 15 ]; then
         local has_head=0 repo="${cwd%/}"; repo="${repo##*/}"

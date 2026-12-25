@@ -225,6 +225,11 @@ skill_head() { # skill_head FILE: HEAD = the skill's name and description (its f
     [ -z "$SNAME" ] && [[ $l == name:* ]] && SNAME=${l#name:}
   done < "$1"
 }
+has_verb() {  # has_verb TEXT STEM: does a word in TEXT begin with STEM, the first letters of a verb without its blank ("rollba")? "relationship" does not say ship. The caller has case switched off
+  local re="(^|[^a-z0-9'])"
+  if [[ $2 =~ ^(re|on|off|roll|back|cherry|fail|cut|tear|spin)([a-z]+)$ ]]; then re+="${BASH_REMATCH[1]}[ -]?${BASH_REMATCH[2]}"; else re+="$2"; fi      # "roll back", "roll-back" and "rollback" are one verb
+  [[ $1 =~ $re ]]
+}
 note_repo() { # note_repo DIR: remember that DIR holds repo-only notes (one folder per line in repos.list)
   local d="${1%/}" line
   [ -n "$d" ] && [ -d "$SI" ] || return 0
@@ -259,7 +264,7 @@ prune_seen() {  # keep seen.log short: nothing older than 90 days, at most 300 l
 }
 prune_once() {  # drop done-once lines a personal skill covers by now, and lines older than 90 days
   [ "${#ONCE[@]}" -gt 0 ] || return 0
-  local line q stem f n flat keep changed=0 cut=""
+  local line q stem f n keep changed=0 cut=""
   is_date "$T" && { add_days "$T" -90; cut="$OUT"; }
   shopt -s nocasematch
   W=()
@@ -274,8 +279,7 @@ prune_once() {  # drop done-once lines a personal skill covers by now, and lines
         for f in "$D"/skills/*/SKILL.md; do
           [ -f "$f" ] || continue
           [ -d "${f%/SKILL.md}/.claude-plugin" ] && continue
-          skill_head "$f"; flat="${HEAD//[ -]/}"
-          [[ $flat == *"$stem"* ]] && { keep=0; break; }
+          skill_head "$f"; has_verb "$HEAD" "$stem" && { keep=0; break; }
         done
       fi
     fi

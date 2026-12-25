@@ -316,6 +316,15 @@ ok("procedure in a switched-off repo: not noted", once_lines(pb) == [])
 b.state("2027-01-05", "2026-12-12", once=[ONCE])
 rc, out, err = b.hook("prompt", prompt="release beta 1.1.0", session_id="once-1")
 ok("prompt: done-once clause only when the list has entries", "or that is on your done-once list" in out)
+# a verb counts where a word begins: "relationship" does not say ship
+for name, about, want in [("crm-lookup", "Look up customer relationship records in the CRM", True), ("ship-package", "Ship a package", False), ("undo-bad-build", "Takes a bad version back: rolls-back the gateway", True), ("gateway-back", "Roll back the gateway", False)]:
+    words = "ship beta 1.2.0" if name in ("crm-lookup", "ship-package") else "rollback the gateway"
+    pb = Box(); pb.hook("session-start"); pb.hook("prompt", prompt="hello"); pb.write(f"skills/{name}/SKILL.md", f"---\nname: {name}\ndescription: {about}\n---\n")
+    pb.hook("prompt", prompt=words); ok(f"procedure '{words}' {'noted' if want else 'not noted'} beside a skill that says '{about}'", (len(once_lines(pb)) == 1) == want, str(once_lines(pb)))
+    pb = Box(); pb.write(f"skills/{name}/SKILL.md", f"---\nname: {name}\ndescription: {about}\n---\n"); pb.state("2027-01-05", "2026-12-12", once=[f'- 2026-12-01 asked: "{words}" (repo: proj)'])
+    pb.hook("session-start"); ok(f"and its line on the done-once list {'stays' if want else 'goes'}", (len(once_lines(pb)) == 1) == want, str(once_lines(pb)))
+pb = Box(); pb.state("2027-01-05", "2026-12-12", once=['- 2026-12-01 asked: "rebuild the relationship table" (repo: proj)']); pb.hook("prompt", prompt="ship beta 1.2.0")
+ok("procedure note: a line on the list with the verb inside another word is not the same routine", len(once_lines(pb)) == 2, str(once_lines(pb)))
 
 # ---- prompt: robustness
 b = Box()
