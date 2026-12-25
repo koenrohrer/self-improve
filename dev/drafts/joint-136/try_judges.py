@@ -41,6 +41,9 @@ if "288" in PIECES:
 if "289" in PIECES:
     j = f"e289-lock (windows-2025, powershell, {seed('289')})"
     FAULTS += [("289: v refuses an agreed one", line(j, "lock", lambda d: d.update({"refused all the same": 1}), arm="v"), {"289"}), ("289: slow", line(j, "times", lambda d: d["v less r, ms"].update({k: 301 for k in d["v less r, ms"]})), {"289"}), ("289: another seed", text(j, lambda t: t.replace(f'"seed": {seed("289")}', '"seed": 4')), {"289"})]
+if "290" in PIECES:
+    j = f"e290 (macos-15, {seed('290')})"
+    FAULTS += [("290: values in brackets go through", line(j, "round", lambda d: d.update(stopped=0), arm="v"), {"290"}), ("290: the words of the count", text(j, lambda t: t.replace('"set": "trial"', '"set": "counted"')), {"290"})]
 if "291" in PIECES:
     j = "silent-guard windows powershell-5.1"; s = int(seed("291"))
     FAULTS += [("291: a third file differs", line(j, "files", lambda d: d["changed"].append("hooks/si.sh")), {"291"}), ("291: the guard is slow", text(j, lambda t: re.sub(r'(\{"part": "ordinary".*?"v": \{"edits": \d+, "ms": )[\d.]+', r"\g<1>9999", t)), {"291"})]
