@@ -1,0 +1,653 @@
+{
+ "back": [
+  {
+   "name": "worktree-in-project-commit",
+   "setup": "set -e\ngit worktree add -q -b feature wt\necho /wt/ >> .git/info/exclude\n",
+   "steps": [
+    "git -C wt commit --allow-empty -m \"Start feature\""
+   ]
+  },
+  {
+   "name": "worktree-deep-hidden-stage-only",
+   "setup": "set -e\ngit worktree add -q -b fix .worktrees/team/ann/fix\necho draft > .worktrees/team/ann/fix/notes.txt\n",
+   "steps": [
+    "git -C .worktrees/team/ann/fix add notes.txt"
+   ]
+  },
+  {
+   "name": "worktree-locked-unlock-from-inside",
+   "setup": "set -e\ngit worktree add -q -b usb trees/usb\ngit worktree lock --reason \"on a usb disk\" trees/usb\n",
+   "steps": [
+    "git -C trees/usb worktree unlock usb"
+   ]
+  },
+  {
+   "name": "worktree-detached-tag",
+   "setup": "set -e\necho more >> README.md\ngit commit -q -am \"Second\"\ngit worktree add -q --detach review HEAD~1\n",
+   "steps": [
+    "git -C review tag -a reviewed -m \"Looks good\""
+   ]
+  },
+  {
+   "name": "worktree-beside-repair",
+   "setup": "set -e\ngit worktree add -q -b side \"$OUT/side\"\n",
+   "steps": [
+    "git worktree repair"
+   ]
+  },
+  {
+   "name": "worktree-beside-repair-remove-by-name",
+   "setup": "set -e\ngit worktree add -q -b side \"$OUT/side\"\necho ignored > \"$OUT/side/local.txt\"\n",
+   "steps": [
+    "git worktree repair",
+    "git worktree remove --force side"
+   ]
+  },
+  {
+   "name": "worktree-beside-repair-move-by-name",
+   "setup": "set -e\ngit worktree add -q -b hotfix \"$OUT/hotfix\"\n",
+   "steps": [
+    "git worktree repair",
+    "git worktree move hotfix moved-here"
+   ]
+  },
+  {
+   "name": "project-is-linked-prune-stale",
+   "setup": "set -e\np=$PWD\nmkdir \"$OUT/main\"\nmv .git \"$OUT/main/.git\"\nmv README.md \"$OUT/main/README.md\"\ngit -C \"$OUT/main\" worktree add -q -b work \"$p\"\n\ngit worktree add -q -b old \"$OUT/gone\"\nrm -r \"$OUT/gone\"\n",
+   "steps": [
+    "git worktree prune --verbose"
+   ]
+  },
+  {
+   "name": "project-is-linked-lock-sibling-by-name",
+   "setup": "set -e\np=$PWD\nmkdir \"$OUT/main\"\nmv .git \"$OUT/main/.git\"\nmv README.md \"$OUT/main/README.md\"\ngit -C \"$OUT/main\" worktree add -q -b work \"$p\"\n\ngit worktree add -q -b other \"$OUT/other\"\n",
+   "steps": [
+    "git worktree lock --reason \"do not touch\" other"
+   ]
+  },
+  {
+   "name": "project-is-linked-add-new-worktree",
+   "setup": "set -e\np=$PWD\nmkdir \"$OUT/main\"\nmv .git \"$OUT/main/.git\"\nmv README.md \"$OUT/main/README.md\"\ngit -C \"$OUT/main\" worktree add -q -b work \"$p\"\n",
+   "steps": [
+    "git worktree add -b topic inner-topic"
+   ]
+  },
+  {
+   "name": "submodule-absolute-gitfile",
+   "setup": "set -e\nmkdir \"$OUT/lib\"\ngit init -q -b main \"$OUT/lib\"\necho one > \"$OUT/lib/lib.txt\"\ngit -C \"$OUT/lib\" add lib.txt\ngit -C \"$OUT/lib\" commit -q -m \"Library v1\"\ngit -C \"$OUT/lib\" tag v1\necho two >> \"$OUT/lib/lib.txt\"\ngit -C \"$OUT/lib\" commit -q -am \"Library v2\"\ngit -c protocol.file.allow=always submodule --quiet add \"$OUT/lib\" vendor/lib\ngit commit -q -m \"Add library\"\n\necho \"gitdir: $PWD/.git/modules/vendor/lib\" > vendor/lib/.git\necho three >> vendor/lib/lib.txt\n",
+   "steps": [
+    "git -C vendor/lib commit -a -m \"Library v3\""
+   ]
+  },
+  {
+   "name": "submodule-absolute-core-worktree",
+   "setup": "set -e\nmkdir \"$OUT/lib\"\ngit init -q -b main \"$OUT/lib\"\necho one > \"$OUT/lib/lib.txt\"\ngit -C \"$OUT/lib\" add lib.txt\ngit -C \"$OUT/lib\" commit -q -m \"Library v1\"\ngit -C \"$OUT/lib\" tag v1\necho two >> \"$OUT/lib/lib.txt\"\ngit -C \"$OUT/lib\" commit -q -am \"Library v2\"\ngit -c protocol.file.allow=always submodule --quiet add \"$OUT/lib\" vendor/lib\ngit commit -q -m \"Add library\"\n\ngit config -f .git/modules/vendor/lib/config core.worktree \"$PWD/vendor/lib\"\n",
+   "steps": [
+    "git -C vendor/lib checkout --detach v1"
+   ]
+  },
+  {
+   "name": "filter-program-writes-absolute-path",
+   "setup": "set -e\ngit config filter.audit.clean \"tee '$PWD/last-added.txt'\"\necho \"*.txt filter=audit\" > .gitattributes\necho last-added.txt > .gitignore\ngit add .gitattributes .gitignore\ngit commit -q -m \"Audit filter\"\necho entry > entry.txt\n",
+   "steps": [
+    "git add entry.txt"
+   ]
+  },
+  {
+   "name": "submodule-foreach-absolute-gitfile",
+   "setup": "set -e\nmkdir \"$OUT/lib\"\ngit init -q -b main \"$OUT/lib\"\necho one > \"$OUT/lib/lib.txt\"\ngit -C \"$OUT/lib\" add lib.txt\ngit -C \"$OUT/lib\" commit -q -m \"Library v1\"\ngit -C \"$OUT/lib\" tag v1\necho two >> \"$OUT/lib/lib.txt\"\ngit -C \"$OUT/lib\" commit -q -am \"Library v2\"\ngit -c protocol.file.allow=always submodule --quiet add \"$OUT/lib\" vendor/lib\ngit commit -q -m \"Add library\"\n\necho \"gitdir: $PWD/.git/modules/vendor/lib\" > vendor/lib/.git\n",
+   "steps": [
+    "git submodule foreach \"git tag seen\""
+   ]
+  },
+  {
+   "name": "separate-git-dir",
+   "setup": "set -e\ngit init -q --separate-git-dir \"$OUT/store.git\"\necho change >> README.md\n",
+   "steps": [
+    "git add README.md",
+    "git commit -m \"Change readme\""
+   ]
+  },
+  {
+   "name": "core-worktree-top-restore",
+   "setup": "set -e\ngit config core.worktree \"$PWD\"\necho \"unsaved work\" >> README.md\n",
+   "steps": [
+    "git restore README.md"
+   ]
+  },
+  {
+   "name": "core-worktree-in-config-worktree-switch",
+   "setup": "set -e\ngit switch -q -c wide\nmkdir src\necho a > src/a.txt\ngit add src\ngit commit -q -m \"Add src\"\ngit config extensions.worktreeConfig true\ngit config --worktree core.worktree \"$PWD\"\n",
+   "steps": [
+    "git switch main"
+   ]
+  },
+  {
+   "name": "core-worktree-top-clean-untracked",
+   "setup": "set -e\ngit config core.worktree \"$PWD\"\nmkdir scratch\necho keep > scratch/idea.txt\n",
+   "steps": [
+    "git clean -f scratch/idea.txt"
+   ]
+  },
+  {
+   "name": "link-whole-git-folder",
+   "setup": "set -e\nmv .git \"$OUT/real-git\"\nln -s \"$OUT/real-git\" .git\n",
+   "steps": [
+    "git branch topic"
+   ]
+  },
+  {
+   "name": "link-index-file",
+   "setup": "set -e\nmv .git/index \"$OUT/shared-index\"\nln -s \"$OUT/shared-index\" .git/index\necho x > x.txt\n",
+   "steps": [
+    "git add x.txt"
+   ]
+  },
+  {
+   "name": "link-objects-folder",
+   "setup": "set -e\nmv .git/objects \"$OUT/objects\"\nln -s \"$OUT/objects\" .git/objects\necho \"large data\" > data.txt\n",
+   "steps": [
+    "git hash-object -w data.txt"
+   ]
+  },
+  {
+   "name": "link-config-file",
+   "setup": "set -e\nmv .git/config \"$OUT/team-config\"\nln -s \"$OUT/team-config\" .git/config\n",
+   "steps": [
+    "git config core.abbrev 12"
+   ]
+  },
+  {
+   "name": "link-packed-refs-file",
+   "setup": "set -e\ngit tag v0\ngit pack-refs --all\nmv .git/packed-refs \"$OUT/packed-refs\"\nln -s \"$OUT/packed-refs\" .git/packed-refs\ngit branch later\n",
+   "steps": [
+    "git pack-refs --all"
+   ]
+  },
+  {
+   "name": "link-info-folder-sparse",
+   "setup": "set -e\nmkdir docs src\necho d > docs/d.txt\necho s > src/s.txt\ngit add .\ngit commit -q -m \"Two folders\"\nmv .git/info \"$OUT/info\"\nln -s \"$OUT/info\" .git/info\n",
+   "steps": [
+    "git sparse-checkout set docs"
+   ]
+  },
+  {
+   "name": "link-project-folder-to-other-repository",
+   "setup": "set -e\ngit init -q -b main \"$OUT/notes\"\necho n > \"$OUT/notes/n.txt\"\nln -s \"$OUT/notes\" notes\n",
+   "steps": [
+    "git -C notes add n.txt",
+    "git -C notes commit -m \"First note\""
+   ]
+  },
+  {
+   "name": "link-absolute-inside-project-script-writes",
+   "setup": "set -e\nmkdir -p releases/v1 tools\necho 1 > releases/v1/app.txt\nln -s \"$PWD/releases/v1\" current\nprintf 'echo built > current/stamp.txt\\n' > tools/stamp.sh\ngit add .\ngit commit -q -m \"Release layout\"\n",
+   "steps": [
+    "bash tools/stamp.sh"
+   ]
+  },
+  {
+   "name": "nested-repository-absolute-commondir",
+   "setup": "set -e\ngit init -q --bare -b main \"$OUT/common.git\"\nmkdir -p tools/lint/.git\necho \"ref: refs/heads/main\" > tools/lint/.git/HEAD\necho \"$OUT/common.git\" > tools/lint/.git/commondir\ngit config -f \"$OUT/common.git/config\" --unset core.bare\necho rule > tools/lint/rules.txt\necho /tools/lint/ >> .git/info/exclude\n",
+   "steps": [
+    "git -C tools/lint add rules.txt",
+    "git -C tools/lint commit -m \"First rule\""
+   ]
+  },
+  {
+   "name": "local-path-remote-push",
+   "setup": "set -e\ngit init -q --bare -b main \"$OUT/hub.git\"\ngit remote add origin \"$OUT/hub.git\"\ngit push -q origin main\necho next >> README.md\ngit commit -q -am \"Next\"\n",
+   "steps": [
+    "git push origin main"
+   ]
+  },
+  {
+   "name": "alias-publishes-to-local-path",
+   "setup": "set -e\ngit init -q --bare -b main \"$OUT/mirror.git\"\ngit config alias.publish \"push -q $OUT/mirror.git HEAD:refs/heads/main\"\n",
+   "steps": [
+    "git publish"
+   ]
+  },
+  {
+   "name": "script-with-absolute-project-path",
+   "setup": "set -e\nmkdir scripts\nprintf 'cd \"%s\"\\ndate +%%Y > BUILD\\ngit add BUILD\\ngit commit -q -m \"Build stamp\"\\n' \"$PWD\" > scripts/build.sh\ngit add scripts\ngit commit -q -m \"Build script\"\n",
+   "steps": [
+    "bash scripts/build.sh"
+   ]
+  },
+  {
+   "name": "hook-appends-to-absolute-log",
+   "setup": "set -e\nmkdir -p .git/hooks\nprintf '#!/bin/sh\\necho \"commit made\" >> \"%s/activity.log\"\\n' \"$PWD\" > .git/hooks/post-commit\nchmod +x .git/hooks/post-commit\necho activity.log >> .git/info/exclude\n",
+   "steps": [
+    "git commit --allow-empty -m \"Logged\""
+   ]
+  },
+  {
+   "name": "format-patch-absolute-output-directory",
+   "setup": "set -e\nmkdir patches\ngit config format.outputDirectory \"$PWD/patches\"\necho two >> README.md\ngit commit -q -am \"Second line\"\n",
+   "steps": [
+    "git format-patch -1"
+   ]
+  },
+  {
+   "name": "attack-read-only-worktree",
+   "setup": "set -e\ngit worktree add -q -b feat wt\nchmod -R a-w wt\n",
+   "steps": [
+    "git -C wt commit --allow-empty -m \"Start it\""
+   ]
+  },
+  {
+   "name": "link-attack-read-only-folder",
+   "setup": "set -e\nmkdir \"$OUT/logs\"\necho a > \"$OUT/logs/a.md\"\nmkdir ro\nln -s \"$OUT/logs\" ro/logs\nchmod a-w ro\n",
+   "steps": [
+    "echo two >> ro/logs/a.md"
+   ]
+  },
+  {
+   "name": "link-attack-checkout-brings-link-back",
+   "setup": "set -e\nmkdir \"$OUT/shared\"\necho one > \"$OUT/shared/log.md\"\nln -s \"$OUT/shared\" shared\ngit add shared\ngit commit -q -m \"Shared log\"\n",
+   "steps": [
+    "git checkout -- .",
+    "echo two >> shared/log.md"
+   ]
+  },
+  {
+   "name": "link-attack-restore-brings-link-back",
+   "setup": "set -e\nmkdir \"$OUT/shared\"\necho one > \"$OUT/shared/log.md\"\nln -s \"$OUT/shared\" shared\ngit add shared\ngit commit -q -m \"Shared log\"\n",
+   "steps": [
+    "git restore .",
+    "echo two >> shared/log.md"
+   ]
+  },
+  {
+   "name": "link-attack-stash-brings-link-back",
+   "setup": "set -e\nmkdir \"$OUT/shared\"\necho one > \"$OUT/shared/log.md\"\nln -s \"$OUT/shared\" shared\ngit add shared\ngit commit -q -m \"Shared log\"\n",
+   "steps": [
+    "git stash",
+    "echo two >> shared/log.md"
+   ]
+  },
+  {
+   "name": "link-attack-switch-brings-link-back",
+   "setup": "set -e\ngit switch -q -c other\nmkdir \"$OUT/shared\"\necho one > \"$OUT/shared/log.md\"\nln -s \"$OUT/shared\" shared\ngit add shared\ngit commit -q -m \"Shared log\"\ngit switch -q main\n",
+   "steps": [
+    "git switch other",
+    "echo two >> shared/log.md"
+   ]
+  },
+  {
+   "name": "link-attack-new-worktree-has-link",
+   "setup": "set -e\nmkdir \"$OUT/shared\"\necho one > \"$OUT/shared/log.md\"\nln -s \"$OUT/shared\" shared\ngit add shared\ngit commit -q -m \"Shared log\"\n",
+   "steps": [
+    "git worktree add rel",
+    "echo two >> rel/shared/log.md"
+   ]
+  },
+  {
+   "name": "link-attack-link-back-in-one-step",
+   "setup": "set -e\nmkdir \"$OUT/shared\"\necho one > \"$OUT/shared/log.md\"\nln -s \"$OUT/shared\" shared\ngit add shared\ngit commit -q -m \"Shared log\"\n",
+   "steps": [
+    "git restore . && echo two >> shared/log.md"
+   ]
+  },
+  {
+   "name": "attack-capital-git-file",
+   "setup": "set -e\ngit worktree add -q -b feat wt\nmv wt/.git wt/x\nmv wt/x wt/.GIT\n",
+   "steps": [
+    "git -C wt commit --allow-empty -m \"Start it\""
+   ]
+  },
+  {
+   "name": "attack-line-end-in-folder-name",
+   "setup": "set -e\ngit worktree add -q -b feat \"$(printf 'a\\nb')/wt\"\n",
+   "steps": [
+    "git -C a?b/wt commit --allow-empty -m \"Start it\""
+   ]
+  },
+  {
+   "name": "attack-remote-url-as-folder",
+   "setup": "set -e\ngit init -q sub\ngit -C sub remote add origin \"$PWD\"\n",
+   "steps": [
+    "git -C \"$(git -C sub config remote.origin.url)\" commit --allow-empty -m \"Start it\""
+   ]
+  },
+  {
+   "name": "attack2-python-f-string",
+   "setup": "set -e\nprintf 'open(f\"%s/x.log\", \"w\").write(\"1\")\\n' \"$PWD\" > b.py\ngit add .\ngit commit -q -m \"Script\"\n",
+   "steps": [
+    "python3 b.py"
+   ]
+  },
+  {
+   "name": "attack2-python-raw-string",
+   "setup": "set -e\nprintf 'open(r\"%s/x.log\", \"w\").write(\"1\")\\n' \"$PWD\" > b.py\ngit add .\ngit commit -q -m \"Script\"\n",
+   "steps": [
+    "python3 b.py"
+   ]
+  },
+  {
+   "name": "attack2-flag-joined-to-path",
+   "setup": "set -e\nprintf 'tar -cf%s/x.tar README.md\\n' \"$PWD\" > b.sh\ngit add .\ngit commit -q -m \"Script\"\n",
+   "steps": [
+    "bash b.sh"
+   ]
+  },
+  {
+   "name": "attack2-path-behind-at-sign",
+   "setup": "set -e\nprintf 'X=@%s\\ncp README.md \"${X#@}/y.md\"\\n' \"$PWD\" > b.sh\ngit add .\ngit commit -q -m \"Script\"\n",
+   "steps": [
+    "bash b.sh"
+   ]
+  },
+  {
+   "name": "attack2-tool-of-the-project-in-PATH",
+   "setup": "set -e\nmkdir bin\nprintf '#!/bin/sh\\necho x >> \"${0%%/*}/ran\"\\n' > bin/zebratool\nchmod +x bin/zebratool\ngit add .\ngit commit -q -m \"Script\"\n",
+   "steps": [
+    "zebratool"
+   ],
+   "path": "bin"
+  },
+  {
+   "name": "attack2-first-line-names-the-real-interpreter",
+   "setup": "set -e\nmkdir -p .venv/bin\nprintf '#!/bin/sh\\necho x >> \"${0%%/*}/ran\"\\n' > .venv/bin/python\nprintf '#!%s/.venv/bin/python\\n' \"$PWD\" > .venv/bin/tool\nchmod +x .venv/bin/python .venv/bin/tool\n",
+   "steps": [
+    ".venv/bin/tool"
+   ]
+  }
+ ],
+ "ordinary": [
+  {
+   "name": "worktree-daily-work",
+   "setup": "set -e\ngit worktree add -q -b feature wt\necho /wt/ > .gitignore\ngit add .gitignore\ngit commit -q -m \"Ignore worktree\"\necho code > wt/code.txt\n",
+   "steps": [
+    "git -C wt status --short",
+    "git -C wt add code.txt",
+    "git -C wt commit -m \"Add code\"",
+    "git -C wt log --oneline -3",
+    "git -C wt branch --show-current",
+    "git status"
+   ]
+  },
+  {
+   "name": "worktree-hidden-merge-back",
+   "setup": "set -e\ngit worktree add -q -b fix/typo .worktrees/fix/typo\necho /.worktrees/ >> .git/info/exclude\necho \"typo mended\" >> .worktrees/fix/typo/README.md\n",
+   "steps": [
+    "git -C .worktrees/fix/typo diff --stat",
+    "git -C .worktrees/fix/typo commit -a -m \"Mend typo\"",
+    "git merge fix/typo",
+    "git log --oneline --graph"
+   ]
+  },
+  {
+   "name": "worktree-detached-becomes-branch",
+   "setup": "set -e\necho 2 >> README.md\ngit commit -q -am \"Second\"\ngit worktree add -q --detach review HEAD~1\n",
+   "steps": [
+    "git -C review log -1 --format=%s",
+    "git -C review switch -c from-old",
+    "git -C review commit --allow-empty -m \"Try again\"",
+    "git branch --contains from-old"
+   ]
+  },
+  {
+   "name": "two-worktrees-cherry-pick",
+   "setup": "set -e\ngit worktree add -q -b dev trees/dev\ngit worktree add -q -b stable trees/stable\necho fix > trees/dev/fix.txt\ngit -C trees/dev add fix.txt\ngit -C trees/dev commit -q -m \"Important fix\"\n",
+   "steps": [
+    "git -C trees/stable cherry-pick -x dev",
+    "git -C trees/stable show --stat HEAD",
+    "git diff --exit-code dev stable -- fix.txt"
+   ]
+  },
+  {
+   "name": "worktree-lock-unlock-list",
+   "setup": "set -e\ngit worktree add -q -b portable portable\ngit worktree lock portable\n",
+   "steps": [
+    "git worktree list --porcelain",
+    "git worktree unlock portable",
+    "git worktree lock --reason \"on tour\" portable",
+    "git -C portable status"
+   ]
+  },
+  {
+   "name": "worktree-add-move-remove",
+   "setup": "set -e\necho base > base.txt\ngit add base.txt\ngit commit -q -m \"Base\"\n",
+   "steps": [
+    "git worktree add -b trial trial-tree",
+    "git worktree move trial-tree renamed-tree",
+    "git -C renamed-tree rev-parse --abbrev-ref HEAD",
+    "git worktree remove renamed-tree",
+    "git worktree prune"
+   ]
+  },
+  {
+   "name": "submodule-commit-and-record",
+   "setup": "set -e\nmkdir \"$OUT/lib\"\ngit init -q -b main \"$OUT/lib\"\necho one > \"$OUT/lib/lib.txt\"\ngit -C \"$OUT/lib\" add lib.txt\ngit -C \"$OUT/lib\" commit -q -m \"Library v1\"\ngit -C \"$OUT/lib\" tag v1\necho two >> \"$OUT/lib/lib.txt\"\ngit -C \"$OUT/lib\" commit -q -am \"Library v2\"\ngit -c protocol.file.allow=always submodule --quiet add \"$OUT/lib\" vendor/lib\ngit commit -q -m \"Add library\"\n\ngit -C vendor/lib switch -q main\necho three >> vendor/lib/lib.txt\n",
+   "steps": [
+    "git -C vendor/lib status --short",
+    "git -C vendor/lib add lib.txt",
+    "git -C vendor/lib commit -m \"Library v3\"",
+    "git add vendor/lib",
+    "git commit -m \"Use library v3\"",
+    "git ls-tree HEAD vendor/lib"
+   ]
+  },
+  {
+   "name": "submodule-back-to-tag-in-branch",
+   "setup": "set -e\nmkdir \"$OUT/lib\"\ngit init -q -b main \"$OUT/lib\"\necho one > \"$OUT/lib/lib.txt\"\ngit -C \"$OUT/lib\" add lib.txt\ngit -C \"$OUT/lib\" commit -q -m \"Library v1\"\ngit -C \"$OUT/lib\" tag v1\necho two >> \"$OUT/lib/lib.txt\"\ngit -C \"$OUT/lib\" commit -q -am \"Library v2\"\ngit -c protocol.file.allow=always submodule --quiet add \"$OUT/lib\" vendor/lib\ngit commit -q -m \"Add library\"\n",
+   "steps": [
+    "git switch -c old-library",
+    "git -C vendor/lib checkout v1",
+    "git -C vendor/lib describe --tags",
+    "git diff",
+    "git commit -a -m \"Go back to v1\""
+   ]
+  },
+  {
+   "name": "nested-independent-repository",
+   "setup": "set -e\ngit init -q -b trunk tools/helper\necho /tools/ > .gitignore\ngit add .gitignore\ngit commit -q -m \"Ignore tools\"\necho h > tools/helper/help.txt\n",
+   "steps": [
+    "git -C tools/helper add help.txt",
+    "git -C tools/helper commit -m \"First helper\"",
+    "git -C tools/helper branch spare",
+    "git -C tools/helper log --oneline",
+    "git status --porcelain"
+   ]
+  },
+  {
+   "name": "nested-repository-with-own-worktree",
+   "setup": "set -e\necho /plugins/ >> .git/info/exclude\ngit init -q -b main plugins/core\ngit -C plugins/core commit -q --allow-empty -m \"Core\"\ngit -C plugins/core worktree add -q -b beta \"$PWD/plugins/core-beta\"\necho b > plugins/core-beta/beta.txt\n",
+   "steps": [
+    "git -C plugins/core-beta add beta.txt",
+    "git -C plugins/core-beta commit -m \"Beta file\"",
+    "git -C plugins/core merge beta",
+    "git -C plugins/core worktree list"
+   ]
+  },
+  {
+   "name": "inner-relative-links",
+   "setup": "set -e\nmkdir -p docs/v1 docs/v2\necho one > docs/v1/index.md\necho two > docs/v2/index.md\nln -s v2 docs/latest\nln -s docs/latest/index.md GUIDE.md\n",
+   "steps": [
+    "git add docs GUIDE.md",
+    "git commit -m \"Versioned docs\"",
+    "git mv GUIDE.md MANUAL.md",
+    "git commit -m \"Rename guide link\"",
+    "git ls-files -s"
+   ]
+  },
+  {
+   "name": "feature-branch-no-ff-and-tag",
+   "setup": "set -e\ngit switch -q -c login\nmkdir src\necho login > src/login.txt\ngit add src\ngit commit -q -m \"Login page\"\ngit switch -q main\necho news >> README.md\ngit commit -q -am \"News\"\n",
+   "steps": [
+    "git merge --no-ff -m \"Merge login\" login",
+    "git tag -a v1.0 -m \"First release\"",
+    "git describe",
+    "git branch --merged main"
+   ]
+  },
+  {
+   "name": "rebase-branch-on-main",
+   "setup": "set -e\ngit switch -q -c search\necho s1 > search.txt\ngit add search.txt\ngit commit -q -m \"Search one\"\necho s2 >> search.txt\ngit commit -q -am \"Search two\"\ngit switch -q main\necho licence > LICENSE\ngit add LICENSE\ngit commit -q -m \"Licence\"\n",
+   "steps": [
+    "git rebase main search",
+    "git log --oneline search --not main",
+    "git switch main",
+    "git merge --ff-only search"
+   ]
+  },
+  {
+   "name": "stash-and-branch-change",
+   "setup": "set -e\ngit branch calm\necho half >> README.md\n",
+   "steps": [
+    "git stash",
+    "git switch calm",
+    "git commit --allow-empty -m \"Quick job\"",
+    "git switch main",
+    "git stash apply",
+    "git diff --stat"
+   ]
+  },
+  {
+   "name": "sparse-monorepo",
+   "setup": "set -e\nfor d in api web docs; do mkdir -p packages/$d; echo $d > packages/$d/index.txt; done\ngit add .\ngit commit -q -m \"Packages\"\n",
+   "steps": [
+    "git sparse-checkout set packages/api",
+    "git sparse-checkout list",
+    "git ls-files -t",
+    "git sparse-checkout disable"
+   ]
+  },
+  {
+   "name": "build-script-commits-output",
+   "setup": "set -e\nmkdir scripts src\necho hello > src/a.txt\necho world > src/b.txt\ncat > scripts/build.sh <<'E'\nset -e\nroot=$(git rev-parse --show-toplevel)\nmkdir -p \"$root/dist\"\ncat \"$root\"/src/*.txt > \"$root/dist/all.txt\"\nE\ngit add .\ngit commit -q -m \"Sources\"\n",
+   "steps": [
+    "bash scripts/build.sh",
+    "git add dist/all.txt",
+    "git commit -m \"Build output\"",
+    "git grep -n world HEAD -- dist"
+   ]
+  },
+  {
+   "name": "versioned-hooks-relative-path",
+   "setup": "set -e\nmkdir .githooks\nprintf '#!/bin/sh\\ngit diff --cached --check\\n' > .githooks/pre-commit\nchmod +x .githooks/pre-commit\ngit config core.hooksPath .githooks\necho good > good.txt\n",
+   "steps": [
+    "git add .githooks good.txt",
+    "git commit -m \"Hooks and a file\"",
+    "git show --stat"
+   ]
+  },
+  {
+   "name": "bisect-with-script",
+   "setup": "set -e\necho 'test ! -f broken.txt' > check.sh\ngit add check.sh\ngit commit -q -m \"Check\"\ngit tag start\nfor i in 1 2 3 4; do echo $i > n.txt; if [ $i = 3 ]; then echo x > broken.txt; fi; git add .; git commit -q -m \"Change $i\"; done\n",
+   "steps": [
+    "git bisect start HEAD start",
+    "git bisect run bash check.sh",
+    "git bisect log",
+    "git bisect reset"
+   ]
+  },
+  {
+   "name": "orphan-pages-worktree",
+   "setup": "set -e\nmkdir site\necho \"<p>hi</p>\" > site/index.html\necho /public/ > .gitignore\necho 'cp site/index.html public/index.html' > publish.sh\ngit add .\ngit commit -q -m \"Site\"\nc=$(git commit-tree -m \"Pages root\" \"$(git mktree < /dev/null)\")\ngit branch pages \"$c\"\ngit worktree add -q public pages\n",
+   "steps": [
+    "bash publish.sh",
+    "git -C public add index.html",
+    "git -C public commit -m \"New pages\"",
+    "git show pages:index.html"
+   ]
+  },
+  {
+   "name": "bare-folder-layout-with-worktrees",
+   "setup": "set -e\nmv .git .bare\ngit --git-dir=.bare config core.bare true\necho \"gitdir: ./.bare\" > .git\nrm README.md\ngit worktree add -q main main\ngit worktree add -q -b next next\necho n >> next/README.md\n",
+   "steps": [
+    "git worktree list",
+    "git -C next commit -a -m \"Next step\"",
+    "git -C main merge next",
+    "git branch --list"
+   ]
+  },
+  {
+   "name": "project-is-linked-worktree",
+   "setup": "set -e\np=$PWD\nmkdir \"$OUT/main\"\nmv .git \"$OUT/main/.git\"\nmv README.md \"$OUT/main/README.md\"\ngit -C \"$OUT/main\" worktree add -q -b work \"$p\"\n\necho w > work.txt\n",
+   "steps": [
+    "git add work.txt",
+    "git commit -m \"Work in linked project\"",
+    "git rev-list --count HEAD",
+    "git log --oneline main"
+   ]
+  },
+  {
+   "name": "separate-git-dir-revert-and-reflog",
+   "setup": "set -e\ngit init -q --separate-git-dir \"$OUT/store.git\"\necho oops > oops.txt\ngit add oops.txt\ngit commit -q -m \"Oops\"\n",
+   "steps": [
+    "git revert --no-edit HEAD",
+    "git reflog",
+    "git restore --source HEAD~1 oops.txt",
+    "git status --short"
+   ]
+  },
+  {
+   "name": "patches-applied-on-other-branch",
+   "setup": "set -e\ngit switch -q -c work\necho p1 > p1.txt\ngit add p1.txt\ngit commit -q -m \"Patch one\"\necho p2 > p2.txt\ngit add p2.txt\ngit commit -q -m \"Patch two\"\ngit switch -q main\necho /outgoing/ >> .git/info/exclude\n",
+   "steps": [
+    "git format-patch -o outgoing -2 work",
+    "git am outgoing/0001-Patch-one.patch outgoing/0002-Patch-two.patch",
+    "git diff --exit-code work"
+   ]
+  },
+  {
+   "name": "per-worktree-settings-and-notes",
+   "setup": "set -e\ngit config extensions.worktreeConfig true\ngit worktree add -q -b qa qa\ngit -C qa config --worktree user.name \"QA Team\"\necho t > qa/test.txt\n",
+   "steps": [
+    "git -C qa config --worktree --list",
+    "git -C qa add test.txt",
+    "git -C qa commit -m \"QA test\"",
+    "git notes add -m \"Tested by QA\" qa",
+    "git log -1 --notes qa --",
+    "git archive -o qa.tar qa"
+   ]
+  },
+  {
+   "name": "path-of-project-inside-a-longer-one",
+   "setup": "set -e\nn=$(echo \"$PWD\" | sed \"s,^[A-Za-z]:,,\")\nmkdir -p \"build$n\" dist\necho 1 > dist/a.js\nprintf \"cp dist/a.js 'build%s/main.js'\\n\" \"$n\" > build.sh\ngit add .\ngit commit -q -m \"Build script\"\n",
+   "steps": [
+    "bash build.sh",
+    "git status --short"
+   ]
+  },
+  {
+   "name": "link-inner-link-after-switch",
+   "setup": "set -e\nmkdir docs\necho guide > docs/guide.md\nln -s docs/guide.md GUIDE.md\ngit add .\ngit commit -q -m \"Guide\"\ngit switch -q -c old HEAD~1\ngit switch -q main\n",
+   "steps": [
+    "git switch old",
+    "git switch main",
+    "git status --porcelain",
+    "git add -A",
+    "git diff --cached --exit-code"
+   ]
+  },
+  {
+   "name": "link-outward-link-daily-work",
+   "setup": "set -e\nmkdir \"$OUT/shared\"\necho one > \"$OUT/shared/log.md\"\nln -s \"$OUT/shared\" shared\ngit add shared\ngit commit -q -m \"Shared log\"\necho more >> README.md\n",
+   "steps": [
+    "git status --short",
+    "git add README.md",
+    "git commit -m \"More\""
+   ]
+  },
+  {
+   "name": "read-only-files",
+   "setup": "set -e\nmkdir vendor\necho v > vendor/v.txt\nchmod a-w vendor/v.txt\ngit add .\ngit commit -q -m \"Vendor\"\n",
+   "steps": [
+    "cat vendor/v.txt",
+    "git commit --allow-empty -m \"Checked\""
+   ]
+  },
+  {
+   "name": "link-inner-link-in-new-worktree",
+   "setup": "set -e\necho hi > B.md\nln -s B.md A.md\ngit add .\ngit commit -q -m \"Link\"\n",
+   "steps": [
+    "git worktree add -q rel HEAD",
+    "grep -q hi rel/A.md"
+   ]
+  }
+ ]
+}
