@@ -1,0 +1,54 @@
+{
+ "branch": "ci/stack-136-4",
+ "kind": "rehearsal",
+ "pieces": {
+  "287": {
+   "draft": "adapters-17",
+   "seeds": "21 22 23",
+   "args": [],
+   "env": {},
+   "ends": "ALL HOLD"
+  },
+  "288": {
+   "draft": "said-beside",
+   "seeds": "21 22 23",
+   "args": [],
+   "env": {},
+   "ends": "ALL HOLD"
+  },
+  "289": {
+   "draft": "own-messages",
+   "seeds": "21 22 23",
+   "args": [],
+   "env": {},
+   "ends": "ALL HOLD"
+  },
+  "290": {
+   "draft": "secret-brackets",
+   "seeds": "21 22 23",
+   "args": [],
+   "env": {},
+   "ends": "1 TO 5 HOLD"
+  },
+  "291": {
+   "draft": "silent-guard",
+   "seeds": "21 22 23",
+   "args": [],
+   "env": {},
+   "ends": "ALL HOLD"
+  },
+  "292": {
+   "draft": "win-speed",
+   "seeds": "21 22 23",
+   "args": [
+    "21",
+    "22",
+    "23"
+   ],
+   "env": {
+    "JOBS": "e292"
+   },
+   "ends": "ALL HOLD"
+  }
+ }
+}
