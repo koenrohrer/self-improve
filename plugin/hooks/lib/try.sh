@@ -48,9 +48,70 @@ try_plain() {  # try_plain COMMAND -> N: one space between words, and without wh
   N="${1//$'\t'/ }"; while [[ $N == *"  "* ]]; do N="${N//  / }"; done; N="${N# }"; N="${N% }"
   while [[ $N =~ $re ]]; do N="${BASH_REMATCH[1]}"; done
 }
-try_record() {  # try_record SESSION -> RAN: every shell command that this session has run and that worked; fails when there is no record
-  local f line INPUT V N good=" " PART k id
-  RAN=()
+# The commit of a session differs from the skill's in ways that change nothing about whether the step works: Claude Code has its co-author
+# written under the message, and hands a message of several lines over as a text of its own (<<). So of two commits the first line is compared.
+try_open() {  # try_open TEXT: does TEXT end inside of quotes, or in doubt?
+  local c="$1" k
+  while [ -n "$c" ]; do
+    k="${c%%[\"\'\\]*}"; c="${c:${#k}}"; [ -n "$c" ] || return 1
+    [[ $c =~ ^(\\.|\"([^\"\\]|\\.)*\"|\'[^\']*\') ]] || return 0
+    c="${c:${#BASH_REMATCH[0]}}"
+  done
+  return 1
+}
+try_texts() {  # try_texts COMMAND [ran] -> TEXTS: with a commit's message as -m "its first line" where it was handed over with <<. With "ran" any other text behind << becomes the byte 04: what it holds was no command
+  local c="$1" k pre m mark q word body rest line nl=$'\n' old re='<<-?[[:blank:]]*(["'"'"'\\]?)([A-Za-z_][A-Za-z0-9_]*)["'"'"']?' cat='^(.*[[:space:]](-[aqs]*m|--message))[[:space:]=]*"\$\(cat[[:blank:]]*$' file='^(.*[[:space:]])(-F[[:blank:]]*-|--file[[:blank:]=]-)[[:blank:]]*$' end='^[[:space:]]*\)"(.*)$' git='(^|[;&|[:cntrl:]])[[:blank:]]*git +commit [^;&|]*$'
+  TEXTS=""
+  while [[ $c =~ $re ]]; do
+    mark="${BASH_REMATCH[0]}"; q="${BASH_REMATCH[1]}"; word="${BASH_REMATCH[2]}"; pre="${c%%"$mark"*}"; rest="${c#*"$mark"}"; old="$TEXTS$c"
+    line="${rest%%"$nl"*}"; body="${rest#*"$nl"}$nl"
+    [[ $pre != *'<' && $rest == *"$nl"* && $nl$body == *"$nl$word$nl"* ]] || { TEXTS="$old"; return; }
+    rest="$nl$body"; rest="${rest#*"$nl$word$nl"}"; rest="${rest%"$nl"}"; body="$nl$body"; body="${body%%"$nl$word$nl"*}"; body="${body#"$nl"}"; m="${body%%"$nl"*}"
+    if [[ -n $m && $m != *[\"\$\`\\]* && ( -n $q || $body != *[\$\`\\]* ) ]]; then
+      if [[ -z $line && $pre =~ $cat ]]; then k="${BASH_REMATCH[1]}"; if [[ $k =~ $git ]] && ! try_open "$TEXTS$k" && [[ $rest =~ $end ]]; then TEXTS+="$k \"$m\""; c="${BASH_REMATCH[1]}"; continue; fi
+      elif [[ $pre =~ $file ]] && k="${BASH_REMATCH[1]}" && [[ $k =~ $git ]] && ! try_open "$TEXTS$k"; then TEXTS+="$k-m \"$m\"$line"; c="$nl$rest"; continue; fi
+    fi
+    { [ "${2:-}" = ran ] && ! try_open "$TEXTS$pre"; } || { TEXTS="$old"; return; }
+    TEXTS+="$pre"$'\x04'"$line"; c="$nl$rest"
+  done
+  TEXTS+="$c"
+}
+try_form() {  # try_form COMMAND, as try_plain has it -> FORM: a commit by its switches and the first line of its message, other git commands without -q; empty when it is neither
+  local s m="" all="" more="" w got=0 text='^("[^"$`\\]*"|'"'[^']*'"'|[A-Za-z0-9_.:/<>-]+)([[:space:]]+|$)'
+  FORM=""
+  if [[ $1 =~ ^git\ (push|switch|checkout|merge|pull|fetch|stash|branch|rm|reset|rebase)\  && $1 != *[\"\'\\]* ]]; then
+    s=" ${1} "; s="${s// -q / }"; s="${s// --quiet / }"; s="${s# }"; FORM="${s% }"; return
+  fi
+  [[ $1 == 'git commit '* ]] || return 0
+  s="${1#git commit }"; w=$'\\\n'; s="${s//"$w"/ }"; w=""; s="${s#"${s%%[![:space:]]*}"}"
+  while [ -n "$s" ]; do
+    if [[ $s =~ ^((-[aqs]*m|--message)[\ =]?|--trailer[\ =]) ]]; then
+      w="${BASH_REMATCH[0]}"; s="${s#"$w"}"; [[ $s =~ $text ]] || return 0
+      s="${s#"${BASH_REMATCH[0]}"}"; [[ $w == --trailer* ]] && continue
+      [[ $w == -*a*m* && $w != --* ]] && all=" -a"
+      [ "$got" = 1 ] && continue
+      got=1; m="${BASH_REMATCH[1]}"; case "$m" in [\"\']*) m="${m:1:${#m}-2}" ;; esac
+      m="${m%%$'\n'*}"; m="${m%"${m##*[![:space:]]}"}"; [ -n "$m" ] || return 0
+    elif [[ $s =~ ^([^$SP\"\'\$\`\\\;\&\|\<\>\(\)]+)([[:space:]]+|$) ]]; then
+      w="${BASH_REMATCH[1]}"; s="${s#"${BASH_REMATCH[0]}"}"
+      case "$w" in -q|--quiet|-s|--signoff) ;; -a|--all|-aq|-qa) all=" -a" ;; *) more+=" $w" ;; esac
+    else return 0; fi
+  done
+  [ "$got" = 0 ] || FORM="git commit$all$more -m $m"
+}
+try_alike() {  # try_alike STEP: has the session run STEP in another form, as FORMS has them? In a commit's message an input stands for one word, or for any words when a value with a blank in it was given
+  local FORM r p k re='<[a-z][A-Za-z0-9 _-]*>' in='[A-Za-z0-9][A-Za-z0-9._/@:+-]*'
+  try_form "$1"; [ -n "$FORM" ] || return 1
+  if [[ $FORM != 'git commit'* ]]; then for r in "${FORMS[@]+"${FORMS[@]}"}"; do try_same "$FORM" "$r" && return 0; done; return 1; fi
+  for k in "${given[@]+"${given[@]}"}"; do [[ $k == *' '* ]] && in='.+'; done
+  p="$FORM"; for k in \\ . '*' '+' '?' '[' ']' '(' ')' '{' '}' '^' '$' '|'; do p="${p//"$k"/\\$k}"; done
+  while [[ $p =~ $re ]]; do k="${BASH_REMATCH[0]}"; p="${p%%"$k"*}$in${p#*"$k"}"; done
+  for r in "${FORMS[@]+"${FORMS[@]}"}"; do [[ $r =~ ^$p$ ]] && return 0; done
+  return 1
+}
+try_record() {  # try_record SESSION -> RAN: every shell command that this session has run and that worked, and FORMS, the git ones by their form; fails when there is no record
+  local f line INPUT V N good=" " PART k id TEXTS FORM
+  RAN=(); FORMS=()
   for f in "$D"/projects/*/"$1".jsonl; do [ -f "$f" ] && break; done
   [ -n "$1" ] && [ -f "$f" ] || return 1
   # api-request-blob: newer records keep a copy of some results, without the word that it failed
@@ -64,8 +125,13 @@ try_record() {  # try_record SESSION -> RAN: every shell command that this sessi
       V="${V//\\\\/$'\x03'}"; V="${V//\\n/$'\n'}"; V="${V//\\t/ }"; V="${V//\\\"/\"}"; V="${V//$'\x03'/\\}"
       try_plain "$V"; RAN+=("$N"); try_parts "$V"
       for k in "${PART[@]}"; do try_plain "$k"; [ -z "$N" ] || RAN+=("$N"); done
+      if [[ $V == *'<<'* ]]; then      # what stood beside a text in the same call was run too
+        try_texts "$V" ran; [[ $TEXTS != *'<<'* ]] || continue
+        try_parts "$TEXTS"; for k in "${PART[@]}"; do try_plain "$k"; [[ -z $N || $N == *$'\x04'* ]] || RAN+=("$N"); done
+      fi
     done
   done < <(grep -h '"type":"tool_use"' -- "$f" 2>/dev/null | grep -v '"isSidechain":true' | tail -n 400 | LC_ALL=C cut -c1-12000)
+  for k in "${RAN[@]+"${RAN[@]}"}"; do [[ $k == 'git '* ]] || continue; try_form "$k"; [ -z "$FORM" ] || FORMS+=("$FORM"); done
   return 0
 }
 try_arg() {  # try_arg TEXT: is what stands next, behind TEXT, surely an argument of a program, and not the program, a script it runs or a setting? In doubt it is not
@@ -124,7 +190,7 @@ try_looks() {  # does COMMAND only read? Each part of it, and each command of a 
   done
 }
 try_known() {  # try_known COMMAND (inputs still as <name>): has the session run each part of it, and did it work, or does it only read? Otherwise MISS says which not
-  local PART p k r N ok own="~/.claude/skills/$NAME/" RAN=("${RAN[@]+"${RAN[@]}"}") i c="$1" re
+  local PART p k r N TEXTS ok own="~/.claude/skills/$NAME/" RAN=("${RAN[@]+"${RAN[@]}"}") i c="$1" re
   # a script of the skill's own was run from another folder in the session: only its name counts
   while [[ $c == *"$own"* ]]; do
     k="${c#*"$own"}"; k="${k%%[^A-Za-z0-9_./-]*}"; c="${c%%"$own"*}${c#*"$own"}"; re="[^$SP\"']*/${k//./\\.}"
@@ -132,12 +198,12 @@ try_known() {  # try_known COMMAND (inputs still as <name>): has the session run
   done
   set -- "$c"
   try_plain "$1"; for r in "${RAN[@]+"${RAN[@]}"}"; do try_same "$N" "$r" && return 0; done
-  try_parts "$1"
+  try_texts "$1"; try_parts "$TEXTS"
   for p in "${PART[@]}"; do
     try_plain "$p"; [ -n "$N" ] || continue
     try_looks "$N" && continue
     ok=0; for r in "${RAN[@]+"${RAN[@]}"}"; do try_same "$N" "$r" && { ok=1; break; }; done
-    [ "$ok" = 1 ] && continue
+    [ "$ok" = 1 ] || try_alike "$N" && continue
     MISS="$N"; WAS=""; p="${N%% *}"; k="${N#"$p" }"; k="${k%% *}"      # what the session ran instead, to put it right
     for r in "${RAN[@]+"${RAN[@]}"}"; do [[ $r != *$'\n'* && ${#r} -lt 200 ]] && { [[ $r == "$p $k"* ]] || { [ -z "$WAS" ] && [[ $r == "$p"* ]]; }; } && WAS="$r"; done
     return 1
@@ -407,7 +473,7 @@ try_spans() {  # try_spans N TEXT: the `code` in a step's text that is a command
   done
 }
 mode_try_skill() {  # try-skill NAME [--with input=value]... [--next] [--ok] [--session ID]
-  local NAME="${1:-}" sid="" next=0 okd=0 asked=0 WAS="" given=() new=() a V N R DRAFT L=() ST=() SC=() RAN=() INPUTS="" HEAD_OK n c k v bad="" MISS WHY OUT RC state notes=() todo=() at=0 hand=-1 TRY_DIR="" TRY_CWD="" TRY_GONE="" mode sum rec=1 changed=0 ranit=0 BOX=() seen=0      # seen: the session, and how long its record was when the draft was shown
+  local NAME="${1:-}" sid="" next=0 okd=0 asked=0 WAS="" given=() new=() a V N R DRAFT L=() ST=() SC=() RAN=() FORMS=() INPUTS="" HEAD_OK n c k v bad="" MISS WHY OUT RC state notes=() todo=() at=0 hand=-1 TRY_DIR="" TRY_CWD="" TRY_GONE="" mode sum rec=1 changed=0 ranit=0 BOX=() seen=0      # seen: the session, and how long its record was when the draft was shown
   [ $# -gt 0 ] && shift
   while [ $# -gt 0 ]; do case "$1" in --with) given+=("${2:-}"); shift ;; --next) next=1 ;; --ok) okd=1 ;; --asked) asked=1 ;; --session) clean_id "${2:-}"; sid="$ID"; shift ;; *) echo "Use: si.sh try-skill <name> [--with <input>=<value>]... [--next] [--ok] [--asked] [--session ID]"; return 2 ;; esac; shift; done
   [ -z "${CLAUDE_CODE_SESSION_ID:-}" ] || { clean_id "$CLAUDE_CODE_SESSION_ID"; sid="$ID"; }
