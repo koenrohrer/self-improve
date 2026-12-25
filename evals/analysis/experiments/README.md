@@ -6,6 +6,12 @@ To search and filter them, open `evals/experiments.html` from a copy of this rep
 
 This list is built by `evals/experiments_page.py`.
 
+## 300 to 399
+
+| | What was asked | Released |
+|---|---|---|
+| [301](300-399/E301-does-a-note-come-back.md) | Does a saved note come back when it is needed, and more often than with Claude Code's own memory? | no |
+
 ## 200 to 299
 
 | | What was asked | Released |

@@ -37,7 +37,7 @@ Known limits: words and a number, "(Summer2026)", are taken for a remark, as in 
 
 ## Arms
 
-r: `2f6c770c`, 0.2.135. v: the commit named in the job file, r with these two changes.
+r: the released 0.2.136. v: the join of the next version without experiment 295, which goes on where this one ends. Set before the count, after a first trial in which the released version was r and the neighbouring changes were counted along; the table is in `dev/drafts/next-version/README.md`.
 
 ## The probes
 

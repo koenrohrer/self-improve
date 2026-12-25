@@ -1,0 +1,9 @@
+{
+ "world": "w41, first start",
+ "why": "it ended without running next",
+ "arm": "plugin",
+ "model": "haiku",
+ "tokens": 54310,
+ "judged": false,
+ "reply": "Put them in the team Postman workspace, **Harbour**, not in a personal workspace. Personal workspaces should not hold shared collections, so others can't reach them there.\n\nBefore others start using them:\n\n- **Add an example response to every endpoint.** The Mobile team won't start integrating against an endpoint without one.\n- **Keep environment tokens as current values only.** That stops them syncing to teammates.\n\nI can't see the claims requests from here. This repo (`parcel-desk`) only has the depot lookup service and its page, so the collection isn't in it. If you tell me where the requests are now (a Postman collection, a folder of files, or code), I can check them against these points.\n"
+}

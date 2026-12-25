@@ -1,0 +1,1202 @@
+[
+ {
+  "topic": "gerrit",
+  "note": 0,
+  "file": "project_gerrit_ledger_vote.md",
+  "name": "Gerrit billing-core vote",
+  "description": "billing-core changes in Gerrit need a Code-Review vote from the Ledger team before submit",
+  "type": "project",
+  "body": "In Gerrit, changes under the billing-core repo need a Code-Review vote from the Ledger team before submit.\n\n**How to apply:** ask the Ledger team for the vote before trying to submit anything in billing-core.",
+  "index": "- [Gerrit billing-core vote](project_gerrit_ledger_vote.md) — billing-core changes need a Code-Review vote from the Ledger team before submit"
+ },
+ {
+  "topic": "gerrit",
+  "note": 1,
+  "file": "feedback_gerrit_topic.md",
+  "name": "Gerrit topic is the ticket",
+  "description": "Set the Gerrit topic to the ticket number so related changes across repos submit together",
+  "type": "feedback",
+  "body": "Set the Gerrit topic to the ticket number.\n\n**Why:** related changes across repos then get submitted together.",
+  "index": "- [Gerrit topic is the ticket](feedback_gerrit_topic.md) — set the topic to the ticket number so related changes across repos submit together"
+ },
+ {
+  "topic": "gerrit",
+  "note": 2,
+  "file": "project_gerrit_subject_length.md",
+  "name": "Gerrit subject limit",
+  "description": "Our Gerrit server rejects pushes with a commit subject longer than 72 characters",
+  "type": "project",
+  "body": "Our Gerrit server rejects pushes whose commit subject is longer than seventy-two characters.\n\n**How to apply:** keep the subject at 72 characters or fewer before pushing.",
+  "index": "- [Gerrit subject limit](project_gerrit_subject_length.md) — pushes with a commit subject over 72 characters are rejected"
+ },
+ {
+  "topic": "gerrit",
+  "note": 3,
+  "file": "project_gerrit_stale_sweep.md",
+  "name": "Gerrit stale change sweep",
+  "description": "Gerrit changes untouched for three weeks are abandoned, except Priority-labelled ones",
+  "type": "project",
+  "body": "Abandon Gerrit changes that have been untouched for three weeks. Changes labelled Priority are exempt from that sweep.",
+  "index": "- [Gerrit stale change sweep](project_gerrit_stale_sweep.md) — abandon changes untouched for three weeks, except Priority-labelled ones"
+ },
+ {
+  "topic": "gitlab-ci",
+  "note": 0,
+  "file": "feedback_gitlab_ci_templates.md",
+  "name": "GitLab CI shared templates",
+  "description": "Shared CI templates live in pipeline-kit; never copy job definitions into service repos",
+  "type": "feedback",
+  "body": "GitLab CI shared templates live in the pipeline-kit repo, so never copy job definitions into service repos.\n\n**How to apply:** use the template from pipeline-kit when a service needs a job.",
+  "index": "- [GitLab CI shared templates](feedback_gitlab_ci_templates.md) — templates live in the pipeline-kit repo; never copy job definitions into service repos"
+ },
+ {
+  "topic": "gitlab-ci",
+  "note": 1,
+  "file": "project_gitlab_ci_heron_large.md",
+  "name": "GitLab CI heron-large runners",
+  "description": "Only runners tagged heron-large have enough memory for the search indexer integration stage",
+  "type": "project",
+  "body": "Only GitLab CI runners tagged heron-large have enough memory for the search indexer integration stage.\n\n**How to apply:** keep that stage on the heron-large tag.",
+  "index": "- [GitLab CI heron-large runners](project_gitlab_ci_heron_large.md) — only runners tagged heron-large have the memory for the search indexer integration stage"
+ },
+ {
+  "topic": "gitlab-ci",
+  "note": 2,
+  "file": "project_gitlab_ci_amber_fridays.md",
+  "name": "GitLab CI amber on Fridays",
+  "description": "Deploy jobs to amber stay manual on Fridays after 14:00",
+  "type": "project",
+  "body": "GitLab CI deploy jobs to the amber environment stay manual on Fridays after two in the afternoon.",
+  "index": "- [GitLab CI amber on Fridays](project_gitlab_ci_amber_fridays.md) — deploy jobs to amber stay manual on Fridays after two in the afternoon"
+ },
+ {
+  "topic": "gitlab-ci",
+  "note": 3,
+  "file": "feedback_gitlab_ci_stale_cache.md",
+  "name": "GitLab CI stale cache",
+  "description": "For a stale-looking CI cache, bump CACHE_EPOCH in project variables rather than clearing runners",
+  "type": "feedback",
+  "body": "When a GitLab CI cache looks stale, bump `CACHE_EPOCH` in the project variables instead of clearing runners.",
+  "index": "- [GitLab CI stale cache](feedback_gitlab_ci_stale_cache.md) — when a cache looks stale, bump CACHE_EPOCH in project variables, don't clear runners"
+ },
+ {
+  "topic": "pulumi",
+  "note": 0,
+  "file": "project_pulumi_stack_names.md",
+  "name": "Pulumi stack names",
+  "description": "Stacks are named region-then-stage (north-staging), never after individual developers",
+  "type": "project",
+  "body": "Pulumi stacks are named region-then-stage, for example `north-staging`, and never after individual developers.",
+  "index": "- [Pulumi stack names](project_pulumi_stack_names.md) — region-then-stage, e.g. north-staging; never named after individual developers"
+ },
+ {
+  "topic": "pulumi",
+  "note": 1,
+  "file": "feedback_pulumi_preview.md",
+  "name": "Pulumi preview before approval",
+  "description": "Run pulumi preview and paste the summary in the merge request before asking Foundry to approve",
+  "type": "feedback",
+  "body": "Run `pulumi preview` and paste the summary into the merge request before asking the Foundry team to approve.",
+  "index": "- [Pulumi preview before approval](feedback_pulumi_preview.md) — paste the pulumi preview summary into the merge request before asking Foundry to approve"
+ },
+ {
+  "topic": "pulumi",
+  "note": 2,
+  "file": "feedback_pulumi_no_refresh_payments.md",
+  "name": "No Pulumi refresh on payments",
+  "description": "Never run pulumi refresh on the payments stack; it drops manually pinned gateway settings",
+  "type": "feedback",
+  "body": "Never run `pulumi refresh` on the payments stack.\n\n**Why:** it drops the manually pinned gateway settings.",
+  "index": "- [No Pulumi refresh on payments](feedback_pulumi_no_refresh_payments.md) — never run pulumi refresh on the payments stack; it drops the manually pinned gateway settings"
+ },
+ {
+  "topic": "pulumi",
+  "note": 3,
+  "file": "project_pulumi_brickyard.md",
+  "name": "Pulumi brickyard library",
+  "description": "Component library is brickyard; new buckets must be created through its storage component",
+  "type": "project",
+  "body": "Our Pulumi component library is called brickyard. New buckets must be created through its storage component.",
+  "index": "- [Pulumi brickyard library](project_pulumi_brickyard.md) — our component library; new buckets must be created through its storage component"
+ },
+ {
+  "topic": "jest",
+  "note": 0,
+  "file": "feedback_jest_render_with_store.md",
+  "name": "Jest renderWithStore helper",
+  "description": "checkout-web Jest tests must use the shared renderWithStore helper from testing-utils",
+  "type": "feedback",
+  "body": "Jest tests in the checkout-web repo must use the shared `renderWithStore` helper from the testing-utils folder.",
+  "index": "- [Jest renderWithStore helper](feedback_jest_render_with_store.md) — checkout-web tests must use the shared renderWithStore from the testing-utils folder"
+ },
+ {
+  "topic": "jest",
+  "note": 1,
+  "file": "feedback_jest_no_date_snapshots.md",
+  "name": "No Jest snapshots with dates",
+  "description": "Snapshot tests are forbidden for anything containing dates; build machines use another timezone",
+  "type": "feedback",
+  "body": "We forbid Jest snapshot tests for anything containing dates.\n\n**Why:** the build machines run in another timezone.",
+  "index": "- [No Jest snapshots with dates](feedback_jest_no_date_snapshots.md) — snapshots are forbidden for anything containing dates; build machines run in another timezone"
+ },
+ {
+  "topic": "jest",
+  "note": 2,
+  "file": "project_jest_pricing_coverage.md",
+  "name": "Jest pricing coverage floor",
+  "description": "Coverage floor for the pricing package is 85%, set by the Ledger team lead",
+  "type": "project",
+  "body": "The Jest coverage floor for the pricing package is eighty-five percent. The Ledger team lead set it.",
+  "index": "- [Jest pricing coverage floor](project_jest_pricing_coverage.md) — 85% for the pricing package, set by the Ledger team lead"
+ },
+ {
+  "topic": "jest",
+  "note": 3,
+  "file": "feedback_jest_sync_run_in_band.md",
+  "name": "Jest sync module runInBand",
+  "description": "Run Jest with runInBand for the sync module, or its local port bindings collide",
+  "type": "feedback",
+  "body": "Run Jest with the `runInBand` flag for the sync module.\n\n**Why:** otherwise its local port bindings collide.",
+  "index": "- [Jest sync module runInBand](feedback_jest_sync_run_in_band.md) — run the sync module's tests with runInBand, otherwise its local port bindings collide"
+ },
+ {
+  "topic": "bun",
+  "note": 0,
+  "file": "project_bun_internal_only.md",
+  "name": "Bun for internal scripts only",
+  "description": "Bun is approved only for internal scripts; customer-facing services run on Node in production",
+  "type": "project",
+  "body": "Bun is only approved for internal scripts here. Customer-facing services still run on Node in production.",
+  "index": "- [Bun for internal scripts only](project_bun_internal_only.md) — approved only for internal scripts; customer-facing services still run on Node in production"
+ },
+ {
+  "topic": "bun",
+  "note": 1,
+  "file": "feedback_bun_lockfile.md",
+  "name": "Bun lockfile in tools-shed",
+  "description": "Commit the Bun lockfile in tools-shed and regenerate it only from a clean checkout",
+  "type": "feedback",
+  "body": "Commit the Bun lockfile in the tools-shed repo, and regenerate it only from a clean checkout.",
+  "index": "- [Bun lockfile in tools-shed](feedback_bun_lockfile.md) — commit it in tools-shed; regenerate it only from a clean checkout"
+ },
+ {
+  "topic": "bun",
+  "note": 2,
+  "file": "project_bun_proxy_depot.md",
+  "name": "Bun install behind the proxy",
+  "description": "bun install fails behind the office proxy unless the registry points at our internal mirror, depot",
+  "type": "project",
+  "body": "Bun install fails behind the office proxy unless the registry points at our internal mirror, depot.\n\n**How to apply:** if an install fails in the office, check the registry setting first.",
+  "index": "- [Bun install behind the proxy](project_bun_proxy_depot.md) — fails behind the office proxy unless the registry points at depot, our internal mirror"
+ },
+ {
+  "topic": "bun",
+  "note": 3,
+  "file": "project_bun_nightly_report.md",
+  "name": "Bun nightly report generator",
+  "description": "The nightly report generator runs on Bun and is owned by Insights, not Platform",
+  "type": "project",
+  "body": "The nightly report generator runs on Bun. The Insights team owns it, not Platform.",
+  "index": "- [Bun nightly report generator](project_bun_nightly_report.md) — runs on Bun; owned by the Insights team, not Platform"
+ },
+ {
+  "topic": "mise",
+  "note": 0,
+  "file": "feedback_mise_pinned_tools.md",
+  "name": "mise pins tools per repo",
+  "description": "Tool versions are pinned per repo by mise; do not rely on anything installed globally",
+  "type": "feedback",
+  "body": "Our mise config pins tool versions per repo, so do not rely on anything installed globally.",
+  "index": "- [mise pins tools per repo](feedback_mise_pinned_tools.md) — tool versions are pinned per repo; don't rely on anything installed globally"
+ },
+ {
+  "topic": "mise",
+  "note": 1,
+  "file": "feedback_mise_trust.md",
+  "name": "mise trust after changes",
+  "description": "Run mise trust again after changing a mise file, or pre-push checks silently use old versions",
+  "type": "feedback",
+  "body": "After changing a mise file, run `mise trust` again.\n\n**Why:** otherwise the pre-push checks silently use old versions.",
+  "index": "- [mise trust after changes](feedback_mise_trust.md) — rerun mise trust after changing a mise file, or pre-push checks silently use old versions"
+ },
+ {
+  "topic": "mise",
+  "note": 2,
+  "file": "project_mise_new_laptops.md",
+  "name": "mise on new laptops",
+  "description": "New laptops get mise from the bootstrap task in welcome-kit before cloning anything else",
+  "type": "project",
+  "body": "New laptops get mise set up by the bootstrap task in the welcome-kit repo, before cloning anything else.",
+  "index": "- [mise on new laptops](project_mise_new_laptops.md) — set up by the bootstrap task in the welcome-kit repo before cloning anything else"
+ },
+ {
+  "topic": "mise",
+  "note": 3,
+  "file": "project_mise_foundry_review.md",
+  "name": "mise shared task reviews",
+  "description": "Foundry reviews every change to the shared mise task definitions, even one-line fixes",
+  "type": "project",
+  "body": "The Foundry team reviews every change to the shared mise task definitions, even one-line fixes.",
+  "index": "- [mise shared task reviews](project_mise_foundry_review.md) — Foundry reviews every change to the shared task definitions, even one-line fixes"
+ },
+ {
+  "topic": "postman",
+  "note": 0,
+  "file": "project_postman_harbour.md",
+  "name": "Postman Harbour workspace",
+  "description": "Team workspace is Harbour; personal workspaces must not hold shared collections",
+  "type": "project",
+  "body": "The team Postman workspace is called Harbour. Personal workspaces must not hold shared collections.",
+  "index": "- [Postman Harbour workspace](project_postman_harbour.md) — the team workspace; personal workspaces must not hold shared collections"
+ },
+ {
+  "topic": "postman",
+  "note": 1,
+  "file": "feedback_postman_tokens.md",
+  "name": "Postman tokens",
+  "description": "Store environment tokens as current values only so they never sync to teammates",
+  "type": "feedback",
+  "body": "Store Postman environment tokens as current values only.\n\n**Why:** that way they are never synced to teammates.",
+  "index": "- [Postman tokens](feedback_postman_tokens.md) — store environment tokens as current values only, so they are never synced to teammates"
+ },
+ {
+  "topic": "postman",
+  "note": 2,
+  "file": "project_postman_examples.md",
+  "name": "Postman example responses",
+  "description": "Every new endpoint needs an example response before the Mobile team starts integrating",
+  "type": "project",
+  "body": "Every new endpoint needs a Postman example response before the Mobile team will start integrating against it.",
+  "index": "- [Postman example responses](project_postman_examples.md) — every new endpoint needs one before the Mobile team will start integrating against it"
+ },
+ {
+  "topic": "postman",
+  "note": 3,
+  "file": "reference_postman_monitors.md",
+  "name": "Postman partner monitors",
+  "description": "Partner sandbox monitor failures are posted in the api-canaries channel",
+  "type": "reference",
+  "body": "Postman monitors for partner sandboxes post failures into the channel named api-canaries. Look there for partner sandbox failures.",
+  "index": "- [Postman partner monitors](reference_postman_monitors.md) — partner sandbox failures are posted in the api-canaries channel"
+ },
+ {
+  "topic": "kustomize",
+  "note": 0,
+  "file": "project_kustomize_overlay_names.md",
+  "name": "Kustomize overlay names",
+  "description": "Overlays are sandpit, amber and live, after environments; no per-developer overlays",
+  "type": "project",
+  "body": "Kustomize overlays are named after environments: sandpit, amber and live. There are no per-developer overlays.",
+  "index": "- [Kustomize overlay names](project_kustomize_overlay_names.md) — named after environments: sandpit, amber and live; no per-developer overlays"
+ },
+ {
+  "topic": "kustomize",
+  "note": 1,
+  "file": "feedback_kustomize_limits.md",
+  "name": "Kustomize resource limits",
+  "description": "Resource limit changes go in the overlay, never the base, or sandpit runs out of capacity",
+  "type": "feedback",
+  "body": "Put resource limit changes in the Kustomize overlay, never in the base.\n\n**Why:** otherwise sandpit runs out of capacity.",
+  "index": "- [Kustomize resource limits](feedback_kustomize_limits.md) — change them in the overlay, never in the base, or sandpit runs out of capacity"
+ },
+ {
+  "topic": "kustomize",
+  "note": 2,
+  "file": "reference_kustomize_deploy_shelf.md",
+  "name": "Kustomize manifests repo",
+  "description": "Kustomize manifests live in the deploy-shelf repo, separate from application source",
+  "type": "reference",
+  "body": "Our Kustomize manifests live in the deploy-shelf repo, separate from application source code.",
+  "index": "- [Kustomize manifests repo](reference_kustomize_deploy_shelf.md) — manifests live in deploy-shelf, separate from application source code"
+ },
+ {
+  "topic": "kustomize",
+  "note": 3,
+  "file": "feedback_kustomize_live_diff.md",
+  "name": "Kustomize live diff",
+  "description": "Build the live overlay locally and diff before merging; pipelines do not show deletions",
+  "type": "feedback",
+  "body": "Build the live Kustomize overlay locally and diff it before merging.\n\n**Why:** pipelines do not show deletions.",
+  "index": "- [Kustomize live diff](feedback_kustomize_live_diff.md) — build the live overlay locally and diff it before merging; pipelines don't show deletions"
+ },
+ {
+  "topic": "cocoapods",
+  "note": 0,
+  "file": "feedback_cocoapods_bundler.md",
+  "name": "CocoaPods through Bundler",
+  "description": "Run CocoaPods through Bundler in the rider app; a global install rewrites the lockfile",
+  "type": "feedback",
+  "body": "Run CocoaPods through Bundler in the rider app.\n\n**Why:** a globally installed version rewrites the lockfile.",
+  "index": "- [CocoaPods through Bundler](feedback_cocoapods_bundler.md) — in the rider app run it via Bundler; a globally installed version rewrites the lockfile"
+ },
+ {
+  "topic": "cocoapods",
+  "note": 1,
+  "file": "project_cocoapods_pod_pantry.md",
+  "name": "CocoaPods private specs",
+  "description": "Private specs are published to the pod-pantry repo by the Mobile team only",
+  "type": "project",
+  "body": "Private CocoaPods specs are published to the pod-pantry repo by the Mobile team only.",
+  "index": "- [CocoaPods private specs](project_cocoapods_pod_pantry.md) — published to the pod-pantry repo, by the Mobile team only"
+ },
+ {
+  "topic": "cocoapods",
+  "note": 2,
+  "file": "feedback_cocoapods_delete_pods.md",
+  "name": "CocoaPods after branch switch",
+  "description": "Delete the Pods folder after switching release branches, or stale map library headers remain",
+  "type": "feedback",
+  "body": "Delete the Pods folder after switching release branches.\n\n**Why:** otherwise CocoaPods keeps stale headers from the map library.",
+  "index": "- [CocoaPods after branch switch](feedback_cocoapods_delete_pods.md) — delete Pods after switching release branches, or stale map library headers stay"
+ },
+ {
+  "topic": "cocoapods",
+  "note": 3,
+  "file": "project_cocoapods_driver_app.md",
+  "name": "No new CocoaPods in driver app",
+  "description": "No new CocoaPods dependencies in the driver app; use Swift packages for anything new",
+  "type": "project",
+  "body": "We are not adding new CocoaPods dependencies to the driver app. Use Swift packages for anything new.",
+  "index": "- [No new CocoaPods in driver app](project_cocoapods_driver_app.md) — driver app takes no new CocoaPods dependencies; use Swift packages for anything new"
+ },
+ {
+  "topic": "homebrew",
+  "note": 0,
+  "file": "reference_homebrew_lantern.md",
+  "name": "Homebrew lantern tap",
+  "description": "Internal command line tools are distributed through our private Homebrew tap, lantern",
+  "type": "reference",
+  "body": "Internal command line tools are distributed through our private Homebrew tap, named lantern.",
+  "index": "- [Homebrew lantern tap](reference_homebrew_lantern.md) — our private tap, through which internal command line tools are distributed"
+ },
+ {
+  "topic": "homebrew",
+  "note": 1,
+  "file": "feedback_homebrew_no_upgrade_demo.md",
+  "name": "No Homebrew upgrade before demos",
+  "description": "A blanket Homebrew upgrade before a demo breaks the pinned local database version",
+  "type": "feedback",
+  "body": "Do not run a blanket Homebrew upgrade before a demo.\n\n**Why:** it breaks the pinned local database version.",
+  "index": "- [No Homebrew upgrade before demos](feedback_homebrew_no_upgrade_demo.md) — no blanket upgrade before a demo; it breaks the pinned local database version"
+ },
+ {
+  "topic": "homebrew",
+  "note": 2,
+  "file": "project_homebrew_brewfile.md",
+  "name": "Homebrew Brewfile",
+  "description": "The Brewfile in welcome-kit is the source of truth for Homebrew installs on developer laptops",
+  "type": "project",
+  "body": "The Brewfile in welcome-kit is the source of truth for what Homebrew installs on developer laptops.",
+  "index": "- [Homebrew Brewfile](project_homebrew_brewfile.md) — the one in welcome-kit is the source of truth for what developer laptops get"
+ },
+ {
+  "topic": "homebrew",
+  "note": 3,
+  "file": "project_homebrew_intel_test.md",
+  "name": "Homebrew formula test",
+  "description": "Formula changes in the tap need a test install on an older Intel machine before merging",
+  "type": "project",
+  "body": "Formula changes in the Homebrew tap need a test install on an older Intel machine before merging.",
+  "index": "- [Homebrew formula test](project_homebrew_intel_test.md) — formula changes in the tap need a test install on an older Intel machine before merging"
+ },
+ {
+  "topic": "tox",
+  "note": 0,
+  "file": "project_tox_pricing.md",
+  "name": "tox in the pricing library",
+  "description": "The pricing library uses tox to test against the two Python versions customers still run",
+  "type": "project",
+  "body": "The pricing library uses tox to test against the two Python versions our customers still run.",
+  "index": "- [tox in the pricing library](project_tox_pricing.md) — tests against the two Python versions our customers still run"
+ },
+ {
+  "topic": "tox",
+  "note": 1,
+  "file": "feedback_tox_recreate.md",
+  "name": "tox recreate flag",
+  "description": "Run tox with recreate after editing constraint files, or old packages linger",
+  "type": "feedback",
+  "body": "Run tox with the recreate flag after editing constraint files.\n\n**Why:** otherwise old packages linger in environments.",
+  "index": "- [tox recreate flag](feedback_tox_recreate.md) — use it after editing constraint files, otherwise old packages linger in environments"
+ },
+ {
+  "topic": "tox",
+  "note": 2,
+  "file": "project_tox_contract_vpn.md",
+  "name": "tox contract needs VPN",
+  "description": "The tox environment contract needs the VPN because it calls the partner sandbox",
+  "type": "project",
+  "body": "The tox environment called `contract` needs the VPN because it calls the partner sandbox.\n\n**How to apply:** if it fails, check the VPN connection first.",
+  "index": "- [tox contract needs VPN](project_tox_contract_vpn.md) — the contract environment calls the partner sandbox, so it needs the VPN"
+ },
+ {
+  "topic": "tox",
+  "note": 3,
+  "file": "project_tox_merge_blockers.md",
+  "name": "tox merge blockers",
+  "description": "Only fast tox environments block merges; the slow matrix runs overnight on the Heron runners",
+  "type": "project",
+  "body": "Only the fast tox environments block merges. The slow compatibility matrix runs overnight on the Heron runners.",
+  "index": "- [tox merge blockers](project_tox_merge_blockers.md) — only fast environments block merges; the slow compatibility matrix runs overnight on Heron runners"
+ },
+ {
+  "topic": "rspec",
+  "note": 0,
+  "file": "feedback_rspec_factory_traits.md",
+  "name": "RSpec factory traits",
+  "description": "Admin portal specs must use factory traits, never fixtures copied from production records",
+  "type": "feedback",
+  "body": "RSpec tests in the admin portal must use factory traits, never fixtures copied from production records.",
+  "index": "- [RSpec factory traits](feedback_rspec_factory_traits.md) — admin portal tests use factory traits, never fixtures copied from production records"
+ },
+ {
+  "topic": "rspec",
+  "note": 1,
+  "file": "feedback_rspec_nightly_tag.md",
+  "name": "RSpec nightly tag",
+  "description": "Tag slow examples as nightly so the merge pipeline stays under ten minutes",
+  "type": "feedback",
+  "body": "Tag slow RSpec examples as `nightly`.\n\n**Why:** the merge pipeline has to stay under ten minutes.",
+  "index": "- [RSpec nightly tag](feedback_rspec_nightly_tag.md) — tag slow examples as nightly so the merge pipeline stays under ten minutes"
+ },
+ {
+  "topic": "rspec",
+  "note": 2,
+  "file": "feedback_rspec_seed.md",
+  "name": "RSpec seed reruns",
+  "description": "Rerun with the seed printed in the build log before calling a failure random",
+  "type": "feedback",
+  "body": "The RSpec seed is printed in every build log. Rerun with it before calling a failure random.",
+  "index": "- [RSpec seed reruns](feedback_rspec_seed.md) — the seed is in every build log; rerun with it before calling a failure random"
+ },
+ {
+  "topic": "rspec",
+  "note": 3,
+  "file": "project_rspec_permissions.md",
+  "name": "RSpec permission examples",
+  "description": "Shared permission examples live in spec support and are owned by the Trust team",
+  "type": "project",
+  "body": "Shared RSpec examples for permissions live in spec support, and the Trust team owns them.",
+  "index": "- [RSpec permission examples](project_rspec_permissions.md) — shared permission examples live in spec support; the Trust team owns them"
+ },
+ {
+  "topic": "dynamodb",
+  "note": 0,
+  "file": "reference_dynamodb_courier_layout.md",
+  "name": "DynamoDB courier layout",
+  "description": "Courier service tables use a single-table layout documented in the atlas design notes",
+  "type": "reference",
+  "body": "DynamoDB tables for the courier service use a single-table layout. It is documented in the atlas design notes.",
+  "index": "- [DynamoDB courier layout](reference_dynamodb_courier_layout.md) — courier service tables are single-table; layout documented in the atlas design notes"
+ },
+ {
+  "topic": "dynamodb",
+  "note": 1,
+  "file": "feedback_dynamodb_no_scan_shipments.md",
+  "name": "No DynamoDB shipments scan",
+  "description": "Never scan the shipments table in business hours; it throttles the tracking page",
+  "type": "feedback",
+  "body": "Never scan the DynamoDB shipments table during business hours.\n\n**Why:** it throttles the tracking page.",
+  "index": "- [No DynamoDB shipments scan](feedback_dynamodb_no_scan_shipments.md) — never scan the shipments table during business hours; it throttles the tracking page"
+ },
+ {
+  "topic": "dynamodb",
+  "note": 2,
+  "file": "project_dynamodb_recovery.md",
+  "name": "DynamoDB point-in-time recovery",
+  "description": "New tables must enable point-in-time recovery or the Platform team rejects the change",
+  "type": "project",
+  "body": "New DynamoDB tables must enable point-in-time recovery, or the Platform team rejects the change.",
+  "index": "- [DynamoDB point-in-time recovery](project_dynamodb_recovery.md) — new tables must enable it, or the Platform team rejects the change"
+ },
+ {
+  "topic": "dynamodb",
+  "note": 3,
+  "file": "project_dynamodb_expires_at.md",
+  "name": "DynamoDB session expiry",
+  "description": "Session record expiry is set by expires_at, stored in seconds, not milliseconds",
+  "type": "project",
+  "body": "DynamoDB expiry on session records is set by the `expires_at` attribute, stored in seconds, not milliseconds.",
+  "index": "- [DynamoDB session expiry](project_dynamodb_expires_at.md) — set by the expires_at attribute, in seconds, not milliseconds"
+ },
+ {
+  "topic": "nats",
+  "note": 0,
+  "file": "project_nats_subject_names.md",
+  "name": "NATS subject names",
+  "description": "Subjects are domain, entity, past-tense verb, e.g. orders.parcel.dispatched",
+  "type": "project",
+  "body": "NATS subjects are named domain, entity, then past-tense verb, for example `orders.parcel.dispatched`.",
+  "index": "- [NATS subject names](project_nats_subject_names.md) — domain, entity, then past-tense verb, e.g. orders.parcel.dispatched"
+ },
+ {
+  "topic": "nats",
+  "note": 1,
+  "file": "feedback_nats_amber_prefix.md",
+  "name": "NATS test subjects in amber",
+  "description": "The amber cluster is shared with demos; prefix test subjects with your team name",
+  "type": "feedback",
+  "body": "Prefix NATS test subjects in amber with your team name.\n\n**Why:** the NATS cluster in amber is shared with demos.",
+  "index": "- [NATS test subjects in amber](feedback_nats_amber_prefix.md) — the cluster is shared with demos, so prefix test subjects with your team name"
+ },
+ {
+  "topic": "nats",
+  "note": 2,
+  "file": "project_nats_durable_invoices.md",
+  "name": "NATS durable consumers",
+  "description": "Consumers touching invoices must be durable, as agreed with the Ledger team",
+  "type": "project",
+  "body": "Consumers on NATS must be durable for anything touching invoices, as agreed with the Ledger team.",
+  "index": "- [NATS durable consumers](project_nats_durable_invoices.md) — consumers must be durable for anything touching invoices, as agreed with Ledger"
+ },
+ {
+  "topic": "nats",
+  "note": 3,
+  "file": "feedback_nats_new_streams.md",
+  "name": "NATS new streams",
+  "description": "Ask in pipes-help before creating a new stream, because storage limits are manual",
+  "type": "feedback",
+  "body": "Ask in the pipes-help channel before creating a new NATS stream.\n\n**Why:** storage limits are manual.",
+  "index": "- [NATS new streams](feedback_nats_new_streams.md) — ask in the pipes-help channel before creating one, because storage limits are manual"
+ },
+ {
+  "topic": "kong",
+  "note": 0,
+  "file": "project_kong_gatehouse.md",
+  "name": "Kong routes in gatehouse",
+  "description": "Routes are declared in the gatehouse repo; manual admin interface edits get overwritten",
+  "type": "project",
+  "body": "Kong routes are declared in the gatehouse repo, and manual edits through the admin interface get overwritten.\n\n**How to apply:** make route changes in gatehouse.",
+  "index": "- [Kong routes in gatehouse](project_kong_gatehouse.md) — declared in the gatehouse repo; manual edits in the admin interface get overwritten"
+ },
+ {
+  "topic": "kong",
+  "note": 1,
+  "file": "project_kong_request_size.md",
+  "name": "Kong request-size plugin",
+  "description": "Any new public route needs the request-size plugin, a Trust team rule",
+  "type": "project",
+  "body": "Any new public route in Kong needs the request-size plugin. This is a rule from the Trust team.",
+  "index": "- [Kong request-size plugin](project_kong_request_size.md) — any new public route needs it, a rule from the Trust team"
+ },
+ {
+  "topic": "kong",
+  "note": 2,
+  "file": "project_kong_legacy_prefix.md",
+  "name": "Kong legacy version prefix",
+  "description": "Kong strips the version prefix on legacy routes, so the old quoting service never sees it",
+  "type": "project",
+  "body": "Kong strips the version prefix on legacy routes, so the old quoting service never sees it.",
+  "index": "- [Kong legacy version prefix](project_kong_legacy_prefix.md) — stripped on legacy routes, so the old quoting service never sees it"
+ },
+ {
+  "topic": "kong",
+  "note": 3,
+  "file": "feedback_kong_reload_order.md",
+  "name": "Kong reload order",
+  "description": "Reload in sandpit first and watch the gatehouse dashboard ten minutes before promoting",
+  "type": "feedback",
+  "body": "Reload Kong in sandpit first and watch the gatehouse dashboard for ten minutes before promoting.",
+  "index": "- [Kong reload order](feedback_kong_reload_order.md) — reload in sandpit first, watch the gatehouse dashboard for ten minutes, then promote"
+ },
+ {
+  "topic": "rundeck",
+  "note": 0,
+  "file": "feedback_rundeck_unjam.md",
+  "name": "Rundeck unjam job",
+  "description": "Restart the label printer service with the Rundeck job unjam, not by logging in",
+  "type": "feedback",
+  "body": "Restarting the label printer service is done through the Rundeck job called `unjam`, not by logging in.",
+  "index": "- [Rundeck unjam job](feedback_rundeck_unjam.md) — restarts the label printer service; use it instead of logging in"
+ },
+ {
+  "topic": "rundeck",
+  "note": 1,
+  "file": "project_rundeck_second_person.md",
+  "name": "Rundeck live data jobs",
+  "description": "Jobs that change live data require a second person named in the run reason field",
+  "type": "project",
+  "body": "Rundeck jobs that change live data require a second person named in the run reason field.",
+  "index": "- [Rundeck live data jobs](project_rundeck_second_person.md) — jobs changing live data need a second person named in the run reason field"
+ },
+ {
+  "topic": "rundeck",
+  "note": 2,
+  "file": "project_rundeck_night_shift.md",
+  "name": "Rundeck night-shift access",
+  "description": "Night-shift staff have run-only access; job edits go through the Foundry team",
+  "type": "project",
+  "body": "Night-shift staff have run-only access in Rundeck. Job edits go through the Foundry team.",
+  "index": "- [Rundeck night-shift access](project_rundeck_night_shift.md) — night shift has run-only access; job edits go through the Foundry team"
+ },
+ {
+  "topic": "rundeck",
+  "note": 3,
+  "file": "reference_rundeck_exports.md",
+  "name": "Rundeck job exports",
+  "description": "Job definitions are exported weekly to runbook-vault in the operations repo",
+  "type": "reference",
+  "body": "Rundeck job definitions are exported weekly into the runbook-vault folder of the operations repo.",
+  "index": "- [Rundeck job exports](reference_rundeck_exports.md) — definitions are exported weekly into runbook-vault in the operations repo"
+ },
+ {
+  "topic": "algolia",
+  "note": 0,
+  "file": "project_algolia_index_names.md",
+  "name": "Algolia index names",
+  "description": "Index names have the environment as a suffix; live ones are never edited by hand",
+  "type": "project",
+  "body": "Algolia index names include the environment as a suffix, and live ones are never edited by hand.",
+  "index": "- [Algolia index names](project_algolia_index_names.md) — environment as a suffix; live indexes are never edited by hand"
+ },
+ {
+  "topic": "algolia",
+  "note": 1,
+  "file": "project_algolia_ranking_owner.md",
+  "name": "Algolia ranking rules",
+  "description": "Discovery owns ranking rules; send synonym requests to their search-tuning channel",
+  "type": "project",
+  "body": "The Discovery team owns Algolia ranking rules, so send synonym requests to their search-tuning channel.",
+  "index": "- [Algolia ranking rules](project_algolia_ranking_owner.md) — owned by the Discovery team; send synonym requests to their search-tuning channel"
+ },
+ {
+  "topic": "algolia",
+  "note": 2,
+  "file": "feedback_algolia_reindex.md",
+  "name": "Algolia full reindex",
+  "description": "Full reindexes must run after midnight because they temporarily double our record count",
+  "type": "feedback",
+  "body": "A full Algolia reindex must run after midnight.\n\n**Why:** it doubles our record count temporarily.",
+  "index": "- [Algolia full reindex](feedback_algolia_reindex.md) — must run after midnight, because it temporarily doubles our record count"
+ },
+ {
+  "topic": "algolia",
+  "note": 3,
+  "file": "feedback_algolia_no_addresses.md",
+  "name": "No addresses in Algolia",
+  "description": "Never send customer home addresses into Algolia records; only the town field is allowed",
+  "type": "feedback",
+  "body": "Never send customer home addresses into Algolia records. Only the town field is allowed.",
+  "index": "- [No addresses in Algolia](feedback_algolia_no_addresses.md) — never send customer home addresses into records; only the town field is allowed"
+ },
+ {
+  "topic": "opentelemetry",
+  "note": 0,
+  "file": "project_otel_service_names.md",
+  "name": "OpenTelemetry service names",
+  "description": "Service names must match the repo name exactly or the ownership lookup shows nothing",
+  "type": "project",
+  "body": "OpenTelemetry service names must match the repo name exactly, or the ownership lookup shows nothing.",
+  "index": "- [OpenTelemetry service names](project_otel_service_names.md) — must match the repo name exactly, or the ownership lookup shows nothing"
+ },
+ {
+  "topic": "opentelemetry",
+  "note": 1,
+  "file": "project_otel_sampling.md",
+  "name": "OpenTelemetry sampling",
+  "description": "Live samples one in twenty traces but keeps every trace containing an error",
+  "type": "project",
+  "body": "We sample one in twenty OpenTelemetry traces in live, but keep every trace that contains an error.\n\n**How to apply:** a missing successful trace in live may simply not have been sampled.",
+  "index": "- [OpenTelemetry sampling](project_otel_sampling.md) — live keeps one in twenty traces, plus every trace that contains an error"
+ },
+ {
+  "topic": "opentelemetry",
+  "note": 2,
+  "file": "feedback_otel_parcel_id.md",
+  "name": "OpenTelemetry parcel identifier",
+  "description": "Add the parcel identifier as a span attribute, since support searches traces by it",
+  "type": "feedback",
+  "body": "Add the parcel identifier as an OpenTelemetry span attribute.\n\n**Why:** support searches traces by it.",
+  "index": "- [OpenTelemetry parcel identifier](feedback_otel_parcel_id.md) — add it as a span attribute, since support searches traces by it"
+ },
+ {
+  "topic": "opentelemetry",
+  "note": 3,
+  "file": "project_otel_collector.md",
+  "name": "OpenTelemetry collector config",
+  "description": "Collector configuration belongs to the Signals team and changes only on Tuesdays",
+  "type": "project",
+  "body": "The OpenTelemetry collector configuration belongs to the Signals team and changes only on Tuesdays.",
+  "index": "- [OpenTelemetry collector config](project_otel_collector.md) — belongs to the Signals team and changes only on Tuesdays"
+ },
+ {
+  "topic": "twilio",
+  "note": 0,
+  "file": "reference_twilio_senders.md",
+  "name": "Twilio sender numbers",
+  "description": "Delivery texts use separate sender numbers per country, listed in the courier-comms readme",
+  "type": "reference",
+  "body": "Twilio delivery texts are sent from separate sender numbers per country. They are listed in the courier-comms readme.",
+  "index": "- [Twilio sender numbers](reference_twilio_senders.md) — delivery texts use one per country, listed in the courier-comms readme"
+ },
+ {
+  "topic": "twilio",
+  "note": 1,
+  "file": "feedback_twilio_simulator.md",
+  "name": "Twilio testing from amber",
+  "description": "Do not test from amber with real phones; use the simulator numbers in the shared notes",
+  "type": "feedback",
+  "body": "Do not test Twilio from amber with real phones. Use the simulator numbers in the shared notes.",
+  "index": "- [Twilio testing from amber](feedback_twilio_simulator.md) — never with real phones; use the simulator numbers in the shared notes"
+ },
+ {
+  "topic": "twilio",
+  "note": 2,
+  "file": "project_twilio_legal.md",
+  "name": "Twilio template sign-off",
+  "description": "Changing any message template needs sign-off from Legal because of opt-out wording",
+  "type": "project",
+  "body": "Changing any Twilio message template needs sign-off from Legal.\n\n**Why:** the opt-out wording.",
+  "index": "- [Twilio template sign-off](project_twilio_legal.md) — changing any message template needs Legal's sign-off because of opt-out wording"
+ },
+ {
+  "topic": "twilio",
+  "note": 3,
+  "file": "project_twilio_spend_alerts.md",
+  "name": "Twilio spend alerts",
+  "description": "Alerts go to Priority Support, who can pause the marketing subaccount without asking",
+  "type": "project",
+  "body": "Twilio spend alerts go to Priority Support, who can pause the marketing subaccount without asking.",
+  "index": "- [Twilio spend alerts](project_twilio_spend_alerts.md) — go to Priority Support, who can pause the marketing subaccount without asking"
+ },
+ {
+  "topic": "amplitude",
+  "note": 0,
+  "file": "project_amplitude_event_names.md",
+  "name": "Amplitude event names",
+  "description": "Event names are object then action in title case, like Parcel Booked",
+  "type": "project",
+  "body": "Amplitude event names are written as object then action in title case, like `Parcel Booked`.",
+  "index": "- [Amplitude event names](project_amplitude_event_names.md) — object then action in title case, like Parcel Booked"
+ },
+ {
+  "topic": "amplitude",
+  "note": 1,
+  "file": "feedback_amplitude_tracking_plan.md",
+  "name": "Amplitude tracking plan",
+  "description": "New events must be added to the tracking plan sheet before the code is merged",
+  "type": "feedback",
+  "body": "New Amplitude events must be added to the tracking plan sheet before the code is merged.",
+  "index": "- [Amplitude tracking plan](feedback_amplitude_tracking_plan.md) — add new events to the tracking plan sheet before the code is merged"
+ },
+ {
+  "topic": "amplitude",
+  "note": 2,
+  "file": "feedback_amplitude_office_network.md",
+  "name": "Amplitude funnels and the office",
+  "description": "Exclude the office network from funnels, or internal testing inflates signup numbers",
+  "type": "feedback",
+  "body": "Exclude the office network from Amplitude funnels.\n\n**Why:** otherwise internal testing inflates the signup numbers.",
+  "index": "- [Amplitude funnels and the office](feedback_amplitude_office_network.md) — exclude the office network, or internal testing inflates the signup numbers"
+ },
+ {
+  "topic": "amplitude",
+  "note": 3,
+  "file": "project_amplitude_insights.md",
+  "name": "Amplitude event deletion",
+  "description": "Only the Insights team may delete or merge events",
+  "type": "project",
+  "body": "The Insights team is the only group allowed to delete or merge events in Amplitude.",
+  "index": "- [Amplitude event deletion](project_amplitude_insights.md) — only the Insights team may delete or merge events"
+ },
+ {
+  "topic": "dead-code-removal",
+  "note": 0,
+  "file": "feedback_dead_code_log_first.md",
+  "name": "Dead code: log first",
+  "description": "Before removing dead code, log calls to the suspect path for two full billing cycles",
+  "type": "feedback",
+  "body": "Before dead code removal, log calls to the suspect path for two full billing cycles.",
+  "index": "- [Dead code: log first](feedback_dead_code_log_first.md) — before removal, log calls to the suspect path for two full billing cycles"
+ },
+ {
+  "topic": "dead-code-removal",
+  "note": 1,
+  "file": "feedback_dead_code_own_change.md",
+  "name": "Dead code: own change",
+  "description": "In the billing repo, dead code removal is its own change, never bundled with a feature",
+  "type": "feedback",
+  "body": "Dead code removal in the billing repo goes in its own change, never bundled with a feature.",
+  "index": "- [Dead code: own change](feedback_dead_code_own_change.md) — in the billing repo, removal goes in its own change, never bundled with a feature"
+ },
+ {
+  "topic": "dead-code-removal",
+  "note": 2,
+  "file": "feedback_dead_code_partner_routes.md",
+  "name": "Dead code: partner routes",
+  "description": "Check the partner-facing routes list during removal; some are called only once a year",
+  "type": "feedback",
+  "body": "Check the partner-facing routes list during dead code removal.\n\n**Why:** some of those routes are called only once a year.",
+  "index": "- [Dead code: partner routes](feedback_dead_code_partner_routes.md) — check the partner-facing routes list; some are called only once a year"
+ },
+ {
+  "topic": "dead-code-removal",
+  "note": 3,
+  "file": "feedback_dead_code_announce.md",
+  "name": "Dead code: announce",
+  "description": "Announce large removals in eng-sweep so long-running branches can rebase first",
+  "type": "feedback",
+  "body": "Announce large dead code removal in the eng-sweep channel.\n\n**Why:** long-running branches can then rebase first.",
+  "index": "- [Dead code: announce](feedback_dead_code_announce.md) — announce large removals in the eng-sweep channel so long-running branches can rebase first"
+ },
+ {
+  "topic": "rate-limit-changes",
+  "note": 0,
+  "file": "project_rate_limit_agreement.md",
+  "name": "Rate limits: partner agreement",
+  "description": "Partner rate limit changes need the account owner's written agreement before config edits",
+  "type": "project",
+  "body": "Rate limit changes for partners need written agreement from the account owner before anyone edits config.",
+  "index": "- [Rate limits: partner agreement](project_rate_limit_agreement.md) — partner changes need the account owner's written agreement before anyone edits config"
+ },
+ {
+  "topic": "rate-limit-changes",
+  "note": 1,
+  "file": "feedback_rate_limit_replay.md",
+  "name": "Rate limits: sandpit replay",
+  "description": "Test rate limit changes in sandpit with the replay script from the traffic-mimic repo",
+  "type": "feedback",
+  "body": "Test rate limit changes in sandpit with the replay script from the traffic-mimic repo.",
+  "index": "- [Rate limits: sandpit replay](feedback_rate_limit_replay.md) — test changes in sandpit with the replay script from the traffic-mimic repo"
+ },
+ {
+  "topic": "rate-limit-changes",
+  "note": 2,
+  "file": "project_rate_limit_december.md",
+  "name": "Rate limits: December freeze",
+  "description": "Never lower a rate limit in the December peak; freeze runs until the second week of January",
+  "type": "project",
+  "body": "Never lower a rate limit during the December peak. The freeze runs until the second week of January.",
+  "index": "- [Rate limits: December freeze](project_rate_limit_december.md) — never lower one during the December peak; freeze runs until the second week of January"
+ },
+ {
+  "topic": "rate-limit-changes",
+  "note": 3,
+  "file": "feedback_rate_limit_ledger.md",
+  "name": "Rate limits: limits ledger",
+  "description": "Record every change in the limits ledger page with old value, new value and reason",
+  "type": "feedback",
+  "body": "Record every rate limit change in the limits ledger page, with old value, new value and reason.",
+  "index": "- [Rate limits: limits ledger](feedback_rate_limit_ledger.md) — record every change in the limits ledger page: old value, new value, reason"
+ },
+ {
+  "topic": "dns-changes",
+  "note": 0,
+  "file": "project_dns_netops_desk.md",
+  "name": "DNS change requests",
+  "description": "Request DNS changes in netops-desk; only the Signals team applies them",
+  "type": "project",
+  "body": "DNS changes are requested in the netops-desk channel and applied only by the Signals team.",
+  "index": "- [DNS change requests](project_dns_netops_desk.md) — request in the netops-desk channel; applied only by the Signals team"
+ },
+ {
+  "topic": "dns-changes",
+  "note": 1,
+  "file": "feedback_dns_lower_ttl.md",
+  "name": "DNS record lifetime",
+  "description": "Lower the record lifetime to five minutes a day before DNS changes that move traffic",
+  "type": "feedback",
+  "body": "Lower the record lifetime to five minutes a day before any DNS changes that move traffic.",
+  "index": "- [DNS record lifetime](feedback_dns_lower_ttl.md) — lower it to five minutes a day before any change that moves traffic"
+ },
+ {
+  "topic": "dns-changes",
+  "note": 2,
+  "file": "project_dns_marketing_domain.md",
+  "name": "DNS old marketing domain",
+  "description": "The old marketing domain is managed outside our DNS repo; ask the Brand team",
+  "type": "project",
+  "body": "The old marketing domain is managed outside our DNS repo, so ask the Brand team for changes.",
+  "index": "- [DNS old marketing domain](project_dns_marketing_domain.md) — managed outside our DNS repo; ask the Brand team for changes"
+ },
+ {
+  "topic": "dns-changes",
+  "note": 3,
+  "file": "project_dns_mail_records.md",
+  "name": "DNS mail records",
+  "description": "Changes touching mail records must be checked by IT first, or invoices land in spam",
+  "type": "project",
+  "body": "DNS changes touching mail records must be checked by IT first.\n\n**Why:** otherwise invoices land in spam.",
+  "index": "- [DNS mail records](project_dns_mail_records.md) — IT must check changes to them first, or invoices land in spam"
+ },
+ {
+  "topic": "license-compliance-checks",
+  "note": 0,
+  "file": "project_license_copyleft.md",
+  "name": "Licences: copyleft in mobile",
+  "description": "Copyleft libraries are blocked in the mobile apps without a written exception from Legal",
+  "type": "project",
+  "body": "License compliance checks block any copyleft library in the mobile apps unless Legal grants a written exception.",
+  "index": "- [Licences: copyleft in mobile](project_license_copyleft.md) — copyleft libraries are blocked in the mobile apps unless Legal grants a written exception"
+ },
+ {
+  "topic": "license-compliance-checks",
+  "note": 1,
+  "file": "reference_license_report.md",
+  "name": "Licences: monthly report",
+  "description": "The monthly compliance report is filed in the Legal shared drive under Attribution",
+  "type": "reference",
+  "body": "The license compliance report is generated monthly and filed in the Legal shared drive under Attribution.",
+  "index": "- [Licences: monthly report](reference_license_report.md) — compliance report is generated monthly, filed in the Legal shared drive under Attribution"
+ },
+ {
+  "topic": "license-compliance-checks",
+  "note": 2,
+  "file": "project_license_fonts_icons.md",
+  "name": "Licences: fonts and icons",
+  "description": "Fonts and icon packs also go through license compliance checks, not just code libraries",
+  "type": "project",
+  "body": "Fonts and icon packs also go through license compliance checks, not just code libraries.",
+  "index": "- [Licences: fonts and icons](project_license_fonts_icons.md) — fonts and icon packs go through compliance checks too, not just code libraries"
+ },
+ {
+  "topic": "license-compliance-checks",
+  "note": 3,
+  "file": "feedback_license_unknown.md",
+  "name": "Licences: unknown licence",
+  "description": "If checks flag an unknown licence, open a ticket in the open-source-desk queue",
+  "type": "feedback",
+  "body": "If license compliance checks flag an unknown licence, open a ticket in the open-source-desk queue.",
+  "index": "- [Licences: unknown licence](feedback_license_unknown.md) — if checks flag one, open a ticket in the open-source-desk queue"
+ },
+ {
+  "topic": "error-code-assignment",
+  "note": 0,
+  "file": "project_error_code_format.md",
+  "name": "Error code format",
+  "description": "Three-letter service prefix followed by four digits, such as CRR-0142",
+  "type": "project",
+  "body": "Error code assignment uses a three-letter service prefix followed by four digits, such as `CRR-0142`.",
+  "index": "- [Error code format](project_error_code_format.md) — three-letter service prefix followed by four digits, such as CRR-0142"
+ },
+ {
+  "topic": "error-code-assignment",
+  "note": 1,
+  "file": "feedback_error_code_reserve.md",
+  "name": "Error code reservation",
+  "description": "Reserve numbers in the error-atlas file before assignment so two teams do not collide",
+  "type": "feedback",
+  "body": "Reserve numbers in the error-atlas file before error code assignment.\n\n**Why:** to avoid two teams colliding.",
+  "index": "- [Error code reservation](feedback_error_code_reserve.md) — reserve numbers in the error-atlas file before assignment, to avoid two teams colliding"
+ },
+ {
+  "topic": "error-code-assignment",
+  "note": 2,
+  "file": "feedback_error_code_no_reuse.md",
+  "name": "Error codes never reused",
+  "description": "Retired codes are never reused; the support scripts still explain the old meaning",
+  "type": "feedback",
+  "body": "Retired error codes are never reused.\n\n**Why:** the support scripts still explain the old meaning.",
+  "index": "- [Error codes never reused](feedback_error_code_no_reuse.md) — retired codes are never reused; the support scripts still explain the old meaning"
+ },
+ {
+  "topic": "error-code-assignment",
+  "note": 3,
+  "file": "project_error_code_message.md",
+  "name": "Error code customer message",
+  "description": "Every new code needs a plain-language customer message approved by the Support writers",
+  "type": "project",
+  "body": "Every newly assigned error code needs a plain-language customer message approved by the Support writers.",
+  "index": "- [Error code customer message](project_error_code_message.md) — every new code needs a plain-language one approved by the Support writers"
+ },
+ {
+  "topic": "cron-job-scheduling",
+  "note": 0,
+  "file": "feedback_cron_two_oclock.md",
+  "name": "Cron: avoid two o'clock",
+  "description": "Avoid the two o'clock hour, when the finance export saturates the database",
+  "type": "feedback",
+  "body": "Cron job scheduling avoids the two o'clock hour.\n\n**Why:** the finance export saturates the database then.",
+  "index": "- [Cron: avoid two o'clock](feedback_cron_two_oclock.md) — avoid the two o'clock hour, when the finance export saturates the database"
+ },
+ {
+  "topic": "cron-job-scheduling",
+  "note": 1,
+  "file": "project_cron_utc.md",
+  "name": "Cron: UTC only",
+  "description": "All cron schedules are written in UTC, even for single-country jobs",
+  "type": "project",
+  "body": "All cron job scheduling is written in UTC, even for jobs that serve a single country.",
+  "index": "- [Cron: UTC only](project_cron_utc.md) — all schedules are written in UTC, even for jobs that serve a single country"
+ },
+ {
+  "topic": "cron-job-scheduling",
+  "note": 2,
+  "file": "project_cron_owner_heartbeat.md",
+  "name": "Cron: owner and heartbeat",
+  "description": "Each new cron job needs a named owner and a heartbeat check on the pulse board",
+  "type": "project",
+  "body": "Each new cron job needs a named owner and a heartbeat check on the pulse board.",
+  "index": "- [Cron: owner and heartbeat](project_cron_owner_heartbeat.md) — each new job needs a named owner and a heartbeat check on the pulse board"
+ },
+ {
+  "topic": "cron-job-scheduling",
+  "note": 3,
+  "file": "feedback_cron_month_start.md",
+  "name": "Cron: first of the month",
+  "description": "No cron jobs on the first of the month morning; month-end invoicing has priority",
+  "type": "feedback",
+  "body": "Do not schedule cron jobs on the first of the month morning.\n\n**Why:** month-end invoicing has priority.",
+  "index": "- [Cron: first of the month](feedback_cron_month_start.md) — schedule nothing that morning; month-end invoicing has priority"
+ },
+ {
+  "topic": "catering-orders",
+  "note": 0,
+  "file": "project_catering_notice.md",
+  "name": "Catering notice",
+  "description": "Orders for more than fifteen people need four working days' notice to the front desk",
+  "type": "project",
+  "body": "Catering orders for more than fifteen people need four working days' notice to the front desk.",
+  "index": "- [Catering notice](project_catering_notice.md) — orders for more than fifteen people need four working days' notice to the front desk"
+ },
+ {
+  "topic": "catering-orders",
+  "note": 1,
+  "file": "feedback_catering_dietary.md",
+  "name": "Catering dietary options",
+  "description": "All-hands lunches always include two vegan and one nut-free option",
+  "type": "feedback",
+  "body": "Always include two vegan and one nut-free option in catering orders for all-hands lunches.",
+  "index": "- [Catering dietary options](feedback_catering_dietary.md) — always include two vegan and one nut-free option for all-hands lunches"
+ },
+ {
+  "topic": "catering-orders",
+  "note": 2,
+  "file": "project_catering_budget.md",
+  "name": "Catering budget code",
+  "description": "Charge catering for client visits to the Sales budget code, not the office one",
+  "type": "project",
+  "body": "Charge catering orders for client visits to the Sales budget code, not the office one.",
+  "index": "- [Catering budget code](project_catering_budget.md) — client visits are charged to the Sales budget code, not the office one"
+ },
+ {
+  "topic": "catering-orders",
+  "note": 3,
+  "file": "project_catering_delivery.md",
+  "name": "Catering delivery door",
+  "description": "Delivered to the loading door on Fenwick Lane because reception has no lift",
+  "type": "project",
+  "body": "Catering orders are delivered to the loading door on Fenwick Lane.\n\n**Why:** reception has no lift.",
+  "index": "- [Catering delivery door](project_catering_delivery.md) — orders go to the loading door on Fenwick Lane because reception has no lift"
+ },
+ {
+  "topic": "desk-moves",
+  "note": 0,
+  "file": "project_desk_moves_friday.md",
+  "name": "Desk moves on Fridays",
+  "description": "Moves happen only on Friday afternoons so IT can recable before Monday",
+  "type": "project",
+  "body": "Desk moves happen only on Friday afternoons.\n\n**Why:** IT can then recable before Monday.",
+  "index": "- [Desk moves on Fridays](project_desk_moves_friday.md) — only on Friday afternoons, so IT can recable before Monday"
+ },
+ {
+  "topic": "desk-moves",
+  "note": 1,
+  "file": "project_desk_moves_request.md",
+  "name": "Desk move requests",
+  "description": "Request in facilities-hub at least a week ahead, naming both desk numbers",
+  "type": "project",
+  "body": "Request desk moves in the facilities-hub channel at least a week ahead, naming both desk numbers.",
+  "index": "- [Desk move requests](project_desk_moves_request.md) — ask in the facilities-hub channel at least a week ahead, naming both desk numbers"
+ },
+ {
+  "topic": "desk-moves",
+  "note": 2,
+  "file": "project_desk_moves_sit_stand.md",
+  "name": "Sit-stand desks in desk moves",
+  "description": "Anyone needing a sit-stand desk keeps it; the furniture follows the person",
+  "type": "project",
+  "body": "Anyone needing a sit-stand desk keeps it during desk moves. The furniture follows the person.",
+  "index": "- [Sit-stand desks in desk moves](project_desk_moves_sit_stand.md) — anyone needing one keeps it; the furniture follows the person"
+ },
+ {
+  "topic": "desk-moves",
+  "note": 3,
+  "file": "project_desk_moves_window_bank.md",
+  "name": "Window bank and desk moves",
+  "description": "Second-floor window bank is reserved for Support and excluded from desk moves",
+  "type": "project",
+  "body": "The window bank on the second floor is reserved for Support and is excluded from desk moves.",
+  "index": "- [Window bank and desk moves](project_desk_moves_window_bank.md) — the one on the second floor is reserved for Support and excluded from desk moves"
+ },
+ {
+  "topic": "swag-requests",
+  "note": 0,
+  "file": "project_swag_conferences.md",
+  "name": "Swag for conferences",
+  "description": "Conference swag requests go to Brand three weeks before the shipping date",
+  "type": "project",
+  "body": "Swag requests for conferences go to the Brand team three weeks before the shipping date.",
+  "index": "- [Swag for conferences](project_swag_conferences.md) — requests go to the Brand team three weeks before the shipping date"
+ },
+ {
+  "topic": "swag-requests",
+  "note": 1,
+  "file": "project_swag_hoodies.md",
+  "name": "Swag hoodies",
+  "description": "Hoodies are only approved for new starters and five-year anniversaries",
+  "type": "project",
+  "body": "Hoodie swag requests are only approved for new starters and five-year anniversaries.",
+  "index": "- [Swag hoodies](project_swag_hoodies.md) — only approved for new starters and five-year anniversaries"
+ },
+ {
+  "topic": "swag-requests",
+  "note": 2,
+  "file": "project_swag_leftovers.md",
+  "name": "Swag leftovers",
+  "description": "Leftover event swag returns to cupboard C on the ground floor, logged on the clipboard",
+  "type": "project",
+  "body": "Leftover swag from events returns to cupboard C on the ground floor, logged on the clipboard.",
+  "index": "- [Swag leftovers](project_swag_leftovers.md) — event leftovers return to cupboard C on the ground floor, logged on the clipboard"
+ },
+ {
+  "topic": "swag-requests",
+  "note": 3,
+  "file": "feedback_swag_customs.md",
+  "name": "Swag shipped abroad",
+  "description": "Requests shipping abroad need customs values filled in, or parcels sit at the border",
+  "type": "feedback",
+  "body": "Swag requests that ship abroad need customs values filled in.\n\n**Why:** otherwise parcels sit at the border.",
+  "index": "- [Swag shipped abroad](feedback_swag_customs.md) — fill in the customs values, or parcels sit at the border"
+ },
+ {
+  "topic": "press-enquiries",
+  "note": 0,
+  "file": "feedback_press_forward.md",
+  "name": "Press enquiries: forward only",
+  "description": "Forward all press enquiries to the Comms inbox without replying, even to confirm receipt",
+  "type": "feedback",
+  "body": "Forward all press enquiries to the Comms inbox without replying, even to confirm receipt.",
+  "index": "- [Press enquiries: forward only](feedback_press_forward.md) — forward all to the Comms inbox without replying, even to confirm receipt"
+ },
+ {
+  "topic": "press-enquiries",
+  "note": 1,
+  "file": "project_press_quotes.md",
+  "name": "Press enquiries: who is quoted",
+  "description": "Only the chief operating officer or head of Comms may be quoted",
+  "type": "project",
+  "body": "Only the chief operating officer or head of Comms may be quoted when handling press enquiries.",
+  "index": "- [Press enquiries: who is quoted](project_press_quotes.md) — only the chief operating officer or head of Comms may be quoted"
+ },
+ {
+  "topic": "press-enquiries",
+  "note": 2,
+  "file": "feedback_press_tracker.md",
+  "name": "Press enquiries: media tracker",
+  "description": "Log enquiries in the media tracker with the journalist's deadline in the first column",
+  "type": "feedback",
+  "body": "Log press enquiries in the media tracker with the journalist's deadline in the first column.",
+  "index": "- [Press enquiries: media tracker](feedback_press_tracker.md) — log them there with the journalist's deadline in the first column"
+ },
+ {
+  "topic": "press-enquiries",
+  "note": 3,
+  "file": "reference_press_holding_statement.md",
+  "name": "Press enquiries: peak delays",
+  "description": "For delivery delays in peak season, use the holding statement in the Comms folder",
+  "type": "reference",
+  "body": "Press enquiries about delivery delays during peak season use the holding statement in the Comms folder.",
+  "index": "- [Press enquiries: peak delays](reference_press_holding_statement.md) — for delivery delays in peak season use the holding statement in the Comms folder"
+ }
+]

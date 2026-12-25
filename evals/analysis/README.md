@@ -1555,6 +1555,8 @@ Experiment 294 (`experiments/200-299/E294-a-no-counts-however-the-record-is-read
 
 Experiment 298 (`experiments/200-299/E298-a-try-never-copies-the-users-own-folder.md`): A try of a skill never copies ~/.claude: condition 5 failed; not released.
 
+Experiment 301 (`experiments/300-399/E301-does-a-note-come-back.md`): A saved note is followed in 32 of 36 sessions whose request shares no word with it, in 29 of 36 with a stand-in of Claude Code's own memory (no difference shown), in 0 of 12 with neither; all misses on Haiku 5.5; nothing changed.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.
