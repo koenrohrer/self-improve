@@ -222,6 +222,15 @@ try_private() {  # try_private DIR: is DIR the home folder, .claude or the folde
   done
   return 1
 }
+try_cp() {  # try_cp FROM TO: a copy with the links as links. In Git Bash cp puts what lies behind a link in its place, ~/.claude too: when a link leads out of FROM there, every link is left out
+  local r t out=0 l=()
+  case "${OSTYPE:-}" in msys*|cygwin*)
+    r="$(readlink -f "$1")"; while IFS= read -r t; do [[ $t/ == "$r/"* ]] || out=1; done < <(find "$1" -type l -exec readlink -f {} + 2>/dev/null) ;;
+  esac
+  [ "$out" = 1 ] || { cp -R "$1/." "$2/" 2>/dev/null; return 0; }
+  while IFS= read -r t; do l+=("--exclude=$t"); TRY_GONE+=" ${t##*/}"; done < <(cd "$1" && find . -type l 2>/dev/null)
+  (cd "$1" && tar --anchored --no-wildcards "${l[@]}" -cf - . 2>/dev/null) | tar -xf - -C "$2" 2>/dev/null; return 0
+}
 try_copy() {  # makes TRY_DIR/copy, the project as it stands, and TRY_DIR/home with the draft as the skill it will be
   local g common l t size r
   while IFS= read -r l; do try_clean "$l"; done < <(find "${TMPDIR:-/tmp}/" -maxdepth 1 -type d -name 'si-try.??????' -mmin +1440 2>/dev/null)      # a try that was given up yesterday
@@ -229,12 +238,12 @@ try_copy() {  # makes TRY_DIR/copy, the project as it stands, and TRY_DIR/home w
   mkdir -p "$TRY_DIR/copy" "$TRY_DIR/home/.claude/skills" "$TRY_DIR/tmp"
   size="$(du -sk "$R" 2>/dev/null)"; size="${size%%[!0-9]*}"
   [ "${size:-0}" -le 500000 ] || { WHY="the project is over 500 MB"; return 1; }
-  cp -R "$R/." "$TRY_DIR/copy/" 2>/dev/null
+  TRY_GONE=""; try_cp "$R" "$TRY_DIR/copy"
   if [ -f "$R/.git" ]; then                               # a worktree: its .git only points at the real repository, where a tag or commit must not land
     g="$(git -C "$R" rev-parse --absolute-git-dir 2>/dev/null)"; common="$(cd "$R" && cd "$(git rev-parse --git-common-dir 2>/dev/null)" && pwd)"
     [ -n "$g" ] && [ -d "$common" ] || { WHY="its git folder was not found"; return 1; }
     try_private "$common" && return 1
-    rm "$TRY_DIR/copy/.git" && cp -R "$common" "$TRY_DIR/copy/.git" && cp "$g/HEAD" "$g/index" "$TRY_DIR/copy/.git/" 2>/dev/null
+    rm "$TRY_DIR/copy/.git" && mkdir "$TRY_DIR/copy/.git" && try_cp "$common" "$TRY_DIR/copy/.git" && cp "$g/HEAD" "$g/index" "$TRY_DIR/copy/.git/" 2>/dev/null
     [ -d "$TRY_DIR/copy/.git/worktrees" ] && rm -r "$TRY_DIR/copy/.git/worktrees" < /dev/null 2>/dev/null
   fi
   if [ -d "$TRY_DIR/copy/.git" ]; then
@@ -242,7 +251,7 @@ try_copy() {  # makes TRY_DIR/copy, the project as it stands, and TRY_DIR/home w
     [ "$(cd "$TRY_DIR/copy" && git rev-parse --absolute-git-dir 2>/dev/null)" -ef "$TRY_DIR/copy/.git" ] || { WHY="its git folder could not be copied"; return 1; }
     while IFS= read -r r; do [ -z "$r" ] || { git --git-dir="$TRY_DIR/copy/.git" config --replace-all "remote.$r.url" none:; git --git-dir="$TRY_DIR/copy/.git" config --unset-all "remote.$r.pushurl"; }; done < <(git --git-dir="$TRY_DIR/copy/.git" remote 2>/dev/null)
   fi
-  TRY_GONE=""                                             # a link that leads out of the copy is taken away: writing through it would reach the real file
+  # a link that leads out of the copy is taken away: writing through it would reach the real file
   while IFS= read -r l; do
     t="$(readlink "$l")"; case "$t" in /*|[A-Za-z]:*) ;; *) t="$(cd "${l%/*}" 2>/dev/null && cd "$(dirname "$t")" 2>/dev/null && pwd -P)"; [[ $t/ == "$TRY_DIR/copy/"* ]] && continue ;; esac
     rm "$l" 2>/dev/null; TRY_GONE+=" ${l##*/}"
