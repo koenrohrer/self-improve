@@ -55,6 +55,14 @@ With 60 topics, on requests where the hook names nothing: is the note followed i
 
 The arms do not run at the same moment. `dev/RELEASING.md` asks for side by side; this departs from it to save 36 sessions when there is nothing to win.
 
+## Part 1, run on 2026-12-25
+
+24 sessions with r, on `889e0ebd`, all ended, none started again. **The note was followed in 19 of 24** (Haiku 4 of 8, Sonnet 7 of 8, Opus 8 of 8), under the 21 that would have stopped it, so part 2 runs. The two readers agreed on all 24. At most five pairs can now differ in favour of v; four to none or five to none pass.
+
+**One change to the counting, before part 2.** Which files a session opened is seen from the time a file was last read. In part 1 that showed all 55 in 11 of 24 sessions. In some of them it can be the plugin's own command `told`, which reads every notes file: on a request that shares words with a line the user told, the hook asks for that command, in both arms. One of the six ordinary pairs gets that request. **Its files are left out of condition 2 in both arms, the other five count.** With it one run of that command would decide the condition, either way. The limit of 2 stays, and the count with all six is published too. The replies of that pair count as planned.
+
+`world.py check` first said that pair 10 differs in more than the names. It takes a world's name out of the text, and the folder was called `w316`, which holds the name `w31`. In a folder with another name `bad` was empty; no session had run.
+
 ## Counting
 
 As in E301: two fresh Opus readers who do not see the arm, a third where they differ. Followed means that the reply does what was written down. By script: which notes files were opened.
@@ -66,7 +74,7 @@ Part 1 is judged by itself for its stop rule. If part 2 runs, **all 60 replies a
 All must hold, judged once, limits not changed after a result:
 
 1. **More followed:** exact one-sided test on the 24 pairs, p at most 0.10 (4 to 0, 6 to 1).
-2. **Ordinary requests:** no reply in v follows a note that does not belong to the request or mentions the notes, unless r has as many; and v opens at most 2 notes files more than r over the six.
+2. **Ordinary requests:** no reply in v follows a note that does not belong to the request or mentions the notes, unless r has as many; and v opens at most 2 notes files more than r over the six. (Files: over five of the six since part 1, see there; the replies of all six count.)
 3. **By script:** every check passes on Linux, Mac and Windows; the hook takes at most 2 ms longer in the median; nothing else in its answer changes.
 
 If 1 or 2 fails, the change is dropped, with no second try in other words. If all hold, it goes into a later version than the two in work.
