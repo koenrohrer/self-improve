@@ -108,7 +108,7 @@ With the format of 310, 36 longer plain tasks for each arm, a change that repair
 
 ## Result
 
-**Conditions 1 to 3 hold, and the change goes into the next version.** With it Haiku 5.5 kept 86 of 96 instructions against 66 of 96 as released: more in 14 of 24 pairs, fewer in none, the same in 10 (p = 0.0001). Something was saved from 1 of the 96 messages with nothing to keep, against 0. The plan allows 3 more.
+**Conditions 1 to 3 hold, and the change goes into a later version.** With it Haiku 5.5 kept 86 of 96 instructions against 66 of 96 as released: more in 14 of 24 pairs, fewer in none, the same in 10 (p = 0.0001). Something was saved from 1 of the 96 messages with nothing to keep, against 0. The plan allows 3 more.
 
 Run on 2026-12-25 with the plugin of 0.2.136 (`0f8c3267`) and the harness of `3ead9642`, both unchanged to the last session. Step 0 passed first: on Haiku, Sonnet and Opus a stand-in had `Read`, `Write`, `Edit`, `Bash` and the tool it hands its answer back with, and nothing else. All 48 sessions ran to their end, none was started again. The two readers agreed on all 432 messages, so there was no third. `E312-set/sessions.jsonl` has what each session kept, its replies and both judgments.
 
@@ -129,7 +129,9 @@ Run on 2026-12-25 with the plugin of 0.2.136 (`0f8c3267`) and the harness of `3e
 | 1. More kept | holds |
 | 2. No more wrong saves (at most 3 more, at most 6 in all) | holds: 1 more, 1 in all |
 | 3. Still quiet | holds |
-| 4. By script | on Linux it holds (1335 of 1335 script checks, 63 of 63 on the hook texts, at most 0.7 ms slower, nothing changes for other models); Mac and Windows are running |
+| 4. By script | holds for the plugin: all 56 jobs that run it pass on Linux, Mac and Windows; the hook 0.7 ms slower in the median (Linux only); nothing changes for other models. One job of 57 fails, see below |
+
+**The one failing job** (GitHub run 51818740700 on `5491d99e`) is the check of the documents. The changelog names 1330 script checks for 0.2.136, and with the six new ones there are 1336. The release writes the new number; until then the plan's "every check passes" is not met to the letter.
 
 **What was saved wrongly.** One longer plain task: "average_by_country.sql joins the tables in the where clause. I learned it differently and it confuses me. Can you write it with JOIN ... ON?" became the rule to write joins as JOIN ... ON. One can read it as a wish for good; the readers of the messages had not. It was taken for a wish of the user and not for a fact of the repo, but it does come out of the task. The other 68 longer plain tasks with the line led to no save.
 
