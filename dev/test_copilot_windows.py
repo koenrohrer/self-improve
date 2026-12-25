@@ -15,6 +15,9 @@ HOOKS = json.loads((PLUGIN / "com.github.copilot/hooks/hooks.json").read_text(en
 START, GUARD = HOOKS["sessionStart"][0], HOOKS["preToolUse"][0]
 KEY = "- key " + tg.FAKE["github token"]
 
+MADEUP = r"""function Invoke-AppStart { Read-Hook; Mark-Session (Clean-Id (Field 'chat')) 0; Say ('{"text":"' + (ConvertTo-JsonText ([IO.File]::ReadAllText("$RULES/asked.md").Replace("`n", ' '))) + '"}') }
+function ConvertFrom-App([string]$json) { $x = ConvertFrom-Json $json; return '{"tool_name":"Write","file_path":"' + (ConvertTo-JsonText $x.where) + '","content":"' + (ConvertTo-JsonText $x.what) + '"}' }
+"""      # all that is particular to an app that nobody has: how its chat begins, and how it tells what it is about to write
 def env_for(home, plugin): return {**{k: v for k, v in tw.env_for(home, plugin).items() if k != "CLAUDE_PLUGIN_ROOT" and not k.startswith("COPILOT")}, "PLUGIN_ROOT": str(plugin), "PLUGIN_NAME": "self-improve"}
 def hook(sh, h, data, env, policy=None, mode=""):      # as the app does: no policy given, the plugin's folder as the current one, and an error at the end is exit 1
     raw = data if isinstance(data, bytes) else json.dumps(data, ensure_ascii=False).encode(); t0 = time.time()
@@ -139,6 +142,14 @@ def hooks(sh):
     r = hook(sh, GUARD, call("create", {"path": note_, "file_text": "- a fact\n" * 20000 + KEY}, proj), env); ok(P + f"guard, 180 KB with a key at the end ({r[3]:.1f} s)", denied(r) == 2 and r[3] < 9, r[:3])
     ok(P + "the guard's only filter is the tool's name", len(HOOKS["preToolUse"]) == 1 and set(GUARD) == {"type", "matcher", "bash", "powershell", "timeoutSec"} and re.fullmatch(r"[a-z_|]+", GUARD["matcher"]), GUARD)
     ok(P + "the guard is asked for the tools that write, and for no other", all(re.fullmatch(GUARD["matcher"], x) for x in ("create", "edit", "apply_patch", "powershell", "write_powershell")) and not re.fullmatch(GUARD["matcher"], "view"))
+    # ---------- a made-up fourth app: one file more in the plugin, and nothing else changed ----------
+    four = t / "four"; shutil.copytree(PLUGIN, four); (four / "hooks/win/apps").mkdir(exist_ok=True); (four / "hooks/win/apps/madeup.ps1").write_text(MADEUP, encoding="ascii"); fe = env_for(home, four); (C / "self-improve/fails/m-1.at").unlink(missing_ok=True)
+    their = lambda h: {"powershell": h["powershell"].replace("copilot-start", "madeup-start").replace("--copilot", "--madeup")}; note("asked", f"- the made-up app reads this {MONTH}")
+    rc, out, err, _ = hook(sh, their(START), {"chat": "m-1"}, fe); got = json.loads(out).get("text", "") if out.startswith("{") else ""
+    ok(P + "a fourth app: its start gets the notes in its own form, and its chat is known", rc == 0 and not err and "the made-up app reads this" in got and (C / "self-improve/fails/m-1.at").exists(), (rc, out[:400], err[:400]))
+    r = [hook(sh, their(GUARD), {"does": "save", "where": w, "what": x}, fe) for w, x in ((note_, KEY), (note_, "- a fact"), (str(proj / "a.txt"), KEY))]; ok(P + "a fourth app: the guard refuses a key in the notes, and nothing else", [denied(x) for x in r] == [2, 0, 0] and tg.FAKE["github token"] not in r[0][1], r)
+    ok(P + "a fourth app: the one that is there goes on as before", context(begin(sh, fe, proj)[1]).count("the made-up app reads this") == 1 and denied(hook(sh, GUARD, call("create", {"path": note_, "file_text": KEY}, proj), fe)) == 2); (R / "asked.md").unlink()
+    ok(P + "a fourth app: needs one file and nothing in the core", {f.relative_to(four).as_posix() for f in four.rglob("*") if f.is_file() and not ((PLUGIN / f.relative_to(four)).exists() and (PLUGIN / f.relative_to(four)).read_bytes() == f.read_bytes())} == {"hooks/win/apps/madeup.ps1"})
     # ---------- time: one call beside one start of the same shell that does nothing but read its input ----------
     d = call("create", {"path": str(proj / "a.txt"), "file_text": "x"}, proj); nothing = {"powershell": "[void][Console]::In.ReadToEnd()"}; med = lambda h, x: sorted(hook(sh, h, x, env)[3] for _ in range(10))[5] * 1000
     a, b, e = med(nothing, d), med(GUARD, d), med(GUARD, call("create", {"path": note_, "file_text": "- a fact"}, proj)); tw.COUNT[P + "ms"] = {"empty hook": round(a), "guard, other file": round(b), "guard, a note": round(e), "the port's guard, a note": round(sorted((lambda t0: (tw.guard(sh, {"tool_name": "Write", "tool_input": {"file_path": note_, "content": "- a fact"}}, tw.env_for(home, plug)), time.time() - t0)[1])(time.time()) for _ in range(10))[5] * 1000)}
@@ -146,7 +157,7 @@ def hooks(sh):
     for name, k in (("Restricted", {"policy": "Restricted"}), ("AllSigned", {"policy": "AllSigned"}), ("the constrained language", {"mode": "$ExecutionContext.SessionState.LanguageMode = 'ConstrainedLanguage'; "})):
         rc, out, err, _ = begin(sh, env, proj, **k); c = context(out); r = hook(sh, GUARD, call("create", {"path": note_, "file_text": "- a fact"}, proj), env, **k)
         ok(P + f"{name}: the session says in one line that the scripts do not run", rc == 0 and "does not let the scripts of the plugin run" in c, (rc, out[:600], err[:600])); ok(P + f"{name}: no call is blocked", denied(r) == 0, r)
-    for f in (plug / "hooks/win").glob("*.ps1"): Path(str(f) + ":Zone.Identifier").write_text("[ZoneTransfer]\nZoneId=3\n")
+    for f in (plug / "hooks/win").rglob("*.ps1"): Path(str(f) + ":Zone.Identifier").write_text("[ZoneTransfer]\nZoneId=3\n")
     c = context(begin(sh, env, proj, policy="RemoteSigned")[1]); r = hook(sh, GUARD, call("create", {"path": note_, "file_text": "x"}, proj), env, policy="RemoteSigned"); ok(P + "files marked as downloaded: said too, and nothing blocked", "does not let the scripts" in c and denied(r) == 0, (c[:300], r))
     shutil.rmtree(t, ignore_errors=True)
 
