@@ -5,7 +5,7 @@
   python dev/test_windows.py tries    a new skill's steps are run once in a throwaway copy (win/try.ps1), on made-up projects
   python dev/test_windows.py alone    Git Bash is gone (checked first): install, save, load, guard and undo with PowerShell alone
   python dev/test_windows.py planted  Git Bash is there: programs with the names the plugin starts lie in the folder a session runs in, and none of them is started
-Each in Windows PowerShell 5.1 and in PowerShell 7. PowerShell is started the way Claude Code 2.1.354 starts it for hooks and for its PowerShell tool,
+Each in Windows PowerShell 5.1 and in PowerShell 7, or in the one that is named behind it (both 5.1). PowerShell is started the way Claude Code 2.1.354 starts it for hooks and for its PowerShell tool,
 as seen on GitHub's Windows machine; Claude Code itself is not run here (dev/test_windows_app.py does that). All keys are fake."""
 import ast, collections, json, os, random, re, shutil, subprocess, sys, tempfile, time
 from concurrent.futures import ThreadPoolExecutor
@@ -692,7 +692,8 @@ def tries():
         x = Try(sh).draft(B, "The key is " + tg.FAKE["github token"] + "."); x.go(); ok(P + "a draft with a key in it is not kept", x.out.startswith("Not saved: ") and not x.text and tg.FAKE["github token"] not in x.out, seen(x))
 
 if __name__ == "__main__":
-    if os.name != "nt" or sys.argv[1:] not in (["both"], ["locks"], ["tries"], ["alone"], ["planted"]): sys.exit(__doc__)
+    if os.name != "nt" or sys.argv[1:2] not in (["both"], ["locks"], ["tries"], ["alone"], ["planted"]) or not set(sys.argv[2:]) <= set(SHELLS): sys.exit(__doc__)
+    if sys.argv[2:]: SHELLS = {k: SHELLS[k] for k in sys.argv[2:]}
     print({k: v and subprocess.run([v, "-NoProfile", "-Command", "$PSVersionTable.PSVersion.ToString()"], capture_output=True, text=True).stdout.strip() for k, v in SHELLS.items()}, flush=True)
     {"both": both, "locks": locks, "tries": tries, "alone": alone, "planted": planted}[sys.argv[1]]()
     print(f"{sum(done)}/{len(done)} passed"); sys.exit(not all(done))
