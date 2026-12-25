@@ -5,22 +5,23 @@ Without numbers all experiments that are in the stack. The folder becomes a work
 Everything that changes with the stack is set here, in one place."""
 import json, re, subprocess, sys
 from pathlib import Path
-V = "e12f8479"       # the stack: every change, the plugin of all of them. HEAD has to hold the same plugin
+V = "959ed70c"       # the stack: every change, the plugin of all of them. HEAD has to hold the same plugin
 OLD = "2f6c770c"     # 0.2.135
 USUAL = {"R_COMMIT": "{r}", "V_COMMIT": "{v}", "[SEEDS]": "[{commas}]"}      # the stand-ins of a run.yml and what comes in their place; {spaces}: the seeds with spaces between, {words}: "counted" or "trial", {before}: a second r, for a job that is compared with the stack before this change
 PIECES = {      # r: the plugin before; draft: the folder in dev/drafts with run.yml and judge.py, as they are in HEAD
     # swap: other stand-ins than USUAL. The key of each job has to begin with e<number>, or the judges take it for a job of the checks. args, env: what the judge gets besides the folder. ends: its last line when all holds. SEEDS it gets in a rehearsal alone: in the count its own seeds have to be those here
-    287: dict(draft="adapters-17", r="3170fe7d", seeds="8841 8842 8843"),      # r: the stack without 287 alone, because its condition 3 names every file that differs
+    287: dict(draft="adapters-17", r="1f89fca4", seeds="8841 8842 8843"),      # r: the stack without 287 alone, because its condition 3 names every file that differs
     288: dict(draft="said-beside", r=OLD, seeds="8811 8812 8813"),
     289: dict(draft="own-messages", r=OLD, seeds="8891 8892 8893"),
     290: dict(draft="secret-brackets", r=OLD, seeds="8290 8291 8292", swap={**USUAL, "SET: WORDS": "SET: {words}"}, ends="1 TO 5, 8 AND 9 HOLD"),      # its condition 6 is measured on a quiet Mac, its 7 is that of judge.py here
-    291: dict(draft="silent-guard", r="ec12e406", seeds="9401 9402 9403",      # r: the stack without 291 alone, for its condition 1
+    291: dict(draft="silent-guard", r="d8acfba7", seeds="9401 9402 9403",      # r: the stack without 291 alone, for its condition 1
               swap={"  silent-guard:": "  e291-silent:", '"2f6c770c"': '"{r}"', '"f23b6cb5"': '"{v}"', '"9401 9402 9403"': '"{spaces}"'}),
     # its job "same" (condition 40.2) compares with the stack before 292, or the other changes to the prompt hook would count as differences. same.py itself sets the 16,000 there
-    292: dict(draft="win-speed", r=OLD, before="e9fcbbed", seeds="6451 6452 6453", args="{spaces}", env={"JOBS": "e292"},
+    292: dict(draft="win-speed", r=OLD, before="0d8f1631", seeds="6451 6452 6453", args="{spaces}", env={"JOBS": "e292"},
               swap={"git archive R_COMMIT plugin | tar -x -C ../r && git archive V_COMMIT plugin | tar -x -C ../v\n          [ '${{ matrix.system }}'": "git archive {before} plugin | tar -x -C ../r && git archive V_COMMIT plugin | tar -x -C ../v\n          [ '${{ matrix.system }}'", "eNNN": "e292", **USUAL}),
-    293: dict(draft="id-in-path", r="84485e8c", seeds="8293 8294 8295", swap={**USUAL, "SET: WORDS": "SET: {words}"}, ends="1 TO 5 HOLD"),      # r: the stack without 293 alone. Its condition 6 is measured on a quiet Mac, its 7 is that of judge.py here
-    298: dict(draft="try-home", r="14d99981", seeds="7411 7412 7413", args="{spaces}", ends="1 TO 5 HOLD"),      # r: the stack without 298 alone. Its condition 6 is that of judge.py here
+    293: dict(draft="id-in-path", r="9274ad18", seeds="8293 8294 8295", swap={**USUAL, "SET: WORDS": "SET: {words}"}, ends="1 TO 5 HOLD"),      # r: the stack without 293 alone. Its condition 6 is measured on a quiet Mac, its 7 is that of judge.py here
+    294: dict(draft="record-read", r="c743320a", seeds="8941 8942 8943"),      # r: the stack without 294 alone. The faster lock is in it, as that belongs to 288 and 289
+    298: dict(draft="try-home", r="487b7128", seeds="7411 7412 7413", args="{spaces}", ends="1 TO 5 HOLD"),      # r: the stack without 298 alone. Its condition 6 is that of judge.py here
 }
 ROOT = Path(__file__).resolve().parents[3]; Y = ".github/workflows/checks.yml"; HERE = "dev/drafts/joint-136"
 def git(*a, at=ROOT):

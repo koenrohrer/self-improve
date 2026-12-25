@@ -60,6 +60,10 @@ if "290" in PIECES:
     FAULTS += [("290: a long log is refused", line(j, "long", lambda d: d.update({"said v": ["allowed", "late"], "said r": ["allowed"]}), engine="pwsh"), {"290"}), ("290: a long log takes too long", line(j, "long", lambda d: d.update({"v / r": 2.61}), engine="bash"), {"290"}), ("290: something 0.2.135 stops gets through", line(j, "lines", lambda d: d.update({"only r": 1}), engine="powershell"), {"290"}), ("290: no times", lambda l, e: l.pop(j), {"290"})]
 if "292" in PIECES:
     j = "e292-planted (2.1.138)"; FAULTS += [("292: a planted program is started", text(j, lambda t: re.sub(r"(\d+)/(\d+) passed", "1/2 passed", t)), {"292"}), ("292: an older app is not there", lambda l, e: l.pop(j), {"292"})]
+if "294" in PIECES:
+    s = seed("294"); j = f"e294-read (windows-2025, bash, {s})"
+    FAULTS += [("294: a line changes after a no", line(j, "lock", lambda d: d.update({"changed all the same": 1}), arm="v"), {"294"}), ("294: an agreed change is refused", line(f"e294-read (macos-15, bash, {s})", "lock", lambda d: d.update({"refused all the same": 1}), arm="v"), {"294"}),
+               ("294: an ordinary message is judged otherwise", line(f"e294-read (windows-2025, pwsh, {s})", "same", lambda d: d.update({"v answers otherwise": 1})), {"294"}), ("294: slow", line(f"e294-read (ubuntu-26.04, bash, {s})", "times", lambda d: d["v less r, ms"].update({k: 41 for k in d["v less r, ms"]})), {"294"}), ("294: a job is not there", lambda l, e: l.pop(f"e294-read (windows-2025, powershell, {seed('294')})"), {"294"})]
 if "298" in PIECES:
     j = f"e298 (windows-2025, {seed('298')})"
     FAULTS += [("298: a copy is made", line(j, None, lambda d: d.update(copies=1), group="never", arm="v"), {"298"}), ("298: a skill is not tried", line(j, None, lambda d: d.update(tried=False), group="may", arm="v"), {"298"}), ("298: a job is not there", lambda l, e: l.pop(j), {"298"})]
