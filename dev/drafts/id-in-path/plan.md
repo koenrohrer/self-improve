@@ -20,6 +20,10 @@ Not covered, seen and left as it is:
 - A folder with blanks in its name, "/x/my id 9/a.md".
 - "the my-id next to the token: ..." in a sentence: that is an id.
 
+## Trials so far
+
+- Trial 1, seeds 1 to 3, run 51713807857: a NO. Conditions 1 to 3 hold in all three shells, and 7 does. Condition 4 does not: two more false alarms in the tuning half of CredData (322 for 320), with 5 more credentials caught there and 19 in the held-out half, where the false alarms stay at 608; `differ.py` lists the lines. Condition 5 does not: in one of three runs on macOS a note took 1.17 ms longer; in the same run a note that never reaches the rule took 0.76 ms longer. The 30 KB text did not reach the rule at all, a fault of the probe, repaired. The limits stay.
+
 ## Arms
 
 r: `b2d83bb0`, the plugin with all changes of 0.2.136. v: the commit named in the job file, r with this change.
@@ -47,6 +51,6 @@ Trial seeds 1, 2 and 3. Counted seeds 8293, 8294 and 8295 with the other wording
 4. **CredData:** in both halves no more false alarms and no fewer credentials caught than r. If there are more false alarms, each such line is read and explained before anything is decided.
 5. **Time, v less r, median of the pairs:** a note at most 1 ms (Windows 5 ms); 30 KB of lines with ids and paths at most 2% of r's time, never judged below 5 ms (Windows 25 ms).
 6. **The 200 KB texts of experiment 281, on a quiet Mac:** the limits hold (1.5 s, 15 ms), and the slowest and the middle text take at most 1% longer than with r, same seed.
-7. **All jobs of the checks pass** on the commit of the run.
+7. **All jobs of the checks pass** on the commit of the run. One check of `test_docs.py` is excepted, added when the trial was pushed and before it had a result: the changelog of r has the number of checks of 0.2.135 until the release writes its own. It fails on r in the same way.
 
 `judge.py` judges 1 to 5 from the logs. If a condition does not hold, the change waits for a later version.
