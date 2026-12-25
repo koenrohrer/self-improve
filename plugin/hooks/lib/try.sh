@@ -311,13 +311,14 @@ try_copy() {  # makes TRY_DIR/copy, the project as it stands, and TRY_DIR/home w
     rm -f "$TRY_DIR/copy/.git" && try_git "$common" "$TRY_KB" && [ ! -f "$TRY_DIR/copy/.git/shallow" ] && cp "$g/HEAD" "$g/index" "$TRY_DIR/copy/.git/" 2>/dev/null
     [ -d "$TRY_DIR/copy/.git/worktrees" ] && rm -r "$TRY_DIR/copy/.git/worktrees" < /dev/null 2>/dev/null
   fi
+  chmod -R u+rwX "$TRY_DIR/copy" 2>/dev/null      # a read-only folder in it could not be deleted afterwards
   # a link that leads out of the copy is taken away: writing through it would reach the real file. Before git is used here: .git, or its config, can be such a link
   while IFS= read -r l; do
     t="$(readlink "$l")"; case "$t" in /*|[A-Za-z]:*) ;; *) t="$(cd "${l%/*}" 2>/dev/null && cd "$(dirname "$t")" 2>/dev/null && pwd -P)"; [[ $t/ == "$TRY_DIR/copy/"* ]] && continue ;; esac
     rm "$l" 2>/dev/null; TRY_GONE+=" ${l##*/}"
   done < <(find "$TRY_DIR/copy" -type l 2>/dev/null)
   if [ -d "$TRY_DIR/copy/.git" ]; then
-    git --git-dir="$TRY_DIR/copy/.git" config --unset-all core.worktree 2>/dev/null; git --git-dir="$TRY_DIR/copy/.git" config core.hooksPath /dev/null; git --git-dir="$TRY_DIR/copy/.git" config core.bare false
+    git --git-dir="$TRY_DIR/copy/.git" config --unset-all core.worktree 2>/dev/null; git --git-dir="$TRY_DIR/copy/.git" config core.hooksPath /dev/null 2>/dev/null; git --git-dir="$TRY_DIR/copy/.git" config core.bare false 2>/dev/null
     [ "$(cd "$TRY_DIR/copy" && git rev-parse --absolute-git-dir 2>/dev/null)" -ef "$TRY_DIR/copy/.git" ] || { WHY="its git folder could not be copied"; return 1; }
     [ -f "$TRY_DIR/copy/.git/index" ] || git -C "$TRY_DIR/copy" reset -q --mixed 2>/dev/null
     [ ! -s "$TRY_DIR/rest" ] || git -C "$TRY_DIR/copy" ls-files -z -d 2>/dev/null | git -C "$TRY_DIR/copy" update-index -z --skip-worktree --stdin 2>/dev/null      # what was left out is not deleted
