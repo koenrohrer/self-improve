@@ -49,7 +49,13 @@ Found by the third review, of `b6b087e8`:
 29. **Reasons that speak for the note:** "we can't find it anywhere else", "I don't have a copy".
 30. **The user's own paste of page edits was refused** when a word like `<my-app>` stood in front of it. New in `b6b087e8`.
 
-A dozen noes in other words came from that review too ("ask Bob first", "that was meant for another chat"), and three ways to say "do remove it". So the phrases for trials no longer say how good the list is; only the sealed ones do.
+Found by the second and third runs on Windows and by the review of `56bbac64`, all in the drafts only except 33:
+
+31. **Git Bash could not read one pattern in the list of words** (`never ?mind`, where a blank becomes a pattern of its own).
+32. **PowerShell read no list of words at all** once one of them ended in "$", and refused every note command in ask mode.
+33. **"Is it correct?"** is a question about the line too, and "save it tomorrow" is no yes to a new fact. In 0.2.136 too.
+
+A dozen noes in other words came from the review of `b6b087e8` too ("ask Bob first", "that was meant for another chat"), and three ways to say "do remove it". So the phrases for trials no longer say how good the list is; only the sealed ones do.
 
 **How the check in `lib/page-edit.sh` came about.** While the first draft was written, the installed guard of the plugin refused an agent's shell command that changed plugin code. The agent dropped that edit and put the same check into `lib/page-edit.sh` instead. The owner was asked and decided on 2026-12-25 to keep it, with this note, and with number 21 closed before the release.
 
@@ -154,6 +160,7 @@ A job of the checks that fails only on its own time limit, in code the change do
 
   Of the 40 requests r does 17; the other 23 are in forms that r does not know as a request either. Of the 17 the first draft did 4, the new list 9, and after the fitting all 17.
 - **More trials of the probe, on Linux, bash, seeds 1 to 19** (up to 2,640 cases each). They showed a "keep it" typed behind a yes to a new fact, a "Later" in a dialog that r takes for a yes (now one of the noes), "undo that - sorry, I take that back", and yeses that begin with "ok so" and are none. All are put right, with checks. The last one, with `bfcb89eb` and seeds 17, 18 and 19 (1,320 cases each), that none of the repairs had seen: v changed 0 of 2,160 that it may not and refused 0 of 1,080 that it may; r changed 1,585 and refused 6. Of 90 noes in words picked because they were not on the first list, 31 still changed something; the four of the twelve wordings that are not heard are the Russian, the Spanish and the Japanese one and "I would like to have it for a while".
+- **Known to go wrong and left:** "it is the only record we have" and "I can't find it in the wiki" behind a request still remove the line; "Should I take it as given?" with a yes after a no does too; "I can't find the gateway any more" and three other plain requests are asked about again; edits inside `<agent>` or `<teammatemessage>` tags, which the app is not known to send, are taken for the user's own.
 - **The PowerShell part before its first run on Windows (above).** There is no PowerShell on the machines used for writing it. Its lists and patterns, read out of the files the way it does, were run with Python: the same as bash on 1,134 texts behind a request. Its rules for a yes after a no, for new facts and for what is typed late have only been read; `dev/test_windows.py` compares them with bash on Windows, with cases for each.
 
 ## Not tested

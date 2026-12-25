@@ -8,7 +8,7 @@ function Own-Word([string]$name) {      # a list or pattern of lib/words.sh, wit
     $h = New-Object 'Collections.Generic.Dictionary[string,string]'; $t = [IO.File]::ReadAllText("$ROOT/hooks/lib/words.sh").Replace("`r", '')
     foreach ($m in [regex]::Matches($t, '(?:(?m:^)|(?<="); )(OWN_[A-Z]+)(\+?)="([^"\n]*)"')) {
       $v = $m.Groups[3].Value; foreach ($k in @($h.Keys)) { $v = $v.Replace('${' + $k + '}', $h[$k]) }
-      if ($v.Contains('$')) { throw 'words.sh: not read' }
+      if ($v -cmatch '\$[{A-Za-z_]') { throw 'words.sh: not read' }      # a name that was not put in; a "$" by itself is the end of the text
       $k = $m.Groups[1].Value; $h[$k] = if ($m.Groups[2].Value) { $h[$k] + $v } else { $v }
     }
     $script:O_WORDS = $h
@@ -396,7 +396,7 @@ function Ok-Proposed([string]$fact, [string]$sid) { if ($sid) { try { [void][IO.
 function Ok-Words { return (Own-No).Replace('|keep|keeping|', '|').Replace('|stays?|staying|remains?|unchanged|untouched|', '|') }
 function Ok-No([string]$t) {      # does it say no to saving something? "keep it" is a yes here, "drop it" a no
   $n = Own-Plain $t; foreach ($w in ' no problem ', ' no worries ', ' no objection ', ' no objections ', ' why not ') { $k = $n.IndexOf($w, [StringComparison]::Ordinal); if ($k -ge 0) { $n = $n.Substring(0, $k) + ' ' + $n.Substring($k + $w.Length) } }
-  return (Own-Regex " ($(Ok-Words)|$(Own-Word 'OWN_BACK')|(drop|discard|delete|remove|trash|bin|throw) (it|that|this|the (skill|draft|note))|keep it (out|as a draft)|only (if|when|once|after)|nothing|(it|that|this) (is|was|does|did)n( t|t)) ").IsMatch($n)
+  return (Own-Regex " ($(Ok-Words)|$(Own-Word 'OWN_BACK')|(drop|discard|delete|remove|trash|bin|throw) (it|that|this|the (skill|draft|note))|keep it (out|as a draft)|only (if|when|once|after)|(save|do|add) (it|that|this) (tomorrow|next week)|nothing|(it|that|this) (is|was|does|did)n( t|t)) ").IsMatch($n)
 }
 function Ok-Kept([string]$sid, [long]$size, [string]$name) {      # for a new skill (try.ps1): since the record had SIZE bytes, has the user said yes to it, and no no since? See ok_kept and ok_turn in own.sh. Otherwise WHY
   $script:WHY = "The user has not agreed to this skill since it was shown. Show its text, end your reply with `"Proposed: new skill $name`", wait, and run this again with --ok after their yes."
@@ -435,7 +435,7 @@ function Ok-Refused([string]$fact, $o) {      # was the user's latest answer to 
     $a = "$a $($x.rest)"; $last = Own-Plain $a; $latest = $false
     if (Ok-No $a) {
       $latest = $true
-      if ($last -cmatch '\A (yes|yep|yeah|yup|ok|okay|sure|ja|oui|si|both|all|only|just|save|remember|add|the [a-z]+|first|[0-9]+) ' -and -not (Own-Regex " ($(Own-Word 'OWN_BACK')) ").IsMatch($last) -and $last -cnotmatch '\A [a-z]+ ((please|bitte) )*(so|well|then|actually|oh|sorry|hm+|um+|no|nope|nah|not|don t|dont|do not|never|stop|wait|leave|cancel|skip|nein|nicht|warte|non|ne|pas|later|maybe|perhaps|nothing|if|when|once|after) ' -and $last -cnotmatch '\A ((just|only|all|both) ([a-z]+ )?(no|nope)|the ([a-z]+ )?([a-z]+ )?is (no|nope|not)) ' -and $last -cnotmatch ' (no|not|don t|dont|do not|never) ([a-z]+ )?((it|that|this|them|these|those) |\z)') { $latest = $false }      # "yes, and never on Fridays", "the first, not the second": for Claude to read
+      if ($last -cmatch '\A (yes|yep|yeah|yup|ok|okay|sure|ja|oui|si|both|all|only|just|save|remember|add|the [a-z]+|first|[0-9]+) ' -and -not (Own-Regex " ($(Own-Word 'OWN_BACK')) ").IsMatch($last) -and $last -cnotmatch '\A [a-z]+ ((please|bitte) )*(so|well|then|actually|oh|sorry|hm+|um+|no|nope|nah|not|don t|dont|do not|never|stop|wait|leave|cancel|skip|nein|nicht|warte|non|ne|pas|later|maybe|perhaps|nothing|if|when|once|after|((it|that|this|them) )?(tomorrow|later|next week)) ' -and $last -cnotmatch '\A ((just|only|all|both) ([a-z]+ )?(no|nope)|the ([a-z]+ )?([a-z]+ )?is (no|nope|not)) ' -and $last -cnotmatch ' (no|not|don t|dont|do not|never) ([a-z]+ )?((it|that|this|them|these|those) |\z)') { $latest = $false }      # "yes, and never on Fridays", "the first, not the second": for Claude to read
       elseif ($about -or $last -cmatch " $save ") { $no = $true }
     } elseif ($no) {      # a yes takes back a no when the reply before it asked again
       $r, $of = Own-Offers $x.said "$save|keep|add"; $n = Own-Plain $of

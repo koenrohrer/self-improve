@@ -318,7 +318,7 @@ ok_kept() {  # ok_kept SESSION SIZE NAME, for a new skill (lib/try.sh): since th
 ok_no() {  # ok_no TEXT: does it say no to saving something? "keep it" is a yes here, "drop it" a no
   local N l_ l="${OWN_NO/keep|keeping|/}"; l="${l/stays?|staying|remains?|unchanged|untouched|/}"
   own_plain "$1"; for l_ in problem worries objection objections; do N="${N/ no $l_ / }"; done; N="${N/ why not / }"
-  [[ $N =~ \ ($l|$OWN_BACK|(drop|discard|delete|remove|trash|bin|throw)\ (it|that|this|the\ (skill|draft|note))|keep\ it\ (out|as\ a\ draft)|only\ (if|when|once|after)|nothing|(it|that|this)\ (is|was|does|did)n(\ t|t))\  ]]
+  [[ $N =~ \ ($l|$OWN_BACK|(drop|discard|delete|remove|trash|bin|throw)\ (it|that|this|the\ (skill|draft|note))|keep\ it\ (out|as\ a\ draft)|only\ (if|when|once|after)|(save|do|add)\ (it|that|this)\ (tomorrow|next\ week)|nothing|(it|that|this)\ (is|was|does|did)n(\ t|t))\  ]]
 }
 ok_turn() {  # for ok_kept: what the message in TK_* says to the skill. A no holds until a yes to the skill itself comes behind it; a question and all else say nothing
   local N OF r i t="" a="$TK_LAST" l_ of
@@ -344,7 +344,7 @@ ok_said() {  # for ok_refused: what the message in TK_* says to the fact. Only a
   if [ "${#TK_Q[@]}" -gt 1 ]; then a=""; for i in "${!TK_Q[@]}"; do own_plain "${TK_Q[i]}"; if [[ $N =~ \ $save\  ]] || ok_same "$fact" "$N"; then a+=" ${TK_A[i]}"; fi; done; a="${a:-$TK_LAST}"; fi
   own_plain "$a $TK_PICK $TK_NOTE $TK_LATE"; last="$N"; latest=0
   if ok_no "$a $TK_PICK $TK_NOTE $TK_LATE"; then latest=1
-    if [[ $last =~ ^\ (yes|yep|yeah|yup|ok|okay|sure|ja|oui|si|both|all|only|just|save|remember|add|the\ [a-z]+|first|[0-9]+)\  && ! $last =~ \ ($OWN_BACK)\  && ! $last =~ ^\ [a-z]+\ ((please|bitte)\ )*(so|well|then|actually|oh|sorry|hm+|um+|no|nope|nah|not|don\ t|dont|do\ not|never|stop|wait|leave|cancel|skip|nein|nicht|warte|non|ne|pas|later|maybe|perhaps|nothing|if|when|once|after)\  && ! $last =~ ^\ ((just|only|all|both)\ ([a-z]+\ )?(no|nope)|the\ ([a-z]+\ )?([a-z]+\ )?is\ (no|nope|not))\  && ! $last =~ \ (no|not|don\ t|dont|do\ not|never)\ ([a-z]+\ )?((it|that|this|them|these|those)\ |$) ]]; then latest=0      # "yes, and never on Fridays", "the first, not the second": for Claude to read
+    if [[ $last =~ ^\ (yes|yep|yeah|yup|ok|okay|sure|ja|oui|si|both|all|only|just|save|remember|add|the\ [a-z]+|first|[0-9]+)\  && ! $last =~ \ ($OWN_BACK)\  && ! $last =~ ^\ [a-z]+\ ((please|bitte)\ )*(so|well|then|actually|oh|sorry|hm+|um+|no|nope|nah|not|don\ t|dont|do\ not|never|stop|wait|leave|cancel|skip|nein|nicht|warte|non|ne|pas|later|maybe|perhaps|nothing|if|when|once|after|((it|that|this|them)\ )?(tomorrow|later|next\ week))\  && ! $last =~ ^\ ((just|only|all|both)\ ([a-z]+\ )?(no|nope)|the\ ([a-z]+\ )?([a-z]+\ )?is\ (no|nope|not))\  && ! $last =~ \ (no|not|don\ t|dont|do\ not|never)\ ([a-z]+\ )?((it|that|this|them|these|those)\ |$) ]]; then latest=0      # "yes, and never on Fridays", "the first, not the second": for Claude to read
     elif [ "$about" = 1 ] || [[ $last =~ \ $save\  ]]; then no=1; fi
   elif [ "$no" = 1 ]; then
     own_offers "$TK_SAID" "$save|keep|add"; r=$?; own_plain "$OF"

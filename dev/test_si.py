@@ -2621,7 +2621,7 @@ for f, good in (("{}", 1), ("please save this:\n{}", 1), ("<ide_opened_file>The 
     rc, o, err = b.run("prompt", stdin=json.dumps({"session_id": "s-1", "cwd": str(b.proj), "hook_event_name": "UserPromptSubmit", "prompt": f.replace("{}", f"Save these edits from my notes page ({'k' * 24}):\n#z1 change {b.c}/rules/gateway.md\nold {l}\nnew The gateway is green\nEnd of the edits.")}))
     ("gateway is green" in b.read("rules/gateway.md")) == bool(good) and (good or "Nothing was changed" in o and "<" in o) or got.append((f, o, err))
 ok("own lines: edits from the notes page are not taken from a message of another session or a channel", not got, str(got)[:3000]); got = []
-for q, good in (("Shall I keep it?", 0), ("Is that still right?", 0), ("It still looks right, so I would leave it. OK?", 0), ("Shall I remove it?", 1), ("Shall I remove it and keep the rest?", 1)):
+for q, good in (("Shall I keep it?", 0), ("Is that still right?", 0), ("Is it correct?", 0), ("It is wrong, so I would remove it. Is that right?", 1), ("It still looks right, so I would leave it. OK?", 0), ("Shall I remove it?", 1), ("Shall I remove it and keep the rest?", 1)):
     b = ask_box(("hm", f"The note says {TOLD}. {q}"), "yes"); o = change(b, "--ok", "--answer", "yes"); o.startswith("Saved:" if good else "Not changed:") or got.append((q, o))
 for q in ("It stays. Shall I change the tests that use it?", "It stays. Do it that way in the docs too?"):
     b = ask_box(("hm", f"The note says {TOLD}. Shall I remove it?"), ("no, keep it", f"The note says {TOLD}. {q}"), "yes"); o = change(b, "--ok", "--answer", "yes"); o.startswith("Not changed:") or got.append((q, o))
@@ -2630,6 +2630,17 @@ b = ask_box("x"); f = next(b.c.glob("projects/*/s-1.jsonl")); f.write_text(json.
 o = b.run("undo", "--session", "s-1")[1]; ok("own lines: a session in which the user has said nothing yet undoes nothing", b.read("rules/gateway.md") == there and o.startswith("Not undone"), o)
 w = {m[1]: m[2] for m in re.finditer(r'(?m)^(OWN_NO|OWN_BACK|OWN_STAY)="(.*?)"', (PLUGIN / "hooks/lib/words.sh").read_text(encoding="utf-8"))}; bad = [(k, m[0]) for k, v in w.items() for m in re.finditer(r".{0,9} [?*+{].{0,5}", v)]
 ok("own lines: no blank in the lists of words is repeated: a blank becomes a pattern, and Git Bash and macOS read none that is repeated twice", len(w) == 3 and not bad, (len(w), bad))
+own = (PLUGIN / "hooks/win/own.ps1").read_text(encoding="utf-8"); guard_ = re.search(r"if \(\$v -cmatch '(.+?)'\) \{ throw", own); h = {}; bad = []      # as Own-Word in own.ps1 reads them
+for m in re.finditer(r'(?:^|(?<="); )(OWN_[A-Z]+)(\+?)="([^"\n]*)"', (PLUGIN / "hooks/lib/words.sh").read_text(encoding="utf-8"), re.M):
+    v = m[3]
+    for k in h: v = v.replace("${" + k + "}", h[k])
+    if not guard_ or re.search(guard_[1], v): bad.append(m[1])
+    h[m[1]] = h[m[1]] + v if m[2] else v
+for k, v in h.items():
+    try: re.compile(v)
+    except re.error as e: bad.append((k, str(e)))
+used = set(re.findall(r"Own-Word '(OWN_[A-Z]+)'", own))
+ok("own lines: PowerShell can read every list of words it asks for", len(used) > 8 and not bad and used <= set(h), (bad, used - set(h)))
 # bytes that are no letters: bash finds nothing in such a text, so it must count as one that could not be read
 for t in (GONE + ". no, keep it @@", GONE + "@@. no, keep it", "yes, do that. But no, keep it " + "x" * 19000 + "@@" * 2500):
     for x in (b"\xff", b"\x80", b"\xc3"):
