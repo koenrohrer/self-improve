@@ -334,7 +334,7 @@ ok_turn() {  # for ok_kept: what the message in TK_* says to the skill. A no hol
   if [[ $N =~ \ (keep|save|install|add|create)\ (the|this|that|my)\ ([a-z0-9-]+\ ){0,3}skill\  ]]; then yes=1; no=0; return; fi
   [[ $told == *[Ss]kill* || $told == *"$name"* ]] && [ "$no$r" != 12 ] && [ "$no$r" != 13 ] || return 0      # a yes to what was said before it, and that was not this
   [ "$r" != 2 ] && [[ $r != 3 || $TK_SAID == *[Ss]kill* || $TK_SAID == *"$name"* ]] || return 0
-  if [[ $N =~ \ (keep|save|install)\ (it|that|this)\  ]] || { [ "$no$r" != 11 ] && [[ $N =~ ^\ (yes|yep|yeah|yup|ok|okay|sure|ja|oui|si|agreed|go\ ahead|do\ it|do\ that|please\ do|looks\ good|sounds\ good)\  ]]; }; then yes=1; no=0; fi
+  if [[ $N =~ \ (keep|save|install)\ (it|that|this)\  ]] || { [ "$no$r" != 11 ] && [[ $N =~ ^\ (yes|yep|yeah|yup|ok|okay|sure|ja|oui|si|agreed|go\ ahead|do\ it|do\ that|please\ do|looks\ good|sounds\ good)\  ]]; } || { [ "$r" = 0 ] && own_yes; }; then yes=1; no=0; fi
   return 0
 }
 ok_said() {  # for ok_refused: what the message in TK_* says to the fact. Only an answer to its proposal counts, or words about saving; of these a yes takes back a no when the reply before it asked again

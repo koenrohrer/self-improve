@@ -207,7 +207,7 @@ function Own-Vague([string]$t) {      # a message of up to ten words, none of th
   return $n.Split(' ').Count -le 12 -and $n -cmatch '[a-z0-9]' -and -not (Own-Regex " ($(Own-Word 'OWN_AYE')|$(Own-Word 'OWN_WORK')) ").IsMatch($n)
 }
 function Own-After([string]$l) {      # does what was typed while Claude worked take back what the user said before it, in one of its messages?
-  if (Own-After $l) { return $true }
+  if (Own-Nay $script:TkLate $l) { return $true }
   foreach ($m in $script:TkLate.Split([string[]]@('; '), [StringSplitOptions]::None)) { if ($m.Trim(' ', ';') -and (Own-Vague $m)) { return $true } }; return $false
 }
 function Own-Reason([string]$c, [string]$no, [bool]$behind) {      # 1 when the clause only says why, 2 when it may speak of the request, 0 for anything else
@@ -451,7 +451,7 @@ function Ok-Kept([string]$sid, [long]$size, [string]$name) {      # for a new sk
     $n = Own-Plain $t
     if ($n -cmatch ' (keep|save|install|add|create) (the|this|that|my) ([a-z0-9-]+ ){0,3}skill ') { $yes = $true; $no = $false; continue }
     if ($told -cnotmatch $skill -or $r -eq 2 -or ($r -eq 3 -and ($no -or $x.said -cnotmatch $skill))) { continue }      # a yes to what was said before it, and that was not this
-    if ($n -cmatch ' (keep|save|install) (it|that|this) ' -or (-not ($no -and $r -eq 1) -and $n -cmatch '\A (yes|yep|yeah|yup|ok|okay|sure|ja|oui|si|agreed|go ahead|do it|do that|please do|looks good|sounds good) ')) { $yes = $true; $no = $false }
+    if ($n -cmatch ' (keep|save|install) (it|that|this) ' -or (-not ($no -and $r -eq 1) -and $n -cmatch '\A (yes|yep|yeah|yup|ok|okay|sure|ja|oui|si|agreed|go ahead|do it|do that|please do|looks good|sounds good) ') -or ($r -eq 0 -and $n -cmatch '\A([^ ]* ){2,11}\z' -and (Own-Regex " ($(Own-Word 'OWN_YES')) ").IsMatch($n.Replace(' good call ', ' good idea ')) -and -not (Own-Regex " ($(Own-Word 'OWN_WORK')) ").IsMatch($n.Replace(' good call ', ' good idea ')))) { $yes = $true; $no = $false }
   }
   if ($no) { $script:WHY = 'They have said no to something since this skill was shown. Ask about this skill alone, and wait.'; return $false }
   return $yes
