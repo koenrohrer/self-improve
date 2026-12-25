@@ -1,6 +1,6 @@
 # Does a saved note come back when it is needed, and more often than with Claude Code's own memory?
 
-**Draft of 2026-12-25. Nothing has run, and the owner has not agreed to the sessions yet.** Number 1 of `dev/SCOREBOARD.md`. It gets its experiment number when it goes to `main`, with the scripts named under "Before the first session"; that has to happen before any counted session.
+**Draft of 2026-12-25. Nothing has run, and the owner has not agreed to the sessions yet.** Number 1 of `dev/SCOREBOARD.md`. Number 301 is kept for it (302 is another thread's: whether a reply says that a note changed it). It goes to `main` with the scripts named under "Before the first session"; that has to happen before any counted session.
 
 **It takes 84 sessions of one message each, in four parts of 12, 24, 24 and 24.** The use is under "What it uses".
 
