@@ -16,7 +16,8 @@ ARGS = sum("args" in h for l in ALL.values() for m in l for h in m["hooks"]); AL
 say("files", differ=sorted(f for f in {**a, **b} if a.get(f) != b.get(f)), entries_with_args_left_out=ARGS)
 for e, l in ALL.items():
     for i, h in enumerate(h for m in l for h in m["hooks"]): CLAUDE.setdefault(f"{e} {i}" if e == "SessionStart" else e, h["command"])      # two at the start: the rules, and the rest
-assert {h["command"] for l in ALL.values() for m in l for h in m["hooks"]} == set(CLAUDE.values()), "a hook is left out"
+GUARDS = [h["command"] for m in ALL["PreToolUse"] for h in m["hooks"]]; CLAUDE["PreToolUse"] = max(GUARDS, key=GUARDS.count); GUARDS = sorted(set(GUARDS))      # since experiment 291 there are two: one of them stops an edit when the guard gives no answer. The usual one is timed, and each event draws one
+assert {h["command"] for l in ALL.values() for m in l for h in m["hooks"]} == {*CLAUDE.values(), *GUARDS}, "a hook is left out"
 CO = json.loads(a["com.github.copilot/hooks/hooks.json"])["hooks"]; assert set(CO) == {"sessionStart", "preToolUse"}; START, GUARD = CO["sessionStart"][0], CO["preToolUse"][0]
 
 def clean(s): return re.sub(r"\b1[78]\d{8}\b", "NOW", re.sub(r"20\d\d-\d\d-\d\d \d\d:\d\d(:\d\d)?", "NOW", re.sub(r'("build":|siStamp\()"[^"]*"', r"\1NOW", s)))      # the real clock, and the page's build number, which has it in it
@@ -62,12 +63,13 @@ def draw(r, u, texts):
     if k < .58:
         e = r.choice(["SessionStart 0", "SessionStart 1", "SessionStart 1", "UserPromptSubmit", "UserPromptSubmit", "Stop", "SubagentStart", "PostToolUseFailure", "PreCompact"] + ["PreToolUse"] * 9); d = {"session_id": sid, "transcript_path": "@H/.claude/projects/-p/s-1.jsonl", "cwd": P, "hook_event_name": e.split()[0]}
         if e == "PreToolUse":
-            if r.random() < .5: return ("Claude Code", e, CLAUDE[e], r.choice(CASES)[2].encode())
+            guard = r.choice(GUARDS)
+            if r.random() < .5: return ("Claude Code", e, guard, r.choice(CASES)[2].encode())
             d.update(r.choice([{"tool_name": "Write", "tool_input": {"file_path": path, "content": text}}, {"tool_name": "Edit", "tool_input": {"file_path": path, "old_string": "u1", "new_string": text}}, {"tool_name": r.choice(["Bash", "PowerShell"]), "tool_input": {"command": r.choice([f"echo '{text}' >> {path}", f"rm {path}", f"cat {path}", "ls"])}}]))
         elif e == "UserPromptSubmit": d["prompt"] = r.choice(["run the tests", "remember that we deploy on friday", "yes", "<task-notification> done", text])
         elif e == "PostToolUseFailure": d.update(tool_name="Bash", error="exit 1")
         else: d["source"] = r.choice(["startup", "resume", "clear", "compact"])
-        return ("Claude Code", e, CLAUDE[e], spoil(r, packed(**d)))
+        return ("Claude Code", e, guard if e == "PreToolUse" else CLAUDE[e], spoil(r, packed(**d)))
     if PART == "bash":
         app = r.choice(["codex", "copilot"])
         if k < .7: return ("", "command", ["agents", r.choice(["on", "on", "save", "save", "off", "status"]), app], "")

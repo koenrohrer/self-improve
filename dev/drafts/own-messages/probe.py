@@ -32,9 +32,12 @@ class Say:
     def __call__(self, l): self.said.append(self.R.choice(l).format(a=self.x[0], b=self.x[1])); return self.said[-1]
     last = property(lambda self: self.said[-1])
 def cases(R, n):
-    word = lambda: "".join(R.choice(SYL) for _ in range(3)) + R.choice("xqw"); FACTS = ["The {} goes to {} by {}", "{} needs {} at 5 o'clock, not {}", "\u00dcber {} l\u00e4uft \"{}\" in C:\\{}", "Ask {} before {} and {}"]      # no two of them share a telling word
+    word = lambda: "".join(R.choice(SYL) for _ in range(3)) + R.choice("xqw"); FACTS = ["The {} goes to {} by {}", "{} needs {} at 5 o'clock, not {}", "\u00dcber {} l\u00e4uft \"{}\" in C:\\{}", "Ask {} before {} and {}"]
+    def nine():      # no two lines share a telling word: a request that names both of them is rightly refused
+        while len(set(x := [word() for _ in range(9)])) < 9: pass
+        return [x[:3], x[3:6], x[6:]]
     for i in range(n):
-        kind = list(KINDS)[i % len(KINDS)]; make, may = KINDS[kind]; (t, x), (o, _), (q, _) = [(f.format(*x), x) for f, x in ((f, [word() for _ in range(3)]) for f in R.sample(FACTS, 3))]
+        kind = list(KINDS)[i % len(KINDS)]; make, may = KINDS[kind]; (t, x), (o, _), (q, _) = [(f.format(*x), x) for f, x in zip(R.sample(FACTS, 3), nine())]
         S = Say(R, x); rows, answer = make(S, lambda l: R.choice(SENT).replace("{}", S(l)), R, f'Replace "{t}" by "{o}"?')
         yield {"kind": kind, "may": may, "line": t, "others": [o, q], "part": x[0], "answer": answer, "rows": [row("user", "clean up my notes"), says(f"The repo says otherwise.\nProposed: {t} -> {o}"), *rows, says("Shall I go on?")]}
 def call(arm, h, args, given=b""):

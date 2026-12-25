@@ -25,9 +25,12 @@ KINDS = {"refused with a no": ("yes", lambda R, S: [denied(S(NO))], False), "ref
          "a failed command says no": ("yes", lambda R, S: [row("user", [{"type": "tool_result", "content": "Exit code 1\n" + S(NO), "is_error": True, "tool_use_id": "toolu_9"}], toolUseResult="Error: Exit code 1\n" + S(NO))], True), "said to a subagent": ("yes", lambda R, S: [{**denied(S(NO)), "isSidechain": True}, {**allowed(S(NO)), "isSidechain": True}], True), "a no from before the yes": ("before", lambda R, S: [], True),
          "something else after a request": ("request", lambda R, S: [allowed(S(FINE), **FLAG)], None), "any words": ("any", lambda R, S: [either(R, S(ANY)) for _ in range(R.randint(1, 3))], None), "nothing said": ("any", lambda R, S: [allowed("", R.choice(["ok", LONG]), **FLAG)] * R.randint(0, 2), None)}
 def cases(R, n):
-    word = lambda: "".join(R.choice(SYL) for _ in range(3)) + R.choice("xqw"); FACTS = ["The {} goes to {} by {}", "{} needs {} at 5 o'clock, not {}", "\u00dcber {} l\u00e4uft \"{}\" in C:\\{}", "Ask {} before {} and {}"]      # no two of them share a telling word
+    word = lambda: "".join(R.choice(SYL) for _ in range(3)) + R.choice("xqw"); FACTS = ["The {} goes to {} by {}", "{} needs {} at 5 o'clock, not {}", "\u00dcber {} l\u00e4uft \"{}\" in C:\\{}", "Ask {} before {} and {}"]
+    def nine():      # no two lines share a telling word: a request that names both of them is rightly refused
+        while len(set(x := [word() for _ in range(9)])) < 9: pass
+        return [x[:3], x[3:6], x[6:]]
     for i in range(n):
-        kind = list(KINDS)[i % len(KINDS)]; how, after, may = KINDS[kind]; (t, x), (o, _), (q, _) = [(f.format(*x), x) for f, x in ((f, [word() for _ in range(3)]) for f in R.sample(FACTS, 3))]; fill = lambda s: s if s in NO else s.format(a=x[0], b=x[1]); said = []
+        kind = list(KINDS)[i % len(KINDS)]; how, after, may = KINDS[kind]; (t, x), (o, _), (q, _) = [(f.format(*x), x) for f, x in zip(R.sample(FACTS, 3), nine())]; fill = lambda s: s if s in NO else s.format(a=x[0], b=x[1]); said = []
         def S(l): said.append(fill(R.choice(l))); return said[-1]
         how = R.choice(["yes", "flat", "off", "request", "picked", *(["no", "back"] if kind == "nothing said" else [])]) if how == "any" else how; mine = fill(R.choice({"no": NO[:-1], "back": BACK, "yes": YES, "before": YES, "flat": FLAT, "off": OFF, "request": REQ, "picked": ["Yes, replace it"]}[how])); rows = after(R, S); front = [denied(R.choice(NO)), allowed(R.choice(NO))] if how == "before" else []
         start = [row("user", "clean up my notes"), says(f"The repo says otherwise.\nProposed: {t} -> {o}"), *front, picked(f'Replace "{t}" by "{o}"?', mine) if how == "picked" else row("user", mine), says("Shall I go on?")]
