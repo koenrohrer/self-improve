@@ -55,18 +55,22 @@ parse() { # parse: one pass over $INPUT. Sets TOOL, TARGET (the file path), CMD,
   # ends in an odd number of backslashes ends in an escaped quote, so its string goes on. This takes
   # time in proportion to the input. (A regular expression for a whole JSON string, or cutting the
   # input again at each quote, takes time that grows with the square of its length.)
-  local IFS='"' P p idx=-1 mode=out a=0 str="" simple=0 want="" o t k val oldb=0 whole=""
+  local IFS='"' P p idx=-1 mode=out a=0 str="" simple=0 want="" o t k val oldb=0
   (( BASH_VERSINFO[0] < 4 )) && oldb=1
   TOOL=""; TARGET=""; CMD=""; CWD=""; TEXT=""
   set -f; P=($INPUT); set +f
   for p in "${P[@]}"; do
     idx=$((idx + 1))
+    # a text full of quotes is mostly pieces that end in one backslash or three, an escaped quote: they are asked for first and in one step
+    case $mode$p in i*[!\\]\\|i*[!\\]\\\\\\)
+      simple=0; continue ;;
+    esac
     if [ "$mode" = out ]; then
       # p is the text between two strings; str is the string before it, P[a..idx-1]
       if [ "$idx" -gt 0 ]; then
         if [ -n "$want" ]; then
           if [ "$simple" = 1 ]; then val=$str
-          elif [ "$oldb" = 1 ]; then val=$whole      # bash 3.2 puts a stray \177 where a joined piece is empty
+          elif [ "$oldb" = 1 ]; then val="${P[*]:$a:$((idx - a - 1))}\"$str"      # bash 3.2 puts a stray \177 where a joined piece is empty, and only the last one of a string can be
           else val="${P[*]:$a:$((idx - a))}"; fi
           case $want in
             tool_name) [ -n "$TOOL" ] || TOOL=$val ;;
@@ -87,16 +91,15 @@ parse() { # parse: one pass over $INPUT. Sets TOOL, TARGET (the file path), CMD,
           esac
         fi
       fi
-      mode=in; a=$((idx + 1)); simple=1; whole=""
+      mode=in; a=$((idx + 1)); simple=1
       continue
     fi
     # inside a string
     if [[ $p == *\\ ]]; then
       t=$p; k=0
       while [[ $t == *\\ ]]; do t=${t%\\}; k=$((k + 1)); done
-      if (( k % 2 )); then simple=0; [ "$oldb" = 1 ] && whole+=$p\"; continue; fi          # an escaped quote: the string goes on
+      if (( k % 2 )); then simple=0; continue; fi          # an escaped quote: the string goes on
     fi
-    [ "$oldb" = 1 ] && whole+=$p
     str=$p; mode=out
   done
 }
@@ -661,38 +664,31 @@ plain_signs() { # plain_signs TEXT, in the C locale: OUT = the text with "-" for
   case $OSTYPE in msys*|cygwin*) case $OUT in *$'\xa0'*) OUT=${OUT//$'\xa0'/$'\xa1'} ;; esac ;; esac
 }
 unescape_old() { # the same text as unescape gives, for macOS's bash 3.2, where one replacement in a 100 KB text takes over a minute:
-  # the text is split at its backslashes instead, once for the escapes of one letter and once for the doubled backslash.
-  local t=$1 p a first two IFS=$' \t\n'
+  # the text is split at its backslashes instead and walked once. What is done goes to t 1,000 letters or more at a time: this bash copies all of a text to add to it.
+  local t=$1 s="" p a first=1 two=0 IFS=$' \t\n'                 # two: the text so far ends in a backslash that still waits for its second
   case $t in *\\*)
     set -f; IFS='\'; a=($t.); IFS=$' \t\n'; set +f
-    t=""; first=1                                              # in order: bash 3.2 finds a[i] by walking there from the start
+    t=""                                                       # in order: bash 3.2 finds a[i] by walking there from the start
     for p in "${a[@]}"; do
-      if [ "$first" = 1 ]; then t=$p; first=0; continue; fi
+      if [ $first = 1 ]; then t=$p; first=0; continue; fi
       case $p in
-        n*) t+=$'\n'${p#?} ;;
-        [rt]*) t+=" ${p#?}" ;;
-        \"*) t+=$p ;;
-        u201[34]*) t+=-${p#?????} ;;
-        u200[b-fB-F]*|u202[a-eA-E]*|u206*|u[fF][eE][fF][fF]*|u00[aA][dD]*) t+=${p#?????} ;;
-        u1680*|u200[0-9aA]*|u202[89fF]*|u205[fF]*|u3000*|u00[aA]0*|u0085*) t+=" ${p#?????}" ;;
-        u2192*) t+="->${p#?????}" ;;
-        u003[cC]*) t+=${LT:-U}${p#?????} ;;
-        u003[eE]*) t+=${GT:-U}${p#?????} ;;
-        u[0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F]*) t+=U${p#?????} ;;
-        *) t+='\'$p ;;
+        "") if [ $two = 1 ]; then two=0; else s+='\'; two=1; fi; continue ;;      # of two backslashes one is written
+        \"*) s+=$p ;;
+        n*) s+=$'\n'${p#?} ;;
+        [rt]*) s+=" ${p#?}" ;;
+        u201[34]*) s+=-${p#?????} ;;
+        u200[b-fB-F]*|u202[a-eA-E]*|u206*|u[fF][eE][fF][fF]*|u00[aA][dD]*) p=${p#?????}; [ -n "$p" ] || continue; s+=$p ;;
+        u1680*|u200[0-9aA]*|u202[89fF]*|u205[fF]*|u3000*|u00[aA]0*|u0085*) s+=" ${p#?????}" ;;
+        u2192*) s+="->${p#?????}" ;;
+        u003[cC]*) s+=${LT:-U}${p#?????} ;;
+        u003[eE]*) s+=${GT:-U}${p#?????} ;;
+        u[0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F]*) s+=U${p#?????} ;;
+        *) [ $two = 1 ] || s+='\'; s+=$p ;;
       esac
+      two=0
+      case ${#s} in ????*) t+=$s; s="" ;; esac
     done
-    t=${t%.} ;;
-  esac
-  case $t in *'\\'*)
-    set -f; IFS='\'; a=($t.); IFS=$' \t\n'; set +f
-    t=""; first=1; two=0
-    for p in "${a[@]}"; do
-      if [ "$first" = 1 ]; then t=$p; first=0
-      elif [ "$two" = 1 ]; then t+=$p; two=0                   # the second of two backslashes: one was written already
-      else t+='\'$p; [ -z "$p" ] && two=1; fi
-    done
-    t=${t%.} ;;
+    t+=$s; t=${t%.} ;;
   esac
   OUT=$t
 }

@@ -1,0 +1,22 @@
+#!/usr/bin/env python3
+"""Row 75: the check that once got no answer, again and again beside a busy machine, with the exit code. Usage: look_try.py MINUTES WORKERS"""
+import collections, json, os, subprocess, sys, threading, time
+from pathlib import Path
+src = (Path(__file__).resolve().parents[3] / "dev/test_try.py").read_text(encoding="utf-8")
+ns = {"__file__": str(Path(__file__).resolve().parents[3] / "dev/test_try.py")}; exec(src[:src.index("b = Box().ran(*RUN).draft(GOOD); was")], ns)      # its Box, without its checks
+Box, RUN, GOOD, W = (ns[k] for k in ("Box", "RUN", "GOOD", "W")); real = subprocess.run; codes = threading.local()
+def run(a, *k, **kw):
+    t = time.time(); p = real(a, *k, **kw)
+    if "try-skill" in a: codes.last = (p.returncode, round(time.time() - t, 1))
+    return p
+ns["subprocess"].run = run
+end = time.time() + 60 * float(sys.argv[1]); seen = collections.Counter(); odd = []; took = []
+def work():
+    while time.time() < end:
+        try: b = Box().ran(*RUN).draft(GOOD[:4] + ["Check: `make chekc`"]); o = b.run(*W)
+        except Exception as e: seen["the test itself failed: " + type(e).__name__] += 1; continue
+        good = "step 5 is not what worked" in o; took.append(codes.last[1]); seen["as it should be" if good else "no word" if not o and not b.err else "something else"] += 1
+        if not good: odd.append((codes.last, o[:300], b.err[:600], b.left()))
+ts = [threading.Thread(target=work) for _ in range(int(sys.argv[2]))]; [t.start() for t in ts]; [t.join() for t in ts]
+print(dict(seen), "seconds: middle", sorted(took)[len(took) // 2], "highest", max(took))
+for x in odd[:40]: print(json.dumps(x))
