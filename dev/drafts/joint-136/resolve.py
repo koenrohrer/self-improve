@@ -14,10 +14,10 @@ def pick(m):
         return old.replace("copilot-start      hooks (JSON on stdin)", "<app>-start      hooks (JSON on stdin); <app>: another app, which has a file in apps/")
     if "'page-refresh' { Invoke-TurnEnd }" in both and "Invoke-AppStart" in both:      # one line of each; the one that names Copilot goes
         done.append("commands"); return one(a if "page-refresh" in a else b, "'page-refresh'") + next(x for x in both.splitlines(True) if "Invoke-AppStart" in x)
-    if "- The secret guard looks for known key formats" in a and "- The secret guard looks for known key formats" in b:      # limits.md: of a point that one side changed, the changed one; the points new in one side behind it
+    if F.name == "limits.md":      # limits.md: of a point that one side changed, the changed one; the points new in one side behind it
         l, k = a.splitlines(True), b.splitlines(True); name = lambda x: x[:45]; mine, theirs = {name(x): x for x in l}, {name(x): x for x in k}
         if not [n for n in mine.keys() & theirs.keys() if mine[n] != theirs[n] and mine[n] not in OLD and theirs[n] not in OLD]:      # none changed on both sides
-            out = [theirs[name(x)] if x in OLD and name(x) in theirs else x for x in l]; at = next(i for i, x in enumerate(out) if x.startswith("- The secret guard looks")) + 1; out[at:at] = [x for x in k if name(x) not in mine]; done.append("limits"); return "".join(out)
+            out = [theirs[name(x)] if x in OLD and name(x) in theirs else x for x in l]; at = next((i + 1 for i, x in enumerate(out) if x.startswith("- The secret guard looks")), len(out)); out[at:at] = [x for x in k if name(x) not in mine]; done.append("limits"); return "".join(out)
     left.append(m[0]); return m[0]
 for F in map(Path, ("plugin/hooks/win/si.ps1", "docs/limits.md")):
     old = F.read_bytes(); t = re.sub(r"(?ms)^<<<<<<< [^\n]*\n(.*?)^=======\n(.*?)^>>>>>>> [^\n]*\n", pick, old.decode("utf-8")).encode("utf-8")
