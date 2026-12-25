@@ -318,8 +318,11 @@ mode_try_skill() {  # try-skill NAME [--with input=value]... [--next] [--ok] [--
   read_lines "$DRAFT/SKILL.md"; try_steps
   if [ "$okd" = 1 ] && [ -f "$state" ]; then              # tried before, shown, and agreed to
     try_read; if [ "$at" = done ] && [ "$v" = "$sum" ]; then
-      [ -n "$sid" ] || sid="${seen% *}"; [ "${seen% *}" = "$sid" ] || seen=0
-      [ "$mode" != ask ] || [ -z "$sid" ] || ok_kept "$sid" "${seen##* }" || { echo "Not saved: $WHY"; return 1; }
+      if [ "$mode" = ask ]; then
+        [ -n "$sid" ] || { echo "Not saved: run it again with --session and the id of this session."; return 1; }
+        [ "${seen% *}" = "$sid" ] || { echo "Not saved: this draft was not shown in this session. Run it again without --ok, show its text, and wait for the user's yes."; return 1; }
+        ok_kept "$sid" "${seen##* }" "$NAME" || { echo "Not saved: $WHY"; return 1; }
+      fi
       try_keep; return
     fi
     at=0; notes=()
@@ -406,7 +409,7 @@ mode_try_skill() {  # try-skill NAME [--with input=value]... [--next] [--ok] [--
 try_save() { { printf '%s\n' "$1" "$sum" "$TRY_DIR" "$TRY_CWD" "$TRY_GONE" "seen $seen"; for a in "${given[@]+"${given[@]}"}"; do printf 'with %s\n' "$a"; done; for a in "${notes[@]+"${notes[@]}"}"; do printf 'note %s\n' "$a"; done; } > "$state"; }
 try_read() {  # sets at, v (the draft's sum then), the copy, given and notes
   local L=() l; read_lines "$state"; at="${L[0]:-0}"; v="${L[1]:-}"; TRY_DIR="${L[2]:-}"; TRY_CWD="${L[3]:-}"; TRY_GONE="${L[4]:-}"; notes=(); given=(); seen=0
-  for l in "${L[@]:5}"; do case "$l" in "seen "*) seen="${l#seen }" ;; "with "*) given+=("${l#with }") ;; "note "*) notes+=("${l#note }") ;; esac; done
+  for l in "${L[@]:5}"; do case "$l" in "seen "*) [[ $l =~ ^seen\ [A-Za-z0-9_-]+\ [0-9]{1,15}$ ]] && seen="${l#seen }" ;; "with "*) given+=("${l#with }") ;; "note "*) notes+=("${l#note }") ;; esac; done
   [[ $at =~ ^[0-9]+$ || $at = done ]]
 }
 try_clear() {  # try_clear NAME: does $joined of try_keep hold no secret? Says why not; nothing is saved unchecked
