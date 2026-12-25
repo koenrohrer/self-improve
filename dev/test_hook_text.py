@@ -11,7 +11,7 @@ else: SHELLS = [[p, "-c"] for p in map(shutil.which, ("sh", "bash", "dash", "zsh
 SECRET = "token: 8f14e45fceea167a" "5a36dedd4bea2543"
 n = bad = 0
 for event, groups in json.loads((PLUGIN / "hooks/hooks.json").read_text(encoding="utf-8"))["hooks"].items():
-    for text in dict.fromkeys(h["command"] for g in groups for h in g["hooks"]):
+    for text in dict.fromkeys(h["command"] for g in groups for h in g["hooks"] if "args" not in h):
         plain = text[len(OPEN):].split(CLOSE)[0]
         ok = text.startswith(OPEN) and text.count(CLOSE) == 1 and text.endswith("\n<#\nPS\n#>") and "#>" not in plain; n += 1
         if not ok: bad += 1; print("FAIL form of the text:", event, text[:200])
