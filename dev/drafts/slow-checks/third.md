@@ -16,6 +16,12 @@ speed-up is dropped, and the folder (row 85) is repaired on its own.**
 In the look before this plan the released plugin left the folder in 9 of 132 tries, and the one of 322 in 2 of 130. If a plugin without the repair left it only as seldom as the lower of the two, in
 1.5 of 100, 300 tries would all be clean in 1 of 100 runs; at 9 in 132 practically never. With 130 tries, as in the look, it would have been 1 in 7.
 
+## Seen before the plan (looks, not counted)
+
+- Without the join: 0.2.137 left the folder in 24 of 216 tries, 18 of them on one machine, the repair in 0 of 215 (run 51849079576). On the join ffead965: 7 of 140 and 0 of 138 (run 51850451374).
+- **A fault that this does not repair:** in the second look 16 of the 278 trials took about 302 seconds in place of about 3: 9 of 140 with the join, 7 of 138 with the change. All of that time went by in the trial itself,
+  and the answer was right in the end. It is older than this change, its cause is not known, and no limit here judges it. It makes the run longer, so the jobs that count folders may take 90 minutes.
+
 ## What follows, fixed beforehand
 
 It is released when all of these hold, and otherwise stays out:
