@@ -14,12 +14,12 @@ function Try-Inside([string]$from, [string]$p, [bool]$look) {      # where P, as
   if ([IO.Directory]::Exists($f) -or [IO.File]::Exists($f)) { return $f }
   return ''
 }
-function Try-Loose { Try-Ways $false; Try-Ways $true }      # nothing in the copy may lead out of it: first it is mended, then all of it is looked at again. Throws when something still leads out, and then no step may run
+function Try-Loose { $TRY.did = $false; Try-Ways $false; if ($TRY.did) { Try-Ways $true } }      # nothing in the copy may lead out of it: first it is mended, then, when something was mended, all of it is looked at again. Throws when something still leads out, and then no step may run
 function Try-Ways([bool]$look) {      # one round, as try_ways in lib/try-git.sh. The copy was made without links, so one that is there now was made by a step
   $copy = "$($TRY.dir)/copy"; $mark = "$($TRY.dir)/loose"; $out = 'something in the copy would lead back out of it'; $files = @(); $todo = New-Object Collections.Stack; $todo.Push($copy)
   while ($todo.Count) {
     foreach ($i in (New-Object IO.DirectoryInfo($todo.Pop())).GetFileSystemInfos()) {
-      if ([int]$i.Attributes -band 0x400) { if ($look) { throw $out }; $i.Delete(); [IO.File]::WriteAllText($mark, '') } elseif ([int]$i.Attributes -band 0x10) { $todo.Push($i.FullName) } elseif ($i.Name -in '.git', 'config', 'config.worktree', 'gitdir', 'commondir') { $files += $i.FullName.Replace('\', '/') }
+      if ([int]$i.Attributes -band 0x400) { if ($look) { throw $out }; $TRY.did = $true; $i.Delete(); [IO.File]::WriteAllText($mark, '') } elseif ([int]$i.Attributes -band 0x10) { $todo.Push($i.FullName) } elseif ($i.Name -in '.git', 'config', 'config.worktree', 'gitdir', 'commondir') { $files += $i.FullName.Replace('\', '/') }
     }
   }
   foreach ($f in $files) {
@@ -28,22 +28,22 @@ function Try-Ways([bool]$look) {      # one round, as try_ways in lib/try-git.sh
     $t = [IO.File]::ReadAllText($f)
     if ($n -cnotlike 'config*') {
       $p = ($t -split '\r?\n')[0] -replace '^gitdir: ', ''; $to = Try-Inside $d $p $look
-      if ($to) { if (-not $look -and [IO.Path]::IsPathRooted($p)) { [IO.File]::WriteAllText($f, $(if ($n -ceq '.git') { "gitdir: $to`n" } else { "$to`n" })) } }
+      if ($to) { if (-not $look -and $to -ne $p -and [IO.Path]::IsPathRooted($p)) { $TRY.did = $true; [IO.File]::WriteAllText($f, $(if ($n -ceq '.git') { "gitdir: $to`n" } else { "$to`n" })) } }
       elseif ($look) { throw $out }
-      elseif ($n -ceq '.git') { [IO.File]::Delete($f); [IO.File]::WriteAllText($mark, '') }
-      else { if (-not [IO.File]::Exists($mark)) { [IO.File]::WriteAllText($mark, 'worktree') }; if ($d -eq "$copy/.git") { [IO.File]::Delete($f) } else { Try-Drop $d } }
+      elseif ($n -ceq '.git') { $TRY.did = $true; [IO.File]::Delete($f); [IO.File]::WriteAllText($mark, '') }
+      else { $TRY.did = $true; if (-not [IO.File]::Exists($mark)) { [IO.File]::WriteAllText($mark, 'worktree') }; if ($d -eq "$copy/.git") { [IO.File]::Delete($f) } else { Try-Drop $d } }
       continue
     }
     if ($t -notmatch '(?i)worktree|include|url' -and -not (Try-Real $t)) { continue }
-    foreach ($k in ((Try-Git config --file $f --list --name-only).Split([char]10) | Select-Object -Unique)) {
-      if ($k -ceq 'core.worktree') { $to = if ($d -ne "$copy/.git") { Try-Inside $d (Try-Git config --file $f core.worktree) $look }; if ($to) { if (-not $look) { [void](Try-Git config --file $f --replace-all core.worktree $to) }; continue } }
-      elseif ($k -cmatch '^remote\..*\.(push)?url$') { if ((Try-Git config --file $f --get-all $k) -ceq 'none:') { continue }; if (-not $look) { [void](Try-Git config --file $f --replace-all $k none:); continue } }
-      elseif ($k -cnotmatch '^include(if)?\.' -and -not (Try-Real (Try-Git config --file $f --get-all $k))) { continue }
+    $l = (Try-Git config --file $f --list -z).TrimEnd([char]0); if (-not $l) { if (-not $t.Trim()) { continue }; $l = '?' }      # git cannot read the file
+    foreach ($e in $l.Split([char]0)) {
+      $k, $v = $e.Split([char[]]"`n", 2); $to = ''
+      if ($k -ceq 'core.worktree') { if ($d -ne "$copy/.git") { $to = Try-Inside $d $v $look }; if ($to -and ($to -eq $v -or -not [IO.Path]::IsPathRooted($v))) { continue } }
+      elseif ($k -cmatch '^remote\..*\.(push)?url$') { if ($v -ceq 'none:') { continue }; $to = 'none:' }
+      elseif ($k -cne '?' -and $k -cnotmatch '^include(if)?\.' -and -not (Try-Real "$v")) { continue }
       if ($look) { throw $out }
-      [void](Try-Git config --file $f --unset-all $k); [IO.File]::WriteAllText($mark, '')
-    }
-    if (-not (Try-Git config --file $f --list --name-only) -and $t.Trim()) {      # git cannot read the file: the least that makes a repository
-      if ($look) { throw $out }; [IO.File]::WriteAllText($f, "[core]`n`trepositoryformatversion = 0`n`tbare = false`n"); [IO.File]::WriteAllText($mark, '')
+      $TRY.did = $true; if ($to) { [void](Try-Git config --file $f --replace-all $k $to); continue }
+      [IO.File]::WriteAllText($mark, ''); if ($k -ceq '?') { [IO.File]::WriteAllText($f, "[core]`n`trepositoryformatversion = 0`n`tbare = false`n") } else { [void](Try-Git config --file $f --unset-all $k) }      # the least that makes a repository
     }
   }
 }

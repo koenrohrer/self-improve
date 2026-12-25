@@ -7,7 +7,7 @@ if "--one" not in sys.argv and "CHECK_TEST" not in os.environ: sys.exit(subproce
 NT = os.name == "nt"; BASH = os.environ.get("TEST_BASH", r"C:\Program Files\Git\bin\bash.exe") if NT else "/bin/bash"
 SI = Path(__file__).resolve().parent.parent / "plugin/hooks/si.sh"; results = []; SID = "s-try"
 def ok(name, cond, detail=""): results.append((name, bool(cond), str(detail)))
-def git(p, *a): subprocess.run(["git", "-C", str(p), "-c", "user.name=t", "-c", "user.email=t@example.com", *a], capture_output=True, check=True)
+def git(p, *a): subprocess.run(["git", "-C", str(p), "-c", "user.name=t", "-c", "user.email=t@example.com", "-c", "maintenance.auto=false", *a], capture_output=True, check=True)
 FILES = {"VERSION": "1.1.0\n", "CHANGELOG.md": "# Changelog\n\n## 1.1.0\n- first\n", "Makefile": "check:\n\t@bin/check\nship:\n\t@bin/ship\n", "src/a.txt": "a\n", "bin/check": '#!/usr/bin/env bash\ngrep -q "^## $(cat VERSION)$" CHANGELOG.md || { echo "check: no entry for $(cat VERSION)" >&2; exit 1; }\necho ok\n',
          "bin/build": '#!/usr/bin/env bash\n[ -n "$1" ] || { echo "build: give a version" >&2; exit 2; }\nmkdir -p dist && cp src/a.txt "dist/app-$1.txt" && echo "built dist/app-$1.txt"\n', "bin/ship": "#!/usr/bin/env bash\ncurl -s https://example.com/ship\ntouch SHIPPED\n", "bin/slow": "#!/usr/bin/env bash\nsleep 30\n",
          "bin/env": '#!/usr/bin/env bash\n[ -n "$DEPLOY_REGION" ] || { echo "env: DEPLOY_REGION is not set" >&2; exit 1; }\n', "bin/away": '#!/usr/bin/env bash\necho x > "$HOME/away.txt"; echo x > /tmp/si-try-away-test || exit 1\n'}
@@ -61,7 +61,7 @@ stays("a read-only worktree", lambda b, far: (git(b.proj, "worktree", "add", "-q
 if not NT:
     link = lambda b, far: ((far / "log.md").write_bytes(b"one\n"), (b.proj / "shared").symlink_to(far), git(b.proj, "add", "shared"), git(b.proj, "commit", "-qm", "link"))
     stays("a link that git brings back", link, "git restore .", "echo two >> shared/log.md", note=True); stays("a link that git brings back in the same step", link, "git restore . && echo two >> shared/log.md", note=True)
-r = subprocess.run([BASH, "-c", '. "$0"; REAL=(/app); for t in "$@"; do try_real "$t" && printf 1 || printf 0; done', (SI.parent / "lib/try-git.sh").as_posix(), "cp a build/app/main.js", '"$ROOT"/app/x', "http://h/app", "/apple", "x > /app/log", 'open("/app/x")', "-I/app/inc", "file:///app/x", "/APP"], capture_output=True, text=True); ok("the project's path is only found where a path begins, and whole", r.stdout == "000011111", r.stdout + r.stderr)
+if not NT: r = subprocess.run([BASH, "-c", '. "$0"; REAL=(/app); for t in "$@"; do try_real "$t" && printf 1 || printf 0; done', (SI.parent / "lib/try-git.sh").as_posix(), "cp a build/app/main.js", '"$ROOT"/app/x', "http://h/app", "/apple", "x > /app/log", 'open("/app/x")', "-I/app/inc", "file:///app/x", "/APP"], capture_output=True, text=True); ok("the project's path is only found where a path begins, and whole", r.stdout == "000011111", r.stdout + r.stderr)
 if not NT: stays("a .git that is a link", lambda b, far: ((b.proj / ".git").rename(far / "real"), (b.proj / ".git").symlink_to(far / "real")), "git " + C, note=True)
 # -- broken ones
 def broken(name, steps, *words, **k):

@@ -4,7 +4,7 @@
 #   - Of PowerShell's own commands only those in TRY_READ and TRY_WRITE, with paths inside the copy. Programs go through the lists of lib/try.sh.
 #   - A script that a step starts is looked through; one that cannot be is not started.
 # What is not run is told, and stands in the kept skill. This file is plain ASCII, see find-secret.ps1.
-$TRY = @{ name = ''; tops = @(); dir = ''; cwd = ''; gone = @(); part = $false; why = ''; seconds = $(if ($env:SELF_IMPROVE_TRY_SECS) { [int]$env:SELF_IMPROVE_TRY_SECS } else { 60 }); kb = $(if ($env:SELF_IMPROVE_TRY_KB) { [long]$env:SELF_IMPROVE_TRY_KB } else { 500000 }) }
+$TRY = @{ name = ''; tops = @(); did = $false; dir = ''; cwd = ''; gone = @(); part = $false; why = ''; seconds = $(if ($env:SELF_IMPROVE_TRY_SECS) { [int]$env:SELF_IMPROVE_TRY_SECS } else { 60 }); kb = $(if ($env:SELF_IMPROVE_TRY_KB) { [long]$env:SELF_IMPROVE_TRY_KB } else { 500000 }) }
 $TRY_READ = 'get-content get-childitem get-item get-location get-filehash get-date test-path select-string select-object sort-object measure-object group-object compare-object format-table format-list out-string out-host out-null write-output write-host join-path split-path resolve-path convertfrom-json convertto-json convertfrom-csv convertto-csv import-csv'.Split(' ')
 $TRY_WRITE = 'set-content add-content clear-content out-file tee-object export-csv new-item copy-item move-item rename-item set-location push-location pop-location'.Split(' ')
 $TRY_INSIDE = 'remove-item foreach-object where-object start-sleep write-error write-warning write-verbose write-progress set-strictmode get-command'.Split(' ')      # in a script too

@@ -603,7 +603,7 @@ class Try:
         self.proj = self.home if place == "home" else self.t if place == "above" else self.C / place[1:] if place[0] == "." else self.t / place; self.proj.mkdir(parents=True, exist_ok=True); (self.t / "tmp").mkdir(); (self.C / "self-improve/settings.md").write_bytes(f"mode: {mode}\n".encode())
         for f, x in {"VERSION": "1.0.0\n", "build.ps1": self.BUILD, "list.csv": "a\nb\n", **(files or {})}.items(): (self.proj / f).parent.mkdir(parents=True, exist_ok=True); (self.proj / f).write_bytes(x if isinstance(x, bytes) else x.encode())
         self.env = {**env_for(self.home, PLUGIN), "TEMP": str(self.t / "tmp"), "TMP": str(self.t / "tmp"), "GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@example.com", "GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": "t@example.com"}
-        if git_ and place == "proj": [subprocess.run(["git", *a], cwd=self.proj, env=self.env, check=True, capture_output=True) for a in (("init", "-q", "-b", "main"), ("add", "."), ("commit", "-qm", "one"), ("remote", "add", "origin", "https://example.com/x.git"))]
+        if git_ and place == "proj": [subprocess.run(["git", "-c", "maintenance.auto=false", *a], cwd=self.proj, env=self.env, check=True, capture_output=True) for a in (("init", "-q", "-b", "main"), ("add", "."), ("commit", "-qm", "one"), ("remote", "add", "origin", "https://example.com/x.git"))]
         out = []
         for i, c in enumerate(["./build.ps1 1.0.0", "git tag v1.0.0", "Get-Content VERSION", "git add -A", "git commit -m 'release 1.0.0'"] if ran is None else ran):
             c, good = c if isinstance(c, tuple) else (c, True); b = {"isSidechain": False, "sessionId": "s-1"}
@@ -666,7 +666,7 @@ def tries():
         x = Try(sh, files={"big.bin": os.urandom(600000)}).draft(B, "Read it: `Get-Item big.bin`").go(SELF_IMPROVE_TRY_KB="300"); ok(P + "a project over the limit is tried, and a step that wants the rest is noted", fine(x) and "step 2" in x.out and "a part of the project was not in the copy" in x.out and "step 1" not in x.out, seen(x))
         x = Try(sh, files={"big.bin": os.urandom(600000)}, ran=["git status --porcelain"]).draft("Look: `git status --porcelain` prints nothing.").go(SELF_IMPROVE_TRY_KB="300"); ok(P + "what was left out does not trouble git", fine(x) and "Not tried" not in x.out, seen(x))
         # nothing in the copy leads back to the real repository (experiment 323)
-        g = lambda x, p, *a: subprocess.run(["git", "-C", str(p), *a], env=x.env, check=True, capture_output=True); every = lambda *tops: {str(f): f.read_bytes() for t in tops for f in t.rglob("*") if f.is_file()}; C = "commit --allow-empty -m 'made in a trial'"
+        g = lambda x, p, *a: subprocess.run(["git", "-C", str(p), "-c", "maintenance.auto=false", *a], env=x.env, check=True, capture_output=True); every = lambda *tops: {str(f): f.read_bytes() for t in tops for f in t.rglob("*") if f.is_file()}; C = "commit --allow-empty -m 'made in a trial'"
         def far(x): f = x.t / "far"; f.mkdir(); g(x, f, "init", "-q", "-b", "main"); g(x, f, "commit", "-q", "--allow-empty", "-m", "far"); return f
         for name, setup, line, note, more in (("a worktree inside the project", lambda x, f: g(x, x.proj, "worktree", "add", "-q", "-b", "side", str(x.proj / "wt")), "cd wt; git " + C, False, {}),
                 ("a worktree beside it", lambda x, f: g(x, x.proj, "worktree", "add", "-q", "-b", "side", str(f / "wt")), "git worktree remove --force wt", True, {}),

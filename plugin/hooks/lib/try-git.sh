@@ -14,16 +14,16 @@ try_inside() {  # try_inside FROM PATH -> IN: the folder that PATH, as a file in
   [[ $2 != */.git ]] || p="$p/.git"
   case "${OSTYPE:-}" in msys*|cygwin*) IN="$(cygpath -m "$p")" ;; *) IN="$p" ;; esac
 }
-try_loose() {  # nothing in the copy may lead out of it: links, and what git's own files name. First that is turned to the same place in the copy or taken away; then all of it is looked at again. Fails when something still leads out, and then no step may run
-  chmod -R u+rwX "$TRY_DIR/copy" 2>/dev/null; LOOK="" try_ways; LOOK=1 try_ways || { WHY="something in the copy would lead back out of it"; return 1; }
+try_loose() {  # nothing in the copy may lead out of it: links, and what git's own files name. First that is turned to the same place in the copy or taken away; then, when something was mended, all of it is looked at again. Fails when something still leads out, and then no step may run
+  chmod -R u+rwX "$TRY_DIR/copy" 2>/dev/null; local LOOK="" DID=""; try_ways; [ -z "$DID" ] || LOOK=1; [ -z "$DID" ] || try_ways || { WHY="something in the copy would lead back out of it"; return 1; }
 }
 try_ways() {  # one round. Without LOOK it mends, and TRY_DIR/loose says when something of git was taken away: with "worktree" in it when only a worktree beside the project was meant. With LOOK it fails at the first thing that leads out
-  local f d t k n IN to="$TRY_DIR/copy"
+  local f d t k n l to IN copy="$TRY_DIR/copy"
   while IFS= read -r -d '' f; do
-    t="$(readlink "$f")"; case "$t" in /*|[A-Za-z]:*) ;; *) t="$(cd "${f%/*}" 2>/dev/null && cd "$(dirname "$t")" 2>/dev/null && pwd -P)"; [[ $t/ == "$to/"* ]] && continue ;; esac
+    t="$(readlink "$f")"; case "$t" in /*|[A-Za-z]:*) ;; *) t="$(cd "${f%/*}" 2>/dev/null && cd "$(dirname "$t")" 2>/dev/null && pwd -P)"; [[ $t/ == "$copy/"* ]] && continue ;; esac
     [ -z "$LOOK" ] || return 1
-    rm -f "$f" 2>/dev/null; TRY_GONE+=" ${f##*/}"
-  done < <(find "$to" -type l -print0 2>/dev/null)
+    DID=1; rm -f "$f" 2>/dev/null; TRY_GONE+=" ${f##*/}"
+  done < <(find "$copy" -type l -print0 2>/dev/null)
   while IFS= read -r -d '' f; do
     [ -f "$f" ] || continue; d="${f%/*}"; t=""; IFS= read -r t < "$f"; t="${t%$'\r'}"
     case "${f##*/}" in [.]*) n=.git ;; [Cc][Oo][Nn]*) n=config ;; *) n=folder ;; esac      # a Mac and Windows take .GIT for .git
@@ -31,30 +31,33 @@ try_ways() {  # one round. Without LOOK it mends, and TRY_DIR/loose says when so
     case "$n" in
       .git) t="${t#gitdir: }" ;;
       config)
-        while IFS= read -r k; do
+        l=(); while IFS= read -r -d '' k; do l+=("$k"); done < <(git config --file "$f" --list -z 2>/dev/null || printf '?\0')
+        for k in "${l[@]+"${l[@]}"}"; do
+          t="${k#*$'\n'}"; k="${k%%$'\n'*}"; to=""
           case "$k" in
-            core.worktree) [ "$d" != "$to/.git" ] && try_inside "$d" "$(git config --file "$f" core.worktree)" && { [ -n "$LOOK" ] || git config --file "$f" --replace-all core.worktree "$IN"; continue; } ;;
+            '?') ;;      # git cannot read the file
+            core.worktree) if [ "$d" != "$copy/.git" ] && try_inside "$d" "$t"; then [ "$IN" = "$t" ] && continue; [[ $t == /* || $t == [A-Za-z]:* ]] || continue; to="$IN"; fi ;;
             include.*|includeif.*) ;;
-            remote.*.url|remote.*.pushurl) [ "$(git config --file "$f" --get-all "$k")" != none: ] || continue; [ -n "$LOOK" ] || { git config --file "$f" --replace-all "$k" none: 2>/dev/null; continue; } ;;
-            *) try_real "$(git config --file "$f" --get-all "$k" 2>/dev/null)" || continue ;;
+            remote.*.url|remote.*.pushurl) [ "$t" != none: ] || continue; to=none: ;;
+            *) try_real "$t" || continue ;;
           esac
           [ -z "$LOOK" ] || return 1
-          git config --file "$f" --unset-all "$k" 2>/dev/null; : > "$TRY_DIR/loose"
-        done < <(git config --file "$f" --list --name-only 2>/dev/null | LC_ALL=C sort -u)
-        # git cannot read the file: the least that makes a repository
-        git config --file "$f" --list > /dev/null 2>&1 || { [ -z "$LOOK" ] || return 1; printf '[core]\n\trepositoryformatversion = 0\n\tbare = false\n' > "$f"; : > "$TRY_DIR/loose"; }
+          DID=1; if [ -n "$to" ]; then git config --file "$f" --replace-all "$k" "$to" 2>/dev/null; continue; fi
+          : > "$TRY_DIR/loose"; if [ "$k" = '?' ]; then printf '[core]\n\trepositoryformatversion = 0\n\tbare = false\n' > "$f"; else git config --file "$f" --unset-all "$k" 2>/dev/null; fi      # the least that makes a repository
+        done
         continue ;;
     esac
     if try_inside "$d" "$t"; then
-      [ -z "$LOOK" ] && [[ $t == /* || $t == [A-Za-z]:* ]] || continue
-      rm -f "$f"; if [ "$n" = .git ]; then printf 'gitdir: %s\n' "$IN" > "$f"; else printf '%s\n' "$IN" > "$f"; fi; continue
+      [[ $t == /* || $t == [A-Za-z]:* ]] && [ "$t" != "$IN" ] || continue
+      [ -z "$LOOK" ] || return 1
+      DID=1; rm -f "$f"; if [ "$n" = .git ]; then printf 'gitdir: %s\n' "$IN" > "$f"; else printf '%s\n' "$IN" > "$f"; fi; continue
     fi
     [ -z "$LOOK" ] || return 1
-    if [ "$n" = .git ]; then rm -f "$f"; : > "$TRY_DIR/loose"
+    DID=1; if [ "$n" = .git ]; then rm -f "$f"; : > "$TRY_DIR/loose"
     else      # in the folder of a linked worktree: where the worktree is, and where the repository
-      [ -e "$TRY_DIR/loose" ] || echo worktree > "$TRY_DIR/loose"; if [ "$d" = "$to/.git" ]; then rm -f "$f"; else rm -rf "$d"; fi
+      [ -e "$TRY_DIR/loose" ] || echo worktree > "$TRY_DIR/loose"; if [ "$d" = "$copy/.git" ]; then rm -f "$f"; else rm -rf "$d"; fi
     fi
-  done < <(find "$to" -type f \( -iname .git -o -iname config -o -iname config.worktree -o -iname gitdir -o -iname commondir \) -print0 2>/dev/null)
+  done < <(find "$copy" -type f \( -iname .git -o -iname config -o -iname config.worktree -o -iname gitdir -o -iname commondir \) -print0 2>/dev/null)
 }
 try_flat() {  # is a link that git tracks no link in the copy? Git makes plain files of them there, or a link could come back that leads out
   local l; while IFS= read -r -d '' l; do [[ $l == 120000* ]] && [ ! -L "$TRY_DIR/copy/${l#*$'\t'}" ] && return 0; done < <(git -C "$TRY_DIR/copy" ls-files -s -z 2>/dev/null); return 1
