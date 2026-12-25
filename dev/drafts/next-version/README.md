@@ -32,7 +32,7 @@ The four other commits are kept on `side/next-arms`. They are made from the join
 | 3 | 51787087064 | `b12f20bb` | 4 to 6, 51 to 53 | 298, 290, 295, 296, 297 and 305 hold. 299 fails condition 6: PowerShell 5.1 took 350 ms longer in a session of 400 messages, the limit is 300; and condition 2, as its probe had too few cases for PowerShell. 300 fails condition 4 through its probe. Repaired. |
 | 4 | 51797486145 | `c5c98402` | 1 to 3, 51 to 53 | All eight hold in every condition that a trial can answer, but condition 8 of 295 was asked against the wrong r (below): 163 of 164 jobs passed, and `docs` failed only over the number of checks in the changelog, which is written at the release. Not answered: condition 6 of 304 and 295 (a quiet Mac), condition 8 of 299 (the sealed phrases). The judges of 305, 299, 297 and 300 said NO to the script checks, because they took the jobs of their neighbours for script checks and missed them; repaired after this trial, before the count. |
 | 5 | 51809425214 | `a63a89c1` | 4 to 6, 51 to 53 | 298 and 296 hold, 300 too. 304 fails condition 5 on one of three Macs (30 KB of notes: 13.2 ms longer than 105.8, the limit is a tenth). 305 fails condition 4 (Git Bash on Windows with four busy processes a core: an answer after 25.28 s, the limit is 25). 295 fails condition 5 on one of three Macs (a note with an id: 1.07 ms, the limit is 1). 299 has no result on one Mac: the new version was never unpacked there. `docs` failed only over the number of checks in the changelog. |
-| 6 | 51817704726 | `634eb6cb` | 4 to 6, 51 to 53 | Running. |
+| 6 | 51817704726 | `634eb6cb` | 4 to 6, 51 to 53 | All eight hold in every condition that a trial can answer; one of the three macOS jobs of 295 was still running when the plans were sent. 30 KB of notes now take at least 4.3 ms less than in 0.2.136 on every machine; the slowest answer of 305 took 21.2 s. Red were `docs` (the changelog) and the four jobs with `test_import.py`: that check cut a fixed number of lines off the guard, whose end had grown. The check is repaired, the plugin is not touched by it, and all script checks run again with the count. |
 
 Between trials 4 and 5 only `win/find-secret.ps1` changed: condition 8 of 295 had been asked against the wrong r, and against 0.2.136 PowerShell missed it. The plan of 295 has the story.
 
@@ -71,3 +71,7 @@ Its plan and its `world.py` name 0.2.135 (`2f6c770c`), and 0.2.136 changes the c
 - A real Copilot chat, Windows 10 and 11, a computer whose administrator limits PowerShell.
 - A real session with a model for any part of this version.
 - On the owner's Mac: bash 3.2 and the timings at rest, as far as the plans ask for them.
+
+## Seen in the review, before the count
+
+A session that had not written any of it read and ran the join `4fec6ca4` (plugin `634eb6cb`) on Linux and found nothing grave. Two things are worse than in 0.2.136 and belong in the changelog: in ask mode "oops, undo" brings a removed line back only after one more question, and a checksum in round brackets behind the name of a secret is refused. Neither is a case of a plan here, so no condition is touched, and the plugin stays as it is. Both are in `docs/limits.md`, and with the wordings that still get a password past the guard in rows 77 and 78 of `dev/IMPROVEMENTS.md`.
