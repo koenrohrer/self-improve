@@ -304,34 +304,39 @@ lower_head() { # bash 3.2 replaces with an eye on capitals even under nocasematc
   local c u=ABCDEFGHIJKLMNOPQRSTUVWXYZ l=abcdefghijklmnopqrstuvwxyz
   for ((c = 0; c < 26; c++)); do head=${head//${u:c:1}/${l:c:1}}; done
 }
+own_word() { # own_word TEXT WORDS: is one of the WORDS there by itself, and not a piece of a path, a file name, an option, a longer name or an argument
+  # that is closed? In "Set-Content '/x/ab3_id_9.md' 'token: x'" the id says nothing about x. The caller has set nocasematch
+  local t=$1 closed="^.*[\"'][[:space:]<]+(-[A-Za-z]+[[:space:]]+)*[\"']([^\"']*)\$" before='(^|[[:space:]])([^[:space:]/\\-][^[:space:]/\\]*[^A-Za-z[:space:]/\\]|[^A-Za-z[:space:]/\\-])?'
+  [[ $t =~ $closed ]] && t=${BASH_REMATCH[2]}
+  [[ $t =~ $before($2)([^A-Za-z0-9_./\\-]|$) ]]
+}
 modifier_of_other() { # modifier_of_other <text before the name of a secret> <from the name on>: true when that name only says what something else is for
   # "Azure tenant id for the platform team's credentials: <id>", "Ticket tracking the rotation of the webhook credentials: <id>":
   # the line is about an id or a ticket, and the word "credentials" hangs on it by "for" or "of". Looked at from the
   # last comma, colon, bracket or line break on; a name of a secret before the "for" keeps the line a secret's
   # ("Passphrase for the SSH key: x").
-  local seg=${1##*[,;:!?($'\n']} rc=1 line=${1##*$'\n'} head two whole
-  local OTHER='id|kid|uuid|guid|arn|ticket|issue|incident|case|commit|hash|sha|checksum|digest|fingerprint|thumbprint|trace|span|build|run|job|link|url|uri|address|email|path|file|folder|version|revision|release|name|alias|number|serial|reference|ref|tag|label|tenant|subscription|workspace|project|region|vault|bucket|group|image|session|record|audit|owner|contact|channel|thread|message|request|order|invoice|date|policy|pipeline|certificate|cert'
+  local seg=${1##*[,;:!?($'\n']} rc=1 line=${1##*$'\n'} head two whole rest
+  local OTHER='id|kid|uuid|guid|arn|ticket|issue|incident|case|commit|hash|sha(-?[0-9]+(sum)?)?|checksum|digest|fingerprint|thumbprint|trace|span|build|run|job|link|url|uri|address|email|path|file|folder|version|revision|release|name|alias|number|serial|reference|ref|tag|label|tenant|subscription|workspace|project|region|vault|bucket|group|image|session|record|audit|owner|contact|channel|thread|message|request|order|invoice|date|policy|pipeline|certificate|cert'
   seg=${seg##*". "}; line=${line##*". "}
   shopt -s nocasematch
   # A line that opens with an id is about that id, wherever the name of a secret comes later:
   # "Request id returned when the old API key was revoked: ...", "Workspace id the credential scanner reports into: ...".
-  # Not when a secret is named before the id ("private key ID and secret: x"; "key id" and "token id" name ids), nor when every
-  # id there is a piece of a path, a file name, an option or a longer name ("Set-Content '/x/ab3_id_9.md' 'token: x'").
-  local OWNID='(^|[[:space:]])([^[:space:]/\\-][^[:space:]/\\]*[^A-Za-z[:space:]/\\]|[^A-Za-z[:space:]/\\-])?(ids?|uuid|guid)([^A-Za-z0-9_./\\-]|$)'
+  # Not when a secret is named before the id ("private key ID and secret: x"; "key id" and "token id" name ids), nor when no
+  # id there is a word of its own.
   if [[ $line =~ ^(.*[^A-Za-z])?(ids?|uuid|guid)([^A-Za-z]|$) ]]; then
     head=${BASH_REMATCH[1]}; two=${BASH_REMATCH[2]}; lower_head
     head=${head//key vault/}; head=${head//key id/}; head=${head//token id/}; head=${head//credential id/}
     head=${head//secret version/}; head=${head//secret name/}; head=${head//key version/}; head=${head//key name/}; head=${head//token name/}
     case "$head $two" in
       *key*|*secret*|*token*|*passw*|*passphrase*|*pwd*|*credential*) ;;
-      *) [[ $line =~ $OWNID ]] && { shopt -u nocasematch; return 0; } ;;
+      *) own_word "$line" 'ids?|uuid|guid' && { shopt -u nocasematch; return 0; } ;;
     esac
   fi
   # "n8n login for the admin account uses the password x": what follows a verb is its own statement again
   if [[ $seg =~ [[:space:]](uses|use|using|has|have|holds|needs|takes|requires|with|via)[[:space:]]+([^[:space:]]+[[:space:]]+){0,4}$ ]] && [[ ! $seg =~ [[:space:]](that|which|who)[[:space:]]+(uses|use|has|have|holds|needs|takes|requires)[[:space:]]+([^[:space:]]+[[:space:]]+){0,4}$ ]]; then
     :
   elif [[ $seg =~ ^(.*[A-Za-z][^[:space:]]*)[[:space:]]+(for|of|about|tracking|regarding|holding|containing|storing)[[:space:]] ]]; then
-    head=${BASH_REMATCH[1]}; whole=$head; lower_head
+    head=${BASH_REMATCH[1]}; whole=$head; rest=${seg#"$whole"}; lower_head      # an address or a bracket cuts seg short: "Ticket in https://x/id/3 for ..."
     head=${head//key vault/}; head=${head//keyvault/}; head=${head//password manager/}; head=${head//secret manager/}; head=${head//secrets manager/}
     head=${head//key id/}; head=${head//token id/}
     case $head in
@@ -339,7 +344,7 @@ modifier_of_other() { # modifier_of_other <text before the name of a secret> <fr
       so|and|but|also|then|now|or|as|note|fyi|btw|ok|okay|well|yes|please|just|hi|hey|*[!A-Za-z]so|*[!A-Za-z]and|*[!A-Za-z]but|*[!A-Za-z]also|*[!A-Za-z]then|*[!A-Za-z]now) ;;  # "so for the n8n node the token is x": no head before the "for"
       # "Login for the admin portal password: x" is about the password. The words before "for" have to name what else the value could
       # be, unless the name is "credentials": those hang on something else more often than not ("Okta app for the console credentials: ...").
-      *) if [[ $2 =~ ^[^A-Za-z]*([A-Za-z]+[_-])*credential || $whole =~ (^|[^A-Za-z])($OTHER)s?([^A-Za-z]|$) ]]; then rc=0; fi ;;
+      *) if [[ $2 =~ ^[^A-Za-z]*([A-Za-z]+[_-])*credential ]] || { [[ $whole =~ (^|[^A-Za-z])($OTHER)s?([^A-Za-z]|$) ]] && own_word "${line%"$rest"}" "($OTHER)s?([-_#]?[0-9]+)?"; }; then rc=0; fi ;;
     esac
   fi
   shopt -u nocasematch

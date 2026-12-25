@@ -97,16 +97,22 @@ function After([string]$t, [string]$m) { $k = $t.IndexOf($m, [StringComparison]:
 function Half([string]$m) { return $m.Substring(0, [Math]::Max(1, [Math]::Floor($m.Length / 2))) }
 
 # ---------- a name of a secret that only says what something else is for ----------
-$OTHER = 'id|kid|uuid|guid|arn|ticket|issue|incident|case|commit|hash|sha|checksum|digest|fingerprint|thumbprint|trace|span|build|run|job|link|url|uri|address|email|path|file|folder|version|revision|release|name|alias|number|serial|reference|ref|tag|label|tenant|subscription|workspace|project|region|vault|bucket|group|image|session|record|audit|owner|contact|channel|thread|message|request|order|invoice|date|policy|pipeline|certificate|cert'
+$OTHER = 'id|kid|uuid|guid|arn|ticket|issue|incident|case|commit|hash|sha(-?[0-9]+(sum)?)?|checksum|digest|fingerprint|thumbprint|trace|span|build|run|job|link|url|uri|address|email|path|file|folder|version|revision|release|name|alias|number|serial|reference|ref|tag|label|tenant|subscription|workspace|project|region|vault|bucket|group|image|session|record|audit|owner|contact|channel|thread|message|request|order|invoice|date|policy|pipeline|certificate|cert'
 $RIdLine = Rx '^(.*[^A-Za-z])?(ids?|uuid|guid)([^A-Za-z]|\z)' -i
-$ROwnId = Rx '(^|[ \t\n\r\f\v])([^ \t\n\r\f\v/\\-][^ \t\n\r\f\v/\\]*[^A-Za-z \t\n\r\f\v/\\]|[^A-Za-z \t\n\r\f\v/\\-])?(ids?|uuid|guid)([^A-Za-z0-9_./\\-]|\z)' -i      # one that is no piece of a path, a file name, an option or a longer name
+$RClosed = Rx '^.*["''][ \t\n\r\f\v<]+(-[A-Za-z]+[ \t\n\r\f\v]+)*["'']([^"'']*)\z'
+$OWN = '(^|[ \t\n\r\f\v])([^ \t\n\r\f\v/\\-][^ \t\n\r\f\v/\\]*[^A-Za-z \t\n\r\f\v/\\]|[^A-Za-z \t\n\r\f\v/\\-])?({0})([^A-Za-z0-9_./\\-]|\z)'
+$ROwnId = Rx $OWN.Replace('{0}', 'ids?|uuid|guid') -i
 $RSecretWord = Rx 'key|secret|token|passw|passphrase|pwd|credential' -i
 $RVerb = Rx "$WS(uses|use|using|has|have|holds|needs|takes|requires|with|via)$WS+($NW+$WS+){0,4}\z" -i
 $RThatVerb = Rx "$WS(that|which|who)$WS+(uses|use|has|have|holds|needs|takes|requires)$WS+($NW+$WS+){0,4}\z" -i
 $RFor = Rx "^(.*[A-Za-z]$NW*)$WS+(for|of|about|tracking|regarding|holding|containing|storing)$WS" -i
 $RFiller = Rx '^(so|and|but|also|then|now|or|as|note|fyi|btw|ok|okay|well|yes|please|just|hi|hey)\z|[^A-Za-z](so|and|but|also|then|now)\z' -i
 $RCredName = Rx '^[^A-Za-z]*([A-Za-z]+[_-])*credential' -i
-$ROther = Rx "(^|[^A-Za-z])($OTHER)s?([^A-Za-z]|\z)" -i
+$RAnyOther = Rx "(^|[^A-Za-z])($OTHER)s?([^A-Za-z]|\z)" -i
+$ROther = Rx $OWN.Replace('{0}', "($OTHER)s?([-_#]?[0-9]+)?") -i
+function Test-Own([string]$t, $r) {      # is such a word there by itself, and not a piece of a path, a file name, an option, a longer name or an argument that is closed?
+  $x = $RClosed.Match($t); if ($x.Success) { $t = $x.Groups[2].Value }; return $r.IsMatch($t)
+}
 function Test-Modifier([string]$before, [string]$m) {
   $dot = '^.*\. '      # the bash script cuts at the last ". "
   $line = ($before -creplace '(?s)^.*\n', '') -creplace $dot, ''
@@ -115,7 +121,7 @@ function Test-Modifier([string]$before, [string]$m) {
   if ($x.Success) {
     $head = $x.Groups[1].Value.ToLowerInvariant()
     foreach ($w in 'key vault', 'key id', 'token id', 'credential id', 'secret version', 'secret name', 'key version', 'key name', 'token name') { $head = $head.Replace($w, '') }
-    if (-not $RSecretWord.IsMatch($head + ' ' + $x.Groups[2].Value) -and $ROwnId.IsMatch($line)) { return $true }
+    if (-not $RSecretWord.IsMatch($head + ' ' + $x.Groups[2].Value) -and (Test-Own $line $ROwnId)) { return $true }
   }
   if ($RVerb.IsMatch($seg) -and -not $RThatVerb.IsMatch($seg)) { return $false }
   $x = $RFor.Match($seg)
@@ -123,7 +129,7 @@ function Test-Modifier([string]$before, [string]$m) {
   $whole = $x.Groups[1].Value; $head = $whole.ToLowerInvariant()
   foreach ($w in 'key vault', 'keyvault', 'password manager', 'secret manager', 'secrets manager', 'key id', 'token id') { $head = $head.Replace($w, '') }
   if ($RSecretWord.IsMatch($head) -or $RFiller.IsMatch($head)) { return $false }
-  return $RCredName.IsMatch($m) -or $ROther.IsMatch($whole)
+  return $RCredName.IsMatch($m) -or ($RAnyOther.IsMatch($whole) -and (Test-Own $line.Substring(0, $line.Length - $seg.Length + $whole.Length) $ROther))
 }
 
 # ---------- values in brackets ----------

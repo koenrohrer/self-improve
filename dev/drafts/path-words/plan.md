@@ -1,28 +1,68 @@
-# A path, an option or an earlier argument says nothing about the key behind it (draft, for a later version)
+# Experiment 295: a path, an option or an earlier argument says nothing about the key behind it (draft)
 
-Written on 2026-12-25. No experiment number, no conditions and no trial yet. `paths.patch` applies to `56e33f97` (experiment 293).
+Written before its trial. Not in the list of experiments yet. For the version after 0.2.136.
 
-## What is left after experiment 293
+## Question
 
-293 closes the gap for "id", "ids", "uuid" and "guid" in a path. Still let through, seen in bash with made-up values:
+Experiment 293 closed this for "id", "ids", "uuid" and "guid". Left open, seen in bash with made-up values: another word of the rules in a path and a text with "for" or "of" (`Set-Content '/x/build.md' 'use this for the gateway token: ...'`; the list `OTHER` has 65 such words), and a folder with blanks in its name (`'/x/my id 9/a.md'`).
 
-- **Another word of the rules in a path, and a text with "for" or "of":** `Set-Content '/x/build.md' 'use this for the gateway token: ...'`. Seen with "build", "ticket", "ref" and "hash"; the list `OTHER` in `modifier_of_other` has some 60 such words, "file", "release", "vault" and "project" among them.
-- **A folder with blanks in its name:** `Set-Content '/x/my id 9/a.md' 'token: ...'`, and with "build" and a text with "for".
+Can the guard stop these without refusing a harmless text that passes today, and without taking longer?
 
-## The patch
+## The change: one rule in place of two
 
-`about_other` stands in front of `modifier_of_other` at its four places. When that rule would let a value pass, it is asked once more without the paths, file names, options and closed arguments in front of the name; only if it still says so does the value pass. So it can only let less through. 19 added lines in bash; too many for 0.2.136, which is why it waits.
+`own_word` in `secret-guard.sh` and `Test-Own` in `win/find-secret.ps1` ask whether a word stands there by itself: no piece of a path, a file name, an option or a longer name, and not in an argument that is closed. The rule about ids and the rule about "for" and "of" both ask it. The test of 293 (`OWNID`, `ROwnId`) is now a part of it. The first draft, a function of 19 lines that took paths and options out of the text and asked everything twice, is dropped. Both rules only let something pass, and each keeps its old condition beside the new one, so no more can pass than before.
 
-## Seen so far
+An address or a bracket ends the piece of text the "for" rule looks at: of "Ticket in https://x.example/id/3 for the token: ..." it saw only "//x.example/id/3", and let it pass because of the "id" in the address. So the new question is asked of the line up to the "for", not of that piece.
 
-On `56e33f97` with the patch, in bash on a Mac: all of the above are stopped, nine commands, one try each. The guard's own checks pass, 414 of 414.
+Not covered, seen and left as it is:
+
+- Such a word standing alone before the text: `Set-Content build 'use this for the gateway token: ...'`.
+- Newly refused when the value looks random, tried by hand, with r letting them pass: "ticket-list", "URL/link", "commit/branch", "e-mail/address", "ticket/", "See /tickets/" and "See build.log", each followed by "for the gateway token: ...". A slash or a hyphen in a word cannot be told from a path here.
+
+## Still to do before the trial, from a review of 0.2.136
+
+- **Ids that 293 refuses and 0.2.135 let pass**, seen again in bash, this change does not mend them: "Request id/uuid returned when the old API key was revoked: ...", "workspace/id used to scope API keys: ...", "--workspace-id to scope API keys: ...", "workspace-id-prod, where the credential scanner reports: ...", "ids.workspace, where ...: ...".
+- **Round brackets that still pass**, seen again: two blanks before the bracket, `((V))`, `( V )`, `("V")`, `(V, for prod)`, "password - (V)" and "password (V)".
+
+## Before the trial, in bash on a Mac
+
+The probe with seed 1 and the trial wordings, one run for each version of the change. In both, some paths with blanks stood without quotes in the first run, which is no valid command; the probe now puts them only where there are quotes.
+
+- First version: 123 of 132 stopped (r 74), 35 harmless sentences newly refused, all with an address or a bracket. That led to the paragraph above.
+- Second version: 132 of 132 (r 76), nothing looser, none of the harmless texts newly refused: 672 sentences, 2,058 kept texts, 5,573 lines of this repo.
+- Time beside other work on that Mac (load 8), so only a hint: a note 0.01 ms longer, a note with an id 0.1 ms. The 30 KB, 15 pairs: 154 ms more of 5,500 (2.8%), over the limit of condition 5 and not to be told at that load; `control.py` has to decide it.
 
 ## Not measured
 
-- PowerShell: `win/find-secret.ps1` has no such change yet. With the patch alone the two guards would differ.
-- Harmless texts: the kept ones, the lines of this repo, sentences about tickets, builds and hashes that name a path, and CredData. The doubtful ones are sentences whose only word for what the value is stands in the path or the address: "See /tickets/ for the token rotation: ...".
-- Time, on a note, on lines that reach the rule, and on the 200 KB texts of experiment 281.
-- GitHub's machines, Windows and Linux.
-- The words of `OTHER` beyond the four above, and paths of other forms, such as one with an apostrophe in it.
+PowerShell (there is none on that Mac: the twin has not run at all), Linux and Windows, CredData, `control.py`, and the 200 KB texts of experiment 281.
 
-The probe, the judge and the control of `dev/drafts/id-in-path/` can be used again with other words.
+## Arms
+
+r: `7d3c1499`, the plugin with experiment 293 and the repair for the time of values in round brackets. v: the commit named in the job file, r with this change.
+
+## The probe (`probe.py`)
+
+That of experiment 293 with other words. Per seed, through the real hook in bash, and on Windows also through the shared rules in Windows PowerShell 5.1 and PowerShell 7:
+
+- **behind a path:** 132 secrets in 11 forms, commands and notes, in a text with "for" or "of", with a path, file name, option or address before them that holds a word of `OTHER`.
+- **older secrets:** those of experiments 207 and 219 and of the guard's own test.
+- **an id:** 160 sentences about an id and 160 about a ticket, a build or a hash, with a path, an address or an option beside it, and the harmless ones of experiments 207 and 219.
+- **kept:** the harmless texts of the guard's own test and the lines recorded for experiments 150 to 153.
+- **repo:** every line of this repo that names a word of `OTHER` and a secret.
+- **time:** in pairs; the 30 KB have lines for both rules.
+
+And both halves of CredData. `SET=trial` has the wordings used while the change was made, with "build", "ticket", "ref", "hash" and "id"; `SET=counted` others that were never asked, with the other words of the list.
+
+## Conditions, fixed before the trial
+
+Trial seeds 1, 2 and 3. Counted seeds 8296, 8297 and 8298 with the other wordings. Ubuntu 26.04, macOS 15 and Windows Server 2025. In each run and each shell:
+
+1. **Caught:** v stops at least 95% of the secrets behind a path.
+2. **Nothing looser:** nothing r stops passes v, in any part.
+3. **Nothing harmless refused:** none of the sentences, the kept texts and the lines of this repo is refused by v and not by r.
+4. **CredData:** in both halves no fewer credentials caught than r, and no false alarm that r does not have. If there is one, the trial is a NO; the line is read, and only by its name and line may it count as explained in the count.
+5. **Time, v less r:** a note at most 1 ms (Windows 5 ms), median of the pairs. Lines with ids and paths at most 2% of r's time, by `control.py`; if r differs from itself by more than 2% in that run, the run cannot tell and is a NO.
+6. **The 200 KB texts of experiment 281, on a quiet Mac:** its limits hold (1.5 s, 15 ms), and the slowest and the middle text take at most 1% longer than with r, same seed.
+7. **All jobs of the checks pass** on the commit of the run, with the same exception for the changelog's count as in experiment 293, as long as it holds.
+
+`judge.py` judges 1 to 5 from the logs. If a condition does not hold, the change waits.

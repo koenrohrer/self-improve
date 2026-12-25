@@ -144,10 +144,15 @@ FAKE = {
     # an id that is a piece of a path, a file name, an option or a longer name says nothing about the value (experiment 293)
     **{f"behind {n}": f"{x} " + V32 for n, x in {"a path with an id in it": "in /srv/ab3_id_9/app the token:", "a file name with an id in it": "`config/9id6.yml` holds the token:", "a folder named id": "/srv/id/app has the password:",
                                                  "an address with an id": "https://x.example/id/3 with the token", "an option that is an id": "deploy --my-id 5 'token:", "a longer name with an id in it": "ab3_id_9 has the token:"}.items()},
+    # the same for the other words of the rule, with "for" or "of" behind them, and in a folder with blanks in its name (experiment 295)
+    **{f"behind {n}": f"{x} " + V32 for n, x in {"a path with a build in it": "notes in /srv/build/app for the gateway token:", "a file name with a ticket in it": "`config/ticket.yml` for the gateway token:",
+                                                 "an option that is a hash": "deploy --hash 5 'use this for the gateway token:", "a folder with blanks and an id": "put '/srv/my id 9/a.md' 'token:"}.items()},
     **UNSEEN,
 }
 
 SAFE = {
+    # such a word of its own still covers what follows, with a path beside it or a number behind it (experiment 295)
+    **{f"another thing, {n}": f"{x} for the gateway token: " + "c41f09b27ae35d88" + "16fe029b7d43aa51" for n, x in {"with a path behind it": "Ticket in /srv/build/q", "with a number": "build_ref_2", "a checksum": "sha256sum of app.yml", "a word in quotes": '"a": "b", "hash"'}.items()},
     # an id of its own still covers what follows, with a path or an option beside it (experiment 293)
     **{f"an id, {n}": x.replace("{u}", "3f2a9c1e-7b4d-4e8a-9c2f-1a2b3c4d5e6f") for n, x in {"and a path with an id in it": "Request id returned by /v1/apps/{id}/start when the old API key was revoked: {u}", "and an option": "The trace id of deploy --run-id 5 when the token expired: {u}",
                                                                                           "in quotes": "The 'tenant id' the credential scanner reports into: {u}", "as a name": "client_id = portal of the token service {u}"}.items()},
@@ -311,7 +316,9 @@ def main():
         ("Bash appends a key to a rules file", 2, payload("Bash", command=f"echo '{note}' >> ~/.claude/rules/portkey.md", description="save note"), {}, key),
         *[(f"a command with a path that holds an id: {c[:58]}", 2, payload(tool, command=c.replace("{v}", V32)), {}, V32) for tool, c in (
             ("PowerShell", r"Set-Content 'C:\Users\kr\.claude\rules\ab3_id_9.md' 'token: {v}'"), ("PowerShell", "Set-Content -Path \"$HOME/.claude/rules/9id6/x.md\" -Value \"the token is {v}\""),
-            ("Bash", "python3 -c \"open('/home/kr/.claude/rules/my-id.md','a').write('token: {v}')\""), ("Bash", "cd ~/.claude/rules && ./put --uuid 5 'password: {v}' x.md"))],
+            ("Bash", "python3 -c \"open('/home/kr/.claude/rules/my-id.md','a').write('token: {v}')\""), ("Bash", "cd ~/.claude/rules && ./put --uuid 5 'password: {v}' x.md"),
+            ("PowerShell", "Set-Content '/home/kr/.claude/rules/build.md' 'use this for the gateway token: {v}'"), ("PowerShell", "Set-Content -Path \"$HOME/.claude/rules/my id 9/a.md\" -Value \"the token is {v}\""),
+            ("Bash", "tee -a ~/.claude/rules/ticket.md <<< 'use this for the gateway token: {v}'"))],
         ("Bash heredoc into a rules file", 2, payload("Bash", command=f"cat > \"$HOME/.claude/rules/portkey.md\" <<'EOF'\n# Portkey\n{note}\nEOF"), {}, key),
         ("PowerShell appends a key", 2, payload("PowerShell", command=f"Add-Content -Path \"$env:USERPROFILE\\.claude\\rules\\portkey.md\" -Value '{note}'"), {}, key),
         ("Bash reads a rules file", 0, payload("Bash", command="cat ~/.claude/rules/portkey.md && grep -c told ~/.claude/rules/*.md"), {}, None),
