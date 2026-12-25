@@ -54,7 +54,7 @@ Rehearsals 1 to 4 were made without the change of 293, which closes the gap with
 
 ## Arms
 
-r: `2f6c770c`, 0.2.135. v: `959ed70c`, the stack with the changes of 287 to 294 and 298. These two changes alone are `E290-variant.patch`; their checks are `E290-set/tests.patch`. In trial 3 v was `03be698a`, r with these two changes alone.
+r: `2f6c770c`, 0.2.135. v: `fca73b61`, the stack with the changes of 287 to 294 and 298. These two changes alone are `E290-variant.patch`; their checks are `E290-set/tests.patch`. In trial 3 v was `03be698a`, r with these two changes alone.
 
 Experiments 287 to 294 and 298 are counted in one run, on one commit that holds all their changes. `dev/drafts/joint-136/` puts it together and judges it. So a difference could also come from another of the changes. If one does not hold, its change is taken out and all release checks run again on what is left.
 

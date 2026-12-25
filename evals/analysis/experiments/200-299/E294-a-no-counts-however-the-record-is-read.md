@@ -22,7 +22,7 @@ Faults 1 and 2 are in all versions with this lock, 0.2.132 to 0.2.135: the relea
 
 ## Arms
 
-r: `c743320a`, the stack without this change alone. v: `959ed70c`, the stack with every change. The faster lock (`793c9276`, `c17e73b4`) belongs to experiments 288 and 289 and is in both. In the trials r was `2f6c770c`, the released 0.2.135, and v `6e52603c`, the faster lock with this change.
+r: `ad92f005`, the stack without this change alone. v: `fca73b61`, the stack with every change. The faster lock (`793c9276`, `c17e73b4`) belongs to experiments 288 and 289 and is in both. In the trials r was `2f6c770c`, the released 0.2.135, and v `6e52603c`, the faster lock with this change.
 
 ## The probe (`probe.py`)
 
@@ -93,4 +93,11 @@ Experiments 287 to 294 and 298 are counted in one run, on one commit that holds 
 
 With the r and v above the probe ran once on a Mac before the rehearsal, seed 41, 180 cases: of 110 not agreed to r changed 32 and v none, of 60 agreed to r refused 15 and v none, 0 ordinary ones were answered otherwise, and v took 4 to 6 ms longer. So the fault is there in the stack without this change as in 0.2.135.
 
-@@FIFTH294@@
+**Fifth rehearsal of the joint run**, seeds 31 to 33 ([run](https://github.com/koenrohrer/self-improve/actions/runs/51730574656)): all conditions held. v changed 0 of 6,252 not agreed to, r 1,225; of 3,456 agreed to r refused 591, v none; -0.65 to 30.15 ms; 50 of 50 jobs of the checks. After it the stack was put together anew, with the repair of 298 for links in Git Bash, a faster rule of 293 and the better check of a file in use; the r and v above are those.
+
+## Not tested
+
+Two places in `lib/own.sh` that an automatic security review named on 2026-12-25. Both need a record that is no valid UTF-8, which has not been seen; what Claude Code's own writer can produce was not checked. With valid text no "no" was lost at any cut, tried in bash on Linux only.
+
+- Where a row is cut at 20,000 bytes, everything behind the last opening byte of a letter goes. With a stray byte right at the cut, a no in plain letters in front of it would go too.
+- A change of a notes file by hand is not checked for such bytes; a change by the plugin's command is.

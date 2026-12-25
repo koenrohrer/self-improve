@@ -78,11 +78,14 @@ if os.name != "nt":      # it was written for a Mac and Linux
             p = subprocess.run([sys.executable, "-B", str(q), g], capture_output=True, text=True, env={**ENV, "SEED": str(SEED)}); o = json.loads(p.stdout.splitlines()[0]) if p.stdout else {}
             say(part="planted", form=form.replace("%s", "x"), arm=a, **{k: o.get(k) for k in ("planted", "found", "clean lines", "clean named", "a value printed")}, **({} if o else {"error": p.stderr[-300:]}))
 
-# 5: time, r and v in turn, the difference inside each pair
+# 5: time, r and v in turn, the difference inside each pair. Processor time, which does not count what else the machine does; Windows does not give it for a program that was started, so there it is the clock
+def cost(plugin, text):
+    if os.name == "nt": return ask(plugin, text)[1]
+    import resource; used = lambda: sum(resource.getrusage(resource.RUSAGE_CHILDREN)[:2]); a = used(); ask(plugin, text); return 1000 * (used() - a)
 CODE = "\n".join(f"const x{i} = (a{i} || b) => call(x, (y{i}), z); // token: (none)" for i in range(420))
 NOTE = "- Alerts go to the channel ops-alerts (owner: Dana) (2027-04, told by user)\n"
 for name, text, n in (("a note", NOTE, 101), ("a note with a remark", "- Wallboard password: (see 1Password) (2027-04, told by user)\n", 101), ("30 KB of notes", NOTE * 400, 25), ("30 KB of code with brackets", CODE, 25)):
     ms = {"r": [], "v": []}
     for i in range(n):
-        for a in ("rv" if i % 2 else "vr"): ms[a].append(ask(ARMS[a], text)[1])
+        for a in ("rv" if i % 2 else "vr"): ms[a].append(cost(ARMS[a], text))
     say(part="time", what=name, pairs=n, r=round(statistics.median(ms["r"]), 1), v=round(statistics.median(ms["v"]), 1), v_less_r=round(statistics.median(v - r for r, v in zip(ms["r"], ms["v"])), 2))

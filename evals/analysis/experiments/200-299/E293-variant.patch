@@ -1,8 +1,8 @@
 diff --git a/plugin/hooks/secret-guard.sh b/plugin/hooks/secret-guard.sh
-index 67c85221..da5e0b44 100755
+index 67c85221..6709c2d6 100755
 --- a/plugin/hooks/secret-guard.sh
 +++ b/plugin/hooks/secret-guard.sh
-@@ -315,14 +315,16 @@ modifier_of_other() { # modifier_of_other <text before the name of a secret> <fr
+@@ -315,14 +315,17 @@ modifier_of_other() { # modifier_of_other <text before the name of a secret> <fr
    shopt -s nocasematch
    # A line that opens with an id is about that id, wherever the name of a secret comes later:
    # "Request id returned when the old API key was revoked: ...", "Workspace id the credential scanner reports into: ...".
@@ -17,7 +17,8 @@ index 67c85221..da5e0b44 100755
      case "$head $two" in
        *key*|*secret*|*token*|*passw*|*passphrase*|*pwd*|*credential*) ;;
 -      *) shopt -u nocasematch; return 0 ;;
-+      *) [[ $line =~ $OWNID ]] && { shopt -u nocasematch; return 0; } ;;
++      *) case " $line " in *[[:space:]]id[[:space:]]*|*[[:space:]]ids[[:space:]]*|*[[:space:]]uuid[[:space:]]*|*[[:space:]]guid[[:space:]]*) shopt -u nocasematch; return 0 ;; esac      # what OWNID finds too, without its price
++         [[ $line =~ $OWNID ]] && { shopt -u nocasematch; return 0; } ;;
      esac
    fi
    # "n8n login for the admin account uses the password x": what follows a verb is its own statement again

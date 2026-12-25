@@ -17,7 +17,7 @@ Claude Code's public documentation, read on 2026-12-24:
 
 ## Arms
 
-- **r:** `d8acfba7`, the stack without this change: 0.2.135 with those of 287 to 290, 292 to 294 and 298. **v:** `959ed70c`, the stack with all nine, so the two differ by this change alone (`E291-variant.patch`; its checks are `E291-set/tests.patch`). In `E291-set/run.yml` the commits of trial 3 stand; `dev/drafts/joint-136/count.py` puts in those of the count.
+- **r:** `f1a16ab2`, the stack without this change: 0.2.135 with those of 287 to 290, 292 to 294 and 298. **v:** `fca73b61`, the stack with all nine, so the two differ by this change alone (`E291-variant.patch`; its checks are `E291-set/tests.patch`). In `E291-set/run.yml` the commits of trial 3 stand; `dev/drafts/joint-136/count.py` puts in those of the count.
 - Experiments 287 to 294 and 298 are counted in one run, on one commit that holds all their changes. `dev/drafts/joint-136/` puts it together and judges it. If one does not hold, its change is taken out and all release checks run again on what is left.
 - In v `hooks.json` has the guard with `"onFailure": "block"` for Edit and Write of `~/.claude/rules/**` and `~/.claude/self-improve/notes/**`. Its command ends with 1 and one sentence for the session when the guard ends with an error, where it said `|| true` before. The entries that were there stay as they are.
 - Left as it is, on purpose: shell commands, a repo's `CLAUDE.local.md`, skills, the plugin's settings and log, Claude Code's own memory, rules and skills in a repo, notebooks. Settings stay open so that Claude can still switch the guard off for a user whose guard is broken.
@@ -51,7 +51,7 @@ In each of them v stopped 732 of 732 edits of a notes file with a guard that gav
 
 Rehearsals 1 to 4 were made without the change of 293, which closes the gap with `id`, without that of 298, and without the later repairs of 290 and 292.
 
-@@FIFTH291@@
+**Fifth rehearsal**, seeds 31 to 33, the stack with 293 and 298 ([run](https://github.com/koenrohrer/self-improve/actions/runs/51730574656)): all conditions held. v stopped 732 of 732 edits of a notes file, r none. 305 and 378 ms in PowerShell 5.1, 584 and 720 in 7, 65 and 80 in Git Bash; 50 of 50 jobs of the checks. After it the stack was put together anew, with the repair of 298 for links in Git Bash, a faster rule of 293 and the better check of a file in use; the r and v above are those.
 
 ## Counting
 

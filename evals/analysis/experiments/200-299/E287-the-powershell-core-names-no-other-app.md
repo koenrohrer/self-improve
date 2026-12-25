@@ -16,7 +16,7 @@ On Windows without Git Bash, `win/si.ps1` and `win/secret-guard.ps1` name Copilo
 
 ## The change
 
-r: `1f89fca4`, the stack without this change: 0.2.135 with those of 288 to 294 and 298. v: `959ed70c`, the stack with all nine, so the two differ by this change alone. The trials had r `2f6c770c` (0.2.135) and v `b3473916`, which differ by the same change (`E287-variant.patch`; its checks are `E287-set/tests.patch`).
+r: `1db175a9`, the stack without this change: 0.2.135 with those of 288 to 294 and 298. v: `fca73b61`, the stack with all nine, so the two differ by this change alone. The trials had r `2f6c770c` (0.2.135) and v `b3473916`, which differ by the same change (`E287-variant.patch`; its checks are `E287-set/tests.patch`).
 
 - `hooks/win/copilot.ps1` moves to `hooks/win/apps/copilot.ps1`, as `hooks/lib/apps/copilot.sh` lies on the bash side. Two of its functions get a name that fits every app: `Invoke-AppStart` and `ConvertFrom-App`. The rest of it changes in two comments only.
 - `si.ps1 <app>-start` and `secret-guard.ps1 --<app>` load `apps/<app>.ps1`. Copilot's hook file still gives the same two commands, so it does not change.

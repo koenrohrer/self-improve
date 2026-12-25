@@ -25,7 +25,7 @@ The documentation does not say how the record of a session holds these words. Th
 
 ## Arms
 
-r: `2f6c770c`, the released 0.2.135. v: `959ed70c`, the stack with the changes of 287 to 294 and 298. This change alone, as it was joined with that of 289, is `E288-variant.patch`; its checks are `E288-set/tests.patch`. In the trials r was `aa0d79cc`, whose plugin is byte for byte that of 0.2.135, and v that with this change alone: `0dc53434` in the first, `9d41dc43` in the second.
+r: `2f6c770c`, the released 0.2.135. v: `fca73b61`, the stack with the changes of 287 to 294 and 298. This change alone, as it was joined with that of 289, is `E288-variant.patch`; its checks are `E288-set/tests.patch`. In the trials r was `aa0d79cc`, whose plugin is byte for byte that of 0.2.135, and v that with this change alone: `0dc53434` in the first, `9d41dc43` in the second.
 
 ## Counted together with others
 
@@ -136,7 +136,7 @@ Rehearsals 1 to 4 were made without the change of 293, which closes the gap with
 
 **The faster lock belongs to this experiment and to 289.** In the rehearsals the time was close to its limit on GitHub's Macs, so the lock reads a long record faster since then (`793c9276`, `c17e73b4`; `E288-set/lock.patch`). It gives the same answers and changes no condition. Leaving out one of the other experiments does not take it out: it is in the r of each of them, that of 294 too, which was made on it.
 
-@@FIFTH288@@
+**Fifth rehearsal**, seeds 31 to 33, the stack with 293 and 298 ([run](https://github.com/koenrohrer/self-improve/actions/runs/51730574656)): all conditions held. v changed 0 of 6,576 not agreed to and refused 0 of 2,877 agreed to; 50 of 50 jobs of the checks. After it the stack was put together anew, with the repair of 298 for links in Git Bash, a faster rule of 293 and the better check of a file in use; the r and v above are those.
 
 ## How the probe came to be written
 
