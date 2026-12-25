@@ -76,7 +76,7 @@ One HTML file on your computer. A ring is a file, a wire a note you can change o
 
 <sub>Each pair is one experiment (171, 159, 48, 134, 143, 162), with the feature and without.</sub>
 
-It has been through 281 controlled experiments, more than 14,600 turns. About two in three changed nothing. [Every result](evals/README.md).
+It has been through 290 controlled experiments, more than 14,600 turns. About two in three changed nothing. [Every result](evals/README.md).
 
 **Where it is weak.** Measured in scripted sessions only, not in real use or in Claude Code on Windows. With many topics, about 3 in 10 requests that share no word with a note that is not loaded miss it; pinning the topic fixes that. It listens for English: in another language it can miss "remember that" or a rule. Codex and Copilot ([Windows](docs/copilot-windows.md)) share your notes, not yet tried with a real model. [All limits](docs/limits.md)
 

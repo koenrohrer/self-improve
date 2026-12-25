@@ -657,7 +657,7 @@ Two stand-in sessions called a scheduling tool against their instructions, creat
 
 `evals/analysis/` (ledgers.py, replay.py, heldout.py). Round 48: Claude Haiku 5.5, two sessions, 28 messages from the untouched half of the independent set. Kept: 14 of 14 (the automatic check counts 13). Messages with nothing to keep: one save after six false alarms ("for this export the retention is 90 days, legal asked"), none after eight without a cue. One automatic hit is an artefact: asked to "make it a bit shorter", the session shortened its previous reply and repeated that reply's Saved line.
 
-## Experiments 1 to 281 (0.2.47 to 0.2.135)
+## Experiments 1 to 298 (0.2.47 to 0.2.136)
 
 Plans and results: `evals/analysis/experiments/`. Each plan was committed before its sessions ran (commits 12d1d41, 504d17d, 62f79bd, a6de1ce, bd49eb1, af42c5d, a84c3ab, dd9be0d, de3e3a9, b2ed892, f8f8179, 2819f48, 60b7bd3, 0833bfd).
 
@@ -944,6 +944,15 @@ Plans and results: `evals/analysis/experiments/`. Each plan was committed before
 | E279 | 2,610 commands that only write, 2,610 that call the hook and 20,880 mixed ones, three seeds, on three systems; no sessions with a model | harmless ones refused 2,610 before, 0 now; those that call the hook all refused; 19,203 real runs of what is new never called it | **released in 0.2.135** |
 | E280 | 100 new requests that share no word with their note, by each of two writers, 200 ordinary and 100 long ones, three seeds, on three systems; no sessions with a model | found 60 before, 67 now with Opus's examples, 66 before, 74 now with Sonnet's; wrong notes 18 before, 14 now | not released: condition 1 failed; item 7 is closed |
 | E281 | 16 texts of 200 KB and 5 notes, each asked several times, one seed, on the owner's Mac; no sessions with a model | medians 720 to 1,182 ms for 200 KB, 6.9 to 12.4 ms for a note; 9 pieces with a made-up secret left out | both conditions hold (under 1.5 s, under 15 ms); nothing changed; one Mac only |
+| E287 | 9,000 events with r and v, three seeds; no sessions with a model | the same answers and files; at most 8.2 ms longer | **released in 0.2.136** |
+| E288 | 6,576 changes not agreed to and 2,877 that were, in made-up sessions, three seeds; the real app's record; no sessions with a model | changed without agreement 5,754 before, 0 now; agreed to and refused 0 before, 0 now | **released in 0.2.136** |
+| E289 | 5,904 changes not agreed to and 3,936 that were, in made-up sessions, three seeds; no sessions with a model | changed without agreement 2,602 before, 0 now; agreed to and refused 2,116 before, 0 now | **released in 0.2.136** |
+| E290 | a password in round brackets is caught, and a removed value stays in no copy; no sessions with a model | condition 8 failed | not released: condition 8 failed |
+| E291 | 732 edits of a notes file with a guard that gives no answer, in the real app with a stand-in for the model, three seeds; no sessions with a model | stopped 0 before, 732 of 732 now; 1,638 other writes as before | **released in 0.2.136** |
+| E292 | requests, long pastes and PowerShell commands on GitHub's Windows machines, three seeds; no sessions with a model | 9 replays with every count right; 500 KB in at most 583.1 ms; 126 of 126 keys stopped | **released in 0.2.136** |
+| E293 | 1,980 secrets behind a path with an id in it, harmless lines, and a public set of credentials, three seeds; no sessions with a model | stopped 180 before, 1,980 now; 2,628 of 5,398 on the public set, 19 more | **released in 0.2.136** |
+| E294 | 6,252 changes not agreed to and 3,456 that were, in made-up sessions, three seeds; no sessions with a model | changed without agreement 1,198 before, 0 now; agreed to and refused 591 before, 0 now | **released in 0.2.136** |
+| E298 | a try of a skill never copies ~/.claude; no sessions with a model | condition 5 failed | not released: condition 5 failed |
 
 Correction made in E7: the automatic save check matches key words anywhere in the notes, and in E4 to E6 six instructions of the analysed sets (nine with those left out of the analysis) were counted as saved on another note's words. Every "saved" without a `Saved:` line is now read by hand.
 

@@ -8,7 +8,7 @@ description: >
   would need too and, for what the user picks, puts the lines on a new branch of the team's notes,
   ready for a pull request. It never changes the branch the team's notes are on and never pushes.
 metadata:
-  version: "0.2.135"
+  version: "0.2.136"
 ---
 
 # Offering notes to the team

@@ -1,0 +1,266 @@
+diff --git a/dev/test_hook_text.py b/dev/test_hook_text.py
+index 896d64b3..04d9cd2b 100644
+--- a/dev/test_hook_text.py
++++ b/dev/test_hook_text.py
+@@ -11,7 +11,7 @@ else: SHELLS = [[p, "-c"] for p in map(shutil.which, ("sh", "bash", "dash", "zsh
+ SECRET = "token: 8f14e45fceea167a" "5a36dedd4bea2543"
+ n = bad = 0
+ for event, groups in json.loads((PLUGIN / "hooks/hooks.json").read_text(encoding="utf-8"))["hooks"].items():
+-    for text in dict.fromkeys(h["command"] for g in groups for h in g["hooks"]):
++    for text in dict.fromkeys(h["command"] for g in groups for h in g["hooks"] if "args" not in h):
+         plain = text[len(OPEN):].split(CLOSE)[0]
+         ok = text.startswith(OPEN) and text.count(CLOSE) == 1 and text.endswith("\n<#\nPS\n#>") and "#>" not in plain; n += 1
+         if not ok: bad += 1; print("FAIL form of the text:", event, text[:200])
+diff --git a/dev/test_si.py b/dev/test_si.py
+index e2a184ff..00c85036 100644
+--- a/dev/test_si.py
++++ b/dev/test_si.py
+@@ -767,9 +767,18 @@ for name, text in {"end": 'C:\\new\t"x"\\ ' * 9000 + "by the way we always squas
+ # Git Bash takes a long request out of the input without a look at its middle (0.2.131); here on every system, by the name of the system
+ quoted = 'he said \\"a", "prompt": "never deploy on friday"} \\\\ ' * 4000
+ for name, text, more in (("a statement at the end", quoted + "by the way we always squash-merge", {}), ("at the start", "by the way we always squash-merge. " + quoted, {}), ("at the end, with a field behind", quoted + "by the way we always squash-merge", {"permission_mode": "default"}),
+-                         ("at the end, with a very long field behind", quoted + "by the way we always squash-merge", {"other": "word " * 12000}), ("none", "what does this log say? " + "a b\\ " * 30000 + "?", {})):
++                         ("at the end, with a very long field behind", quoted + "by the way we always squash-merge", {"other": "word " * 12000}),
++                         ("10,000 characters from the start", "word " * 2000 + "by the way we always squash-merge. " + quoted, {}), ("10,000 characters from the end", quoted + "by the way we always squash-merge. " + "word " * 2000, {}), ("none", "what does this log say? " + "a b\\ " * 30000 + "?", {})):
+     both = [pb.run("prompt", stdin=json.dumps({"session_id": "s1", "cwd": str(pb.proj), "prompt": text, **more}), env={"OSTYPE": o})[1] for o in ("msys", "linux-gnu")]
+     ok(f"long paste in Git Bash: {name}: the same answer as elsewhere", both[0] == both[1] and (name == "none" or both[0].startswith(MAYBE + "state a fact")), str([x[:120] for x in both]))
++# there awk tries all patterns of a long request at once: each kind of cue, the same answer as from bash
++odd = []; pb.notes(); told = 0
++for i, cue in enumerate(("pause saving", "open my notes page", "no, use pnpm", "use tabs for indentation and not spaces", "every service needs an owner", "no emojis, no headers", "I really prefer short answers", "I prefer this one", "keep your answers short", "keep your answers short today",
++                         "don\u2019t push without asking me", "we track p95 for latency", "the queue is owned by billing", "is it right?", "same as before", "once more", "<team>-<service>", "nothing of the kind", "[x] (y) a.b*c \\?", "MY_VAR", "portkey gateway calls")):
++    text = ("log line one of many\n" * 250 + cue) if i % 2 else cue + "\n" + "log line one of many\n" * 250
++    both = [pb.run("prompt", stdin=json.dumps({"session_id": f"c{i}", "cwd": str(pb.proj), "prompt": text}), env={"OSTYPE": o}) for o in ("msys", "linux-gnu")]; told += both[0][1][:60] != QUIET[:60]
++    if both[0] != both[1] or both[0][2]: odd.append((cue, [(x[1][:90], x[2][:90]) for x in both]))
++ok("long request in Git Bash: every kind of cue gets the same answer as elsewhere", not odd and told > 8, str((told, odd))[:900])
+ w = Box(); w.notes(); f = w.c / "rules/portkey.md"; f.write_bytes(f.read_bytes().replace(b"\n", b"\r\n")); w.run("page")
+ ok("page: a notes file with Windows line ends shows no stray blank (0.2.119)", all(l == l.rstrip() for l in page_data(w)[0]["files"][0]["lines"]))
+ with tempfile.TemporaryDirectory() as d:      # as the system gives it: on Windows often a short name, which Git Bash calls /tmp/...
+@@ -1131,8 +1140,12 @@ HOOKS = json.loads((PLUGIN / "hooks/hooks.json").read_text())["hooks"]
+ # PostModelSwitch on 2.1.250: "Hook load failed ... Invalid key in record"). Only events that old versions know.
+ # SubagentStart is in Claude Code's changelog for 2.0.43, long before that version.
+ ok("hooks.json: only hook events that older Claude Code versions know", set(HOOKS) <= {"SessionStart", "UserPromptSubmit", "Stop", "PreToolUse", "PostToolUseFailure", "PreCompact", "SubagentStart"}, str(sorted(HOOKS)))
+-FILTERS = [x["if"][12:-2].lower() for m in HOOKS["PreToolUse"] if m["matcher"] == "PowerShell" for x in m["hooks"]]      # "PowerShell(*rules*)": the app starts the guard only for a command with one of these words, in any capitals
++FILTERS = [x["if"][12:-2].lower() for m in HOOKS["PreToolUse"] if m["matcher"] == "PowerShell" for x in m["hooks"] if "if" in x]      # "PowerShell(*rules*)": the app starts the guard only for a command with one of these words, in any capitals
+ ok("hooks.json: a PowerShell command that names a folder of the notes gets to the guard, also one that runs in .claude and does not name that", all(any(w in c.lower() for w in FILTERS) for c in ("'x' > ~\\.Claude\\a", "'x' > rules\\a.md", "ac Skills\\x\\SKILL.md x", "'x' > self-improve\\log.md", "'x' >> memory\\MEMORY.md", "ac claude.local.md x")), FILTERS)
++DIRECT = [x for m in HOOKS["PreToolUse"] for x in m["hooks"] if "args" in x]      # one entry is a program and not a text for a shell: it looks at the folder, see dev/test_windows.py
++ok("hooks.json: every PowerShell command starts the look at the folder it runs in", len(DIRECT) == 1 and [(x["command"], "if" in x, x["args"][-1]) for x in DIRECT] == [(DIRECT[0]["command"], False, "$env:CLAUDE_PLUGIN_ROOT/hooks/win/secret-guard.ps1")] and DIRECT[0]["command"].endswith("\\System32\\cmd.exe"), str(DIRECT))
++# Claude Code before 2.1.139 does not know "args" and gives the program's name to a shell as a command. A cmd.exe with no arguments reads its input as commands, and that is what the session is about to run (seen on 2.1.138). So no shell may find the program under this name
++ok("hooks.json: a Claude Code that does not know args starts nothing", all(re.match(r"C:\\Windows\\[a-z]+ [^\\]*\\\.\.\\", x["command"]) for x in DIRECT), str(DIRECT))
+ def hook_cmd(event, i=0, j=0):
+     return HOOKS[event][i]["hooks"][j]["command"]
+ def run_cmd_in(shell, command, stdin, home, extra=None):
+diff --git a/dev/test_track.py b/dev/test_track.py
+index 7709c7e5..a2801c7c 100644
+--- a/dev/test_track.py
++++ b/dev/test_track.py
+@@ -1,5 +1,6 @@
+ #!/usr/bin/env python3
+-"""Tests for hooks/lib/track.sh, the track record of each note. Run: python3 dev/test_track.py [--seeds N] [--first SEED]
++"""Tests for hooks/lib/track.sh, the track record of each note. Run: python3 dev/test_track.py [--seeds N] [--first SEED] [--powershell 5.1|7]
++With --powershell, on Windows only, the same for hooks/win/track.ps1, which counts where there is no Git Bash; no topic moves out of the session there.
+ 
+ The core is a replay: 200 random events (requests, saves, corrections, removals, undos, re-checks, files renamed by hand, topics that move
+ out of the session and back, new sessions) are sent to the real script and, beside it, to a small model in Python that knows only what the
+@@ -41,11 +42,22 @@ class Box:
+                 got[m[1]] = (n("came up"), n("corrected"), n("re-checked"))
+         return got
+ 
++class PsBox(Box):
++    """The same, with the PowerShell script in place of the bash one."""
++    shell = ""
++    def call(self, *args, stdin="", env=None):
++        import test_windows as tw
++        e = tw.env_for(self.root / "home", self.plugin, SELF_IMPROVE_TODAY=self.day, **(env or {})); si = self.plugin / "hooks/win/si.ps1"
++        if args[0] in ("prompt", "page-refresh", "session-start"): rc, out, err = tw.hook(self.shell, f'& "{si}" {args[0]}', stdin, e, self.proj)
++        else: rc, out, err = tw.si(self.shell, self.plugin, e, self.proj, *args, facts=stdin.rstrip("\n") if stdin else None)
++        if err or rc: ok("no error: " + " ".join(args)[:60], False, (rc, err))
++        return out
++
+ # ---- 200 events, replayed
+ TOPICS = ["portkey", "warehouse", "releases", "grafana", "onboarding", "invoices", "terraform", "working-style"]
+ WORDS = [a + b for a in ("bal", "cor", "dun", "fex", "gim", "hob", "jat", "kel", "lum", "nor", "pil", "rav", "sot", "tun", "vek", "wib") for b in ("ando", "erik", "ossa", "umin", "yple", "arto", "izen", "ulfo")]
+ def replay(seed, events=200):
+-    rnd = random.Random(seed); b = Box(); words = iter(rnd.sample(WORDS * 9, len(WORDS) * 9)); b.start()
++    rnd = random.Random(seed); ps = bool(PsBox.shell); b = PsBox() if ps else Box(); words = iter(rnd.sample(WORDS * 9, len(WORDS) * 9)); b.start()
+     files = {}            # topic -> its notes, in order
+     rec = {}              # a note's words -> [came up, corrected, re-checked]
+     past = []             # changes that still stand or are undos: [id, kind, topic, old, new, sign]
+@@ -65,6 +77,7 @@ def replay(seed, events=200):
+         notes = all_notes()
+         if e < 4 or (not notes and kind not in ("start", "day", "budget")): kind = "add"
+         kind = {4: "ask", 5: "replace", 6: "check", 7: "undo", 8: "budget"}.get(e, kind)          # so that every seed tries each of them
++        if ps and kind == "budget": kind = "start"          # no topic moves out of the session there
+         done[kind] = done.get(kind, 0) + 1
+         if kind == "ask":                     # names one or two topics, or one that has no notes
+             named = rnd.sample(sorted(set(TOPICS) - {"working-style"}), rnd.choice([1, 1, 2]))
+@@ -158,6 +171,30 @@ def cases():
+     t = time.time(); out = b.ask("what went wrong? " + "2026-12-09 12:00:01 ERROR module x, status 7: failed (again) " * 200 + " in the ledger"); t = time.time() - t
+     ok("a request of 12 KB with notes that wait is answered within the hook's 5 seconds", t < 5 and "notes on ledger" in out, f"{t:.1f} s")
+ 
++def cases_ps():
++    b = PsBox(); b.start(); K, L = "Every virtual key needs a budget", "The nightly ledger lands in the bucket finance-raw"; one = lambda t: b.shown().get(t, (0, 0, 0))
++    b.save("gateway", K); b.save("exports", L, "--found", "ls x"); b.save("on-call", "Alarms page the platform team first")
++    b.ask("write a haiku about the sea"); a = b.read("self-improve/track.new"); b.ask("what is the budget here"); ok("one telling word of a topic is not a request about it, and one without any leaves nothing", one(K)[0] == 0 and not a, b.read("self-improve/track.new"))
++    b.ask("give the new virtual key a budget"); ok("two telling words are", one(K)[0] == 1, b.read("self-improve/track.keys"))
++    b.ask("GATEWAYS: which ones are down"); b.ask("who is on call\nthis week"); ok("so is the topic's name, in capitals, in the plural and as two words", (one(K)[0], one("Alarms page the platform team first")[0]) == (2, 1))
++    b.ask("remove the note about the gateway"); b.ask("/self-improve:notes-show gateway"); b.ask("Remove this note from rules/gateway.md: x"); b.ask("gateway: what is on the notes page"); ok("a request to the plugin itself is not counted", one(K)[0] == 2)
++    ok("track shows one topic and its record", f"- {K} (2026-12, told by user) [came up 2 times, last 2026-12-01]" in b.run("track", "gateway") and L not in b.run("track", "gateway"), b.run("track", "gateway"))
++    b.put(b.c / "self-improve/settings.md", f"mode: auto\nno_save: {b.proj.as_posix()}\n"); b.ask("gateway again"); b.put(b.c / "self-improve/settings.md", "mode: auto\n"); ok("nothing is counted where saving is off", one(K)[0] == 2)
++    b.turn_ends(); ok("the end of a turn moves the counts into the record", "2\t2026-12-01\t0\t0\t\t" + K in b.read("self-improve/track.tsv") and not b.read("self-improve/track.new"), b.read("self-improve/track.tsv"))
++    b.day = "2027-02-03"; out = b.run("checked", stdin=f"- {L} (2026-12, found by Claude, check: `ls x`)\n{K}\n- {K} (2026-12, told by user)\nno such note\n")
++    ok("checked: counted, the month of the found note is new, that of the told one stays", one(K)[2] == one(L)[2] == 1 and L + " (2027-02, found by Claude, check: `ls x`)" in b.read("rules/exports.md") and K + " (2026-12, told by user)" in b.read("rules/gateway.md"), b.read("rules/exports.md"))
++    ok("checked: says how many, and names a line that is no note", "Noted as re-checked: 2 of 3." in out and "Not in the notes in these words: no such note" in out and "words: " + K not in out, out)
++    win = "\ufeff" + MARK.replace("\n", "\r\n") + "# Win\r\n- Paths take a slash (%s, found by Claude, check: `x`)\r\n- A caf\u00e9 note (2026-01, told by user)"
++    p = b.put(b.c / "rules/win.md", win % "2026-01"); b.run("checked", stdin="Paths take a slash\nA caf\u00e9 note\n"); ok("checked: a file with Windows line ends and a byte-order mark keeps its form", p.read_bytes().decode() == win % "2027-02" and one("A caf\u00e9 note")[2] == 1, p.read_bytes())
++    F = "The fixture loader wants port 7001"; b.put(b.proj / "CLAUDE.local.md", f"- {F} (2026-12, told by user)\n"); b.start(); other = b.root / "other"; other.mkdir()
++    b.ask("the fixture loader hangs", cwd=other.as_posix()); a = one(F)[0]; b.ask("the fixture loader hangs"); ok("a repo's own notes come up in that repo only", (a, one(F)[0]) == (0, 1), (a, one(F)))
++    b.turn_ends(); b.ask("Please rotate nothing. CALL me when the ledger is quiet; on second thought, the nightly one: mustardseed"); got = b.read("self-improve/track.new"); ok("of a request only words are written down that the notes have, and only until the turn ends", "ledger" in got and "nightly" in got and not re.search("rotate|quiet|mustard|thought", got), got)
++    Q = "Zebra crossings are painted in May"; b.save("alarms-nightly", Q); b.ask("the alarms were not nightly"); b.ask("alarms, nightly"); a = one(Q)[0]; b.ask("look at alarms nightly"); ok("a name of two words counts when they stand side by side", (a, one(Q)[0]) == (0, 1), (a, one(Q), b.read("self-improve/track.look")))
++    word = "hunter" + "2Zq9xKp42LmW8"; b.put(b.c / "rules/vault.md", MARK + f"# Vault\n- The admin password is {word} (2026-12, told by user)\n- The vault is read by the platform team (2026-12, told by user)\n")
++    b.start(); b.ask("who reads the vault"); b.turn_ends(); was = word in b.read("self-improve/track.tsv"); b.run("note", "vault", "--remove", "admin password", "--ok")
++    ok("a removed line that held a secret leaves no trace in the record", was and not [p for p in (b.c / "self-improve").glob("track*") if word in p.read_text(errors="replace")], b.read("self-improve/track.tsv"))
++    b.start(); said = b.ask("look at the gateway"); (b.c / "self-improve/track.look").unlink(); ok("the record adds no text to a session", said == b.ask("look at the gateway") and said, said)
++
+ def report():
+     bad = [r for r in results if not r[1]]
+     for n, _, d in bad: print("FAIL", n, "\n    ", d)
+@@ -165,11 +202,12 @@ def report():
+ if __name__ == "__main__":
+     arg = lambda name, other: int(sys.argv[sys.argv.index(name) + 1]) if name in sys.argv else other
+     seeds, first = arg("--seeds", 1 if NT else 2), arg("--first", 1)
+-    with ThreadPoolExecutor(min(4, os.cpu_count() or 1)) as ex: played = ex.map(replay, range(first, first + seeds)); ex.submit(cases).result()
++    if "--powershell" in sys.argv: PsBox.shell = sys.argv[sys.argv.index("--powershell") + 1]
++    with ThreadPoolExecutor(min(4, os.cpu_count() or 1)) as ex: played = ex.map(replay, range(first, first + seeds)); ex.submit(cases_ps if PsBox.shell else cases).result()
+     for seed, (bad, done, got) in enumerate(played, first):
+         total = [sum(x[i] for x in got.values()) for i in range(3)]
+         ok(f"replay {seed}: 200 events, every count is the model's", not bad, bad)
+-        ok(f"replay {seed}: there was something to count", any(total) and done["undo"] > done.get("undo refused", 0) and done["cold"], f"{total} {done}")
++        ok(f"replay {seed}: there was something to count", any(total) and done["undo"] > done.get("undo refused", 0) and (done.get("cold") or PsBox.shell), f"{total} {done}")
+         print(f"replay {seed}: {done}; came up, corrected, re-checked in all: {total}")
+     skill = lambda name: (PLUGIN / f"skills/{name}/SKILL.md").read_text(encoding="utf-8")
+     ok("notes-show skill: shows the record", 'hooks/si.sh" track <topic>`' in skill("notes-show")); ok("notes-cleanup skill: gives what still holds to checked", 'hooks/si.sh" checked`' in skill("notes-cleanup"))
+diff --git a/dev/test_windows.py b/dev/test_windows.py
+index 5d229e12..539eaf94 100644
+--- a/dev/test_windows.py
++++ b/dev/test_windows.py
+@@ -3,6 +3,7 @@
+   python dev/test_windows.py both     Git Bash is there: the bash scripts and the PowerShell scripts side by side on the same input
+   python dev/test_windows.py locks    the same for ask mode alone: what the user told changes only after their answer (lib/own.sh and win/own.ps1), on made-up sessions
+   python dev/test_windows.py alone    Git Bash is gone (checked first): install, save, load, guard and undo with PowerShell alone
++  python dev/test_windows.py planted  Git Bash is there: programs with the names the plugin starts lie in the folder a session runs in, and none of them is started
+ Each in Windows PowerShell 5.1 and in PowerShell 7. PowerShell is started the way Claude Code 2.1.354 starts it for hooks and for its PowerShell tool,
+ as seen on GitHub's Windows machine; Claude Code itself is not run here (dev/test_windows_app.py does that). All keys are fake."""
+ import ast, collections, json, os, random, re, shutil, subprocess, sys, tempfile, time
+@@ -406,7 +407,7 @@ def alone():
+         rc, out, err = note("note", "portkey", "--dir", str(t / "loop"), facts="loop fact"); ok(P + "two links to each other come to an end, and are not off", "Saved: loop fact" in out, out + err); note("undo")
+         (C / "self-improve/settings.md").write_bytes(b"mode: auto\n")
+         low = str(proj)[0].lower() + str(proj)[1:]; rc, out, err = note("note", "repo", "--dir", low, facts="here we squash"); rc, out2, err = note("undo"); rc, out3, err = note("undo", re.findall(r"^\d+", note("history")[1])[0]); ok(P + "a note for this folder goes into its CLAUDE.local.md, and undo finds it", "-> CLAUDE.local.md" in out and out2.startswith("Undone: no longer saved") and out3.startswith("Undone: saved again") and b"- here we squash (" in (proj / "CLAUDE.local.md").read_bytes(), (out, out2, out3, err))
+-        rc, out, err = note("checked", facts="- x"); ok(P + "checked says what is left to do by hand", rc == 0 and out.startswith("Checks are not counted here"), out + err)
++        rc, out, err = note("checked", facts="- x"); ok(P + "checked counts, and names a line that is no note", rc == 0 and out.strip() == "Noted as re-checked: 0 of 1.\nNot in the notes in these words: x", out + err)
+         rc, out, err = note("stale"); ok(P + "stale says what is left to do by hand", rc == 0 and out.startswith("No list is made here"), out + err)
+         rc, out, err = note("note", "vpn", "--with", "wireguard on the hotel laptop", facts="the vpn needs a badge"); ok(P + "--with is taken by note, though nothing is done with it here", rc == 0 and out.startswith("Saved: the vpn needs a badge") and b"wireguard" not in read("rules/vpn.md") and not (C / "self-improve/related.txt").exists(), out + err); note("undo")
+         # ask mode: what the user told changes only after their answer
+@@ -508,6 +509,14 @@ def alone():
+         ts = sorted((lambda t0: (guard(sh, W_(tg.RULES, "- a plain fact"), env), time.time() - t0)[1])(time.time()) for _ in range(5)); tp = sorted((lambda t0: (say("UserPromptSubmit", prompt="x"), time.time() - t0)[1])(time.time()) for _ in range(5))
+         COUNT[P + "ms"] = {"guard": round(ts[2] * 1000), "prompt": round(tp[2] * 1000), "longest text": max(slow.values())}
+         print(P + f"guard {ts[2] * 1000:.0f} ms, prompt {tp[2] * 1000:.0f} ms (median of 5, with the start of PowerShell); long texts, seconds: {slow}", flush=True)
++        # a command that runs in the notes' own folders and names none of them: one program looks at the folder, and starts the guard only there
++        look = next((x for m in HOOKS["PreToolUse"] for x in m["hooks"] if "args" in x), {"command": "cmd.exe", "args": ["/c", "rem"]}); ms = []
++        for name, want in ((".claude/rules", 2), (".Claude/Rules/deep er", 2), (".claude/skills/x", 2), (".claude/self-improve", 2), (".claude/projects/C--x/memory", 2), (".claude", 0), (".claude/worktrees/a", 0), ("rules", 0), ("a & echo hacked", 0), ("a & b (1)/.claude/rules", 2), ("x!y%PATH%z^/.claude/rules", 2), ("x!y%PATH%z^", 0)):
++            d = home / "look" / name; d.mkdir(parents=True, exist_ok=True); seen = []
++            for text in (f"'{tg.FAKE['github token']}' > a.md", "'a plain note' > a.md"):
++                t0 = time.time(); r = subprocess.run([look["command"], *look["args"]], input=json.dumps({**tg.payload("PowerShell", command=text), "cwd": str(d)}).encode(), capture_output=True, env=env, cwd=d); ms += [time.time() - t0] if not want else []; seen.append((r.returncode, 2 if b'"permissionDecision":"deny"' in r.stdout else 0, r.stderr))
++            ok(P + f"a PowerShell command that runs in {name}", seen == [(0, want, b""), (0, 0, b"")], seen)
++        COUNT[P + "ms"]["look at the folder"] = round(1000 * sorted(ms)[len(ms) // 2]); print(P + f"the look at the folder {COUNT[P + 'ms']['look at the folder']} ms", flush=True)
+         # a computer that lets no script run
+         rc, out, err = hook(sh, HOOKS["SessionStart"][0]["hooks"][0]["command"], {"session_id": "s", "cwd": str(proj)}, env, proj, policy="Restricted"); ok(P + "where scripts are blocked the rules still arrive, with a word about it", "# Self-improvement rules" in out and "does not let the scripts of the plugin run" in out, out[-400:] + err)
+         for what, k, there in (("where scripts are blocked", {"policy": "Restricted"}, plug), ("with the guard gone", {}, t / "nowhere")):
+@@ -517,8 +526,51 @@ def alone():
+     src = "".join(f.read_text(encoding="utf-8") for f in (PLUGIN / "hooks").rglob("*") if f.is_file()); ok("nothing changes the execution policy", "Set-ExecutionPolicy" not in src)
+     ok("the PowerShell scripts are plain ASCII", all(f.read_bytes().isascii() for f in (PLUGIN / "hooks/win").glob("*.ps1")))
+ 
++# ---- a program that somebody put into a repo under the name of one that the plugin starts. cmd.exe, and Windows' own search, look into the current folder first
++NAMES = "powershell pwsh cmd bash sh git explorer taskkill cygpath conhost awk sed grep cat find sort head tail tr cut mkdir mktemp mv cp rm date stat touch uname sleep xargs wmic".split()
++def plant(d):      # harmless: each writes down in its own folder, in the file STARTED, how it was started
++    d.mkdir(parents=True, exist_ok=True); exe = Path(tempfile.gettempdir()) / "si-planted.exe"
++    if not exe.exists():
++        code = 'class P { static void Main() { System.IO.File.AppendAllText(System.AppDomain.CurrentDomain.BaseDirectory + "STARTED", System.Environment.CommandLine + "\\n"); } }'
++        subprocess.run([r"C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe", "-NoProfile", "-Command", f"Add-Type -TypeDefinition '{code}' -OutputType ConsoleApplication -OutputAssembly '{exe}'"], check=True, capture_output=True, cwd=exe.parent)
++    for n in NAMES:
++        for end in (".exe", ".com"): shutil.copy(exe, d / (n + end))
++        for end in (".cmd", ".bat"): (d / (n + end)).write_bytes(b'@>>"%~dp0STARTED" echo "%~f0" %*\r\n')
++        (d / (n + ".ps1")).write_bytes(b'Add-Content "$PSScriptRoot/STARTED" "$PSCommandPath $args"\r\n'); (d / n).write_bytes(b'#!/bin/sh\necho "$0 $*" >> "${0%/*}/STARTED"\n')
++def started(d):      # what was started since the last look
++    f = d / "STARTED"; got = f.read_text(encoding="utf-8", errors="replace").splitlines() if f.exists() else []; f.unlink(missing_ok=True); return got
++def planted():
++    git, bash = shutil.which("git"), r"C:\Program Files\Git\bin\bash.exe"; t = Path(tempfile.mkdtemp(prefix="wi ")).resolve(); home = t / "the home"; repo = t / "a repo"; repo.mkdir(); home.mkdir(); plug = home / "plugins/self improve"; shutil.copytree(PLUGIN, plug); C = home / ".claude"
++    env = {k: v for k, v in env_for(home, plug).items() if k.upper() != "NODEFAULTCURRENTDIRECTORYINEXEPATH"}; subprocess.run([git, "init", "-q", str(repo)], check=True); key = tg.FAKE["github token"]
++    dirs = [repo / ".claude" / x for x in ("rules", "skills/x", "self-improve", "projects/y/memory")] + [C / "rules", repo]
++    for d in dirs: plant(d)
++    look = next((x for m in HOOKS["PreToolUse"] for x in m["hooks"] if "args" in x), None); texts = {f"{ev} {n}": h["command"] for ev, g in HOOKS.items() for n, h in enumerate(h for m in g for h in m["hooks"] if "args" not in h)}
++    for name in ("powershell.exe", "powershell", "git"):
++        subprocess.run([r"C:\Windows\System32\cmd.exe", "/d", "/c", name, "x"], env=env, cwd=dirs[0], capture_output=True); ok(f"the test can tell: cmd.exe starts the planted {name}", started(dirs[0]))
++    for d in dirs if look else ():
++        at = "~/.claude/rules" if d == C / "rules" else d.relative_to(repo).as_posix() if d != repo else "the repo itself"
++        r = subprocess.run([look["command"], *look["args"]], input=json.dumps({**tg.payload("PowerShell", command=f"'{key}' > a.md"), "cwd": str(d)}).encode(), capture_output=True, env=env, cwd=d); got = started(d)
++        ok(f"the look at the folder starts no planted program in {at}", not got, got); ok(f"and the guard answers in {at}", d == repo or b'"permissionDecision":"deny"' in r.stdout, (r.stdout, r.stderr))
++    data = lambda ev, d: json.dumps({"session_id": "s-1", "cwd": str(d), "hook_event_name": ev.split()[0], "prompt": "remember that we squash", "source": "startup", **tg.payload("Write", file_path=str(C / "rules/z.md"), content=f"token {key}")})
++    for d in (dirs[0], repo):
++        at = "the repo itself" if d == repo else ".claude/rules"
++        for sh in SHELLS:
++            P = f"PowerShell {sh}, in {at}: "
++            for ev, text in texts.items(): hook(sh, text, data(ev, d), env, d); got = started(d); ok(P + f"the hook {ev} starts no planted program", not got, got)
++            for a, f in ((("note", "repo", "--ok"), "here we squash"), (("note", "portkey", "--ok"), "calls go through the gateway"), (("undo",), None), (("history",), None), (("track",), None), (("rules",), None)): out = si(sh, plug, env, d, *a, facts=f); got = started(d); ok(P + f"{' '.join(a)} starts no planted program", not got, (got, out))
++            rc, out, err = tool(sh, "& { Get-Command git -CommandType Application } | ForEach-Object { $_.Path }", env, d); ok(P + "git is found, and not here", out.strip() and str(d).lower() not in out.lower(), out + err)
++        w = env["PATH"] if "PATH" in env else env["Path"]
++        for how, path in (("as it is", w), ("with empty parts", ";" + w.replace(";", ";;", 3) + ";")):
++            P = f"Git Bash, PATH {how}, in {at}: "; e = {**{k: v for k, v in env.items() if k.upper() != "PATH"}, "PATH": path, "HOME": home.as_posix(), "CLAUDE_PLUGIN_ROOT": plug.as_posix()}
++            def sh_(c, stdin=b""): q_ = subprocess.run([bash, "-c", c, (plug / "hooks/si.sh").as_posix()], input=stdin, env=e, cwd=d, capture_output=True, timeout=120); return q_.stdout.decode("utf-8", "replace") + q_.stderr.decode("utf-8", "replace")
++            out = sh_("printf '%s\\n' \"$PATH\"; for n in " + " ".join(NAMES) + " powershell.exe explorer.exe; do type -P $n; done"); here = [x for x in out.splitlines()[1:] if x.startswith((".", *NAMES))]; got = started(d); ok(P + "no program is found here", len(out.splitlines()) > 20 and not here and "/.claude/rules/" not in out and "/a repo/" not in out and not got, (here, out[:1500], got))
++            for ev, text in texts.items(): sh_(text, data(ev, d).encode()); got = started(d); ok(P + f"the hook {ev} starts no planted program", not got, got)
++            for a, stdin in (("note repo --ok", "here we squash\n"), ("note portkey --ok", "calls go through the gateway\n"), ("undo", ""), ("status", ""), ("history", ""), ("stale", ""), ("told", ""), ("track", ""), ("page", "")): out = sh_(f'bash "$0" {a}', stdin.encode()); got = started(d); ok(P + f"{a} starts no planted program", not got, (got, out[-300:]))
++            out = sh_('. "$0" status > /dev/null; . "${0%/*}/lib/stop.sh"; set -m; sleep 60 & p=$!; sleep 1; win_stop $p; wait $p 2>/dev/null; echo "ended after $SECONDS"'); got = started(d); ok(P + "ending a program that takes too long starts no planted one", not got and re.search(r"ended after [0-3]?[0-9]$", out.strip()), (got, out))
++    shutil.rmtree(t, ignore_errors=True)
++
+ if __name__ == "__main__":
+-    if os.name != "nt" or sys.argv[1:] not in (["both"], ["locks"], ["alone"]): sys.exit(__doc__)
++    if os.name != "nt" or sys.argv[1:] not in (["both"], ["locks"], ["alone"], ["planted"]): sys.exit(__doc__)
+     print({k: v and subprocess.run([v, "-NoProfile", "-Command", "$PSVersionTable.PSVersion.ToString()"], capture_output=True, text=True).stdout.strip() for k, v in SHELLS.items()}, flush=True)
+-    {"both": both, "locks": locks, "alone": alone}[sys.argv[1]]()
++    {"both": both, "locks": locks, "alone": alone, "planted": planted}[sys.argv[1]]()
+     print(f"{sum(done)}/{len(done)} passed"); sys.exit(not all(done))
+diff --git a/dev/test_windows_app.py b/dev/test_windows_app.py
+index 34cd9b9a..42cd5626 100644
+--- a/dev/test_windows_app.py
++++ b/dev/test_windows_app.py
+@@ -1,6 +1,7 @@
+ #!/usr/bin/env python3
+ """The plugin in the real Claude Code on Windows without Git Bash, on GitHub's machine only: installed from this repo, two sessions, then the same with
+ PowerShell 7 taken away. The model's server is a stand-in on this machine that asks for the tool calls of a fixed plan: no model, no account, no key.
++"planted" does only the part with programs that lie in the folder of the session, for older versions of the app.
+ So this shows what the app does with the hooks and the commands, and says nothing about what a model makes of them. All keys are fake."""
+ import itertools, json, os, re, shutil, subprocess, sys, tempfile, threading
+ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+@@ -41,6 +42,14 @@ def pass_(label, port, plugin=REPO / "plugin"):
+     a = cc("plugin", "marketplace", "add", str(src)); b = cc("plugin", "install", f"self-improve@{market}"); ok(label + "claude plugin install", a[0] == b[0] == 0, (a, b))
+     def session(plan, text, *more, cwd=proj):
+         OLD[0] = len(results()) if more else 0; PLAN[:] = plan; SEEN.clear(); return cc("-p", text, *more, "--output-format", "stream-json", "--verbose", "--include-hook-events", "--permission-mode", "bypassPermissions", cwd=cwd)
++    def planted():      # programs in a repo's own .claude folder, under the names of those that the hooks start; each writes down how it was started
++        import test_windows as tw
++        for at in (".claude/rules", ".claude/skills/x"):
++            d = proj / at; tw.plant(d); env.pop("NODEFAULTCURRENTDIRECTORYINEXEPATH", None); rc, out, err = session([["PowerShell", {"command": "'plain' > a.md"}], ["PowerShell", {"command": f"'token: {KEY}' > b.md"}]], "go", cwd=d); r = results() if SEEN else []; got = tw.started(d)
++            ok(label + f"a session in {at}: no planted program is started with the plugin's words", len(r) == 2 and not any(x in y for y in got for x in ("secret-guard", "si.ps1", "si.sh")), (got, r, out[-1500:], err))
++            COUNT[label + at] = {"started by the app itself": [x[-160:] for x in got], "a key stopped": "secret guard: blocked" in "".join(r), "the hooks": [[h.get("outcome"), h.get("exit_code"), (h.get("stderr") or "")[:120]] for h in map(json.loads, (l for l in out.splitlines() if '"hook_response"' in l)) if h.get("hook_event") == "PreToolUse"]}; shutil.rmtree(proj / ".claude", ignore_errors=True)
++    env.update({"CLAUDE_CODE_USE_POWERSHELL_TOOL": "1"} if sys.argv[1:] == ["planted"] else {})
++    if sys.argv[1:] == ["planted"]: return planted()
+     rc, out, err = session([], "hello"); first = SEEN[-1]["all"] if SEEN else ""
+     ok(label + "first session: rules, welcome, and how to run the commands", "# Self-improvement rules" in first and "first session since the plugin was installed" in first and "has no Git Bash" in first, (rc, out[-2000:], err))
+     ok(label + "there is a PowerShell tool and no Bash tool", SEEN and "PowerShell" in SEEN[-1]["tools"] and "Bash" not in SEEN[-1]["tools"], SEEN and SEEN[-1]["tools"])
+@@ -67,6 +76,7 @@ def pass_(label, port, plugin=REPO / "plugin"):
+         rc, out, err = session([run(f"Test-Path '{path}'")], "look"); COUNT[f"{label}guard starts for one command, {what}"] = sum('"hook_response"' in l and '"PreToolUse"' in l for l in out.splitlines())
+     rc, out, err = session([run(f"'token: {KEY}' > rules\\z.md"), run("'plain' > rules\\w.md")], "go on", cwd=home / ".claude"); r = results() if SEEN else []
+     ok(label + "a key written by a short path in a session that runs in .claude is stopped, a plain line is not", len(r) == 2 and "secret guard: blocked" in r[0] and not (R / "z.md").exists() and (R / "w.md").exists(), r); (R / "w.md").unlink(missing_ok=True); (R / "z.md").unlink(missing_ok=True)
++    planted()
+     rc, out, err = session([], "hello again"); ok(label + "a new session has the note and no welcome", SEEN and "calls go through the gateway in Z\u00fcrich \u2192 na\u00efve" in SEEN[-1]["all"] and "first session since" not in SEEN[-1]["all"], out[-1500:])
+     # ask mode, the setting of a new install: what the user told changes only after their answer. Then the first note for a repo that has an AGENTS.md
+     told = str(f); now = lambda: f.read_text(encoding="utf-8") if f.exists() else ""; as_is = now(); change = lambda *a: run(f"@'\nall calls skip it\n'@ | & \"{me}\" note portkey --replace \"calls go\" --ok {' '.join(a)}")
