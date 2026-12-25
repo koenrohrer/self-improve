@@ -3,15 +3,15 @@
 # ---------- Claude Code's own memory (auto memory) ----------
 own_memory() {  # own_memory DIR [TRANSCRIPT]: sets AM (on|off), AM_DIR (the folder for this repo), AM_N (entries), AM_WATCHED (yes|no)
   local dir="${1//\\//}" tp="${2:-}" f buf name c custom=""
-  local off='"autoMemoryEnabled"[[:space:]]*:[[:space:]]*false' where='"autoMemoryDirectory"[[:space:]]*:[[:space:]]*"(([^"\\]|\\.)*)"'
+  local on='"autoMemoryEnabled"[[:space:]]*:[[:space:]]*(true|false)' where='"autoMemoryDirectory"[[:space:]]*:[[:space:]]*"(([^"\\]|\\.)*)"'
   AM=on; AM_DIR=""; AM_N=0; AM_WATCHED=yes
-  case "${CLAUDE_CODE_DISABLE_AUTO_MEMORY:-}" in 1|true|TRUE|True|yes) AM=off ;; esac
   for f in "$D/settings.json" "$dir/.claude/settings.json" "$dir/.claude/settings.local.json"; do
     [ -f "$f" ] || continue
     buf="$(<"$f")" 2>/dev/null || continue
-    [[ $buf =~ $off ]] && AM=off
+    [[ $buf =~ $on ]] && { AM=on; [ "${BASH_REMATCH[1]}" = true ] || AM=off; }      # the later file wins, as it does in Claude Code
     if [[ $buf =~ $where ]]; then custom="${BASH_REMATCH[1]}"; custom="${custom//\\\\//}"; custom="${custom//\\//}"; fi
   done
+  case "${CLAUDE_CODE_DISABLE_AUTO_MEMORY:-}" in 1|true|TRUE|True|yes) AM=off ;; esac
   if [ -n "$custom" ]; then
     case "$custom" in "~"|"~/"*) custom="$H${custom#\~}" ;; esac
     AM_DIR="${custom%/}"; AM_WATCHED=no

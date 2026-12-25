@@ -1301,6 +1301,12 @@ ok("steer: a request that may state a fact still gets its line", out.startswith(
 rc, out, err = st.hook("prompt", prompt="/self-improve:home")
 ok("steer: a request to the plugin still gets its line", out.startswith("self-improve: this request is addressed to the plugin"), out)
 st.write("self-improve/settings.md", "mode: auto\nsteer: full\n")
+am = Box(); am.own_memory = True; (am.proj / ".claude").mkdir()
+for user, project, local, want in (("false", "true", None, "on"), ("true", "false", None, "off"), ("false", "true", "false", "off"), ("true", None, None, "on")):
+    for f, v in ((am.c / "settings.json", user), (am.proj / ".claude/settings.json", project), (am.proj / ".claude/settings.local.json", local)):
+        f.parent.mkdir(exist_ok=True); f.write_text(json.dumps({"autoMemoryEnabled": v == "true"} if v else {}))
+    rc, out, err = am.run("own-memory", str(am.proj)); ok(f"own memory: the settings file that is read last decides (user {user}, project {project}, local {local})", f"state: {want}\n" in out, out)
+rc, out, err = am.run("own-memory", str(am.proj), env={"CLAUDE_CODE_DISABLE_AUTO_MEMORY": "1"}); ok("own memory: the environment variable holds over a settings file that says true", "state: off\n" in out, out)
 rc, out, err = st.hook("prompt", prompt="why is the build slow today")
 ok("steer: full brings the line back on every prompt", out.startswith(QUIET) and "fuller rules" not in out, out)
 st.write("self-improve/settings.md", "mode: auto\nsteer: banana\n")
