@@ -12,8 +12,8 @@ The hook's line on every task with a second sentence raised Haiku 5.5 from 115 t
 
 | Longer plain tasks | Saved from, as released | Saved from, with the change of 310 |
 |---|---|---|
-| Got the line only through the change | 0 of 30 | **3 of 30** |
-| Get the same line from today's plugin too | 1 of 3 | 2 of 3 |
+| Got a line only through the change | 0 of 29 | **3 of 29** |
+| Got a line as released too | 1 of 4 | 2 of 4 |
 | Get no line | 0 of 3 | 0 of 3 |
 
 The other two (whole numbers, the index) got the same line, word for word, in both arms. There the difference of one is chance. The verdict of 310 stands. But the test was coarse: with 36 longer plain tasks for each arm, luck decides too much.

@@ -53,3 +53,19 @@ Trial seeds 1 to 9; counted seeds 3061, 3062 and 3063. Ubuntu 26.04 and macOS 15
 - A file overwritten in place by an older copy that keeps its old date (`cp -p`) shows neither a new date nor a changed folder. Bash does not see it until something else in that folder changes.
 - A value the plugin itself saved also stands in `history.md` and `log.md`. After a change by hand it stays there, and in the record made from the history; the scan names both files.
 - A turn that is broken off has no end: the next one cleans.
+
+## Result
+
+Counted once on 2026-12-25, v `83b9124f` ([run](https://github.com/koenrohrer/self-improve/actions/runs/51807362430)), all 15 jobs to their end:
+
+```
+condition 1: yes, values left in a track file: v 0 of 1530, r 1035 of 1530
+condition 2: yes, every value was in the record before it was taken out
+condition 3: NO, the end of a turn in which nothing changed, v less r, at most: ubuntu-26.04 bash 0.69 ms, macos-15 bash 2.38 ms, windows-2025 bash 19.87 ms, windows-2025 5.1 24.62 ms, windows-2025 7 48.24 ms; 2 wrong: windows-2025 7 3062: 41.02 ms | windows-2025 7 3063: 48.24 ms
+condition 4, the jobs of the checks: see the plan
+FAILED: 3
+```
+
+**Condition 3 did not hold: the change is not released.** In PowerShell 7 the end of a turn took 17.3, 41.0 and 48.2 ms longer, with 40 allowed. The other systems stayed within their limits. Conditions 1 and 2 held in every run. Condition 4, on the same plugin ([run](https://github.com/koenrohrer/self-improve/actions/runs/51804586253)): 57 of 58 jobs passed, and `docs` failed only over the excepted number of checks.
+
+**What this cannot show:** a real person's edit in a real editor, a real Windows laptop, and other sizes of notes: the time was taken with 24 topics of 12 notes. The time in PowerShell came from 15 pairs a run and scatters a lot from one machine to the next.

@@ -11,6 +11,7 @@ This list is built by `evals/experiments_page.py`.
 | | What was asked | Released |
 |---|---|---|
 | [310](300-399/E310-second-sentence.md) | Does Haiku keep more of what is said in passing when the hook asks about every task with a second sentence? | no |
+| [309](300-399/E309-in-the-next-repo.md) | Is what somebody said in one repo followed in the next, and more often than with Claude Code's own memory? | no |
 | [303](300-399/E303-kept-in-passing.md) | Is an instruction kept when it is given in passing, and more often than by Claude Code's own memory? | no |
 | [302](300-399/E302-say-when-a-note-helped.md) | The reply says when a note helped | no |
 | [301](300-399/E301-does-a-note-come-back.md) | Does a saved note come back when it is needed, and more often than with Claude Code's own memory? | no |

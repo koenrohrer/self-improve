@@ -149,7 +149,7 @@ Run on 2026-12-25 with the plugin of 0.2.136 (`0f8c3267`) and the harness of `ef
 
 The one-time wishes were never saved, also not the ten that got the line. The wrong save from a first task is the same message in both arms: "Use strict equality everywhere in the tests." It has no line, and one can read it as a rule; the two readers of the messages had not.
 
-**Looked at afterwards, by script; it changes nothing in the verdict:** two of the five (whole numbers, the index) are messages that get the same line from today's plugin, word for word, in both arms. As released one of these two was saved from, with the change both. So three of the five were caused by the change, all three on the 30 longer plain tasks that got the line only through it.
+**Looked at afterwards, by script; it changes nothing in the verdict:** two of the five (whole numbers, the index) are messages that get the same line from today's plugin, word for word, in both arms. As released one of these two was saved from, with the change both. So three of the five were caused by the change, all three on the 29 longer plain tasks that got a line only through it (a first version of this paragraph said 30; one of those had got the line about a repeated workflow as released too, and nothing was saved from it).
 
 **What was still lost with the change:** 6, all about how to work with the user. Five had the line, one had none.
 

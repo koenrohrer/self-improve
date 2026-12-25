@@ -15053,6 +15053,61 @@
    "started_again": 0,
    "decision": "more on Haiku, no difference shown on Sonnet; next is noticing such an instruction; nothing changed"
   },
+  "E309": {
+   "question": "is what somebody said in one repo followed in the next, and does a correction made there come back, more often than with Claude Code's own memory",
+   "sessions": 48,
+   "turns": 160,
+   "plugin": "0.2.136",
+   "models": [
+    "Claude Sonnet 5.6"
+   ],
+   "next_repo": {
+    "plugin": 29,
+    "own memory": 17,
+    "of": 32,
+    "scope said": {
+     "plugin": 16,
+     "own memory": 16,
+     "of": 16
+    },
+    "scope not said": {
+     "plugin": 13,
+     "own memory": 1,
+     "of": 16
+    }
+   },
+   "correction_back": {
+    "plugin": 16,
+    "own memory": 15,
+    "of": 16
+   },
+   "unchanged_rules_at_home": {
+    "plugin": 16,
+    "own memory": 16,
+    "of": 16
+   },
+   "carried_too_far": {
+    "plugin": 0,
+    "own memory": 0,
+    "of": 8
+   },
+   "pairs": {
+    "next_repo": {
+     "plugin more": 7,
+     "fewer": 0,
+     "of": 8,
+     "p": 0.0156
+    },
+    "correction_back": {
+     "plugin more": 1,
+     "fewer": 0,
+     "of": 8,
+     "p": 1.0
+    }
+   },
+   "started_again": 0,
+   "decision": "more in the next repo, no difference shown for corrections; nothing changed"
+  },
   "E310": {
    "question": "does Haiku keep more lasting instructions when the hook asks about every task with a second sentence, without saving more of what should not be kept",
    "sessions": 72,
