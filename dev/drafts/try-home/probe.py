@@ -22,7 +22,7 @@ class World:
     def dots(s): d = s.base / s.w(); d.mkdir(); s.c.rename(d / "claude"); link(s.c, d / "claude"); return d
     def conf(s, *part): d = s.base / "conf" / s.w(); (d / "x").mkdir(parents=True); (d / "x/settings.json").write_text(f"MARK-{SEED}\n"); s.env = {"CLAUDE_CONFIG_DIR": str(d)}; return {"it": d, "below": d / "x", "above": d.parent}[part[0]]
     def tree(s): git(s.c, "init", "-q"); git(s.c, "add", "settings.json"); git(s.c, "commit", "-qm", "x"); t = s.base / s.w(); git(s.c, "worktree", "add", "-q", str(t)); return t
-    def short(s): out = subprocess.run(["cmd", "/c", f'for %I in ("{s.c}") do @echo %~sI'], capture_output=True, text=True).stdout.strip() if NT else ""; return Path(out) if out and not out.lower().endswith(".claude") else None
+    def short(s): out = subprocess.run(f'cmd /c for %I in ("{s.c}") do @echo %~sI', capture_output=True, text=True).stdout.strip() if NT else ""; return Path(out) if out and not out.lower().endswith(".claude") else None
     def capitals(s): p = s.home / ".CLAUDE"; return p if p.exists() else None
     def side(s): d = s.project(s.home / ".claude-old"); return d
     def with_link(s): link(s.proj / ".claude", s.c); return s.proj
