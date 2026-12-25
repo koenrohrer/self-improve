@@ -12,6 +12,8 @@ def job(name, way, commits, first):
     seeds = COUNT[name] if way == "count" else "51 52 53" if name in ("try-home", "secret-brackets") else " ".join(str(first + i) for i in range(3))
     for a, b in ((r'(R_COMMIT: )"\w+"', rf'\1"{r}"'), (r'(V_COMMIT: )"\w+"', rf'\1"{v}"'), (r'(SEEDS: )"[\d ]+"', rf'\1"{seeds}"'), (r"\[SEEDS\]", f"[{seeds.replace(' ', ', ')}]"), (r"git archive( -o \S+)? R_COMMIT", rf"git archive\1 {r}"), (r"git archive( -o \S+)? V_COMMIT", rf"git archive\1 {v}"),
                  (r"SET: WORDS", "SET: " + ("counted" if way == "count" else "trial")), (r"PHRASES_FILE", f"phrases-{way}.json")): t = re.sub(a, lambda m, b=b: m.expand(b), t)
+    if name == "path-words":      # condition 8 is asked against the released version, as the plan says: only the job with the long log
+        head, long, rest = re.split(r"(?ms)(^  e295-long:.*?)(?=^  [\w-]+:|\Z)", t); assert long.count(r) == 1, long; t = head + long.replace(r, commits["released"]) + rest
     left = re.findall(r"\[SEEDS\]|\bWORDS\b|PHRASES_FILE|(?<![\$\w])[RV]_COMMIT(?!:)", t); assert not left, (name, left); assert v in t and seeds.split()[0] in t, name
     return t
 if __name__ == "__main__":

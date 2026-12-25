@@ -168,12 +168,20 @@ $ROpens = Rx '(?:[:=][ \t\n\r\f\v]{0,2}|[ \t\n\r\f\v](?:is|-)[ \t\n\r\f\v]|(?i:k
 function UnwrapRound([string]$t) {      # the same for a generated value that opens a round bracket behind ":", "=", "is", " - " or the name of a secret, as in the bash script
   if (-not $RWords.IsMatch($t)) { return $t }
   $out = New-Object Text.StringBuilder $t; $names = $RWords.Matches($t); $j = 0; $skip = " `t`n`r`f`v(".ToCharArray()
-  foreach ($m in $ROpens.Matches($t)) {
+  $all = $ROpens.Matches($t); $next = 0; $far = $false
+  while ($true) {
+    if ($far) {      # too far behind this name, and so is each bracket before the next name: the first one behind that is looked up by halves, for a step costs time and a long log has very many
+      $far = $false; if ($j + 1 -ge $names.Count) { break }
+      $stop = $names[$j + 1].Index; $hi = $all.Count
+      while ($next -lt $hi) { $k = ($next + $hi) -shr 1; $m = $all[$k]; if ($m.Index + $m.Length -gt $stop) { $hi = $k } else { $next = $k + 1 } }
+    }
+    if ($next -ge $all.Count) { break }
+    $m = $all[$next]; $next++
     # only a name on its own line or the one before counts, and the nearest one is the first to do so: most brackets of a long log are done with here
     while ($j + 1 -lt $names.Count -and $names[$j + 1].Index -lt $m.Index + $m.Length) { $j++ }
     $x = $names[$j]; if ($x.Index -ge $m.Index + $m.Length) { continue }
-    $k = $m.Index - $x.Index - $x.Length; if ($k -gt 600) { continue }
-    if ($k -gt 0) { $o = $t.Substring($x.Index + $x.Length, $k); $k = $o.IndexOf([char]10); if ($k -ge 0 -and $o.Substring($k).Trim($skip).Length -gt 8) { continue } }
+    $k = $m.Index - $x.Index - $x.Length; if ($k -gt 600) { $far = $true; continue }
+    if ($k -gt 0) { $o = $t.Substring($x.Index + $x.Length, $k); $k = $o.IndexOf([char]10); if ($k -ge 0 -and $o.Substring($k).Trim($skip).Length -gt 8) { $far = $true; continue } }
     $v = $m.Groups[1].Value; $at = $m.Index + $m.Length; $e = $t.IndexOfAny([char[]]'()', $at)
     if ($e -lt 0 -or $t[$e] -ceq '(' -or -not (Test-Generated $v '>')) { continue }
     $s = $x.Index; if ($s -and $t[$s] -ceq "`n") { $s++ }; if ($s) { $s = $t.LastIndexOf([char]10, $s - 1) + 1 }; $s = [Math]::Max($s, $at - 1000)      # from the line of that name on: only the last 200 letters count
