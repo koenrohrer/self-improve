@@ -1,6 +1,6 @@
 # Experiment 319, draft plan: two gaps in the secret guard, and the other bugs that the audit found in the plugin (row 81)
 
-It goes to `main` before the deciding run, which is judged once. The change is `variant.patch` in this folder, against `d9bdb275`: the version after the next one.
+It goes to `main` before the deciding run, which is judged once. The change is `variant.patch` in this folder, against `02f5c775`: the coming 0.2.138. Its plugin differs from `d9bdb275`, on which the trials ran, in the version number only.
 All passwords and keys here and in the probe are made up.
 
 ## What was wrong
@@ -21,13 +21,13 @@ First trial on GitHub's machines, seeds 11 and 12 (run 51840995944): conditions 
 one of two Macs (end of a turn 33 and 39 ms) and one of two Git Bash jobs (204 and 238 ms), and held in the others (37 and 37, 200 and 201 ms). The probe let both versions share a home folder, so the first of each
 pair did work that the second was spared. Since then each has a home of its own, and the times are compared pair by pair. No limit was changed.
 
-Second trial, seeds 13 and 14 (run 51842580088): every condition from 1 to 7 held in the jobs that were read, all but Windows with seed 13. The script checks beside it (run 51842580241) found two faults:
-saving a note no longer made an empty change log, which PowerShell does, and the line is back; and one new check called a script by a path that Git Bash does not take.
+Second trial, seeds 13 and 14 (run 51842580088): every condition from 1 to 7 held in all six jobs. The script checks beside it (run 51842580241) found two faults:
+saving a note no longer made an empty change log, which PowerShell does, and the line is back; and one new check called a script by a path that Git Bash does not take. Both passed in run 51844050880.
 
 ## The count
 
-`probe.py` on Windows (Git Bash, PowerShell 7 and 5.1), macOS and Linux, `d9bdb275` (r) against the change (v), through the hook as the app calls it. For each shell and seed: 14 settings files, 60 random
-passwords with a typed pair and the same 60 with a `\q`, 240 harmless lines (Windows paths and code), 32 shell commands. Seeds 31901 to 31903, which nobody has used. The script checks run beside it.
+`probe.py` on Windows (Git Bash, PowerShell 7 and 5.1), macOS and Linux, `02f5c775` (r) against the change (v), through the hook as the app calls it. For each shell and seed: 14 settings files, 60 random
+passwords with a typed pair and the same 60 with a `\q`, 240 harmless lines (Windows paths and code), 32 shell commands. Seeds 31901 to 31903, which nobody has used. The script checks run beside it, all of them, started by hand on the same commit.
 
 ## What follows, fixed beforehand
 

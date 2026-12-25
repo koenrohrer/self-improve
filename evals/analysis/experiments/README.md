@@ -11,19 +11,20 @@ This list is built by `evals/experiments_page.py`.
 | | What was asked | Released |
 |---|---|---|
 | [317](300-399/E317-a-repeat-becomes-a-skill-again.md) | Does a repeated request become a skill again, with the repair of the trial? | no |
+| [316](300-399/E316-three-names.md) | Does a session find the right note more often when the hook gives the three nearest topics? | no |
 | [315](300-399/E315-many-topics.md) | Is the right note still named when there are many topics, and where is it lost? | no |
 | [314](300-399/E314-the-session-s-own-commit.md) | The trial of a new skill knows the session's own commit again | no |
 | [312](300-399/E312-second-sentence-again.md) | The second try: does Haiku keep more of what is said in passing, without saving what the task itself changes? | no |
 | [311](300-399/E311-is-a-repeat-still-a-skill.md) | Do sessions still make a skill from a repeated request, now that it has to be tried first? | no |
 | [310](300-399/E310-second-sentence.md) | Does Haiku keep more of what is said in passing when the hook asks about every task with a second sentence? | no |
 | [309](300-399/E309-in-the-next-repo.md) | Is what somebody said in one repo followed in the next, and more often than with Claude Code's own memory? | no |
-| [307](300-399/E307-a-try-never-copies-the-users-own-folder-again.md) | A try of a new skill never copies ~/.claude, second attempt | no |
-| [305](300-399/E305-the-guard-looks-for-15-seconds.md) | The secret guard looks for up to 15 seconds, not 7 | no |
-| [304](300-399/E304-a-password-in-round-brackets-again.md) | A password in round brackets is caught, second attempt | no |
+| [307](300-399/E307-a-try-never-copies-the-users-own-folder-again.md) | A try of a new skill never copies ~/.claude, second attempt | 0.2.137 |
+| [305](300-399/E305-the-guard-looks-for-15-seconds.md) | The secret guard looks for up to 15 seconds, not 7 | 0.2.137 |
+| [304](300-399/E304-a-password-in-round-brackets-again.md) | A password in round brackets is caught, second attempt | 0.2.137 |
 | [303](300-399/E303-kept-in-passing.md) | Is an instruction kept when it is given in passing, and more often than by Claude Code's own memory? | no |
 | [302](300-399/E302-say-when-a-note-helped.md) | The reply says when a note helped | no |
 | [301](300-399/E301-does-a-note-come-back.md) | Does a saved note come back when it is needed, and more often than with Claude Code's own memory? | no |
-| [300](300-399/E300-the-plugins-own-saves-ask-for-the-sign.md) | The plugin's own saves ask for the guard's sign, and a damaged si.sh stops nothing | no |
+| [300](300-399/E300-the-plugins-own-saves-ask-for-the-sign.md) | The plugin's own saves ask for the guard's sign, and a damaged si.sh stops nothing | 0.2.137 |
 
 ## 200 to 299
 
@@ -31,8 +32,8 @@ This list is built by `evals/experiments_page.py`.
 |---|---|---|
 | [299](200-299/E299-what-the-user-said-last-counts.md) | What the user said last counts | no |
 | [298](200-299/E298-a-try-never-copies-the-users-own-folder.md) | A try of a new skill never copies ~/.claude | no |
-| [297](200-299/E297-a-guard-that-ends-without-having-looked.md) | A guard that ends without having looked counts as no answer | no |
-| [296](200-299/E296-a-skill-is-tried-in-a-large-project.md) | A new skill is also tried in a project of over 500 MB, and on Windows without Git Bash | no |
+| [297](200-299/E297-a-guard-that-ends-without-having-looked.md) | A guard that ends without having looked counts as no answer | 0.2.137 |
+| [296](200-299/E296-a-skill-is-tried-in-a-large-project.md) | A new skill is also tried in a project of over 500 MB, and on Windows without Git Bash | 0.2.137 |
 | [295](200-299/E295-a-path-says-nothing-about-the-key.md) | A path, an option or an earlier argument says nothing about the key behind it | no |
 | [294](200-299/E294-a-no-counts-however-the-record-is-read.md) | A no counts, however the record of the session is read | 0.2.136 |
 | [293](200-299/E293-an-id-inside-a-path.md) | An id inside a path says nothing about the key behind it | 0.2.136 |

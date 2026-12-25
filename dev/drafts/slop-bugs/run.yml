@@ -2,7 +2,7 @@ name: experiment 319      # BASE: the plugin that the patch was made against; th
 on:
   push:
     branches: ["ci/slop-bugs-319"]
-env: {PYTHONUTF8: "1", BASE: "d9bdb275"}
+env: {PYTHONUTF8: "1", BASE: "02f5c775"}
 jobs:
   probe:
     strategy:
