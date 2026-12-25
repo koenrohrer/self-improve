@@ -377,14 +377,20 @@ unwrap() { # unwrap TEXT: OUT = the text, and under it once more each generated 
 }
 unwrap_round() { # unwrap_round TEXT: adds to OUT the same for a generated value in round brackets that stands right behind ":", "=" or "is", "password: (Qw7h...)".
   # Elsewhere they hold a remark or the arguments of a call. Judged like a short value in <...>: "(none)", "(see 1Password)" and "(OPS-1234)" are no values.
-  local p v c b="(" at=0 a IFS='('      # b: the text up to this bracket, at: how long all before is
+  local p v c="" b="(" a named NAMED='pass|pwd|secret|token|key|credential|auth|verifier|salt|nonce|seed|(^|[^a-z])(pw|pat)'
+  shopt -s nocasematch; [[ $1 =~ $NAMED ]]; named=$?; shopt -u nocasematch; [ "$named" = 0 ] || return      # no name of a secret: no rule would look at the values, and in a long text each costs time
+  local IFS='('      # b: the text between the last bracket and this one, c: what stands before this one, 200 to 400 signs of it
   set -f; a=($1.); set +f; IFS=$' \t\n'
   for p in "${a[@]}"; do
     case $b in *[:=]|*[:=][[:space:]]|*[[:space:]]is[[:space:]])
       v=${p%%)*}
-      [ "$v" = "$p" ] || case $v in *[[:space:]\"\']*) ;; *[0-9]*) generated "$v" ">" && { c=${1:0:at-1}; [ "${#c}" -le 200 ] || c=${c:${#c}-200}; OUT+=$'\n'$c$v; } ;; esac ;;
+      [ "$v" = "$p" ] || case $v in *[[:space:]\"\']*) ;; *[0-9]*)
+        shopt -s nocasematch; [[ $c =~ $NAMED ]]; named=$?; shopt -u nocasematch
+        [ "$named" = 0 ] && generated "$v" ">" && { [ "${#c}" -le 200 ] || c=${c:${#c}-200}; OUT+=$'\n'$c$v; } ;; esac ;;
     esac
-    b=$p; at=$((at + ${#p} + 1))
+    [ "$b" = "(" ] && [ -z "$c" ] && c=$p || c+="($p"
+    [ "${#c}" -le 400 ] || c=${c:${#c}-200}
+    b=$p
   done
 }
 find_secret() { # find_secret <text>: sets KIND to the kind of secret found, or to nothing
