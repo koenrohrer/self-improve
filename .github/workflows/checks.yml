@@ -15,4 +15,4 @@ jobs:
       - shell: bash
         run: |
           for a in r:0f8c3267 b:1da845b9 v:9049d092; do mkdir ../${a%%:*} && git archive ${a##*:} plugin | tar -x -C ../${a%%:*}; done
-          for s in powershell pwsh; do for x in b v; do $s -NoProfile -ExecutionPolicy Bypass -File dev/drafts/look/where.ps1 ../r/plugin ../$x/plugin 1; done; done
+          for s in powershell pwsh; do $s -NoProfile -ExecutionPolicy Bypass -File dev/drafts/look/compiled.ps1 ../v/plugin 1; done
