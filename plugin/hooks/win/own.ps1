@@ -1,5 +1,7 @@
 # self-improve helper on Windows without Git Bash: ../lib/own.sh for PowerShell. In ask mode, what the user told changes only after their answer; what counts
 # as one is explained there. si.ps1 loads this file. Same questions in the same order as there, same words (dev/test_windows.py compares them).
+$O_TAG = '\A<(tick|channel|[a-z]+[-_][a-z_-]*)([ >]|\\[nrt])'      # OWN_TAG in own.sh
+function Own-No { return [regex]::Match([IO.File]::ReadAllText("$ROOT/hooks/lib/own.sh"), '(?m)^OWN_NO="([^"\n]*)"').Groups[1].Value }      # the words of a no, from there
 $O_S = '[ \t\n\r\f\v]'; $O_STR = '"((?>[^"\\]+|\\.)*)"'      # a blank, and a string in JSON
 function Has([string]$t, [string]$re, [int]$seconds = 3) { return (New-Object Text.RegularExpressions.Regex($re, 'IgnoreCase, CultureInvariant, Singleline', [TimeSpan]::FromSeconds($seconds))).IsMatch($t) }      # \z where the bash script has $. Out of time is an error, and that a refusal
 function Own-Line([string]$l) {      # told by the user, and not given to the team since: about such a line the team's word holds
@@ -8,7 +10,7 @@ function Own-Line([string]$l) {      # told by the user, and not given to the te
 function Own-Shown([string]$l) { $f = Fact $l; if (Test-Secret $f) { return '(not repeated: it looks like it holds a secret, or could not be checked)' }; return $f }
 function Own-Plain([string]$t) {      # its words, one space around each: a quote may differ in its commas. Only A to Z change to small letters, as in the bash script
   $t = $t.Replace('\n', ' ').Replace('\r', ' ').Replace('\t', ' '); foreach ($c in 65..90) { $t = $t.Replace([char]$c, [char]($c + 32)) }
-  $t = [regex]::Replace($t, '[ \t\n\r\f\v!-/:-@\[-`{-~]+', ' ').Trim(' '); if ($t) { return " $t " }; return ' '
+  $t = [regex]::Replace($t, '[ \t\n\r\f\v!-/:-@\[-`{-~\u2000-\u203f\u00b4\u02bc]+', ' ').Trim(' '); if ($t) { return " $t " }; return ' '
 }
 function Told-Words([string]$t) {      # the words worth looking for (told_words in si.sh)
   $stop = Shared 'TOLD_STOP'; $kw = @()
@@ -27,8 +29,13 @@ function Own-Said([string]$l) {      # of a tool's result only what the user sai
   $k = if ($l.Contains('"type":"tool_result","content":"')) { $l.IndexOf($x, [StringComparison]::Ordinal) } else { $m = [regex]::Match($l, '(\]|"is_error":[a-z]*|"tool_use_id":"[^"]*")(?=' + [regex]::Escape($x) + ')'); if ($m.Success) { $m.Index + $m.Length } else { -1 } }
   if ($k -lt 0) { return '' }; return '"allowed","text":"' + $l.Substring($k + $x.Length)
 }
-function Own-Talk([string]$sid) {      # TkN messages of the user's, TkLast the latest, TkSaid what was replied between the last two; TkQ and TkA the questions and answers when it came from the question dialog, TkAsk what was offered there, TkPick what was picked beside a reply of their own, TkNote the notes they added to their answers, and what they said since when they refused or allowed a tool; false without a record, and with TkBad when it cannot be read to its end: then what was read so far is no answer
-  $script:TkBad = $true; $script:TkN = 0; $script:TkLast = ''; $script:TkSaid = ''; $script:TkQ = @(); $script:TkA = @(); $script:TkAsk = ''; $script:TkPick = ''; $script:TkNote = ''; $said = New-Object Text.StringBuilder; $f = ''
+function Own-Queued([string]$l) {      # of a message typed while Claude works only the words, as OWN_QUEUED in own.sh
+  if (-not $l.Contains('"commandMode":"prompt"')) { return '' }
+  $k = $l.IndexOf(',"rendered":', [StringComparison]::Ordinal); if ($k -ge 0) { $l = $l.Substring(0, $k) }
+  $k = $l.LastIndexOf(',"prompt":', [StringComparison]::Ordinal); if ($k -lt 0) { return '' }; return '"queued":{"content":' + $l.Substring($k + 10)
+}
+function Own-Talk([string]$sid, [bool]$late = $false) {      # reads the record, and goes through it with Own-Turns; false without one, and with TkBad when it cannot be read to its end: then what was read so far is no answer
+  $script:TkBad = $true; $script:TkRows = @(); $f = ''
   try { $dirs = @()
   if ([IO.Directory]::Exists("$H/.claude/projects")) {
     $dirs = [IO.Directory]::GetDirectories("$H/.claude/projects"); [Array]::Sort($dirs, [StringComparer]::Ordinal)
@@ -38,23 +45,32 @@ function Own-Talk([string]$sid) {      # TkN messages of the user's, TkLast the 
   $rows = New-Object Collections.Generic.Queue[string]; $s = New-Object IO.FileStream($f, 'Open', 'Read', 'ReadWrite, Delete'); $size = $s.Length; $r = New-Object IO.StreamReader($s, (New-Object Text.UTF8Encoding($false)))      # Claude Code may be writing to it
   try {
     while ($null -ne ($l = $r.ReadLine())) {
-      $k = if ($l.Contains('"type":"user"')) { 0 } else { $l.IndexOf('"role":"assistant"', [StringComparison]::Ordinal) }
+      $u = $l.Contains('"type":"queued_command"'); $k = if ($u -or $l.Contains('"type":"user"')) { 0 } else { $l.IndexOf('"role":"assistant"', [StringComparison]::Ordinal) }
       if ($k -lt 0 -or ($k -gt 0 -and $l.IndexOf('"type":"text"', $k, [StringComparison]::Ordinal) -lt 0)) { continue }
       if ($l.Contains('"isSidechain":true') -or $l.Contains('"isMeta":true') -or $l.Contains('"isCompactSummary":true') -or $l.Contains('"type":"api-request-blob"')) { continue }      # the last one: newer records keep copies of earlier messages in between
+      $m = $l.IndexOf('"origin":{', [StringComparison]::Ordinal); if ($m -ge 0 -and -not $l.Contains('"tool_use_id"') -and $l -cnotmatch '"origin":\{[^}]*"kind":"human"') { continue }      # where the record says who sent a message, only a person's counts
+      if ($u -and -not $l.Contains('"toolUseResult":{"questions"')) { $l = Own-Queued $l; if (-not $l) { continue } }
+      if ($l.Contains('"type":"base64"')) { $l = [regex]::Replace($l, '"data":"[A-Za-z0-9+/=]*"', '"data":""') }      # of a picture nothing
       if ($l.Contains('"tool_use_id"') -and -not $l.Contains('"toolUseResult":{"questions"')) { $l = Own-Said $l; if (-not $l) { continue } }
       $rows.Enqueue($l); if ($rows.Count -gt 300) { [void]$rows.Dequeue() }
     }
     if ($s.Length -lt $size) { return $false }      # it got shorter meanwhile
   } finally { $r.Close() }
+  $script:TkRows = $rows.ToArray(); Own-Turns $late; $script:TkBad = $false; return $true
+  } catch { return $false }
+}
+function Own-Turns([bool]$late = $false) {      # after Own-Talk: TkN messages of the user's, TkLast the latest, TkSaid what was replied between the last two; TkQ and TkA the questions and answers when it came from the question dialog, TkAsk what was offered there, TkPick what was picked beside a reply of their own, TkNote the notes they added to their answers, and what they said since when they refused or allowed a tool (a no, when the message was not read to its end). TkQueued when the latest was typed while Claude worked; with $late such messages are none of their own: TkLate holds what they say behind the latest other one, and like a note it can only stop
+  $script:TkN = 0; $script:TkLast = ''; $script:TkSaid = ''; $script:TkQ = @(); $script:TkA = @(); $script:TkAsk = ''; $script:TkPick = ''; $script:TkNote = ''; $script:TkLate = ''; $script:TkQueued = $false; $said = New-Object Text.StringBuilder
   $sent = '\A(' + (Shared 'SENT') + '|.*' + (Shared 'SENT_END') + '\z)'; $sent = New-Object Text.RegularExpressions.Regex($sent, 'Singleline, CultureInvariant')      # by Claude Code or another session, not by the user
-  foreach ($l in $rows) {
+  foreach ($l in $script:TkRows) {
     $k = $l.LastIndexOf('"toolUseResult":{"questions"', [StringComparison]::Ordinal); if ($k -ge 0) { $l = $l.Substring($k) }
-    if ($l.Length -gt 6000) { $b = [Text.Encoding]::UTF8.GetBytes($l); if ($b.Length -gt 20000) { $l = [Text.Encoding]::UTF8.GetString($b, 0, 20000) } }
+    $cut = $false; if ($l.Length -gt 6000) { $b = [Text.Encoding]::UTF8.GetBytes($l); if ($b.Length -ge 20000) { $cut = $true; $l = [Text.Encoding]::UTF8.GetString($b, 0, 20000); $k0 = $l.Length - $l.TrimEnd('\').Length; if ($k0 % 2) { $l = $l.Substring(0, $l.Length - 1) } } }      # a backslash at the cut belongs to the next letter
+    $u = $l.StartsWith('"queued"', [StringComparison]::Ordinal)
     $q = @(); $w = @(); $o = ''; $p = ''; $n = ''; $l += '"'      # a long one is cut, and closed again
     # said with a no or a yes to a command, a file change or a plan: no message of its own, and like a note it can only stop
     if ($l.StartsWith('"refused"', [StringComparison]::Ordinal)) { $script:TkNote += ' no'; continue }
     if ($l.StartsWith('"allowed"', [StringComparison]::Ordinal)) {
-      $e = 0; foreach ($m in [regex]::Matches($l, "`"text`"$O_S*:$O_S*$O_STR", 'Singleline')) { $e = $m.Index + $m.Length; if ($m.Groups[1].Value -cnotmatch '\A<[a-z]+[-_][a-z_-]*>' -and -not $sent.IsMatch($m.Groups[1].Value)) { $script:TkNote += ' ' + $m.Groups[1].Value } }      # not what the app adds ("<system-reminder>...")
+      $e = 0; foreach ($m in [regex]::Matches($l, "`"text`"$O_S*:$O_S*$O_STR", 'Singleline')) { $e = $m.Index + $m.Length; if ($m.Groups[1].Value -cnotmatch $O_TAG -and -not $sent.IsMatch($m.Groups[1].Value)) { $script:TkNote += ' ' + $m.Groups[1].Value } }      # not what the app adds ("<system-reminder>...")
       if (-not $l.Substring($e).StartsWith('}]}', [StringComparison]::Ordinal)) { $script:TkNote += ' no' }; continue      # not closed behind the last one: it is cut, and may go on with a no
     }
     if ($l.Contains('"role":"assistant"')) { [void]$said.Append(' ' + [regex]::Match($l, "`"text`"$O_S*:$O_S*$O_STR", 'Singleline').Groups[1].Value); continue }
@@ -71,20 +87,22 @@ function Own-Talk([string]$sid) {      # TkN messages of the user's, TkLast the 
       $v = $v.Replace('[', ' ').Replace(']', ' '); if ($r) { $p = "$v "; $v = $r; $q = @(); $w = @() }; if ($n -and -not $v) { $v = ' ' }
     } else {
       $m = [regex]::Match($l, "`"content`"$O_S*:$O_S*$O_STR", 'Singleline'); $v = $m.Groups[1].Value; if ($m.Success -and $sent.IsMatch($v)) { continue }
+      if ($cut -and $m.Success -and $m.Index + $m.Length -eq $l.Length) { $n = ' no' }      # it is cut, and may go on with a no
       if (-not $m.Success) {      # in parts: what an editor adds ("<ide_opened_file>...") stands in front of the user's words
-        $by = $false
+        $by = $false; $e = 0
         foreach ($m in [regex]::Matches($l, "`"text`"$O_S*:$O_S*$O_STR", 'Singleline')) {
-          $a = $m.Groups[1].Value
-          if ($a -cmatch '\A<command-') { $v += $a } elseif ($a -cmatch '\A<') { } elseif ($sent.IsMatch($a)) { $by = $true } elseif ($by) { $n += " $a" } else { $v += $(if ($v) { ' ' }) + $a }      # what follows a part that was sent may belong to it: like a note it can only stop
+          $a = $m.Groups[1].Value; $e = $m.Index + $m.Length
+          if ($a -cmatch '\A<command-') { $v += $a } elseif ($a -cmatch $O_TAG) { } elseif ($sent.IsMatch($a)) { $by = $true } elseif ($by) { $n += " $a" } else { $v += $(if ($v) { ' ' }) + $a }      # what follows a part that was sent may belong to it: like a note it can only stop
         }
+        $a = $l.Substring($e); if ($cut -and (-not $a.Contains('}]') -or $a.Contains('"text":'))) { $n += ' no' }
         if (-not $v) { $script:TkNote += $n }
       }
     }
-    if ($v -eq '' -or ($v -cnotmatch '\A<command-' -and $v -cmatch '\A(<|\[Request interrupted|Caveat:|This session is being continued)')) { continue }
-    $script:TkN++; $script:TkLast = $v; $script:TkSaid = $said.ToString(); [void]$said.Clear(); $script:TkQ = $q; $script:TkA = $w; $script:TkAsk = $o; $script:TkPick = $p; $script:TkNote = $n
+    if ($v -cmatch '\A<[a-zA-Z/!]' -and $v -cnotmatch '\A<command-') { if ($v -cnotmatch $O_TAG) { $script:TkNote += " $v$n" }; continue }      # in tags of another kind it may be the user's: like a note it can only stop
+    if ($v -eq '' -or ($v -cmatch '\A(\[Request interrupted|Caveat:|This session is being continued)')) { continue }
+    if ($u -and $late) { $script:TkLate += "; $v$n"; continue }
+    $script:TkN++; $script:TkLast = $v; $script:TkSaid = $said.ToString(); [void]$said.Clear(); $script:TkQ = $q; $script:TkA = $w; $script:TkAsk = $o; $script:TkPick = $p; $script:TkNote = $n; $script:TkLate = ''; $script:TkQueued = $u
   }
-  $script:TkBad = $false; return $true
-  } catch { return $false }
 }
 function Own-Names([string]$t, [string]$l, [string]$file, [int]$want = 1) { return (Own-Uses $t $l $file) -ge $want }      # does TEXT use WANT telling words of the line or its topic (all there are, when fewer)?
 function Own-Uses([string]$t, [string]$l, [string]$file) {      # how many it uses, 9 for all
@@ -92,30 +110,65 @@ function Own-Uses([string]$t, [string]$l, [string]$file) {      # how many it us
   $t = Own-Plain $t; $n = @($kw | Where-Object { $t.IndexOf(" $_", [StringComparison]::OrdinalIgnoreCase) -ge 0 }).Count
   if ($n -eq $kw.Count) { return 9 }; return $n
 }
-function Own-Request([string]$l, [string]$file, [bool]$undo = $false, [string]$id = '') {      # does the user's latest message itself ask for the line to be changed, removed or taken back?
+function Own-Find([string]$t, [string]$re) { $m = [regex]::Match($t, $re, 'IgnoreCase, CultureInvariant, Singleline'); if ($m.Success) { return $m }; return $null }
+function Own-Blanks([string]$re) { $b = '[\x20\t\n\r\f\v]'; return $re.Replace(' *', "$b*").Replace(' ', "$b+") }      # a blank in the pattern: one or more of any kind
+function Own-Nay([string]$t, [string]$l, [bool]$change = $false) {      # does TEXT, what stands behind a request of the user's, take it back? See own_nay in own.sh
+  $f = Fact $l; $t = $t.Replace((Own-Json $f), ' ') -creplace '\\[nrt]', ';' -creplace '\u2014| - ', ';'
+  $ap = '[^a-z\s]{1,3}'; $is = '(is|are|was|were)'; $more = '( any *more| any longer| now| today| here| at all)'; $it = '(it|that|this|they|which|(the|that|this|our|my) [a-z_-]+( [a-z_-]+)?)'
+  $no = "(\A|[^a-z])($((Own-No).Replace(' ', '[^a-z]{1,4}'))|[a-z]+n${ap}t)([^a-z]|\z)"
+  if ($change) { return Has $t (Own-Blanks "(\A|[.,;:!?])[^a-z]*((actually|oh|hm+|sorry|and|but|or|ok|okay|please)[^a-z]+)*(((no|nope|nah|wait|stop|cancel|never *mind|don${ap}t|do not)( please| thanks)? *([.,;!]|\z))|((keep|leave|don${ap}t (change|touch|do)) (it|that|this|the note)([^a-z]|\z)))|second thought|chang(ed|ing) my mind|hold on|forget it") }
+  if (-not (Has $t $no)) { return $false }
+  $why = "($it(${ap}s|${ap}re| $is) (no longer|not|never)|$it (${is}n${ap}t|(does|do)n${ap}t|does not|do not)|(it )?(is )?no longer) (true|right|correct|used|valid|relevant|accurate|current|up to date|in use|so|the case|apply|hold|exist|matter)$more*|(we|i|they) ((don${ap}t|do not) (use|have|run|need)( it| that| this| them)?$more+|no longer (use|have|run|need)( it| that| this| them)?)|$it(${ap}s| is) (no longer needed|not needed$more+)|$it(${ap}s| is| was) not [^\s]*[0-9][^\s,;.]*( but [^\s]*[0-9][^\s,;.]*)?|(please )?(just )?(keep|leave|(don${ap}t|do not) (touch|change|remove|delete)) (all )?(the )?(rest|others|other (ones|notes|lines)|everything else)( alone| unchanged| untouched| in place| as (it|they) (is|are|was|were))*"
+  $why = "(\A|[.,;:!?()]| (because|since|as|cause|and) ) *((and|because|since|as|so|sorry|but) )*($why) *(\z|[.,;:!?()]| (and|so|thanks) )"
+  $re = New-Object Text.RegularExpressions.Regex((Own-Blanks $why), 'IgnoreCase, CultureInvariant, Singleline', [TimeSpan]::FromSeconds(3))
+  for ($n = 0; $n -lt 9 -and ($m = $re.Match($t)).Success; $n++) { $t = $t.Substring(0, $m.Index) + ';' + $t.Substring($m.Index + $m.Length) }
+  $k = $t.IndexOfAny('.,;:!?'.ToCharArray()); $a = if ($k -ge 0) { $t.Substring(0, $k) } else { $t }      # up to the first stop those that the line has as well are none
+  if (Has $t.Substring($a.Length) $no) { return $true }
+  $re = New-Object Text.RegularExpressions.Regex($no, 'IgnoreCase, CultureInvariant, Singleline', [TimeSpan]::FromSeconds(3))
+  while (($m = $re.Match($a)).Success) {
+    if (-not (Has $f ('(\A|[^a-z])' + [regex]::Escape($m.Groups[2].Value) + '([^a-z]|\z)'))) { return $true }
+    $a = $a.Substring(0, $m.Index) + ' , ' + $a.Substring($m.Index + $m.Length)
+  }
+  return $false
+}
+function Own-Request([string]$l, [string]$file, [string]$undo = '', [string]$id = '') {      # does the user's latest message itself ask for the line to be changed, removed or taken back? With "back" for UNDO: for one that was removed to come back
   if ($script:TkNote) { return $false }      # with a note beside it, it is judged as an answer
   $m = $script:TkLast; if ($m.Length -gt 2000) { $m = $m.Substring(0, 2000) }
   $verb = '(remove|delete|drop|correct|update|change|replace|reword|fix|forget|undo|revert)'; $no = '(not|never|cannot|without|if|unless|whether|why|how|what|explain|nobody|stop|avoid|(do|does|did|wo|would|should|could|ca|is|was)n[^a-z ]{0,3}t)'
+  $r = 0; $page = $false; $x = $null; $S = "$O_S+"; $back = $undo -ceq 'back'
+  if ($back) {
+    $verb = $verb.TrimEnd(')') + '|restore|bring|put|get|take|give)'; $it = "(that|it|this|(the|that|this|my)$S(last$S)?(one|change|note|line|removal|deletion|edit))"
+    $bare = "(\A|[^a-z])((undo|revert|restore)$S$it($O_S*([.,;!?\\]|\z)|$S(please|again|now)([^a-z]|\z))|(bring|put|get|take|give|want|need|have)$S((me|us)$S)?$it${S}back([^a-z]|\z))"; $named = "(\A|[^a-z])((undo|revert|restore)$S|(bring|put|get|take|give|want|need|have)$S([^.;!?]*$O_S)?back([^a-z]|\z))"
+  }
   $ask = "\A$O_S*((and|but|so|hey|wait)(,|$O_S)+)?(why|when|who|how|what|which|where|did|do|does|have|has|had|was|were|is|are|should|shall)$O_S"
   if ((Has $m "(\A|[^a-z])$no(,|$O_S)([^.;!?]*$O_S)?$verb") -or (Has $m $ask)) { return $false }      # "don't ever delete ...", "why did you delete ...?"
   if ($m.Contains('?') -and -not (Has $m "(can|could|would|will)$O_S+(you|we)$O_S+((please|also|just)$O_S+)*$verb$O_S") -and -not (Has $m "\A$O_S*((please|ok|okay)(,|$O_S)+)*$verb$O_S")) { return $false }
-  if (Has $m "\A$O_S*((please|pls|ok|okay|no|actually)(,|$O_S)+)*(undo|revert|forget|take)($O_S+(that|it|this|the${O_S}last$O_S(one|change|thing|note)))?($O_S+back)?[ \t\n\r\f\v.!]*\z") {
-    if ($undo -and -not $id) { return $true }
-    $at = ''; $last = @()
-    foreach ($h_ in (Lines $HIST)) {      # every line of the latest save
-      if ($h_.StartsWith('@', [StringComparison]::Ordinal)) { $x = $h_.Split(' ')[0]; if ($x -cne $at) { $last = @() }; $at = $x } elseif ($h_.StartsWith('+', [StringComparison]::Ordinal)) { $last += $h_.Substring(1) }
-    }
-    if ($last -ccontains $l) { return $true }
-    $script:WHY = 'For "undo that" run the undo command. If they mean this line, they have to say so.'; return $false
+  # r: 3 for a bare "undo that", 1 for a change by its number, 2 when they have to name the line
+  if ($x = Own-Find $m "\A$O_S*((please|pls|ok|okay|no|actually)(,|$O_S)+)*(undo|revert|forget|take)($O_S+(that|it|this|the${O_S}last$O_S(one|change|thing|note)))?($O_S+back)?[ \t\n\r\f\v.!]*\z") { $r = 3 }
+  elseif ($id -and ($x = Own-Find $m "(\A|[^a-z])(undo|revert)$O_S+([a-z]+$O_S+){0,3}$id([^0-9]|\z)")) { $r = 1 }
+  elseif ($back -and ($x = Own-Find $m $bare)) { $r = 3 }
+  elseif ($back -and ($x = Own-Find $m $named)) { $r = 2 }
+  elseif ($x = Own-Find $m "\A$O_S*(Remove${O_S}this${O_S}note${O_S}from|Change${O_S}this${O_S}note${O_S}in)$O_S") { $r = 2; $page = $true }      # copied from the notes page: the path, the line, and to change it the new wording
+  elseif (($x = Own-Find $m "(\A|[^a-z])(remove|delete|drop|correct|update|change|replace|reword|fix)$O_S+(the|that|this|my|your)$O_S+([^ \t\n\r\f\v]+$O_S+){0,3}note([^a-z]|\z)") -or ($x = Own-Find $m "(\A|[^a-z])forget$O_S+(that|this|it|about|the|what|my)([^a-z]|\z)")) { $r = 2 }
+  if (-not $r) { return $false }
+  $rest = $script:TkLast.Substring($x.Index + $x.Length)
+  if ($page -and ($k = $rest.IndexOf('.md: ', [StringComparison]::Ordinal)) -ge 0) { $rest = $rest.Substring($k + 5) }
+  if ((Own-Nay $rest $l ($page -and (Has $m "\A$O_S*c"))) -or ($script:TkLate -and (Own-Nay $script:TkLate $l))) { return $false }      # they have thought better of it
+  if ($r -eq 2) { return Own-Names $m $l $file }
+  if ($r -eq 1 -or ($undo -and -not $id)) { return $true }
+  $at = ''; $last = @(); $sign = if ($back) { '-' } else { '+' }
+  foreach ($h_ in (Lines $HIST)) {      # every line of the latest save
+    if ($h_.StartsWith('@', [StringComparison]::Ordinal)) { $x = $h_.Split(' ')[0]; if ($x -cne $at) { $last = @() }; $at = $x } elseif ($h_.StartsWith($sign, [StringComparison]::Ordinal)) { $last += $h_.Substring(1) }
   }
-  if ($id -and (Has $m "(\A|[^a-z])(undo|revert)$O_S+([a-z]+$O_S+){0,3}$id([^0-9]|\z)")) { return $true }
-  if ((Has $m "\A$O_S*(Remove${O_S}this${O_S}note${O_S}from|Change${O_S}this${O_S}note${O_S}in)$O_S") -or
-      (Has $m "(\A|[^a-z])(remove|delete|drop|correct|update|change|replace|reword|fix)$O_S+(the|that|this|my|your)$O_S+([^ \t\n\r\f\v]+$O_S+){0,3}note([^a-z]|\z)") -or
-      (Has $m "(\A|[^a-z])forget$O_S+(that|this|it|about|the|what|my)([^a-z]|\z)")) { return Own-Names $m $l $file }
-  return $false
+  if ($last -ccontains $l) { return $true }
+  $script:WHY = 'For "undo that" run the undo command. If they mean this line, they have to say so.'; return $false
+}
+function Own-Wants([string]$l, [string]$file) {      # Own-Request, after Own-Talk, and once more with what was typed while Claude worked as an addition to the message before
+  if (Own-Request $l $file) { return $true }; if (-not $script:TkQueued) { return $false }
+  Own-Turns $true; $r = Own-Request $l $file; Own-Turns; return $r
 }
 function Own-Tie([string]$l, [string]$file) {      # of a dialog with several questions, the answer to the one that names the line best, and those where a no counts: see own_tie
-  $all = $script:TkLast; $every = $script:TkPick + $all + $script:TkNote; if ($script:TkQ.Count -lt 2) { return $all, $every }
+  $all = $script:TkLast; $every = $script:TkPick + $all + $script:TkNote + $script:TkLate; if ($script:TkQ.Count -lt 2) { return $all, $every }
   $f = Own-Plain (Fact $l); $tie = ''; $no = ''; $best = 2; $o = @(); $more = 'them|they|these|those|both|either|neither|all|any|every|everything|anything|nothing|none|rest|other|others|first|second|third|last|previous|above|notes|lines|changes'
   $at = $f.Trim(' ').Split(' ').Count -ge 3 -and @($script:TkQ | Where-Object { (Own-Plain $_).Contains($f) }).Count -gt 0
   if ($at) { foreach ($d in $RULES, $COLD) { if ([IO.Directory]::Exists($d)) { $names = [IO.Directory]::GetFiles($d, '*.md'); [Array]::Sort($names, [StringComparer]::Ordinal); foreach ($n in $names) { foreach ($x in (Lines $n)) { if ($x.StartsWith('- ', [StringComparison]::Ordinal) -and (Fact $x) -cne $x.Substring(2)) { $o += Own-Plain (Fact $x) } } } } } }      # the saved notes
@@ -126,9 +179,9 @@ function Own-Tie([string]$l, [string]$file) {      # of a dialog with several qu
     if ($u -ne 10) { foreach ($k in $o) { if ($k.Trim(' ').Split(' ').Count -ge 3 -and ($j = $q.IndexOf($k, [StringComparison]::Ordinal)) -ge 0) { $q = $q.Substring(0, $j) + ' ' + $q.Substring($j + $k.Length); $x = $true } } }
     if (-not $x -or $q -cmatch " (it|its|that|this|same|one|ones|sure|really|$more) " -or $n -cmatch " ($more) " -or -not $script:TkAsk.Contains("`"label`":$a") -or (Own-Names "$q $n" $l $file)) { $no += " $a" }
   }
-  return $(if ($tie) { $tie.Replace('[', ' ').Replace(']', ' ') } else { $all }), $(if ($at -and -not $script:TkNote) { $no.Replace('[', ' ').Replace(']', ' ') } else { $every })
+  return $(if ($tie) { $tie.Replace('[', ' ').Replace(']', ' ') } else { $all }), $(if ($at -and -not $script:TkNote) { $no.Replace('[', ' ').Replace(']', ' ') + $script:TkLate } else { $every })
 }
-function Own-Asked([string]$answer, [string]$sid, [string]$l, [string]$file, [bool]$undo = $false, [string]$id = '') {      # has the user agreed to a change of the line? If not, WHY says what is missing
+function Own-Asked([string]$answer, [string]$sid, [string]$l, [string]$file, [string]$undo = '', [string]$id = '') {      # has the user agreed to a change of the line? If not, WHY says what is missing
   $aye = '(yes|yep|yeah|yup|ok|okay|sure|ja|oui|si|agreed|go ahead|do it|do that|please (do|change|replace|remove|delete|update))'; $said = Own-Plain $answer
   $ask = 'End your reply with a Proposed: line that gives the old text and the new one, say what speaks for it, and wait. After their yes run the command again with --answer "<their words>".'
   $script:WHY = "They have not been asked. $ask"
@@ -139,6 +192,12 @@ function Own-Asked([string]$answer, [string]$sid, [string]$l, [string]$file, [bo
     if (-not [IO.File]::Exists("$SI/fails/$sid.at")) { $script:WHY = "No session with the id $sid is known here. Run it again with --session and the id of this session."; return $false }
     return $said -cne ' '
   }
+  if (Own-Judge $said $l $file $undo $id) { return $true }
+  if (-not $script:TkQueued) { return $false }      # typed while Claude worked: it may only add to the message before, which then still counts
+  $w = $script:WHY; Own-Turns $true; if (Own-Judge $said $l $file $undo $id) { return $true }
+  $script:WHY = $w; return $false
+}
+function Own-Judge([string]$said, [string]$l, [string]$file, [string]$undo, [string]$id) {      # for Own-Asked, with its $aye and $ask
   if (Own-Request $l $file $undo $id) { return $true }
   if ($said -ceq ' ' -or $script:TkN -le 1) { return $false }
   $tie, $no = Own-Tie $l $file; $last = Own-Plain $tie; $no = Own-Plain $no; $all = $no
@@ -149,7 +208,7 @@ function Own-Asked([string]$answer, [string]$sid, [string]$l, [string]$file, [bo
   if (-not $last.Contains($said)) { $script:WHY = "--answer has to be words from their latest message. If that message was no answer to this, they have not been asked. $ask"; return $false }
   foreach ($w in 'problem', 'worries', 'objection', 'objections') { if ($no.StartsWith(" no $w", [StringComparison]::Ordinal)) { $no = $no.Substring(4 + $w.Length) } }
   $k = $no.IndexOf(' why not ', [StringComparison]::Ordinal); if ($k -ge 0) { $no = $no.Substring(0, $k) + ' ' + $no.Substring($k + 9) }
-  if (Has $no ' (no|nope|nah|not|don t|dont|do not|never|stop|wait|keep|leave|stay|stays|unchanged|cancel|skip|except|but|nein|nicht|kein|keine|lass|bleibt|non|pas) ') {
+  if (Has $no " ($(Own-No)) ") {
     $script:WHY = 'Their latest message says no to something, and it cannot be told to what. Ask about this line alone, and wait.'
     if (-not (Has $no '\A (yes|yep|yeah|yup|ok|okay|sure|ja|oui|si|agreed|go ahead) ') -or (Has $no '\A [a-z]+ (no|nope|nah|not|don t|dont|do not|never|stop|wait|keep|leave|cancel|skip|nein|nicht) ')) { return $false }
     if (Has $no ' (no|not|don t|dont|do not|never|keep|leave|except|but|skip) ([a-z]+ )?((it|that|this|them|these|those) |\z)') { return $false }      # no to "it" or "that": to what?
@@ -159,6 +218,7 @@ function Own-Asked([string]$answer, [string]$sid, [string]$l, [string]$file, [bo
   if (-not (Has $last "\A $aye ") -and ($script:TkNote.Contains('?') -or ($tie.Contains('?') -and -not (Has (Own-Plain $tie.Substring($tie.LastIndexOf('?') + 1)) "\A $aye ")))) {      # a question is no yes, unless one stands beside it
     $script:WHY = 'Their latest message is a question, not an answer. Answer it, ask about this line again, and wait.'; return $false
   }
+  if ($script:TkQueued -and -not (Has $last "\A $aye ")) { $script:WHY = 'Their latest message was typed while you worked, and it is no yes. Ask about this line, and wait.'; return $false }
   if (Own-Names $script:TkSaid $l $file 2) { return $true }
   # or they name it themselves, and say what is to happen: "yes, and change my GATEWAY_URL line too"
   if (-not $tie.Contains('?') -and (Has $last ' (yes|yep|ok|okay|sure|ja|oui|si|change|replace|correct|update|remove|delete|drop|fix|forget) ') -and (Own-Names $last $l $file 2)) { return $true }
@@ -242,7 +302,7 @@ function Ok-Read([string]$sid) {      # once for Ok-Given
   foreach ($l in (Lines "$SI/fails/$sid.asks")) {
     if ($l -ceq '=') { $o.n++; $o.yes = $false; $o.just = $new.Count -gt 0; $o.old += $new; $new = @() } elseif ($l -ceq 'yes') { $o.yes = $true } elseif ($l.StartsWith('+', [StringComparison]::Ordinal)) { $new += $l.Substring(1) }
   }
-  if (Own-Talk $sid) {
+  if (Own-Talk $sid $true) {
     $k = $script:TkSaid.IndexOf('self-improve is installed.', [StringComparison]::Ordinal)      # the welcome speaks of saving, and proposes nothing
     $o.talk = $true; $m = $script:TkLast; if ($o.yes) { $m = [regex]::Replace($m, '(?s)([.!?;][ \t\n\r\f\v\\]|[Bb]y the way|[Bb]tw).*\z', '') }      # of a marked message only its first sentence
     $o.msg = Own-Plain $m; $o.said = Own-Plain $(if ($k -ge 0) { $script:TkSaid.Substring(0, $k) } else { $script:TkSaid })
@@ -253,8 +313,8 @@ function Ok-Read([string]$sid) {      # once for Ok-Given
 function Ok-Given([string]$fact, $o) {      # may this new fact be written? Otherwise WHY says what is missing
   $script:WHY = 'The user has not agreed to this yet: end your reply with the Proposed line, wait, and run this again with --ok after their yes.'
   if (-not $o.sid) { $script:WHY = 'Run it again with --session and the id of this session.'; return $false }
-  foreach ($p in $o.old) { if (Ok-Same $fact (Own-Plain $p)) { return $true } }
   if ($o.bad) { $script:WHY = Shared 'OWN_UNREAD'; return $false }
+  foreach ($p in $o.old) { if (Ok-Same $fact (Own-Plain $p)) { return $true } }
   if (-not $o.talk) {
     if ($o.yes) { return $true }; if ($o.n) { return $false }
     if ([IO.File]::Exists("$SI/fails/$($o.sid).at")) { return $true }      # an app without a prompt hook: nothing can be known there
@@ -319,7 +379,7 @@ function Own-Edit([string]$json) {      # the reason to refuse the call in the h
       if (Own-Late) { return $late }
       if (Own-Has $text $(if ($q) { Own-Straight $l '"' } else { $l })) { continue }
       if ($null -eq $talk) { $talk = $sid -and (Own-Talk $sid) }
-      if ($talk -and (Own-Request $l ($name -creplace '\.md\z', ''))) { continue }
+      if ($talk -and (Own-Wants $l ($name -creplace '\.md\z', ''))) { continue }
       return "not written. Ask mode is on, and the user told you this line of $name, which would be changed or lost: `"$(Own-Shown $l)`". It changes only after their answer. If they have not been asked, end your reply with a Proposed: line that gives the old text and the new one, and wait. If they have agreed, use the note command of the capture-knowledge skill with --replace or --remove, --ok and --answer `"<their words>`". Other lines of the file can still be edited."
     }
   }

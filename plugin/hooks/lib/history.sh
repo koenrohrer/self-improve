@@ -65,11 +65,16 @@ mode_undo() {  # undo [ID] [--session ID] [--answer WORDS]: take back one change
   [[ $HGONE == *" $want "* ]] && { echo "Not undone: change $want has been taken back already."; note_unlock; return 0; }
   for i in "${ids[@]}"; do                               # all of the command or nothing: every line it wrote has to be there still
     [[ ${HOLD[$i]}${HADD[$i]} == *"(not repeated:"* ]] && { echo "Not undone: the old line of change $want was not kept, because it looked like it held a secret or could not be checked for one."; note_unlock; return 0; }
+    undo_file "${HWHERE[$i]}"
+    # in ask mode a session takes back what the user told, or that it was taken out, only when they said so. Typed by the user in a terminal, there is no session
+    if [ "$mode" = ask ] && [ -n "$sid${CLAUDE_CODE_SESSION_ID:-}${CLAUDECODE:-}" ] && ! own_line "${HADD[$i]}" && own_line "${HOLD[$i]}"; then
+      own_asked "$answer" "$sid" "${HOLD[$i]}" "${name%.md}" back "$given" || { own_shown "${HOLD[$i]}"; echo "Not undone: the user told you this line, it was taken out since, and in ask mode it comes back only when they say so: \"$FT\" ($shown). $WHY"; note_unlock; return 0; }
+      undo_file "${HWHERE[$i]}"
+    fi
     [ "${HOP[$i]}" = remove ] && continue
-    undo_file "${HWHERE[$i]}"; read_lines "$f"; k=0
+    read_lines "$f"; k=0
     for line in "${L[@]}"; do [ "$line" = "${HADD[$i]}" ] && k=1; done
     [ "$k" = 1 ] || { fact_text "${HADD[$i]}"; echo "Not undone: \"$FT\" is not in $shown any more as it was saved. It was changed or removed since; history shows what came after change $want."; note_unlock; return 0; }
-    # in ask mode a session takes back what the user told only when they said so. Typed by the user in a terminal, there is no session
     if [ "$mode" = ask ] && [ -n "$sid${CLAUDE_CODE_SESSION_ID:-}${CLAUDECODE:-}" ] && own_line "${HADD[$i]}"; then
       undo_file "${HWHERE[$i]}"
       own_asked "$answer" "$sid" "${HADD[$i]}" "${name%.md}" undo "$given" || { own_shown "${HADD[$i]}"; echo "Not undone: the user told you this line, and in ask mode it goes only when they say so: \"$FT\" ($shown). $WHY"; note_unlock; return 0; }
