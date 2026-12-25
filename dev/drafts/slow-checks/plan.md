@@ -1,7 +1,7 @@
 # Experiment 308, draft plan: the guard on text full of quotes, and a trial that ends without a word (rows 74 and 75)
 
 It goes to `main` before the deciding run, which is judged once. The looks below are not that run. The change is `variant.patch` in this folder,
-against the plugin of `side/next-join` (2686f013).
+against the plugin of `side/next-join` (a63a89c1; it fits 2686f013 too).
 
 ## What was seen before
 
