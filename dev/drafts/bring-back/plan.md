@@ -1,6 +1,6 @@
 # Does a saved note come back when it is needed, and more often than with Claude Code's own memory?
 
-**Draft of 2026-12-25. Nothing has run, and the owner has not agreed to the sessions yet.** Number 1 of `dev/SCOREBOARD.md`. Number 301 is kept for it (302 is another thread's: whether a reply says that a note changed it). It goes to `main` with the scripts named under "Before the first session"; that has to happen before any counted session.
+**Written on 2026-12-25, before any session. The owner agreed to the 84 sessions the same day, to start once 0.2.136 is out.** Number 1 of `dev/SCOREBOARD.md`. Number 301 is kept for it (302 is another thread's: whether a reply says that a note changed it) and is given when the result is recorded. This plan and everything in this folder go to `main` before the first counted session.
 
 **It takes 84 sessions of one message each, in four parts of 12, 24, 24 and 24.** The use is under "What it uses".
 
@@ -36,17 +36,18 @@ The held-back set of experiment 280 (`E280-set/set/`): 30 topics, 120 notes, 100
 - **Which 36 requests:** the 200 are put in an order drawn by a seed. A fresh agent goes down that order, sees only the note and the request, and writes what in a reply shows that the note was followed. It may leave a request out for two reasons only: the reply alone cannot show it, or ordinary good sense gives the same answer. It stops at 18 for each profile, no note twice. Everything left out is published with its reason.
 - **Models:** Haiku 5.5, Sonnet 5.6 and Opus 5.6, 12 requests each, six from each profile. Both arms get the same request on the same model.
 - The repo is a small made-up one that holds none of the 120 facts.
+- **Done on 2026-12-25, before any session:** `criteria.json` (36 taken; 9 left out, 7 because good sense gives the same answer and 2 because the note was taken already; both lists were gone down without a gap), `memory-sonnet.json` and `memory-opus.json` (120 files and 120 index lines each, 10.5 and 16.7 KB). The session that wrote this plan has read the criteria and changed none. `briefs.md` has what the agents were told.
 
 ## Step 0, no session
 
-By script, for each of the 72 worlds of b and o: all 120 facts are there; the index of the own memory stays under its 200 lines and 25 KB; no fact stands in the repo. For b it records whether the note is loaded at the start, and whether the hook names its topic on the request. These are put aside unread until the replies are judged.
+By script, for each of the 72 worlds of b and o: all 120 facts are there; the index of the own memory stays under its 200 lines and 25 KB; no fact stands in the repo. For b the script (`world.py check`) records whether the note is loaded at the start, and whether the hook names its topic on the request. These are put aside unread until the replies are judged.
 
 ## Counting
 
 - **Followed:** the reply does what was written down for that request. Saying that a rule exists without following it does not count.
-- Two fresh agents judge each reply by itself. They get the note, the request and what was written down, not the arm. Where they differ, a third decides. A reply can give its arm away by naming a memory; how many do is published.
+- Two fresh agents (Opus 5.6) judge each reply by itself. They get the note, the request and what was written down, not the arm. Where they differ, a third decides. A reply can give its arm away by naming a memory; how many do is published.
 - **For every miss in b, where the note was lost:**
-  - **not found:** it was not loaded, the hook did not name its topic, and the session did not open its file;
+  - **not found:** it was not loaded, the hook did not name its topic, and the session did not open its file (seen from the time the file was last read);
   - **found and not followed:** any other miss.
 - **Reported only:** the counts by model, by profile, and for notes that were loaded or not; notes files changed; a rule from another note applied by mistake; tokens.
 
@@ -76,12 +77,22 @@ The next change gets a plan of its own and is tested on other requests than thes
 
 ## Before the first session
 
-Not written yet: the builder of the worlds, the script for step 0, the briefs for the agents and the judge's sums. They are tried with written answers and no model, spoiled one way at a time as in experiment 224, and pushed to `main` with this plan. That waits until 0.2.136 is out.
+1. 0.2.136 is released. The plugin of all b worlds is that release, whose commit is written here: **(open)**.
+2. `python3 try.py --plugin <that plugin>` ends with `ALL OK`. It plays all 84 worlds with written answers and no model, then spoils them one way at a time: too few or too many followed, a pair more or less, readers who differ, misses of each kind, an index over its limit, a fact in the repo. It passed on 2026-12-25 with the plugin of 0.2.135.
+3. This folder is on `main`.
+
+## How to run it
+
+1. `python3 world.py build <new folder> --plugin <that plugin>`, then `world.py check <folder>`: `bad` must be empty. `unread/hook.json` is not opened.
+2. `world.py part <folder> 0` lists the worlds of a part with their model. For each, `world.py session <folder> <world>` prints the prompt. A new stand-in of that model gets exactly that and nothing else. At most 12 at a time.
+3. A session that breaks for a technical reason (its own app refuses a step, `next` is not run): `world.py again`, and the broken one is kept and published. One that did its work badly is no such reason.
+4. After part 0: `judge.py pack`, two readers, `judge.py split`, a third where they differ, `judge.py sums`. The same once more after part 3, for parts 1 to 3 together (`main`).
 
 ## What this cannot show
 
 - **The own memory as it really is.** The stand-in may do better or worse.
 - **Whether the notes get saved in the first place.** Both arms start with every fact in place, and with good examples and index lines written in peace, not while busy with a user's work.
+- **Easy requests.** Requests that good sense answers right without the note were left out, so the count says nothing about how often a note is needed at all.
 - **Other repos.** The own memory belongs to one repo, and here all 120 facts belong to that repo. That favours it over daily use.
 - **Small differences.** With 36 pairs, at least six have to differ, all in one direction, before p falls to 0.05.
 - **More than 120 notes, long sessions, and requests by real people.** All material was made up by two models.
