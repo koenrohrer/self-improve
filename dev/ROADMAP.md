@@ -554,6 +554,7 @@ step behind its own experiment with the plan committed first:
      Experiment 312: the second try of 310, with a sentence against saving what the task itself changes; 86 instead of 66 of 96 kept, 1 instead of 0 of 96 saved wrongly; passed, for a later version.
      Experiment 314: the trial of a new skill knows the session's own commit again; made-up skills all judged right, 0 of 12 real skills kept; not released: condition 6 failed; next: 317, with sessions.
      Experiment 315: is the right note still named with many topics; by script 1,004 of 1,600 with thirty, 953 with sixty; nothing changed; next: the three nearest topics where the hook names nothing (316).
+     Experiment 317: a repeated request becomes a skill again with the repair of 314; 11 of 12 sessions, 11 needed; passed, for the version after the next one; the repair decided three of them.
      Next: the undo history and the split of `si.sh` (items 15 and 16 of `dev/IMPROVEMENTS.md`); then an experiment on
      what a session does with a line of the user's that the repo contradicts (29 of 108 first replies
      proposed replacing it, 2 of 108 replaced it without asking in ask mode); then an experiment on reading a check's script

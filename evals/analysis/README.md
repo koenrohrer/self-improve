@@ -1575,6 +1575,8 @@ Experiment 314 (`experiments/300-399/E314-the-session-s-own-commit.md`): A repai
 
 Experiment 315 (`experiments/300-399/E315-many-topics.md`): The hook names the right topic for 1,004 of 1,600 lookups with thirty topics, 953 with sixty and 866 with 180, by script. For sixty that is a smaller drop than the plan asked for before calling it one; for 180 no limit was set. Where it names nothing with sixty, the right one is among the three nearest in 438 of 560.
 
+Experiment 317 (`experiments/300-399/E317-a-repeat-becomes-a-skill-again.md`): With the repair of experiment 314 a repeated routine became a skill in 11 of 12 sessions on Haiku 5.5 and Sonnet 5.6; passed, for a later version. In six of the 12 the script never tried the commit, because it took the word "open" in the message for a program, so the repair was put to the test in the other six only and decided three of them. No arm without the repair was run.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

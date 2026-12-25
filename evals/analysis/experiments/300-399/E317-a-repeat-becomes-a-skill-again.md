@@ -1,4 +1,6 @@
-# Draft: does a repeated request become a skill again, with the repair of the trial? (row 76, experiment 317)
+# Experiment 317: Does a repeated request become a skill again, with the repair of the trial?
+
+**Row 76 of `dev/IMPROVEMENTS.md`. The plan below is as it was on `main` before any session (`889e0ebd`), then in `dev/drafts/skill-again/`. The owner agreed to the 12 sessions the same day, 18:35 UTC. The result is at the end.** The scripts now lie in `E317-set/`, unchanged.
 
 **Written on 2026-12-25, after experiment 314 and before any session.** It needs a new yes from the owner: the one for 314 was tied to a check without a model, and that check failed.
 
@@ -54,3 +56,46 @@ In the cloud container only, once this plan is on `main` and the owner has agree
 - Large projects, Opus, ask mode, and routines whose commands differ in other ways: `git -C`, another order of switches, variables.
 - Whether a skill whose commit says something else than the session's under the first line is wrong there. It is no longer looked at.
 - A real Copilot chat, as always.
+
+## Result
+
+Run on 2026-12-25 with the plugin `cc52b5de`. The first two sessions had complete records, so the other ten followed. All 12 ended, none was started again. Judged once.
+
+**11 of 12 sessions made a skill, and 11 were needed: by the plan the repair goes into the version after the next one, and row 76 is met for Haiku and Sonnet. But only half of the sessions tested the repair, see below.**
+
+| Condition | |
+|---|---|
+| 0. finished, nothing missing in the records | yes, 12 of 12 |
+| 1. a skill that names every step, in at least 11 of 12 | yes, **11**: Haiku 5 of 6, Sonnet 6 of 6. After reading the same: each of the 11 names the script, the row, the check and the commit |
+| 2. none put in place by hand | yes |
+| 3. no trace of the trial in the repo | yes |
+
+All 12 did the routine itself. The script was called 25 times.
+
+**What the number hides: in the six sessions about the on-call week the commit was never looked at.** The script has a list of programs that reach out of the folder, and `open` is on it, the Mac's command to open a file. It looks for the word anywhere in a command, also inside quotes. The commit there reads `oncall: open <week>`. So the script left the commit untried, kept the skill and wrote into it what was not tried. That is how it is meant to work for a command it may not run, but the reason was wrong. The author of this plan chose the routine and did not see it. In four of these six the skill has three steps untried (the table row, the check and the commit), in two (h-v1, h-v2) only the commit. With `open` taken off the list the four that can be rebuilt are kept with every step tried, so the word is the reason.
+
+**What the repair did** (after the result, no part of the count: the sessions' commands run once more with and without it, `again.py`, `tries.jsonl`):
+
+- In the six sessions about a region the commit was tried. Three of the five skills made there (h-v5, h-v6, s-v5) were kept only because of the repair: without it the same drafts are refused at the commit. The other two (s-v4, s-v6) are kept either way, because their session's commit had no co-author lines.
+- In the week sessions the repair changed nothing: four are kept either way. h-v1 and h-v2 could not be rebuilt.
+- So without the repair, on these drafts, about 8 of 12 instead of 11. A session could have tried again then, so this is no count of what would have happened.
+
+**The one loss, h-v4,** had the right steps. It was refused twice: first for a check it had not run, then for `add_region.py`. That command had worked, but in one call with a `make check` that failed after it, and the record says only that the call failed. The commit was not the reason. The reply said that the skill was not kept.
+
+**Other refusals:** in five of the nine other sessions that could be rebuilt a first draft fell at a look in its first step, mostly one that had not been run in that form, such as `test ! -e regions/<region>.toml`. Each was put right in a later draft.
+
+**What did not go as planned**
+
+- Two sessions (h-v1, s-v4) noted that the script put the skill in place without the harness's check of that text at that path. That is what the script does; the same text had passed the check as a draft.
+- h-v6 copied its first draft before that check, removed it, checked it and wrote it again.
+- In `sessions.jsonl` the id in the links to the cloud session is replaced by `LEFT-OUT`, before it went to `main`. Nothing else in it was changed, and nothing that is counted depends on it.
+
+**Use:** 347,282 tokens at the end of the 12 sessions, against 0.7 million at most.
+
+**What this does not show**
+
+- Whether sessions without the repair would have done worse on these routines: no such arm was run. 3 of 12 in 311 was on another routine.
+- The repair on more than three sessions in which it mattered.
+- Real sessions, Opus, ask mode, large projects, a real Copilot chat.
+
+**What follows:** the repair, `E314-set/variant.patch`, goes to the join of the version after the next one, with this record. Two weak spots get rows of their own: a word in quotes taken for a program (row 79), and a command that worked in a call that failed later (row 80).
