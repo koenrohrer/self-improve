@@ -495,7 +495,8 @@ mode_try_skill() {  # try-skill NAME [--with input=value]... [--next] [--ok] [--
         late) notes+=("step $((n + 1)), \`${k%%$'\n'*}\`: it was stopped after $TRY_SECS seconds") ;;
         *) if [ "$RC" = 1 ] && [ -z "$OUT" ] && [ "$changed" = 0 ] && try_looks "$k"; then :      # a look beforehand that found nothing
            elif [ "${#notes[@]}" -gt 0 ]; then notes+=("step $((n + 1)), \`${k%%$'\n'*}\`: it failed, and a step before it was not tried")
-           elif try_excused || { [ -e "$TRY_DIR/calm" ] && [[ $a =~ git\ .*(log|show)|COMMIT_EDITMSG ]] && WHY="it failed, and the commit had another message in the copy"; } || { [ -e "$TRY_DIR/partial" ] && WHY="it failed, and a part of the project, which is over 500 MB, was not in the copy"; }; then notes+=("step $((n + 1)), \`${k%%$'\n'*}\`: $WHY")
+           elif [ -e "$TRY_DIR/calm" ]; then notes+=("step $((n + 1)), \`${k%%$'\n'*}\`: it failed, and the commit had another message in the copy")
+           elif try_excused || { [ -e "$TRY_DIR/partial" ] && WHY="it failed, and a part of the project, which is over 500 MB, was not in the copy"; }; then notes+=("step $((n + 1)), \`${k%%$'\n'*}\`: $WHY")
            else unproven "$OUT" && OUT="(its output looked like it held a secret, or could not be checked, and is left out)"; bad="step $((n + 1)), \`$a\`, ended with $RC in a fresh copy: ${OUT//$'\n'/ / }"; break 2; fi ;;
       esac
     done

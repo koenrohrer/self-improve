@@ -86,10 +86,9 @@ function Try-Both([string]$a) {      # as Try-Rows, with the skill's own folder 
   if (-not $all.torn) { for ($i = 0; $i -lt $all.rows.Count; $i++) { $all.rows[$i].run = [string]$real.rows[$i].text } }
   return $all
 }
-function Try-Calm([string]$c) {      # with "a-message" in place of a commit's message, as try_calm in lib/try-commit.sh: what is run then is looked through anew
-  $text = '^([\s\S]*?\bgit +commit [^;&|"''`$\r\n]*(?:-[aqs]*m|--message)[ =]*)(?:@''\r?\n[\s\S]*?\r?\n''@|''(?:[^'']|'''')*''|"[^"$`]*")'
-  while ($c -cmatch $text) { $c = $Matches[1] + 'a-message' + $c.Substring($Matches[0].Length) }
-  return $c
+function Try-Calm([string]$c) {      # a step that is nothing but one commit, with "a-message" for its message; '' for anything else. As try_calm in lib/try-commit.sh
+  if ($c -cmatch '^((?:git +add(?: +[A-Za-z0-9_./-]+)+ *(?:&&|;|\r?\n) *)?git +commit(?: +-[aq]+)* +-[aq]*m) *(?:"[^"$`\r\n\u2018-\u201f]*"|''[^''\r\n\u2018-\u201f]*'') *\z') { return $Matches[1] + ' a-message' }
+  return ''
 }
 function Try-Mask([string]$c) { return Try-Own ([regex]::Replace($c, '<[a-z][A-Za-z0-9 _-]*>', $TRY_IN)) $TRY_OWN }
 
@@ -552,7 +551,7 @@ function Invoke-Try {      # try-skill NAME [--with input=value]... [--next] [--
       foreach ($k in $s.does) {
         $a = $k; foreach ($g in $given) { $i = $g.IndexOf('='); $a = $a.Replace('<' + $g.Substring(0, $i) + '>', $g.Substring($i + 1)) }
         $say = "step $($n + 1), ``$($k.Split([char]10)[0])``"; $all = Try-Both $a; $run = $all; $no = if ($k -match "$TRY_IN|$TRY_OWN") { 'it has a word in it that the script needs itself' } elseif ($all.torn) { 'it could not be taken apart' } else { Try-Out $all }
-        if ($no -and $k -notmatch "$TRY_IN|$TRY_OWN") { $c = Try-Calm $a; if ($c -cne $a) { $c = Try-Both $c; if (-not $c.torn -and -not (Try-Out $c)) { $no = ''; $run = $c; [IO.File]::WriteAllText("$($TRY.dir)/calm", '') } } }
+        if ($no -and $k -notmatch "$TRY_IN|$TRY_OWN") { $c = Try-Calm $a; if ($c) { $c = Try-Both $c; if (-not $c.torn -and -not (Try-Out $c)) { $no = ''; $run = $c; [IO.File]::WriteAllText("$($TRY.dir)/calm", '') } } }
         if ($no -and ($no -cnotmatch ' was not found, so ' -or -not $ran)) { $notes += "${say}: $no"; continue }      # a file that is not there may be a slip of the pen: what the session ran says so
         if (-not $ran) { if (@($all.rows | Where-Object { -not (Try-Looks $_) }).Count) { $notes += "${say}: there is no record of what this session ran"; continue } }
         else {
@@ -576,7 +575,8 @@ function Invoke-Try {      # try-skill NAME [--with input=value]... [--next] [--
         if ($r.rc -ceq 'late') { $notes += "${say}: it was stopped after $($TRY.seconds) seconds"; continue }
         if ($r.rc -eq 1 -and -not $r.out -and -not $changed -and -not @($all.rows | Where-Object { -not (Try-Looks $_) }).Count) { continue }      # a look beforehand that found nothing
         if ($notes.Count) { $notes += "${say}: it failed, and a step before it was not tried"; continue }
-        $no = Try-Excused $r.all; if (-not $no -and [IO.File]::Exists("$($TRY.dir)/calm") -and $a -match 'git .*(log|show)|COMMIT_EDITMSG') { $no = 'it failed, and the commit had another message in the copy' }; if ($no) { $notes += "${say}: $no"; continue }
+        if ([IO.File]::Exists("$($TRY.dir)/calm")) { $notes += "${say}: it failed, and the commit had another message in the copy"; continue }
+        $no = Try-Excused $r.all; if ($no) { $notes += "${say}: $no"; continue }
         $o = $r.out; if ($o -and (Test-Secret $o)) { $o = '(its output looked like it held a secret, or could not be checked, and is left out)' }
         $bad = "step $($n + 1), ``$a``, ended with $($r.rc) in a fresh copy: $($o.Replace('\', '/').Replace("$($TRY.dir)/", ''))"; break
       }
