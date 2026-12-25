@@ -374,11 +374,12 @@ function ConvertTo-JsonText([string]$t) {      # TEXT as the inside of a JSON st
   $t = $t.Replace('\', '\\').Replace('"', '\"').Replace("`t", '\t') -creplace '[\x00-\x1f\x7f]', ' '
   return $t.Replace('<', '\u003c')
 }
-function Test-GuardOff {      # the user's switch in settings.md
+function Test-GuardOff {      # the user's switch in settings.md, read as Setting in si.ps1 reads it: the last line wins, and one behind a "#" is none
   foreach ($h in $env:HOME, $env:USERPROFILE) {
     if (-not $h) { continue }
-    $f = "$h/.claude/self-improve/settings.md"
-    try { if ([IO.File]::Exists($f)) { foreach ($l in [IO.File]::ReadAllLines($f)) { if ($l -match "^[^a-z]*secret_guard$WS*:$WS*off$WS*\z") { return $true } } } } catch { }      # cannot be read: the guard stays on
+    $f = "$h/.claude/self-improve/settings.md"; $v = ''
+    try { if ([IO.File]::Exists($f)) { foreach ($l in [IO.File]::ReadAllLines($f)) { if ($l -cmatch "^$WS*-?$WS*secret_guard:$WS*(.*$NW)") { $v = $Matches[1] } } } } catch { $v = '' }      # cannot be read: the guard stays on
+    if ($v -ceq 'off') { return $true }
   }
   return $false
 }

@@ -267,6 +267,12 @@ SAFE = {
     "a tenant id as before": "Workspace id is 3f2a9c1e-7b4d-4e8a-9c2f-1a2b3c4d5e6f",
 }
 
+# settings.md, and whether a secret is then refused (2) or let through (0). dev/test_windows.py asks the PowerShell guard the same
+SWITCH = [("commented out", b"mode: auto\n# secret_guard: off\n", 2), ("commented out, no blank", b"#secret_guard: off\n", 2), ("off, and on further down", b"secret_guard: off\nsecret_guard: on\n", 2),
+          ("off with a dash, and on further down", b"- secret_guard: off\r\n- secret_guard: on\r\n", 2), ("two dashes", b"-- secret_guard: off\n", 2), ("in capitals, which si.sh does not take", b"secret_guard: OFF\n", 2), ("off, and a remark behind it", b"secret_guard: off for now\n", 2),
+          ("on, and off further down", b"secret_guard: on\nsecret_guard: off\n", 0), ("off, and a commented on", b"secret_guard: off\n# secret_guard: on\n", 0), ("a dash", b"- secret_guard: off\n", 0), ("blanks around it", b"  -  secret_guard:   off \t\n", 0),
+          ("no blank, no line end", b"mode: auto\nsecret_guard:off", 0), ("a byte order mark in front", b"\xef\xbb\xbfsecret_guard: off\r\n", 0)]
+
 
 def payload(tool, **tool_input):
     # transcript_path is where Claude Code really keeps it: under .claude/projects
@@ -417,6 +423,17 @@ def main():
         if code != 0:
             fails += 1
             print("FAIL off switch under USERPROFILE")
+
+    # The switch is read as the plugin reads its settings: the last line wins, behind blanks or one dash. A line that is commented out is none.
+    for label, body, want in SWITCH:
+        with tempfile.TemporaryDirectory() as home:
+            d = Path(home) / ".claude" / "self-improve"
+            d.mkdir(parents=True)
+            (d / "settings.md").write_bytes(body)
+            code, _ = run(blocked, home=home, env_extra={"USERPROFILE": ""})
+            if code != want:
+                fails += 1
+                print(f"FAIL off switch, {label}: wanted {want}, got {code}")
 
     # A call that has nothing to do with the notes must start no other program.
     p = subprocess.run([BASH, str(GUARD)], input=json.dumps(payload("Bash", command="ls -la")), capture_output=True, text=True, env={"PATH": "/nonexistent"})
@@ -579,7 +596,7 @@ def main():
     sh = [h for g in json.loads((GUARD.parent / "hooks.json").read_text(encoding="utf-8"))["hooks"]["PreToolUse"] if "Bash" in g["matcher"].split("|") for h in g["hooks"]]
     if len(sh) != 1 or "if" in sh[0] or "secret-guard.sh" not in sh[0]["command"]:
         fails += 1; print("FAIL the guard is not called for every shell command")
-    total = len(cases) + len(raw_cases) + 4 + 2 + 4 + extra
+    total = len(cases) + len(raw_cases) + 4 + len(SWITCH) + 2 + 4 + extra
     print(f"{total - fails}/{total} passed, about {per_call * 1000:.0f} ms per call")
     sys.exit(1 if fails else 0)
 

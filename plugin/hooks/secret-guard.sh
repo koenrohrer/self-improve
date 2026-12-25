@@ -585,18 +585,14 @@ find_secret() { # find_secret <text>: sets KIND to the kind of secret found, or 
   done
 }
 
-guard_off() { # true when the user switched the guard off in settings.md
-  local home settings line
+guard_off() { # true when the user switched the guard off in settings.md, read as setting() in si.sh reads it: the last line wins, and one behind a "#" is none
+  local home line v
   [ -z "${SECRET_GUARD_IGNORE_SETTINGS:-}" ] || return 1
   for home in "${HOME:-}" "${USERPROFILE:-}"; do
-    settings="$home/.claude/self-improve/settings.md"
-    [ -n "$home" ] && [ -f "$settings" ] || continue
-    while IFS= read -r line || [ -n "$line" ]; do
-      line=${line%$'\r'}
-      shopt -s nocasematch
-      if [[ $line =~ ^[^A-Za-z]*secret_guard[[:space:]]*:[[:space:]]*off[[:space:]]*$ ]]; then shopt -u nocasematch; return 0; fi
-      shopt -u nocasematch
-    done < "$settings"
+    [ -n "$home" ] && [ -f "$home/.claude/self-improve/settings.md" ] || continue
+    v=""
+    while IFS= read -r line || [ -n "$line" ]; do line="${line#$'\xef\xbb\xbf'}"; [[ $line =~ ^[[:space:]]*-?[[:space:]]*secret_guard:[[:space:]]*(.*[^[:space:]]) ]] && v="${BASH_REMATCH[1]}"; done < "$home/.claude/self-improve/settings.md"
+    [ "$v" = off ] && return 0
   done
   return 1
 }

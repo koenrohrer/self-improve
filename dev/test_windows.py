@@ -550,6 +550,7 @@ def alone():
         t0 = time.time(); code, rc, out, err = guard(sh, W_(tg.RULES, "password: <a1b2> " * 120000), env); slow["a text too long to check"] = round(time.time() - t0, 1); ok(P + "guard, a text that takes too long is refused in time", code == 2 and "too long to be checked" in out and time.time() - t0 < 25, (out[:200], err, slow))
         (C / "self-improve/settings.md").write_bytes(b"- secret_guard: off\r\n"); code, rc, out, err = guard(sh, W_(tg.RULES, key), env); ok(P + "guard, the user's off switch", code == 0 and rc == 0 and not out, out + err); 
         (C / "self-improve/settings.md").write_bytes("secret_guard:\u00a0off\n".encode()); code, rc, out, err = guard(sh, W_(tg.RULES, key), env); ok(P + "guard, an off switch that bash would not take", code == 2, out + err)
+        for name, body, want in tg.SWITCH: (C / "self-improve/settings.md").write_bytes(body); code, rc, out, err = guard(sh, W_(tg.RULES, key), env); ok(P + f"guard, the off switch, {name}: wanted {want}, got {code}", code == want and rc == 0, out + err)
         with open(C / "self-improve/settings.md", "wb") as held:
             import msvcrt; held.write(b"secret_guard: off\n" * 9); held.flush(); held.seek(0); msvcrt.locking(held.fileno(), msvcrt.LK_NBLCK, 99); code, rc, out, err = guard(sh, W_(tg.RULES, key), env); ok(P + "guard, settings that cannot be read leave it on", code == 2 and rc == 0, out + err); held.seek(0); msvcrt.locking(held.fileno(), msvcrt.LK_UNLCK, 99)
         (C / "self-improve/settings.md").write_bytes(b"mode: auto\n")
