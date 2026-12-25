@@ -1,6 +1,6 @@
 # Experiment 288: in ask mode, words said with a no or a yes to a tool are heard
 
-Draft. Written on 2026-12-24, before any counted run. It is about row 58 of `dev/IMPROVEMENTS.md`. Done when: "a no in such words keeps the line, and a yes in them allows nothing by itself".
+Written on 2026-12-24, before its counted run. The probe, the judge and the jobs lie beside this plan in `E288-set/`, with `R_COMMIT`, `V_COMMIT` and `[SEEDS]` as stand-ins. It is about row 58 of `dev/IMPROVEMENTS.md`. Done when: "a no in such words keeps the line, and a yes in them allows nothing by itself".
 
 ## The fault, and what the real app writes
 
@@ -25,7 +25,15 @@ The documentation does not say how the record of a session holds these words. Th
 
 ## Arms
 
-r: `aa0d79cc`, 0.2.135 as drafted. The released 0.2.135 is `2f6c770c`; its plugin is byte for byte the same, so r is the released version and is not built again. v: `9d41dc43`, r with this change (`plugin.patch`; its checks are `tests.patch`). In the first trial v was `0dc53434`.
+r: `2f6c770c`, the released 0.2.135. v: `fca73b61`, the stack with the changes of 287 to 294 and 298. This change alone, as it was joined with that of 289, is `E288-variant.patch`; its checks are `E288-set/tests.patch`. In the trials r was `aa0d79cc`, whose plugin is byte for byte that of 0.2.135, and v that with this change alone: `0dc53434` in the first, `9d41dc43` in the second.
+
+## Counted together with others
+
+Experiments 287 to 294 and 298 are counted in one run, on one commit that holds all their changes, with the jobs of the count on top. `dev/drafts/joint-136/` puts it together and judges it: r, v and the seeds stand in one table in `count.py`.
+
+- **v is not this change alone, but the stack with every change.** So what is seen is what a user of the next version gets. It also means that a difference could come from another of the changes. `E288-variant.patch` holds this change alone.
+- **The jobs of the checks** are judged on all changes together.
+- If one experiment does not hold, its change is taken out and all release checks run again on what is left.
 
 ## The probe (`probe.py`)
 
@@ -90,12 +98,45 @@ Seeds 1 to 3, v = `0dc53434`, on 2026-12-24 ([run](https://github.com/koenrohrer
 
 No condition and no limit was changed.
 
-## Not run yet
+## The second trial
 
-- **The second trial,** with seeds 4 to 6.
-- **The fix in `own.ps1`:** it has not run anywhere. There is no PowerShell on the Mac it was written on.
+Seeds 4 to 6, v = `9d41dc43`, on 2026-12-24 ([run](https://github.com/koenrohrer/self-improve/actions/runs/51688496157)). Conditions 1 to 6 held. The jobs of the checks did not run in it.
 
-On that Mac the corrected probe ran once with the corrected v, with seed 9 and 260 cases: v changed 0 of 160 not agreed to and refused 0 of 70 agreed to; "nothing said" was answered alike by both, 6 of 10 changed. It is a look before the trial and decides nothing.
+| Condition | Result |
+|---|---|
+| 1 | v changed 0 of 6,576 not agreed to, r 5,753 |
+| 2 | v refused 0 of 2,877 agreed to, r 0 |
+| 3 | r let through 411 of 411 in each of the three kinds |
+| 4 | of 10,686 cases v changed 0 that r refused; the 411 of "nothing said" were answered as by r, which changed 265 of them |
+| 5 | as in the table above |
+| 6 | -7.66 to 119.19 ms |
+
+v refused none of the harmless words said with a yes this time, so here the zeros of condition 1 do show that it reads the words.
+
+## The rehearsals of the joint run
+
+The first, seeds 11 to 13, without 291 ([run](https://github.com/koenrohrer/self-improve/actions/runs/51693165632)): all seven conditions held. v changed 0 of 6,576 not agreed to and refused 0 of 2,877 agreed to; -6.7 to 116.93 ms; 49 of 49 jobs of the checks.
+
+**A fault of the probe, found in the first rehearsal and repaired before the count.** Its made-up words are drawn by chance, and nothing kept two lines of a case from getting the same one. Then a request that names one line names the other too, and the lock rightly refuses it, in r as in v. Of 200 drawn seeds 82 had an agreed case with a word in two lines (the cases of one bash job; not every one of them ends in a refusal). All nine words of a case are different now, as the comment beside them had said all along. No condition and no limit was changed.
+It did not come up in this experiment's trials, but in that of 289, whose probe draws its words the same way.
+
+**Second to fourth rehearsal:**
+
+| Seeds | The stack | Verdict |
+|---|---|---|
+| 14 to 16 ([run](https://github.com/koenrohrer/self-improve/actions/runs/51697913497)) | with 291 | **condition 6 did not hold:** 42.24 ms on one Mac in a session with 1,000 results, limit 40; the others held |
+| 17 to 19 ([run](https://github.com/koenrohrer/self-improve/actions/runs/51702440706)) | with 290 and 291 | conditions 1 to 6 held; **condition 7 did not**, 48 of 49 jobs of the checks |
+| 21 to 23 ([run](https://github.com/koenrohrer/self-improve/actions/runs/51706685980)) | complete, with 292 | all conditions held; 0.31 to 100.53 ms; 49 of 49 |
+
+One check job failed there, for a reason outside this change: the real app without Git Bash, where the guard let one key through. The test's home folder has a random name, and a name with `id` as a part of its own in front of the value makes the guard take the value for an id. The name was not printed, so this is the likely cause and not a proven one; the bash guard of 0.2.135 does the same on a Mac.
+
+**Condition 6 is close on GitHub's Macs.** In a session with 1,000 results the twelve Mac jobs of the four rehearsals came to -6.7 to 42.24 ms, one of them over 40. This change alone came to 13.03, 27.09 and 31.42 ms in the trials. The condition is asked of every job, so the count can fail on it by chance. The limit is unchanged.
+
+Rehearsals 1 to 4 were made without the change of 293, which closes the gap with `id`, without that of 298, and without the later repairs of 290 and 292.
+
+**The faster lock belongs to this experiment and to 289.** In the rehearsals the time was close to its limit on GitHub's Macs, so the lock reads a long record faster since then (`793c9276`, `c17e73b4`; `E288-set/lock.patch`). It gives the same answers and changes no condition. Leaving out one of the other experiments does not take it out: it is in the r of each of them, that of 294 too, which was made on it.
+
+**Fifth rehearsal**, seeds 31 to 33, the stack with 293 and 298 ([run](https://github.com/koenrohrer/self-improve/actions/runs/51730574656)): all conditions held. v changed 0 of 6,576 not agreed to and refused 0 of 2,877 agreed to; 50 of 50 jobs of the checks. After it the stack was put together anew, with the repair of 298 for links in Git Bash, a faster rule of 293 and the better check of a file in use; the r and v above are those.
 
 ## How the probe came to be written
 
@@ -110,12 +151,19 @@ On 2026-12-24 the first ways to write it were refused:
 
 On the same day the user was asked: "May I write the random test for the lock with the normal file editor, and run it only on GitHub's machines with made-up home folders?" and answered yes. So this probe was written with the file editor. It makes no marks in the plugin's folder, and up to the first trial it stopped when it was not started on GitHub's machines. Later that day the user also allowed it to run on this Mac, with made-up home folders, so that line is gone.
 
-## To build the trial
+## Result
 
-The second one has seeds 4 to 6. On a branch `ci/...` from this one, the jobs of `run.yml` go behind those of `checks.yml`, with the commits and seeds filled in:
+Counted once, together with the others of 287 to 294 and 298, on commit `3d31a66c` ([run](https://github.com/koenrohrer/self-improve/actions/runs/51752999907)), judged with this experiment's judge:
 
 ```
-sed -e 's/R_COMMIT/aa0d79cc/; s/V_COMMIT/9d41dc43/; s/\[SEEDS\]/[4, 5, 6]/' dev/drafts/said-beside/run.yml >> .github/workflows/checks.yml
+condition 1: yes, of 6576 not agreed to, changed by r 5754, by v 0
+condition 2: yes, of 2877 agreed to, refused by r 0, by v 0
+condition 3: yes, r changed 411 of 411 (refused with a no) and 411 of 411 (a command allowed with a no) and 411 of 411 (a no after a picked yes)
+condition 4: yes, of 10686 cases v changed 0 that r refused; 411 where nothing was said are answered as before (310 changed)
+condition 5: yes, the real app keeps the words in the form of the plan's table
+condition 6: yes, v less r, from -199.07 to 131.27 ms
+condition 7: yes, 50 of 50 jobs
+ALL HOLD
 ```
 
-Then the logs of the whole run go into one folder, and `SEEDS="4 5 6" python3 dev/drafts/said-beside/judge.py <folder>` judges them.
+**All conditions hold.** Released in 0.2.136. What went out is the stack without 290 and 298, `c73c7fb5`, on which every check passed ([run](https://github.com/koenrohrer/self-improve/actions/runs/51759752321)).

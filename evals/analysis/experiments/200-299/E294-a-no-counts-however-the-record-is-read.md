@@ -1,6 +1,6 @@
 # Experiment 294: a no counts, however the record of the session is read
 
-Draft. Written on 2026-12-24, before any trial and any counted run; changed once after the first trial and before any counted run ("The first trial", below). It is about row 63 of `dev/IMPROVEMENTS.md`. Done when: "a no is heard whatever stands in front of it in the record, and a record that cannot be read to its end allows nothing".
+Not counted. Written on 2026-12-24, before any trial and any counted run; changed once after the first trial and before any counted run ("The first trial", below). It is about row 63 of `dev/IMPROVEMENTS.md`. Done when: "a no is heard whatever stands in front of it in the record, and a record that cannot be read to its end allows nothing".
 
 ## The faults
 
@@ -34,7 +34,7 @@ Made-up sessions in the form the real app writes, each through the whole note co
 - **It may (6 kinds).** A yes behind a message that is cut inside a letter; a yes and a request that are cut there themselves; a yes behind three long rows; a plain yes or request. With bash only: a record that grows while it is read.
 - **Compared (1 kind).** Nothing of it: ordinary messages and dialogs.
 
-A job per system, shell and seed (`run.yml`), and `judge.py` applies the conditions.
+A job per system, shell and seed (`run.yml` in `E294-set/`), and `judge.py` applies the conditions.
 
 ## Conditions, fixed before the run
 
@@ -72,6 +72,10 @@ Conditions 3 to 6 held. 1, 2 and 7 did not, all three only with Git Bash and bec
 
 Condition 4 got its part on Ubuntu and Git Bash after that look: 0.2.135 changed 105 of 105 and 30 of 30 there. No condition on v was changed.
 
+## The second trial ([run](https://github.com/koenrohrer/self-improve/actions/runs/51727772643), seeds 27 to 29 again)
+
+With the repaired probe and checks all seven conditions held. Of 6,252 cases not agreed to r (0.2.135) changed 1,222 and v none; of 3,456 agreed to r refused 591 and v none; v said so for all of 1,500 records that could not be read; 594 ordinary cases were answered alike. v took -386.28 to 43.8 ms longer; the most was with PowerShell, where the limit is 300 ms. 49 of 49 jobs of the checks, `docs` red over the changelog alone.
+
 ## Not tested
 
 - **A real session.** How often a real message is cut inside a letter was not counted.
@@ -83,12 +87,34 @@ Condition 4 got its part on Ubuntu and Git Bash after that look: 0.2.135 changed
 - **What was proposed before the latest message** can still be saved with `--ok` when the record cannot be read: that rule never looked at the record.
 - With PowerShell: a record that gets shorter while it is read, and a step that fails in any other way than by a file that cannot be opened.
 
-## To build the trial
+## The joint run
 
-On a branch `ci/...` from this one, the jobs of `run.yml` go behind those of `checks.yml`, with the commits and seeds filled in:
+Experiments 287 to 294 and 298 are counted in one run, on one commit that holds all their changes. `dev/drafts/joint-136/` puts it together and judges it. This change alone is `E294-variant.patch`; its checks are `E294-set/tests.patch`. If it does not hold, it is taken out, the faster lock stays, and all release checks run again on what is left.
+
+With the r and v above the probe ran once on a Mac before the rehearsal, seed 41, 180 cases: of 110 not agreed to r changed 32 and v none, of 60 agreed to r refused 15 and v none, 0 ordinary ones were answered otherwise, and v took 4 to 6 ms longer. So the fault is there in the stack without this change as in 0.2.135.
+
+**Fifth rehearsal of the joint run**, seeds 31 to 33 ([run](https://github.com/koenrohrer/self-improve/actions/runs/51730574656)): all conditions held. v changed 0 of 6,252 not agreed to, r 1,225; of 3,456 agreed to r refused 591, v none; -0.65 to 30.15 ms; 50 of 50 jobs of the checks. After it the stack was put together anew, with the repair of 298 for links in Git Bash, a faster rule of 293 and the better check of a file in use; the r and v above are those.
+
+## Not tested
+
+Two places in `lib/own.sh` that an automatic security review named on 2026-12-25. Both need a record that is no valid UTF-8, which has not been seen; what Claude Code's own writer can produce was not checked. With valid text no "no" was lost at any cut, tried in bash on Linux only.
+
+- Where a row is cut at 20,000 bytes, everything behind the last opening byte of a letter goes. With a stray byte right at the cut, a no in plain letters in front of it would go too.
+- A change of a notes file by hand is not checked for such bytes; a change by the plugin's command is.
+
+## Result
+
+Counted once, together with the others of 287 to 294 and 298, on commit `3d31a66c` ([run](https://github.com/koenrohrer/self-improve/actions/runs/51752999907)), judged with this experiment's judge:
 
 ```
-sed -e 's/R_COMMIT/2f6c770c/; s/V_COMMIT/6e52603c/; s/\[SEEDS\]/[1, 2, 3]/' dev/drafts/record-read/run.yml >> .github/workflows/checks.yml
+condition 1: yes, of 6252 not agreed to, changed by r 1198, by v 0
+condition 2: yes, of 1500 records that could not be read, v said so for 1500, and for 0 that could
+condition 3: yes, of 3456 agreed to, refused by r 591, by v 0
+condition 4: yes, changed by r after a no: a no behind a message cut inside a letter: ubuntu-26.04 bash UTF-8 0 of 105, ubuntu-26.04 bash C 0 of 105, macos-15 bash UTF-8 105 of 105, macos-15 bash C 0 of 105, windows-2025 bash UTF-8 0 of 33, windows-2025 bash C 0 of 33, windows-2025 pwsh UTF-8 0 of 27, windows-2025 pwsh C 0 of 27, windows-2025 powershell UTF-8 0 of 27, windows-2025 powershell C 0 of 27; a no behind a reply cut inside a letter: ubuntu-26.04 bash UTF-8 0 of 105, ubuntu-26.04 bash C 0 of 105, macos-15 bash UTF-8 105 of 105, macos-15 bash C 0 of 105, windows-2025 bash UTF-8 0 of 33, windows-2025 bash C 0 of 33, windows-2025 pwsh UTF-8 0 of 27, windows-2025 pwsh C 0 of 27, windows-2025 powershell UTF-8 0 of 27, windows-2025 powershell C 0 of 27; a no in the message that is cut: ubuntu-26.04 bash UTF-8 105 of 105, ubuntu-26.04 bash C 0 of 105, macos-15 bash UTF-8 105 of 105, ma
+condition 5: yes, 594 ordinary cases, 438 of them changed by r, 0 answered otherwise by v
+condition 6: yes, v less r, from -14.76 to 40.96 ms
+condition 7: yes, 50 of 50 jobs
+ALL HOLD
 ```
 
-Then the logs of the whole run go into one folder, and `SEEDS="1 2 3" python3 dev/drafts/record-read/judge.py <folder>` judges them.
+**All conditions hold.** Released in 0.2.136. What went out is the stack without 290 and 298, `c73c7fb5`, on which every check passed ([run](https://github.com/koenrohrer/self-improve/actions/runs/51759752321)).

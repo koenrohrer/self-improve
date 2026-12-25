@@ -369,7 +369,8 @@ function Try-Run($row) {      # runs it in the copy, with a clean environment an
   $dir = $TRY.dir; $c = Try-Own $row.run "`$HOME/.claude/skills/$($TRY.name)/"; $at = "$dir/tmp/si-cwd"; if ([IO.File]::Exists($at)) { [IO.File]::Delete($at) }
   $last = @(Try-Short $row.cells)[-1].name; $how = '$siOk = $?; $siRc = $LASTEXITCODE'      # did the last command work
   $rc = if ($last -and $last -notmatch '\.ps1$' -and $last -cnotin ($TRY_READ + $TRY_WRITE)) { 'if ($null -eq $siRc) { [int](-not $siOk) } else { $siRc }' } else { 'if ($siOk) { 0 } elseif ($siRc) { $siRc } else { 1 }' }      # a program: its number alone, for PowerShell 5.1 takes a word on stderr for a failure
-  $text = "try { [Console]::OutputEncoding = New-Object Text.UTF8Encoding(`$false) } catch { }`n`$ProgressPreference = 'SilentlyContinue'`n`$global:LASTEXITCODE = `$null`n$c`n$how`n[IO.File]::WriteAllText((Join-Path `$env:TEMP 'si-cwd'), `$PWD.ProviderPath)`nexit `$($rc)`n"
+  $own = if ($PSVersionTable.PSVersion.Major -lt 6) { "Import-Module Microsoft.PowerShell.Management, Microsoft.PowerShell.Utility`n" }      # 5.1 looks through every module of the computer for the first Get-Content or Join-Path of a new process, about 22 seconds on a Windows Server
+  $text = "${own}try { [Console]::OutputEncoding = New-Object Text.UTF8Encoding(`$false) } catch { }`n`$ProgressPreference = 'SilentlyContinue'`n`$global:LASTEXITCODE = `$null`n$c`n$how`n[IO.File]::WriteAllText((Join-Path `$env:TEMP 'si-cwd'), `$PWD.ProviderPath)`nexit `$($rc)`n"
   [IO.File]::WriteAllText("$dir/step.ps1", $text, (New-Object Text.UTF8Encoding($true)))      # with a mark in front, or PowerShell 5.1 reads it in an old code page
   $p = New-Object Diagnostics.ProcessStartInfo; $p.FileName = [Diagnostics.Process]::GetCurrentProcess().MainModule.FileName
   $p.Arguments = "-NoLogo -NoProfile -NonInteractive -ExecutionPolicy $(Get-ExecutionPolicy) -File `"$dir/step.ps1`""      # as strict as it is here, and no less

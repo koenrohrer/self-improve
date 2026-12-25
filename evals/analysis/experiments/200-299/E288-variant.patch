@@ -1,11 +1,11 @@
 diff --git a/plugin/hooks/lib/own.sh b/plugin/hooks/lib/own.sh
-index 12369ac5..f28e69b3 100644
+index bf49f2d3..4a88f0a0 100644
 --- a/plugin/hooks/lib/own.sh
 +++ b/plugin/hooks/lib/own.sh
-@@ -18,13 +18,33 @@ own_shown() {  # own_shown LINE -> FT = its fact for a refusal; one that looks l
-   fact_text "$1"; if unproven "$FT"; then FT="(not repeated: it looks like it holds a secret, or could not be checked)"; fi
+@@ -19,13 +19,33 @@ own_shown() {  # own_shown LINE -> FT = its fact for a refusal; one that looks l
  }
  own_plain() { N=" $(printf '%s' "$1" | LC_ALL=C sed 's/\\[nrt]/ /g' | LC_ALL=C tr 'A-Z' 'a-z' | LC_ALL=C tr -s '[:punct:][:space:]' ' ') "; while [[ $N == "  "* ]]; do N="${N# }"; done; while [[ $N == *"  " ]]; do N="${N% }"; done; }      # N = its words, one space around each: a quote may differ in its commas
+ own_sent() { [[ $1 =~ ^$SENT || $1 == *"$SENT_END" ]]; }      # own_sent TEXT: sent by Claude Code or another session, not by the user
 -own_talk() {  # own_talk SESSION -> TK_N messages of the user's, TK_LAST the latest, TK_SAID what was replied between the last two; TK_Q and TK_A the questions and answers when it came from the question dialog, TK_ASK what was offered there, TK_PICK what was picked beside a reply of their own, TK_NOTE the notes they added to their answers; fails without a record
 +# Of a tool's result only what the user said with their no (then the row has holdsPersonsWords: any such no counts) or their yes (a text behind the result; the texts inside a result are the tool's)
 +OWN_SAID='/"tool_use_id"/{
@@ -31,13 +31,13 @@ index 12369ac5..f28e69b3 100644
    while IFS= read -r INPUT; do
 +    case "$INPUT" in      # said with a no or a yes to a command, a file change or a plan: no message of its own, and like a note it can only stop
 +      '"refused"'*) TK_NOTE+=" no"; continue ;;
-+      '"allowed"'*) a="$INPUT"; while [[ $a =~ $tx ]]; do a="${a#*"${BASH_REMATCH[0]}"}"; V="${BASH_REMATCH[1]}"; [[ $V =~ ^\<[a-z]+[-_][a-z_-]*\> ]] || TK_NOTE+=" $V"; done      # not what the app adds ("<system-reminder>...")
++      '"allowed"'*) a="$INPUT"; while [[ $a =~ $tx ]]; do a="${a#*"${BASH_REMATCH[0]}"}"; V="${BASH_REMATCH[1]}"; [[ $V =~ ^\<[a-z]+[-_][a-z_-]*\> ]] || own_sent "$V" || TK_NOTE+=" $V"; done      # not what the app adds ("<system-reminder>...")
 +        [[ $a == '}]}'* ]] || TK_NOTE+=" no"; continue ;;      # not closed behind the last one: it is cut, and may go on with a no
 +    esac
      if [[ $INPUT == *'"role":"assistant"'* ]]; then jfield text; said+=" $V"; continue; fi
      q=(); w=(); o=""; p=""; n=""
      if [[ $INPUT == *'"toolUseResult":{"questions"'* ]]; then      # answered in Claude Code's question dialog: only what was picked or typed, not the question
-@@ -42,7 +62,7 @@ own_talk() {  # own_talk SESSION -> TK_N messages of the user's, TK_LAST the lat
+@@ -48,7 +68,7 @@ own_talk() {  # own_talk SESSION -> TK_N messages of the user's, TK_LAST the lat
      fi
      case "$V" in "<command-"*) ;; ""|"<"*|"[Request interrupted"*|"Caveat:"*|"This session is being continued"*) continue ;; esac
      TK_N=$((TK_N + 1)); TK_LAST="$V"; TK_SAID="$said"; said=""; TK_Q=("${q[@]}"); TK_A=("${w[@]}"); TK_ASK="$o"; TK_PICK="$p"; TK_NOTE="$n"
@@ -47,7 +47,7 @@ index 12369ac5..f28e69b3 100644
  }
  own_kw() {  # own_kw LINE FILE -> KW = the telling words of the line and its topic
 diff --git a/plugin/hooks/win/own.ps1 b/plugin/hooks/win/own.ps1
-index a311026e..40ce991f 100644
+index c8c5b87d..41e43150 100644
 --- a/plugin/hooks/win/own.ps1
 +++ b/plugin/hooks/win/own.ps1
 @@ -20,7 +20,14 @@ function Told-Words([string]$t) {      # the words worth looking for (told_words
@@ -75,14 +75,14 @@ index a311026e..40ce991f 100644
        $rows.Enqueue($l); if ($rows.Count -gt 300) { [void]$rows.Dequeue() }
      }
    } finally { $r.Close() }
-@@ -41,6 +48,12 @@ function Own-Talk([string]$sid) {      # TkN messages of the user's, TkLast the
+@@ -42,6 +49,12 @@ function Own-Talk([string]$sid) {      # TkN messages of the user's, TkLast the
      $k = $l.LastIndexOf('"toolUseResult":{"questions"', [StringComparison]::Ordinal); if ($k -ge 0) { $l = $l.Substring($k) }
      if ($l.Length -gt 6000) { $b = [Text.Encoding]::UTF8.GetBytes($l); if ($b.Length -gt 20000) { $l = [Text.Encoding]::UTF8.GetString($b, 0, 20000) } }
      $q = @(); $w = @(); $o = ''; $p = ''; $n = ''; $l += '"'      # a long one is cut, and closed again
 +    # said with a no or a yes to a command, a file change or a plan: no message of its own, and like a note it can only stop
 +    if ($l.StartsWith('"refused"', [StringComparison]::Ordinal)) { $script:TkNote += ' no'; continue }
 +    if ($l.StartsWith('"allowed"', [StringComparison]::Ordinal)) {
-+      $e = 0; foreach ($m in [regex]::Matches($l, "`"text`"$O_S*:$O_S*$O_STR", 'Singleline')) { $e = $m.Index + $m.Length; if ($m.Groups[1].Value -cnotmatch '\A<[a-z]+[-_][a-z_-]*>') { $script:TkNote += ' ' + $m.Groups[1].Value } }      # not what the app adds ("<system-reminder>...")
++      $e = 0; foreach ($m in [regex]::Matches($l, "`"text`"$O_S*:$O_S*$O_STR", 'Singleline')) { $e = $m.Index + $m.Length; if ($m.Groups[1].Value -cnotmatch '\A<[a-z]+[-_][a-z_-]*>' -and -not $sent.IsMatch($m.Groups[1].Value)) { $script:TkNote += ' ' + $m.Groups[1].Value } }      # not what the app adds ("<system-reminder>...")
 +      if (-not $l.Substring($e).StartsWith('}]}', [StringComparison]::Ordinal)) { $script:TkNote += ' no' }; continue      # not closed behind the last one: it is cut, and may go on with a no
 +    }
      if ($l.Contains('"role":"assistant"')) { [void]$said.Append(' ' + [regex]::Match($l, "`"text`"$O_S*:$O_S*$O_STR", 'Singleline').Groups[1].Value); continue }
