@@ -27,14 +27,15 @@ function Own-Said([string]$l) {      # of a tool's result only what the user sai
   $k = if ($l.Contains('"type":"tool_result","content":"')) { $l.IndexOf($x, [StringComparison]::Ordinal) } else { $m = [regex]::Match($l, '(\]|"is_error":[a-z]*|"tool_use_id":"[^"]*")(?=' + [regex]::Escape($x) + ')'); if ($m.Success) { $m.Index + $m.Length } else { -1 } }
   if ($k -lt 0) { return '' }; return '"allowed","text":"' + $l.Substring($k + $x.Length)
 }
-function Own-Talk([string]$sid) {      # TkN messages of the user's, TkLast the latest, TkSaid what was replied between the last two; TkQ and TkA the questions and answers when it came from the question dialog, TkAsk what was offered there, TkPick what was picked beside a reply of their own, TkNote the notes they added to their answers, and what they said since when they refused or allowed a tool; false without a record
-  $script:TkN = 0; $script:TkLast = ''; $script:TkSaid = ''; $script:TkQ = @(); $script:TkA = @(); $script:TkAsk = ''; $script:TkPick = ''; $script:TkNote = ''; $said = New-Object Text.StringBuilder; $f = ''
+function Own-Talk([string]$sid) {      # TkN messages of the user's, TkLast the latest, TkSaid what was replied between the last two; TkQ and TkA the questions and answers when it came from the question dialog, TkAsk what was offered there, TkPick what was picked beside a reply of their own, TkNote the notes they added to their answers, and what they said since when they refused or allowed a tool; false without a record, and with TkBad when it cannot be read to its end: then what was read so far is no answer
+  $script:TkBad = $true; $script:TkN = 0; $script:TkLast = ''; $script:TkSaid = ''; $script:TkQ = @(); $script:TkA = @(); $script:TkAsk = ''; $script:TkPick = ''; $script:TkNote = ''; $said = New-Object Text.StringBuilder; $f = ''
+  try { $dirs = @()
   if ([IO.Directory]::Exists("$H/.claude/projects")) {
     $dirs = [IO.Directory]::GetDirectories("$H/.claude/projects"); [Array]::Sort($dirs, [StringComparer]::Ordinal)
     foreach ($d in $dirs) { if ([IO.File]::Exists("$d/$sid.jsonl")) { $f = "$d/$sid.jsonl"; break } }
   }
-  if (-not $f) { return $false }
-  $rows = New-Object Collections.Generic.Queue[string]; $r = New-Object IO.StreamReader((New-Object IO.FileStream($f, 'Open', 'Read', 'ReadWrite, Delete')), (New-Object Text.UTF8Encoding($false)))      # Claude Code may be writing to it
+  if (-not $f) { foreach ($d in $dirs) { [void][IO.Directory]::GetFiles($d, "$sid.jsonl") }; $script:TkBad = $false; return $false }      # a folder that cannot be opened is an error here
+  $rows = New-Object Collections.Generic.Queue[string]; $s = New-Object IO.FileStream($f, 'Open', 'Read', 'ReadWrite, Delete'); $size = $s.Length; $r = New-Object IO.StreamReader($s, (New-Object Text.UTF8Encoding($false)))      # Claude Code may be writing to it
   try {
     while ($null -ne ($l = $r.ReadLine())) {
       $k = if ($l.Contains('"type":"user"')) { 0 } else { $l.IndexOf('"role":"assistant"', [StringComparison]::Ordinal) }
@@ -43,6 +44,7 @@ function Own-Talk([string]$sid) {      # TkN messages of the user's, TkLast the 
       if ($l.Contains('"tool_use_id"') -and -not $l.Contains('"toolUseResult":{"questions"')) { $l = Own-Said $l; if (-not $l) { continue } }
       $rows.Enqueue($l); if ($rows.Count -gt 300) { [void]$rows.Dequeue() }
     }
+    if ($s.Length -lt $size) { return $false }      # it got shorter meanwhile
   } finally { $r.Close() }
   $sent = '\A(' + (Shared 'SENT') + '|.*' + (Shared 'SENT_END') + '\z)'; $sent = New-Object Text.RegularExpressions.Regex($sent, 'Singleline, CultureInvariant')      # by Claude Code or another session, not by the user
   foreach ($l in $rows) {
@@ -81,7 +83,8 @@ function Own-Talk([string]$sid) {      # TkN messages of the user's, TkLast the 
     if ($v -eq '' -or ($v -cnotmatch '\A<command-' -and $v -cmatch '\A(<|\[Request interrupted|Caveat:|This session is being continued)')) { continue }
     $script:TkN++; $script:TkLast = $v; $script:TkSaid = $said.ToString(); [void]$said.Clear(); $script:TkQ = $q; $script:TkA = $w; $script:TkAsk = $o; $script:TkPick = $p; $script:TkNote = $n
   }
-  return $true
+  $script:TkBad = $false; return $true
+  } catch { return $false }
 }
 function Own-Names([string]$t, [string]$l, [string]$file, [int]$want = 1) { return (Own-Uses $t $l $file) -ge $want }      # does TEXT use WANT telling words of the line or its topic (all there are, when fewer)?
 function Own-Uses([string]$t, [string]$l, [string]$file) {      # how many it uses, 9 for all
@@ -132,6 +135,7 @@ function Own-Asked([string]$answer, [string]$sid, [string]$l, [string]$file, [bo
   if ($env:CLAUDE_CODE_SESSION_ID) { $sid = $env:CLAUDE_CODE_SESSION_ID }; $sid = Clean-Id $sid
   if (-not $sid) { $script:WHY = 'Run it again with --session and the id of this session.'; return $false }
   if (-not (Own-Talk $sid)) {
+    if ($script:TkBad) { $script:WHY = Shared 'OWN_UNREAD'; return $false }
     if (-not [IO.File]::Exists("$SI/fails/$sid.at")) { $script:WHY = "No session with the id $sid is known here. Run it again with --session and the id of this session."; return $false }
     return $said -cne ' '
   }
@@ -234,7 +238,7 @@ function Ok-Same([string]$fact, [string]$t) {      # does the text (from Own-Pla
 }
 function Ok-Proposed([string]$fact, [string]$sid) { if ($sid) { try { [void][IO.Directory]::CreateDirectory("$SI/fails"); [IO.File]::AppendAllText("$SI/fails/$sid.asks", "+$fact`n") } catch { } } }
 function Ok-Read([string]$sid) {      # once for Ok-Given
-  $o = @{ sid = $sid; old = @(); just = $false; yes = $false; n = 0; talk = $false; said = ''; msg = '' }; $new = @()
+  $o = @{ sid = $sid; old = @(); just = $false; yes = $false; n = 0; talk = $false; bad = $false; said = ''; msg = '' }; $new = @()
   foreach ($l in (Lines "$SI/fails/$sid.asks")) {
     if ($l -ceq '=') { $o.n++; $o.yes = $false; $o.just = $new.Count -gt 0; $o.old += $new; $new = @() } elseif ($l -ceq 'yes') { $o.yes = $true } elseif ($l.StartsWith('+', [StringComparison]::Ordinal)) { $new += $l.Substring(1) }
   }
@@ -243,12 +247,14 @@ function Ok-Read([string]$sid) {      # once for Ok-Given
     $o.talk = $true; $m = $script:TkLast; if ($o.yes) { $m = [regex]::Replace($m, '(?s)([.!?;][ \t\n\r\f\v\\]|[Bb]y the way|[Bb]tw).*\z', '') }      # of a marked message only its first sentence
     $o.msg = Own-Plain $m; $o.said = Own-Plain $(if ($k -ge 0) { $script:TkSaid.Substring(0, $k) } else { $script:TkSaid })
   }
+  $o.bad = $script:TkBad
   return $o
 }
 function Ok-Given([string]$fact, $o) {      # may this new fact be written? Otherwise WHY says what is missing
   $script:WHY = 'The user has not agreed to this yet: end your reply with the Proposed line, wait, and run this again with --ok after their yes.'
   if (-not $o.sid) { $script:WHY = 'Run it again with --session and the id of this session.'; return $false }
   foreach ($p in $o.old) { if (Ok-Same $fact (Own-Plain $p)) { return $true } }
+  if ($o.bad) { $script:WHY = Shared 'OWN_UNREAD'; return $false }
   if (-not $o.talk) {
     if ($o.yes) { return $true }; if ($o.n) { return $false }
     if ([IO.File]::Exists("$SI/fails/$($o.sid).at")) { return $true }      # an app without a prompt hook: nothing can be known there

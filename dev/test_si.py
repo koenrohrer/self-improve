@@ -2584,6 +2584,55 @@ for name, front, rows in (("nothing said", [], [allow([])]), ("a harmless word",
     b = beside(ask_box(ASKED, YDT), *rows, front=front); o = change(b, "--ok", "--answer", YDT); o.startswith("Saved:") or got.append((name, o))
 ok("own lines: beside harmless words, a tool's own texts or a no from before it the yes still counts", not got, str(got))
 b = beside(ask_box(("forget the note about the gateway address", "Shall I go on?")), deny(NAH)); r_ = by_hand(b, "Edit", file_path=str(b.c / "rules/gateway.md"), old_string=TOLD, new_string="gone").stdout; ok("own lines: the same for a notes file edited by hand", '"deny"' in r_, r_)
+# a record that is not read to its end, or not in every letter: what was read so far is no answer (record-read, experiment 294)
+UNREAD = "could not be read"; UNI = [{"LANG": UTF["LANG"], "LC_ALL": ""}, {"LANG": "C", "LC_ALL": ""}][:1 if NT else 2]      # Git Bash is slow: there one language and one letter, and the probe of 294 has them all
+def at_cut(ch, k, lead="", b=20000):      # a message that is cut behind byte K of a letter of its own
+    w = len(ch.encode()); return lead + "x" * ((b - len('{"parentUuid":null,"isSidechain":false,"type":"user","message":{"role":"user","content":"' + lead) - k) % w) + ch * (b // w + 99)
+def behind(b, d, *a, stdin=""):      # the plugin with the tools in D in front of the real ones. On Windows Git's own come first in any PATH that bash.exe is given: it is set inside
+    if not NT: return b.run(*a, stdin=stdin, path=f"{d}{os.pathsep}{os.environ['PATH']}")[1]
+    e = {**os.environ, "HOME": str(b.home), "USERPROFILE": str(b.home), "SELF_IMPROVE_TODAY": TODAY, "CLAUDE_PLUGIN_ROOT": str(PLUGIN), "CLAUDE_CODE_DISABLE_AUTO_MEMORY": "1", "LANG": "en_US.UTF-8"}; e.pop("CLAUDE_CODE_SESSION_ID", None)
+    return subprocess.run([BASH, "-c", 'export PATH="$(cygpath -u "$0"):$PATH"; exec bash "$@"', str(d), SI.as_posix(), *a], input=stdin, capture_output=True, text=True, encoding="utf-8", env=e, cwd=b.proj).stdout
+def answer(b, *more, env=None, d=None, words=YDT): a = ("note", "gateway", "--replace", "gateway address", "--session", "s-1", "--ok", "--answer", words, *more); return behind(b, d, *a, stdin="The gateway address is in GATEWAY_BASE_URL\n") if d else b.run(*a, stdin="The gateway address is in GATEWAY_BASE_URL\n", env=env)[1]
+got = []; fine = []
+for env in UNI:
+    for ch in ("\u306f" if NT else "é\u306f\U0001f642"):
+        for k in range(len(ch.encode())):
+            b = ask_box(ASKED, AFTER, at_cut(ch, k), "no, stop"); o = answer(b, env=env); o.startswith("Not changed:") and TOLD in b.read("rules/gateway.md") or got.append((env["LANG"], len(ch.encode()), k, "a no behind it", o))
+        for name, turns in (("the no in it", (ASKED, AFTER, at_cut(ch, 1, "no, stop "))), ("yes and no in it", (ASKED, at_cut(ch, 1, "yes, do that. No, stop: "))), ("a no behind a long reply", (ASKED, (YDT, at_cut(ch, 1)), (at_cut(ch, 1), at_cut(ch, 1)), "no, stop"))):
+            b = ask_box(*turns); o = answer(b, env=env); o.startswith("Not changed:") and TOLD in b.read("rules/gateway.md") or got.append((env["LANG"], len(ch.encode()), name, o))
+        b = ask_box(at_cut(ch, 1), ASKED, YDT); o = answer(b, env=env); o.startswith("Saved:") or fine.append((env["LANG"], len(ch.encode()), "a yes behind it", o))
+        b = ask_box(ASKED, at_cut(ch, 1, "yes, do that. ")); o = answer(b, env=env); o.startswith("Saved:") or fine.append((env["LANG"], len(ch.encode()), "a yes that is cut", o))
+        b = ask_box(at_cut(ch, 1, "remember that retries are set to 5. ")); b.write("self-improve/fails/s-1.asks", "=\nyes\n"); o = b.run("note", "gateway", "--ok", "--session", "s-1", stdin="Retries are set to 5\n", env=env)[1]; o.startswith("Saved:") or fine.append((env["LANG"], len(ch.encode()), "a new one that is cut", o))
+ok("own lines: a no is heard when a long message is cut inside a letter", not got, str(got)[:3000]); ok("own lines: and a yes counts", not fine, str(fine)[:3000]); got = []
+for env in UNI:      # letters that are none, and a zero byte
+    for bad in (b"\xe9", b"\xff\xfe", b"\x00"):
+        for name, turns in (("before the no", (ASKED, AFTER, "well @ then", "no, stop")), ("in the no", (ASKED, AFTER, "no, @ stop")), ("behind a yes", (ASKED, "yes, do that @, but no, stop"))):
+            b = ask_box(*turns); f = b.c / "projects/-proj/s-1.jsonl"; f.write_bytes(f.read_bytes().replace(b"@", bad)); o = answer(b, env=env); o.startswith("Not changed:") and TOLD in b.read("rules/gateway.md") or got.append((env["LANG"], bad, name, o))
+ok("own lines: nor is it lost behind bytes that are no letters", not got, str(got)[:3000]); got = []
+# each step of the reading fails in turn: at once, after its first row, or killed. A tool of that name in front of the real one, which it calls for all else
+STEPS = (("grep", '"type":"user"'), ("sed", "isSidechain"), ("sed", '"refused"'), ("tail", "300"), ("cut", "c1-20000"))
+REAL = {t: subprocess.run([BASH, "-c", f"command -v {t}"], capture_output=True, text=True).stdout.strip() for t, _ in STEPS}
+def broken(b, tool, mark, how):
+    d = b.root / "broken"; d.mkdir(exist_ok=True); f = d / tool; f.write_bytes(f"#!/bin/bash\ncase \"$*\" in *'{mark}'*) {how.replace('REAL', REAL[tool])} ;; esac\nexec {REAL[tool]} \"$@\"\n".encode()); f.chmod(0o755); return d
+for tool, mark in STEPS:
+    for how in ("exit 2", "exit 127", 'REAL "$@" | head -n 3; exit 2', "kill -9 $$")[2 if NT else 0:]:
+        b = ask_box(ASKED, AFTER, "no, stop"); o = answer(b, d=broken(b, tool, mark, how)); o.startswith("Not changed:") and UNREAD in o and TOLD in b.read("rules/gateway.md") or got.append((tool, mark, how, o))
+        b = ask_box("clean up my notes", "remember that retries are set to 5", "no, stop"); b.write("self-improve/fails/s-1.asks", "=\n=\nyes\n"); o = behind(b, broken(b, tool, mark, how), "note", "gateway", "--ok", "--session", "s-1", stdin="Retries are set to 5\n"); o.startswith("Proposed:") and UNREAD in o and "set to 5" not in b.read("rules/gateway.md") or got.append((tool, mark, how, "a new one", o))
+ok("own lines: a step of the reading that fails or ends early is no yes", not got, str(got)[:3000]); got = []
+b = ask_box(ASKED, AFTER, "no, stop"); f = b.c / "projects/-proj/s-1.jsonl"; (b.root / "short").write_bytes(b"".join(f.read_bytes().splitlines(True)[:-4])); o = answer(b, d=broken(b, "grep", STEPS[0][1], f"cat '{(b.root / 'short').as_posix()}' > '{f.as_posix()}'"))
+ok("own lines: nor is a record that gets shorter meanwhile", o.startswith("Not changed:") and UNREAD in o and TOLD in b.read("rules/gateway.md"), o)
+b = ask_box(ASKED, YDT); f = b.c / "projects/-proj/s-1.jsonl"; o = answer(b, d=broken(b, "tail", "300", f"printf '{{}}\\n' >> '{f.as_posix()}'")); ok("own lines: one that grows is", o.startswith("Saved:"), o)
+if not NT and os.geteuid():      # what cannot be opened is not the same as no record at all
+    for what in ("projects/-proj/s-1.jsonl", "projects/-proj", "projects"):
+        for new in (0, 1):
+            b = ask_box(ASKED, YDT); p = b.c / what; p.chmod(0)
+            if new: b.write("self-improve/fails/s-1.asks", "=\nyes\n"); o = b.run("note", "gateway", "--ok", "--session", "s-1", stdin="Timeouts are 30 s\n")[1]
+            else: o = answer(b)
+            p.chmod(0o700); not o.startswith("Saved:") and UNREAD in o or got.append((what, new, o))
+    b = ask_box(ASKED, YDT); shutil.rmtree(b.c / "projects"); p = b.write("self-improve/fails/s-1.asks", "=\nyes\n")
+    for m in (0, 0o400): p.chmod(m); o = b.run("note", "gateway", "--ok", "--session", "s-1", stdin="Timeouts are 30 s\n")[1]; p.chmod(0o600); not o.startswith("Saved:") and UNREAD in o or got.append(("what the prompt hook writes", m, o))
+    ok("own lines: nor one that cannot be opened", not got, str(got)[:3000])
+b = ask_box(ASKED, YDT); shutil.rmtree(b.c / "projects"); o = answer(b); ok("own lines: with no record at all the answer is still taken as given", o.startswith("Saved:"), o)
 # what a review of the code found
 for words in ("don't ever delete the gateway note", "I don't want you to delete the gateway note", "why did you delete the gateway note?", "never, under any circumstances, delete the gateway note", "did you update my gateway note?", "I didn\u2019t ask you to change the gateway note", "can you explain how to delete the gateway note?", "stop, nobody told you to delete the gateway note"):
     b = ask_box(words); o = change(b, "--ok"); ok(f"own lines: a not in front, or a question about it: {words[:34]}", o.startswith("Not changed:") and TOLD in b.read("rules/gateway.md"), o)
