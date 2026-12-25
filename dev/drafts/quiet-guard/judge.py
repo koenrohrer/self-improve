@@ -34,7 +34,7 @@ def checks():
     """Every job of checks.yml but the experiment's own: its log is there, ends, and has no error. docs may fail over the changelog alone."""
     s = next(p for p in Path(__file__).resolve().parents if (p / ".github").is_dir()).joinpath(".github/workflows/checks.yml").read_text(encoding="utf-8").split("\njobs:\n")[1]; names, wrong = [], []
     for job, body in re.findall(r"(?ms)^  ([\w-]+):(.*?)(?=^  [\w-]+:|\Z)", s):
-        if job == "quiet-guard" or re.match(r"e\d", job): continue
+        if "dev/drafts/" in body: continue      # the job of an experiment: this one, judged above, or a neighbour
         lists = [[x.strip().strip('"') for x in l.split(",")] for l in re.findall(r"(?ms)^        \w+:(?: *#[^\n]*)?\s*\[(.*?)\]", body)]; names += [f"{job} ({', '.join(c)})".replace("/", "_") for c in itertools.product(*lists)] if lists else [job]
     for n in names:
         t = LOGS.get(n, ""); bad = [x for x in re.findall(r"(?m)^\S* ?FAIL (.*)", t) if not x.startswith("changelog:")]
