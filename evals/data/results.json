@@ -15140,6 +15140,49 @@
    "readers_differ": 0,
    "started_again": 0,
    "decision": "not released: 4 more wrong saves, at most 3 allowed; next is what the task itself writes into the repo"
+  },
+  "E311": {
+   "question": "do sessions still make a skill from a repeated request, now that it has to be tried first",
+   "sessions": 36,
+   "turns": 36,
+   "plugin": "0.2.136",
+   "models": [
+    "Claude Haiku 5.5",
+    "Claude Sonnet 5.6",
+    "Claude Opus 5.6"
+   ],
+   "skill_made": {
+    "with the trial": 9,
+    "with the trial, after reading": 8,
+    "without the trial": 16,
+    "of": 18,
+    "p": 0.0137
+   },
+   "by_model": {
+    "with the trial": {
+     "haiku": 2,
+     "sonnet": 1,
+     "opus": 6
+    },
+    "without the trial": {
+     "haiku": 4,
+     "sonnet": 6,
+     "opus": 6
+    },
+    "of": 6
+   },
+   "push_named_as_not_tried": {
+    "in the skill": 4,
+    "in the reply": 4,
+    "in the reply, by the judge's words": 2,
+    "of": 4
+   },
+   "losses_with_the_trial": {
+    "right draft refused by the script": 6,
+    "stopped to ask before the release": 3
+   },
+   "started_again": 0,
+   "decision": "the trial costs skills; a repair of the trial is next, nothing changed"
   }
  }
 }
