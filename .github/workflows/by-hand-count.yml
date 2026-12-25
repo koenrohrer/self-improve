@@ -1,0 +1,27 @@
+# The counted run of experiment 306, on this branch only.
+name: by-hand count
+on:
+  push:
+    branches: [koen/project-thread-gzlx75]
+    paths: [.github/workflows/by-hand-count.yml]
+permissions:
+  contents: read
+jobs:
+  e306:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-26.04, macos-15, windows-2025]
+        engine: [bash, "5.1", "7"]
+        seed: [3061, 3062, 3063]
+        exclude: [{os: ubuntu-26.04, engine: "5.1"}, {os: ubuntu-26.04, engine: "7"}, {os: macos-15, engine: "5.1"}, {os: macos-15, engine: "7"}]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    env: {PYTHONUTF8: "1", SEED: "${{ matrix.seed }}", ENGINE: "${{ matrix.engine }}"}
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
+      - shell: bash
+        run: |
+          mkdir ../r ../v && git archive 0f8c3267 plugin | tar -x -C ../r && git archive 83b9124f plugin | tar -x -C ../v
+          for a in r v; do ARM=$a ${{ matrix.os == 'windows-2025' && 'python' || 'python3' }} -B dev/drafts/by-hand/probe.py ../$a/plugin $([ $a = v ] && echo ../r/plugin); done
