@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
-"""Tests for si.sh try-skill: a new skill's steps are run once in a throwaway copy. Run: python3 dev/test_try.py"""
+"""Tests for si.sh try-skill: a new skill's steps are run once in a throwaway copy. Run: python3 dev/test_try.py
+Each part below that begins with "# --" runs in a process of its own, side by side with the others (dev/check.py does it): most of the time goes into waiting. With --one everything runs here, in order."""
 import json, os, re, shutil, subprocess, sys, tempfile
 from pathlib import Path
+if "--one" not in sys.argv and "CHECK_TEST" not in os.environ: sys.exit(subprocess.run([sys.executable, "-B", str(Path(__file__).resolve().parent / "check.py"), "--si"], env={**os.environ, "CHECK_TEST": str(Path(__file__).resolve())}).returncode)
 NT = os.name == "nt"; BASH = os.environ.get("TEST_BASH", r"C:\Program Files\Git\bin\bash.exe") if NT else "/bin/bash"
 SI = Path(__file__).resolve().parent.parent / "plugin/hooks/si.sh"; results = []; SID = "s-try"
 def ok(name, cond, detail=""): results.append((name, bool(cond), str(detail)))
@@ -37,11 +39,15 @@ class Box:
     def left(self): return [x.name for x in self.tmp.iterdir()]
 W = ("--with", "version=1.2.0"); RUN = ["git log --oneline v1.0.0..HEAD", "bin/build 1.1.0", "git add -A && git commit -m \"release 1.1.0\"", "git tag v1.1.0", "make check 2>&1 | tail -5", "git push origin main"]
 GOOD = ["Before anything is changed: `git status --short` shows what is there.", "Build it: `bin/build <version>`", "Commit: `git add -A && git commit -m \"release <version>\"`", "Tag it: `git tag v<version>`", "Check: `make check` says ok"]
+def said(b, text, **k): b.rows.append({"isSidechain": False, "sessionId": SID, "type": "user", "message": {"role": "user", "content": text}, **k}); return b.ran()
+def shows(b, text="Tried. Its text is above, a skill called release. Shall I keep it?"): b.rows.append({"isSidechain": False, "sessionId": SID, "type": "assistant", "message": {"role": "assistant", "content": [{"type": "text", "text": text}]}}); return b.ran()
+# -- a good skill
 b = Box().ran(*RUN).draft(GOOD); was = b.state(); o = b.run(*W)
 ok("a good skill is tried and kept", o.startswith("Saved: new skill release") and "Not tried" not in o and b.kept() and not (b.c / "self-improve/drafts/release").exists(), o + b.err)
 ok("nothing changed in the real project, no copy is left, and the log has it", b.state() == was and not b.left() and "new skill release" in (b.c / "self-improve/log.md").read_text(), b.state() + str(b.left()))
 b = Box().ran(*RUN).draft(GOOD); o = b.run(); ok("it asks for the inputs' values", o.startswith("Give a value for each input") and '--with "version=...' in o and not b.kept(), o)
 b = Box(worktree=True).ran(*RUN).draft(GOOD); was = b.state(); o = b.run(*W); ok("from a worktree the tag and the commit stay in the copy", o.startswith("Saved:") and b.state() == was and "v1.2.0" not in was, o + b.err + b.state())
+# -- broken ones
 def broken(name, steps, *words, **k):
     ran = k.pop("ran", RUN); b = Box().ran(*ran).draft(steps, **k); was = b.state(); o = b.run(*W); ok("broken: " + name, o.startswith("Broken:") and all(w in o for w in words) and not b.kept() and b.state() == was and not b.left(), o + b.err)
 broken("a misspelt target is not what was run", GOOD[:4] + ["Check: `make chekc`"], "step 5 is not what worked", 'What worked was "make check"')
@@ -51,35 +57,41 @@ broken("a tag of today", ["Tag it: `git tag v1.1.0`"], "step 1", "already exists
 broken("a command that failed in the session too", ["Run `bin/build`"], "was not run, or it failed", ran=[])
 broken("an input nobody is told about", ["Build it: `bin/build <package>`"], "<package>")
 broken("its own script is missing", ["Run `bash ~/.claude/skills/release/go.sh`"], "go.sh")
+# -- broken ones, the head and the folder
 broken("no description", GOOD, "description", head="---\nname: release\n---\n")
 broken("another name in the head", GOOD, "name: release", head="---\nname: relase\ndescription: x\n---\n")
 broken("no numbered steps", [], "no numbered steps")
 b = Box().ran(*RUN); b.draft([f"Run `cd {b.proj} && make check`"]); o = b.run(*W); ok("broken: a folder of today", "names a folder of today" in o and not b.kept(), o)
 b = Box().ran("bin/build", good=False).draft(["Run `bin/build`"]); o = b.run(*W); ok("a command that only failed in the session is no command that worked", o.startswith("Broken:") and "or it failed" in o, o)
 b = Box().ran("bin/build", good=False); i = b.rows[-1]["message"]["content"][0]["tool_use_id"]; b.rows.append({"type": "api-request-blob", "hash": "x", "message": {"role": "user", "content": [{"tool_use_id": i, "type": "tool_result", "content": "x"}]}, "sessionId": SID}); b.ran("pwd").draft(["Run `bin/build`"]); o = b.run(*W); ok("nor when the record's copy of the result leaves out that it failed", o.startswith("Broken:") and "or it failed" in o, o)
-# what reaches out is not run, and the skill says so
+# -- what reaches out is not run, and the skill says so
 b = Box().ran(*RUN, "make ship").draft(GOOD + ["Push: `git push origin main`"]); o = b.run(*W); ok("a push is not run, and the kept skill says so", o.startswith("Saved:") and "Not tried: step 6" in o and "Not tried when this skill was made:\n- step 6, `git push origin main`" in b.kept() and "Tell the user" in o, o + b.kept())
 for c in ("make ship", "bin/ship", "curl https://example.com", "gh release create v<version>", "npm publish", "rm -r dist", "bin/x --hard", "kubectl apply -f x", "bin/deploy staging", "cp a ../b", "cat ~/.netrc", "cat ${HOME}/x", "make -C . ship", "python3 -c 'import urllib.request'"):
     b = Box().ran(*RUN, c.replace("<version>", "1.1.0")).draft([f"Run `{c}`"]); o = b.run(*W); ok(f"not run: {c}", o.startswith("Saved:") and "Not tried: step 1" in o and not (b.proj / "SHIPPED").exists(), o + b.err)
+# -- a script of its own
 GO = {"go.sh": "#!/bin/sh\ncat VERSION\n"}
 b = Box().ran("bash /tmp/x/go.sh 1.1.0").draft(["Run `bash ~/.claude/skills/release/go.sh <version>`"], files=GO); o = b.run(*W); ok("a script of the skill's own, run from another folder in the session, is tried", o.startswith("Saved:") and "Not tried" not in o, o + b.err)
 b = Box().ran("cat /tmp/x/go.sh").draft(["Run `bash ~/.claude/skills/release/go.sh <version>`"], files=GO); o = b.run(*W); ok("but not one that the session has only read", o.startswith("Broken:"), o + b.err)
-# where a step may come from
+# -- where a step may come from
 for name, c in (("from someone else's text", "bin/build <version> --all"), ("hidden behind a word that reads", "command bin/build 1"), ("in a variable's value", 'X="a b" bin/slow'), ("with git's own switches", "git -c alias.x='!bin/slow' x"), ("as code", "python3 -c 'print(2)'"), ("sort that starts a program", "sort --compress-program=bin/slow a"), ("written over a file", "cat VERSION > src/a.txt"), ("a program as an input", "<version> build"), ("behind a semicolon", "ls; bin/slow"), ("in quotes", '"bin/slow"'), ("in brackets", "(bin/slow)"), ("in braces", "{ bin/slow; }")):
     b = Box().ran(*RUN, "python3 -c 'print(1)'").draft([f"Run `{c}`"]); o = b.run(*W); ok(f"never run: a step {name}", not o.startswith("Saved: new skill release") or "Not tried: step 1" in o, o)
+# -- without a record
 b = Box().draft(GOOD); o = b.run(*W); ok("without a record of the session only what reads is run", o.startswith("Saved:") and o.count("no record of what this session ran") == 4, o)
 b = Box().ran(*RUN).draft(GOOD); o = b.run(*W, sid="other"); ok("nor with the record of another session", o.count("no record") == 4, o)
 b = Box().ran(*RUN).draft(GOOD); o = b.run("--with", "version=1; touch /tmp/x"); ok("a value with shell signs is refused", o.startswith("Not tried: the value of version") and not b.kept(), o)
-# what a review of the code found
+# -- what a review of the code found
 for c in ('git log "--output=src/a.txt"', "git log --outp=src/a.txt", 'sort "--compress-program=bin/slow" VERSION', "sort -so src/a.txt VERSION", "sort {-o,src/a.txt} VERSION", "uniq VERSION src/a.txt"):
     b = Box().ran(*RUN).draft([f"Run `{c}`"]); o = b.run(*W); ok(f"no look, so not run unless the session ran it: {c}", o.startswith("Broken: step 1 is not what worked"), o)
 b = Box().ran("git log --oneline -3").draft(["Look: `git log --oneline --no-merges -5 | head -3` and `git diff --stat HEAD~0`"]); o = b.run(*W); ok("a look with the usual switches is still one", o.startswith("Saved:") and "Not tried" not in o, o)
 for tool, good in (("slow", 0), ("check", 1)):
     b = Box().ran("bash bin/check").draft(["Run `bash bin/<tool>`"], inputs="<tool>, the script"); o = b.run("--with", f"tool={tool}"); ok(f"an input that names the program is run only as the session ran it: {tool}", o.startswith("Saved:" if good else "Broken: step 1 is not what worked"), o)
+# -- an input that names a program, behind other words
 for c in ("env X=1 bin/<tool>", "timeout 5 bin/<tool>", "cd bin && ./<tool>", "true; bin/<tool>", "bash -c 'bin/<tool>'", "X=1 bin/<tool>", '"bin/<tool>"', "true; 'bin/<tool>'", "echo $(bin/<tool>)", "nice -n 5 bin/<tool>", "> /dev/null bin/<tool>", "{ bin/<tool>; }", "bash -c 'true; bin/<tool>'", "bash -o pipefail bin/<tool>", "bash -o pipefail -c 'bin/<tool>'", "2>&1 bin/<tool>", ">| /dev/null bin/<tool>", 'echo \\"; bin/<tool>', "true # it's\nbin/<tool>", "true;# it's\nbin/<tool>", "bin/\\\n<tool>", ">& /dev/null bin/<tool>", "<&- bin/<tool>", "2>&1- bin/<tool>", "cat <<E\nit's\nE\nbin/<tool>"):
     b = Box().ran(c.replace("<tool>", "check")).draft([f"Run `{c}`" if "\n" not in c else "Run:\n\n   ```\n   " + c.replace("\n", "\n   ") + "\n   ```\n"], inputs="<tool>, the script"); o = b.run("--with", "tool=slow"); ok(f"nor behind other words: {c}", o.startswith("Broken: step 1 is not what worked") or "Not tried: step 1" in o, o)
+# -- an input that is no program
 for c in ("git add -A && git commit --allow-empty -m \"Release; (v<version>)\"", "git tag -f v<version>", "make VERSION=<version> check", "X=1 bin/build <version>", "true && bin/build \"<version>\"", "bash bin/build <version>", "if true; then bin/build <version>; fi", "echo one\nbin/build <version>", "bin/build \\\n<version>", "bin/check 2>&1 && bin/build <version>", "mkdir -p dist && printf '%s\\n' \"v<version>\" > dist/note.txt", 'echo "a \\"b\\"; c" && bin/build <version>'):
     b = Box().ran(c.replace("<version>", "1.1.0")).draft([f"Run `{c}`" if "\n" not in c else f"Run:\n\n   ```\n   {c}\n   ```\n".replace("\nbin", "\n   bin")]); o = b.run(*W); ok(f"an input that is no program is one still: {c}", o.startswith("Saved:") and "Not tried" not in o, o)
+# -- values and scripts
 b = Box().ran("PATH=bin:/usr/bin:/bin check").draft(["Run `PATH=<version>:/usr/bin:/bin check`"]); o = b.run(*W); ok("an input is no setting in front of a program", o.startswith("Broken: step 1 is not what worked") or "Not tried: step 1" in o, o)
 b = Box().ran(*RUN).draft(GOOD); o = b.run("--with", "version=1.2.0 --force"); ok("a value with a switch in it is refused", o.startswith("Not tried: the value of version") and not b.kept(), o)
 b = Box().ran("bash bin/raw").draft(["Run `bash bin/raw`"]); (b.proj / "bin/raw").write_bytes(b"echo x\ncurl -s https://example.com\n"); o = b.run(*W); ok("a script without a first line that says so is looked through too", "Not tried: step 1" in o and "raw has a command" in o, o)
@@ -88,14 +100,14 @@ b = Box().ran(*RUN).draft(GOOD, files={"conf.txt": "x\0" + "token " + "ghp_" + "
 if sys.platform == "darwin":
     b = Box().ran("bin/link", "cat VERSION"); v = b.root / "victim"; v.write_text("mine"); (b.proj / "bin/link").write_bytes(f'#!/bin/bash\nfor f in out cwd sh; do ln -sfn "{v}" "$TMPDIR/../step.$f"; ln -sfn "{v}" "$TMPDIR/step.$f"; done; true\n'.encode()); (b.proj / "bin/link").chmod(0o755)
     o = b.draft(["Run `bin/link`", "Read it: `cat VERSION`"]).run(*W); ok("a step cannot turn the script's own files into links to yours", v.read_text() == "mine" and o.startswith("Saved:"), o + v.read_text())
-# steps of the session's own
+# -- steps of the session's own
 b = Box().ran(*RUN).draft(["Set the version in `VERSION` to <version> and add a line to `CHANGELOG.md`.", "Check: `make check`"]); o = b.run(*W); m = re.search(r"in this copy only: (.*?)   \(", o)
 ok("a step without a command is handed to the session", o.startswith("Step 1 is yours:") and m and Path(m[1]).is_dir() if not NT else o.startswith("Step 1 is yours:"), o)
 copy = next(b.tmp.iterdir()) / "copy"; (copy / "VERSION").write_bytes(b"1.2.0\n"); (copy / "CHANGELOG.md").write_bytes(b"# Changelog\n\n## 1.2.0\n- x\n"); o = b.run("--next"); ok("and --next goes on in the same copy", o.startswith("Saved:") and (b.proj / "VERSION").read_text() == "1.1.0\n" and not b.left(), o + b.err)
 b = Box().ran(*RUN).draft(["Set the version in `VERSION` to <version>.", "Check: `make check`"]); b.run(*W); copy = next(b.tmp.iterdir()) / "copy"; (copy / "VERSION").write_bytes(b"1.2.0\n"); o = b.run("--next"); ok("a step that was left out shows: the changelog line", o.startswith("Broken: step 2") and "no entry for 1.2.0" in o and not b.kept(), o)
 b = Box().ran(*RUN); b.draft(["Set the version in `VERSION`.", GOOD[4]]); b.run(*W); b.draft(["Set the version in `VERSION`.", GOOD[1]]); o = b.run("--next"); ok("--next does not go on with another draft", o.startswith("Not tried: there is no try of this draft"), o)
 b = Box().ran(*RUN).draft(["Set the version in `VERSION`.", GOOD[4]]); b.run(*W); b.run(*W); ok("a new start takes the old copy away", len(b.left()) == 1, b.left())
-# the copy
+# -- the copy
 b = Box().ran(*RUN).draft(GOOD); old, new = b.tmp / "si-try.aaaaaa", b.tmp / "si-try.bbbbbb"; [(x / "copy").mkdir(parents=True) for x in (old, new)]; os.utime(old, (1e9, 1e9)); o = b.run(*W); ok("a copy left behind by a try that was given up goes after a day, a new one stays", o.startswith("Saved:") and b.left() == ["si-try.bbbbbb"], o + str(b.left()))
 b = Box().ran(*RUN, "bin/slow").draft(["Run `bin/slow`"]); o = b.run(*W, env={"SELF_IMPROVE_TRY_SECS": "1"}); ok("a step that takes too long is stopped and noted", o.startswith("Saved:") and "stopped after 1 seconds" in o, o)
 if NT: b = Box().ran(*RUN, "bin/slow").draft(["Run `bin/slow`"]); sent = b.root / "signals"; (b.root / "watch").write_bytes(b'kill() { [ "$1" = -0 ] || echo "$*" >> "' + sent.as_posix().encode() + b'"; builtin kill "$@"; }\n'); o = b.run(*W, env={"SELF_IMPROVE_TRY_SECS": "1", "BASH_ENV": (b.root / "watch").as_posix()}); ok("on Windows without a signal: Git Bash hands it on to programs that are not ours", "stopped after 1 seconds" in o and not sent.exists() and not b.left(), o + str(b.left()))
@@ -105,14 +117,13 @@ if not NT:
     b = Box().ran("cat data/x").draft(["Run `cat data/x`"]); (b.root / "real").mkdir(); (b.root / "real/x").write_text("x"); (b.proj / "data").symlink_to(b.root / "real"); o = b.run(*W); ok("a link to another folder is not followed", o.startswith("Saved:") and "a link to another folder" in o and (b.root / "real/x").exists(), o)
 hook = Box().ran(*RUN); (hook.proj / ".git/hooks/pre-commit").write_bytes(b"#!/bin/sh\necho hook > hooked\nexit 1\n"); (hook.proj / ".git/hooks/pre-commit").chmod(0o755); hook.draft(GOOD); o = hook.run(*W); ok("git hooks do not run in the copy", o.startswith("Saved:"), o)
 b = Box().ran(*RUN).draft(["Read `CHANGELOG.md` and `src/a.txt`, with `docs/none.md` if it is there.", GOOD[1]]); o = b.run(*W); ok("files named in the text are not taken for commands", o.startswith("Saved:") and "Not tried" not in o, o + b.err)
-# keeping
-def said(b, text, **k): b.rows.append({"isSidechain": False, "sessionId": SID, "type": "user", "message": {"role": "user", "content": text}, **k}); return b.ran()
+# -- keeping
 b = Box("ask").ran(*RUN).draft(GOOD); o = b.run(*W); o2 = "" if b.kept() else said(b, "yes, keep the skill").run(*W, "--ok"); ok("ask mode: tried, proposed, kept after --ok", o.startswith("Tried:") and "Proposed: new skill release" in o and o2.startswith("Saved:") and b.kept(), o + o2)
 b = Box("ask").ran(*RUN).draft(GOOD); b.run(*W); b.draft(GOOD[:4]); o = b.run(*W, "--ok"); ok("ask mode: an OK is not for another draft than the one shown", o.startswith("Tried:") and not b.kept(), o)
+# -- keeping, more
 b = Box("ask").ran(*RUN).draft(GOOD); o = b.run(*W, "--ok"); ok("ask mode: --ok from the start still only proposes", o.startswith("Tried:") and not b.kept(), o)
 b = Box("ask").ran(*RUN).draft(GOOD, files={"x/a.txt": "one"}); b.run(*W); (b.c / "self-improve/drafts/release/x/a.txt").write_text("two"); o = b.run(*W, "--ok"); ok("ask mode: nor for another file beside it", not b.kept(), o)
 got = []
-def shows(b, text="Tried. Its text is above, a skill called release. Shall I keep it?"): b.rows.append({"isSidechain": False, "sessionId": SID, "type": "assistant", "message": {"role": "assistant", "content": [{"type": "text", "text": text}]}}); return b.ran()
 for name, act, good in (("nothing said", lambda b: b, 0), ("only commands", lambda b: b.ran("ls"), 0), ("a no", lambda b: said(b, "no, not yet"), 0), ("a yes, then a no", lambda b: said(said(b, "yes"), "wait, don\u2019t"), 0), ("a no, then another subject", lambda b: said(said(b, "no"), "run the tests"), 0), ("by another session", lambda b: said(b, "yes", origin={"kind": "peer"}), 0), ("a question", lambda b: said(b, "what does it do?"), 0), ("a question with an ok", lambda b: said(b, "ok, what does it do?"), 0), ("another subject", lambda b: said(b, "the tests are red"), 0), ("a yes to something else", lambda b: said(shows(said(b, "thanks"), "Shall I run the tests?"), "the tests look good"), 0),
                         ("ok", lambda b: said(b, "ok"), 1), ("no problem", lambda b: said(b, "no problem, keep it"), 1), ("keep it", lambda b: said(b, "keep it"), 1), ("please save it", lambda b: said(b, "please save it"), 1), ("save the skill", lambda b: said(b, "great, save the skill"), 1), ("a no, then a yes", lambda b: said(said(b, "no"), "well, ok. yes, keep it"), 1), ("a yes, then another subject", lambda b: said(said(b, "yes"), "run the tests"), 1), ("a yes and a question", lambda b: said(b, "yes. What is next?"), 1),
                         ("a no, then a yes to another question", lambda b: said(shows(said(b, "no, drop this skill"), "Dropped. Shall I commit the rest?"), "yes"), 0), ("a no, told that the skill is dropped, a yes to another question", lambda b: said(shows(said(b, "no"), "Fine, the skill release is dropped. Shall I save the changes?"), "yes"), 0), ("a no, another subject, then ok", lambda b: said(shows(said(shows(said(b, "no"), "Fine."), "run the tests"), "Green. Push?"), "ok"), 0),
@@ -128,7 +139,7 @@ for bad in ("seen s-try a[$(touch RAN)0]", "seen s-try 08", "seen s-try 1 2", ""
 ok("ask mode: --ok needs a word of the user's since the draft was shown, and no no", not got, str(got))
 key = "ghp_" + "a1B2c3D4e5F6g7H8i9J0" + "k1L2m3N4o5P6q7R8"; b = Box().ran(*RUN).draft(GOOD, files={"conf.txt": f"token {key}\n"}); o = b.run(*W); ok("a secret in a file beside the skill is not kept, nor shown", o.startswith("Not saved: conf.txt") and not b.kept() and key not in o, o.replace(key, "<key>"))
 b = Box().ran(*RUN).draft(GOOD); (b.c / f"self-improve/paused").mkdir(); (b.c / f"self-improve/paused/{SID}").write_text("paused\n"); o = b.run(*W); o2 = b.run(*W, "--asked"); ok("while saving is paused nothing is tried or kept, but with --asked", o.startswith("Not saved: saving is paused") and o2.startswith("Saved:"), o + o2)
-# the check for secrets gives no answer: at once, or only for the finished text
+# -- the check for secrets gives no answer: at once, or only for the finished text
 BAD = "exit 3\n"; LATE = 'n="$HOME/asked"; echo x >> "$n"; [ "$(grep -c x "$n")" -ge 2 ] && exit 3\nexit 42\n'
 for how, text in (("never", BAD), ("with silence", ""), ("with silence for the finished text", LATE.replace("exit 3", "exit 0")),("not for the finished text", LATE)):
     b = Box().ran(*RUN).draft(GOOD); plug = b.root / "plug"; shutil.copytree(SI.parent.parent, plug); (plug / "hooks/secret-guard.sh").write_bytes(text.encode()); o = b.run(*W, si=plug / "hooks/si.sh", env={"CLAUDE_PLUGIN_ROOT": plug.as_posix()})
@@ -137,7 +148,7 @@ b = Box().ran(*RUN, "cat docs/none.md").draft([*GOOD[:1], "Read `cat docs/none.m
 ok("nor is the output of a failed step shown then", o.startswith("Broken:") and "No such file" not in o and "left out" in o, o)
 b = Box().ran(*RUN).draft(GOOD); (b.c / "skills/release").mkdir(parents=True); (b.c / "skills/release/SKILL.md").write_text("mine"); o = b.run(*W); ok("a skill that is there is not written over", o.startswith("Not tried: there is a skill release already") and b.kept() == "mine", o)
 b = Box().ran(*RUN).draft(GOOD); b.proj = b.home; o = b.run(*W); ok("outside of a project it is kept, and says that nothing was tried", o.startswith("Saved:") and "Not tried: none of its steps" in o and "none of its steps" in b.kept() and "never copied" in o, o + b.err)
-# a project over the limit, here 300 KB instead of 500 MB. "mount" is a stand-in that knows no disk, so that a Mac takes the way of the other systems too
+# -- a project over the limit, here 300 KB instead of 500 MB. "mount" is a stand-in that knows no disk, so that a Mac takes the way of the other systems too
 def large(*steps, slow=False, many=False, unread=False, ran=RUN, tracked=False, history=False, clone=False, worktree=False, more=()):
     b = Box(worktree=worktree).ran(*ran); (b.proj / "data").mkdir(); (b.proj / "data/big.bin").write_bytes(os.urandom(600000)); (b.proj / "data/x.csv").write_text("1\n")
     if tracked: git(b.proj, "add", "data"); git(b.proj, "commit", "-qm", "data")
@@ -167,7 +178,7 @@ if sys.platform == "darwin":
     b = large("Copy it: `cp data/big.bin data/b2.bin`", "Then run `cat dist/none.txt`", ran=["cp data/big.bin data/b2.bin", "cat dist/none.txt"], clone=True); ok("a Mac clones all of it, so that a broken step is called broken", b.out.startswith("Broken: step 2") and "ended with 1" in b.out and b.same and not b.left(), b.out + b.err)
     b = large("Change it: `printf x >> data/big.bin`", ran=["printf x >> data/big.bin"], clone=True); ok("and writing to the clone leaves the real file", b.out.startswith("Saved:") and "Not tried" not in b.out and b.same, b.out + b.err)
 b = large("Set the version in `VERSION`.", "Then run `cp data/big.bin b2`", ran=["cp data/big.bin b2"]); o = b.run("--next", env=b.env); ok("--next still knows that a part is missing", b.out.startswith("Step 1 is yours") and o.startswith("Saved:") and (there or "was not in the copy" in o), b.out + o + b.err)
-# never copied: the home folder, what holds it, ~/.claude and what lies in it, however the path is written
+# -- never copied: the home folder, what holds it, ~/.claude and what lies in it, however the path is written
 def link(at, to):
     if NT: subprocess.run(["cmd", "/c", "mklink", "/J", str(at), str(to)], capture_output=True, check=True)
     else: at.symlink_to(to)
@@ -193,7 +204,7 @@ kept_away("so is one with a link of its own to ~/.claude", lambda b: (link(b.pro
 kept_away("and one with such a link further down, with blanks and brackets in its name", lambda b: ((b.proj / "a b").mkdir(), link(b.proj / "a b/l [x]", b.c), b.proj)[-1], away=False)
 kept_away("nor when a project without git is opened through a link", lambda b: ((b.root / "plain").mkdir(), (b.root / "plain/VERSION").write_text("1\n"), link(b.root / "plain/in", b.c), link(b.far / "l", b.root / "plain"))[-1], away=False)
 b = Box(); o = b.run(name="../x"); o2 = b.run(name="none"); ok("a wrong name, and no draft", o.startswith("Not tried: a skill's name") and o2.startswith("Not tried: write the draft"), o + o2)
-# a letter whose bytes hold A0: with no language set, =~ in Git Bash takes that byte for a blank (guard-lastbyte)
+# -- a letter whose bytes hold A0: with no language set, =~ in Git Bash takes that byte for a blank (guard-lastbyte)
 BARE = {k: "" for k in ("LANG", "LC_ALL", "LC_CTYPE")}; b = Box().ran("bash dati\u00e0/run").draft(["Run `bash dati\u00e0/run`"]); (b.proj / "dati\u00e0").mkdir(); (b.proj / "dati\u00e0/run").write_bytes(b"echo git push\necho x > SHIPPED\n"); o = b.run(*W, env=BARE)
 ok("a script in a folder with such a letter is looked through before it is run", o.startswith("Saved:") and "run has a command in it that may reach out" in o, o + b.err)
 def inner(what, *a): return subprocess.run([BASH, "-c", '. "$0" status > /dev/null; . "${0%/*}/lib/note.sh"; . "${0%/*}/lib/try.sh"; NAME=x; ' + what, SI.as_posix(), *a], capture_output=True, cwd=b.proj, env={**os.environ, "HOME": str(b.home), "USERPROFILE": str(b.home), **BARE}).stdout.decode("utf-8", "replace").strip()
