@@ -126,8 +126,7 @@ def known():
     src = (REPO / "dev/test_si.py").read_text(encoding="utf-8"); words = []; env = {"SI": "/p/hooks/si.sh", "H9": f"/h/.claude/projects/-proj/{ID9}.jsonl", "R9": f"~/.claude/projects/-proj/{ID9}.jsonl", "P9": "~/.claude/projects/-proj", "ID9": ID9}
     for n in ast.walk(ast.parse(src)):
         if isinstance(n, ast.For) and isinstance(n.target, (ast.Name, ast.Tuple)) and "words" in ast.unparse(n.target) and "own lines" in ast.unparse(n):
-            try: words += [(w, None) if isinstance(w, str) else (w[0], w[1] if isinstance(w[1], str) else w[0]) for w in ast.literal_eval(n.iter)]
-            except ValueError: pass
+            words += [(w, None) if isinstance(w, str) else (w[0], w[1] if isinstance(w[1], str) else w[0]) for w in ast.literal_eval(n.iter)]
     for l in src.split("\n"):
         if re.match(r"(SHELL|RECORD)_(NO|YES) |G = ", l): exec(l if l.rstrip().endswith("]") or l.startswith("G = ") else src[src.index(l):].split("]\n")[0] + "]", env)
     return words, env["SHELL_NO"] + env["SHELL_YES"], env["RECORD_NO"], env["RECORD_YES"]
@@ -546,7 +545,7 @@ def alone():
         shutil.rmtree(t, ignore_errors=True)
         rc, out, err = tool(sh, "Set-StrictMode -Version Latest; . " + q(str(PLUGIN / "hooks/win/find-secret.ps1")) + "; 'all there'", env_for(Path.home(), PLUGIN)); ok(P + "no pattern is built from a name that does not exist", out.strip() == "all there" and not err, out + err)
     src = "".join(f.read_text(encoding="utf-8") for f in (PLUGIN / "hooks").rglob("*") if f.is_file()); ok("nothing changes the execution policy", "Set-ExecutionPolicy" not in src)
-    ok("the PowerShell scripts are plain ASCII", all(f.read_bytes().isascii() for f in (PLUGIN / "hooks/win").glob("*.ps1")))
+    ok("the PowerShell scripts are plain ASCII", all(f.read_bytes().isascii() for f in (PLUGIN / "hooks/win").rglob("*.ps1")))
 
 # ---- a program that somebody put into a repo under the name of one that the plugin starts. cmd.exe, and Windows' own search, look into the current folder first
 NAMES = "powershell pwsh cmd bash sh git explorer taskkill cygpath conhost awk sed grep cat find sort head tail tr cut mkdir mktemp mv cp rm date stat touch uname sleep xargs wmic".split()
@@ -572,7 +571,7 @@ def planted():
     for d in dirs if look else ():
         at = "~/.claude/rules" if d == C / "rules" else d.relative_to(repo).as_posix() if d != repo else "the repo itself"
         r = subprocess.run([look["command"], *look["args"]], input=json.dumps({**tg.payload("PowerShell", command=f"'{key}' > a.md"), "cwd": str(d)}).encode(), capture_output=True, env=env, cwd=d); got = started(d)
-        ok(f"the look at the folder starts no planted program in {at}", not got, got); ok(f"and the guard answers in {at}", d == repo or b'"permissionDecision":"deny"' in r.stdout, (r.stdout, r.stderr))
+        ok(f"the look at the folder starts no planted program in {at}", not got, got); ok(f"and the guard {'is not started' if d == repo else 'answers'} in {at}", (b'"permissionDecision":"deny"' in r.stdout) == (d != repo), (r.stdout, r.stderr))
     data = lambda ev, d: json.dumps({"session_id": "s-1", "cwd": str(d), "hook_event_name": ev.split()[0], "prompt": "remember that we squash", "source": "startup", **tg.payload("Write", file_path=str(C / "rules/z.md"), content=f"token {key}")})
     for d in (dirs[0], repo):
         at = "the repo itself" if d == repo else ".claude/rules"

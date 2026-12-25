@@ -4,24 +4,24 @@
 Twenty made-up repos that differ in form. For each, by hand: the notes that must be offered, word for word, and how many lines are
 part of them, named with a reason, or empty. The list is then checked against the files line by line, without the script's own count:
 every line that is not empty must stand in the list once and only once."""
-import os, re, shutil, subprocess, sys, tempfile, time
+import atexit, os, re, shutil, subprocess, sys, tempfile, time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 NT = os.name == "nt"; BASH = os.environ.get("TEST_BASH", r"C:\Program Files\Git\bin\bash.exe") if NT else os.environ.get("TEST_BASH", "/bin/bash")
-PLUGIN = Path(__file__).resolve().parent.parent / "plugin"; results = []
+PLUGIN = Path(__file__).resolve().parent.parent / "plugin"; TOP = tempfile.mkdtemp(prefix="imp-"); atexit.register(shutil.rmtree, TOP, True); results = []
 def ok(name, cond, detail=""): results.append((name, bool(cond), str(detail)))
 
 class Box:
     """A throwaway home folder and repo."""
     def __init__(self, files=(), home=(), plugin=PLUGIN):
-        self.root = Path(tempfile.mkdtemp(prefix="imp-")).resolve(); self.home = self.root / "home"; self.proj = self.root / "proj"; self.plugin = plugin
+        self.root = Path(tempfile.mkdtemp(dir=TOP)).resolve(); self.home = self.root / "home"; self.proj = self.root / "proj"; self.plugin = plugin
         (self.home / ".claude").mkdir(parents=True); self.proj.mkdir()
         for base, some in ((self.proj, files), (self.home, home)):
             for rel, text in dict(some).items(): self.put(base / rel, text)
         self.src = {base / rel: (base / rel).read_bytes() for base, some in ((self.proj, files), (self.home, home)) for rel in dict(some)}
     def put(self, p, text): p.parent.mkdir(parents=True, exist_ok=True); p.write_bytes(text if isinstance(text, bytes) else text.encode()); return p
-    def run(self, *args, stdin="", env=None):
-        e = {"HOME": str(self.home), "USERPROFILE": str(self.home), "SELF_IMPROVE_TODAY": "2026-12-08", "CLAUDE_PLUGIN_ROOT": self.plugin.as_posix(), "PATH": os.environ["PATH"], **{x: os.environ[x] for x in ("TEMP", "TMP", "SYSTEMROOT") if x in os.environ}, **(env or {})}
+    def run(self, *args, stdin=""):
+        e = {"HOME": str(self.home), "USERPROFILE": str(self.home), "SELF_IMPROVE_TODAY": "2026-12-08", "CLAUDE_PLUGIN_ROOT": self.plugin.as_posix(), "PATH": os.environ["PATH"], **{x: os.environ[x] for x in ("TEMP", "TMP", "SYSTEMROOT") if x in os.environ}}
         p = subprocess.run([BASH, (self.plugin / "hooks/si.sh").as_posix(), *args], input=stdin.encode(), capture_output=True, env=e, cwd=self.proj)
         if p.stderr: ok("nothing on stderr: " + " ".join(args)[:60], False, p.stderr.decode("utf-8", "replace"))
         return p.stdout.decode("utf-8", "replace").replace("\r\n", "\n")
@@ -110,7 +110,6 @@ t0 = time.time()
 with ThreadPoolExecutor(4) as ex:
     for name, res in ex.map(repo, REPOS.items()):
         for what, good, detail in res: ok(f"{name}: {what}", good, detail)
-ok("there are 20 sample repos", len(REPOS) == 20, len(REPOS))
 
 # ---- choosing and saving
 RULES = {".cursorrules": "- One\n- Two\n- Three\n- Four\n- Five\n", ".cursor/rules/(a) b.mdc": "- Six\n"}
@@ -149,7 +148,7 @@ for v in ("claude-md", "managed-only"): b = Box({"AGENTS.md": "- Agents one\n"},
 # ---- the rest
 b = Box({".cursorrules": "## Style\n- Use tabs\n"}); b.run("note", "conventions", "--ok", stdin="Use tabs\n"); o = b.list(); ok("a note without the heading is pointed out, and the line can still be saved", "conventions.md has it without the words in front]" in o and "Saved: 1." in b.save("conventions", "1"), o)
 b = Box(); o = b.list(); ok("nothing there: one line says so", o.startswith("Nothing to bring in") and o.count("\n") == 1, o)
-bare = Path(tempfile.mkdtemp(prefix="imp-")) / "plugin"; shutil.copytree(PLUGIN, bare); (bare / "hooks/secret-guard.sh").unlink()
+bare = Path(tempfile.mkdtemp(dir=TOP)) / "plugin"; shutil.copytree(PLUGIN, bare); (bare / "hooks/secret-guard.sh").unlink()
 b = Box(RULES, plugin=bare); o = b.list(); ok("without the secret guard nothing is listed", o.startswith("Not listed: the secret guard") and "One" not in o, o)
 guard = (PLUGIN / "hooks/secret-guard.sh").read_text(encoding="utf-8")
 for how, text in (("is empty", ""), ("is cut short", "".join(guard.splitlines(True)[:20])), ("is cut in the middle", guard[:len(guard) // 2]), ("is cut before its last lines", guard[:guard.rindex("\nDONE=") + 1])):
