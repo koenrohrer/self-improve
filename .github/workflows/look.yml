@@ -3,26 +3,16 @@ on:
   push:
     branches: ["koen/project-thread-n9han0"]
 jobs:
-  guard:      # row 74, not for main
+  try:        # row 75, not for main: the trial beside the test files that ran next to it when it got no answer
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-2025, macos-15]
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 12
+        ref: ["16548b43", "91dfa7a7"]
+    runs-on: windows-2025
+    timeout-minutes: 30
     env: {PYTHONUTF8: "1"}
     steps:
       - uses: actions/checkout@v5
         with: {fetch-depth: 0}
-      - shell: bash
-        run: |
-          git show 89613494:plugin/hooks/secret-guard.sh > old-guard.sh
-          git show c5c98402:plugin/hooks/secret-guard.sh > next-guard.sh
-          python3 dev/drafts/slow-checks/look_guard.py old-guard.sh next-guard.sh plugin/hooks/secret-guard.sh
-  try:        # row 75, not for main
-    runs-on: windows-2025
-    timeout-minutes: 20
-    env: {PYTHONUTF8: "1"}
-    steps:
-      - uses: actions/checkout@v5
-      - run: python dev/drafts/slow-checks/look_try.py 14 10
+      - run: git worktree add ../tree ${{ matrix.ref }}
+      - run: python dev/drafts/slow-checks/look_try.py 15 2 ../tree test_import.py test_team.py test_track.py test_stale.py
