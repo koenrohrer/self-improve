@@ -11,11 +11,14 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {os: windows-2025, file: load.py}
-          - {os: windows-2025, file: loc.py .}
+          - {os: windows-2025, file: own5.py ../rel/plugin}
+          - {os: windows-2025, file: same.py ../w300/plugin plugin}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 40
     env: {PYTHONUTF8: "1"}
     steps:
       - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
+      - shell: bash
+        run: mkdir ../rel ../w300 && git archive 0f8c3267 plugin | tar -x -C ../rel && git archive ac59fc74 plugin | tar -x -C ../w300
       - run: python3 dev/drafts/look/${{ matrix.file }}
