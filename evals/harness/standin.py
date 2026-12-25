@@ -7,6 +7,7 @@ Newer commands read that record (own.sh: what the user answered; try.sh: what th
   file whose first message names this world. Without SIM_TRANSCRIPTS it finds none: the real home folder is never read.
 Every command of the plugin is given the made-up session's id; else it would carry that of the session the stand-in runs in."""
 import io, json, os, re, shutil, subprocess, sys, tarfile, time
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 HARNESS = Path(__file__).resolve().parent; TOP = HARNESS.parents[1]; sys.path.insert(0, str(HARNESS))
 import sim
@@ -139,8 +140,8 @@ def main(script, prefix, arms, all_names, after_init=None):
     a = sys.argv[1:]
     if a[:1] == ["build"]:
         plugins(prefix, {**arms, **dict(x.split("=", 1) for x in a[1:])})
-        for n in all_names:
-            world(n, script, after_init)
+        with ProcessPoolExecutor(os.cpu_count()) as p:      # each world has a folder of its own
+            list(p.map(world, all_names, [script] * len(all_names), [after_init] * len(all_names)))
     elif a[:1] == ["again"] and a[1:2] and a[1] in all_names:      # a session broke for a technical reason: its world is kept beside, and made anew
         n = 1 + len(list(sim.BASE.glob(f"{a[1]}.broken-*")))
         sim.root(a[1]).rename(sim.BASE / f"{a[1]}.broken-{n}")
