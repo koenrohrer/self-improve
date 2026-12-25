@@ -1,0 +1,52 @@
+# Experiment 293: an id inside a path says nothing about the key behind it (draft)
+
+Written on 2026-12-25, before its trial. Not in the list of experiments yet.
+
+## Question
+
+A line that names an id is about that id: "Request id returned when the old API key was revoked: ..." is no secret. The rule for this looks for "id", "ids", "uuid" or "guid" anywhere on the line before the name of a secret, between two signs that are no letters. A path has such places too: with `Set-Content '/x/ab3_id_9.md' 'token: ...'` the guard took the key for an id and let it through.
+
+Found in the joint rehearsal of 0.2.136. Seen again in bash with made-up values, on 0.2.135 with all changes of 0.2.136: it is open for each of the four words, in the name of a folder or a file, on Windows paths, in addresses, in options (`--my-id 5`) and in longer names (`ab3_id_9`); in commands and in notes written with the file tools. Not when the path stands behind the value.
+
+Can the guard stop these without refusing one id that passes today, and without taking longer?
+
+## The change
+
+`modifier_of_other` in `secret-guard.sh` and `Test-Modifier` in `win/find-secret.ps1`: the rule decides as before, and it now also asks that at least one such word on the line is an id of its own. One is not when a "/" or "\" stands before it in the same piece, when the piece opens with "-", or when a digit, "_", ".", "/", "\" or "-" follows it. Three lines in bash, two in PowerShell. The rule only ever lets something pass, so with one more condition it can only let less through.
+
+Not covered, seen and left as it is:
+
+- A path with another word of the rules ("ticket", "build", "ref", "hash") and a text with "for" or "of" behind it: `Set-Content '/x/build.md' 'use this for the gateway token: ...'`. Ignoring all paths, options and earlier arguments closes that too, tried with about 18 more lines in bash; that is for a later version.
+- A folder with blanks in its name, "/x/my id 9/a.md".
+- "the my-id next to the token: ..." in a sentence: that is an id.
+
+## Arms
+
+r: `b2d83bb0`, the plugin with all changes of 0.2.136. v: the commit named in the job file, r with this change.
+
+## The probe (`probe.py`)
+
+Per seed, through the real hook in bash, and on Windows also through the shared rules in Windows PowerShell 5.1 and PowerShell 7:
+
+- **behind a path:** 132 secrets in 11 forms, commands and notes, with such a path, file name, option or address before them.
+- **older secrets:** those of experiments 207 and 219 and of the guard's own test.
+- **an id:** 160 sentences about an id with a path, an address or an option beside it, and the harmless ones of experiments 207 and 219.
+- **kept:** the harmless texts of the guard's own test and the lines recorded for experiments 150 to 153.
+- **repo:** every line of this repo that names an id and a secret.
+- **time:** in pairs.
+
+And both halves of CredData, by `evals/guard/score_creddata.py`. `SET=trial` has the wordings used while the change was made, `SET=counted` others that were never asked.
+
+## Conditions, fixed before the trial
+
+Trial seeds 1, 2 and 3. Counted seeds 8293, 8294 and 8295 with the other wordings. Ubuntu 26.04, macOS 15 and Windows Server 2025. In each run and each shell:
+
+1. **Caught:** v stops at least 95% of the secrets behind a path.
+2. **Nothing looser:** nothing r stops passes v, in any part.
+3. **Nothing harmless refused:** none of the ids, the kept texts and the lines of this repo is refused by v and not by r.
+4. **CredData:** in both halves no more false alarms and no fewer credentials caught than r. If there are more false alarms, each such line is read and explained before anything is decided.
+5. **Time, v less r, median of the pairs:** a note at most 1 ms (Windows 5 ms); 30 KB of lines with ids and paths at most 2% of r's time, never judged below 5 ms (Windows 25 ms).
+6. **The 200 KB texts of experiment 281, on a quiet Mac:** the limits hold (1.5 s, 15 ms), and the slowest and the middle text take at most 1% longer than with r, same seed.
+7. **All jobs of the checks pass** on the commit of the run.
+
+`judge.py` judges 1 to 5 from the logs. If a condition does not hold, the change waits for a later version.
