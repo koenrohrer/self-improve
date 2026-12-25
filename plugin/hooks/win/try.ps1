@@ -7,19 +7,23 @@
 $TRY = @{ name = ''; dir = ''; cwd = ''; gone = @(); part = $false; why = ''; seconds = $(if ($env:SELF_IMPROVE_TRY_SECS) { [int]$env:SELF_IMPROVE_TRY_SECS } else { 60 }); kb = $(if ($env:SELF_IMPROVE_TRY_KB) { [long]$env:SELF_IMPROVE_TRY_KB } else { 500000 }) }
 $TRY_READ = 'get-content get-childitem get-item get-location get-filehash get-date test-path select-string select-object sort-object measure-object group-object compare-object format-table format-list out-string out-host out-null write-output write-host join-path split-path resolve-path convertfrom-json convertto-json convertfrom-csv convertto-csv import-csv'.Split(' ')
 $TRY_WRITE = 'set-content add-content clear-content out-file tee-object export-csv new-item copy-item move-item rename-item set-location push-location pop-location'.Split(' ')
-$TRY_INSIDE = 'remove-item foreach-object where-object start-sleep write-error write-warning write-verbose write-progress set-strictmode get-command get-variable set-variable'.Split(' ')      # in a script too
+$TRY_INSIDE = 'remove-item foreach-object where-object start-sleep write-error write-warning write-verbose write-progress set-strictmode get-command'.Split(' ')      # in a script too
 $TRY_ALIAS = @{ cat = 'get-content'; gc = 'get-content'; type = 'get-content'; ls = 'get-childitem'; dir = 'get-childitem'; gci = 'get-childitem'; gi = 'get-item'; pwd = 'get-location'; gl = 'get-location'; sls = 'select-string'; select = 'select-object'; sort = 'sort-object'; measure = 'measure-object'; group = 'group-object'; compare = 'compare-object'; diff = 'compare-object'; ft = 'format-table'; fl = 'format-list'; echo = 'write-output'; write = 'write-output'
   ac = 'add-content'; clc = 'clear-content'; tee = 'tee-object'; ni = 'new-item'; cp = 'copy-item'; copy = 'copy-item'; cpi = 'copy-item'; mv = 'move-item'; move = 'move-item'; mi = 'move-item'; ren = 'rename-item'; rni = 'rename-item'; cd = 'set-location'; chdir = 'set-location'; sl = 'set-location'; pushd = 'push-location'; popd = 'pop-location'
   rm = 'remove-item'; del = 'remove-item'; erase = 'remove-item'; rd = 'remove-item'; ri = 'remove-item'; rmdir = 'remove-item'; foreach = 'foreach-object'; '%' = 'foreach-object'; where = 'where-object'; '?' = 'where-object' }
-$TRY_NOT = '^(cmd|wsl|bash|sh|npx|make|nmake|just|start|reg|regedit|schtasks|setx|sc|net|net1|netsh|bitsadmin|certutil|mshta|rundll32|regsvr32|wmic|msiexec|robocopy|xcopy|icacls|cacls|takeown|attrib|mklink|subst|cscript|wscript|explorer|taskkill|diskpart|format|vssadmin|bcdedit|runas|forfiles)$'      # programs that start others, reach the computer, or need a shell that is not here
+$TRY_PROG = '^(git|python[\d.]*|py|pytest|ruff|black|mypy|poetry|node|npm|pnpm|yarn|bun|tsc|eslint|prettier|jest|vitest|vite|ruby|rake|rspec|perl|php|cargo|rustc|go|gofmt|cmake|ctest|ninja|gcc|clang|jq|rg|sqlite3|pandoc|findstr|fc|where|hostname|whoami|powershell|pwsh)$'      # the programs that are started at all. Left out are those that find the real home folder without its variable (java, dotnet, deno, uv), and all that nobody has looked at
+$TRY_NET = '(^|[^\w])(smtplib|ftplib|telnetlib|paramiko|asyncssh|aiohttp|httpx|websockets?|boto3|pymysql|psycopg2?|pymongo|redis|axios|nodemailer|webbrowser|winreg|ctypes|WebSocket|XMLHttpRequest)([^\w]|$)|(require|import|from)\W+(node:)?(net|tls|dgram|dns|https?|http2)["'']'      # in Python and JavaScript, beside TRY_OUT: what sends without asking the proxy, or reaches the computer
+$TRY_CALLS = 'Trim TrimStart TrimEnd Replace Split ToLower ToUpper ToString Substring Contains ContainsKey StartsWith EndsWith IndexOf PadLeft PadRight Insert Add'.Split(' ')      # what may be called on a value in a script
+$TRY_TYPES = 'string string[] int int[] int32 int64 long double decimal bool boolean switch char char[] array object object[] hashtable ordered pscustomobject datetime timespan version regex xml void'.Split(' ')      # a cast to another type can open a file: [IO.StreamWriter]$path
 $TRY_CODE = '\.(ps1|psm1|py|js|mjs|cjs|ts|rb|pl|php|sh)$'
 $TRY_GONE_RE = '(^|[^\w.-])(rm|rmdir|rmtree|rd|del|erase|mv|move|cp|copy|unlinkSync|rmSync|removedirs)[^;&|]*([\s(]["'']?([/\\~$%]|[A-Za-z]:)|\.\.)'      # TRY_RM of lib/try.sh, with Windows' names and paths
 $TRY_IN = 'siInputX'; $TRY_OWN = 'siOwnX/'      # stand for an input and for the skill's own folder while a command is read
 
 function Try-List([string]$name) {      # a pattern of lib/try.sh. Without it nothing may be run
+  if ($TRY[$name]) { return $TRY[$name] }
   $v = [regex]::Match([IO.File]::ReadAllText("$ROOT/hooks/lib/try.sh"), "(?m)^$name='([^'\n]*)'").Groups[1].Value
   if (-not $v) { throw "the pattern $name was not found in lib/try.sh" }
-  return $v.Replace('[[:space:]]', '\s').Replace('[:space:]', '\s')
+  $TRY[$name] = $v.Replace('[[:space:]]', '\s').Replace('[:space:]', '\s'); return $TRY[$name]
 }
 function Try-Own([string]$c, [string]$to) { return [regex]::Replace($c, '(~|\$HOME|\$\{HOME\}|\$env:USERPROFILE|\$\{env:USERPROFILE\})[\\/]\.claude[\\/]skills[\\/]' + [regex]::Escape($TRY.name) + '[\\/]', $to.Replace('$', '$$'), 'IgnoreCase') }
 
@@ -29,7 +33,7 @@ function Try-Word($x) {      # the fixed text of one word, or $null when it is w
     'StringConstantExpressionAst' { return [string]$x.Value }
     'ConstantExpressionAst' { return $x.Extent.Text }
     'CommandParameterAst' {
-      if (-not $x.Argument) { return $x.Extent.Text }
+      if (-not $x.Argument) { return "-$($x.ParameterName)" }      # not as it is written: PowerShell takes a long dash for a short one
       $v = Try-Word $x.Argument; if ($null -eq $v) { return $null }; return "-$($x.ParameterName):$v"
     }
     'ArrayLiteralAst' {
@@ -46,7 +50,7 @@ function Try-Name([string]$n) {      # the name of a command as the lists have i
   return $n
 }
 function Try-Row($st) {      # one pipeline: its cells (name and words) and the files it writes to
-  $row = @{ plain = $false; cells = @(); to = @(); text = $st.Extent.Text }
+  $row = @{ op = ''; plain = $false; cells = @(); to = @(); text = $st.Extent.Text }
   if ($st.GetType().Name -cne 'PipelineAst' -or $st.Background) { return $row }
   foreach ($el in $st.PipelineElements) {
     if ($el.GetType().Name -ceq 'CommandExpressionAst') {
@@ -66,14 +70,14 @@ function Try-Row($st) {      # one pipeline: its cells (name and words) and the 
   $row.plain = $true; return $row
 }
 function Try-Rows([string]$text) {      # a command -> its pipelines one by one; ok is false when PowerShell cannot read it
-  $all = @{ ok = $false; chain = $false; rows = @() }; $tok = $null; $bad = $null
+  $all = @{ ok = $false; rows = @() }; $tok = $null; $bad = $null
   $ast = [Management.Automation.Language.Parser]::ParseInput($text, [ref]$tok, [ref]$bad)
   if ($bad.Count -or -not $ast.EndBlock -or $ast.ParamBlock -or $ast.BeginBlock -or $ast.ProcessBlock) { return $all }
-  $todo = New-Object Collections.Stack; $st = @($ast.EndBlock.Statements); for ($i = $st.Count - 1; $i -ge 0; $i--) { $todo.Push($st[$i]) }
+  $todo = New-Object Collections.Stack; $st = @($ast.EndBlock.Statements); for ($i = $st.Count - 1; $i -ge 0; $i--) { $todo.Push(@($st[$i], '')) }
   while ($todo.Count) {
-    $x = $todo.Pop()
-    if ($x.GetType().Name -ceq 'PipelineChainAst' -and -not $x.Background) { $all.chain = $true; $todo.Push($x.RhsPipeline); $todo.Push($x.LhsPipelineChain) }      # a && b, in PowerShell 7
-    else { $all.rows += (Try-Row $x) }
+    $x, $op = $todo.Pop()
+    if ($x.GetType().Name -ceq 'PipelineChainAst' -and -not $x.Background) { $todo.Push(@($x.RhsPipeline, [string]$x.Operator)); $todo.Push(@($x.LhsPipelineChain, $op)) }      # a && b, in PowerShell 7
+    else { $r = Try-Row $x; $r.op = $op; $all.rows += $r }
   }
   $all.ok = $all.rows.Count -gt 0; return $all
 }
@@ -150,7 +154,7 @@ function Try-Known($all, $ran) {      # '' when the session has run each part of
 }
 
 # ---------- what may be run ----------
-function Try-Away([string]$w) { return $w -match '^[\\/~]|^[A-Za-z]:|::|^(alias|cert|env|function|hkcu|hklm|registry|variable|wsman|temp):|(^|[\\/,])\.\.([\\/,]|$)|,[\\/~]|,[A-Za-z]:' }      # a path for one of PowerShell's own commands
+function Try-Away([string]$w) { return $w -match '^\s*[\\/~]|[A-Za-z]:[\\/]|^\s*[A-Za-z?*]:|::|^(alias|cert|env|function|hkcu|hklm|registry|variable|wsman|temp):|(^|[\\/,\[\]])\s*\.\.|,\s*([\\/~]|[A-Za-z]:)|\[\.' }      # a path for one of PowerShell's own commands
 function Try-Cell($c, [bool]$inside) {      # why one command may not be run, or ''. INSIDE: it stands in a script
   $n = $c.name; $w = @($c.words | ForEach-Object { ([string]$_).Replace($TRY_OWN, '') })
   if ($n -ceq '') { return '' }
@@ -161,13 +165,14 @@ function Try-Cell($c, [bool]$inside) {      # why one command may not be run, or
   }
   $say = ("$n " + ($w -join ' ')).Trim() -replace '\.(exe|com|cmd|bat)(?=\s|$)', ''
   if ($say -match (Try-List 'TRY_OUT') -or (-not $inside -and $say -match (Try-List 'TRY_WORD'))) { return 'it reaches out of the folder' }
-  if ($n -match $TRY_NOT) { return "$n is not started in a copy without a sandbox" }
-  if ($say -match '(^|[]["=>< :(,''])([/\\][A-Za-z\\]|~|[A-Za-z]:[\\/])|(^|[^.])\.\.([/\\]|\s|$)') { return 'it names a folder outside of the project' }
+  if ($say -match $TRY_NET) { return 'it reaches out of the folder' }
+  if ($say -match '(^|[]["=>< :(,''])([/\\][A-Za-z\\]|~|[A-Za-z]:\S)|[A-Za-z]:[\\/]|(^|\s)-\w[/\\]|(^|[^.])\.\.([/\\]|\s|$)') { return 'it names a folder outside of the project' }
   if ($n.Contains('/')) { if ($n -match '\.ps1$') { return '' }; return "$($n.Split('/')[-1]) cannot be looked through" }
   if ($n -cin 'powershell', 'pwsh') { if (($w -join ' ') -match '^(-(NoProfile|NonInteractive|NoLogo) |-(ExecutionPolicy|ep) \w+ )*-File \S+\.ps1( |$)') { return '' }; return 'it starts a PowerShell that is not only one script' }
   if ($n -match '[*?[\]]') { return 'it works out the name of a program' }
+  if ($n -ceq 'git' -and $w.Count -and ($w[0] -cmatch '^(-|(bisect|rebase|filter-branch|difftool|mergetool|daemon|gui|citool|instaweb|send-pack|http-push|credential.*|lfs|svn|p4|maintenance|config|init-db)$)' -or @($w | Where-Object { $_ -cmatch '^--(exec|extcmd|system)' }).Count)) { return 'git may start another program with it, or change more than the copy' }
   $k = Get-Command -Name $n -ErrorAction SilentlyContinue | Select-Object -First 1
-  if ($k -and [string]$k.CommandType -cne 'Application' -and -not ([string]$k.CommandType -ceq 'ExternalScript' -and $n -cin 'npm', 'pnpm', 'yarn')) { return "$n is not on the list of commands that are tried without a sandbox" }
+  if ($k -and ([string]$k.CommandType -cnotin 'Application', 'ExternalScript' -or $n -cnotmatch $TRY_PROG)) { return "$n is not on the list of commands that are tried without a sandbox" }
   return ''
 }
 function Try-File([string]$w, [string]$beside) {      # the files in the copy that a word may name; those in the folder BESIDE first
@@ -183,25 +188,39 @@ function Try-File([string]$w, [string]$beside) {      # the files in the copy th
 function Try-Script([string]$f, [string]$text, $todo) {      # why a PowerShell script may not be started, or ''
   $tok = $null; $bad = $null; $leaf = $f.Split('/')[-1]; $dir = $f.Substring(0, $f.LastIndexOf('/'))
   $ast = [Management.Automation.Language.Parser]::ParseInput($text, [ref]$tok, [ref]$bad)
-  if ($bad.Count -or $ast.UsingStatements.Count -or $text -match '\$ExecutionContext|\.Invoke|ScriptBlock\]') { return "$leaf cannot be looked through to its end" }
+  if ($bad.Count -or $ast.UsingStatements.Count -or $text -match '\$\{?(ExecutionContext|PSCmdlet|PSDefaultParameterValues|PROFILE|PSHOME|Host)\b|\$\{?env:(?!(TEMP|TMP|HOME|USERPROFILE|APPDATA|LOCALAPPDATA)\b)') { return "$leaf cannot be looked through to its end" }
   $no = "$leaf has a command in it that may reach out of the folder"
   $own = @($ast.FindAll({ param($x) $x.GetType().Name -ceq 'FunctionDefinitionAst' }, $true) | ForEach-Object { $_.Name })
   if (@($own | Where-Object { $_ -match '-|^(prompt|cd|ls)$' -and (Get-Command -Name $_ -ErrorAction SilentlyContinue) }).Count) { return $no }      # a name that means something else already
-  if (@($ast.FindAll({ param($x) $x.GetType().Name -ceq 'InvokeMemberExpressionAst' -and $x.Static }, $true)).Count) { return $no }
+  if (@($ast.FindAll({ param($x) $k = $x.GetType().Name
+        ($k -ceq 'InvokeMemberExpressionAst' -and ($x.Static -or $x.Member.GetType().Name -cne 'StringConstantExpressionAst' -or $TRY_CALLS -notcontains $x.Member.Value)) -or
+        ($k -cin 'TypeExpressionAst', 'TypeConstraintAst' -and $TRY_TYPES -notcontains $x.TypeName.FullName) -or ($k -ceq 'BinaryExpressionAst' -and [string]$x.Operator -ceq 'As') }, $true)).Count) { return $no }
+  $deep = $dir.Substring($TRY.dir.Length).Trim('/').Split('/').Count - 1      # how often a script may ask for the folder above before it is out of the copy
+  if ([regex]::Matches($text, 'Split-Path|\.Parent\b|\.Directory', 'IgnoreCase').Count -gt $deep) { return $no }
   foreach ($c in $ast.FindAll({ param($x) $x.GetType().Name -ceq 'CommandAst' }, $true)) {
     $name = Try-Word $c.CommandElements[0]
     if (-not $name) { return "$leaf starts something whose name it works out" }
     if ($own -contains $name) { continue }
     $w = @(); $open = $false; foreach ($x in ($c.CommandElements | Select-Object -Skip 1)) { $v = Try-Word $x; if ($null -eq $v) { $open = $true } else { $w += $v; $todo.Enqueue(@($v, $false, $dir)) } }
     $n = Try-Name $name; if ($n.Contains('/')) { $todo.Enqueue(@($n, $true, $dir)) }
-    if ((Try-Cell @{ name = $n; words = $w } $true) -or ($open -and $n -cin 'remove-item', 'move-item', 'copy-item', 'rename-item', 'powershell', 'pwsh')) { return $no }
+    if ((Try-Cell @{ name = $n; words = $w } $true) -or ($n -ceq 'foreach-object' -and $w.Count) -or ($open -and $n -cin 'remove-item', 'move-item', 'copy-item', 'rename-item', 'powershell', 'pwsh')) { return $no }
   }
   foreach ($r in $ast.FindAll({ param($x) $x.GetType().Name -ceq 'FileRedirectionAst' }, $true)) { $v = Try-Word $r.Location; if ($v -and (Try-Away $v)) { return $no } }
   return ''
 }
+function Try-Line([string]$l) {      # does a line of a script reach out? Also as words apart: spawn('curl', ['x']), run(["git", "push"])
+  $a = $l -replace '\.(exe|cmd|bat)(?=["''\s,;)]|$)', ''; $b2 = $a -replace '["'',[\]]', ' '; $out = Try-List 'TRY_OUT'
+  return $a -match $out -or $b2 -match $out -or $a -match $TRY_GONE_RE -or $b2 -match $TRY_GONE_RE -or $l -match $TRY_NET -or $l -match '(^|[^A-Za-z])[A-Za-z]:[\\/]'
+}
+function Try-Above([string]$x, [string]$dir) {      # does a path with .. in it leave the copy, seen from the script's folder or from where it is started?
+  if ($x -match '^\$(?!PSScriptRoot[\\/]).*\.\.') { return $true }      # seen from a folder that is worked out
+  $x = $x -replace '^\$PSScriptRoot[\\/]', ''; if ($x -notmatch '\.\.' -or $x -match '[<>|"*?:\x00-\x1f]') { return $false }
+  $a = [IO.Path]::GetFullPath("$dir/$x").Replace('\', '/'); $b2 = [IO.Path]::GetFullPath("$($TRY.cwd)/$x").Replace('\', '/')
+  return -not ("$a/").StartsWith("$($TRY.dir)/", [StringComparison]::OrdinalIgnoreCase) -or -not ("$b2/").StartsWith("$($TRY.dir)/", [StringComparison]::OrdinalIgnoreCase)
+}
 function Try-Npm($words, $todo, [string]$base) {      # why the script of package.json that these words start may not be run, or ''
   $w = @($words | Where-Object { $_ -cnotin 'run', 'run-script' }); if (-not $w.Count) { return '' }
-  if ($w[0].StartsWith('-', [StringComparison]::Ordinal)) { return 'it has a switch in front of what it starts' }
+  foreach ($x in $w) { if ($x -ceq '--') { break }; if ($x.StartsWith('-', [StringComparison]::Ordinal)) { return 'it has a switch that may start something else' } }      # --workspace, --prefix: another package.json
   $f = @(Try-File 'package.json' $base)[0]; if (-not $f) { return '' }
   try { $s = ([IO.File]::ReadAllText($f) | ConvertFrom-Json).scripts } catch { return 'package.json cannot be looked through to its end' }
   $names = New-Object Collections.Queue; $names.Enqueue($w[0]); $seen = @{}
@@ -209,7 +228,7 @@ function Try-Npm($words, $todo, [string]$base) {      # why the script of packag
     $x = [string]$names.Dequeue(); if ($seen[$x]) { continue }; $seen[$x] = $true
     foreach ($k in "pre$x", $x, "post$x") {
       $l = [string]$(if ($s) { $s.$k }); if (-not $l) { continue }
-      if ($l -match (Try-List 'TRY_OUT') -or $l -match $TRY_GONE_RE -or $l -match '(^|[\s&|"])(npx|start|cmd|powershell|pwsh|bash|sh|reg|net|sc|setx)(\.exe)?(\s|$)|\.(cmd|bat|exe)(\s|"|$)') { return 'package.json has a command in it that may reach out of the folder' }
+      if ((Try-Line $l) -or $l -match '(^|[\s&|"])(npx|start|cmd|powershell|pwsh|bash|sh|reg|net|sc|setx)(\.exe)?(\s|$)|\.(cmd|bat|exe)(\s|"|$)') { return 'package.json has a command in it that may reach out of the folder' }
       foreach ($m in [regex]::Matches($l, '(?:npm|pnpm|yarn)\s+(?:run\s+)?([\w:.-]+)')) { $names.Enqueue($m.Groups[1].Value) }
       foreach ($p in ($l -split '[\s"&|;=]+')) { $todo.Enqueue(@($p, $false, $base)) }
     }
@@ -218,13 +237,14 @@ function Try-Npm($words, $todo, [string]$base) {      # why the script of packag
 }
 function Try-Out($all) {      # why a command reaches out of the copy, itself or through a script it starts, or ''
   if (-not $all.ok -or @($all.rows | Where-Object { -not $_.plain }).Count) { return 'it is more than plain commands with fixed words, which is all that is tried without a sandbox' }
-  $todo = New-Object Collections.Queue; $seen = @{}; $n = 0; $base = ''; $reach = Try-List 'TRY_OUT'
+  $todo = New-Object Collections.Queue; $seen = @{}; $n = 0; $base = ''
   foreach ($r in $all.rows) {
     foreach ($t in $r.to) { if (Try-Away $t) { return 'it names a folder outside of the project' } }
     foreach ($c in $r.cells) {
       $no = Try-Cell $c $false; if ($no) { return $no }
       if ($c.name -cin 'npm', 'pnpm', 'yarn', 'bun') { $no = Try-Npm $c.words $todo $base; if ($no) { return $no } }
       if ($c.name.Contains('/')) { $todo.Enqueue(@($c.name, $true, $base)) }
+      if ($c.name -cin 'powershell', 'pwsh') { $todo.Enqueue(@($c.words[1 + [Array]::IndexOf([string[]]@($c.words | ForEach-Object { $_.ToLowerInvariant() }), '-file')], $true, $base)) }
       if ($c.name -cin 'set-location', 'push-location') { $w = @($c.words | Where-Object { $_ -notmatch '^-' })[0]; if ($w) { $base = "$(if ($base) { $base } else { $TRY.cwd })/$w" } }
       if ($c.name -cnotin $TRY_READ -and $c.name -cnotin $TRY_WRITE -and $c.name -cne 'git') { foreach ($w in $c.words) { $todo.Enqueue(@($w, $false, $base)) } }
     }
@@ -235,15 +255,15 @@ function Try-Out($all) {      # why a command reaches out of the copy, itself or
     foreach ($f in $there) {
       if ($seen[$f] -or $f -notmatch $TRY_CODE) { continue }
       $seen[$f] = $true; $n++; if ($n -gt 40) { return 'it starts more files than could be looked through' }
-      $leaf = $f.Split('/')[-1]; $text = [IO.File]::ReadAllText($f)
+      $leaf = $f.Split('/')[-1]; $text = [IO.File]::ReadAllText($f, [Text.Encoding]::Default)      # as PowerShell itself reads it: 5.1 takes a file without a mark for an old code page, where other bytes are quotes
       if ($text.Length -gt 200000 -or $text.Contains([string][char]0)) { return "$leaf cannot be looked through to its end" }
       $dir = $f.Substring(0, $f.LastIndexOf('/'))
       if ($f -match '\.psm?1$') { $no = Try-Script $f $text $todo; if ($no) { return $no } }
       foreach ($l in $text.Split([char]10)) {
         if ($l -match '^\s*(#|//)') { continue }
-        if ($l -match $reach -or $l -match $TRY_GONE_RE) { return "$leaf has a command in it that may reach out of the folder" }
+        if (Try-Line $l) { return "$leaf has a command in it that may reach out of the folder" }
         if ($f -match '\.py$' -and $l -match '^\s*(from|import)\s+([A-Za-z0-9_.]+)') { $todo.Enqueue(@(($Matches[2].Replace('.', '/') + '.py'), $false, $dir)) }
-        if ($l -match '[/.\\]') { foreach ($x in [regex]::Split($l, '[\s;&|()<>=,:@+"''`{}[\]]+')) { if ($x -match '[/.\\]') { foreach ($z in $x, "$x.js", "$x.ts") { $todo.Enqueue(@(($z -replace '^\$PSScriptRoot[\\/]', ''), $false, $dir)) } } } }
+        if ($l -match '[/.\\]') { foreach ($x in [regex]::Split($l, '[\s;&|()<>=,:@+"''`{}[\]]+')) { if ($x -match '[/.\\]') { if (Try-Above $x $dir) { return "$leaf names a folder outside of the project" }; foreach ($z in $x, "$x.js", "$x.ts") { $todo.Enqueue(@(($z -replace '^\$PSScriptRoot[\\/]', ''), $false, $dir)) } } } }
       }
     }
   }
@@ -322,7 +342,8 @@ function Try-Copy([string]$top) {      # makes the copy, and a home folder with 
     if ([IO.Directory]::Exists("$copy/.git/worktrees")) { Try-Drop "$copy/.git/worktrees" }
   }
   if ([IO.Directory]::Exists("$copy/.git")) {
-    $g = "--git-dir=$copy/.git"; [void](Try-Git $g config --unset-all core.worktree); [void](Try-Git $g config core.hooksPath /dev/null); [void](Try-Git $g config core.bare false)
+    $g = "--git-dir=$copy/.git"; [void](Try-Git $g config --unset-all core.worktree); foreach ($k in ((Try-Git $g config --local --name-only --get-regexp '^(alias|filter|diff|merge|include|includeif|credential|gpg|core\.(fsmonitor|pager|editor|sshcommand|askpass|attributesfile))([.]|$)').Split([char]10) | Select-Object -Unique)) { if ($k) { [void](Try-Git $g config --local --unset-all $k) } }      # each may name a program that git starts
+    [void](Try-Git $g config core.hooksPath /dev/null); [void](Try-Git $g config core.bare false)
     $is = Try-Git -C $copy rev-parse --show-prefix --absolute-git-dir      # the first line is empty at the top of a repository, and only there
     if (-not $is.StartsWith("`n", [StringComparison]::Ordinal) -or -not $is.Trim().Replace('\', '/').EndsWith('/copy/.git', [StringComparison]::OrdinalIgnoreCase)) { throw 'its git folder could not be copied' }
     if (-not [IO.File]::Exists("$copy/.git/index")) { [void](Try-Git -C $copy reset -q --mixed) }
@@ -344,19 +365,20 @@ function Try-Drop([string]$dir) {      # deletes a folder of a try. A link in it
 function Try-Clean([string]$dir) { if ($dir -cmatch '[\\/]si-try\.[0-9a-f]{6}$' -and [IO.Directory]::Exists($dir)) { try { Try-Drop $dir } catch { } } }
 
 # ---------- a step ----------
-function Try-Run([string]$c, $all) {      # runs it in the copy, with a clean environment and nothing on stdin -> @{ rc; out; all }, rc is 'late' when it had to be stopped
-  $dir = $TRY.dir; $at = "$dir/tmp/si-cwd"; if ([IO.File]::Exists($at)) { [IO.File]::Delete($at) }
-  $last = $all.rows[-1].cells[-1].name; $how = '$siOk = $?; $siRc = $LASTEXITCODE'      # did the last command work
-  $rc = if (-not $all.chain -and $last -and $last -notmatch '\.ps1$' -and $last -cnotin ($TRY_READ + $TRY_WRITE)) { 'if ($null -eq $siRc) { [int](-not $siOk) } else { $siRc }' } else { 'if ($siOk) { 0 } elseif ($siRc) { $siRc } else { 1 }' }      # a program: its number alone, for PowerShell 5.1 takes a word on stderr for a failure
+function Try-Run($row) {      # runs it in the copy, with a clean environment and nothing on stdin -> @{ rc; out; all }, rc is 'late' when it had to be stopped
+  $dir = $TRY.dir; $c = Try-Own $row.run "`$HOME/.claude/skills/$($TRY.name)/"; $at = "$dir/tmp/si-cwd"; if ([IO.File]::Exists($at)) { [IO.File]::Delete($at) }
+  $last = $row.cells[-1].name; $how = '$siOk = $?; $siRc = $LASTEXITCODE'      # did the last command work
+  $rc = if ($last -and $last -notmatch '\.ps1$' -and $last -cnotin ($TRY_READ + $TRY_WRITE)) { 'if ($null -eq $siRc) { [int](-not $siOk) } else { $siRc }' } else { 'if ($siOk) { 0 } elseif ($siRc) { $siRc } else { 1 }' }      # a program: its number alone, for PowerShell 5.1 takes a word on stderr for a failure
   $text = "try { [Console]::OutputEncoding = New-Object Text.UTF8Encoding(`$false) } catch { }`n`$ProgressPreference = 'SilentlyContinue'`n`$global:LASTEXITCODE = `$null`n$c`n$how`n[IO.File]::WriteAllText((Join-Path `$env:TEMP 'si-cwd'), `$PWD.ProviderPath)`nexit `$($rc)`n"
   [IO.File]::WriteAllText("$dir/step.ps1", $text, (New-Object Text.UTF8Encoding($true)))      # with a mark in front, or PowerShell 5.1 reads it in an old code page
   $p = New-Object Diagnostics.ProcessStartInfo; $p.FileName = [Diagnostics.Process]::GetCurrentProcess().MainModule.FileName
   $p.Arguments = "-NoLogo -NoProfile -NonInteractive -ExecutionPolicy $(Get-ExecutionPolicy) -File `"$dir/step.ps1`""      # as strict as it is here, and no less
   $p.WorkingDirectory = $TRY.cwd; $p.UseShellExecute = $false; $p.CreateNoWindow = $true; $p.RedirectStandardInput = $true; $p.RedirectStandardOutput = $true; $p.RedirectStandardError = $true; $p.StandardOutputEncoding = $p.StandardErrorEncoding = New-Object Text.UTF8Encoding($false)
   $was = @{}; foreach ($k in 'PATH', 'PATHEXT', 'SystemRoot', 'windir', 'ComSpec', 'SystemDrive', 'ProgramData', 'ProgramFiles', 'ProgramFiles(x86)', 'ProgramW6432', 'CommonProgramFiles', 'NUMBER_OF_PROCESSORS', 'PROCESSOR_ARCHITECTURE', 'OS', 'JAVA_HOME', 'LANG') { $v = [Environment]::GetEnvironmentVariable($k); if ($v) { $was[$k] = $v } }
-  foreach ($k in @(@('PYENV_ROOT', '.pyenv'), @('CARGO_HOME', '.cargo'), @('RUSTUP_HOME', '.rustup'), @('GOPATH', 'go'), @('VOLTA_HOME', '.volta'))) { if ([IO.Directory]::Exists("$H/$($k[1])")) { $was[$k[0]] = "$H/$($k[1])" } }      # tools that live in the real home folder are found there
+  foreach ($k in @(@('PYENV_ROOT', '.pyenv'), @('RUSTUP_HOME', '.rustup'))) { if ([IO.Directory]::Exists("$H/$($k[1])")) { $was[$k[0]] = "$H/$($k[1])" } }      # tools that live in the real home folder are found there. Not those that would write there: cargo, go, volta
+  if ($was.PATH) { $was.PATH = @($was.PATH.Split(';') | Where-Object { $_ -match '^"?[A-Za-z]:[\\/]' }) -join ';' }      # a folder without its drive would be one in the copy
   $hm = "$dir/home".Replace('/', '\'); $tm = "$dir/tmp".Replace('/', '\')
-  $was += @{ HOME = $hm; USERPROFILE = $hm; HOMEDRIVE = $hm.Substring(0, 2); HOMEPATH = $hm.Substring(2); APPDATA = "$hm\AppData\Roaming"; LOCALAPPDATA = "$hm\AppData\Local"; TEMP = $tm; TMP = $tm; TERM = 'dumb'; NO_COLOR = '1'; GIT_TERMINAL_PROMPT = '0'; GIT_ALLOW_PROTOCOL = 'none'; GIT_PAGER = 'cat'; PAGER = 'cat'; GIT_EDITOR = 'true'; EDITOR = 'true'
+  $was += @{ HOME = $hm; USERPROFILE = $hm; HOMEDRIVE = $hm.Substring(0, 2); HOMEPATH = $hm.Substring(2); APPDATA = "$hm\AppData\Roaming"; LOCALAPPDATA = "$hm\AppData\Local"; TEMP = $tm; TMP = $tm; PSModuleAnalysisCachePath = "$tm\modules"; PYTHONDONTWRITEBYTECODE = '1'; TERM = 'dumb'; NO_COLOR = '1'; GIT_TERMINAL_PROMPT = '0'; GIT_ALLOW_PROTOCOL = 'none'; GIT_PAGER = 'cat'; PAGER = 'cat'; GIT_EDITOR = 'true'; EDITOR = 'true'
     GIT_AUTHOR_NAME = 'try'; GIT_AUTHOR_EMAIL = 'try@example.com'; GIT_COMMITTER_NAME = 'try'; GIT_COMMITTER_EMAIL = 'try@example.com'; http_proxy = 'http://127.0.0.1:9'; https_proxy = 'http://127.0.0.1:9'; ALL_PROXY = 'http://127.0.0.1:9' }      # Windows knows a variable by its letters whatever their case
   $p.EnvironmentVariables.Clear(); foreach ($k in $was.Keys) { $p.EnvironmentVariables[$k] = [string]$was[$k] }
   $run = [Diagnostics.Process]::Start($p); $run.StandardInput.Close(); $o = $run.StandardOutput.ReadToEndAsync(); $r = $run.StandardError.ReadToEndAsync(); $code = 'late'
@@ -486,7 +508,7 @@ function Invoke-Try {      # try-skill NAME [--with input=value]... [--next] [--
       }
       foreach ($k in $s.does) {
         $a = $k; foreach ($g in $given) { $i = $g.IndexOf('='); $a = $a.Replace('<' + $g.Substring(0, $i) + '>', $g.Substring($i + 1)) }
-        $say = "step $($n + 1), ``$($k.Split([char]10)[0])``"; $all = Try-Rows (Try-Own $a $TRY_OWN); $no = if ($k -match "$TRY_IN|$TRY_OWN") { 'it has a word in it that the script needs itself' } else { Try-Out $all }
+        $say = "step $($n + 1), ``$($k.Split([char]10)[0])``"; $all = Try-Rows (Try-Own $a $TRY_OWN); $real = Try-Rows $a; for ($i = 0; $i -lt $all.rows.Count; $i++) { $all.rows[$i].run = [string]$real.rows[$i].text } $no = if ($k -match "$TRY_IN|$TRY_OWN") { 'it has a word in it that the script needs itself' } elseif ($real.rows.Count -ne $all.rows.Count) { 'it could not be taken apart' } else { Try-Out $all }
         if ($no) { $notes += "${say}: $no"; continue }
         if (-not $ran) { if (@($all.rows | Where-Object { -not (Try-Looks $_) }).Count) { $notes += "${say}: there is no record of what this session ran"; continue } }
         else {
@@ -496,7 +518,14 @@ function Invoke-Try {      # try-skill NAME [--with input=value]... [--next] [--
             $bad = "step $($n + 1) is not what worked: in this session `"$($miss.Replace($TRY_IN, '<...>').Replace($TRY_OWN, "~/.claude/skills/$name/"))`" was not run, or it failed, so it was not tried. $(if ($was) { "What worked was `"$was`". " })Write the command as it worked"; break
           }
         }
-        $r = Try-Run (Try-Own $a "`$HOME/.claude/skills/$name/") $all
+        $r = $null; $no = ''; $said = ''
+        foreach ($x in $all.rows) {      # one after the other, and each looked through again just before: the one in front may have written the script that comes next
+          if ($r -and (($x.op -ceq 'AndAnd' -and $r.rc -cne 0) -or ($x.op -ceq 'OrOr' -and $r.rc -ceq 0))) { continue }
+          $no = Try-Out @{ ok = $true; rows = @($x) }; if ($no) { break }
+          $r = Try-Run $x; $said += $r.all; if ($r.rc -ceq 'late') { break }
+        }
+        if ($no) { $notes += "${say}: $no"; $changed = $true; continue }
+        $r.all = $said
         if ($r.rc -ceq 0) { if (@($all.rows | Where-Object { -not (Try-Looks $_) }).Count) { $changed = $true }; continue }
         if ($r.rc -ceq 'late') { $notes += "${say}: it was stopped after $($TRY.seconds) seconds"; continue }
         if ($r.rc -eq 1 -and -not $r.out -and -not $changed -and -not @($all.rows | Where-Object { -not (Try-Looks $_) }).Count) { continue }      # a look beforehand that found nothing

@@ -26,9 +26,11 @@ Built, nothing counted. Trials take seeds 1 to 9. The count of (b), a project ov
 
 **(a) without Git Bash:** `win/try.ps1`, the same order, files and answers as in bash. Windows has no sandbox, so less is run:
 - PowerShell's own parser reads a step. Run are only plain commands with fixed words: no variable, no script block, no `$( )`, no .NET call, no `iex`.
-- Of PowerShell's own commands only those on two short lists (they read, or write to a path inside the copy); a link cannot be made. Programs go through the lists of `lib/try.sh`. `cmd`, `bash`, `npx`, `make` and what starts other programs or reaches the computer is not started.
+- Of PowerShell's own commands only those on two short lists (they read, or write to a path inside the copy); a link cannot be made. Of programs only those on a list too, and by the lists of `lib/try.sh` nothing that sends. Not on it are those that find the real home folder without its variable (`java`, `dotnet`, `deno`, `uv`).
 - And as in bash only what this session ran itself, with its PowerShell tool, or what only reads.
-- A PowerShell script that a step starts is read by the parser too: every command in it has to be on the lists, and its name has to stand there. Python, JavaScript and the like are looked through line by line as in bash, a script of package.json by its name. A batch file or program in the project is not started.
+- A PowerShell script that a step starts is read by the parser too: its commands, casts and methods have to be on lists. Python, JavaScript and the like are looked through line by line, a script of package.json by its name. A batch file or program in the project is not started.
+- Commands in a row run one by one, and each is looked through just before, since the one in front may have written the script that comes next.
+- git's own settings in the copy that can name a program (aliases, filters, hooks) are taken out.
 - The copy leaves out links and files that lie in the cloud only. `~/.claude` is known by its name, and by the time it was made, so a short name or another drive letter does not hide it. Over 500 MB it is way 3 of (b). 60 seconds for listing, copying and a step each; a step is stopped with all it started.
 - Without git on the PATH the copy has no `.git`: no step can use it then.
 
@@ -61,6 +63,26 @@ By Ubuntu's release notes a profile with `userns,` is how a program is let throu
 - At full size, 520 MB in one file and 3,000 small ones, unchanged limit: 2.6 seconds with the clone, 4.8 with a part missing.
 - Again after the last change (seeds 4 to 6): the same, 60 of 60 and 39 of 60 caught, 0 of 120 good ones refused, 0 of 252 forbidden steps run.
 - Not run: Linux with `bwrap`, Git Bash.
+
+## Part (a): the ways out, gone through before the first run
+
+Asked of `win/try.ps1`: can a step be started that writes or sends outside of the copy? A step has to have been run by the session itself, or only read, before any of this counts.
+
+| Way | What stops it |
+|---|---|
+| a path outside: drive, `\\server`, `~`, `..`, `FileSystem::`, `HKCU:`, in an array, in `-Path:x`, behind a long dash, in `-oC:\x` | the patterns in Try-Away and Try-Cell; parameters are read by name, not as written |
+| a link or junction, made by a step or lying in the project | New-Item makes files and folders only; links are not copied |
+| variables, `$( )`, script blocks, .NET, `iex`, `Start-Process`, jobs | the parser: not plain, or not on a list |
+| a script that hides one of these: casts such as `[IO.StreamWriter]$p`, `.CopyTo()`, `ForEach-Object Delete`, `$PROFILE`, `$env:ProgramData`, `Split-Path` beyond the copy | lists of casts, methods and variables |
+| a script that the step itself writes, then starts | each command is looked through just before it runs |
+| a script that 5.1 reads in another code page than the check | read the way PowerShell reads it |
+| git: push and fetch, `-c alias.x=!cmd`, an alias or filter in the project's settings, `--exec`, `maintenance` | the lists; settings taken out; no protocol allowed |
+| npm with `--workspace`, `--prefix`, or a script that starts something that sends | no switch in front of `--`; the scripts are followed |
+| programs that start others or change the computer (`cmd`, `reg`, `clip`, `schtasks`) | not on the list of programs |
+| a program of the copy through a relative PATH | PATH keeps whole paths only |
+| caches of programs in the real home folder | home, AppData and temp are the copy's; cargo, go and volta are not told where theirs are |
+
+**Not stopped, and it cannot be without a sandbox:** a Python, JavaScript or other script that hides what it does (a path or a name put together from parts, a library that is not on the list), and what an installed tool or a package in `node_modules` does inside. Such a script the session has run itself already, in the real project. The same holds in Git Bash today.
 
 ## Part (a): what follows, fixed before the first run
 

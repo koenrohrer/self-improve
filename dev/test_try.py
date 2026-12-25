@@ -190,6 +190,22 @@ for f, s in {"bin/up": "#!/bin/sh\ncurl.exe example.com/up\n", "bin/far": "#!/bi
 ok("also in a script, and in one that such a name starts", inner(OUT, *(x := ["bin/up", "bin/far", "bash.exe bin/plain", "'C:/Program Files/Git/bin/bash.exe' bin/plain", "make.exe ship", "npm.cmd run ship"])) == "0" * len(x), inner(OUT, *x))
 ok("an input stands for no script behind such a name", [inner('try_arg "$1"; echo $?', x) for x in ("python.exe ", '"C:/x y/python.exe" ', "/c/x/PYTHON.EXE ", "env.exe X=1 ", "npm.cmd run ", "python.exe a.py ", "git.exe tag ")] == ["1", "1", "1", "1", "1", "0", "0"], [inner('try_arg "$1"; echo $?', x) for x in ("python.exe ", '"C:/x y/python.exe" ', "/c/x/PYTHON.EXE ", "env.exe X=1 ", "npm.cmd run ", "python.exe a.py ", "git.exe tag ")])
 ok("it only reads where the bare name does", inner('for x in "$@"; do try_looks "$x"; printf $?; done', "git.exe log --oneline", "ls -l 'dist/a.exe' | GREP.EXE x", "bin/git.exe log", "git.exe log --output=x", '"/x/git.exe" log') == "00111")
+# tried without a sandbox on a Linux that could have one: said once, with how to get it, and nothing where the user can do nothing
+def linux(bwrap=None, **kernel):      # what is said, with a made-up /proc/sys and a bwrap that works (0), does not (1) or is not there
+    d = Path(tempfile.mkdtemp(dir=b.root)); (d / "bin").mkdir(); [((d / k.replace("__", "/")).parent.mkdir(parents=True, exist_ok=True), (d / k.replace("__", "/")).write_text(f"{v}\n")) for k, v in kernel.items()]
+    if bwrap is not None: (d / "bin/bwrap").write_bytes(f"#!/bin/sh\nexit {bwrap}\n".encode()); (d / "bin/bwrap").chmod(0o755)
+    return inner('OSTYPE=linux-gnu; BOX=(); PATH="$2"; try_unboxed "$1"', d.as_posix(), (d / "bin").as_posix())
+UB = {"kernel__apparmor_restrict_unprivileged_userns": 1, "user__max_user_namespaces": 9999}
+ok("no bwrap: said, with the package", "without a sandbox" in linux() and "install the package bubblewrap" in linux() and "AppArmor" not in linux(), linux())
+ok("no bwrap on Ubuntu: the profile is named too", "install the package bubblewrap" in linux(**UB) and "AppArmor profile for bwrap" in linux(**UB), linux(**UB))
+ok("bwrap is there and Ubuntu does not let it: only the profile is named", "AppArmor profile for bwrap" in linux(1, **UB) and "install" not in linux(1, **UB), linux(1, **UB))
+ok("nothing where the user can do nothing: bwrap fails for another reason, or the kernel lets nobody", [linux(1), linux(user__max_user_namespaces=0), linux(kernel__unprivileged_userns_clone=0)] == ["", "", ""], [linux(1), linux(user__max_user_namespaces=0)])
+ok("nor on another system", inner('OSTYPE=msys; BOX=(); PATH=/none; try_unboxed /none; OSTYPE=darwin; try_unboxed /none; echo end') == "end")
+if not NT and not Path("/.dockerenv").exists():      # the whole way, on a Mac with its own sandbox out of reach
+    for mode in ("auto", "ask"):
+        b = Box(mode).ran(*RUN).draft(GOOD); plug = b.root / "plug"; shutil.copytree(SI.parent.parent, plug); f = plug / "hooks/lib/try.sh"; f.write_bytes(f.read_bytes().replace(b"/usr/bin/sandbox-exec", b"/none/sandbox-exec").replace(b"command -v bwrap", b"command -v no-bwrap")); e = {"si": plug / "hooks/si.sh", "env": {"OSTYPE": "linux-gnu", "CLAUDE_PLUGIN_ROOT": plug.as_posix()}}
+        o = [b.run(*W, **e)] + ([b.run(*W, "--ok", **e)] if mode == "ask" else []); b.draft(GOOD, name="again"); o.append(b.run(*W, name="again", **e)); ok(f"{mode} mode: said once, not again for the next skill", ["without a sandbox" in x for x in o] == [True] + [False] * (len(o) - 1) and all("without a sandbox" not in b.kept(n) for n in ("release", "again")), "\n".join(o) + b.err)
+    b = Box().ran(*RUN).draft(["Push: `git push origin main`"]); o = b.run(*W, **e); ok("nor when no step was run", o.startswith("Saved:") and "without a sandbox" not in o, o)
 bad = [r for r in results if not r[1]]
 for name, good, detail in bad: print("FAIL", name, "\n    ", detail.strip()[:900])
 print(f"{len(results) - len(bad)}/{len(results)} passed"); sys.exit(1 if bad else 0)

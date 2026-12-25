@@ -314,6 +314,15 @@ try_box() {  # BOX = what keeps a step from the network and from every folder bu
   fi
   : > "$TRY_DIR/partial"
 }
+try_unboxed() {  # try_unboxed /proc/sys: the steps ran with no sandbox around them. On a Linux that can have one: a sentence for the user, and how to get it
+  local v how="" say="docs/limits.md of the plugin says how"
+  [[ ${OSTYPE:-} == linux* && ! -e /.dockerenv && ! -e /run/.containerenv ]] || return 0
+  for v in user/max_user_namespaces kernel/unprivileged_userns_clone; do [ -f "$1/$v" ] && read -r v < "$1/$v" && [ "$v" = 0 ] && return 0; done      # the kernel lets nobody make one
+  command -v bwrap > /dev/null 2>&1 || how="install the package bubblewrap"
+  v=0; [ -f "$1/kernel/apparmor_restrict_unprivileged_userns" ] && read -r v < "$1/kernel/apparmor_restrict_unprivileged_userns"
+  [ "$v" != 1 ] || how+="${how:+, and }load an AppArmor profile for bwrap"
+  [ -z "$how" ] || echo "Tell the user in one short sentence: the steps were tried without a sandbox; to have one, $how ($say)."
+}
 try_sum() { find "$DRAFT" -type f | LC_ALL=C sort | while IFS= read -r f; do printf '%s ' "${f#"$DRAFT"}"; git hash-object --no-filters "$f"; done | git hash-object --stdin; }      # one sum for every file of the draft and its name
 try_clean() { case "$1" in */si-try.??????) [ -d "$1" ] && rm -r "$1" < /dev/null 2>/dev/null ;; esac; return 0; }
 try_run() {  # try_run COMMAND -> RC, OUT (the last lines): in the copy, with a clean environment, nothing on stdin and TRY_SECS to finish
@@ -379,7 +388,7 @@ try_spans() {  # try_spans N TEXT: the `code` in a step's text that is a command
   done
 }
 mode_try_skill() {  # try-skill NAME [--with input=value]... [--next] [--ok] [--session ID]
-  local NAME="${1:-}" sid="" next=0 okd=0 asked=0 WAS="" given=() new=() a V N R DRAFT L=() ST=() SC=() RAN=() INPUTS="" HEAD_OK n c k v bad="" MISS WHY OUT RC state notes=() todo=() at=0 hand=-1 TRY_DIR="" TRY_CWD="" TRY_GONE="" mode sum rec=1 changed=0 BOX=()
+  local NAME="${1:-}" sid="" next=0 okd=0 asked=0 WAS="" given=() new=() a V N R DRAFT L=() ST=() SC=() RAN=() INPUTS="" HEAD_OK n c k v bad="" MISS WHY OUT RC state notes=() todo=() at=0 hand=-1 TRY_DIR="" TRY_CWD="" TRY_GONE="" mode sum rec=1 changed=0 ranit=0 BOX=()
   [ $# -gt 0 ] && shift
   while [ $# -gt 0 ]; do case "$1" in --with) given+=("${2:-}"); shift ;; --next) next=1 ;; --ok) okd=1 ;; --asked) asked=1 ;; --session) clean_id "${2:-}"; sid="$ID"; shift ;; *) echo "Use: si.sh try-skill <name> [--with <input>=<value>]... [--next] [--ok] [--asked] [--session ID]"; return 2 ;; esac; shift; done
   [ -z "${CLAUDE_CODE_SESSION_ID:-}" ] || { clean_id "$CLAUDE_CODE_SESSION_ID"; sid="$ID"; }
@@ -434,6 +443,8 @@ mode_try_skill() {  # try-skill NAME [--with input=value]... [--next] [--ok] [--
     fi
   fi
   try_box; [ "$next" = 1 ] && changed=1
+  # said once, and again only after a sandbox was there and is gone
+  local bare="" once="$SI/drafts/.unboxed"; if [ "${#BOX[@]}" -gt 0 ]; then [ ! -f "$once" ] || rm "$once"; elif [ ! -f "$once" ]; then bare="$(try_unboxed /proc/sys)"; fi
   local verb='(^|[^A-Za-z])([Ss]et|[Ee]dit|[Cc]hange|[Ww]rite|[Aa]dd|[Aa]ppend|[Uu]pdate|[Mm]ove|[Rr]ename|[Cc]opy|[Bb]ump|[Pp]ut|[Rr]eplace|[Rr]emove|[Cc]reate|[Ff]ill|[Ii]nsert|[Rr]aise)([^A-Za-z]|$)' say='^(Tell|Ask|Check|Confirm|Stop|Look|Before|Report|Say)([^A-Za-z]|$)' how='(:|[Rr]un|[Ww]ith|[Uu]se|[Uu]sing|[Bb]y|[Vv]ia)[[:space:]]*$'
   for (( n = at; n < ${#ST[@]}; n++ )); do
     k="${ST[$n]%%\`*}"
@@ -453,7 +464,7 @@ mode_try_skill() {  # try-skill NAME [--with input=value]... [--next] [--ok] [--
         bad="step $((n + 1)) is not what worked: in this session \"$MISS\" was not run, or it failed, so it was not tried. ${WAS:+What worked was \"$WAS\". }Write the command as it worked"; break 2
       fi
       if [[ $a =~ \$\{?([A-Z][A-Z0-9_]{2,}) ]] && [[ $a != *"${BASH_REMATCH[1]}="* && ${BASH_REMATCH[1]} != HOME && ${BASH_REMATCH[1]} != PWD ]]; then notes+=("step $((n + 1)), \`${k%%$'\n'*}\`: it needs the variable ${BASH_REMATCH[1]}"); continue; fi
-      try_run "$a"
+      try_run "$a"; ranit=1
       case "$RC" in
         0) try_looks "$k" || changed=1 ;;
         late) notes+=("step $((n + 1)), \`${k%%$'\n'*}\`: it was stopped after $TRY_SECS seconds") ;;
@@ -465,15 +476,17 @@ mode_try_skill() {  # try-skill NAME [--with input=value]... [--next] [--ok] [--
     done
   done
   while [[ $bad == *"$TRY_DIR/"* ]]; do bad="${bad%%"$TRY_DIR/"*}${bad#*"$TRY_DIR/"}"; done
-  try_clean "$TRY_DIR"; TRY_DIR=""
+  try_clean "$TRY_DIR"; TRY_DIR=""; [ "$ranit" = 1 ] || bare=""
   if [ -n "$bad" ]; then [ -f "$state" ] && rm "$state"; echo "Broken: $bad. Correct the draft and try again. If it cannot be put right, do not keep it, and tell the user in one line."; return 1; fi
   try_save done
   if [ "$mode" = ask ]; then
     echo "Tried: no step that was tried failed. Proposed: new skill $NAME. Show its text and wait; after the user agrees run this again with --ok."
-    for a in "${notes[@]+"${notes[@]}"}"; do echo "Not tried: $a"; done; return 0
+    for a in "${notes[@]+"${notes[@]}"}"; do echo "Not tried: $a"; done
+    try_say_bare; return 0
   fi
-  try_keep
+  try_keep && try_say_bare
 }
+try_say_bare() { [ -z "$bare" ] || { echo "$bare"; : > "$once"; }; return 0; }
 try_save() { { printf '%s\n' "$1" "$sum" "$TRY_DIR" "$TRY_CWD" "$TRY_GONE"; for a in "${given[@]+"${given[@]}"}"; do printf 'with %s\n' "$a"; done; for a in "${notes[@]+"${notes[@]}"}"; do printf 'note %s\n' "$a"; done; } > "$state"; }
 try_read() {  # sets at, v (the draft's sum then), the copy, given and notes
   local L=() l; read_lines "$state"; at="${L[0]:-0}"; v="${L[1]:-}"; TRY_DIR="${L[2]:-}"; TRY_CWD="${L[3]:-}"; TRY_GONE="${L[4]:-}"; notes=(); given=()
