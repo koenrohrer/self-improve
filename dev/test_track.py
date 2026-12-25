@@ -133,16 +133,19 @@ def replay(seed, events=200):
 MARK = "<!-- managed by self-improve -->\n"
 def by_hand(b):
     """A value that somebody takes out of a note by hand is out of the record when that turn ends, also when no note came up in it."""
-    left = []
-    for topic, how in [("vault", "line"), ("working-style", "line"), ("ledger", "file")] + ([("about-me", "file")] if PsBox.shell else []):      # the bash script does not see yet that a whole file without telling words is gone
-        word = "hunter" + "7Tq4mXw2RkP9" + topic[:2]; line = f"- The {topic} password is {word} (2026-12, told by user)\n"; p = b.put(b.c / f"rules/{topic}.md", MARK + f"# {topic}\n{line}- A second note on {topic} (2026-12, told by user)\n")
-        b.run("checked", stdin=line); b.turn_ends(); had = word in b.read("self-improve/track.tsv")
-        for f in [f for f in b.c.rglob("*") if f.is_file()]: then = time.time() - (100 if f.name.startswith("track.") else 200); os.utime(f, (then, then))      # the last turn is a while ago: times that are nearly the same count as changed in bash 3.2
-        if how == "line": p.write_bytes(p.read_bytes().replace(line.encode(), b""))
-        else: p.unlink()
-        b.turn_ends(); gone = word not in b.read("self-improve/track.tsv")
-        if not had or not gone: left.append(f"{topic}, the {how} taken out: {'still there' if had else 'was never there'}")
+    left = []; si = b.c / "self-improve"; cold = [] if PsBox.shell else [("waits", "file")]      # no topic waits outside the session there
+    for topic, how in [("vault", "line"), ("working-style", "line"), ("ledger", "file"), ("about-me", "file"), ("conventions", "older copy"), ("keys", "older copy"), ("busy", "line, while another session writes"), *cold]:
+        word = "hunter" + "7Tq4mXw2RkP9" + topic[:2]; line = f"- The {topic} password is {word} (2026-12, told by user)\n"; p = b.put(si / "notes/waits.md" if topic == "waits" else b.c / f"rules/{topic}.md", MARK + f"# {topic}\n{line}- A second note on {topic} (2026-12, told by user)\n")
+        b.run("checked", stdin=line); b.turn_ends(); had = word in b.read("self-improve/track.tsv"); clean = p.read_bytes().replace(line.encode(), b"")
+        for f in b.c.rglob("*"): then = time.time() - (100 if f.name.startswith("track.") else 200); os.utime(f, (then, then))      # the last turn is a while ago: times that are nearly the same count as changed in bash 3.2
+        if how.startswith("line"): p.write_bytes(clean)
+        elif how == "file": p.unlink()
+        else: old = p.with_name("older"); old.write_bytes(clean); os.utime(old, (1.7e9, 1.7e9)); os.replace(old, p)
+        if "," in how: (si / "note.lock").touch(); b.turn_ends(); (si / "note.lock").unlink()
+        b.turn_ends(); kept = [f.name for f in si.glob("track.*") if word.lower() in f.read_text(encoding="utf-8", errors="replace").lower()]
+        if not had or kept: left.append(f"{topic}, the {how}: {'still in ' + ', '.join(kept) if had else 'was never there'}")
     ok("a value taken out of a note by hand is out of the record at the end of that turn, with no request about a note in it", not left, left)
+    if not PsBox.shell: b.turn_ends(); was = (si / "track.tsv").stat().st_mtime_ns; b.turn_ends(); ok("the end of a turn in which nothing changed leaves the record alone", (si / "track.tsv").stat().st_mtime_ns == was)
 def cases():
     b = Box(); b.start(); K, L = "Every virtual key needs a budget", "The nightly ledger lands in the bucket finance-raw"
     b.save("gateway", K); b.save("exports", L, "--found", "ls x"); one = lambda t: b.shown().get(t, (0, 0, 0))

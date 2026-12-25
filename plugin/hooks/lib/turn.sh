@@ -58,11 +58,14 @@ mode_page_refresh() {
   hook_dir
   # what came up in this turn goes into the track record now, before a file can be renamed or edited by hand
   # and what the plugin keeps of a note besides its file (words, records, told lines) follows a note that was changed by hand: it may have held a secret
-  local tidy=() W L
-  ( track_keys "$DIR" ) && tidy=(tidy "" "")             # for the next request; not when a note is saved, where others wait for the lock
-  [ -f "$SI/track.tsv" ] && newer "$HIST" "$SI/track.tsv" && tidy=(tidy "" "")
+  local tidy=() all="" ends=1 W L
+  ( track_keys "$DIR" ) && all=1                         # for the next request; not when a note is saved, where others wait for the lock
+  [ -f "$SI/track.tsv" ] && newer "$HIST" "$SI/track.tsv" && all=1
+  [ -z "$all" ] && ! repo_moved "$DIR" || tidy=(tidy "" "")
   if [ -s "$SI/track.new" ] || [ "${#tidy[@]}" -gt 0 ]; then
-    today; note_lock 5 && { [ "${#tidy[@]}" = 0 ] || { [ ! -d "$COLD" ] || write_index; related_notes; }; track_write "$DIR" "${tidy[@]}"; note_unlock; }
+    today
+    if note_lock 5; then [ -z "$all" ] || { [ ! -d "$COLD" ] || write_index; related_notes; }; track_write "$DIR" "${tidy[@]}"; note_unlock
+    elif [ -n "$all" ]; then keys_old; fi                  # another session is writing: the next turn does this
   fi
   told_follow
   refresh_page "$DIR"

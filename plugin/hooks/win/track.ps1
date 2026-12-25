@@ -91,10 +91,10 @@ function Track-Write([string]$dir, $ops = @(), [switch]$Tidy) {      # count wha
 }
 function Track-Keys([string]$dir) {      # up to ten telling words of each topic that is loaded, for the next request; topic_keys in ../lib/layers.sh
   $stop = [regex]::Match([IO.File]::ReadAllText("$ROOT/hooks/lib/layers.sh"), "(?m)^STOP_WORDS='([^']*)'").Groups[1].Value; $out = @()
-  $was = @(Lines $TKEYS); $when = [IO.File]::GetLastWriteTimeUtc($TKEYS); $again = $false      # only a file that changed is read again
+  $was = @(Lines $TKEYS); $when = [IO.File]::GetLastWriteTimeUtc($TKEYS); $again = $false      # only a file that changed is read again, or one whose folder did: an older copy put in its place brings its old date along
   foreach ($f in @(Track-Files $dir)) {
     if ($f.path.StartsWith("$COLD/", [StringComparison]::OrdinalIgnoreCase) -or $f.top -cmatch '^(self-improve-.*|(working-style|conventions|about-me)(-notes)?)$') { continue }
-    if ([IO.File]::GetLastWriteTimeUtc($f.path) -lt $when) { $same = @($was | Where-Object { $_.StartsWith("$($f.top)`t", [StringComparison]::Ordinal) }); if ($same.Count) { $out += $same[0]; continue } }
+    if ([IO.File]::GetLastWriteTimeUtc($f.path) -lt $when -and [IO.Directory]::GetLastWriteTimeUtc([IO.Path]::GetDirectoryName($f.path)) -lt $when) { $same = @($was | Where-Object { $_.StartsWith("$($f.top)`t", [StringComparison]::Ordinal) }); if ($same.Count) { $out += $same[0]; continue } }
     $l = @(Lines $f.path); if (-not $l.Count -or -not ($f.top.Contains('/') -or $l[0].Contains($MARK))) { continue }
     $again = $true; $seen = " $($f.top) $($f.top.Replace('-', ' ')) "; $keys = @(); $facts = 0
     foreach ($n in $l) {
