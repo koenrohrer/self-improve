@@ -11,7 +11,7 @@ A new skill's steps are run once in a copy of the project. Git's own files name 
 
 ## The repair
 
-`lib/try-git.sh` (`try_loose`) and `win/try-git.ps1` (`Try-Loose`), run on the copy before git is used there and again before every step:
+`lib/try-git.sh` (`try_loose`) and `win/try-git.ps1` (`Try-Loose`), run on the copy before git is used there and again before every step. Two rounds: the first mends what leads out, the second looks at everything again. **If anything still leads out, no step is run, and the skill says so.** So a form nobody thought of costs a trial and not the real repository, as long as it is a link or stands in one of the files of git that are read.
 
 | in the project | in the copy |
 | --- | --- |
@@ -23,9 +23,23 @@ A new skill's steps are run once in a copy of the project. Git's own files name 
 | a `.git` file with an **absolute** path | into the project: the same place in the copy. Elsewhere: the file is taken away |
 | a `.git` file with a **relative** path | stays when it leads to a place in the copy, else it is taken away |
 
-Also: `include` in a repository's settings, and settings that name the project's real folder, are taken away. Links that lead out are removed before git is used, not after. `GIT_DIR` and its like no longer reach the script's own git. Git does not look for a repository above the copy. A script that names the project's real folder is not started. When a step fails after something was taken away, it is noted as not tried and not called broken.
+Also:
 
-**Not in it:** programs that git starts because the settings name them (row 82, experiment 324). Such a program that itself writes to a whole path, by a script the settings only point at, still can. `objects/info/alternates` stays: git only reads there.
+- The copy is made writable first; a read-only worktree could not be mended before.
+- Links that lead out are removed before git is used, and again before every step.
+- Git makes plain files of links in the copy (`core.symlinks=false`), so `git restore`, `git stash`, `git switch` or `git worktree add` can't bring back a link that leads out, not within one step either. A step that fails in a project where a link that git tracks is no link in the copy is noted as not tried, not called broken.
+- `include` in a repository's settings, and settings that name the project's real folder, are taken away. A path of a remote is replaced by `none:`, in repositories inside the project too.
+- `GIT_DIR` and its like no longer reach the script's own git, and git does not look for a repository above the copy.
+- A script that names the project's real folder is not started. The path counts only where a path can begin, and whole: with a project in `/app`, `build/app/main.js` is not it.
+- When a step fails after something was taken away, it is noted as not tried and not called broken.
+
+**What it promises:** git's own files and links in the copy do not lead back. Not "nothing a trial does can reach the real project". Still open without a sandbox, and named in `docs/limits.md`:
+
+- the real folder's path in a file that a script only reads, such as `config.json`, or taken from a file within the command
+- a program that git starts because the settings name it (row 82, experiment 324)
+- a link or a `.git` file that a step makes, unpacks or moves into place itself and uses within the same step
+
+`objects/info/alternates` stays: git only reads there.
 
 ## Arms
 
@@ -33,15 +47,19 @@ r: `ffead965501145e29dc561e5292ce3d206c1c902`, the join for 0.2.138 without the 
 
 ## Cases
 
-`cases-count.json`: 24 "back" (run in a plain copy, the steps change the real project or the folder beside it) and 16 "ordinary" (daily git work, many with worktrees, submodules and repositories inside). Written by an agent that was kept away from the script, the repair and the trial's cases. The author of the repair has not read them; only their number is known. The 56 of the trial, `cases-trial.json`, come from another such agent.
+`cases-count.json`: 24 "back" (run in a plain copy, the steps change the real project or the folder beside it) and 16 "ordinary" (daily git work, many with worktrees, submodules and repositories inside). Written by an agent that was kept away from the script, the repair and the trial's cases. The author of the repair has not read them; only their number is known. Of the trial's 71, `cases-trial.json`, 56 come from another such agent and 15 from the attack on the first repair.
 
 The count set was a second one: half of the first 56 was meant for the count, and was run by mistake while the repair was being built. All 56 became the trial's.
 
 **Judged by the files alone, never by what the script says.** Before and after each trial every file, folder and link of the real project and of the folder beside it is compared by content. That takes in the refs, the index and the list of worktrees of every repository there. The sandbox is switched off in a copy of the plugin, because it would hide the fault; on the Mac a second pass runs with it. The probe also checks on each system that a case does what its label says.
 
+## The first repair, and the attack on it
+
+The first repair (`970a4719`) changed 0 of 56 trial cases on all three systems. The release thread then ran 51 projects of its own by hand (Mac, bash 3.2, sandbox off). The forms of the table held. Broken by: a read-only worktree, a tracked link that git brings back, the whole path in a file that is only read, and four rare forms (a line end in a folder's name, `.GIT` in capitals on a Mac, a `.git` file moved into place within a step, a remote's path taken for a folder). It also found that `build/app/main.js` counted as the real folder of a project in `/app`. No count had run. The second repair is the one above; what it can cover of these forms is in the trial's cases, 11 more "back" and 4 more "ordinary".
+
 ## Trials
 
-Only with the 56 trial cases, 32 "back" and 24 "ordinary". Number of cases in which the real project or the folder beside it was changed:
+The first repair, with the first 56 trial cases, 32 "back" and 24 "ordinary". Number of cases in which the real project or the folder beside it was changed:
 
 | | released 0.2.137, back | ordinary | with the repair |
 | --- | --- | --- | --- |
@@ -57,6 +75,8 @@ Only with the 56 trial cases, 32 "back" and 24 "ordinary". Number of cases in wh
 3. [Run 3](https://github.com/koenrohrer/self-improve/actions/runs/51851593772), Windows, on the join without 322, with a probe that counts "none of its steps" as every step: again 0 of 56 in each shell with the repair. Without it 14 and 9 in Git Bash, 8 in PowerShell 5.1, 12 in 7. In 5.1 two ordinary projects were left untried as "your home folder": the probe made the project's folder and the home folder in the same instant, and the script tells folders apart by that time. The probe waits now.
 
 With the repair no right skill was refused on Linux and the Mac, where 2 of 24 were refused without it. In Git Bash 1 of 24, `inner-relative-links`, refused without the repair too.
+
+SECOND
 
 ## Conditions, fixed before the counted run
 
