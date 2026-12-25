@@ -41,3 +41,5 @@ read-only file of git, which says nothing about the plugin). The likely cause: a
 folder is taken away, which was tried once. The folder holds a part of the project; the next trial that makes a copy removes it once it is a day old.
 
 It stays a failed run: the limit said that no check of a trial may fail, and the run is judged once.
+
+The repair, tried in the same way (run 51849079576; a look, not counted): the plugin of 0.2.137 left the folder in 24 of 216 tries, 18 of them on one machine, and the one that asks again in none of 215.
