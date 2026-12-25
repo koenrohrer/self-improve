@@ -544,6 +544,7 @@ step behind its own experiment with the plan committed first:
      Experiment 293: an id inside a path hides no key; **0.2.136.**
      Experiment 294: in ask mode a no counts however long the message before it was; **0.2.136.**
      Experiment 298: a try of a skill never copies ~/.claude; not released: condition 5 failed.
+     Experiment 301: does a saved note come back when it is needed; 32 of 36, 29 with Claude Code's own memory, no difference shown; nothing changed.
      Next: the undo history and the split of `si.sh` (items 15 and 16 of `dev/IMPROVEMENTS.md`); then an experiment on
      what a session does with a line of the user's that the repo contradicts (29 of 108 first replies
      proposed replacing it, 2 of 108 replaced it without asking in ask mode); then an experiment on reading a check's script

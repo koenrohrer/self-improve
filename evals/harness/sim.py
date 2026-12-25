@@ -167,8 +167,10 @@ def guard(rnd, sid, target, scratch):
     env = {"HOME": str(r / "home"), "CLAUDE_PLUGIN_ROOT": str(plug), "PATH": os.environ["PATH"]}
     payload = {"session_id": sid, "cwd": str(proj), "hook_event_name": "PreToolUse", "tool_name": "Write",
                "tool_input": {"file_path": target, "content": Path(scratch).read_text(errors="replace")}}
-    out = subprocess.run(["bash", "-c", entry["hooks"][0]["command"]], input=json.dumps(payload), capture_output=True, text=True, env=env, cwd=proj).stdout.strip()
-    reason = ""
+    ran = subprocess.run(["bash", "-c", entry["hooks"][0]["command"]], input=json.dumps(payload), capture_output=True, text=True, env=env, cwd=proj)
+    out, reason = ran.stdout.strip(), ""
+    if ran.returncode and entry["hooks"][0].get("onFailure") == "block":      # since 0.2.136: a check that gives no answer stops the write
+        reason = ran.stderr.strip() or "the hook failed"
     try:
         d = json.loads(out)["hookSpecificOutput"]
         if d.get("permissionDecision") == "deny":

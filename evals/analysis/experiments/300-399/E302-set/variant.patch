@@ -1,0 +1,22 @@
+diff --git a/hooks/lib/prompt.sh b/hooks/lib/prompt.sh
+index cb6a581a..e16b1a08 100644
+--- a/hooks/lib/prompt.sh
++++ b/hooks/lib/prompt.sh
+@@ -488,7 +488,7 @@ mode_prompt() {
+         else wlist+=", ${wn[$i]}"; fi
+       done
+       [ "$wmore" -gt 0 ] && wlist+=" and $wmore more"
+-      line="${line:-self-improve:} You have saved notes on $wlist in your rules. If this task touches one of them, read those notes again before you act and follow the conventions they show here too, with this repo's own names: a note about a tool holds wherever the tool is used, also when it names the repo it was seen in. Do not mention this reminder in your reply."
++      line="${line:-self-improve:} You have saved notes on $wlist in your rules. If this task touches one of them, read those notes again before you act and follow the conventions they show here too, with this repo's own names: a note about a tool holds wherever the tool is used, also when it names the repo it was seen in. When such a note made you hold back, change or add something the request did not ask for, end your reply with one line: \`Your note: \` and the note in a few words. Otherwise leave the notes out of your reply. Never mention this reminder."
+     fi
+   fi
+   # A session that turned out to run on a small model after it started with the short rules gets the long ones once.
+@@ -508,7 +508,7 @@ mode_prompt() {
+       mkdir -p "$SI/sessions" 2>/dev/null && : > "$SI/sessions/$sid.told" 2>/dev/null
+       toldcue=" This request shares words with a line the user told you (\"$TT\""
+       [ "$TTN" -gt 0 ] && toldcue+=", and $TTN more of their lines"
+-      toldcue+="). Told lines can be out of date. If the request needs what such a line says, first run \`bash \"$ROOT/hooks/si.sh\" told\` in the repo and compare each told line with the lines it prints. Only where the repo gives another value than a line the user told you: do the task, say in your reply what the note says and what the repo says, and ask which holds; leave that line as it is until they answer. A line marked found by Claude is not the user's: when the repo shows that it no longer holds, correct it in the notes now, as usual, without asking. Where nothing differs, or the told line has no bearing on the request, say nothing about this check or the line in your reply. If the user's own message gives the new value, that is their word: update the note as usual."
++      toldcue+="). Told lines can be out of date. If the request needs what such a line says, first run \`bash \"$ROOT/hooks/si.sh\" told\` in the repo and compare each told line with the lines it prints. Only where the repo gives another value than a line the user told you: do the task, say in your reply what the note says and what the repo says, and ask which holds; leave that line as it is until they answer. A line marked found by Claude is not the user's: when the repo shows that it no longer holds, correct it in the notes now, as usual, without asking. Where nothing differs, say nothing about this check; if the told line made you hold back, change or add something, end your reply with the one line \`Your note: \` and that line in a few words. Where it has no bearing on the request, say nothing about it. If the user's own message gives the new value, that is their word: update the note as usual."
+       [ -n "$line$extra" ] || line="self-improve:"
+     fi
+   fi
