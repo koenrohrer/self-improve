@@ -46,6 +46,8 @@ r: the join of the next version without this change, `8abb9c68`. v: the join, `6
 
 **What went wrong with condition 8 before the count.** The first trial compared with 0.2.136 and missed it (up to 1.9 times as long). After that the check was made faster, and r was changed for the whole experiment, this condition too, against its own text. Trials 2 to 4 therefore passed it against a slower version (at most 1.22 times), which says nothing. The release thread saw the contradiction. Asked against 0.2.136 with trial seeds 1 to 3 ([run](https://github.com/koenrohrer/self-improve/actions/runs/51805836207)), Linux, macOS and Git Bash held (at most 1.42 times) and PowerShell did not (1.54 to 1.69 times). The PowerShell check was then made faster: it passes over brackets far from any name at once, asks for fixed letters before a pattern, and builds two patterns as programs for texts of over 30,000 signs. With that PowerShell takes at most 1.42 times as long ([run](https://github.com/koenrohrer/self-improve/actions/runs/51808825272), seeds 1 to 4), and gave the same answer as before on 8,000 made-up texts in 5.1 and in 7. The limit is the one set before any trial.
 
+**Condition 5 is close on a slow Mac.** In 11 of 12 trial runs on macOS a note with an id took at most 0.55 ms longer, in one 1.07 (limit 1). Nothing was changed for it but the common look for words (see `dev/drafts/next-version/README.md`).
+
 ## The probe (`probe.py`)
 
 That of experiment 293 with other words. Per seed, through the real hook in bash, and on Windows also through the shared rules in Windows PowerShell 5.1 and PowerShell 7:

@@ -55,6 +55,8 @@ At rest also twelve short notes, the text that is too long as the plugin asks be
 
 ## Conditions, fixed before the first trial on GitHub
 
+**After a trial, before the count:** one answer took 25.28 s (Git Bash, four busy processes a core, ask mode). The second check is no longer started when less than 3 of the 15 seconds are left. The limit of condition 4 stays.
+
 Trials take seeds 1 to 9. The count takes 9721, 9722 and 9723, which nobody has used. Ubuntu 24.04 and 26.04, macOS 15, Windows Server 2025 with Git Bash, PowerShell 7 and PowerShell 5.1. `judge.py <folder with all logs of the run>` applies them, once. **Released** if all hold:
 
 1. only the five files differ, the numbers are 7 in r and 15 in v, `find-secret.ps1` keeps 7, and the app waits 30 seconds in both;
