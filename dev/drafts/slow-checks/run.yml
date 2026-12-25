@@ -2,7 +2,7 @@ name: experiment 308      # the deciding run, once. BASE: the plugin that the pa
 on:
   push:
     branches: ["ci/slow-checks-308"]
-env: {PYTHONUTF8: "1", OLD: "89613494", BASE: "to be set"}
+env: {PYTHONUTF8: "1", OLD: "89613494", BASE: "ac72c5bb"}
 jobs:
   run:
     strategy:
