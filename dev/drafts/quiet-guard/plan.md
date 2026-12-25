@@ -12,7 +12,7 @@ And, since 2026-12-25: does the same hold for a file edit of a `CLAUDE.local.md`
 
 ## Arms
 
-- **r** and **v** are the two commits in the `env` line of `run.yml`, and stand nowhere else.
+- **r** and **v** are the two commits in the `env` line of `run.yml`, and stand nowhere else. r is the join of the next version without this change and experiment 300, v the join without experiment 300. Set before the count, after a first trial in which the released version was r and the neighbouring changes were counted along; the table is in `dev/drafts/next-version/README.md`.
 - In v the two entries `Edit(//**/CLAUDE.local.md)` and `Write(//**/CLAUDE.local.md)` are the same as the four that block in r, but for their `if`: six block. The sentence the session is told says "the notes" there too.
 - In v the six blocking entries of `hooks.json` start the guard with `--signed`. The script then ends with 42 where it ends with 0 otherwise: at its last line, and where it finds that the call names none of the plugin's folders. The hook turns 42 into 0 and every other end into 1, with the same sentence as before. In PowerShell the script's own `exit 0` is the sign: without it `$LASTEXITCODE` stays empty. The PowerShell scripts are not changed.
 - In v the other entries end with 0 whatever a sourced guard does (`trap 'exit 0' EXIT`). Only Git Bash sources it.

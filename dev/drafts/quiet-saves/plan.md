@@ -29,7 +29,7 @@ For the second question: the five hooks of `si.sh` that only add something end w
 
 ## Arms
 
-**r** and **v** are the two commits in the `env` line of `run.yml`, and stand nowhere else.
+**r** and **v** are the two commits in the `env` line of `run.yml`, and stand nowhere else. r is the join of the next version without this change, v the join. Set before the count, after a first trial in which the released version was r and the neighbouring changes were counted along; the table is in `dev/drafts/next-version/README.md`.
 
 ## Seen before the plan
 
