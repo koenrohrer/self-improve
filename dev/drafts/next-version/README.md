@@ -6,7 +6,20 @@ Written on 2026-12-25. Nothing here is counted. The join is the branch `side/nex
 
 ## The trial and the count
 
-`python3 dev/drafts/next-version/jobs.py trial|count <v> <v with 7 seconds> [first seed]` puts the jobs of all eight plans behind the usual checks, on a `ci/` branch. r is the released 0.2.136, but for 305, which compares the join with 7 seconds (`side/next-join-7`, five files differ) and the join. When the plugin of the join changes, `side/next-join-7` is made anew.
+`python3 dev/drafts/next-version/jobs.py trial|count <v> 7=<commit> 295=<commit> 300=<commit> 297=<commit> [first seed]` puts the jobs of all eight plans behind the usual checks, on a `ci/` branch.
+
+**Who is compared with whom.** Several experiments change the same thing, so the released version is not always the right r. The first trial used it nearly everywhere, and three conditions answered for a neighbour instead of the change they are about. Since then, and before the count:
+
+| Experiment | r | v |
+|---|---|---|
+| 298, 296, 299 | released 0.2.136 | the join |
+| 290 | released 0.2.136 | the join without 295 |
+| 295 | the join without 295 | the join |
+| 305 | the join with 7 seconds | the join |
+| 300 | the join without 300 | the join |
+| 297 | the join without 297 and 300 | the join without 300 |
+
+The four other commits are kept on `side/next-arms`. They are made from the join by taking the change back, and anew whenever the plugin of the join changes. No condition and no limit was touched by this.
 
 The plans, probes and judges are on `main` before the count. Then one count, judged once.
 

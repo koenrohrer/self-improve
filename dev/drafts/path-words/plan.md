@@ -42,7 +42,7 @@ PowerShell (there is none on that Mac: the twin has not run at all), Linux and W
 
 ## Arms
 
-r: `e5e390fc`, the stack of 0.2.136 with experiments 290 and 293 and the repair `3ea2435e`. v: the commit named in the job file, r with this change.
+r: the join of the next version without this change. v: the join. Set before the count, after a first trial in which the released version was r and the neighbouring changes were counted along; the table is in `dev/drafts/next-version/README.md`.
 
 ## The probe (`probe.py`)
 
