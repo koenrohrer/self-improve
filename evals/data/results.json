@@ -15337,7 +15337,11 @@
   "E304": {
    "question": "is a password in round brackets caught, and is a removed value gone from every copy, second try",
    "found": "at least 99 of 102 stopped, 0 before; 0 of 1,584 harmless remarks refused; no unnamed copy of 360 removed values",
-   "mac_200_kb_ms": {"slowest": 1164, "slowest before": 1485, "limit": 1500},
+   "mac_200_kb_ms": {
+    "slowest": 1164,
+    "slowest before": 1485,
+    "limit": 1500
+   },
    "decision": "passed: comes in the next version",
    "plugin": "the next version (634eb6cb)",
    "sessions": 0,
@@ -15358,6 +15362,44 @@
    "plugin": "the next version (634eb6cb)",
    "sessions": 0,
    "turns": 0
+  },
+  "E316": {
+   "question": "does naming the three nearest topics help where the hook names nothing, with sixty topics",
+   "sessions": 60,
+   "turns": 60,
+   "plugin": "0.2.136",
+   "models": [
+    "Claude Haiku 5.5",
+    "Claude Sonnet 5.6",
+    "Claude Opus 5.6"
+   ],
+   "followed": {
+    "with the names": 20,
+    "without": 19,
+    "of": 24
+   },
+   "by_model_with_the_names": {
+    "haiku": 5,
+    "sonnet": 7,
+    "opus": 8,
+    "of": 8
+   },
+   "by_model_without": {
+    "haiku": 4,
+    "sonnet": 7,
+    "opus": 8,
+    "of": 8
+   },
+   "only_with_the_names": 1,
+   "only_without": 0,
+   "p_one_sided": 0.5,
+   "right_topic_among_the_names": 20,
+   "wrong_note_on_ordinary_requests": {
+    "with the names": 0,
+    "without": 0,
+    "of": 6
+   },
+   "decision": "failed condition 1, dropped"
   }
  }
 }

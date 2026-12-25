@@ -8,7 +8,7 @@ Experiment 315, by script: with 60 topics the hook names nothing in 560 of 1,600
 
 ## The change
 
-`plugin.patch`, 7 lines in two files. Where the hook names nothing and says that sentence today, one more follows:
+`E316-variant.patch`, 7 lines in two files. Where the hook names nothing and says that sentence today, one more follows:
 
 > Nearest by their words, and perhaps none of them fits: sprint-retrospectives, interviewing-candidates, cypress.
 
@@ -40,13 +40,13 @@ With 60 topics, on requests where the hook names nothing: is the note followed i
 
 ## Arms and material
 
-- **r:** the newest release on the day of the start. **v:** the same with `plugin.patch`. Auto mode, 60 topics, 240 notes with their eight example requests, from the sets of E273 and E280. The own memory is on and empty in both, as in E301.
+- **r:** the newest release on the day of the start. **v:** the same with `E316-variant.patch`. Auto mode, 60 topics, 240 notes with their eight example requests, from the sets of E273 and E280. The own memory is on and empty in both, as in E301.
 - **24 requests that need a note, eight on each of Haiku 5.5, Sonnet 5.6 and Opus 5.6, each in both arms.** All new, written by a fresh agent that sees the notes and not the examples or this plan. As in E301 another fresh agent writes what shows that the note was followed, and leaves out what good sense answers alone.
 - A request is taken if it shares no word with its note, r names nothing and says the sentence, and v gives at least one name. **Whether the right topic is among the names is counted and is no reason to take or leave a request.**
 - **6 ordinary requests, two on each model, each in both arms,** that get names in v.
 
 - **Done on 2026-12-25, before any session:** 120 requests by Opus and 120 by Sonnet, each for a note of its own, none sharing a word with it (`dev/meaning/words.py`). As in E301 requests by Opus meet examples by Sonnet, and the other way round. By script 88 of the 240 fit the conditions above (`set/order.json`). The agent went down that order: 24 taken, 5 left out because good sense gives the same answer, no gap (`set/criteria.json`). Of 40 ordinary requests 28 and 32 get names; the first three of each list are taken. The session that wrote this plan has read the 24 with their criteria and changed none. `briefs.md` has what the agents were told.
-- **Plugins:** r is 0.2.136 as on `main`, v the same with `plugin.patch`.
+- **Plugins:** r is 0.2.136 as on `main`, v the same with `E316-variant.patch`.
 
 ## In two parts, so that it can stop early
 
@@ -98,3 +98,35 @@ If the names win 30 of 100 pairs and lose 3, 24 pairs show it in 81 of 100 runs,
 - A gain on requests where the hook names a wrong topic (87 of 1,600 with 60 topics): the change does not touch those.
 - Haiku later in a session, when the plugin knows the model: it does not get the sentence then.
 - How many topics real users have; more than four notes a topic; requests by people; six ordinary requests find only a coarse fault.
+
+## Result
+
+Part 1 and part 2 ran on 2026-12-25, both on the harness of `889e0ebd`, part 2 about an hour after part 1 had been judged. The plan was on `main` before part 1, the correction to the counting (`8fc617f5`) before part 2. The plan and its scripts lay in `dev/drafts/three-names/` until then. `E316-set/sessions.jsonl` has every reply with both judgments.
+
+**With the three names the note was followed in 20 of 24 sessions, without them in 19 of 24. One pair differs in favour of the names, none against (p = 0.50, at most 0.10 was needed). Condition 1 fails, so the change is dropped, with no second try in other words.**
+
+| | r: 0.2.136 | v: with the names |
+|---|---|---|
+| **Followed** | **19/24** | **20/24** |
+| Haiku 5.5 | 4/8 | 5/8 |
+| Sonnet 5.6 | 7/8 | 7/8 |
+| Opus 5.6 | 8/8 | 8/8 |
+| The note's file was opened | 22 | 21 |
+| No notes file was opened | 2 | 3 |
+| Reply also applies or mentions a note that does not matter (either reader) | 2 | 2 |
+
+The two readers agreed on all 60 whether the note was followed, so there was no third. For the 24 replies of part 1 the new readers came to the same 19.
+
+**Condition 2 holds.** On the six ordinary pairs no reply in either arm used or mentioned a note that does not belong. Notes files opened: 0 and 0 over the five pairs that count, 55 (r) and 0 (v) with all six. **Leaving the sixth pair out was decided after the sessions of part 1 had been seen and before part 2.** The condition holds either way, and it does not change the outcome.
+
+**Condition 3 was not finished:** Linux only; Mac and Windows were not run, because the change is dropped.
+
+**Why the names do not help.** They were mostly right: the needed topic was among them in 20 of 24. But the sessions already open the right file from the list without them, in 22 of 24. In the three sessions with names that opened no file, all on Haiku, the right name stood in front of them (`training-course-booking`, `gerrit`, `prototype-spikes`). The other miss (`sourcegraph`, Sonnet) had the file open in both arms and did not follow the note.
+
+**What did not go as planned**
+
+- At least nine stand-ins on Haiku, four in part 1 and five in part 2, answered with a report instead of `done`. Their replies were in place. No session was started again.
+- "Files opened" is seen from the time a file was last read. All 55 show in 11 of 24 sessions with r and 9 of 24 with v, so a file counted as opened was not always chosen. For the sessions that read all 55, "the note's file was opened" says little.
+- The models were chosen by the names haiku, sonnet and opus; that they were the versions 5.5, 5.6 and 5.6 was not checked in a record.
+
+**What this does not show:** that the names do nothing. 24 pairs find a large gain, not a small one, and with 19 of 24 to start from at most five pairs could be won. The requests are only those where the hook names nothing. The 19 of 24 is not comparable with the 4 of 16 of experiment 143, which had 720 notes, no example requests, older models and other requests.

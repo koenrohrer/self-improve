@@ -1593,6 +1593,8 @@ Experiment 305 (`experiments/300-399/E305-the-guard-looks-for-15-seconds.md`): T
 
 Experiment 307 (`experiments/300-399/E307-a-try-never-copies-the-users-own-folder-again.md`): A try of a skill never copies ~/.claude, second try: 0 of 189 (156 before), and still tried in 96 of 96 other folders; passed, for the next version.
 
+Experiment 316 (`experiments/300-399/E316-three-names.md`): Naming the three nearest topics where the hook names nothing did not show a gain: with sixty topics the note was followed in 20 of 24 sessions with the names and 19 of 24 without. The right topic was among the names in 20 of 24, but sessions opened the right file without them in 22 of 24. The misses are mostly on Haiku, which opened no file in three sessions with the right name in front of it.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.
