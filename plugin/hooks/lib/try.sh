@@ -17,6 +17,7 @@ TRY_LONG='^--((oneline|short|branch|stat|shortstat|numstat|name-only|name-status
 TRY_RUNS='(^|[[:space:];&|(])([^'"$SP"';&|(]*/)?(bash|sh|zsh|dash|source|\.|python[0-9.]*|node|ruby|perl|php|deno|bun|make|just|npm|pnpm|yarn|npx|env|exec|xargs|eval|command|nohup|time)(['"$SP"']+(run|exec|-[^'"$SP"']+))*['"$SP"']+'      # what stands behind these is the program
 TRY_AWAY='(^|[]["=>< :(,'"'"'])(/[A-Za-z]|~|\$HOME|\$\{HOME|[A-Za-z]:[\\/])|(^|[^.])\.\.(/|[[:space:]]|$)'
 TRY_SECS="${SELF_IMPROVE_TRY_SECS:-60}"
+TRY_KB="${SELF_IMPROVE_TRY_KB:-500000}"      # what a copy may take; 60 seconds and 200,000 files for a project over that
 
 try_parts() {  # try_parts COMMAND -> PART: its commands one by one, cut at && || ; and line ends outside of quotes; whole when it is more than a plain row of them
   local c="$1" cur="" k
@@ -222,24 +223,63 @@ try_private() {  # try_private DIR: is DIR the home folder, .claude or the folde
   done
   return 1
 }
+try_clones() {  # does this disk clone a folder: at once, with no room taken, and writing to it does not reach the real files? A Mac's does, for a folder on the same one
+  [[ $OSTYPE == darwin* ]] || return 1
+  local at; at="$(df -P "$1" | awk 'NR == 2 { print $1 }')"
+  [ "$at" = "$(df -P "$TRY_DIR" | awk 'NR == 2 { print $1 }')" ] && mount | grep -q "^$at on .* (apfs[,)]"
+}
+try_git() {  # try_git DIR KB: the git folder DIR as that of the copy. One of over KB with its last 50 commits and without their large files, read by git itself: objects borrowed from the real one would get a new time when a step writes the same
+  local size u="file://$R"; [[ $R == /* ]] || u="file:///$R"
+  size="$(du -sk "$1" 2>/dev/null)"; size="${size%%[!0-9]*}"
+  if [ "${size:-0}" -le "$2" ]; then cp -R "$1" "$TRY_DIR/copy/.git"; return; fi
+  if try_clones "$1"; then cp -Rc "$1" "$TRY_DIR/copy/.git"; return; fi
+  : > "$TRY_DIR/partial"; git clone -q --bare --template= --depth 50 --filter=blob:limit=100k --upload-pack "git -c uploadpack.allowFilter=true upload-pack" "$u" "$TRY_DIR/copy/.git" 2>/dev/null || return 1
+  size="$(du -sk "$TRY_DIR/copy/.git")"; [ "${size%%[!0-9]*}" -le "$2" ]
+}
+try_large() {  # the copy of a project over the limit, in the background. $TRY_DIR/why says why not, rest lists the files left out, and partial is there when a part of the project is missing
+  local to="$TRY_DIR/copy" st=(stat -c '%s %n') at left="$TRY_KB"
+  [ "$(find "$R" 2>/dev/null | head -n 200001 | wc -l)" -le 200000 ] || { echo "the project has over 200,000 files" > "$TRY_DIR/why"; return 1; }
+  if try_clones "$R"; then cp -Rc "$R/." "$to/" 2>/dev/null || : > "$TRY_DIR/partial"; return 0; fi
+  [[ $OSTYPE != darwin* ]] || st=(stat -f '%z %N')
+  if [ -d "$R/.git" ]; then try_git "$R/.git" $((TRY_KB / 2)) || { echo "its git folder could not be copied" > "$TRY_DIR/why"; return 1; }; at="$(du -sk "$to")"; left=$((left - ${at%%[!0-9]*})); fi
+  # the smallest files first, so that what is left out is little in number and seldom a program
+  cd "$R" && set -o pipefail || return 1
+  { find . -path ./.git -prune -o -type d -print0
+    find . -path ./.git -prune -o \( -type f -o -type l \) -print0 | xargs -0 "${st[@]}" 2>/dev/null | LC_ALL=C sort -n |
+      LC_ALL=C awk -v max="$left" -v rest="$TRY_DIR/rest" '{ kb += int($1 / 1024) + 4; sub(/^[0-9]+ /, ""); if (kb <= max) print; else print > rest }' | tr '\n' '\0'
+  } | tar --no-recursion --null -T - -cf - 2>/dev/null | tar -xf - -C "$to" 2>/dev/null || : > "$TRY_DIR/partial"
+  return 0
+}
+try_wait() {  # try_wait PID SECONDS -> RC, late when it had to be stopped
+  local i=0
+  while kill -0 "$1" 2>/dev/null && [ "$i" -lt $(($2 * 5)) ]; do sleep 0.2; i=$((i + 1)); done
+  if kill -0 "$1" 2>/dev/null; then win_stop "$1" || { kill -TERM -- "-$1" 2>/dev/null; sleep 0.3; kill -KILL -- "-$1" 2>/dev/null; }; wait "$1" 2>/dev/null; RC=late
+  else wait "$1"; RC=$?; fi
+}
 try_copy() {  # makes TRY_DIR/copy, the project as it stands, and TRY_DIR/home with the draft as the skill it will be
   local g common l t size r
   while IFS= read -r l; do try_clean "$l"; done < <(find "${TMPDIR:-/tmp}/" -maxdepth 1 -type d -name 'si-try.??????' -mmin +1440 2>/dev/null)      # a try that was given up yesterday
   TRY_DIR="$(mktemp -d "${TMPDIR:-/tmp}/si-try.XXXXXX")" && TRY_DIR="$(cd -P "$TRY_DIR" && pwd)" || return 1
   mkdir -p "$TRY_DIR/copy" "$TRY_DIR/home/.claude/skills" "$TRY_DIR/tmp"
   size="$(du -sk "$R" 2>/dev/null)"; size="${size%%[!0-9]*}"
-  [ "${size:-0}" -le 500000 ] || { WHY="the project is over 500 MB"; return 1; }
-  cp -R "$R/." "$TRY_DIR/copy/" 2>/dev/null
+  if [ "${size:-0}" -le "$TRY_KB" ]; then cp -R "$R/." "$TRY_DIR/copy/" 2>/dev/null
+  else
+    { set -m; try_large < /dev/null > /dev/null 2>&1 & set +m; } 2>/dev/null      # the bash of a Mac sometimes says that a job has its group already
+    try_wait $! "$TRY_SECS"; [ "$RC" != late ] || { WHY="the project is over 500 MB, and its copy took over $TRY_SECS seconds"; return 1; }
+    [ "$RC" = 0 ] || { WHY="the copy could not be made"; read -r WHY < "$TRY_DIR/why"; return 1; } 2>/dev/null
+  fi
   if [ -f "$R/.git" ]; then                               # a worktree: its .git only points at the real repository, where a tag or commit must not land
     g="$(git -C "$R" rev-parse --absolute-git-dir 2>/dev/null)"; common="$(cd "$R" && cd "$(git rev-parse --git-common-dir 2>/dev/null)" && pwd)"
     [ -n "$g" ] && [ -d "$common" ] || { WHY="its git folder was not found"; return 1; }
     try_private "$common" && return 1
-    rm "$TRY_DIR/copy/.git" && cp -R "$common" "$TRY_DIR/copy/.git" && cp "$g/HEAD" "$g/index" "$TRY_DIR/copy/.git/" 2>/dev/null
+    rm -f "$TRY_DIR/copy/.git" && try_git "$common" "$TRY_KB" && [ ! -f "$TRY_DIR/copy/.git/shallow" ] && cp "$g/HEAD" "$g/index" "$TRY_DIR/copy/.git/" 2>/dev/null
     [ -d "$TRY_DIR/copy/.git/worktrees" ] && rm -r "$TRY_DIR/copy/.git/worktrees" < /dev/null 2>/dev/null
   fi
   if [ -d "$TRY_DIR/copy/.git" ]; then
     git --git-dir="$TRY_DIR/copy/.git" config --unset-all core.worktree 2>/dev/null; git --git-dir="$TRY_DIR/copy/.git" config core.hooksPath /dev/null; git --git-dir="$TRY_DIR/copy/.git" config core.bare false
     [ "$(cd "$TRY_DIR/copy" && git rev-parse --absolute-git-dir 2>/dev/null)" -ef "$TRY_DIR/copy/.git" ] || { WHY="its git folder could not be copied"; return 1; }
+    [ -f "$TRY_DIR/copy/.git/index" ] || git -C "$TRY_DIR/copy" reset -q --mixed 2>/dev/null
+    [ ! -s "$TRY_DIR/rest" ] || git -C "$TRY_DIR/copy" ls-files -z -d 2>/dev/null | git -C "$TRY_DIR/copy" update-index -z --skip-worktree --stdin 2>/dev/null      # what was left out is not deleted
     while IFS= read -r r; do [ -z "$r" ] || { git --git-dir="$TRY_DIR/copy/.git" config --replace-all "remote.$r.url" none:; git --git-dir="$TRY_DIR/copy/.git" config --unset-all "remote.$r.pushurl"; }; done < <(git --git-dir="$TRY_DIR/copy/.git" remote 2>/dev/null)
   fi
   TRY_GONE=""                                             # a link that leads out of the copy is taken away: writing through it would reach the real file
@@ -254,11 +294,19 @@ try_box() {  # BOX = what keeps a step from the network and from every folder bu
   if [ -x /usr/bin/sandbox-exec ]; then BOX=(/usr/bin/sandbox-exec -p "(version 1)(allow default)(deny network*)(deny file-write*)(allow file-write* (subpath \"$TRY_DIR/copy\") (subpath \"$TRY_DIR/home\") (subpath \"$TRY_DIR/tmp\") (subpath \"/dev\"))")
   elif command -v bwrap > /dev/null 2>&1; then BOX=(bwrap --ro-bind / / --dev /dev --proc /proc --bind "$TRY_DIR/copy" "$TRY_DIR/copy" --bind "$TRY_DIR/home" "$TRY_DIR/home" --bind "$TRY_DIR/tmp" "$TRY_DIR/tmp" --unshare-net --die-with-parent); fi
   [ "${#BOX[@]}" = 0 ] || "${BOX[@]}" true > /dev/null 2>&1 || BOX=()
+  [ -s "$TRY_DIR/rest" ] || return 0
+  # bwrap shows the files that were left out in their place, where nothing can write to them. Without it, or with many of them, a part of the project is missing
+  local L=() f with=(); read_lines "$TRY_DIR/rest"
+  if [ "${BOX[0]:-}" = bwrap ] && [ "${#L[@]}" -le 200 ]; then
+    for f in "${L[@]}"; do with+=(--ro-bind "$R/${f#./}" "$TRY_DIR/copy/${f#./}"); done
+    "${BOX[@]}" "${with[@]}" true > /dev/null 2>&1 && { BOX+=("${with[@]}"); return 0; }
+  fi
+  : > "$TRY_DIR/partial"
 }
 try_sum() { find "$DRAFT" -type f | LC_ALL=C sort | while IFS= read -r f; do printf '%s ' "${f#"$DRAFT"}"; git hash-object --no-filters "$f"; done | git hash-object --stdin; }      # one sum for every file of the draft and its name
 try_clean() { case "$1" in */si-try.??????) [ -d "$1" ] && rm -r "$1" < /dev/null 2>/dev/null ;; esac; return 0; }
 try_run() {  # try_run COMMAND -> RC, OUT (the last lines): in the copy, with a clean environment, nothing on stdin and TRY_SECS to finish
-  local e=() v pid i=0 p="$TRY_DIR/step" at="$TRY_DIR/tmp/.si-cwd"      # step.* lie where a boxed step cannot write; only the folder it ends in comes from inside
+  local e=() v p="$TRY_DIR/step" at="$TRY_DIR/tmp/.si-cwd"      # step.* lie where a boxed step cannot write; only the folder it ends in comes from inside
   for v in PATH LANG LC_ALL SYSTEMROOT SystemRoot WINDIR COMSPEC PATHEXT MSYSTEM PROGRAMFILES JAVA_HOME; do [ -n "${!v:-}" ] && e+=("$v=${!v}"); done
   # tools that live in the real home folder are found there
   for v in PYENV_ROOT:.pyenv NVM_DIR:.nvm CARGO_HOME:.cargo RUSTUP_HOME:.rustup GOPATH:go ASDF_DATA_DIR:.asdf VOLTA_HOME:.volta RBENV_ROOT:.rbenv; do [ -d "$H/${v#*:}" ] && e+=("${v%%:*}=$H/${v#*:}"); done
@@ -266,12 +314,9 @@ try_run() {  # try_run COMMAND -> RC, OUT (the last lines): in the copy, with a 
       GIT_AUTHOR_NAME=try GIT_AUTHOR_EMAIL=try@example.com GIT_COMMITTER_NAME=try GIT_COMMITTER_EMAIL=try@example.com http_proxy=http://127.0.0.1:9 https_proxy=http://127.0.0.1:9 HTTP_PROXY=http://127.0.0.1:9 HTTPS_PROXY=http://127.0.0.1:9 ALL_PROXY=http://127.0.0.1:9)
   rm -f "$p.sh" "$p.out" "$at" 2>/dev/null                # a step may have put a link there
   printf '%s\n' "$1" "si_rc=\$?; pwd > '$at'; exit \$si_rc" > "$p.sh"
-  set -m
+  { set -m
   ( cd "$TRY_CWD" && exec env -i "${e[@]}" "${BOX[@]+"${BOX[@]}"}" bash "$p.sh" ) > "$p.out" 2>&1 < /dev/null &
-  pid=$!; set +m
-  while kill -0 "$pid" 2>/dev/null && [ "$i" -lt $((TRY_SECS * 5)) ]; do sleep 0.2; i=$((i + 1)); done
-  if kill -0 "$pid" 2>/dev/null; then win_stop "$pid" || { kill -TERM -- "-$pid" 2>/dev/null; sleep 0.3; kill -KILL -- "-$pid" 2>/dev/null; }; wait "$pid" 2>/dev/null; RC=late
-  else wait "$pid"; RC=$?; fi
+  set +m; } 2>/dev/null; try_wait $! "$TRY_SECS"
   OUT="$(grep -v xcrun "$p.out" 2>/dev/null | tail -n 4 | cut -c1-300)"
   if [ -f "$at" ] && [ ! -L "$at" ]; then IFS= read -r v < "$at"; [[ $v/ == "$TRY_DIR/copy/"* && -d $v ]] && TRY_CWD="$v"; fi
 }
@@ -403,7 +448,7 @@ mode_try_skill() {  # try-skill NAME [--with input=value]... [--next] [--ok] [--
         late) notes+=("step $((n + 1)), \`${k%%$'\n'*}\`: it was stopped after $TRY_SECS seconds") ;;
         *) if [ "$RC" = 1 ] && [ -z "$OUT" ] && [ "$changed" = 0 ] && try_looks "$k"; then :      # a look beforehand that found nothing
            elif [ "${#notes[@]}" -gt 0 ]; then notes+=("step $((n + 1)), \`${k%%$'\n'*}\`: it failed, and a step before it was not tried")
-           elif try_excused; then notes+=("step $((n + 1)), \`${k%%$'\n'*}\`: $WHY")
+           elif try_excused || { [ -e "$TRY_DIR/partial" ] && WHY="it failed, and a part of the project, which is over 500 MB, was not in the copy"; }; then notes+=("step $((n + 1)), \`${k%%$'\n'*}\`: $WHY")
            else unproven "$OUT" && OUT="(its output looked like it held a secret, or could not be checked, and is left out)"; bad="step $((n + 1)), \`$a\`, ended with $RC in a fresh copy: ${OUT//$'\n'/ / }"; break 2; fi ;;
       esac
     done

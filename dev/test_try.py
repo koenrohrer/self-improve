@@ -121,6 +121,35 @@ b = Box().ran(*RUN, "cat docs/none.md").draft([*GOOD[:1], "Read `cat docs/none.m
 ok("nor is the output of a failed step shown then", o.startswith("Broken:") and "No such file" not in o and "left out" in o, o)
 b = Box().ran(*RUN).draft(GOOD); (b.c / "skills/release").mkdir(parents=True); (b.c / "skills/release/SKILL.md").write_text("mine"); o = b.run(*W); ok("a skill that is there is not written over", o.startswith("Not tried: there is a skill release already") and b.kept() == "mine", o)
 b = Box().ran(*RUN).draft(GOOD); b.proj = b.home; o = b.run(*W); ok("outside of a project it is kept, and says that nothing was tried", o.startswith("Saved:") and "Not tried: none of its steps" in o and "none of its steps" in b.kept() and "never copied" in o, o + b.err)
+# a project over the limit, here 300 KB instead of 500 MB. "mount" is a stand-in that knows no disk, so that a Mac takes the way of the other systems too
+def large(*steps, slow=False, many=False, unread=False, ran=RUN, tracked=False, history=False, clone=False, worktree=False, more=()):
+    b = Box(worktree=worktree).ran(*ran); (b.proj / "data").mkdir(); (b.proj / "data/big.bin").write_bytes(os.urandom(600000)); (b.proj / "data/x.csv").write_text("1\n")
+    if tracked: git(b.proj, "add", "data"); git(b.proj, "commit", "-qm", "data")
+    if history:
+        for i in range(3): (b.proj / "data/old.bin").write_bytes(os.urandom(300000)); git(b.proj, "add", "data/old.bin"); git(b.proj, "commit", "-qm", f"old {i}")
+        (b.proj / "data/old.bin").unlink(); git(b.proj, "commit", "-qam", "gone")
+    e = {"SELF_IMPROVE_TRY_KB": "300"}
+    if not clone: shim = b.root / "shim"; shim.mkdir(); (shim / "mount").write_bytes(b"#!/bin/sh\n"); (shim / "mount").chmod(0o755); e["PATH"] = str(shim) + os.pathsep + os.environ["PATH"]
+    if slow: (shim / "tar").write_bytes(b"#!/bin/sh\nsleep 20\n"); (shim / "tar").chmod(0o755); e["SELF_IMPROVE_TRY_SECS"] = "1"
+    if many: (shim / "find").write_bytes(b'#!/bin/sh\n[ $# = 1 ] || exec /usr/bin/find "$@"\nyes | head -n 200001\n'); (shim / "find").chmod(0o755)
+    if unread: (b.proj / "data/shut.csv").write_text("1\n"); (b.proj / "data/shut.csv").chmod(0)
+    was = b.state(), {f: (f.stat().st_mtime_ns, f.stat().st_size) for f in b.proj.rglob("*") if f.is_file()}; b.draft(list(steps)); b.out = b.run(*W, *more, env=e); b.env = e
+    b.same = was == (b.state(), {f: (f.stat().st_mtime_ns, f.stat().st_size) for f in b.proj.rglob("*") if f.is_file()}) or [f.name for f in b.proj.rglob("*") if f.is_file() and was[1].get(f) != (f.stat().st_mtime_ns, f.stat().st_size)] == ["index"]; return b      # git status itself may write the index anew
+b = large(*GOOD); ok("a project over the limit is tried", b.out.startswith("Saved:") and "Not tried" not in b.out and b.same and not b.left(), b.out + b.err)
+b = large(*GOOD, tracked=True, history=True); ok("one with a long history too, and its files are the same after it", b.out.startswith("Saved:") and "Not tried" not in b.out and b.same and not b.left(), b.out + b.err)
+b = large("Look: `git status --short` prints nothing.", "Then `test -z \"$(git status --porcelain)\"`", tracked=True, ran=[*RUN, "test -z \"$(git status --porcelain)\""]); ok("a tracked file that was left out is not taken for deleted", b.out.startswith("Saved:") and "Not tried" not in b.out, b.out + b.err)
+b = large("Read it: `cat data/big.bin | wc -c`", ran=["cat data/big.bin | wc -c"]); ok("a step that only failed for want of a part is not called broken", b.out.startswith("Saved:"), b.out + b.err)
+b = large("Copy it: `cp data/big.bin data/b2.bin`", ran=["cp data/big.bin data/b2.bin"]); there = shutil.which("bwrap"); ok("nor one that needs the file itself, and the skill says so", b.out.startswith("Saved:") and (there or "a part of the project, which is over 500 MB, was not in the copy" in b.out and "was not in the copy" in b.kept()), b.out + b.err)
+b = large(*GOOD, slow=True); ok("a copy that takes too long is given up: the skill is kept, says so, and nothing is left", b.out.startswith("Saved:") and "its copy took over 1 seconds" in b.out and "its copy took over 1 seconds" in b.kept() and not b.left(), b.out + b.err + str(b.left()))
+b = large(*GOOD, many=True); ok("so is one of over 200,000 files", b.out.startswith("Saved:") and "over 200,000 files" in b.out and not b.left(), b.out + b.err + str(b.left()))
+if os.name != "nt" and os.getuid():
+    for clone in (False, True): b = large("Read it: `cat data/shut.csv`", unread=True, clone=clone, ran=["cat data/shut.csv"]); ok("a file that could not be copied is a part that is missing" + ", in a clone" * clone, b.out.startswith("Saved:") and "was not in the copy" in b.out, b.out + b.err)
+b = large("Check: `make chekc`"); ok("a command that is not what was run is broken in a large project too", b.out.startswith("Broken: step 1 is not what worked") and not b.kept(), b.out)
+b = large(*GOOD, worktree=True, history=True); ok("a worktree of a large project is tried", b.out.startswith("Saved:") and b.same and not b.left(), b.out + b.err)
+if sys.platform == "darwin":
+    b = large("Copy it: `cp data/big.bin data/b2.bin`", "Then run `cat dist/none.txt`", ran=["cp data/big.bin data/b2.bin", "cat dist/none.txt"], clone=True); ok("a Mac clones all of it, so that a broken step is called broken", b.out.startswith("Broken: step 2") and "ended with 1" in b.out and b.same and not b.left(), b.out + b.err)
+    b = large("Change it: `printf x >> data/big.bin`", ran=["printf x >> data/big.bin"], clone=True); ok("and writing to the clone leaves the real file", b.out.startswith("Saved:") and "Not tried" not in b.out and b.same, b.out + b.err)
+b = large("Set the version in `VERSION`.", "Then run `cp data/big.bin b2`", ran=["cp data/big.bin b2"]); o = b.run("--next", env=b.env); ok("--next still knows that a part is missing", b.out.startswith("Step 1 is yours") and o.startswith("Saved:") and (there or "was not in the copy" in o), b.out + o + b.err)
 # never copied: the home folder, what holds it, ~/.claude and what lies in it, however the path is written
 def link(at, to):
     if NT: subprocess.run(["cmd", "/c", "mklink", "/J", str(at), str(to)], capture_output=True, check=True)
