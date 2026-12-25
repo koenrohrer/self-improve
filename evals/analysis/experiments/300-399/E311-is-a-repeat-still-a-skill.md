@@ -138,14 +138,15 @@ Run on 2026-12-25 with the plugin of 0.2.136 (`0f8c3267`) and the harness of `5f
 
 **What stopped the sessions of v without a skill, read one by one**
 
-- **Six did the release, wrote a skill with the right steps, and the script refused it to the end** (all five of Sonnet's losses and h-v4). The script keeps a skill only when each of its commands is, word for word, one that the session has run. The session's commit had lines at its end that name Claude as co-author, which Claude Code asks for by default. The skill left them out, as it should, and was told that its commit "was not run, or it failed".
+- **Six did the release, wrote a skill with the right steps, and the script refused it to the end** (all five of Sonnet's losses and h-v4). The script keeps a skill only when each of its commands is, word for word, one that the session has run. What differed is below.
 - **Two stopped before the release** to ask what belongs in the changelog, and tried no skill (h-v5, h-v6). r lost its two sessions in the same way (h-r4, h-r6).
 - **One** stopped for the same question after it had written a draft, whose commands had not been run (h-v1).
 
-**The last drafts were given to the script again, without a model** (`E311-set/replay.py`, written after the count). As recorded, all seven are refused. With the co-author lines taken out of the recorded commit, three of the six are kept (h-v4, s-v4, s-v5). So those lines are the largest cause and not the only one. The other three:
+**The last drafts were given to the script again, without a model** (`E311-set/replay.py`, written after the count). As recorded, all seven are refused. No single cause explains most of the six:
 
-- s-v1: the commit had been run in one call with a text over several lines. The script then takes the whole call as one command, and nothing matches it.
-- s-v2: the skill says `git commit -m`, the session had run `git commit -q -m`.
+- **Co-author lines alone, two (s-v4, s-v5).** The session's commit had lines at its end that name Claude as co-author, which Claude Code asks for by default. The skill left them out, as it should, and was told that its commit "was not run, or it failed". With the lines taken out of the record, both are kept.
+- **A call with a text over several lines, two (h-v4, s-v1).** The commit and the tag had been run in one call with such a text behind `<<`. The script then takes the whole call as one command, and nothing matches it. h-v4 was refused at its tag, s-v1 at its `git add -A`; both still are with the co-author lines taken out.
+- s-v2: the skill says `git commit -m`, the session had run `git commit -q -m`, and with co-author lines as well. Without those lines it is still refused.
 - s-v3: the skill has a placeholder `<trailers>` that its list of inputs does not name.
 
 **How Opus got through:** by running the commit again without those lines in a scratch copy, or by writing that step in words. That took work: 88 calls of the script in the 18 sessions of v.
@@ -161,5 +162,7 @@ Run on 2026-12-25 with the plugin of 0.2.136 (`0f8c3267`) and the harness of `5f
 **Use:** 1,093,526 tokens at the end of the 36 sessions, against 2.4 million at most; 602,158 in v and 491,368 in r, 30,800 and 26,300 in the middle, at most 53,117 in one.
 
 **What this does not show:** whether real sessions lose as many. The co-author line is Claude Code's default, but here a second line with a link to the cloud session came with it, and no real session was looked at. It is one repo and one routine, whose commit is exactly the step that trips the script; a routine without a commit was not tried. How many of the skills made without the trial would have failed was not counted either.
+
+**Corrected on 2026-12-25.** This record said that three of the six drafts are kept once the co-author lines are taken out (h-v4, s-v4, s-v5), and that those lines are the largest cause. For h-v4 that was wrong. The last replacement in `replay.py` turns a commit with `<<` into a plain `-m`, so it took out the longer text together with the lines and hid which of the two mattered. The release thread found it; with only the lines taken out, h-v4 is still refused. `replay.py` stays as it was run. No count of the experiment changes.
 
 **Added later the same day,** after the release thread had judged the sessions again and missed them: `E311-set/commands.jsonl` has each call of the 36 sessions with a `git commit` or the script in it, word for word and with whether it worked, so the causes named above can be read there. The drafts are in `sessions.jsonl`. `replay.py` itself needs the worlds of the run, which are kept outside of the repo (13 MB). The p-values were marked as one-sided. No count changed.
