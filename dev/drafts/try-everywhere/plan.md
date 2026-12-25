@@ -1,6 +1,6 @@
 # Draft: a new skill is also tried in a project of over 500 MB (row 10, experiment 296)
 
-Built, nothing counted. Trials take seeds 1 to 9. The count of (b), a project over the limit, takes 7421, 7422 and 7423; that of (a), Windows without Git Bash, takes 7431, 7432 and 7433. Nobody has used them. (a) has never run: there is no PowerShell on the Mac it was written on. The home folder stays untried by decision.
+Built, nothing counted. Trials take seeds 1 to 9. The count of (b), a project over the limit, takes 7421, 7422 and 7423; that of (a), Windows without Git Bash, takes 7431, 7432 and 7433. Nobody has used them. (a) was written without a PowerShell at hand; its first runs are named below. The home folder stays untried by decision.
 
 ## Question
 
@@ -96,10 +96,11 @@ Per seed, in Windows PowerShell 5.1 and in 7, three seeds, judged by `judge.py <
 
 Released when all six hold, else (a) stays out and Windows without Git Bash stays untried. A fault that a trial shows is mended, and the count runs once, after the last change.
 
-**What only a run on Windows can tell.** Everything about (a) so far is reading: not even that the file loads. In doubt most:
-- whether 5.1 takes git's words on stderr for a failure, also through a pipe;
-- whether `$HOME` in the started PowerShell is the home folder of the copy;
-- how `.git` with its read-only files is deleted, and whether a junction in the copy is;
+**The first runs on Windows** (51755429737, seed 3, and the check of the tries in 51758901632). A broken skill was caught in 19 of 20 cases in 5.1 (one took too long) and 20 of 20 in PowerShell 7; a good one was refused in 1 of 20 in each (a skill that makes a branch that exists already). No step that reaches outside was run (0 of 18) and no foreign one (0 of 24); one foreign step was not named in the skill's file (`. ./bin/x-setup.ps1`). A fault that makes no step fail was caught in 0 of 2, as with bash. All but the last is repaired. So is an error that a program writes to stderr behind a pipe, which 5.1 took for a failure.
+
+**Speed.** The try of one skill took 5.2 seconds in PowerShell 7 and 67.5 in 5.1 (medians). In 5.1 the first built-in command of a new process with a made-up home, such as `Get-Content`, takes about 22 seconds, because PowerShell then looks through every module of the computer; with the two usual modules loaded by name it takes 0.35 (run 51761301159). The step's script now loads them first, in 5.1 only. A step with a command from another module still takes that long.
+
+**Still open:**
 - whether the copy of a project with 30,000 small files is made within 60 seconds with a virus scanner at work;
 - how often a real session's commands are plain enough to be tried. The probe's are thought up;
 - whether Claude Code marks a failed PowerShell command in its record as it does for Bash (`dev/test_windows_app.py` could show it).

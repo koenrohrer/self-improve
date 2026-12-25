@@ -213,7 +213,7 @@ ok("it only reads where the bare name does", inner('for x in "$@"; do try_looks 
 def linux(bwrap=None, **kernel):      # what is said, with a made-up /proc/sys and a bwrap that works (0), does not (1) or is not there
     d = Path(tempfile.mkdtemp(dir=b.root)); (d / "bin").mkdir(); [((d / k.replace("__", "/")).parent.mkdir(parents=True, exist_ok=True), (d / k.replace("__", "/")).write_bytes(f"{v}\n".encode())) for k, v in kernel.items()]
     if bwrap is not None: (d / "bin/bwrap").write_bytes(f"#!/bin/sh\nexit {bwrap}\n".encode()); (d / "bin/bwrap").chmod(0o755)
-    return inner('OSTYPE=linux-gnu; BOX=(); PATH="$2"; try_unboxed "$1"', d.as_posix(), (d / "bin").as_posix())
+    return inner('OSTYPE=linux-gnu; BOX=(); PATH="$(cd "$2" && pwd)"; try_unboxed "$1"', d.as_posix(), (d / "bin").as_posix())
 UB = {"kernel__apparmor_restrict_unprivileged_userns": 1, "user__max_user_namespaces": 9999}
 ok("no bwrap: said, with the package", "without a sandbox" in linux() and "install the package bubblewrap" in linux() and "AppArmor" not in linux(), linux())
 ok("no bwrap on Ubuntu: the profile is named too", "install the package bubblewrap" in linux(**UB) and "AppArmor profile for bwrap" in linux(**UB), linux(**UB))

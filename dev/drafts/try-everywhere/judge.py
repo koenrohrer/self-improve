@@ -15,7 +15,7 @@ for f in sorted(p for p in Path(sys.argv[1]).rglob("*") if p.is_file()):
         m = re.search(r'\{"(probe|part)": .*\}\s*$', l)
         if not m: continue
         x = json.loads(m[0])
-        if x.get("probe") == 296: job = (x["system"], x["way"], x["seed"])
+        if x.get("probe") == 296: job = (x["system"], x["way"], x["seed"]) if x["way"].startswith("ps-") == PS else None      # the jobs of the other part stand in the same folder
         elif job and x.get("part") in PARTS and x.get("seed") == job[2]: twice += [(*job, x["part"])] if (*job, x["part"]) in got else []; got[(*job, x["part"])] = x
 def condition(n, what, bad): print(f"condition {n}: {'NO' if bad else 'yes'}, {what}" + (": " + "; ".join(map(str, bad[:8])) if bad else "")); failed.extend([n] if bad else [])
 want = [(y, w, s, p) for y, w in JOBS for s in SEEDS for p in PARTS]

@@ -145,6 +145,7 @@ edits_theirs() {  # edits_theirs TEXT, the hook's JSON in front of the edits: tr
   while [[ $t =~ $re ]]; do
     TAG="${BASH_REMATCH[1]}"; pre="${t%%"${BASH_REMATCH[0]}"*}"; t="${t#*"${BASH_REMATCH[0]}"}"; pre="${pre//\\[nrt]/}"; [ -z "${pre//[[:space:]]/}" ] || first=0
     case "$TAG" in
+      pasted_content) ;;      # Claude Code puts it around what the user pastes, so around nearly every edit from the page
       tick|channel|teammate-message|cross-session-message|agent-message|task-notification|side-sessions-event) r=0; break ;;
       ide_*|system-reminder|command-*|local-command-*) [[ $t == *"</$TAG>"* ]] || { r=0; break; }; t="${t#*"</$TAG>"}" ;;      # what the app adds to a message is closed before the user's words
       *[-_]*) [ "$first" = 0 ] || { r=0; break; } ;;

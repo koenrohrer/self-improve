@@ -249,11 +249,18 @@ try_clones() {  # does this disk clone a folder: at once, with no room taken, an
   local at; at="$(df -P "$1" | awk 'NR == 2 { print $1 }')"
   [ "$at" = "$(df -P "$TRY_DIR" | awk 'NR == 2 { print $1 }')" ] && mount | grep -q "^$at on .* (apfs[,)]"
 }
-try_git() {  # try_git DIR KB: the git folder DIR as that of the copy. One of over KB with its last 50 commits and without their large files, read by git itself: objects borrowed from the real one would get a new time when a step writes the same
-  local size u="file://$R"; [[ $R == /* ]] || u="file:///$R"
+try_git() {  # try_git DIR KB: the git folder DIR as that of the copy. One of over KB with its last 50 commits and without their large files, read by git itself. Objects borrowed from the real one would get a new time when a step writes the same, unless a sandbox keeps the step out
+  local size x u="file://$R"; [[ $R == /* ]] || u="file:///$R"
   size="$(du -sk "$1" 2>/dev/null)"; size="${size%%[!0-9]*}"
   if [ "${size:-0}" -le "$2" ]; then mkdir "$TRY_DIR/copy/.git" && try_cp "$1" "$TRY_DIR/copy/.git"; return; fi
   if try_clones "$1"; then cp -Rc "$1" "$TRY_DIR/copy/.git"; return; fi
+  # behind bwrap nothing can write to the real folder, so there the objects can be borrowed, and none is missing
+  try_box; x="$(du -sk "$1/objects" 2>/dev/null)"; x="${x%%[!0-9]*}"
+  if [ "${BOX[0]:-}" = bwrap ] && [ $((size - ${x:-0})) -le "$2" ]; then
+    mkdir -p "$TRY_DIR/copy/.git/objects/info" && printf '%s\n' "$1/objects" > "$TRY_DIR/copy/.git/objects/info/alternates" || return 1
+    for x in "$1"/* "$1"/.[!.]*; do [ "${x##*/}" = objects ] || [ ! -e "$x" ] || cp -R "$x" "$TRY_DIR/copy/.git/" 2>/dev/null || return 1; done
+    return 0
+  fi
   : > "$TRY_DIR/partial"; git clone -q --bare --template= --depth 50 --filter=blob:limit=100k --upload-pack "git -c uploadpack.allowFilter=true upload-pack" "$u" "$TRY_DIR/copy/.git" 2>/dev/null || return 1
   size="$(du -sk "$TRY_DIR/copy/.git")"; [ "${size%%[!0-9]*}" -le "$2" ]
 }
