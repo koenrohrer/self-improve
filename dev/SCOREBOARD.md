@@ -1,6 +1,6 @@
 # Scoreboard: one number per feature
 
-**Draft of 2026-12-25, for the owner.** Written at 0.2.135 from results already recorded; nothing was run for it. E143 means experiment 143, in `evals/analysis/experiments/`.
+**Draft of 2026-12-25, for the owner.** Written at 0.2.135 from results already recorded, and brought up to 0.2.136 the same day; nothing was run for it. E143 means experiment 143, in `evals/analysis/experiments/`.
 A value holds for the version beside it, not for today's: most were counted with stand-in sessions on made-up repos, and none with real users. "By script" means that no model took part.
 
 ## The board
@@ -15,11 +15,11 @@ A value holds for the version beside it, not for today's: most were counted with
 | | Repeated requests that become a skill | 19 of 19 on each of three models | 0.2.82: E99 | **Not known since 0.2.132**, which has every new skill tried first: the test was stopped by a fault of the harness (E247) |
 | **Secret guard** | Of credentials written the way an assistant notes them, how many are refused | 200 of 205 | 0.2.105: E153 | 169 of 205 before |
 | | *Must not get worse:* harmless lines about ids refused | 0 of 241, and 8 of 245 where the id is a UUID | 0.2.105: E153 | |
-| | On public code (CredData, held-out half): credentials caught, harmless lines refused | 2,609 of 5,398, and 608 of 19,716 | 0.2.133: E254 | Two repairs for a password behind a login id were dropped for false alarms (row 35) |
-| **Ask mode** | Changes to a told line that went through without a yes | 0 of 6,444, 0 of 5,640 and 0 of 5,904, by script; 0 of 18 sessions | 0.2.135: E275 to E277; sessions 0.2.132: E248 | Two known gaps are open, rows 58 and 59 |
-| | *Must not get worse:* agreed changes that were refused | 0 of 2,184, 0 of 2,256 and 0 of 2,460, by script | 0.2.135: E275 to E277 | |
+| | On public code (CredData, held-out half): credentials caught, harmless lines refused | 2,628 of 5,398, and 608 of 19,716 | 0.2.136: E293 | 2,609 and 608 before. Since then a few harmless ids behind forms like `id/uuid` are refused (row 69). Not released: passwords in round brackets (E290), a password behind a login id (row 35) |
+| **Ask mode** | Changes to a told line that went through without a yes | 0 of 6,576, 0 of 5,904 and 0 of 6,252, by script; 0 of 18 sessions | 0.2.136: E288, E289, E294; sessions 0.2.132: E248 | 5,754, 2,602 and 1,198 before. These are the cases somebody had thought of: rows 65 to 67 name others that still get through |
+| | *Must not get worse:* agreed changes that were refused | 0 of 2,877, 0 of 3,936 and 0 of 3,456, by script | 0.2.136: E288, E289, E294 | |
 | **Notes page** | Does somebody who looks for a note find it there, and change or remove it | **No value.** Nobody was ever watched using it | | What is known: 1,180 edits on the page gave the same files as the commands (0.2.132, E241) |
-| **Speed** | How long an ordinary request waits for the plugin, median | Owner's Mac: 14 ms, and 30 to 37 ms with 300 remembered requests. GitHub's Windows: 64 and 139 ms | 0.2.132: E244 | 321 ms before, with 300 on that Mac. Worst case, 300 requests all of one kind: about 342 ms on that Mac, 717 on Windows |
+| **Speed** | How long an ordinary request waits for the plugin, median | Owner's Mac: 14 ms, and 30 to 37 ms with 300 remembered requests. GitHub's Windows: 64 and 139 ms | 0.2.132: E244 | 321 ms before, with 300 on that Mac. Worst case, 300 requests all of one kind: about 342 ms on that Mac, 717 on Windows. 0.2.136 changed this on Windows only: 24 to 51 ms less without Git Bash, 1 to 2 ms more with it (E292) |
 
 ## Three things the board shows
 
@@ -56,7 +56,7 @@ In this order. Each starts by measuring today's version, with Claude Code's own 
 2. **Keeping what is said in passing.** When last counted, Sonnet lost a third at the moment it was said and Haiku more than half. The look back finds part of it later (27 of 39 on Haiku, 6 of 12 on Sonnet, E7). First run: new instructions on the current version and models, with the wrong saves counted beside them.
 3. **Skills from repeats.** Where it works the gain is large, but since 0.2.132 changed how a skill is made, nobody has counted whether sessions still make one. First run: E247's question again, with a harness that lets a session keep its own record.
 
-**Not now:** the secret guard, ask mode and speed. They have the best values, and their open rows are already in work for the next versions. **The notes page** needs a person to watch, not a script; the owner is the only one there is (row 21).
+**Not now:** the secret guard, ask mode and speed. They have the best values, and most of their open rows are already in work for the next versions. **The notes page** needs a person to watch, not a script; the owner is the only one there is (row 21).
 
 ## Rules for this page
 
