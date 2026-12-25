@@ -188,9 +188,13 @@ function Try-Cell($c, [bool]$inside) {      # why one command may not be run, or
     if ($n -ceq 'new-item') { for ($i = 0; $i -lt $w.Count; $i++) { if ($w[$i] -match '^-[it]' -and $(if ($w[$i].Contains(':')) { $w[$i].Split(':')[1] } else { [string]$w[$i + 1] }) -notin 'File', 'Directory') { return 'it makes something else than a file or a folder' } } }      # a link: "-ItemType sym" is one too
     return ''
   }
-  $say = ("$n " + ($w -join ' ')).Trim() -replace '\.(exe|com|cmd|bat)(?=\s|$)', ''
-  if ($say -match (Try-List 'TRY_OUT') -or (-not $inside -and $say -match (Try-List 'TRY_WORD'))) { return 'it reaches out of the folder' }
-  if ($say -match $TRY_NET) { return 'it reaches out of the folder' }
+  $say = ("$n " + ($w -join ' ')).Trim() -replace '\.(exe|com|cmd|bat)(?=\s|$)', ''; $bare = $say
+  if ($n -ceq 'git' -and $w.Count -and $w[0] -ceq 'commit') {      # a word in its message is no program, as try_said in lib/try.sh
+    $left = @('git'); for ($i = 0; $i -lt $w.Count; $i++) { if ($w[$i] -cmatch '^--message=') { continue }; $left += $w[$i]; if ($w[$i] -cmatch '^(-[aqs]*m|--message)$') { $i++ } }
+    $bare = ($left -join ' ') -replace '\.(exe|com|cmd|bat)(?=\s|$)', ''
+  }
+  if ($bare -match (Try-List 'TRY_OUT') -or (-not $inside -and $bare -match (Try-List 'TRY_WORD'))) { return 'it reaches out of the folder' }
+  if ($bare -match $TRY_NET) { return 'it reaches out of the folder' }
   if ($say -match '(^|[]["=>< :(,''])([/\\][A-Za-z\\]|~|[A-Za-z]:\S)|[A-Za-z]:[\\/]|(^|\s)-\w[/\\]|(^|[^.])\.\.([/\\]|\s|$)') { return 'it names a folder outside of the project' }
   if ($n.Contains('/')) { if ($n -match '\.ps1$') { return '' }; return "$($n.Split('/')[-1]) cannot be looked through" }
   if ($n -cin 'powershell', 'pwsh') { if (($w -join ' ') -match '^(-(NoProfile|NonInteractive|NoLogo) |-(ExecutionPolicy|ep) \w+ )*-File \S+\.ps1( |$)') { return '' }; return 'it starts a PowerShell that is not only one script' }

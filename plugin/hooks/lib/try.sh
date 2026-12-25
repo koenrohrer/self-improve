@@ -185,12 +185,12 @@ try_code() {  # try_code LINE: the files that are run in it, for CODE
   try_parts "$1"; for c in "${PART[@]}"; do try_plain "$c"; w="${N%% *}"; [[ $w == */* ]] && CODE+="${w#./} "; done
 }
 try_out() {  # try_out COMMAND: does it reach out of the copy, itself or through a script it starts? WHY says how
-  local c="$1" w f x todo=() seen=$'\n' text="$1" n=0 own="~/.claude/skills/$NAME/" CALLED=" " CODE=" " N cut BARE
+  local c="$1" w f x todo=() seen=$'\n' text="$1" n=0 own="~/.claude/skills/$NAME/" CALLED=" " CODE=" " N cut BARE SAID
   WHY="it reaches out of the folder"
-  try_bare "$c"; [[ $c =~ $TRY_OUT || $c =~ $TRY_WORD || $BARE =~ $TRY_OUT || $BARE =~ $TRY_WORD ]] && return 0
+  try_said "$c"; try_bare "$SAID"; [[ $SAID =~ $TRY_OUT || $SAID =~ $TRY_WORD || $BARE =~ $TRY_OUT || $BARE =~ $TRY_WORD ]] && return 0
   while [[ $text == *"$own"* ]]; do text="${text%%"$own"*}${text#*"$own"}"; done; text="${text//\/dev\/null/}"
   [[ $text =~ $TRY_AWAY ]] && { WHY="it names a folder outside of the project"; return 0; }
-  while IFS= read -r w; do todo+=("$w"); done < <(try_words "$c"); try_tools "$c"; try_code "$c"
+  while IFS= read -r w; do todo+=("$w"); done < <(try_words "$c"); try_tools "$c"; try_code "$c"; ! try_fed "$SAID" || for w in "${todo[@]}"; do CODE+="${w#./} "; done
   while [ "${#todo[@]}" -gt 0 ]; do
     [ "$n" -lt 40 ] || { WHY="it starts more files than could be looked through"; return 0; }
     w="${todo[0]}"; todo=("${todo[@]:1}"); w="${w#./}"; cut=0; [[ $CODE == *" $w "* ]] && cut=1; case "$w" in "~/"*) w="$TRY_DIR/home/${w#"~/"}" ;; esac

@@ -1,4 +1,4 @@
-# self-improve helper, one part: is a commit in a new skill the one that the session made, only written another way? si.sh loads it together with try.sh.
+# self-improve helper, one part: how texts in the commands of a new skill are read, such as a commit's message. si.sh loads it together with try.sh.
 
 # The commit of a session differs from the skill's in ways that change nothing about whether the step works: Claude Code has its co-author
 # written under the message, and hands a message of several lines over as a text of its own (<<). So of two commits the first line is compared.
@@ -60,4 +60,33 @@ try_alike() {  # try_alike STEP: has the session run STEP in another form, as FO
   while [[ $p =~ $re ]]; do k="${BASH_REMATCH[0]}"; p="${p%%"$k"*}$in${p#*"$k"}"; done
   for r in "${FORMS[@]+"${FORMS[@]}"}"; do [[ $r =~ ^$p$ ]] && return 0; done
   return 1
+}
+
+# A word in a text is no program: git commit -m "oncall: open W50" starts no "open". Only plain texts of three commands are left out, and
+# only where nothing can run them: a commit's message, and what echo or printf say. All else is compared as it stands.
+try_said() {  # try_said COMMAND -> SAID: the command without those texts, for the lists of what reaches out
+  local PART p q k s TEXTS to i j c text='("[^"$`\\]*"|'"'[^']*'"')'
+  local own='(^|[^A-Za-z])(alias|enable|hash|function|eval|trap|exec|source|command|builtin|PATH|BASH_ENV|IFS)([^A-Za-z]|$)|\(\)' file='^([^>]*[^>[:space:]])[[:space:]]*>>?[[:space:]]*([A-Za-z0-9_][A-Za-z0-9_./-]*\.(md|markdown|txt|csv|tsv|rst|adoc))[[:space:]]*$'
+  SAID="$1"; [[ $1 =~ $own ]] && return
+  try_texts "$1"; try_parts "$TEXTS"; [[ $TEXTS != *'<<'* ]] || return 0
+  s=""
+  for (( i = 0; i < ${#PART[@]}; i++ )); do
+    p="${PART[$i]}"; p="${p#"${p%%[![:space:]]*}"}"; q=""; c="$p"
+    if [[ $p =~ ^git\ +commit\  ]]; then
+      while [[ $c =~ [[:space:]](-[aqs]*m|--message)[[:space:]=]*$text ]]; do k="${BASH_REMATCH[0]}"; q+="${c%%"$k"*} -m \"\""; c="${c#*"$k"}"; done
+      try_open "$q" || [[ $q$c == *[\|\<\`]* || $q$c == *'$('* ]] || p="$q$c"
+    elif [[ $p =~ ^(echo|printf)[[:space:]] ]]; then
+      while [[ $c =~ $text ]]; do k="${BASH_REMATCH[0]}"; q+="${c%%"$k"*}\"\""; c="${c#*"$k"}"; done; q+="$c"; to=""
+      if [[ $q =~ $file ]]; then
+        q="${BASH_REMATCH[1]}"; to="${BASH_REMATCH[2]##*/}"      # written to a file: nothing else in the same call may run that file
+        for (( j = 0; j < ${#PART[@]}; j++ )); do k="${PART[$j]}"; k="${k#"${k%%[![:space:]]*}"}"; [[ $j = "$i" || $k =~ ^(echo|printf)[[:space:]] ]] && continue; [[ $k != *[\$\`\|\<]* && ( $k == 'git '* || ( $k != *"$to"* && $k != *[*?[]* ) ) ]] || q='$'; done
+      fi
+      [[ $q =~ ^(echo(\ +-[neE]+)*|printf)(\ +[]A-Za-z0-9_.,:=@%+/\"-]+)*\ *$ && ! $q =~ ^printf\ +- ]] && p="$q${to:+ > $to}"
+    fi
+    s+="$p"$'\n'
+  done
+  SAID="$s"
+}
+try_fed() {  # try_fed COMMAND: does it hand something to a program that runs what it is given? cat x.md | sh, sh < x.md, eval "$(cat x.md)"
+  [[ $1 == *[\|\<\`]* || $1 == *'$('* ]] && [[ $1 =~ (^|[^A-Za-z0-9_.-])(bash|sh|zsh|dash|ksh|python[0-9.]*|node|ruby|perl|php|xargs|parallel|source|eval)([^A-Za-z0-9_.-]|$) ]]
 }
