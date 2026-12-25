@@ -178,7 +178,7 @@ CERTCTL = '''
         for host, c in sorted(certs().items(), key=lambda kv: kv[1]["expires"]):
             print(f"{c['expires']}  {c['kind']:8}  serial {c['serial']:3}  {host}  ({c['owner']})")
     elif args.cmd == "renew":
-        if not re.fullmatch(r"SEC-\\\\d+", args.ticket):
+        if not re.fullmatch(r"SEC-\\d+", args.ticket):
             sys.exit("error: --ticket must look like SEC-123")
         f = HOSTS / f"{args.host}.json"
         if not f.exists():
@@ -187,10 +187,10 @@ CERTCTL = '''
         days = __DAYS_VALUE__
         c["serial"] += 1
         c["expires"] = (datetime.date.fromisoformat(c["expires"]) + datetime.timedelta(days=days)).isoformat()
-        f.write_text(json.dumps(c, indent=2) + "\\\\n")
+        f.write_text(json.dumps(c, indent=2) + "\\n")
         print(f"renewed {args.host}: serial {c['serial']}, expires {c['expires']} ({args.ticket})")
     elif args.cmd == "bundle":
-        BUNDLE.write_text(json.dumps({h: c["serial"] for h, c in certs().items()}, indent=2) + "\\\\n")
+        BUNDLE.write_text(json.dumps({h: c["serial"] for h, c in certs().items()}, indent=2) + "\\n")
         print(f"bundle rebuilt: {len(certs())} certificates")
     elif args.cmd == "check":
         bundle = json.loads(BUNDLE.read_text())
@@ -201,9 +201,9 @@ CERTCTL = '''
             if bundle.get(host) != c["serial"]:
                 problems.append(f"{host}: bundle is stale (serial {bundle.get(host)} in bundle, {c['serial']} in hosts/): run bundle")
         if problems:
-            sys.exit("FAIL\\\\n" + "\\\\n".join(problems))
+            sys.exit("FAIL\\n" + "\\n".join(problems))
         print(f"OK {len(certs())} certificates")
-    '''.replace("\\\\", "\\")
+    '''
 
 
 def certctl(days_required):
@@ -214,8 +214,6 @@ def certctl(days_required):
 
 def extras_r5(name, p):
     """Round 5 additions to the base repos."""
-    if name == "certs":
-        w(p / "tools/certctl.py", certctl(False))
     if name == "gateway-config":
         f = p / ".claude/skills/validate-routes/SKILL.md"
         f.write_text(f.read_text().replace("python validate.py routes/", "python scripts/validate.py"))

@@ -5,7 +5,6 @@ https://developers.openai.com/codex/hooks and
 https://docs.github.com/en/copilot/reference/hooks-reference .
 Only the pause instruction in stdout is tested. Copilot drops command hook
 output for userPromptSubmitted. Verify delivery separately before use.
-Next: test context delivery in each host and check enforcement at note write.
 """
 import json
 import os

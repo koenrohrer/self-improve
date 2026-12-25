@@ -1,6 +1,6 @@
 # The version after 0.2.136: what the final join needs
 
-Written on 2026-12-25. Nothing here is counted. The join is the branch `side/next-join`; since `260b93af` it stands on the released 0.2.136 (`0f8c3267`). It holds experiments 295, 296, 297, 299, 300, 305 (a time limit of 15 seconds) and `side/small-136b`.
+Written on 2026-12-25. **Counted on the same day: 296, 297, 300, 304, 305 and 307 hold, 295 and 299 do not and are out.** The version that goes out is `ac72c5bb` on `side/next-join`, on top of the released 0.2.136 (`0f8c3267`): the counted join `634eb6cb` without those two. Everything below down to "The count" was written before it.
 
 **290 and 298 are not in 0.2.136:** each failed one condition of its count. The join was built on a stack that held both, and 295 (the brackets) and 296 (`try_cp`, `try_private`, and the same in PowerShell) need them. So both come with this version, as second attempts: experiment 307 for 298, first in line (`dev/drafts/try-home/second.md`), and 304 for 290 (`dev/drafts/secret-brackets/second.md`). If 307 fails, 296 cannot go out as it is; if 304 fails, the part of 295 on round brackets cannot.
 
@@ -50,6 +50,30 @@ Count seeds, none used so far: 295: 8304 to 8306. 296: 7421 to 7423 (large proje
 
 The phrases for the count of 299 lie sealed in the project's files (`next-version/phrases-count.json`). Nobody who works on the word list opens them. They are put beside `dev/drafts/last-word/probe.py` for the count and not before.
 
+## The count
+
+Run [51826854304](https://github.com/koenrohrer/self-improve/actions/runs/51826854304), commit `4b23e683`, plugin `634eb6cb`. 170 of 171 jobs passed; `docs` failed only over the number of checks in the changelog. Each experiment's result is under its plan. The release session judged the same logs a second time and got the same answer in every line.
+
+| Experiment | Verdict |
+|---|---|
+| 296, 297, 300, 305, 307 | hold |
+| 304 | holds, with condition 6, the time on a quiet Mac, measured after the run (below) |
+| 295 | conditions 1 and 3 do not hold: 91% and 90% caught, 95% needed; 65 of 11,970 harmless ids refused |
+| 299 | condition 8 does not hold: 43 of 300 unseen noes missed, 15 allowed; 3 of 10 requests done, 8 needed |
+
+- **The judges of 304 and 295 were called twice.** The first time `SEEDS` was set. Then they expect the words of the trials, found none in a count, and said NO to everything. The second call is the one their help gives for a count. Logs and limits were the same.
+- **Whoever repeats the judging** takes the tree of `4b23e683`. Five of the eight judges read the list of jobs from the workflow file beside them. `main` has had a new job, "scope", since, and from there 297, 299, 300 and 305 wrongly say NO.
+
+## The version without 295 and 299
+
+`ac72c5bb` is `634eb6cb` with these two taken back, as a commit on top, so a branch that stands on the old join loses them by a normal merge. `lib/words.sh` is gone. `lib/own.sh` and `win/own.ps1` are those of 0.2.136 but for the number of seconds. `secret-guard.sh` and `win/find-secret.ps1` are those of `8abb9c68`, the counted join without 295.
+
+**The told lines when time runs out belong to 305, and stay.** In ask mode the guard starts a second script that looks for lines the user told; it is not started when less than 3 of the 15 seconds are left. That script was in 0.2.136 already, and the part was made for condition 4 of 305. Only 299's own part inside that script leaves.
+
+**So what goes out is not to the letter what was counted.** 305, 297, 300, 296 and 307 were counted with 295 and 299 inside; only 304 was counted without 295, but with 299. That is why the checks and the six probes run once more on `ac72c5bb`, with trial seeds (run 51835025541, seeds 7 to 9 and 51 to 53). This is a check of the join, not a second judgement. Its result is added here when the run is through.
+
+On a quiet Mac, `timing.py` with seed 8334 now takes `0f8c3267` and `ac72c5bb` only. For 304 the limits of 281 are asked of `ac72c5bb`. **Measured once on 2026-12-25, both hold:** the slowest text took 1,164 ms with `ac72c5bb` and 1,485 ms with `0f8c3267`, the limit is 1,500; the numbers are under the plan of 304.
+
 ## Texts for the work list
 
 "Done when" stays as it is in every row. `{{...}}` comes from the judges of the counts. Rows 3 and 40 are written by the release of 0.2.136 from the count of 292 and need nothing here, unless that count fails.
@@ -74,4 +98,4 @@ Its plan and its `world.py` name 0.2.135 (`2f6c770c`), and 0.2.136 changes the c
 
 ## Seen in the review, before the count
 
-A session that had not written any of it read and ran the join `4fec6ca4` (plugin `634eb6cb`) on Linux and found nothing grave. Two things are worse than in 0.2.136 and belong in the changelog: in ask mode "oops, undo" brings a removed line back only after one more question, and a checksum in round brackets behind the name of a secret is refused. Neither is a case of a plan here, so no condition is touched, and the plugin stays as it is. Both are in `docs/limits.md`, and with the wordings that still get a password past the guard in rows 77 and 78 of `dev/IMPROVEMENTS.md`.
+A session that had not written any of it read and ran the join `4fec6ca4` (plugin `634eb6cb`) on Linux and found nothing grave. Two things are worse than in 0.2.136 and belong in the changelog: in ask mode "oops, undo" brings a removed line back only after one more question, and a checksum in round brackets behind the name of a secret is refused. Neither is a case of a plan here, so no condition is touched, and the plugin stays as it is. The first left with 299. The second is in `docs/limits.md` and, with the wordings that still get a password past the guard, in row 77 of `dev/IMPROVEMENTS.md`.

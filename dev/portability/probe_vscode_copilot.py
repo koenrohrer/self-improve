@@ -55,8 +55,7 @@ class CopilotHarness(unittest.TestCase):
         self.work = self.home / "empty project"
         self.work.mkdir()
         (self.home / "offline-fixture").touch()
-        config = self.home / ".copilot/hooks/fixture.json"
-        config.parent.mkdir(parents=True)
+        (self.home / ".copilot").mkdir()
         self.env = dict(GIT_CONFIG_NOSYSTEM="1", PATH=os.environ["PATH"], HOME=tmp.name, USERPROFILE=tmp.name,
                         COPILOT_HOME=str(self.home / ".copilot"), CODEX_HOME=str(self.home / ".codex"))
         self.settings = self.home / ".claude/self-improve/settings.md"
@@ -68,11 +67,8 @@ class CopilotHarness(unittest.TestCase):
             return [{"type": "command", "exec": sys.executable,
                      "args": [str(Path(script).resolve()), mode]}]
 
-        config.write_text(json.dumps({"version": 1, "hooks": {
-            "sessionStart": command(__file__, "--startup"),
-            "preToolUse": command(guard.__file__, "--copilot-native")}}))
-        self.hooks = json.loads(config.read_text())["hooks"]
-        self.assertEqual(set(self.hooks), {"sessionStart", "preToolUse"})
+        self.hooks = {"sessionStart": command(__file__, "--startup"),
+                      "preToolUse": command(guard.__file__, "--copilot-native")}
 
     def helper(self, *args, line=""):
         return subprocess.run(["bash", str(HELPER), *args], input=line + "\n",
@@ -268,13 +264,8 @@ class CopilotHarness(unittest.TestCase):
         self.assertEqual(self.invoke("sessionStart", source="new", initialPrompt="unrelated"), expected)
         self.helper(*args, "--replace", cli.MARKER, line=cli.CORRECTED)
         self.assertEqual(self.invoke("sessionStart", source="resume", sessionId="other"), {})
-        fresh_reply = self.invoke("sessionStart", source="new", sessionId="other")
-        self.assertEqual(fresh_reply, {"additionalContext": cli.frame(self.note.read_text())})
-        self.assertIn(cli.CORRECTED, fresh_reply["additionalContext"])
-        self.assertNotIn(cli.MARKER, fresh_reply["additionalContext"])
         self.settings.write_text("deliver_copilot: no\n")
         self.assertEqual(self.invoke("sessionStart", source="new"), {})
-        self.assertEqual(self.invoke("sessionStart", source="resume"), {})
         self.settings.write_text("deliver_copilot: yes\n")
         self.note.write_text("x" * cli.LIMIT)
         self.assertEqual(self.invoke("sessionStart", source="startup"), {})

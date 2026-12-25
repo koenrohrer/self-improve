@@ -7,11 +7,9 @@ model gets by default). No model is involved."""
 import json
 import os
 import subprocess
-import sys
 import tempfile
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
 from ledgers import turns, show, cue_of  # noqa: E402
 
 PLUGIN = Path(__file__).resolve().parents[2] / "plugin"

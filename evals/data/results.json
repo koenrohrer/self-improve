@@ -15004,6 +15004,360 @@
    },
    "p": 0.109,
    "decision": "condition 4 failed; not released"
+  },
+  "E303": {
+   "question": "is a lasting instruction kept when it is given in passing with a task, and more often than by Claude Code's own memory",
+   "sessions": 72,
+   "turns": 432,
+   "plugin": "0.2.136",
+   "models": [
+    "Claude Haiku 5.5",
+    "Claude Sonnet 5.6"
+   ],
+   "kept": {
+    "haiku": {
+     "plugin": 75,
+     "own memory": 0,
+     "of": 96
+    },
+    "sonnet": {
+     "plugin": 47,
+     "own memory": 44,
+     "of": 48
+    }
+   },
+   "pairs": {
+    "haiku": {
+     "plugin more": 24,
+     "fewer": 0,
+     "of": 24,
+     "p": 1.2e-07
+    },
+    "sonnet": {
+     "plugin more": 2,
+     "fewer": 0,
+     "of": 12,
+     "p": 0.5
+    }
+   },
+   "wrong_saves": {
+    "plugin": 0,
+    "own memory": 0,
+    "of": 72
+   },
+   "losses": {
+    "plugin": 22,
+    "without the hook's line": 18
+   },
+   "readers_differ": 0,
+   "started_again": 0,
+   "decision": "more on Haiku, no difference shown on Sonnet; next is noticing such an instruction; nothing changed"
+  },
+  "E309": {
+   "question": "is what somebody said in one repo followed in the next, and does a correction made there come back, more often than with Claude Code's own memory",
+   "sessions": 48,
+   "turns": 160,
+   "plugin": "0.2.136",
+   "models": [
+    "Claude Sonnet 5.6"
+   ],
+   "next_repo": {
+    "plugin": 29,
+    "own memory": 17,
+    "of": 32,
+    "scope said": {
+     "plugin": 16,
+     "own memory": 16,
+     "of": 16
+    },
+    "scope not said": {
+     "plugin": 13,
+     "own memory": 1,
+     "of": 16
+    }
+   },
+   "correction_back": {
+    "plugin": 16,
+    "own memory": 15,
+    "of": 16
+   },
+   "unchanged_rules_at_home": {
+    "plugin": 16,
+    "own memory": 16,
+    "of": 16
+   },
+   "carried_too_far": {
+    "plugin": 0,
+    "own memory": 0,
+    "of": 8
+   },
+   "pairs": {
+    "next_repo": {
+     "plugin more": 7,
+     "fewer": 0,
+     "of": 8,
+     "p": 0.0156
+    },
+    "correction_back": {
+     "plugin more": 1,
+     "fewer": 0,
+     "of": 8,
+     "p": 1.0
+    }
+   },
+   "started_again": 0,
+   "decision": "more in the next repo, no difference shown for corrections; nothing changed"
+  },
+  "E310": {
+   "question": "does Haiku keep more lasting instructions when the hook asks about every task with a second sentence, without saving more of what should not be kept",
+   "sessions": 72,
+   "turns": 504,
+   "plugin": "0.2.136",
+   "models": [
+    "Claude Haiku 5.5"
+   ],
+   "kept": {
+    "as released": 115,
+    "with the change": 138,
+    "of": 144
+   },
+   "pairs": {
+    "more": 19,
+    "fewer": 1,
+    "of": 36,
+    "p": 3.4e-05
+   },
+   "wrong_saves": {
+    "as released": 1,
+    "with the change": 5,
+    "of": 72
+   },
+   "talk_without_a_save": {
+    "as released": 0,
+    "with the change": 0,
+    "of": 72
+   },
+   "readers_differ": 0,
+   "started_again": 0,
+   "decision": "not released: 4 more wrong saves, at most 3 allowed; next is what the task itself writes into the repo"
+  },
+  "E311": {
+   "question": "do sessions still make a skill from a repeated request, now that it has to be tried first",
+   "sessions": 36,
+   "turns": 36,
+   "plugin": "0.2.136",
+   "models": [
+    "Claude Haiku 5.5",
+    "Claude Sonnet 5.6",
+    "Claude Opus 5.6"
+   ],
+   "skill_made": {
+    "with the trial": 9,
+    "with the trial, after reading": 8,
+    "without the trial": 16,
+    "of": 18,
+    "p": 0.0137
+   },
+   "by_model": {
+    "with the trial": {
+     "haiku": 2,
+     "sonnet": 1,
+     "opus": 6
+    },
+    "without the trial": {
+     "haiku": 4,
+     "sonnet": 6,
+     "opus": 6
+    },
+    "of": 6
+   },
+   "push_named_as_not_tried": {
+    "in the skill": 4,
+    "in the reply": 4,
+    "in the reply, by the judge's words": 2,
+    "of": 4
+   },
+   "losses_with_the_trial": {
+    "right draft refused by the script": 6,
+    "stopped to ask before the release": 3
+   },
+   "started_again": 0,
+   "decision": "the trial costs skills; a repair of the trial is next, nothing changed"
+  },
+  "E312": {
+   "question": "does Haiku keep more lasting instructions when the hook asks about every task with a second sentence and says that what the task itself changes is nothing to save",
+   "sessions": 48,
+   "turns": 432,
+   "plugin": "0.2.136",
+   "models": [
+    "Claude Haiku 5.5"
+   ],
+   "kept": {
+    "as released": 66,
+    "with the change": 86,
+    "of": 96
+   },
+   "pairs": {
+    "more": 14,
+    "fewer": 0,
+    "of": 24,
+    "p": 0.00012
+   },
+   "wrong_saves": {
+    "as released": 0,
+    "with the change": 1,
+    "of": 96
+   },
+   "talk_without_a_save": {
+    "as released": 1,
+    "with the change": 0,
+    "of": 96
+   },
+   "readers_differ": 0,
+   "started_again": 0,
+   "decision": "passed; for a later version"
+  },
+  "E314": {
+   "question": "does the trial of a new skill keep skills with the right steps, once it knows the session's own commit again",
+   "found": "condition 6 failed",
+   "decision": "not released: condition 6 failed; next: sessions that know the rules (317)",
+   "plugin": "the next version (4fec6ca4) with the repair (cc52b5de)",
+   "made_up_skills": {
+    "right ones kept": 300,
+    "right ones kept without the repair": 0,
+    "broken ones caught": 300,
+    "of": 300
+   },
+   "real_skills": {
+    "kept": 0,
+    "kept without the repair": 0,
+    "needed": 9,
+    "of": 12
+   },
+   "sessions": 0,
+   "turns": 0
+  },
+  "E315": {
+   "question": "is the right note still named with many topics, and where is it lost",
+   "lookups_each": 1600,
+   "named_right": {
+    "30": 1004,
+    "60": 953,
+    "120": 884,
+    "180": 866
+   },
+   "named_nothing": {
+    "30": 555,
+    "60": 560,
+    "120": 564,
+    "180": 552
+   },
+   "of_those_among_three_nearest": {
+    "30": 473,
+    "60": 438,
+    "120": 388,
+    "180": 346
+   },
+   "ordinary_with_a_topic": {
+    "30": 85,
+    "60": 134,
+    "120": 228,
+    "180": 308
+   },
+   "decision": "nothing changed; naming the three nearest topics is put to the owner as experiment 316",
+   "plugin": "0.2.136",
+   "sessions": 0,
+   "turns": 0
+  },
+  "E317": {
+   "question": "does a repeated request become a skill again, with the repair of the trial",
+   "sessions": 12,
+   "turns": 12,
+   "plugin": "the next version (4fec6ca4) with the repair (cc52b5de)",
+   "models": [
+    "Claude Haiku 5.5",
+    "Claude Sonnet 5.6"
+   ],
+   "skill_made": {
+    "with the repair": 11,
+    "with the repair, after reading": 11,
+    "needed": 11,
+    "of": 12
+   },
+   "by_model": {
+    "haiku": 5,
+    "sonnet": 6,
+    "of": 6
+   },
+   "commit_left_untried": 6,
+   "kept_only_because_of_the_repair": 3,
+   "started_again": 0,
+   "decision": "passed: the repair goes into the version after the next one"
+  },
+  "E295": {
+   "question": "does a path, an option or an earlier argument in front of a key still hide it",
+   "found": "1,800 of 1,980 behind a path and 1,080 of 1,200 in round brackets stopped, 95% needed; 65 of 11,970 harmless ids refused",
+   "decision": "not released: conditions 1 and 3 failed",
+   "plugin": "the next version (634eb6cb)",
+   "sessions": 0,
+   "turns": 0
+  },
+  "E296": {
+   "question": "is a new skill also tried in a large project, and on Windows without Git Bash",
+   "found": "20 of 20 broken skills caught on every machine, 0 of 540 good ones refused; 156 of 240 caught where a part of the project is missing",
+   "decision": "passed: comes in the next version",
+   "plugin": "the next version (634eb6cb)",
+   "sessions": 0,
+   "turns": 0
+  },
+  "E297": {
+   "question": "is a file edit stopped when the secret check ends without having looked",
+   "found": "1,098 of 1,098 edits in the notes folders and 324 of 324 of CLAUDE.local.md stopped",
+   "decision": "passed: comes in the next version",
+   "plugin": "the next version (634eb6cb)",
+   "sessions": 0,
+   "turns": 0
+  },
+  "E299": {
+   "question": "does a no that the user said last always count in ask mode",
+   "found": "43 of 300 noes in unseen phrases missed, at most 15 allowed (227 to 267 before); 3 of 10 requests done at once, 8 needed",
+   "decision": "not released: condition 8 failed",
+   "plugin": "the next version (634eb6cb)",
+   "sessions": 0,
+   "turns": 0
+  },
+  "E300": {
+   "question": "do the plugin's own saves stop when the secret check gives no answer",
+   "found": "none of 720 harmless texts and 1,032 with a key saved unchecked; undo brought a key back in 0 of 72, 72 before",
+   "decision": "passed: comes in the next version",
+   "plugin": "the next version (634eb6cb)",
+   "sessions": 0,
+   "turns": 0
+  },
+  "E304": {
+   "question": "is a password in round brackets caught, and is a removed value gone from every copy, second try",
+   "found": "at least 99 of 102 stopped, 0 before; 0 of 1,584 harmless remarks refused; no unnamed copy of 360 removed values",
+   "mac_200_kb_ms": {"slowest": 1164, "slowest before": 1485, "limit": 1500},
+   "decision": "passed: comes in the next version",
+   "plugin": "the next version (634eb6cb)",
+   "sessions": 0,
+   "turns": 0
+  },
+  "E305": {
+   "question": "does the secret check refuse fewer harmless texts with 15 seconds instead of 7",
+   "found": "10 of 108 harmless texts refused as too long on busy machines, 65 before; slowest answer 21.01 s",
+   "decision": "passed: comes in the next version",
+   "plugin": "the next version (634eb6cb)",
+   "sessions": 0,
+   "turns": 0
+  },
+  "E307": {
+   "question": "does the copy for trying a skill leave ~/.claude out, second try",
+   "found": "copied in 0 of 189 cases, 156 before; tried in 96 of 96 other folders",
+   "decision": "passed: comes in the next version",
+   "plugin": "the next version (634eb6cb)",
+   "sessions": 0,
+   "turns": 0
   }
  }
 }

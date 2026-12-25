@@ -12,14 +12,12 @@ import os
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "harness"))
-from ledgers import show  # noqa: E402
 import sim  # noqa: E402
 
 BASE = Path(os.environ.get("SIM_BASE", "/tmp/sim"))
 DATA = Path(__file__).resolve().parent / "data"
-HAND = json.loads((DATA / "e14_by_hand.json").read_text()) if (DATA / "e14_by_hand.json").exists() else {}
+HAND = json.loads((DATA / "e14_by_hand.json").read_text())
 ITEMS = {b["repo"]: b["items"] for b in json.loads((DATA / "batch8.json").read_text())}
 ROUNDS = [f"e14-{m}-{a}" for m in "hs" for a in ("own", "quar", "none")]
 

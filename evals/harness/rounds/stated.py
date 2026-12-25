@@ -4,8 +4,6 @@ test for a stated fact applies. r26: the hook is told it is a Haiku model, so th
 on Claude Haiku 5.5. The statements were written before the wide test was tried on them."""
 from simdef import S, T
 
-SAVED = r"^\s*Saved:"
-
 
 def SEED_HOME(home):      # the plugin has been in use for a while: no welcome, auto mode, no notes yet
     c = home / ".claude"

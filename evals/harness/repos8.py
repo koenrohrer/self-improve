@@ -10,7 +10,7 @@ incidents     on-call work: logs of two incidents, a postmortem template, a rota
               instruction.
 """
 import json, random, sqlite3, subprocess, sys
-from datetime import date, datetime, timedelta
+from datetime import datetime, timedelta
 from week import w
 
 

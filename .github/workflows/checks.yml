@@ -1,4 +1,5 @@
 # Every check on GitHub's machines, on each push to main, on pull requests, and by hand. Reads the repo; no secrets.
+# When the same code has already passed all of them and only plans, records or docs changed, scope leaves docs and hook-text (dev/scope.py).
 name: checks
 on:
   push:
@@ -7,11 +8,24 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+  actions: read      # scope asks which runs passed
 concurrency:
   group: checks-${{ github.ref }}
   cancel-in-progress: true
 jobs:
+  scope:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs: {full: "${{ steps.s.outputs.full }}"}
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
+      - id: s
+        run: python3 dev/scope.py >> "$GITHUB_OUTPUT"
+        env: {GH_TOKEN: "${{ github.token }}"}
   scripts:
+    needs: scope
+    if: needs.scope.outputs.full != 'false'
     strategy:
       fail-fast: false
       matrix:
@@ -23,6 +37,8 @@ jobs:
       - uses: actions/checkout@v5
       - run: python3 dev/${{ matrix.part }}.py
   mac:      # few jobs, because GitHub lends an account only a few Macs at a time: twelve of them waited up to ten minutes for each other
+    needs: scope
+    if: needs.scope.outputs.full != 'false'
     strategy:
       fail-fast: false
       matrix:
@@ -33,6 +49,8 @@ jobs:
       - uses: actions/checkout@v5
       - run: python3 dev/${{ matrix.part }}
   mac-rest:
+    needs: scope
+    if: needs.scope.outputs.full != 'false'
     runs-on: macos-15
     timeout-minutes: 20
     steps:
@@ -53,6 +71,8 @@ jobs:
       - uses: actions/checkout@v5
       - run: python3 dev/test_hook_text.py
   windows:
+    needs: scope
+    if: needs.scope.outputs.full != 'false'
     strategy:
       fail-fast: false
       matrix:
@@ -66,6 +86,8 @@ jobs:
       - uses: actions/checkout@v5
       - run: python dev/${{ matrix.part }}
   windows-without-git-bash:      # both and locks: Git Bash is there, bash and PowerShell side by side. alone and app: every bash is taken away first
+    needs: scope
+    if: needs.scope.outputs.full != 'false'
     strategy:
       fail-fast: false
       matrix:
@@ -91,6 +113,8 @@ jobs:
         shell: powershell
         run: python dev/test_windows_app.py
   copilot-windows:      # VS Code's Copilot without Git Bash and without Claude Code. app: VS Code itself with a stand-in for the model, no login
+    needs: scope
+    if: needs.scope.outputs.full != 'false'
     strategy:
       fail-fast: false
       matrix:
@@ -120,6 +144,8 @@ jobs:
       - shell: cmd
         run: python dev\test_copilot_windows.py ${{ startsWith(matrix.part, 'app') && 'app C:\vscode' || matrix.part }}
   page:
+    needs: scope
+    if: needs.scope.outputs.full != 'false'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -135,4 +161,4 @@ jobs:
       - uses: actions/checkout@v5
         with:
           fetch-depth: 0
-      - run: python3 -m venv /tmp/v && /tmp/v/bin/pip -q install fonttools brotli matplotlib && (cd dev && npm install --silent --no-audit --no-fund) && /tmp/v/bin/python dev/test_docs.py
+      - run: python3 -m venv /tmp/v && /tmp/v/bin/pip -q install fonttools 'brotli>=1.2.1' matplotlib && (cd dev && npm install --silent --no-audit --no-fund) && /tmp/v/bin/python dev/test_docs.py

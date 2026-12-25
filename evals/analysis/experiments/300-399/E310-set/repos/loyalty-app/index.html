@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Card</title>
+  <link rel="stylesheet" href="src/styles.css">
+</head>
+<body>
+  <header><img src="logo.svg"><h1>Your card</h1></header>
+  <main>
+    <p id="balance">Loading</p>
+    <p id="tier"></p>
+    <ul id="vouchers"></ul>
+    <form id="redeem">
+      <input name="code" placeholder="Voucher code">
+      <button>Redeem</button>
+    </form>
+    <p id="message"></p>
+  </main>
+  <footer><a href="/help">Help</a> <a href="/terms">Terms</a></footer>
+  <script type="module" src="src/app.mjs"></script>
+</body>
+</html>

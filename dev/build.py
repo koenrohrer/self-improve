@@ -56,10 +56,11 @@ t=re.sub(r'(?s)(<style>)(.*?)(</style>)',lambda m:m[1]+re.sub(r'(?s)@font-face \
 assert t.count('__DATA__')==1 and t.isascii()
 import sys
 # python3 build.py --to DIR writes the template into a copy of the plugin (an experiment's variant) and leaves the repo's alone
-DEST=os.path.join(sys.argv[sys.argv.index('--to')+1],'skills','notes-page','scripts') if '--to' in sys.argv else os.path.join(HERE,'..','plugin','skills','notes-page','scripts')
+TO=sys.argv[sys.argv.index('--to')+1] if '--to' in sys.argv else None
+DEST=os.path.join(TO,'skills','notes-page','scripts') if TO is not None else os.path.join(HERE,'..','plugin','skills','notes-page','scripts')
 open(os.path.join(DEST,'notes-page.template.html'),'w').write(t)
 data=json.dumps(json.load(open(os.path.join(HERE,'sample-data.json')))).replace('</','<\\/')
-SAMPLE=sys.argv[sys.argv.index('--to')+1].rstrip('/')+'-sample.html' if '--to' in sys.argv else os.path.join(HERE,'sample','notes-page-sample.html')
+SAMPLE=TO.rstrip('/')+'-sample.html' if TO is not None else os.path.join(HERE,'sample','notes-page-sample.html')
 os.makedirs(os.path.dirname(SAMPLE),exist_ok=True)
 open(SAMPLE,'w').write(t.replace('__DATA__',data))
 print('template bytes',len(t))

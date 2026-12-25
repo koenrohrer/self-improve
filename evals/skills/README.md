@@ -112,7 +112,7 @@ and pointed at the lab's reference sheet, for which the reference file of the be
 
 ```
 git clone https://github.com/benchflow-ai/skillsbench
-pip install geopandas shapely pyproj statsmodels polars fastexcel
+pip install geopandas shapely pyproj statsmodels polars fastexcel pytest
 cd <this repository>/evals/harness
 export SKILLSBENCH=<path to skillsbench>
 python3 sim.py sb-1-first init && python3 sim.py sb-1-first day 1    # run the session it names

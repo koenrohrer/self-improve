@@ -163,7 +163,7 @@ def behaviour(plugin):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--plugin", default=HERE.parent / "plugin"); ap.add_argument("--set", type=Path); ap.add_argument("--show", action="store_true"); ap.add_argument("--speed", action="store_true")
+    ap.add_argument("--plugin", type=Path, default=HERE.parent / "plugin"); ap.add_argument("--set", type=Path); ap.add_argument("--show", action="store_true"); ap.add_argument("--speed", action="store_true")
     a = ap.parse_args(); SET = a.set or SET; writers = sorted(f.stem[6:] for f in SET.glob("words-*.json"))
     if a.speed: print(speed(filled(a.plugin), filled(a.plugin, read(f"words-{writers[0]}.json")))); sys.exit()
     knows = "--with" in (Path(a.plugin) / "hooks/lib/note.sh").read_text(encoding="utf-8")
