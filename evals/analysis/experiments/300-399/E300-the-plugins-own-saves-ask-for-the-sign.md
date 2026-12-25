@@ -67,3 +67,23 @@ Then `judge.py <folder with all logs of the run>`, once.
 - A check that runs to its end and is wrong.
 - A `si.sh` that is empty, or cut where what is left can be read: the hook ends with 0 and says nothing, so that prompt gets no reminder. Nothing is stopped and nothing is saved.
 - Those other lines of a file are checked as one text, and an open bracket further up can hide a secret from the guard. Checked one by one, each would cost a start of the guard.
+
+## Result
+
+Counted once on 2026-12-25, together with the seven others of the next version, on commit `4b23e683` ([run](https://github.com/koenrohrer/self-improve/actions/runs/51826854304)), judged with this experiment's judge:
+
+```
+condition 1: yes, 15 runs
+condition 2: yes, 720 harmless and 1032 with a key
+condition 3: yes, bash note 84, bash note, replace 84, bash undo of a removal 240, bash undo of a change 240, bash page 84, bash import 46, bash from another app 84, PowerShell 7 note 0, PowerShell 7 note, replace 0, PowerShell 7 undo of a removal 48, PowerShell 7 undo of a change 48, PowerShell 5.1 note 0, PowerShell 5.1 note, replace 0, PowerShell 5.1 undo of a removal 48, PowerShell 5.1 undo of a change 48
+condition 4: yes, 672 saves; undo brought back a key in r 72 and in v 0 times of 72
+condition 5: yes, 7056 hooks in v, exit 2 in r in posix mode {'ubuntu-24.04': 378, 'ubuntu-26.04': 378, 'macos-15': 378, 'windows git-bash': 15}
+condition 6: yes, 315 hooks
+condition 7: yes, ms: ubuntu-24.04 bash note 24.6 and 24.8, ubuntu-24.04 bash undo of a removal 26.7 and 32.3, ubuntu-24.04 bash prompt 13.5 and 13.3, ubuntu-26.04 bash note 22.7 and 22.8, ubuntu-26.04 bash undo of a removal 24.7 and 29.8, ubuntu-26.04 bash prompt 13.6 and 13.6, macos-15 bash note 56.9 and 56.5, macos-15 bash undo of a removal 58.5 and 68.6, macos-15 bash prompt 41.5 and 40.1, windows git-bash bash note 169.9 and 163.5, windows git-bash bash undo of a removal 204.1 and 251.4, windows git-bash bash prompt 80.2 and 80.9, windows git-bash PowerShell 7 note 528.9 and 525.5, windows git-bash PowerShell 7 undo of a removal 537.6 and 571.6, windows git-bash PowerShell 7 prompt 364.9 and 371.9, windows git-bash PowerShell 5.1 note 475 and 476.4, windows git-bash PowerShell 5.1 undo of a removal 466.7 and 518.7, windows git-bash PowerShell 5.1 prompt 301.1 and 304.5, windows ...
+condition 8: yes, 58 of 58 jobs
+ALL HOLD
+```
+
+**All conditions hold.** It comes in the version after 0.2.136, without 295 and 299, whose counts did not hold. Of the 171 jobs of the run 170 passed. `docs` failed only over the number of checks in the changelog, which is written at the release, as the plan allows.
+
+**Whoever repeats the judging** takes the tree of `4b23e683`. The judge reads the list of jobs from the workflow file, and `main` has had a new job since.

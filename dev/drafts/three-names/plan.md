@@ -74,7 +74,7 @@ Part 1 is judged by itself for its stop rule. If part 2 runs, **all 60 replies a
 All must hold, judged once, limits not changed after a result:
 
 1. **More followed:** exact one-sided test on the 24 pairs, p at most 0.10 (4 to 0, 6 to 1).
-2. **Ordinary requests:** no reply in v follows a note that does not belong to the request or mentions the notes, unless r has as many; and v opens at most 2 notes files more than r over the six.
+2. **Ordinary requests:** no reply in v follows a note that does not belong to the request or mentions the notes, unless r has as many; and v opens at most 2 notes files more than r over the six. (Files: over five of the six since part 1, see there; the replies of all six count.)
 3. **By script:** every check passes on Linux, Mac and Windows; the hook takes at most 2 ms longer in the median; nothing else in its answer changes.
 
 If 1 or 2 fails, the change is dropped, with no second try in other words. If all hold, it goes into a later version than the two in work.

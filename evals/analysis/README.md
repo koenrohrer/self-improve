@@ -1575,6 +1575,24 @@ Experiment 314 (`experiments/300-399/E314-the-session-s-own-commit.md`): A repai
 
 Experiment 315 (`experiments/300-399/E315-many-topics.md`): The hook names the right topic for 1,004 of 1,600 lookups with thirty topics, 953 with sixty and 866 with 180, by script. For sixty that is a smaller drop than the plan asked for before calling it one; for 180 no limit was set. Where it names nothing with sixty, the right one is among the three nearest in 438 of 560.
 
+Experiment 317 (`experiments/300-399/E317-a-repeat-becomes-a-skill-again.md`): With the repair of experiment 314 a repeated routine became a skill in 11 of 12 sessions on Haiku 5.5 and Sonnet 5.6; passed, for a later version. In six of the 12 the script never tried the commit, because it took the word "open" in the message for a program, so the repair was put to the test in the other six only and decided three of them. No arm without the repair was run.
+
+Experiment 295 (`experiments/200-299/E295-a-path-says-nothing-about-the-key.md`): A path, an option or an earlier argument says nothing about the key behind it: 1,800 of 1,980 such secrets stopped (900 before) and 1,080 of 1,200 in round brackets, 95% needed, and 65 of 11,970 harmless ids newly refused; not released.
+
+Experiment 296 (`experiments/200-299/E296-a-skill-is-tried-in-a-large-project.md`): A new skill is also tried in a project of over 500 MB and on Windows without Git Bash: 20 of 20 broken skills caught on every machine, 0 of 540 good ones refused; where a part of the project is missing from the copy 156 of 240 caught; passed, for the next version.
+
+Experiment 297 (`experiments/200-299/E297-a-guard-that-ends-without-having-looked.md`): A guard that ends without having looked counts as no answer: 1,098 of 1,098 file edits in the notes folders and 324 of 324 of a `CLAUDE.local.md` stopped, every other write as before; passed, for the next version.
+
+Experiment 299 (`experiments/200-299/E299-what-the-user-said-last-counts.md`): In ask mode what the user said last counts: 0 of 7,569 changes without agreement in the forms the script knows, but 43 of 300 noes missed in phrases its author had not seen (15 allowed, 227 to 267 in 0.2.136) and 3 of 10 requests still done at once (8 needed); not released.
+
+Experiment 300 (`experiments/300-399/E300-the-plugins-own-saves-ask-for-the-sign.md`): The plugin's own saves ask for the guard's sign: with the check cut short 720 harmless texts and 1,032 with a key were not saved, and undo brought a key back in 0 of 72 cases (72 before); passed, for the next version.
+
+Experiment 304 (`experiments/300-399/E304-a-password-in-round-brackets-again.md`): A password in round brackets, second try: at least 99 of 102 stopped (0 before), 0 of 1,584 harmless remarks refused, a removed value in no copy that is not named; 200 KB on a quiet Mac in at most 1,164 ms, 1,485 before; passed, for the next version.
+
+Experiment 305 (`experiments/300-399/E305-the-guard-looks-for-15-seconds.md`): The secret guard looks for up to 15 seconds, not 7: on busy machines 10 of 108 harmless texts refused as too long, 65 before; no key let through, the slowest answer 21.01 s; passed, for the next version.
+
+Experiment 307 (`experiments/300-399/E307-a-try-never-copies-the-users-own-folder-again.md`): A try of a skill never copies ~/.claude, second try: 0 of 189 (156 before), and still tried in 96 of 96 other folders; passed, for the next version.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.
