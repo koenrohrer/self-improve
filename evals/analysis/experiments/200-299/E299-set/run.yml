@@ -1,0 +1,18 @@
+  e299-word:      # a job per shell, so that none takes long
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-26.04, macos-15, windows-2025]
+        shell: [bash, pwsh, powershell]
+        seed: [SEEDS]
+        exclude: [{os: ubuntu-26.04, shell: pwsh}, {os: ubuntu-26.04, shell: powershell}, {os: macos-15, shell: pwsh}, {os: macos-15, shell: powershell}]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    env: {PYTHONUTF8: "1", SEED: "${{ matrix.seed }}", SHELL_: "${{ matrix.shell }}", PHRASES: "PHRASES_FILE", CASES: "${{ matrix.os != 'windows-2025' && '1470' || '441' }}"}
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
+      - shell: bash
+        run: |
+          mkdir ../r ../v && git archive R_COMMIT plugin | tar -x -C ../r && git archive V_COMMIT plugin | tar -x -C ../v
+          ${{ matrix.os == 'windows-2025' && 'python' || 'python3' }} -I dev/drafts/last-word/probe.py ../r/plugin ../v/plugin

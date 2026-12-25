@@ -1,0 +1,32 @@
+  e296:      # a new skill is tried in a project over the limit. dev/drafts/try-everywhere/plan.md
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, ubuntu-26.04, macos-15, windows-2025]
+        way: [whole, parts]
+        seed: [SEEDS]
+        exclude: [{os: windows-2025, way: whole}]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    env: {PYTHONUTF8: "1", SEED: "${{ matrix.seed }}", WAY: "${{ matrix.way }}", SYSTEM: "${{ matrix.os }}"}
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
+      # Why: Ubuntu lets no program make a sandbox of its own without an AppArmor profile, so the bwrap way could not be measured.
+      # The user allowed this for GitHub's throwaway Linux test machines only: bwrap, and a profile for /usr/bin/bwrap alone.
+      # Not allowed: the switch for the whole kernel (kernel.apparmor_restrict_unprivileged_userns), or anything wider. When this is not enough the job fails here; then ask, do not widen it.
+      - if: runner.os == 'Linux' && matrix.way == 'whole'
+        shell: bash
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q bubblewrap
+          box() { /usr/bin/bwrap --ro-bind / / --dev /dev --proc /proc --unshare-net --die-with-parent true; }
+          if box; then echo "bwrap works as delivered, nothing is loosened"; exit 0; fi
+          printf '%s\n' 'abi <abi/4.0>,' 'include <tunables/global>' 'profile bwrap /usr/bin/bwrap flags=(unconfined) {' '  userns,' '}' | sudo tee /etc/apparmor.d/bwrap > /dev/null
+          sudo apparmor_parser -r /etc/apparmor.d/bwrap
+          box && echo "bwrap works with a profile of its own"
+      - shell: bash
+        run: |
+          mkdir ../r ../v && git archive R_COMMIT plugin | tar -x -C ../r && git archive V_COMMIT plugin | tar -x -C ../v
+          PY=${{ matrix.os == 'windows-2025' && 'python' || 'python3' }}
+          $PY -B dev/drafts/try-everywhere/probe_large.py ../r/plugin ../v/plugin
+          if [ "$WAY" = parts ]; then echo "projects under the limit:"; $PY -B evals/analysis/experiments/200-299/E236-probe.py ../r/plugin ../v/plugin | sed 's/"part"/"small"/'; fi

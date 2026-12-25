@@ -1,0 +1,93 @@
+diff --git a/plugin/hooks/lib/own.sh b/plugin/hooks/lib/own.sh
+index 8708b1c2..ab71ff16 100644
+--- a/plugin/hooks/lib/own.sh
++++ b/plugin/hooks/lib/own.sh
+@@ -594,7 +594,7 @@ mode_own_edit() {  # mode_own_edit SECONDS-GONE, the hook's JSON in INPUT: print
+   own_deny "not written. Ask mode is on, and the user told you this line of $name, which would be changed or lost: \"$FT\". It changes only after their answer. If they have not been asked, end your reply with a Proposed: line that gives the old text and the new one, and wait. If they have agreed, use the note command of the capture-knowledge skill with --replace or --remove, --ok and --answer \"<their words>\". Other lines of the file can still be edited."
+ }
+ own_late() {  # true, with a refusal, when the hook's time is nearly over, or at once with "now"
+-  [ -n "${1:-}" ] || [ $((SECONDS + GONE)) -ge 7 ] || return 1
++  [ -n "${1:-}" ] || [ $((SECONDS + GONE)) -ge 15 ] || return 1      # LATE_AT of secret-guard.sh, which has used GONE of it
+   own_deny "not run. Ask mode is on, and this is more than could be checked in time for the lines the user told. Do it in smaller parts."
+ }
+ own_deny() { jstr "self-improve: $1"; printf '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":%s}}\n' "$J"; }
+diff --git a/plugin/hooks/secret-guard.sh b/plugin/hooks/secret-guard.sh
+index 96da30c2..8a4564b3 100755
+--- a/plugin/hooks/secret-guard.sh
++++ b/plugin/hooks/secret-guard.sh
+@@ -277,7 +277,7 @@ line_secret() { # the newer rules, on one line of text; sets KIND
+       shopt -s nocasematch; [[ $rest =~ $re ]]; local ah=$?; shopt -u nocasematch
+       [ "$ah" = 0 ] || break
+       m=${BASH_REMATCH[0]}; v=${BASH_REMATCH[10]}
+-      [ "$SECONDS" -lt 7 ] || { KIND="$LATE"; return; }            # Git Bash needs seconds for one part full of names
++      [ "$SECONDS" -lt "$LATE_AT" ] || { KIND="$LATE"; return; }            # Git Bash needs seconds for one part full of names
+       [[ $re == *'()='* ]] && v=${BASH_REMATCH[9]}
+       # the fourth form, NAME=value followed by a blank, is how a shell sets a variable: the name must be in capitals
+       if [[ $re == *'([[:space:]]|$)' && $re == *'()='* ]] && [[ ! "${BASH_REMATCH[1]}${BASH_REMATCH[2]}" =~ ^[A-Z0-9_]+$ ]]; then rest=${rest#*"${m:0:${#m}/2}"}; continue; fi
+@@ -611,7 +611,7 @@ ask_mode() { # true when the user wants to be asked before a note is written
+ }
+ 
+ LT=""; GT=""                                                       # what \u003c and \u003e become in unescape; empty: a letter, like every other escape
+-LATE="more than could be checked in time"
++LATE="more than could be checked in time"; LATE_AT=7      # seconds. For the plugin's own saves and for other apps, which wait 10; a call of Claude Code, which waits 30, gets 15 (at the end of this file)
+ find_in_parts() { # find_in_parts TEXT: find_secret, for a long text on one part after the other, so that the time grows with its length and
+   # not with the square of it (bash 3.2: over twenty seconds for 200 KB, and a hook that takes too long stops nothing).
+   # Parts end at a line's end, or else at a space, and begin some lines before the end of the last one.
+@@ -628,8 +628,8 @@ find_in_parts() { # find_in_parts TEXT: find_secret, for a long text on one part
+     if [ "$at" -gt 0 ]; then case ${part:0:500} in *$'\n'*) part=${part#*$'\n'} ;; esac; fi
+     find_secret "$part"
+     [ -z "$KIND" ] && [ "$next" -lt "$n" ] || return 0
+-    # hooks.json gives the guard 30 seconds, and past them the app lets the write through: a text that takes longer than 7 is refused instead
+-    [ "$SECONDS" -lt 7 ] || { KIND="$LATE"; return 0; }
++    # hooks.json gives the guard 30 seconds, and past them the app lets the write through: a text that takes longer than LATE_AT is refused instead
++    [ "$SECONDS" -lt "$LATE_AT" ] || { KIND="$LATE"; return 0; }
+     at=$next
+   done
+ }
+@@ -880,6 +880,7 @@ DONE=0; [ "${1:-}" = --signed ] && DONE=42      # hooks.json asks so for a file
+ # Fast path: most calls never mention these files.
+ names_record() { local r t="${INPUT#*\"tool_input\"}"; shopt -s nocasematch; [[ $t == *.jsonl* && $t == *.claude*projects* ]]; r=$?; shopt -u nocasematch; return $r; }      # a record of Claude Code's; that of the session itself stands in front of the tool's input in every call
+ in_scope "$INPUT" any || [[ $INPUT =~ si\.sh.*(note|undo|agent-save|prompt)|agent-notes\.sh ]] || names_record || exit "$DONE"
++[[ $INPUT != *'"session_id"'* ]] || LATE_AT=15      # a call of Claude Code. The same number: lib/own.sh, win/secret-guard.ps1, win/own.ps1. The other 15 seconds are for the start of the shell and the last step
+ guard
+ if [ $? -eq 2 ]; then
+   printf '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"%s"}}\n' "$REASON"
+diff --git a/plugin/hooks/win/find-secret.ps1 b/plugin/hooks/win/find-secret.ps1
+index 994fdf84..b52e4ea0 100644
+--- a/plugin/hooks/win/find-secret.ps1
++++ b/plugin/hooks/win/find-secret.ps1
+@@ -11,7 +11,8 @@ function Rx([string]$p, [switch]$i) {      # \z where the bash script has $: her
+ }
+ $script:Late = 'more than could be checked in time'
+ $script:Since = [DateTime]::Now            # the hook sets it to the start of the process
+-function Test-Late { return ([DateTime]::Now - $script:Since).TotalSeconds -ge 7 }
++$script:LateAt = 7                         # seconds; secret-guard.ps1 sets 15 for a call of Claude Code
++function Test-Late { return ([DateTime]::Now - $script:Since).TotalSeconds -ge $script:LateAt }
+ 
+ $WS = '[ \t\n\r\f\v]'; $NW = '[^ \t\n\r\f\v]'; $BL = '[ \t]'; $QU = '["''`*]'; $VA = '[A-Za-z0-9/+_.=-]{16,}'
+ # ---------- small tests on one value ----------
+diff --git a/plugin/hooks/win/own.ps1 b/plugin/hooks/win/own.ps1
+index 089461c1..1529509e 100644
+--- a/plugin/hooks/win/own.ps1
++++ b/plugin/hooks/win/own.ps1
+@@ -398,7 +398,7 @@ function Own-Shell([string]$c, [string]$n, [string]$d) {      # would this comma
+     (Has $c "(\A|[^>])>\|?$O_S*$p") -or ($d -and (Has $c "(\A|[^>])>\|?$O_S*[^;&|<>]*$D_/($y/)?$N_")) -or (Has $c "$w_(cp|rsync|install|ln)$O_S[^;&|]*$O_S$p$q$O_S*(\z|[;&|)#]|[12]?>)") -or (Has $c "${w_}tee$O_S+([^- \t\n\r\f\v;&|][^;&|]*$O_S)?$p")
+ }
+ function Own-Late {      # true when the hook's time is nearly over
+-  return ([DateTime]::Now - $script:OwnSince).TotalSeconds -ge 7
++  return ([DateTime]::Now - $script:OwnSince).TotalSeconds -ge 15      # as in secret-guard.ps1: only its calls from Claude Code come here
+ }
+ # ---------- a new note in ask mode: see ../lib/own.sh ----------
+ function Ok-Same([string]$fact, [string]$t) {      # does the text (from Own-Plain) say this fact?
+diff --git a/plugin/hooks/win/secret-guard.ps1 b/plugin/hooks/win/secret-guard.ps1
+index 8a61edde..7de04f2c 100644
+--- a/plugin/hooks/win/secret-guard.ps1
++++ b/plugin/hooks/win/secret-guard.ps1
+@@ -91,6 +91,7 @@ if ($Mode -ceq '--self-test') {
+ }
+ 
+ $script:Since = [Diagnostics.Process]::GetCurrentProcess().StartTime      # hooks.json gives the guard 30 seconds, the start of PowerShell included; past them the call goes through unchecked
++if (-not $App) { $script:LateAt = 15 }      # another app waits 10 seconds and keeps the 7 of find-secret.ps1. The same number: ../secret-guard.sh, ../lib/own.sh, own.ps1
+ if ($App) { . "$PSScriptRoot/apps/$App.ps1"; $json = ConvertFrom-App $json } else { $json = Read-Input }
+ $why = if ($json -and -not (Test-GuardOff)) { Get-Refusal $json }
+ if (-not $why -and $json -and -not $Mode -and (Test-Ask) -and $json.Contains('"session_id"') -and ($RScope.IsMatch($json) -or ($RDotClaude.IsMatch($json) -and $RVarScope.IsMatch($json)) -or $json -match 'si\.(sh|ps1).*(note|undo|agent-save|prompt)|agent-notes\.sh' -or ($json -match '(?s)"tool_input".*?\.jsonl' -and $json -match '(?s)"tool_input"(?>.*?\.claude).*?projects'))) {      # lines the user told, in ask mode: own.ps1. Not in another app: what the user answered is not known there, so every change would be refused
