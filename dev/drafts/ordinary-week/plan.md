@@ -10,6 +10,8 @@ Point 3 of `dev/SCOREBOARD.md`: the last full scripted week ran on 0.2.82 to 0.2
 
 The plugin that is counted is the released 0.2.138, by its commit, whatever else is in it. That commit and the output of `try.py` with it are written here, on `main`, before the first session. If 0.2.138 is not out by the time the owner wants the run, 0.2.137 can be used with the same rules; the result then says that both faults were known.
 
+**Whether the machine has a sandbox** decides what the skill numbers mean, so the result names it. The cloud container has none today (no `bwrap`), and the 9 of 9 above were tried without one; the plugin says so in its answer. The owner may decide that new skills are tried only where a sandbox works. If 0.2.138 comes with that, this week shows what somebody without a sandbox gets, and says nothing about the trial itself. Then two checks of `try.py`, which now ask that every step was tried, are changed to what that version is meant to do, here and before the first session. The main count needs no skill: the added step can also come from a note. Nothing is installed for this run.
+
 ## The week
 
 One person, one home, two repos, four sessions. `python3 world.py script` prints every message. Three scripts: alarms, SQL queries, short guides. Repos, rules and routines are new; no earlier experiment used them.
@@ -79,7 +81,7 @@ Taken from E309 (33,000 and 15,400 in the middle, for sessions of six, three and
 ## Order of the work
 
 1. The owner says yes, 0.2.138 is out, and this folder with that commit is on `main`.
-2. In a worktree of that commit, in the cloud container only: `git archive <0.2.138> plugin | tar -x -C <new folder>`, then `python3 try.py --plugin <that folder>/plugin` ends with `ALL OK` (about a minute).
+2. In a worktree of that commit, in the cloud container only: `git archive <0.2.138> plugin | tar -x -C <new folder>`, then `python3 try.py --plugin <that folder>/plugin` ends with `ALL OK` (about a minute); `command -v bwrap` says whether there is a sandbox, and the answer is written here.
 3. One agent of the type `stand-in` on each model lists its tools. With any tool beyond `Read`, `Write`, `Edit` and `Bash`, apart from the one it hands its answer back with, nothing runs.
 4. `world.py build <worlds> --plugin <that folder>/plugin`, then `world.py check <worlds>`: `bad` is empty.
 5. Three parts of 20 sessions, one script each, both arms side by side: `world.py part <worlds> <n>` lists the five worlds with their model. In each world sessions 1 to 4, one after the other: `world.py session <worlds> <world> <n>` prints the prompt, and a new `stand-in` of that model gets exactly that. The five worlds run side by side.
@@ -101,6 +103,6 @@ With 0.2.137 three checks fail, all for the reason above: its trial refuses the 
 
 - **The own memory as it really is.** It was written after its documentation. A gain in "second repo" is likely, because that memory belongs to one repo (E309).
 - **Whether today is better or worse than 0.2.84.** The bar is the old one, the script is not. See 6.
-- **A long session.** A report from outside says that rules that are loaded are not followed in every reply of a long session. Here a session has at most five messages, so the count of first and later replies is only a first look. A real answer needs sessions of 20 messages or more, which would make this test much larger; it should get its own.
+- **A long session.** A report from outside says that rules that are loaded are not followed in every reply of a long session. Here a session has at most five messages, so the count of first and later replies is only a first look. A real answer needs sessions of 20 messages or more, which would make this test much larger; it has its own plan, `dev/drafts/long-session/plan.md`.
 - Ask mode, a new install, the team, many notes, months, real people, real Copilot. The secret guard's hook on file edits is not played, so the password tests only the model and the plugin's own way of saving.
 - The three scripts run on two models each, so the six pairs are not fully independent. The scripts were written by the plugin's side.
