@@ -84,6 +84,6 @@ condition 8: yes, 58 of 58 jobs
 ALL HOLD
 ```
 
-**All conditions hold.** It comes in the version after 0.2.136, without 295 and 299, whose counts did not hold. Of the 171 jobs of the run 170 passed. `docs` failed only over the number of checks in the changelog, which is written at the release, as the plan allows.
+**All conditions hold.** Released in 0.2.137, without 295 and 299, whose counts did not hold. Of the 171 jobs of the run 170 passed. `docs` failed only over the number of checks in the changelog, which is written at the release, as the plan allows.
 
 **Whoever repeats the judging** takes the tree of `4b23e683`. The judge reads the list of jobs from the workflow file, and `main` has had a new job since.

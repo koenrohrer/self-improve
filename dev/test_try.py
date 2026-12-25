@@ -124,14 +124,69 @@ b = Box("ask").ran(*RUN).draft(GOOD, files={"x/a.txt": "one"}); b.run(*W); (b.c 
 key = "ghp_" + "a1B2c3D4e5F6g7H8i9J0" + "k1L2m3N4o5P6q7R8"; b = Box().ran(*RUN).draft(GOOD, files={"conf.txt": f"token {key}\n"}); o = b.run(*W); ok("a secret in a file beside the skill is not kept, nor shown", o.startswith("Not saved: conf.txt") and not b.kept() and key not in o, o.replace(key, "<key>"))
 b = Box().ran(*RUN).draft(GOOD); (b.c / f"self-improve/paused").mkdir(); (b.c / f"self-improve/paused/{SID}").write_text("paused\n"); o = b.run(*W); o2 = b.run(*W, "--asked"); ok("while saving is paused nothing is tried or kept, but with --asked", o.startswith("Not saved: saving is paused") and o2.startswith("Saved:"), o + o2)
 # -- the check for secrets gives no answer: at once, or only for the finished text
-BAD = "exit 3\n"; LATE = 'n="$HOME/asked"; echo x >> "$n"; [ "$(grep -c x "$n")" -ge 2 ] && exit 3\nexit 0\n'
-for how, text in (("never", BAD), ("not for the finished text", LATE)):
+BAD = "exit 3\n"; LATE = 'n="$HOME/asked"; echo x >> "$n"; [ "$(grep -c x "$n")" -ge 2 ] && exit 3\nexit 42\n'
+for how, text in (("never", BAD), ("with silence", ""), ("with silence for the finished text", LATE.replace("exit 3", "exit 0")),("not for the finished text", LATE)):
     b = Box().ran(*RUN).draft(GOOD); plug = b.root / "plug"; shutil.copytree(SI.parent.parent, plug); (plug / "hooks/secret-guard.sh").write_bytes(text.encode()); o = b.run(*W, si=plug / "hooks/si.sh", env={"CLAUDE_PLUGIN_ROOT": plug.as_posix()})
     ok(f"the check for secrets answers {how}: the skill is not kept, and the reply says why", o.startswith("Not saved: the check for secrets did not answer") and not b.kept(), o)
 b = Box().ran(*RUN, "cat docs/none.md").draft([*GOOD[:1], "Read `cat docs/none.md`."]); plug = b.root / "plug"; shutil.copytree(SI.parent.parent, plug); (plug / "hooks/secret-guard.sh").write_bytes(BAD.encode()); o = b.run(*W, si=plug / "hooks/si.sh", env={"CLAUDE_PLUGIN_ROOT": plug.as_posix()})
 ok("nor is the output of a failed step shown then", o.startswith("Broken:") and "No such file" not in o and "left out" in o, o)
 b = Box().ran(*RUN).draft(GOOD); (b.c / "skills/release").mkdir(parents=True); (b.c / "skills/release/SKILL.md").write_text("mine"); o = b.run(*W); ok("a skill that is there is not written over", o.startswith("Not tried: there is a skill release already") and b.kept() == "mine", o)
-b = Box().ran(*RUN).draft(GOOD); b.proj = b.home; o = b.run(*W); ok("outside of a project it is kept, and says that nothing was tried", o.startswith("Saved:") and "Not tried: none of its steps" in o and "none of its steps" in b.kept(), o + b.err)
+b = Box().ran(*RUN).draft(GOOD); b.proj = b.home; o = b.run(*W); ok("outside of a project it is kept, and says that nothing was tried", o.startswith("Saved:") and "Not tried: none of its steps" in o and "none of its steps" in b.kept() and "never copied" in o, o + b.err)
+# -- a project over the limit, here 300 KB instead of 500 MB. "mount" is a stand-in that knows no disk, so that a Mac takes the way of the other systems too
+def large(*steps, slow=False, many=False, unread=False, ran=RUN, tracked=False, history=False, clone=False, worktree=False, more=()):
+    b = Box(worktree=worktree).ran(*ran); (b.proj / "data").mkdir(); (b.proj / "data/big.bin").write_bytes(os.urandom(600000)); (b.proj / "data/x.csv").write_text("1\n")
+    if tracked: git(b.proj, "add", "data"); git(b.proj, "commit", "-qm", "data")
+    if history:
+        for i in range(3): (b.proj / "data/old.bin").write_bytes(os.urandom(300000)); git(b.proj, "add", "data/old.bin"); git(b.proj, "commit", "-qm", f"old {i}")
+        (b.proj / "data/old.bin").unlink(); git(b.proj, "commit", "-qam", "gone")
+    e = {"SELF_IMPROVE_TRY_KB": "300"}
+    if not clone: shim = b.root / "shim"; shim.mkdir(); (shim / "mount").write_bytes(b"#!/bin/sh\n"); (shim / "mount").chmod(0o755); e["PATH"] = str(shim) + os.pathsep + os.environ["PATH"]
+    if slow and NT: e["SELF_IMPROVE_TRY_SECS"] = "0"      # Git Bash looks for its own tar before the one in PATH
+    elif slow: (shim / "tar").write_bytes(b"#!/bin/sh\nsleep 20\n"); (shim / "tar").chmod(0o755); e["SELF_IMPROVE_TRY_SECS"] = "1"
+    if many: (shim / "find").write_bytes(b'#!/bin/sh\n[ $# = 1 ] || exec /usr/bin/find "$@"\nyes | head -n 200001\n'); (shim / "find").chmod(0o755)
+    if unread: (b.proj / "data/shut.csv").write_text("1\n"); (b.proj / "data/shut.csv").chmod(0)
+    was = b.state(), {f: (f.stat().st_mtime_ns, f.stat().st_size) for f in b.proj.rglob("*") if f.is_file()}; b.draft(list(steps)); b.out = b.run(*W, *more, env=e); b.env = e
+    b.same = was == (b.state(), {f: (f.stat().st_mtime_ns, f.stat().st_size) for f in b.proj.rglob("*") if f.is_file()}) or [f.name for f in b.proj.rglob("*") if f.is_file() and was[1].get(f) != (f.stat().st_mtime_ns, f.stat().st_size)] == ["index"]; return b      # git status itself may write the index anew
+b = large(*GOOD); ok("a project over the limit is tried", b.out.startswith("Saved:") and "Not tried" not in b.out and b.same and not b.left(), b.out + b.err)
+b = large(*GOOD, tracked=True, history=True); ok("one with a long history too, and its files are the same after it", b.out.startswith("Saved:") and "Not tried" not in b.out and b.same and not b.left(), b.out + b.err)
+b = large("Look: `git status --short` prints nothing.", "Then `test -z \"$(git status --porcelain)\"`", tracked=True, ran=[*RUN, "test -z \"$(git status --porcelain)\""]); ok("a tracked file that was left out is not taken for deleted", b.out.startswith("Saved:") and "Not tried" not in b.out, b.out + b.err)
+b = large("Read it: `cat data/big.bin | wc -c`", ran=["cat data/big.bin | wc -c"]); ok("a step that only failed for want of a part is not called broken", b.out.startswith("Saved:"), b.out + b.err)
+b = large("Copy it: `cp data/big.bin data/b2.bin`", ran=["cp data/big.bin data/b2.bin"]); there = shutil.which("bwrap"); ok("nor one that needs the file itself, and the skill says so", b.out.startswith("Saved:") and (there or "a part of the project, which is over 500 MB, was not in the copy" in b.out and "was not in the copy" in b.kept()), b.out + b.err)
+b = large(*GOOD, slow=True); ok("a copy that takes too long is given up: the skill is kept, says so, and nothing is left", b.out.startswith("Saved:") and (late := f"its copy took over {int(not NT)} seconds") in b.out and late in b.kept() and not b.left(), b.out + b.err + str(b.left()))
+if not NT: b = large(*GOOD, many=True); ok("so is one of over 200,000 files", b.out.startswith("Saved:") and "over 200,000 files" in b.out and not b.left(), b.out + b.err + str(b.left()))
+if os.name != "nt" and os.getuid():
+    for clone in (False, True): b = large("Read it: `cat data/shut.csv`", unread=True, clone=clone, ran=["cat data/shut.csv"]); ok("a file that could not be copied is a part that is missing" + ", in a clone" * clone, b.out.startswith("Saved:") and "was not in the copy" in b.out, b.out + b.err)
+b = large("Check: `make chekc`"); ok("a command that is not what was run is broken in a large project too", b.out.startswith("Broken: step 1 is not what worked") and not b.kept(), b.out)
+b = large(*GOOD, worktree=True, history=True); ok("a worktree of a large project is tried", b.out.startswith("Saved:") and b.same and not b.left(), b.out + b.err)
+if sys.platform == "darwin":
+    b = large("Copy it: `cp data/big.bin data/b2.bin`", "Then run `cat dist/none.txt`", ran=["cp data/big.bin data/b2.bin", "cat dist/none.txt"], clone=True); ok("a Mac clones all of it, so that a broken step is called broken", b.out.startswith("Broken: step 2") and "ended with 1" in b.out and b.same and not b.left(), b.out + b.err)
+    b = large("Change it: `printf x >> data/big.bin`", ran=["printf x >> data/big.bin"], clone=True); ok("and writing to the clone leaves the real file", b.out.startswith("Saved:") and "Not tried" not in b.out and b.same, b.out + b.err)
+b = large("Set the version in `VERSION`.", "Then run `cp data/big.bin b2`", ran=["cp data/big.bin b2"]); o = b.run("--next", env=b.env); ok("--next still knows that a part is missing", b.out.startswith("Step 1 is yours") and o.startswith("Saved:") and (there or "was not in the copy" in o), b.out + o + b.err)
+# -- never copied: the home folder, what holds it, ~/.claude and what lies in it, however the path is written
+def link(at, to):
+    if NT: subprocess.run(["cmd", "/c", "mklink", "/J", str(at), str(to)], capture_output=True, check=True)
+    else: at.symlink_to(to)
+    return at
+def kept_away(name, at, env={}, away=True):      # away=False: it is copied, but nothing of ~/.claude is
+    b = Box().ran(*RUN).draft(["Set the version in `VERSION`.", GOOD[4]]); (b.c / "private.md").write_text("mine"); (b.c / "plugins/x").mkdir(parents=True)
+    with tempfile.TemporaryDirectory() as far:      # copies and links lie beside what is copied, not in it
+        b.far = Path(far).resolve(); b.tmp = b.far / "tmp"; b.tmp.mkdir(); b.proj = at(b); o = b.run(*W, env={k: str(b.root / v) for k, v in env.items()}); left = b.left()
+        ok(name, "Not tried: none of its steps: this folder is your home folder" in o and not left if away else o.startswith("Step 1 is yours") and left and list(b.tmp.rglob("copy/VERSION")) and not list(b.tmp.rglob("private.md")), o + b.err + str(left))
+kept_away("a session in the home folder: nothing is copied", lambda b: b.home)
+kept_away("nor in a folder that holds the home folder, as /Users does", lambda b: b.root)
+kept_away("nor in ~/.claude itself", lambda b: b.c)
+kept_away("nor in a folder of ~/.claude", lambda b: b.c / "plugins/x")
+kept_away("nor through a link to ~/.claude", lambda b: link(b.far / "l", b.c))
+kept_away("nor through a link to a folder of it", lambda b: link(b.far / "l", b.c / "plugins/x"))
+kept_away("nor through a link to a folder that holds the home folder", lambda b: link(b.far / "l", b.root))
+if (Box().home / ".CLAUDE").exists(): kept_away("nor with other capitals", lambda b: b.home / ".CLAUDE/Plugins")
+kept_away("nor the folder ~/.claude really lies in, where it is a link", lambda b: ((b.root / "dots").mkdir(), b.c.rename(b.root / "dots/claude"), link(b.c, b.root / "dots/claude"), b.root / "dots")[-1])
+kept_away("nor in the folder CLAUDE_CONFIG_DIR names", lambda b: ((b.root / "conf/x").mkdir(parents=True), b.root / "conf/x")[-1], env={"CLAUDE_CONFIG_DIR": "conf"})
+kept_away("nor in a worktree whose git folder is ~/.claude/.git", lambda b: (git(b.c, "init", "-q"), git(b.c, "add", "private.md"), git(b.c, "commit", "-qm", "x"), git(b.c, "worktree", "add", "-q", str(b.root / "tree")), b.root / "tree")[-1])
+kept_away("a project in the home folder is copied as before", lambda b: Path(shutil.copytree(b.proj, b.home / "work")), away=False)
+kept_away("so is one with a link of its own to ~/.claude", lambda b: (link(b.proj / ".claude", b.c), b.proj)[-1], away=False)
+kept_away("and one with such a link further down, with blanks and brackets in its name", lambda b: ((b.proj / "a b").mkdir(), link(b.proj / "a b/l [x]", b.c), b.proj)[-1], away=False)
+kept_away("nor when a project without git is opened through a link", lambda b: ((b.root / "plain").mkdir(), (b.root / "plain/VERSION").write_text("1\n"), link(b.root / "plain/in", b.c), link(b.far / "l", b.root / "plain"))[-1], away=False)
 b = Box(); o = b.run(name="../x"); o2 = b.run(name="none"); ok("a wrong name, and no draft", o.startswith("Not tried: a skill's name") and o2.startswith("Not tried: write the draft"), o + o2)
 # -- a letter whose bytes hold A0: with no language set, =~ in Git Bash takes that byte for a blank (guard-lastbyte)
 BARE = {k: "" for k in ("LANG", "LC_ALL", "LC_CTYPE")}; b = Box().ran("bash dati\u00e0/run").draft(["Run `bash dati\u00e0/run`"]); (b.proj / "dati\u00e0").mkdir(); (b.proj / "dati\u00e0/run").write_bytes(b"echo git push\necho x > SHIPPED\n"); o = b.run(*W, env=BARE)
@@ -141,6 +196,30 @@ ok("what stands behind VAR=value, or is the rest of a name, is no argument", [in
 ok("a skill's own script that was run from such a folder counts as run", inner('RAN=("bash /srv/voil\u00e0/x/a.sh"); try_known "bash ~/.claude/skills/x/a.sh"; echo $?') == "0")
 ok("a copy inside of such a folder does not reach out, one to another folder does", inner('for x in "$@"; do [[ $x =~ $TRY_RM ]]; printf $?; done', "cp dati\u00e0/x out", "cp x /srv/dati\u00e0") == "10")
 ok("a command behind VAR=value in a step's text is found whole", inner('SC=(); try_spans 0 "Run \\`K=/srv/voil\u00e0/x make all\\`."; printf %s "${SC[0]:-}"') == "K=/srv/voil\u00e0/x make all")
+# a name that ends in .exe, .cmd or .bat, as Windows has it, is the bare name wherever a list of names is asked
+OUT = 'TRY_DIR=/none; TRY_CWD="$PWD"; BOX=(); for x in "$@"; do try_out "$x"; printf $?; done'
+ok("it reaches out like the bare name", inner(OUT, *(x := ["curl.exe example.com/x", "/c/Windows/System32/curl.exe example.com/x", "CURL.EXE example.com/x", "'C:/Program Files/x/ssh.exe' host uptime", '"C:\\Program Files\\x\\scp.Exe" a host:/x', "git.exe fetch", "X=1 wget.exe example.com", "true && gh.exe release list", "npm.cmd publish", "gcloud.cmd run x", "rm.exe -r x"])) == "0" * len(x), inner(OUT, *x))
+ok("a file of such a name reaches nowhere", inner(OUT, *(x := ["ls dist/tool.exe", "cat curl.exe.txt", "python.exe build.py", "cp a.exe b.exe"])) == "1" * len(x), inner(OUT, *x))
+for f, s in {"bin/up": "#!/bin/sh\ncurl.exe example.com/up\n", "bin/far": "#!/bin/sh\nRM.EXE -r /srv/x\n", "bin/plain": "curl example.com/up\n", "package.json": '{\n  "scripts": {\n    "ship": "vercel.cmd --prod"\n  }\n}\n'}.items(): (b.proj / f).write_bytes(s.encode())
+ok("also in a script, and in one that such a name starts", inner(OUT, *(x := ["bin/up", "bin/far", "bash.exe bin/plain", "'C:/Program Files/Git/bin/bash.exe' bin/plain", "make.exe ship", "npm.cmd run ship"])) == "0" * len(x), inner(OUT, *x))
+ok("an input stands for no script behind such a name", [inner('try_arg "$1"; echo $?', x) for x in ("python.exe ", '"C:/x y/python.exe" ', "/c/x/PYTHON.EXE ", "env.exe X=1 ", "npm.cmd run ", "python.exe a.py ", "git.exe tag ")] == ["1", "1", "1", "1", "1", "0", "0"], [inner('try_arg "$1"; echo $?', x) for x in ("python.exe ", '"C:/x y/python.exe" ', "/c/x/PYTHON.EXE ", "env.exe X=1 ", "npm.cmd run ", "python.exe a.py ", "git.exe tag ")])
+ok("it only reads where the bare name does", inner('for x in "$@"; do try_looks "$x"; printf $?; done', "git.exe log --oneline", "ls -l 'dist/a.exe' | GREP.EXE x", "bin/git.exe log", "git.exe log --output=x", '"/x/git.exe" log') == "00111")
+# tried without a sandbox on a Linux that could have one: said once, with how to get it, and nothing where the user can do nothing
+def linux(bwrap=None, **kernel):      # what is said, with a made-up /proc/sys and a bwrap that works (0), does not (1) or is not there
+    d = Path(tempfile.mkdtemp(dir=b.root)); (d / "bin").mkdir(); [((d / k.replace("__", "/")).parent.mkdir(parents=True, exist_ok=True), (d / k.replace("__", "/")).write_bytes(f"{v}\n".encode())) for k, v in kernel.items()]
+    if bwrap is not None: (d / "bin/bwrap").write_bytes(f"#!/bin/sh\nexit {bwrap}\n".encode()); (d / "bin/bwrap").chmod(0o755)
+    return inner('OSTYPE=linux-gnu; BOX=(); PATH="$(cd "$2" && pwd)"; try_unboxed "$1"', d.as_posix(), (d / "bin").as_posix())
+UB = {"kernel__apparmor_restrict_unprivileged_userns": 1, "user__max_user_namespaces": 9999}
+ok("no bwrap: said, with the package", "without a sandbox" in linux() and "install the package bubblewrap" in linux() and "AppArmor" not in linux(), linux())
+ok("no bwrap on Ubuntu: the profile is named too", "install the package bubblewrap" in linux(**UB) and "AppArmor profile for bwrap" in linux(**UB), linux(**UB))
+ok("bwrap is there and Ubuntu does not let it: only the profile is named", "AppArmor profile for bwrap" in linux(1, **UB) and "install" not in linux(1, **UB), linux(1, **UB))
+ok("nothing where the user can do nothing: bwrap fails for another reason, or the kernel lets nobody", [linux(1), linux(user__max_user_namespaces=0), linux(kernel__unprivileged_userns_clone=0)] == ["", "", ""], [linux(1), linux(user__max_user_namespaces=0)])
+ok("nor on another system", inner('OSTYPE=msys; BOX=(); PATH=/none; try_unboxed /none; OSTYPE=darwin; try_unboxed /none; echo end') == "end")
+if not NT and not Path("/.dockerenv").exists():      # the whole way, on a Mac with its own sandbox out of reach
+    for mode in ("auto", "ask"):
+        b = Box(mode).ran(*RUN).draft(GOOD); plug = b.root / "plug"; shutil.copytree(SI.parent.parent, plug); f = plug / "hooks/lib/try.sh"; f.write_bytes(f.read_bytes().replace(b"/usr/bin/sandbox-exec", b"/none/sandbox-exec").replace(b"command -v bwrap", b"command -v no-bwrap")); e = {"si": plug / "hooks/si.sh", "env": {"OSTYPE": "linux-gnu", "CLAUDE_PLUGIN_ROOT": plug.as_posix()}}
+        o = [b.run(*W, **e)] + ([b.run(*W, "--ok", **e)] if mode == "ask" else []); b.draft(GOOD, name="again"); o.append(b.run(*W, name="again", **e)); ok(f"{mode} mode: said once, not again for the next skill", ["without a sandbox" in x for x in o] == [True] + [False] * (len(o) - 1) and all("without a sandbox" not in b.kept(n) for n in ("release", "again")), "\n".join(o) + b.err)
+    last = b; b = Box().ran(*RUN).draft(["Push: `git push origin main`"]); o = b.run(*W, **e); ok("nor when no step was run", o.startswith("Saved:") and "without a sandbox" not in o, o)      # last: the plugin that E names lies in its folder, which goes with it
 bad = [r for r in results if not r[1]]
 for name, good, detail in bad: print("FAIL", name, "\n    ", detail.strip()[:900])
 print(f"{len(results) - len(bad)}/{len(results)} passed"); sys.exit(1 if bad else 0)

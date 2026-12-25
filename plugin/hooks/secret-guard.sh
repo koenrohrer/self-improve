@@ -8,8 +8,8 @@
 #   CLAUDE.local.md and Claude Code's own memory, <home>/.claude/projects/<project>/memory/.
 # It denies by printing a JSON decision and always exits 0, so nothing that goes
 # wrong inside the guard (a bad copy of this file, a missing program) can stop real
-# work: the call just goes through. One exception, in hooks.json: a file edit in <home>/.claude/rules/ or self-improve/notes/
-# is stopped when this script does not start, ends with an error or takes over 30 seconds. It never prints the secret.
+# work: the call just goes through. One exception, in hooks.json: a file edit in <home>/.claude/rules/, in self-improve/notes/ or of a CLAUDE.local.md
+# is stopped when this script does not start, does not get to its end or takes over 30 seconds. It never prints the secret.
 #
 # Speed matters: this runs before every file write and shell command. Starting a
 # program is slow on Windows (Git Bash), and so is reading a pipe with bash's own
@@ -240,10 +240,13 @@ random_looking() { # long enough, letters and digits mixed, not a NAME_LIKE_THIS
 }
 
 line_secret() { # the newer rules, on one line of text; sets KIND
-  local t=$1 rest m v re
+  local t=$1 rest m v re long=1 named=1
+  # First two short looks: is there a long value at all, and does a name stand right before a separator? Most lines have neither, and each expression below costs Git Bash almost a millisecond.
+  [[ $t =~ [A-Za-z0-9+/_=-]{24} ]] || long=0
+  re="(pass|secret|token|key|credential|pw)[A-Za-z0-9_-]*\\\\?[\"']?\\]?[[:space:]]*[:=]"; shopt -s nocasematch; [[ $t =~ $re ]] || named=0; shopt -u nocasematch
   # "key = <32 or more hex digits>": a raw key, whatever the key is called. All one digit is a test value.
   rest=$t; re="((^|[^A-Za-z])key|secret|seed)[A-Za-z0-9_]*$Q?[[:space:]]*(=>|:=|[:=])[[:space:]]*$Q?([0-9a-fA-F]{32,})([^0-9a-fA-F]|\$)"
-  while :; do
+  while [ "$long" = 1 ]; do
     shopt -s nocasematch; [[ $rest =~ $re ]]; local hk=$?; shopt -u nocasematch
     [ "$hk" = 0 ] || break
     m=${BASH_REMATCH[0]}; v=${BASH_REMATCH[4]}
@@ -270,11 +273,11 @@ line_secret() { # the newer rules, on one line of text; sets KIND
             "$NAME()=([^\"'\`[:space:],;&\\\\]{4,200})[\"'&\\\\]" \
             "$NAME()=([^\"'\`[:space:],;&\\\\]{4,200})([[:space:]]|\$)"; do
     rest=$t
-    while :; do
+    while [ "$named" = 1 ]; do
       shopt -s nocasematch; [[ $rest =~ $re ]]; local ah=$?; shopt -u nocasematch
       [ "$ah" = 0 ] || break
       m=${BASH_REMATCH[0]}; v=${BASH_REMATCH[10]}
-      [ "$SECONDS" -lt 7 ] || { KIND="$LATE"; return; }            # Git Bash needs seconds for one part full of names
+      [ "$SECONDS" -lt "$LATE_AT" ] || { KIND="$LATE"; return; }            # Git Bash needs seconds for one part full of names
       [[ $re == *'()='* ]] && v=${BASH_REMATCH[9]}
       # the fourth form, NAME=value followed by a blank, is how a shell sets a variable: the name must be in capitals
       if [[ $re == *'([[:space:]]|$)' && $re == *'()='* ]] && [[ ! "${BASH_REMATCH[1]}${BASH_REMATCH[2]}" =~ ^[A-Z0-9_]+$ ]]; then rest=${rest#*"${m:0:${#m}/2}"}; continue; fi
@@ -286,7 +289,7 @@ line_secret() { # the newer rules, on one line of text; sets KIND
   # Something called a key, an auth value, a salt, a nonce or a seed, with a long generated value:
   #   azureKey = 'FFc5jn...='    keyAuth: "weQIG4amL7..."    setAppKey("C4BE64C4...")
   rest=$t; re="([A-Za-z0-9_.-]*)(key|auth|verifier|salt|nonce|seed)([A-Za-z0-9_]*)$Q?\\]?([[:space:]]*(=>|:=|[:=])[[:space:]]*|\\()$Q?([A-Za-z0-9+/_=-]{24,200})([^A-Za-z0-9+/_=(-]|\$)"
-  while :; do
+  while [ "$long" = 1 ]; do
     shopt -s nocasematch; [[ $rest =~ $re ]]; local lk=$?; shopt -u nocasematch
     [ "$lk" = 0 ] || break
     m=${BASH_REMATCH[0]}; v=${BASH_REMATCH[6]}
@@ -324,8 +327,7 @@ modifier_of_other() { # modifier_of_other <text before the name of a secret> <fr
     head=${head//secret version/}; head=${head//secret name/}; head=${head//key version/}; head=${head//key name/}; head=${head//token name/}
     case "$head $two" in
       *key*|*secret*|*token*|*passw*|*passphrase*|*pwd*|*credential*) ;;
-      *) case " $line " in *[[:space:]]id[[:space:]]*|*[[:space:]]ids[[:space:]]*|*[[:space:]]uuid[[:space:]]*|*[[:space:]]guid[[:space:]]*) shopt -u nocasematch; return 0 ;; esac      # what OWNID finds too, without its price
-         [[ $line =~ $OWNID ]] && { shopt -u nocasematch; return 0; } ;;
+      *) [[ $line =~ $OWNID ]] && { shopt -u nocasematch; return 0; } ;;
     esac
   fi
   # "n8n login for the admin account uses the password x": what follows a verb is its own statement again
@@ -376,47 +378,80 @@ unwrap() { # unwrap TEXT: OUT = the text, and under it once more each generated 
     first=0; c+=$p; [ "${#c}" -le 200 ] || c=${c:${#c}-200}
   done
 }
+unwrap_round() { # unwrap_round TEXT: adds to OUT the same for a generated value in round brackets that stands right behind ":", "=" or "is", "password: (Qw7h...)".
+  # Elsewhere they hold a remark or the arguments of a call. Judged like a short value in <...>: "(none)", "(see 1Password)" and "(OPS-1234)" are no values.
+  local p v w x c="" b="(" a named NAMED='pass|pwd|secret|token|key|credential|auth|verifier|salt|nonce|seed|(^|[^a-z])(pw|pat)'
+  shopt -s nocasematch; [[ $1 =~ $NAMED ]]; named=$?; shopt -u nocasematch; [ "$named" = 0 ] || return      # no name of a secret: no rule would look at the values
+  # Only a line with the name of a secret and the one behind it can hold such a value: the others are left out first, for in a build log each bracket costs time
+  local IFS=$'\n' near="" left=0 open=0; set -f; a=(${1//$'\n\n'/$'\n.\n'}); set +f      # a blank line stays one between two others
+  shopt -s nocasematch
+  for p in "${a[@]}"; do
+    if [[ $p =~ $NAMED ]]; then left=1; elif [ "$left" = 1 ]; then left=0
+    else [ "$open" = 0 ] || case $p in *[\(\)]*) open=0; case ${p%%\(*} in *\)*) near+=$')\n' ;; esac ;; esac; continue; fi      # the end of a bracket that opened in a line kept
+    near+=$p$'\n'; case $p in *[\(\)]*) case ${p##*\(} in *\)*) open=0 ;; *) open=1 ;; esac ;; esac
+  done
+  shopt -u nocasematch
+  case $near in *\(*) set -- "$near" ;; *) return ;; esac
+  IFS='('      # b: the text between the last bracket and this one, c: what stands before this one, 200 to 400 signs of it
+  set -f; a=($1.); set +f; IFS=$' \t\n'
+  for p in "${a[@]}"; do
+    case $b in *[:=]|*[:=][[:space:]]|*[[:space:]]is[[:space:]])
+      v=${p%%)*}
+      [ "$v" = "$p" ] || case $v in *[[:space:]\"\']*) ;; *[0-9]*)
+        w=${c##*$'\n'}; case ${w//[[:space:]]/} in ""|[Ii][Ss]) x=${c%$'\n'*}; [ "$x" = "$c" ] || w=${x##*$'\n'}$'\n'$w ;; esac      # its own line, and the one before when it opens the line: a name further up says nothing about the value
+        [ "${#w}" -le 200 ] || w=${w:${#w}-200}
+        shopt -s nocasematch; [[ $w =~ $NAMED ]]; named=$?; shopt -u nocasematch
+        [ "$named" = 0 ] && generated "$v" ">" && OUT+=$'\n'$w$v ;; esac ;;
+    esac
+    [ "$b" = "(" ] && [ -z "$c" ] && c=$p || c+="($p"
+    [ "${#c}" -le 400 ] || c=${c:${#c}-200}
+    b=$p
+  done
+}
 find_secret() { # find_secret <text>: sets KIND to the kind of secret found, or to nothing
   local t=$1 rest m v re
-  KIND=""
-  re='-----BEGIN [A-Z ]*PRIVATE KEY( BLOCK)?-----';                                          [[ $t =~ $re ]] && { KIND="a private key"; return; }
-  re='(^|[^A-Za-z0-9])(AKIA|ASIA)[0-9A-Z]{16}([^A-Za-z0-9]|$)';                     [[ $t =~ $re ]] && { KIND="an AWS access key"; return; }
-  re='(^|[^A-Za-z0-9])(gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,})';   [[ $t =~ $re ]] && { KIND="a GitHub token"; return; }
-  re='(^|[^A-Za-z0-9])xox[abeprs]-[A-Za-z0-9-]{10,}';                               [[ $t =~ $re ]] && { KIND="a Slack token"; return; }
-  re='(^|[^A-Za-z0-9])AIza[0-9A-Za-z_-]{30,}';                                      [[ $t =~ $re ]] && { KIND="a Google API key"; return; }
-  re='(^|[^A-Za-z0-9])eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{6,}'; [[ $t =~ $re ]] && { KIND="a signed token (JWT)"; return; }
-  re='(^|[^A-Za-z0-9])(sk|pk|rk)_(live|test|prod)_[A-Za-z0-9]{10,}';                [[ $t =~ $re ]] && { KIND="an API key"; return; }
-  re='(^|[^A-Za-z0-9])(glpat-[A-Za-z0-9_-]{20,}|hf_[A-Za-z0-9]{30,}|npm_[A-Za-z0-9]{30,})'; [[ $t =~ $re ]] && { KIND="an access token"; return; }
-  re='(^|[^A-Za-z0-9])dt0[a-z][0-9]{2}\.[A-Z0-9]{24}\.[A-Z0-9]{64}';                    [[ $t =~ $re ]] && { KIND="a Dynatrace token"; return; }
-  re='(^|[^A-Za-z0-9])[A-Za-z0-9]{76}AZDO[A-Za-z0-9]{4}([^A-Za-z0-9]|$)';            [[ $t =~ $re ]] && { KIND="an Azure DevOps token"; return; }
-  re='(^|[^A-Za-z0-9])[A-Za-z0-9_~.-]{3}[0-9]Q~[A-Za-z0-9_~.-]{31,34}([^A-Za-z0-9_~.-]|$)'; [[ $t =~ $re ]] && { KIND="an Azure client secret"; return; }
-  re='(^|[^A-Za-z0-9])[A-Za-z0-9]{14}\.atlasv1\.[A-Za-z0-9_-]{60,}';                 [[ $t =~ $re ]] && { KIND="a Terraform Cloud token"; return; }
-  re='(^|[^A-Za-z0-9])n8n_api_[A-Za-z0-9]{20,}';                                     [[ $t =~ $re ]] && { KIND="an n8n API key"; return; }
+  KIND=""      # each rule first asks for the fixed letters in it: that costs Git Bash next to nothing, and an expression over a whole part some milliseconds
+  re='-----BEGIN [A-Z ]*PRIVATE KEY( BLOCK)?-----'; [[ $t == *-----BEGIN* ]] && [[ $t =~ $re ]] && { KIND="a private key"; return; }
+  re='(^|[^A-Za-z0-9])(AKIA|ASIA)[0-9A-Z]{16}([^A-Za-z0-9]|$)'; [[ $t == *A[KS]IA* ]] && [[ $t =~ $re ]] && { KIND="an AWS access key"; return; }
+  re='(^|[^A-Za-z0-9])(gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,})'; [[ $t == *gh[pousr]_* || $t == *github_pat_* ]] && [[ $t =~ $re ]] && { KIND="a GitHub token"; return; }
+  re='(^|[^A-Za-z0-9])xox[abeprs]-[A-Za-z0-9-]{10,}'; [[ $t == *xox[abeprs]-* ]] && [[ $t =~ $re ]] && { KIND="a Slack token"; return; }
+  re='(^|[^A-Za-z0-9])AIza[0-9A-Za-z_-]{30,}'; [[ $t == *AIza* ]] && [[ $t =~ $re ]] && { KIND="a Google API key"; return; }
+  re='(^|[^A-Za-z0-9])eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{6,}'; [[ $t == *eyJ*.*.* ]] && [[ $t =~ $re ]] && { KIND="a signed token (JWT)"; return; }
+  re='(^|[^A-Za-z0-9])(sk|pk|rk)_(live|test|prod)_[A-Za-z0-9]{10,}'; [[ $t == *[spr]k_[ltp]* ]] && [[ $t =~ $re ]] && { KIND="an API key"; return; }
+  re='(^|[^A-Za-z0-9])(glpat-[A-Za-z0-9_-]{20,}|hf_[A-Za-z0-9]{30,}|npm_[A-Za-z0-9]{30,})'; [[ $t == *glpat-* || $t == *hf_* || $t == *npm_* ]] && [[ $t =~ $re ]] && { KIND="an access token"; return; }
+  re='(^|[^A-Za-z0-9])dt0[a-z][0-9]{2}\.[A-Z0-9]{24}\.[A-Z0-9]{64}'; [[ $t == *dt0[a-z]* ]] && [[ $t =~ $re ]] && { KIND="a Dynatrace token"; return; }
+  re='(^|[^A-Za-z0-9])[A-Za-z0-9]{76}AZDO[A-Za-z0-9]{4}([^A-Za-z0-9]|$)'; [[ $t == *AZDO* ]] && [[ $t =~ $re ]] && { KIND="an Azure DevOps token"; return; }
+  re='(^|[^A-Za-z0-9])[A-Za-z0-9_~.-]{3}[0-9]Q~[A-Za-z0-9_~.-]{31,34}([^A-Za-z0-9_~.-]|$)'; [[ $t == *[0-9]Q~* ]] && [[ $t =~ $re ]] && { KIND="an Azure client secret"; return; }
+  re='(^|[^A-Za-z0-9])[A-Za-z0-9]{14}\.atlasv1\.[A-Za-z0-9_-]{60,}'; [[ $t == *.atlasv1.* ]] && [[ $t =~ $re ]] && { KIND="a Terraform Cloud token"; return; }
+  re='(^|[^A-Za-z0-9])n8n_api_[A-Za-z0-9]{20,}'; [[ $t == *n8n_api_* ]] && [[ $t =~ $re ]] && { KIND="an n8n API key"; return; }
   # Formats with a fixed opening that experiment 145 found missing, in one expression so that the cost is one match.
   re='(^|[^A-Za-z0-9])(hvs\.[A-Za-z0-9_-]{24,}|pypi-AgEI[A-Za-z0-9_-]{20,}|dckr_pat_[A-Za-z0-9_-]{20,}|SG\.[A-Za-z0-9_-]{16,}\.[A-Za-z0-9_-]{16,}|dapi[0-9a-f]{32}|lin_api_[A-Za-z0-9]{32,}|shp(at|ca|pa|ss)_[0-9a-f]{32}|key-[0-9a-f]{32}|GOCSPX-[A-Za-z0-9_-]{20,}|AGE-SECRET-KEY-1[A-Z0-9]{50,}|SK[0-9a-f]{32}|[0-9]{8,10}:AA[A-Za-z0-9_-]{33}|[MNO][A-Za-z0-9_-]{23,25}\.[A-Za-z0-9_-]{6}\.[A-Za-z0-9_-]{27,}|IQoJb3JpZ2luX2Vj[A-Za-z0-9+/=]{50,})([^A-Za-z0-9_-]|$)'
-  case $t in *hvs.*|*pypi-AgEI*|*dckr_pat_*|*SG.*|*dapi*|*lin_api_*|*shp??_*|*key-*|*GOCSPX-*|*AGE-SECRET-KEY-1*|*SK*|*:AA*|*IQoJb3JpZ2luX2Vj*|*.*.*) [[ $t =~ $re ]] && { KIND="an access token"; return; } ;; esac
+  case $t in *hvs.*|*pypi-AgEI*|*dckr_pat_*|*SG.*|*dapi*|*lin_api_*|*shp??_*|*key-*|*GOCSPX-*|*AGE-SECRET-KEY-1*|*SK*|*:AA*|*IQoJb3JpZ2luX2Vj*|*.??????.*) [[ $t =~ $re ]] && { KIND="an access token"; return; } ;; esac
   case $t in *hooks.slack.com/services/*) re='hooks\.slack\.com/services/T[A-Z0-9]+/B[A-Z0-9]+/[A-Za-z0-9]{20,}'; [[ $t =~ $re ]] && { KIND="a Slack webhook address"; return; } ;; esac
   case $t in *sig=*)                      re='[?&]sig=[A-Za-z0-9%+/=]{30,}';                                      [[ $t =~ $re ]] && { KIND="a signed address (SAS)"; return; } ;; esac
   case $t in *client-key-data:*)          re='client-key-data:[[:space:]]*[A-Za-z0-9+/=]{40,}';                   [[ $t =~ $re ]] && { KIND="a private key"; return; } ;; esac
 
   case $t in *[\<\{]*) case $t in *[\>\}]*) unwrap "$t"; t=$OUT ;; esac ;; esac
+  # Is one of the words that name a secret in the text at all, in any of the three lists below? Most notes have none, and then one look does for the three.
+  local word=0; shopt -s nocasematch; case $t in *pass*|*pw*|*secret*|*token*|*key*|*credential*|*auth*|*verifier*|*salt*|*nonce*|*seed*|*pat*) word=1 ;; esac; shopt -u nocasematch
+  re='[:=][[:space:]]?\(|[[:space:]]is[[:space:]]\('; [ "$word" = 1 ] && [[ $t =~ $re ]] && { OUT=$t; unwrap_round "$t"; t=$OUT; }
 
   rest=$t; re='(^|[^A-Za-z0-9])(sk|pk|rk)-([A-Za-z0-9_-]{12,})'
-  while [[ $rest =~ $re ]]; do
+  while [[ $rest == *[spr]k-* && $rest =~ $re ]]; do
     m=${BASH_REMATCH[0]}; v=${BASH_REMATCH[3]}
     case $v in *[0-9]*) KIND="an API key"; return ;; esac
     rest=${rest#*"$m"}
   done
 
   rest=$t; re='([Bb]earer|[Bb]asic)[[:space:]]+([A-Za-z0-9._~+/=-]{20,})'
-  while [[ $rest =~ $re ]]; do
+  while [[ $rest == *[Bb]earer* || $rest == *[Bb]asic* ]] && [[ $rest =~ $re ]]; do
     m=${BASH_REMATCH[0]}; v=${BASH_REMATCH[2]}
     if random_looking "$v" && ! placeholder "$v"; then KIND="a bearer token"; return; fi
     rest=${rest#*"$m"}
   done
 
   rest=$t; re='[A-Za-z][A-Za-z0-9+.-]*://([^/[:space:]:@"]*):([^/[:space:]@"]{4,})@'
-  while [[ $rest =~ $re ]]; do
+  while [[ $rest == *://*:*@* && $rest =~ $re ]]; do
     m=${BASH_REMATCH[0]}; v=${BASH_REMATCH[2]}
     if [ "${#v}" -ge 6 ]; then
       if ! placeholder "$v"; then KIND="a password inside a URL"; return; fi
@@ -426,14 +461,15 @@ find_secret() { # find_secret <text>: sets KIND to the kind of secret found, or 
     rest=${rest#*"$m"}
   done
 
-  # Is one of the words that name a secret in the text at all? Asked once, cheaply, before the expressions below.
+  # Is there one that the expressions below know? Asked once, cheaply.
   local hasname=0
-  shopt -s nocasematch; case $t in *key*|*secret*|*token*|*passw*|*passphrase*|*pwd*|*credential*|*[[:space:]]pat[!A-Za-z]*) hasname=1 ;; esac; shopt -u nocasematch
+  [ "$word" = 0 ] || { shopt -s nocasematch; case $t in *key*|*secret*|*token*|*passw*|*passphrase*|*pwd*|*credential*|*[[:space:]]pat[!A-Za-z]*) hasname=1 ;; esac; shopt -u nocasematch; }
 
   # "password: x", "password = x" and, as people write it in a sentence, "the password is x"
   rest=$t; re="(passw(or)?d|passphrase)$Q*([[:space:]]+[(]?[A-Za-z][A-Za-z0-9'-]{0,19}[)]?){0,6}[[:space:]]*([:=]|[[:space:]]is[[:space:]])[[:space:]]*$Q*($NQ{6,})"
+  local pre="(passw(or)?d|passphrase)[]\"'\`*()A-Za-z0-9[:space:]-]*([:=]|[[:space:]]is[[:space:]])"      # the same without counting, which is what costs
   while [ "$hasname" = 1 ]; do
-    shopt -s nocasematch; [[ $rest =~ $re ]]; local hit=$?; shopt -u nocasematch
+    shopt -s nocasematch; [[ $rest == *pass* && $rest =~ $pre && $rest =~ $re ]]; local hit=$?; shopt -u nocasematch
     [ "$hit" = 0 ] || break
     m=${BASH_REMATCH[0]}; v=${BASH_REMATCH[5]}
     case $v in *\(*|\{SHA*|\{SSHA*|\$2[aby]\$*|\$[156]\$*|\$apr1\$*) rest=${rest#*"$m"}; continue ;; esac     # code, or a stored hash
@@ -446,25 +482,37 @@ find_secret() { # find_secret <text>: sets KIND to the kind of secret found, or 
   done
 
   # Formats with a fixed opening: an NKEY seed (NATS) and an NTLM message.
-  re='(^|[^A-Za-z0-9])S[ACNOPUX][A-Z2-7]{56}([^A-Za-z0-9]|$)';                       [[ $t =~ $re ]] && { KIND="an NKEY seed"; return; }
-  re='(^|[^A-Za-z0-9+/])TlRMTVNTUAA[A-Za-z0-9+/=]{20,}';                             [[ $t =~ $re ]] && { KIND="an NTLM token"; return; }
+  re='(^|[^A-Za-z0-9])S[ACNOPUX][A-Z2-7]{56}([^A-Za-z0-9]|$)'; [[ $t == *S[ACNOPUX]* ]] && [[ $t =~ $re ]] && { KIND="an NKEY seed"; return; }
+  re='(^|[^A-Za-z0-9+/])TlRMTVNTUAA[A-Za-z0-9+/=]{20,}'; [[ $t == *TlRMTVNTUAA* ]] && [[ $t =~ $re ]] && { KIND="an NTLM token"; return; }
 
   # The newer rules look at one line at a time, and only at lines that name something secret-like, so a
   # large file costs little. A very long line is looked at in pieces.
-  local ln piece lines named KW='pass|pwd|secret|token|key|credential|auth|verifier|salt|nonce|seed|(^|[^a-z])pw'
-  shopt -s nocasematch; [[ $t =~ $KW ]]; named=$?; shopt -u nocasematch
+  local ln piece lines named near=$t pend="" KW='pass|pwd|secret|token|key|credential|auth|verifier|salt|nonce|seed|(^|[^a-z])pw'
+  named=1; [ "$word" = 0 ] || { shopt -s nocasematch; case $t in *pass*|*pwd*|*secret*|*token*|*key*|*credential*|*auth*|*verifier*|*salt*|*nonce*|*seed*) named=0 ;; *pw*) [[ $t =~ $KW ]]; named=$? ;; esac; shopt -u nocasematch; }
   if [ "$named" = 0 ]; then
+    near=""      # for the last two rules: only the lines that can hold a match: one with a name and the next one that is not blank, when a long value stands in one of them
     local IFS=$'\n'; set -f; lines=($t); set +f; IFS=$' \t\n'     # split into lines in memory: reading 250 KB line by line is slow
-    for ln in "${lines[@]}"; do
-      shopt -s nocasematch; [[ $ln =~ $KW ]]; named=$?; shopt -u nocasematch
-      [ "$named" = 0 ] || continue
+    shopt -s nocasematch
+    for ln in "${lines[@]}"; do      # set and unset only around a line that counts: in a build log of thousands the two cost more than the look
+      if [[ $ln =~ $KW ]]; then
+        if [[ $ln =~ $VAL ]]; then near+=$pend$'\n'$ln; pend=$'\n'; else pend=$'\n'$ln; fi      # pend: what the next line needs in front of it
+      else
+        case $ln in
+          *[[:space:]]pat[!A-Za-z]*|pat[!A-Za-z]*) if [[ $ln =~ $VAL ]]; then near+=$pend$'\n'$ln; pend=$'\n'; else pend=$'\n'$ln; fi ;;
+          *) [ -z "$pend" ] || case $ln in *[![:space:]]*) [[ ! $ln =~ $VAL ]] || near+=$pend$'\n'$ln; pend="" ;; esac ;;
+        esac
+        continue
+      fi
+      shopt -u nocasematch
       while [ -n "$ln" ]; do
         piece=${ln:0:3000}
         case $piece in *[:=\(]*) line_secret "$piece" ;; esac       # each of its rules needs one of the three; asking first saves most of the time
         [ -n "$KIND" ] && return
         [ "${#ln}" -gt 3000 ] && ln=${ln:2700} || ln=""
       done
+      shopt -s nocasematch
     done
+    shopt -u nocasematch
   fi
 
   # "<name of a secret> : <value>", "<name> = <value>", "<name> is <value>", and "key is <value>".
@@ -489,8 +537,8 @@ find_secret() { # find_secret <text>: sets KIND to the kind of secret found, or 
   for re in "$NAMES[,)]?$Q*$GAP[[:blank:]]*$SEPS[[:space:]]*$Q*$VAL" \
             "$NAMES$Q*([[:blank:]]+\\([^)]{1,60}\\))?[[:blank:]]+$Q*$VAL"; do
     rest=$t
-    while [ "$hasname" = 1 ]; do
-      shopt -s nocasematch; [[ $rest =~ $re ]]; local hit=$?; shopt -u nocasematch
+    while [ "$hasname" = 1 ]; do      # first a look at the few lines of near: Git Bash needs some 25 ms for a whole part
+      shopt -s nocasematch; [[ $near =~ $re && $rest =~ $re ]]; local hit=$?; shopt -u nocasematch
       [ "$hit" = 0 ] || break
       m=${BASH_REMATCH[0]}
       # "key: x" and "key = x" with nothing between belong to the rules for code and config above, which know a test key
@@ -540,7 +588,7 @@ ask_mode() { # true when the user wants to be asked before a note is written
 }
 
 LT=""; GT=""                                                       # what \u003c and \u003e become in unescape; empty: a letter, like every other escape
-LATE="more than could be checked in time"
+LATE="more than could be checked in time"; LATE_AT=7      # seconds. For the plugin's own saves and for other apps, which wait 10; a call of Claude Code, which waits 30, gets 15 (at the end of this file)
 find_in_parts() { # find_in_parts TEXT: find_secret, for a long text on one part after the other, so that the time grows with its length and
   # not with the square of it (bash 3.2: over twenty seconds for 200 KB, and a hook that takes too long stops nothing).
   # Parts end at a line's end, or else at a space, and begin some lines before the end of the last one.
@@ -557,8 +605,8 @@ find_in_parts() { # find_in_parts TEXT: find_secret, for a long text on one part
     if [ "$at" -gt 0 ]; then case ${part:0:500} in *$'\n'*) part=${part#*$'\n'} ;; esac; fi
     find_secret "$part"
     [ -z "$KIND" ] && [ "$next" -lt "$n" ] || return 0
-    # hooks.json gives the guard 30 seconds, and past them the app lets the write through: a text that takes longer than 7 is refused instead
-    [ "$SECONDS" -lt 7 ] || { KIND="$LATE"; return 0; }
+    # hooks.json gives the guard 30 seconds, and past them the app lets the write through: a text that takes longer than LATE_AT is refused instead
+    [ "$SECONDS" -lt "$LATE_AT" ] || { KIND="$LATE"; return 0; }
     at=$next
   done
 }
@@ -750,7 +798,8 @@ speed_test() { # how long one real call takes on this machine: a new bash, the i
 as_saved() { local had=${LC_ALL+x} old=${LC_ALL-}; LC_ALL=C; plain_signs "$1"; if [ -n "$had" ]; then LC_ALL=$old; else unset LC_ALL; fi; }      # a line as the check of a save reads it
 scan() { # scan [FILE...]: the lines already saved that look like they hold a secret, by file and number, never the value. Without a file:
   # the notes, the log, the backups, the skills and the CLAUDE.local.md of this folder. An older guard may have let one in.
-  local home="${HOME:-${USERPROFILE:-}}" f line files=0 hits=0 at more i show
+  # Of related.txt only the words: the note behind them is named in its own file, and its line here goes at the end of the turn in which that is changed. told.cache follows the notes too, and so does the page unless page_refresh is off.
+  local home="${HOME:-${USERPROFILE:-}}" f line files=0 hits=0 at more i show words
   local -a list L
   list=("$@")
   if [ $# = 0 ]; then
@@ -759,13 +808,15 @@ scan() { # scan [FILE...]: the lines already saved that look like they hold a se
   fi
   for f in "${list[@]}"; do
     [ -f "$f" ] && [ -r "$f" ] || continue
-    files=$((files + 1)); at=0; more=1; show=$f
+    files=$((files + 1)); at=0; more=1; show=$f; words=""
     case $f in "$home"/*) show="~/${f#"$home"/}" ;; esac
+    [ "$f" != "$home/.claude/self-improve/related.txt" ] || words=1
     while [ "$more" = 1 ]; do
       L=()
       while [ "${#L[@]}" -lt 40 ]; do
         IFS= read -r line || { more=0; [ -n "$line" ] || break; }
-        line="${line%$'\r'}"; L+=("$line"); [ "$more" = 1 ] || break
+        line="${line%$'\r'}"; [ -z "$words" ] || [[ $line != *$'\t'*$'\t'*$'\t'* ]] || line="${line%$'\t'*}"
+        L+=("$line"); [ "$more" = 1 ] || break
       done
       [ "${#L[@]}" -gt 0 ] || break
       SECONDS=0; printf -v line '%s\n' "${L[@]}"; as_saved "$line"; find_in_parts "$OUT"          # forty lines at once; one by one only where there is something
@@ -782,7 +833,10 @@ scan() { # scan [FILE...]: the lines already saved that look like they hold a se
     done < "$f"
   done
   if [ "$hits" = 0 ]; then echo "secret guard scan: nothing that looks like a secret in $files files"
-  else echo "secret guard scan: $hits places that look like a secret, in $files files. The values are not shown."; fi
+  else
+    [ $# = 0 ] && [ -s "$home/.claude/self-improve/notes.html" ] && [[ $(cat "$home/.claude/self-improve/settings.md" 2> /dev/null) =~ (^|$'\n')[[:space:]]*-?[[:space:]]*page_refresh:[[:space:]]*off ]] &&
+      echo "~/.claude/self-improve/notes.html shows the notes as they were when it was built, and page_refresh is off: once these places are clean, build it again with si.sh page."
+    echo "secret guard scan: $hits places that look like a secret, in $files files. The values are not shown."; fi
 }
 
 if [ "${1:-}" = "--scan" ]; then
@@ -799,14 +853,20 @@ if [ "${1:-}" = "--self-test" ]; then
 fi
 
 read_input
+DONE=0; [ "${1:-}" = --signed ] && DONE=42      # hooks.json asks so for a file edit in the notes folders or of a CLAUDE.local.md, and the plugin for its own saves (note_secret); any other end, a quiet one too, is no answer. lib/import.sh looks whether DONE is set
 # Fast path: most calls never mention these files.
 names_record() { local r t="${INPUT#*\"tool_input\"}"; shopt -s nocasematch; [[ $t == *.jsonl* && $t == *.claude*projects* ]]; r=$?; shopt -u nocasematch; return $r; }      # a record of Claude Code's; that of the session itself stands in front of the tool's input in every call
-in_scope "$INPUT" any || [[ $INPUT =~ si\.sh.*(note|undo|agent-save|prompt)|agent-notes\.sh ]] || names_record || exit 0
+in_scope "$INPUT" any || [[ $INPUT =~ si\.sh.*(note|undo|agent-save|prompt)|agent-notes\.sh ]] || names_record || exit "$DONE"
+[[ $INPUT != *'"session_id"'* ]] || LATE_AT=15      # a call of Claude Code. The same number: lib/own.sh, win/secret-guard.ps1, win/own.ps1. The other 15 seconds are for the start of the shell and the last step
 guard
 if [ $? -eq 2 ]; then
   printf '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"%s"}}\n' "$REASON"
 elif [[ $INPUT == *'"session_id"'* ]] && ask_mode; then      # lines the user told, in ask mode: lib/own.sh. Without a session it is a note being checked for secrets (note_secret)
-  printf '%s' "$INPUT" | bash "${BASH_SOURCE[0]%/*}/si.sh" own-edit "$SECONDS" 2>/dev/null ||
+  # That check starts a shell of its own, which on a busy Windows machine needs ten seconds for a long text: less than 3 left are not enough
+  if [ "$SECONDS" -ge $((LATE_AT - 3)) ]; then
+    printf '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"%s"}}\n' "self-improve: not run. Ask mode is on, and this is $LATE for the lines the user told. Do it in smaller parts."
+  else printf '%s' "$INPUT" | bash "${BASH_SOURCE[0]%/*}/si.sh" own-edit "$SECONDS" 2>/dev/null ||
     printf '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"%s"}}\n' "self-improve: not run. Ask mode is on, and the check for lines the user told did not answer. Try once more; if it stays so, tell the user in one line: /self-improve:doctor finds the cause."
+  fi
 fi
-exit 0
+exit "$DONE"

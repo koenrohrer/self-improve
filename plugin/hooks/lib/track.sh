@@ -92,20 +92,21 @@ track_write() {  # track_write DIR [1|-1|check|tidy OLD NEW]...: count what came
   rm -f "$tmp" "$new" 2>/dev/null
   return 0
 }
-track_keys() {  # the telling words of the topics that ARE loaded, for the prompt hook; those of the others are in $COLD/.keys. Only a file that changed is read again
+track_keys() {  # the telling words of the topics that ARE loaded, for the prompt hook; those of the others are in $COLD/.keys. Only a file that changed is read again. False when no notes file has changed since the last time
   local out="$SI/track.keys" old=() line f name i again=""
   read_lines "$out"; old=("${L[@]}"); track_files "$1"; W=()
   for (( i = 0; i < ${#TF[@]}; i++ )); do
     f="${TF[$i]}"; name="${f##*/}"; name="${name%.md}"
-    case "$f" in "$COLD"/*) continue ;; */CLAUDE.local.md) name="$f" ;; esac
-    case "$name" in self-improve-*|working-style|working-style-notes|conventions|conventions-notes|about-me|about-me-notes) continue ;; esac
+    case "$f" in "$COLD"/*) newer "$f" "$out" && again=1; continue ;; */CLAUDE.local.md) name="$f" ;; esac
+    case "$name" in self-improve-*) continue ;; working-style|working-style-notes|conventions|conventions-notes|about-me|about-me-notes) newer "$f" "$out" && again=1; continue ;; esac
     if ! newer "$f" "$out"; then for line in "${old[@]}"; do [ "${line%%$'\t'*}" = "$name" ] && { W+=("$line"); continue 2; }; done; fi
     IFS= read -r line < "$f" || true
     [[ $name == */* || $line == *"$MARK"* ]] || continue
     topic_keys "$f" "$name"; again=1
     [ "$NFACTS" -gt 0 ] && W+=("$name"$'\t'"$KEYS")
   done
-  [ -z "$again" ] && [ "${W[*]}" = "${old[*]}" ] || write_file "$out"          # also with the same words: its date says which files were read
+  [ -z "$again" ] && [ "${W[*]}" = "${old[*]}" ] && return 1
+  write_file "$out"          # also with the same words: its date says which files were read
 }
 mode_track() {  # track [TOPIC|repo] [DIR]: each note as it stands in its file, with its record; reads only
   local want="${1:-}" dir="${2:-$HERE}"

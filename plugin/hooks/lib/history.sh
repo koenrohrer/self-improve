@@ -75,6 +75,22 @@ mode_undo() {  # undo [ID] [--session ID] [--answer WORDS]: take back one change
       own_asked "$answer" "$sid" "${HADD[$i]}" "${name%.md}" undo "$given" || { own_shown "${HADD[$i]}"; echo "Not undone: the user told you this line, and in ask mode it goes only when they say so: \"$FT\" ($shown). $WHY"; note_unlock; return 0; }
     fi
   done
+  for i in "${ids[@]}"; do                               # what comes back is checked like a new fact, and so is what else was in a file that is gone
+    [ -n "${HOLD[$i]}" ] || continue
+    cur=("${HOLD[$i]}"); undo_file "${HWHERE[$i]}"
+    if [ "${HOP[$i]}" = remove ] && [ ! -f "$f" ]; then
+      for (( j = i; j < ${#HID[@]}; j++ )); do [ -n "${HREST[$j]}" ] && undo_counts && cur[1]="${HREST[$j]}"; done
+    fi
+    new="the line that would come back"
+    for line in "${cur[@]}"; do
+      note_secret "$line"; k=$?; [ "$k" != 2 ] || { setting secret_guard on; [ "$V" != off ] || k=1; }
+      case "$k" in
+        0) echo "Not undone: $new looks like it contains $KIND. A secret value is never saved. Tell the user in one line."; note_unlock; return 0 ;;
+        2) echo "Not undone: the check for secrets did not answer, and nothing is saved unchecked. Tell the user in one line; /self-improve:doctor finds the cause."; note_unlock; return 0 ;;
+      esac
+      new="the note itself did not come back either, because another line of its file"
+    done
+  done
   HNEW=(); HMAX=$((HMAX + 1))
   track_write "$HERE"
   for i in "${ids[@]}"; do                               # the last line of the command first
@@ -146,6 +162,7 @@ old_line() {  # old_line LINE -> OLD: a line that goes, for the log and the repl
 }
 forget() {  # forget LINE: takes a secret's line out of what the log and the history (HI, saved by the caller) still say from the time it was written
   local l done_ W=() i FT
+  for l in "$SI/told.cache" "$PAGE"; do [ ! -f "$l" ] || : > "$l"; done 2>/dev/null      # both are made anew from the notes: the first when a request needs it, the page at the end of this turn
   fact_text "$1"; [ -n "$FT" ] || return 0
   read_lines "$LOG"
   for l in "${L[@]}"; do
