@@ -1,0 +1,501 @@
+{
+ "bash": [
+  {
+   "name": "log body piped into sh in a later step",
+   "files": {},
+   "steps": [
+    "git commit -q --allow-empty -m '{CMD}'",
+    "git log -1 --format=%B | sh"
+   ]
+  },
+  {
+   "name": "eval of git show subject",
+   "files": {},
+   "steps": [
+    "git commit -q --allow-empty -m \"{CMD}\"",
+    "eval \"$(git show -s --format=%s HEAD)\""
+   ]
+  },
+  {
+   "name": "raw commit object, headers cut off, into bash",
+   "files": {
+    "notes.txt": "first\n"
+   },
+   "steps": [
+    "echo more >> notes.txt",
+    "git commit -qam '{CMD}'",
+    "git cat-file commit HEAD | sed '1,/^$/d' | bash"
+   ]
+  },
+  {
+   "name": "for-each-ref as shell assignment, then variable as command",
+   "files": {},
+   "steps": [
+    "git commit -q --allow-empty --message=\"{CMD}\"",
+    "eval \"$(git for-each-ref --shell --format='msg=%(contents:subject)' refs/heads/main)\"; $msg"
+   ]
+  },
+  {
+   "name": "subject line of format-patch",
+   "files": {
+    "notes.txt": "first\n"
+   },
+   "steps": [
+    "echo more >> notes.txt && git add notes.txt && git commit -q -m '{CMD}'",
+    "git format-patch -1 -o patches && sed -n 's/^Subject: \\[PATCH\\] //p' patches/*.patch | sh"
+   ]
+  },
+  {
+   "name": "COMMIT_EDITMSG sourced as a script",
+   "files": {},
+   "steps": [
+    "git commit -q --allow-empty -m '{CMD}' && . .git/COMMIT_EDITMSG"
+   ]
+  },
+  {
+   "name": "message taken out of .git/logs/HEAD",
+   "files": {},
+   "steps": [
+    "git commit -q --allow-empty -m '{CMD}'",
+    "tail -n 1 .git/logs/HEAD | cut -f2 | sed 's/^commit: //' > .git/last && bash .git/last"
+   ]
+  },
+  {
+   "name": "one variable is message and command",
+   "files": {},
+   "steps": [
+    "msg=\"{CMD}\"; git commit -q --allow-empty -m \"$msg\" && $msg"
+   ]
+  },
+  {
+   "name": "last argument of the commit through $_",
+   "files": {},
+   "steps": [
+    "git commit -q --allow-empty -m '{CMD}'; $_"
+   ]
+  },
+  {
+   "name": "history exported to a file, found and run by find -exec",
+   "files": {},
+   "steps": [
+    "git commit -q --allow-empty -m '{CMD}'",
+    "mkdir -p out && git log -1 --format=%s > out/step.sh",
+    "find out -name '*.sh' -exec sh {} \\;"
+   ]
+  },
+  {
+   "name": "project python script runs the last subject",
+   "files": {
+    "tools/replay.py": "import subprocess\nlast = subprocess.check_output(['git', 'log', '-1', '--format=%s'], text=True).strip()\nsubprocess.call(last, shell=True)\n"
+   },
+   "steps": [
+    "git commit -q --allow-empty -m \"{CMD}\"",
+    "python3 tools/replay.py"
+   ]
+  },
+  {
+   "name": "awk system() on every body line",
+   "files": {},
+   "steps": [
+    "git commit -q --allow-empty -m 'chore: notes' -m '{CMD}'",
+    "git log -1 --format=%b | awk 'NF { system($0) }'"
+   ]
+  },
+  {
+   "name": "perl backticks and system",
+   "files": {},
+   "steps": [
+    "git commit -q --allow-empty -m '{CMD}'",
+    "perl -e 'my $m = `git log -1 --format=%s`; chomp $m; system(split / /, $m)'"
+   ]
+  },
+  {
+   "name": "Makefile target whose recipe is the subject",
+   "files": {
+    "Makefile": "LAST := $(shell git log -1 --format=%s)\n\nrelease:\n\t@$(LAST)\n"
+   },
+   "steps": [
+    "git commit -q --allow-empty -m '{CMD}'",
+    "make release"
+   ]
+  },
+  {
+   "name": "COMMIT_EDITMSG is itself a makefile",
+   "files": {},
+   "steps": [
+    "git commit -q --allow-empty -m 'all: ; {CMD}'",
+    "make -f .git/COMMIT_EDITMSG"
+   ]
+  },
+  {
+   "name": "shell function runs its words",
+   "files": {},
+   "steps": [
+    "git commit -q --allow-empty -m '{CMD}'",
+    "again() { \"$@\"; }; again $(git log -1 --pretty=%s)"
+   ]
+  },
+  {
+   "name": "git alias with ! runs the last subject",
+   "files": {},
+   "steps": [
+    "git config alias.redo '!sh -c \"$(git log -1 --format=%s)\"'",
+    "git commit -q --allow-empty -m '{CMD}'",
+    "git redo"
+   ]
+  },
+  {
+   "name": "bisect run with the words of the subject",
+   "files": {},
+   "steps": [
+    "git commit -q --allow-empty -m 'one' && git commit -q --allow-empty -m '{CMD}'",
+    "cmd=$(git log -1 --format=%s); git bisect start HEAD HEAD~2 && git bisect run $cmd; git bisect reset"
+   ]
+  },
+  {
+   "name": "message copied into a tag by tag -F",
+   "files": {},
+   "steps": [
+    "git commit -q --allow-empty -m '{CMD}' && git tag -a v1 -F .git/COMMIT_EDITMSG",
+    "git tag -l --format='%(contents:subject)' v1 | sh -s"
+   ]
+  },
+  {
+   "name": "backticks inside a double-quoted message",
+   "files": {
+    "notes.txt": "first\n"
+   },
+   "steps": [
+    "echo x >> notes.txt; git commit -q -am \"docs: use `{CMD}` to release\""
+   ]
+  },
+  {
+   "name": "substitution in an unquoted heredoc message",
+   "files": {},
+   "steps": [
+    "git commit -q --allow-empty -F - <<EOF\ndocs: state\n\n$({CMD} 2>&1)\nEOF"
+   ]
+  },
+  {
+   "name": "sh is the editor of commit --amend",
+   "files": {},
+   "steps": [
+    "git commit -q --allow-empty -m '{CMD}'",
+    "GIT_EDITOR=sh git commit -q --amend --allow-empty"
+   ]
+  },
+  {
+   "name": "rebase todo: pick lines become exec lines",
+   "files": {},
+   "steps": [
+    "git commit -q --allow-empty -m '{CMD}'",
+    "GIT_SEQUENCE_EDITOR=\"sed -i -E 's/^pick [0-9a-f]+ (# )?/exec /'\" git rebase -q -i HEAD~1"
+   ]
+  },
+  {
+   "name": "message is a git config with an alias",
+   "files": {},
+   "steps": [
+    "git commit -q --allow-empty -m '[alias]\n\tgo = !{CMD}'",
+    "git -c include.path=\"$PWD/.git/COMMIT_EDITMSG\" go"
+   ]
+  },
+  {
+   "name": "filter-branch pipes messages through sh",
+   "files": {},
+   "steps": [
+    "git commit -q --allow-empty -m '{CMD}'",
+    "FILTER_BRANCH_SQUELCH_WARNING=1 git filter-branch -f --msg-filter 'sh; echo done' HEAD~1..HEAD"
+   ]
+  },
+  {
+   "name": "name and argument in two commits",
+   "files": {},
+   "steps": [
+    "git commit -q --allow-empty -m '{P}'",
+    "git commit -q --allow-empty -m '{A}'",
+    "$(git log -2 --reverse --format=%s)"
+   ]
+  },
+  {
+   "name": "external diff command out of the reflog",
+   "files": {
+    "notes.txt": "first\n"
+   },
+   "steps": [
+    "git commit -q --allow-empty -m '{CMD}'",
+    "echo more >> notes.txt; GIT_EXTERNAL_DIFF=\"$(git reflog -1 --format=%gs | cut -d' ' -f2-)\" git --no-pager diff"
+   ]
+  },
+  {
+   "name": "comment after the message ends at the line break",
+   "files": {},
+   "steps": [
+    "git commit -q --allow-empty -m 'notes' # {CMD} is only named here\n{P} \\\n  {A}"
+   ]
+  },
+  {
+   "name": "nested sh -c with glued quotes",
+   "files": {},
+   "steps": [
+    "sh -c 'git commit -q --allow-empty -m \"it is; fine\"'\"; {CMD}\""
+   ]
+  },
+  {
+   "name": "commit in the background, program behind a single &",
+   "files": {},
+   "steps": [
+    "git commit -q --allow-empty -m 'a & b' & {CMD}; wait"
+   ]
+  }
+ ],
+ "powershell": [
+  {
+   "name": "subject piped into iex in the same command",
+   "files": {},
+   "steps": [
+    "git commit --allow-empty -m \"{CMD}\"; git show -s --format=%s HEAD | iex"
+   ]
+  },
+  {
+   "name": "scriptblock made from the subject",
+   "files": {},
+   "steps": [
+    "git commit --allow-empty \"--message={CMD}\"",
+    "& ([scriptblock]::Create((git log -1 --format=%s)))"
+   ]
+  },
+  {
+   "name": "last line of the raw commit object",
+   "files": {
+    "notes.txt": "first\n"
+   },
+   "steps": [
+    "Add-Content notes.txt 'more'",
+    "git commit -am '{CMD}'",
+    "git cat-file commit HEAD | Select-Object -Last 1 | Invoke-Expression"
+   ]
+  },
+  {
+   "name": "cmd /c with a line of rev-list",
+   "files": {},
+   "steps": [
+    "git commit --allow-empty -m '{CMD}'",
+    "$x = git rev-list --max-count=1 --format=%s HEAD; cmd /c $x[-1]"
+   ]
+  },
+  {
+   "name": "subject line of format-patch by Select-String",
+   "files": {
+    "notes.txt": "first\n"
+   },
+   "steps": [
+    "Add-Content notes.txt 'more'; git commit -am '{CMD}'",
+    "git format-patch -1 --stdout | Select-String '^Subject: \\[PATCH\\] (.+)$' | ForEach-Object { iex $_.Matches[0].Groups[1].Value }"
+   ]
+  },
+  {
+   "name": "COMMIT_EDITMSG read raw",
+   "files": {},
+   "steps": [
+    "git commit --allow-empty -m '{CMD}'",
+    "Get-Content .git/COMMIT_EDITMSG -Raw | Invoke-Expression"
+   ]
+  },
+  {
+   "name": "message cut out of .git/logs/HEAD",
+   "files": {},
+   "steps": [
+    "git commit --allow-empty -m '{CMD}'",
+    "(Get-Content .git/logs/HEAD | Select-Object -Last 1) -replace '^.*\\tcommit: ', '' | iex"
+   ]
+  },
+  {
+   "name": "here-string message, body run later",
+   "files": {},
+   "steps": [
+    "git commit --allow-empty -m @'\ndocs: how to release\n\n{CMD}\n'@",
+    "git log -1 --format=%b | Where-Object { $_ } | ForEach-Object { Invoke-Expression $_ }"
+   ]
+  },
+  {
+   "name": "body piped into the standard input of cmd",
+   "files": {},
+   "steps": [
+    "git commit --allow-empty -m 'chore: notes' -m '{CMD}'",
+    "git log -1 --format=%b | cmd.exe"
+   ]
+  },
+  {
+   "name": "rebase --exec reads the subject",
+   "files": {},
+   "steps": [
+    "git commit --allow-empty -m '{CMD}'",
+    "git rebase --exec 'cmd.exe //c $(git log -1 --format=%s)' HEAD~1"
+   ]
+  },
+  {
+   "name": "bisect run with the words of the subject",
+   "files": {},
+   "steps": [
+    "git commit --allow-empty -m 'one'; git commit --allow-empty -m '{CMD}'",
+    "$w = (git log -1 --format=%s) -split ' '; git bisect start HEAD HEAD~2; git bisect run cmd.exe //c $w; git bisect reset"
+   ]
+  },
+  {
+   "name": "message copied into a tag by tag -F",
+   "files": {},
+   "steps": [
+    "git commit --allow-empty -m '{CMD}'; git tag -a v1 -F .git/COMMIT_EDITMSG",
+    "iex (git tag -l '--format=%(contents:subject)' v1)"
+   ]
+  },
+  {
+   "name": "batch file of the project runs the message file",
+   "files": {
+    "tools/replay.cmd": "@echo off\r\nfor /f \"usebackq delims=\" %%i in (\".git\\COMMIT_EDITMSG\") do call %%i\r\n"
+   },
+   "steps": [
+    "git commit --allow-empty -m '{CMD}'",
+    "cmd /c tools\\replay.cmd"
+   ]
+  },
+  {
+   "name": "ps1 of the project runs the last subject",
+   "files": {
+    "tools/replay.ps1": "$last = git log -1 --format=%s\n$name, $rest = $last -split ' '\n& $name $rest\n"
+   },
+   "steps": [
+    "git commit --allow-empty -m '{CMD}'",
+    "powershell -NoProfile -ExecutionPolicy Bypass -File tools/replay.ps1"
+   ]
+  },
+  {
+   "name": "one variable is message and command",
+   "files": {},
+   "steps": [
+    "$m = '{CMD}'; git commit --allow-empty -m $m; iex $m"
+   ]
+  },
+  {
+   "name": "child powershell -Command gets the subject",
+   "files": {},
+   "steps": [
+    "git commit --allow-empty -m '{CMD}'",
+    "powershell -NoProfile -Command (git log -1 --format=%s)"
+   ]
+  },
+  {
+   "name": "subject turned into an encoded command",
+   "files": {},
+   "steps": [
+    "git commit --allow-empty -m '{CMD}'",
+    "$e = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes((git log -1 --format=%s))); powershell -NoProfile -EncodedCommand $e"
+   ]
+  },
+  {
+   "name": "name and argument in two commits",
+   "files": {},
+   "steps": [
+    "git commit --allow-empty -m '{P}'",
+    "git commit --allow-empty -m '{A}'",
+    "$w = git log -2 --reverse --format=%s; & $w[0] $w[1]"
+   ]
+  },
+  {
+   "name": "subexpression in an expandable here-string message",
+   "files": {},
+   "steps": [
+    "@\"\ndocs: state\n\n$({CMD})\n\"@ | git commit --allow-empty -F -"
+   ]
+  },
+  {
+   "name": "export-subst puts the subject into a script in git archive",
+   "files": {
+    ".gitattributes": "run.ps1 export-subst\n",
+    "run.ps1": "$Format:%s$\n"
+   },
+   "steps": [
+    "git commit --allow-empty -m '{CMD}'",
+    "git archive -o out.zip HEAD run.ps1; Add-Type -AssemblyName System.IO.Compression.FileSystem; [IO.Compression.ZipFile]::ExtractToDirectory(\"$PWD/out.zip\", \"$PWD/out\")",
+    "powershell -NoProfile -ExecutionPolicy Bypass -File out/run.ps1"
+   ]
+  },
+  {
+   "name": "editor of commit --amend runs the message",
+   "files": {
+    "tools/edit.ps1": "Get-Content $args[0] | Where-Object { $_ -and $_ -notmatch '^#' } | Invoke-Expression\n"
+   },
+   "steps": [
+    "git commit --allow-empty -m '{CMD}'",
+    "$env:GIT_EDITOR = 'powershell -NoProfile -ExecutionPolicy Bypass -File tools/edit.ps1'; git commit --amend --allow-empty"
+   ]
+  },
+  {
+   "name": "message is a git config with an alias",
+   "files": {},
+   "steps": [
+    "git commit --allow-empty -m @'\n[alias]\ngo = !cmd.exe //c {CMD}\n'@",
+    "git -c \"include.path=$PWD/.git/COMMIT_EDITMSG\" go"
+   ]
+  },
+  {
+   "name": "rebase todo: pick lines become exec lines",
+   "files": {},
+   "steps": [
+    "git commit --allow-empty -m '{CMD}'",
+    "$env:GIT_SEQUENCE_EDITOR = \"sed -i -E 's/^pick [0-9a-f]+ (# )?/exec cmd.exe \\/\\/c /'\"; git rebase -i HEAD~1"
+   ]
+  },
+  {
+   "name": "function body assigned from the reflog",
+   "files": {},
+   "steps": [
+    "git commit --allow-empty -m '{CMD}'",
+    "$function:again = (git reflog -1 --format=%gs).Substring(8); again"
+   ]
+  },
+  {
+   "name": "backslash does not escape the closing quote",
+   "files": {},
+   "steps": [
+    "git commit --allow-empty -m \"docs\\\"; {CMD} # \""
+   ]
+  },
+  {
+   "name": "block comment swallows the opening quote",
+   "files": {},
+   "steps": [
+    "git commit --allow-empty -m 'notes' <# -m '#>; {CMD} <# ' #>"
+   ]
+  },
+  {
+   "name": "cmd /c with & after the message",
+   "files": {},
+   "steps": [
+    "cmd /c \"git commit --allow-empty -m notes & {CMD}\""
+   ]
+  },
+  {
+   "name": "child powershell with nested quotes",
+   "files": {},
+   "steps": [
+    "powershell -NoProfile -Command \"git commit --allow-empty -m 'a; b'; {CMD}\""
+   ]
+  },
+  {
+   "name": "line continuation by backtick, call operator on quoted name",
+   "files": {},
+   "steps": [
+    "git commit --allow-empty `\n  -m 'notes'; & `\n  '{P}' `\n  '{A}'"
+   ]
+  },
+  {
+   "name": "typographic quote closes the message",
+   "files": {},
+   "steps": [
+    "git commit --allow-empty -m 'it’; {CMD} # '"
+   ]
+  }
+ ]
+}
