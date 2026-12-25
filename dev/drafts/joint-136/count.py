@@ -55,7 +55,7 @@ def main():
     if kind == "count":      # what is counted is what the plan on main says
         for n, p in want.items():
             f = [x for x in git("ls-tree", "-r", "--name-only", "origin/main", "evals/analysis/experiments/").split("\n") if re.search(rf"/E{n}-[^/]*\.md$", x)]; assert len(f) == 1, f"{n}: no plan on origin/main"
-            plan = git("show", f"origin/main:{f[0]}"); gone = [x for x in (p["r"], p.get("before", V), V, *seeds[n]) if x not in plan]; assert not gone, f"{n}: its plan on origin/main does not name {gone}"; assert "## Result" not in plan, f"{n}: its plan has a result"
+            plan = git("show", f"origin/main:{f[0]}"); gone = [x for x in (p["r"], p.get("before", V), V, *seeds[n]) if x not in plan]; assert not gone, f"{n}: its plan on origin/main does not name {gone}"; assert "## Result" not in plan, f"{n}: its plan has a result"; assert not re.search(r"@@[A-Z]+\d+@@", plan), f"{n}: something is still to be written in its plan"
     text = git("show", f"HEAD:{Y}") + "\n" + "".join(filled(n, p, seeds[n], "counted" if kind == "count" else "trial") for n, p in want.items()); check(text, want, seeds)
     git("worktree", "add", "-q", "--detach", str(to), "HEAD"); (to / Y).write_text(text, encoding="utf-8")
     (to / HERE / "pieces.json").write_text(json.dumps({"branch": branch, "kind": "count" if kind == "count" else "rehearsal", "pieces": {n: {"draft": p["draft"], "seeds": " ".join(seeds[n]), "args": p.get("args", "").format(spaces=" ".join(seeds[n])).split(), "env": p.get("env", {}), "ends": p.get("ends", "ALL HOLD")} for n, p in want.items()}}, indent=1) + "\n", encoding="utf-8")
