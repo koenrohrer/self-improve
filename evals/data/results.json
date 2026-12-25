@@ -15107,6 +15107,39 @@
    },
    "started_again": 0,
    "decision": "more in the next repo, no difference shown for corrections; nothing changed"
+  },
+  "E310": {
+   "question": "does Haiku keep more lasting instructions when the hook asks about every task with a second sentence, without saving more of what should not be kept",
+   "sessions": 72,
+   "turns": 504,
+   "plugin": "0.2.136",
+   "models": [
+    "Claude Haiku 5.5"
+   ],
+   "kept": {
+    "as released": 115,
+    "with the change": 138,
+    "of": 144
+   },
+   "pairs": {
+    "more": 19,
+    "fewer": 1,
+    "of": 36,
+    "p": 3.4e-05
+   },
+   "wrong_saves": {
+    "as released": 1,
+    "with the change": 5,
+    "of": 72
+   },
+   "talk_without_a_save": {
+    "as released": 0,
+    "with the change": 0,
+    "of": 72
+   },
+   "readers_differ": 0,
+   "started_again": 0,
+   "decision": "not released: 4 more wrong saves, at most 3 allowed; next is what the task itself writes into the repo"
   }
  }
 }
