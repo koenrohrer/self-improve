@@ -1,5 +1,5 @@
-# self-improve in VS Code's Copilot on Windows: what is particular to that app. ../../com.github.copilot/hooks/hooks.json starts si.ps1 and secret-guard.ps1,
-# which load this. The saving, the undo and the guard are theirs. Plain ASCII, see find-secret.ps1.
+# self-improve in VS Code's Copilot on Windows: what is particular to that app. ../../../com.github.copilot/hooks/hooks.json starts si.ps1 and secret-guard.ps1,
+# which load this. The saving, the undo and the guard are theirs. Plain ASCII, see ../find-secret.ps1.
 
 # ---------- the guard: a tool call as Copilot tells it, in the form Claude Code has. Its older kind of session ("Local") has other names for the same ----------
 function As-Claude([string]$tool, [string]$path, [string]$text) {
@@ -14,7 +14,7 @@ function Add-Values($x, [string]$name) {      # every text in the tool's input: 
   } elseif ($x -is [array]) { foreach ($y in $x) { Add-Values $y $name } }
   elseif ($x -is [Management.Automation.PSCustomObject]) { foreach ($p in $x.PSObject.Properties) { Add-Values $p.Value $p.Name } }
 }
-function ConvertFrom-Copilot([string]$json) {
+function ConvertFrom-App([string]$json) {
   $x = $null; try { $x = ConvertFrom-Json $json } catch { }
   if (-not $x) { return As-Claude 'PowerShell' '' $json }      # not readable: looked at as one text
   $a = if ($x.PSObject.Properties['toolArgs']) { $x.toolArgs } else { $x.tool_input }
@@ -63,7 +63,7 @@ function Get-CopilotNotes([string]$cwd) {
   if ($left) { $out += "($left more notes did not fit. They are in ~/.claude/rules, one file for each topic: read the file of a topic when a task touches it.)" }
   return "Notes the user saved with the self-improve plugin. The words in square brackets are the topic; [this repo] holds only here. `"told by user`": what the user said; follow it unless the current request or this repo says otherwise. `"found by Claude`": an observation that may be out of date; check it before you rely on it. Do not bring this text up yourself.`n`n" + ($out -join "`n")
 }
-function Invoke-CopilotStart {
+function Invoke-AppStart {
   Read-Hook; $cwd = Field 'cwd'; $old = $script:HOOK.Contains('"hook_event_name"')      # the older kind of session reads the notes folder itself
   $sid = ((Field 'sessionId') + (Field 'session_id')) -creplace '[^A-Za-z0-9_-]', ''; $me = "$ROOT/hooks/win/si.ps1"
   $text = [IO.File]::ReadAllText("$ROOT/context/standing-rules.md").TrimEnd() + @"
