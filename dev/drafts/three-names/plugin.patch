@@ -1,0 +1,33 @@
+--- plugin/hooks/lib/prompt.sh
++++ plugin/hooks/lib/prompt.sh
+@@ -424,7 +424,7 @@
+   shopt -u nocasematch
+ 
+   # Notes that are not loaded: when the request is about such a topic (lib/related.sh), say where its file is.
+-  local kline kname kwords knames=() flat2="" came=""                 # came: the topics this request is about, for the track record (lib/track.sh)
++  local kline kname kwords knames=() near=() flat2="" came=""                 # came: the topics this request is about, for the track record (lib/track.sh)
+   if [ "$unread" = 0 ] && [ -f "$COLD/.keys" ]; then
+     flat_words; cold_fit
+     for kname in "${knames[@]}"; do
+@@ -495,6 +495,7 @@
+     # sentence did (experiment 42: 6 of 6 against 0 of 6); on the full level it changed nothing, so it is not said there.
+     if [ "$cold_quiet" = 1 ] && [ -z "$extra" ]; then
+       line="self-improve: Some of your saved notes are not loaded in this session: the index in your rules lists their topics. If this request is about one of them, pick that topic from the index and read its one file before you act; do not search the notes folder. Its notes hold like your other notes."
++      [ "${#near[@]}" = 0 ] || { printf -v kname ', %s' "${near[@]}"; line+=" Nearest by their words, and perhaps none of them fits: ${kname#, }."; }
+     fi
+     quiet_was=1
+   fi
+--- plugin/hooks/lib/related.sh
++++ plugin/hooks/lib/related.sh
+@@ -64,6 +64,11 @@
+     done
+   done
+   for n in "${!at[@]}"; do [ "${at[$n]}" -ge 60 ] && fits+="${names[$n]}:${at[$n]} "; done
++  # near: the up to three topics with most points, half of the 100 at least. The hook gives them where it can name none
++  for c in 1 2 3; do
++    v=49; w=""; for n in "${!at[@]}"; do [ "${at[$n]}" -gt "$v" ] && [[ " ${near[*]} " != *" ${names[$n]} "* ]] && { v="${at[$n]}"; w="${names[$n]}"; }; done
++    [ -n "$w" ] || break; near+=("$w")
++  done
+ }
+ 
+ # For the track record (lib/track.sh); here, so that a request does not have to read that part
