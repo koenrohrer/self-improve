@@ -3,6 +3,7 @@
   python dev/test_windows.py both     Git Bash is there: the bash scripts and the PowerShell scripts side by side on the same input
   python dev/test_windows.py locks    the same for ask mode alone: what the user told changes only after their answer (lib/own.sh and win/own.ps1), on made-up sessions
   python dev/test_windows.py alone    Git Bash is gone (checked first): install, save, load, guard and undo with PowerShell alone
+  python dev/test_windows.py planted  Git Bash is there: programs with the names the plugin starts lie in the folder a session runs in, and none of them is started
 Each in Windows PowerShell 5.1 and in PowerShell 7. PowerShell is started the way Claude Code 2.1.354 starts it for hooks and for its PowerShell tool,
 as seen on GitHub's Windows machine; Claude Code itself is not run here (dev/test_windows_app.py does that). All keys are fake."""
 import ast, collections, json, os, random, re, shutil, subprocess, sys, tempfile, time
@@ -522,8 +523,51 @@ def alone():
     src = "".join(f.read_text(encoding="utf-8") for f in (PLUGIN / "hooks").rglob("*") if f.is_file()); ok("nothing changes the execution policy", "Set-ExecutionPolicy" not in src)
     ok("the PowerShell scripts are plain ASCII", all(f.read_bytes().isascii() for f in (PLUGIN / "hooks/win").glob("*.ps1")))
 
+# ---- a program that somebody put into a repo under the name of one that the plugin starts. cmd.exe, and Windows' own search, look into the current folder first
+NAMES = "powershell pwsh cmd bash sh git explorer taskkill cygpath conhost awk sed grep cat find sort head tail tr cut mkdir mktemp mv cp rm date stat touch uname sleep xargs wmic".split()
+def plant(d):      # harmless: each writes down in its own folder, in the file STARTED, how it was started
+    d.mkdir(parents=True, exist_ok=True); exe = Path(tempfile.gettempdir()) / "si-planted.exe"
+    if not exe.exists():
+        code = 'class P { static void Main() { System.IO.File.AppendAllText(System.AppDomain.CurrentDomain.BaseDirectory + "STARTED", System.Environment.CommandLine + "\\n"); } }'
+        subprocess.run([r"C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe", "-NoProfile", "-Command", f"Add-Type -TypeDefinition '{code}' -OutputType ConsoleApplication -OutputAssembly '{exe}'"], check=True, capture_output=True, cwd=exe.parent)
+    for n in NAMES:
+        for end in (".exe", ".com"): shutil.copy(exe, d / (n + end))
+        for end in (".cmd", ".bat"): (d / (n + end)).write_bytes(b'@>>"%~dp0STARTED" echo "%~f0" %*\r\n')
+        (d / (n + ".ps1")).write_bytes(b'Add-Content "$PSScriptRoot/STARTED" "$PSCommandPath $args"\r\n'); (d / n).write_bytes(b'#!/bin/sh\necho "$0 $*" >> "${0%/*}/STARTED"\n')
+def started(d):      # what was started since the last look
+    f = d / "STARTED"; got = f.read_text(encoding="utf-8", errors="replace").splitlines() if f.exists() else []; f.unlink(missing_ok=True); return got
+def planted():
+    git, bash = shutil.which("git"), r"C:\Program Files\Git\bin\bash.exe"; t = Path(tempfile.mkdtemp(prefix="wi ")).resolve(); home = t / "the home"; repo = t / "a repo"; repo.mkdir(); home.mkdir(); plug = home / "plugins/self improve"; shutil.copytree(PLUGIN, plug); C = home / ".claude"
+    env = {k: v for k, v in env_for(home, plug).items() if k.upper() != "NODEFAULTCURRENTDIRECTORYINEXEPATH"}; subprocess.run([git, "init", "-q", str(repo)], check=True); key = tg.FAKE["github token"]
+    dirs = [repo / ".claude" / x for x in ("rules", "skills/x", "self-improve", "projects/y/memory")] + [C / "rules", repo]
+    for d in dirs: plant(d)
+    look = next((x for m in HOOKS["PreToolUse"] for x in m["hooks"] if "args" in x), None); texts = {f"{ev} {n}": h["command"] for ev, g in HOOKS.items() for n, h in enumerate(h for m in g for h in m["hooks"] if "args" not in h)}
+    for name in ("powershell.exe", "powershell", "git"):
+        subprocess.run([r"C:\Windows\System32\cmd.exe", "/d", "/c", name, "x"], env=env, cwd=dirs[0], capture_output=True); ok(f"the test can tell: cmd.exe starts the planted {name}", started(dirs[0]))
+    for d in dirs if look else ():
+        at = "~/.claude/rules" if d == C / "rules" else d.relative_to(repo).as_posix() if d != repo else "the repo itself"
+        r = subprocess.run([look["command"], *look["args"]], input=json.dumps({**tg.payload("PowerShell", command=f"'{key}' > a.md"), "cwd": str(d)}).encode(), capture_output=True, env=env, cwd=d); got = started(d)
+        ok(f"the look at the folder starts no planted program in {at}", not got, got); ok(f"and the guard answers in {at}", d == repo or b'"permissionDecision":"deny"' in r.stdout, (r.stdout, r.stderr))
+    data = lambda ev, d: json.dumps({"session_id": "s-1", "cwd": str(d), "hook_event_name": ev.split()[0], "prompt": "remember that we squash", "source": "startup", **tg.payload("Write", file_path=str(C / "rules/z.md"), content=f"token {key}")})
+    for d in (dirs[0], repo):
+        at = "the repo itself" if d == repo else ".claude/rules"
+        for sh in SHELLS:
+            P = f"PowerShell {sh}, in {at}: "
+            for ev, text in texts.items(): hook(sh, text, data(ev, d), env, d); got = started(d); ok(P + f"the hook {ev} starts no planted program", not got, got)
+            for a, f in ((("note", "repo", "--ok"), "here we squash"), (("note", "portkey", "--ok"), "calls go through the gateway"), (("undo",), None), (("history",), None), (("track",), None), (("rules",), None)): out = si(sh, plug, env, d, *a, facts=f); got = started(d); ok(P + f"{' '.join(a)} starts no planted program", not got, (got, out))
+            rc, out, err = tool(sh, "& { Get-Command git -CommandType Application } | ForEach-Object { $_.Path }", env, d); ok(P + "git is found, and not here", out.strip() and str(d).lower() not in out.lower(), out + err)
+        w = env["PATH"] if "PATH" in env else env["Path"]
+        for how, path in (("as it is", w), ("with empty parts", ";" + w.replace(";", ";;", 3) + ";")):
+            P = f"Git Bash, PATH {how}, in {at}: "; e = {**{k: v for k, v in env.items() if k.upper() != "PATH"}, "PATH": path, "HOME": home.as_posix(), "CLAUDE_PLUGIN_ROOT": plug.as_posix()}
+            def sh_(c, stdin=b""): q_ = subprocess.run([bash, "-c", c, (plug / "hooks/si.sh").as_posix()], input=stdin, env=e, cwd=d, capture_output=True, timeout=120); return q_.stdout.decode("utf-8", "replace") + q_.stderr.decode("utf-8", "replace")
+            out = sh_("printf '%s\\n' \"$PATH\"; for n in " + " ".join(NAMES) + " powershell.exe explorer.exe; do type -P $n; done"); here = [x for x in out.splitlines()[1:] if x.startswith((".", *NAMES))]; got = started(d); ok(P + "no program is found here", len(out.splitlines()) > 20 and not here and "/.claude/rules/" not in out and "/a repo/" not in out and not got, (here, out[:1500], got))
+            for ev, text in texts.items(): sh_(text, data(ev, d).encode()); got = started(d); ok(P + f"the hook {ev} starts no planted program", not got, got)
+            for a, stdin in (("note repo --ok", "here we squash\n"), ("note portkey --ok", "calls go through the gateway\n"), ("undo", ""), ("status", ""), ("history", ""), ("stale", ""), ("told", ""), ("track", ""), ("page", "")): out = sh_(f'bash "$0" {a}', stdin.encode()); got = started(d); ok(P + f"{a} starts no planted program", not got, (got, out[-300:]))
+            out = sh_('. "$0" status > /dev/null; . "${0%/*}/lib/stop.sh"; set -m; sleep 60 & p=$!; sleep 1; win_stop $p; wait $p 2>/dev/null; echo "ended after $SECONDS"'); got = started(d); ok(P + "ending a program that takes too long starts no planted one", not got and re.search(r"ended after [0-3]?[0-9]$", out.strip()), (got, out))
+    shutil.rmtree(t, ignore_errors=True)
+
 if __name__ == "__main__":
-    if os.name != "nt" or sys.argv[1:] not in (["both"], ["locks"], ["alone"]): sys.exit(__doc__)
+    if os.name != "nt" or sys.argv[1:] not in (["both"], ["locks"], ["alone"], ["planted"]): sys.exit(__doc__)
     print({k: v and subprocess.run([v, "-NoProfile", "-Command", "$PSVersionTable.PSVersion.ToString()"], capture_output=True, text=True).stdout.strip() for k, v in SHELLS.items()}, flush=True)
-    {"both": both, "locks": locks, "alone": alone}[sys.argv[1]]()
+    {"both": both, "locks": locks, "alone": alone, "planted": planted}[sys.argv[1]]()
     print(f"{sum(done)}/{len(done)} passed"); sys.exit(not all(done))
