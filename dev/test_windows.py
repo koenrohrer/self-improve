@@ -4,7 +4,7 @@
   python dev/test_windows.py locks    the same for ask mode alone: what the user told changes only after their answer (lib/own.sh and win/own.ps1), on made-up sessions
   python dev/test_windows.py alone    Git Bash is gone (checked first): install, save, load, guard and undo with PowerShell alone
   python dev/test_windows.py planted  Git Bash is there: programs with the names the plugin starts lie in the folder a session runs in, and none of them is started
-Each in Windows PowerShell 5.1 and in PowerShell 7. PowerShell is started the way Claude Code 2.1.354 starts it for hooks and for its PowerShell tool,
+Each in Windows PowerShell 5.1 and in PowerShell 7, or in the one that is named behind it (both 5.1). PowerShell is started the way Claude Code 2.1.354 starts it for hooks and for its PowerShell tool,
 as seen on GitHub's Windows machine; Claude Code itself is not run here (dev/test_windows_app.py does that). All keys are fake."""
 import ast, collections, json, os, random, re, shutil, subprocess, sys, tempfile, time
 from concurrent.futures import ThreadPoolExecutor
@@ -573,7 +573,8 @@ def planted():
     shutil.rmtree(t, ignore_errors=True)
 
 if __name__ == "__main__":
-    if os.name != "nt" or sys.argv[1:] not in (["both"], ["locks"], ["alone"], ["planted"]): sys.exit(__doc__)
+    if os.name != "nt" or sys.argv[1:2] not in (["both"], ["locks"], ["alone"], ["planted"]) or not set(sys.argv[2:]) <= set(SHELLS): sys.exit(__doc__)
+    if sys.argv[2:]: SHELLS = {k: SHELLS[k] for k in sys.argv[2:]}
     print({k: v and subprocess.run([v, "-NoProfile", "-Command", "$PSVersionTable.PSVersion.ToString()"], capture_output=True, text=True).stdout.strip() for k, v in SHELLS.items()}, flush=True)
     {"both": both, "locks": locks, "alone": alone, "planted": planted}[sys.argv[1]]()
     print(f"{sum(done)}/{len(done)} passed"); sys.exit(not all(done))

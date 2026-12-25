@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Tests for hooks/lib/sync.sh: the same notes on more than one computer. Run: python3 dev/test_sync.py [words of a section]
+--shard 2/5 runs the second of five parts of the sections, for five machines side by side; together the parts are always all of it.
 Made-up homes in the temp folder, with a folder, two copies of a folder or a bare git repo between them. Nothing leaves this machine.
 SYNC_SERIES (100) random series, SYNC_SEED (1) to start from."""
 import http.server, json, os, random, re, shutil, signal, socket, subprocess, sys, tempfile, threading, time
@@ -12,7 +13,8 @@ PLUGIN = Path(__file__).resolve().parent.parent / "plugin"
 HEAD = "<!-- managed by self-improve -->\n"
 FACT = re.compile(r"^- .*\(.*20\d\d-\d\d.*, (told by user|found by Claude).*\)")
 results = []
-ONLY = [w.lower() for w in sys.argv[1:]]
+SHARD, WHOLE = map(int, sys.argv.pop(sys.argv.index("--shard") + 1).split("/")) if "--shard" in sys.argv else (1, 1)
+ONLY = [w.lower() for w in sys.argv[1:] if w != "--shard"]
 def ok(name, cond, detail=""):
     results.append((name, bool(cond), str(detail)))
     if not cond: print("FAIL", name, "\n    ", str(detail)[:1500], flush=True)
@@ -180,6 +182,7 @@ WAYS = ["folder", "git"]
 def whole():
     """The random series, which use every core, then all other sections side by side: one after the other they take 14 minutes on Windows."""
     names = re.findall(r'if section\("(.*?)"\)', Path(__file__).read_text(encoding="utf-8")) + [f"hard cases, {w}" for w in WAYS]; good = every = 0; bad = []
+    names = names[SHARD - 1::WHOLE]
     def one(name): return name, subprocess.run([sys.executable, "-B", __file__, name], capture_output=True, text=True, encoding="utf-8", errors="replace", env={**os.environ, "PYTHONUTF8": "1"})
     with ThreadPoolExecutor(4) as ex:
         for name, q in [one(names[0]), *ex.map(one, names[1:])]:
