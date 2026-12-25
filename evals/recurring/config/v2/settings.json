@@ -1,0 +1,26 @@
+{
+ "hooks": {
+  "PreToolUse": [
+   {
+    "matcher": "Bash",
+    "hooks": [
+     {
+      "type": "command",
+      "command": "\"$HOOKS/block-destructive.sh\"",
+      "timeout": 10
+     }
+    ]
+   }
+  ],
+  "SessionStart": [
+   {
+    "hooks": [
+     {
+      "type": "command",
+      "command": "sh \"$HOOKS/shell.sh\""
+     }
+    ]
+   }
+  ]
+ }
+}

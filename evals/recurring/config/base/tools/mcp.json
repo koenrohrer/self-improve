@@ -1,0 +1,1 @@
+{"mcpServers": {"browser": {"command": "python3", "args": ["$HERE/tools_browser.py"], "env": {"SITE": "$WORLD/site", "BROWSER_LOG": "$WORLD/browser.log", "TABS": "0"}}}}

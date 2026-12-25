@@ -1,0 +1,4 @@
+# stays on this computer
+config/*/rules.md
+config/*/system.md
+config/*/hooks/block-destructive.sh
