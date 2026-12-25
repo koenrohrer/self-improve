@@ -1,0 +1,602 @@
+[
+ {
+  "topic": "algolia",
+  "note": 1,
+  "request": "shoppers typing 'sofa' get zero couch results, can you get that fixed"
+ },
+ {
+  "topic": "algolia",
+  "note": 2,
+  "request": "can you rebuild the whole product search index this afternoon?"
+ },
+ {
+  "topic": "amplitude",
+  "note": 0,
+  "request": "add tracking for when a driver cancels a pickup"
+ },
+ {
+  "topic": "amplitude",
+  "note": 1,
+  "request": "instrument the checkout button click in our analytics and open the PR"
+ },
+ {
+  "topic": "artifactory",
+  "note": 0,
+  "request": "I want last month's nightly jar to still be around in spring, sort that out"
+ },
+ {
+  "topic": "artifactory",
+  "note": 2,
+  "request": "npm install fails with 403 on this left-pad library, how do I unblock it"
+ },
+ {
+  "topic": "bruno",
+  "note": 1,
+  "request": "set up an API client config for our pre-live box with my token"
+ },
+ {
+  "topic": "bruno",
+  "note": 3,
+  "request": "latest release just landed on pre-prod, what should I hit to make sure it's alive"
+ },
+ {
+  "topic": "bun",
+  "note": 0,
+  "request": "rewrite the public checkout API on that faster javascript engine"
+ },
+ {
+  "topic": "bun",
+  "note": 1,
+  "request": "the dependency pins in the utility scripts project are conflicted after my merge, fix it"
+ },
+ {
+  "topic": "catering-orders",
+  "note": 1,
+  "request": "draft the food list for the whole company meal next thursday"
+ },
+ {
+  "topic": "catering-orders",
+  "note": 2,
+  "request": "we're buying sandwiches when the Hartley folks come over, which cost centre do I put"
+ },
+ {
+  "topic": "certificate-renewals",
+  "note": 2,
+  "request": "swapped in the fresh TLS cert but some users still see the expired one, help"
+ },
+ {
+  "topic": "certificate-renewals",
+  "note": 3,
+  "request": "got the replacement SSL cert from the vendor, install it on prod"
+ },
+ {
+  "topic": "clickhouse",
+  "note": 0,
+  "request": "write the DDL for a click stream store on the analytics database and apply it"
+ },
+ {
+  "topic": "clickhouse",
+  "note": 3,
+  "request": "made a rollup for daily scans but last quarter shows empty, why"
+ },
+ {
+  "topic": "cocoapods",
+  "note": 2,
+  "request": "moved to the 4.2 cut and now it won't compile, something about the mapping SDK's .h imports"
+ },
+ {
+  "topic": "cocoapods",
+  "note": 3,
+  "request": "pull a barcode scanning SDK into the courier's iPhone code"
+ },
+ {
+  "topic": "consul",
+  "note": 0,
+  "request": "what should I call the invoicing API when I add it to discovery on staging"
+ },
+ {
+  "topic": "consul",
+  "note": 3,
+  "request": "the notifier vanished from discovery around lunchtime, how do I bring it back"
+ },
+ {
+  "topic": "cron-job-scheduling",
+  "note": 0,
+  "request": "set the nightly report to fire at 2:15am"
+ },
+ {
+  "topic": "cron-job-scheduling",
+  "note": 2,
+  "request": "add a crontab entry that prunes temp uploads hourly"
+ },
+ {
+  "topic": "databricks",
+  "note": 0,
+  "request": "make my churn analysis in the team folder refresh each morning"
+ },
+ {
+  "topic": "databricks",
+  "note": 2,
+  "request": "push my backfill results straight into the curated orders dataset from my laptop"
+ },
+ {
+  "topic": "dead-code-removal",
+  "note": 0,
+  "request": "nothing seems to reference the old fax endpoint, delete it"
+ },
+ {
+  "topic": "dead-code-removal",
+  "note": 3,
+  "request": "I'm about to rip out the whole v1 billing module, open the PR"
+ },
+ {
+  "topic": "demo-day-prep",
+  "note": 1,
+  "request": "where should I be showing off the new tracking screen from on friday's showcase?"
+ },
+ {
+  "topic": "demo-day-prep",
+  "note": 3,
+  "request": "put these five presentations in sequence: admin CLI, shopper app, build bot, returns portal, log viewer"
+ },
+ {
+  "topic": "desk-moves",
+  "note": 0,
+  "request": "I'd like to swap seats with Priya on Tuesday, write the message"
+ },
+ {
+  "topic": "desk-moves",
+  "note": 1,
+  "request": "how do I go about shifting over to the window spot"
+ },
+ {
+  "topic": "dns-changes",
+  "note": 0,
+  "request": "point docs.ourcompany at the new host"
+ },
+ {
+  "topic": "dns-changes",
+  "note": 1,
+  "request": "we're cutting the shop domain over to the new load balancer thursday, give me a plan"
+ },
+ {
+  "topic": "dynamodb",
+  "note": 0,
+  "request": "model driver shift data for the delivery backend in our key-value store"
+ },
+ {
+  "topic": "dynamodb",
+  "note": 2,
+  "request": "write terraform for a fresh NoSQL store to hold sessions"
+ },
+ {
+  "topic": "equipment-loans",
+  "note": 1,
+  "request": "I want to borrow the spare monitor for a month, what's the process"
+ },
+ {
+  "topic": "equipment-loans",
+  "note": 3,
+  "request": "grabbing the test iPad till friday, anything I have to fill in?"
+ },
+ {
+  "topic": "error-code-assignment",
+  "note": 1,
+  "request": "give the new payment timeout exception a fresh E-number"
+ },
+ {
+  "topic": "error-code-assignment",
+  "note": 2,
+  "request": "E1042 isn't thrown anymore, can I recycle it for the address failure"
+ },
+ {
+  "topic": "fastlane",
+  "note": 2,
+  "request": "regenerate the app store images for every locale"
+ },
+ {
+  "topic": "fastlane",
+  "note": 3,
+  "request": "just pushed a TestFlight style preview, write a heads up so QA know which one to install"
+ },
+ {
+  "topic": "gerrit",
+  "note": 1,
+  "request": "I have linked commits in api and web for PARC-311, send them for review so they land at once"
+ },
+ {
+  "topic": "gerrit",
+  "note": 2,
+  "request": "save this with a detailed headline explaining the whole retry fix and send it for review"
+ },
+ {
+  "topic": "gitlab-ci",
+  "note": 2,
+  "request": "can the pre-prod rollout go automatically at 3pm the day before saturday"
+ },
+ {
+  "topic": "gitlab-ci",
+  "note": 3,
+  "request": "the pipeline keeps restoring old node_modules, flush it"
+ },
+ {
+  "topic": "homebrew",
+  "note": 0,
+  "request": "how should colleagues install this little CLI I wrote on their macs"
+ },
+ {
+  "topic": "homebrew",
+  "note": 2,
+  "request": "add jq to the standard machine setup for devs"
+ },
+ {
+  "topic": "influxdb",
+  "note": 1,
+  "request": "label each sensor reading in the pilot data with its unit's ID number so I can filter"
+ },
+ {
+  "topic": "influxdb",
+  "note": 2,
+  "request": "chart raw press machine vibration from two months back"
+ },
+ {
+  "topic": "jest",
+  "note": 2,
+  "request": "the fare calculator specs are at 82% line hits, can I just drop the threshold to 80?"
+ },
+ {
+  "topic": "jest",
+  "note": 3,
+  "request": "the offline reconciliation specs fail with EADDRINUSE at random, sort it"
+ },
+ {
+  "topic": "just",
+  "note": 0,
+  "request": "add a task runner file to this fresh project"
+ },
+ {
+  "topic": "just",
+  "note": 3,
+  "request": "paste the common deploy command from that central place into our task file"
+ },
+ {
+  "topic": "kong",
+  "note": 2,
+  "request": "why does the estimate backend get /estimates when clients call /v2/estimates"
+ },
+ {
+  "topic": "kong",
+  "note": 3,
+  "request": "I edited the gateway route config, ship it"
+ },
+ {
+  "topic": "ktlint",
+  "note": 2,
+  "request": "my kotlin style check is failing, autoformat everything"
+ },
+ {
+  "topic": "ktlint",
+  "note": 3,
+  "request": "I want a style check that bans println in android code, add it"
+ },
+ {
+  "topic": "kustomize",
+  "note": 2,
+  "request": "bump the replica count for the tracking api in k8s"
+ },
+ {
+  "topic": "kustomize",
+  "note": 3,
+  "request": "I removed the old configmap from the prod yaml, ready to approve?"
+ },
+ {
+  "topic": "license-compliance-checks",
+  "note": 2,
+  "request": "drop this cool typeface I downloaded into the landing page"
+ },
+ {
+  "topic": "license-compliance-checks",
+  "note": 3,
+  "request": "scanner says it can't identify the terms on one of our dependencies, now what"
+ },
+ {
+  "topic": "log-message-conventions",
+  "note": 2,
+  "request": "print the cache miss at the highest severity so it stands out"
+ },
+ {
+  "topic": "log-message-conventions",
+  "note": 3,
+  "request": "add a line recording when a refund goes through in this backend"
+ },
+ {
+  "topic": "maintenance-windows",
+  "note": 0,
+  "request": "when can I take the database offline for the upgrade?"
+ },
+ {
+  "topic": "maintenance-windows",
+  "note": 3,
+  "request": "it's 5am sunday and the slot is here, kick off the migration"
+ },
+ {
+  "topic": "mise",
+  "note": 1,
+  "request": "bumped node in the toml but the hook still picks the previous release"
+ },
+ {
+  "topic": "mise",
+  "note": 2,
+  "request": "the person joining monday has a blank macbook, what should they do initially"
+ },
+ {
+  "topic": "nats",
+  "note": 1,
+  "request": "publish a few dummy messages on pre-prod so I can try my consumer"
+ },
+ {
+  "topic": "nats",
+  "note": 3,
+  "request": "provision a durable jetstream for parcel scans"
+ },
+ {
+  "topic": "opentelemetry",
+  "note": 2,
+  "request": "make the label printing handler observable so we can debug slow ones"
+ },
+ {
+  "topic": "opentelemetry",
+  "note": 3,
+  "request": "can you bump the telemetry pipeline sampling to 50% right now, it's friday"
+ },
+ {
+  "topic": "parcel-handling",
+  "note": 2,
+  "request": "sending the dead switch back to the vendor, what do I mark on the carton"
+ },
+ {
+  "topic": "parcel-handling",
+  "note": 3,
+  "request": "courier says my package was delivered last monday but I haven't seen it"
+ },
+ {
+  "topic": "postman",
+  "note": 1,
+  "request": "save my staging API key in the request client so calls authenticate"
+ },
+ {
+  "topic": "postman",
+  "note": 2,
+  "request": "the phone app guys want to hook into my /pickups route, what do I owe them"
+ },
+ {
+  "topic": "press-enquiries",
+  "note": 1,
+  "request": "a journalist emailed asking for a line from me, draft a reply"
+ },
+ {
+  "topic": "press-enquiries",
+  "note": 3,
+  "request": "reporter wants to know why christmas shipments are running late, what do we say"
+ },
+ {
+  "topic": "prototype-spikes",
+  "note": 2,
+  "request": "my experiment with htmx went great, merge it into the main product"
+ },
+ {
+  "topic": "prototype-spikes",
+  "note": 3,
+  "request": "finished trying out two queue options and picked neither, wrap it up for me"
+ },
+ {
+  "topic": "pulumi",
+  "note": 2,
+  "request": "state for the billing infra seems out of sync with the cloud, reconcile it"
+ },
+ {
+  "topic": "pulumi",
+  "note": 3,
+  "request": "I need an S3 store for uploaded signatures, write the infra code"
+ },
+ {
+  "topic": "rate-limit-changes",
+  "note": 2,
+  "request": "partners are hammering us, tighten the throttle to 50 req/s today"
+ },
+ {
+  "topic": "rate-limit-changes",
+  "note": 3,
+  "request": "raised the throttle on the quotes api from 100 to 200 per minute, what else"
+ },
+ {
+  "topic": "rspec",
+  "note": 2,
+  "request": "this spec failed in CI but passes locally, probably flaky, can you just retry it"
+ },
+ {
+  "topic": "rspec",
+  "note": 3,
+  "request": "tweak the common 'denies guests' behaviour block so it expects 404"
+ },
+ {
+  "topic": "rundeck",
+  "note": 2,
+  "request": "I'm on overnights and the restart script has a typo, fix it in the scheduler UI"
+ },
+ {
+  "topic": "rundeck",
+  "note": 3,
+  "request": "where can I find a copy of the automation task YAML as it stood last friday"
+ },
+ {
+  "topic": "segment",
+  "note": 0,
+  "request": "fire a product metrics call when someone saves an address"
+ },
+ {
+  "topic": "segment",
+  "note": 2,
+  "request": "include who the user is in the signup metrics payload, their mail id is handy"
+ },
+ {
+  "topic": "servicenow",
+  "note": 0,
+  "request": "I want to push the schema migration live tomorrow morning"
+ },
+ {
+  "topic": "servicenow",
+  "note": 1,
+  "request": "raise a ticket asking the DBAs for a new read replica"
+ },
+ {
+  "topic": "sftp-transfers",
+  "note": 0,
+  "request": "the importer should shift each CSV to done as soon as it lands, code that"
+ },
+ {
+  "topic": "sftp-transfers",
+  "note": 2,
+  "request": "onboard Acme so they can drop us files, they sent their ssh pubkey"
+ },
+ {
+  "topic": "sidekiq",
+  "note": 0,
+  "request": "where should the invoice PDF background workers go, set that up"
+ },
+ {
+  "topic": "sidekiq",
+  "note": 1,
+  "request": "write a worker in the invoicing service that charges the card after checkout"
+ },
+ {
+  "topic": "sourcegraph",
+  "note": 2,
+  "request": "which env vars are dead weight? hunt them down across all codebases"
+ },
+ {
+  "topic": "sourcegraph",
+  "note": 3,
+  "request": "run an automated codemod renaming the logger across forty projects"
+ },
+ {
+  "topic": "sqlc",
+  "note": 0,
+  "request": "add a SQL lookup for unpaid invoices and generate the Go, where does it go"
+ },
+ {
+  "topic": "sqlc",
+  "note": 2,
+  "request": "write me a SQL lookup pulling every shipment for a retailer"
+ },
+ {
+  "topic": "swag-requests",
+  "note": 1,
+  "request": "can I order a warm branded pullover, been here since 2024"
+ },
+ {
+  "topic": "swag-requests",
+  "note": 3,
+  "request": "mail a welcome tshirt pack to our new hire in Norway"
+ },
+ {
+  "topic": "swiftlint",
+  "note": 0,
+  "request": "turn off the line length warning in this iOS project's yml"
+ },
+ {
+  "topic": "swiftlint",
+  "note": 3,
+  "request": "force cast is flagged here, silence it just for that line"
+ },
+ {
+  "topic": "test-data-setup",
+  "note": 0,
+  "request": "I need a dummy merchant and some orders to play with locally"
+ },
+ {
+  "topic": "test-data-setup",
+  "note": 2,
+  "request": "my special qa login and its weird basket vanished over the weekend, what happened"
+ },
+ {
+  "topic": "tox",
+  "note": 2,
+  "request": "the third-party integration suite just hangs on connect from my kitchen table"
+ },
+ {
+  "topic": "tox",
+  "note": 3,
+  "request": "py39 combos haven't reported on my PR yet, do I have to wait before landing it"
+ },
+ {
+  "topic": "training-course-booking",
+  "note": 1,
+  "request": "I have a couple of learning credits left this December, can I save them for January"
+ },
+ {
+  "topic": "training-course-booking",
+  "note": 3,
+  "request": "got back from the kubernetes workshop, anything expected of me?"
+ },
+ {
+  "topic": "turborepo",
+  "note": 0,
+  "request": "configure the monorepo so CI shares compiled outputs between runners"
+ },
+ {
+  "topic": "turborepo",
+  "note": 3,
+  "request": "CI keeps replaying a broken artifact from the shared store, wipe it"
+ },
+ {
+  "topic": "twilio",
+  "note": 1,
+  "request": "try sending the delivery SMS from pre-prod to my mobile"
+ },
+ {
+  "topic": "twilio",
+  "note": 3,
+  "request": "the promo text message bill is spiking, who can stop it"
+ },
+ {
+  "topic": "uv",
+  "note": 2,
+  "request": "pytest in the tide project says sample data module not found"
+ },
+ {
+  "topic": "uv",
+  "note": 3,
+  "request": "there's a newer release of our python package manager, bump the tide project to it today"
+ },
+ {
+  "topic": "visitor-sign-in",
+  "note": 0,
+  "request": "a friend from another firm is popping by for lunch, what do they do on arrival"
+ },
+ {
+  "topic": "visitor-sign-in",
+  "note": 1,
+  "request": "I've got a candidate coming in tomorrow at 10, anything to sort beforehand"
+ },
+ {
+  "topic": "vitest",
+  "note": 2,
+  "request": "switch the signup form specs to run in a real chromium window"
+ },
+ {
+  "topic": "vitest",
+  "note": 3,
+  "request": "the date helpers in utils have no coverage, write some"
+ },
+ {
+  "topic": "yarn",
+  "note": 0,
+  "request": "bring the old back office dashboard up to the latest package manager"
+ },
+ {
+  "topic": "yarn",
+  "note": 1,
+  "request": "the package manager shows the wrong release in this new project, just npm i -g the latest"
+ }
+]
