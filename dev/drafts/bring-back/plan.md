@@ -80,6 +80,7 @@ The next change gets a plan of its own and is tested on other requests than thes
 1. 0.2.136 is released. The plugin of all b worlds is that release, commit `0f8c3267`.
 2. `python3 try.py --plugin <that plugin>` ends with `ALL OK`. It plays all 84 worlds with written answers and no model, then spoils them one way at a time: too few or too many followed, a pair more or less, readers who differ, misses of each kind, an index over its limit, a fact in the repo. It passed on 2026-12-25 with the plugin of 0.2.135 and with that of 0.2.136.
 3. This folder is on `main`.
+4. **The harness is that of commit `e1bfa117`, for all 84 sessions**, in a checkout of its own that stays as it is until the last session has ended. Later changes to this plan's text do not touch it. The scripts here use three things from outside this folder: `dev/drafts/memory-compare/world.py` (`1ab94b94d1`), `dev/test_meaning.py` (`44f090b94a`) and the material of experiment 280 (`afaf326388`). They use neither `evals/harness/sim.py` nor `standin.py`, so changes to those do not matter here.
 
 ## How to run it
 
@@ -95,4 +96,5 @@ The next change gets a plan of its own and is tested on other requests than thes
 - **Easy requests.** Requests that good sense answers right without the note were left out, so the count says nothing about how often a note is needed at all.
 - **Other repos.** The own memory belongs to one repo, and here all 120 facts belong to that repo. That favours it over daily use.
 - **Small differences.** With 36 pairs, at least six have to differ, all in one direction, before p falls to 0.05.
+- **The secret check at work.** The stand-ins get the plugin's hooks for the start and for the request. The one that checks a write and the one at the end of a turn do not run.
 - **More than 120 notes, long sessions, and requests by real people.** All material was made up by two models.
