@@ -1,0 +1,35 @@
+#!/usr/bin/env python3
+"""Row 86: where the five minutes go in a trial that is given up on Windows. Usage: look_wait.py MINUTES WORKERS PLUGIN
+Each trial writes down its steps with the time (bash -x). For one that takes over 30 seconds it prints the step it stood at, what ran on the machine meanwhile, and what followed."""
+import collections, os, re, subprocess, sys, tempfile, threading, time
+from pathlib import Path
+ROOT = Path(__file__).resolve().parents[3]; src = (ROOT / "dev/test_try.py").read_text(encoding="utf-8"); os.environ["CHECK_TEST"] = "1"; PLUGIN = Path(sys.argv[3]).resolve()
+def part(a, b): return src[src.index(a):src.index(b, src.index(a))]
+ns = {"__file__": str(ROOT / "dev/test_try.py")}; exec(src[:src.index("# -- a good skill")] + part("def large(", "b = large(*GOOD); ok("), ns)
+real = subprocess.run; NT = os.name == "nt"; lock = threading.Lock(); seen = collections.Counter(); end = time.time() + 60 * float(sys.argv[1])
+LIST = r'''Get-CimInstance Win32_Process | Where-Object { $_.Name -match 'bash|sh.exe|git|tar|find|sort|awk|xargs|stat|tr.exe|rm|powershell|sleep|du' } | ForEach-Object { "{0} up {1} began {2:HH:mm:ss.fff} threads {3} {4}" -f $_.ProcessId, $_.ParentProcessId, $_.CreationDate, $_.ThreadCount, ([string]$_.CommandLine).Substring(0, [Math]::Min(150, ([string]$_.CommandLine).Length)) }'''
+def snapshot():
+    a = real(["powershell.exe", "-NoProfile", "-Command", LIST], capture_output=True, text=True, errors="replace").stdout if NT else real(["ps", "-ef"], capture_output=True, text=True).stdout[-3000:]
+    b = real([ns["BASH"], "-c", 'ps -l; for d in /proc/[0-9]*; do read -r w < $d/winpid; read -r u < $d/ppid; read -r g < $d/pgid; read -r n < $d/stat; echo "${d#/proc/} win $w up $u group $g: $n"; done 2>/dev/null'], capture_output=True, text=True, errors="replace").stdout if NT else ""
+    return a + "\n-- Git Bash's own numbers\n" + b
+def run(a, *k, **kw):
+    if "try-skill" not in a: return real(a, *k, **kw)
+    kw.pop("capture_output"); kw["env"] = {**kw["env"], "PS4": "+ $EPOCHREALTIME $BASHPID $LINENO ${FUNCNAME:-} "}; began = time.time(); shot = ""
+    with tempfile.TemporaryFile() as out, tempfile.TemporaryFile() as err:
+        p = subprocess.Popen([a[0], "-x", *a[1:]], stdout=out, stderr=err, **kw)
+        try: p.wait(40)
+        except subprocess.TimeoutExpired: shot = f"-- what ran after 40 seconds (this bash is {p.pid})\n" + snapshot(); p.wait()
+        took = time.time() - began; out.seek(0); err.seek(0); o, e = out.read(), err.read()
+    seen["slow" if took > 30 else "as usual"] += 1
+    if took > 30:
+        L = e.decode("utf-8", "replace").split("\n"); T = [(float(m[1].replace(",", ".")), i) for i, l in enumerate(L) if (m := re.match(r"\++ (\d+[.,]\d+) ", l))]
+        gap, i = max((b[0] - a_[0], b[1]) for a_, b in zip(T, T[1:]))
+        with lock: print(f"\n==== a trial of {took:.0f} s, began {time.strftime('%H:%M:%S', time.localtime(began))}; it stood still for {gap:.0f} s before line {i}\n" + "\n".join(x[:260] for x in L[max(0, i - 14):i + 4]) + "\n" + shot, flush=True)
+    return subprocess.CompletedProcess(a, p.returncode, o, e)
+ns["subprocess"] = type("S", (), {**{k: getattr(subprocess, k) for k in ("DEVNULL", "PIPE", "CompletedProcess")}, "run": staticmethod(run)})
+def work():
+    while time.time() < end:
+        try: b = ns["large"](*ns["GOOD"], slow=True); seen["given up" if "its copy took over" in b.out else "another answer"] += 1
+        except Exception as x: seen[f"the test itself failed: {x!r}"[:200]] += 1
+ts = [threading.Thread(target=work) for _ in range(int(sys.argv[2]))]; [t.start() for t in ts]; [t.join() for t in ts]
+print(dict(seen))
