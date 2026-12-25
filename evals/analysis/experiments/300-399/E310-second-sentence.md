@@ -149,6 +149,8 @@ Run on 2026-12-25 with the plugin of 0.2.136 (`0f8c3267`) and the harness of `ef
 
 The one-time wishes were never saved, also not the ten that got the line. The wrong save from a first task is the same message in both arms: "Use strict equality everywhere in the tests." It has no line, and one can read it as a rule; the two readers of the messages had not.
 
+**Looked at afterwards, by script; it changes nothing in the verdict:** two of the five (whole numbers, the index) are messages that get the same line from today's plugin, word for word, in both arms. As released one of these two was saved from, with the change both. So three of the five were caused by the change, all three on the 30 longer plain tasks that got the line only through it.
+
 **What was still lost with the change:** 6, all about how to work with the user. Five had the line, one had none.
 
 **What follows, by the plan:** the change is not released, and the five wrong saves are the start of the next try: whether the line can say that what the task itself writes into the repo is nothing to save. That needs a plan, new messages and a run of its own. `variant.patch` stays in `E310-set/`. The limit is not moved because it was missed by one.
