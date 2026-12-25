@@ -72,6 +72,11 @@ write_index() {  # rewrite the index of topics that are not loaded; no such topi
   write_file "$INDEX"
   W=("${keys[@]}"); write_file "$COLD/.keys"
 }
+own_words() {  # own_words LINE...: the first of these that is no note, no title and not the first line of a notes file is the user's own -> true
+  local l
+  for l in "$@"; do [[ $l != *[![:space:]]* || $l == "# "* || $l == *"$MARK"* ]] || is_fact "$l" || return 0; done
+  return 1
+}
 layer_notes() {  # move topics out of, or back into, the folder that loads in every session
   local budget f first name total=0 names=() sizes=() body pins=" " line i order re='^[[:space:]]*-?[[:space:]]*pin:[[:space:]]*([A-Za-z0-9_-]+)'
   setting loaded_notes 3000; budget="$V"

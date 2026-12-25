@@ -88,7 +88,7 @@ own_talk() {  # own_talk SESSION -> TK_N messages of the user's, TK_LAST the lat
   return 0
 }
 own_kw() {  # own_kw LINE FILE -> KW = the telling words of the line and its topic
-  local k FT; fact_text "$1"; told_words "$FT ${2//-/ }"; [ "${#KW[@]}" -gt 0 ] || KW=("${2//-/ }")
+  local FT; fact_text "$1"; told_words "$FT ${2//-/ }"; [ "${#KW[@]}" -gt 0 ] || KW=("${2//-/ }")
 }
 own_uses() {  # own_uses TEXT N, after own_kw: does TEXT (from own_plain) use N of those words (all there are, when fewer)? USED = how many, 9 for all
   local k n=0

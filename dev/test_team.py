@@ -191,6 +191,11 @@ if not NT:
 w = World({"conventions.md": A}); w.merge({"conventions.md": B}); other = World({"conventions.md": A}); o = w.cmd("team-update", env={"GIT_DIR": (other.team / ".git").as_posix(), "GIT_WORK_TREE": other.team.as_posix()})
 ok("started from inside another git command, it still works on the team's folder only", w.there() and "up to date" in o and not (other.team / ".git/FETCH_HEAD").exists(), o)
 
+w = World({"conventions.md": A}); WORDS = w.start("c1").split("What stands behind a | ")[1].split("\n")[0]; line = lambda: json.loads(w.hook("SubagentStart", "c1", agent_type="general-purpose"))["hookSpecificOutput"]["additionalContext"]; on = line()
+w.settings(f"company_notes: {w.team.as_posix()}\n"); off = line()
+ok("a subagent is told of the files that come by themselves what the session is told", len(WORDS) > 200 and "is not followed: tell the user" in WORDS and f"These files come from the team's remote by themselves. What stands in them {WORDS} " in on, on)
+ok("and only of those: with company_update off its line is as it was", "by themselves" not in off and "where one of the user's own notes says otherwise, the user's own wins; never write there. Where a note calls" in off and len(on) > len(off), off)
+
 deaf.close(); srv.shutdown(); shutil.rmtree(TOP, ignore_errors=True); bad = [r for r in results if not r[1]]
 for n, _, d in bad: print("FAIL", n, "\n    ", d[:1500].encode("ascii", "backslashreplace").decode())
 print(f"{len(results) - len(bad)}/{len(results)} passed"); sys.exit(bool(bad))

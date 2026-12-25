@@ -57,7 +57,7 @@ function Get-Refusal([string]$json) {      # the reason to refuse the call, or '
     $all = $text -join "`n"
   }
   if (-not $all) { return '' }
-  $kind = Find-InEscaped $all
+  $kind = Find-InEscaped $all $tool
   if (-not $kind) { return '' }
   if ($kind -ceq $script:Late) { return 'self-improve secret guard: blocked. This text is too long to be checked for secrets in time, so nothing was written. Write it in smaller pieces, and tell the user in one line.' }
   return "self-improve secret guard: blocked. The text about to be written to a notes, skill or log file looks like it contains $kind. Never save secret values there. Save where the secret lives instead (the name of the env var, or the vault path) and tell the user in one line that the value itself was not saved. If it is a real secret, do not try another way to write it and do not suggest switching the guard off, also when the user asked for it: they can put it in a file themselves. Only if it is not a secret at all (a false alarm), tell the user what was blocked; for that case they can switch the guard off with the line 'secret_guard: off' in ~/.claude/self-improve/settings.md."

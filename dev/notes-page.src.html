@@ -275,7 +275,7 @@
 <section class="head pad">
   <h1 class="title">What Claude has learned</h1>
   <p class="lede" id="lede"></p>
-  <div class="hidden" id="statblock"><h2 class="hidden">Status</h2><dl class="stat" id="stat"></dl></div>
+  <div class="hidden" id="statblock"><dl class="stat" id="stat"></dl></div>
 </section>
 
 <div class="tools pad">
@@ -396,14 +396,10 @@
     return '';
   }
   function parseSkill(s) {
-    try {
-      if (!isObj(s)) return null;
-      var path = str(s.path), name = str(s.name).trim();
-      if (!name) name = (/([^\\\/]+)[\\\/][^\\\/]+$/.exec(path) || [])[1] || 'unnamed';
-      var desc = '';
-      try { desc = skillDesc(strs(s.lines)); } catch (e) {}
-      return { name: name, path: path, desc: desc, mark: '', line: '' };
-    } catch (e) { return null; }
+    if (!isObj(s)) return null;
+    var path = str(s.path), name = str(s.name).trim();
+    if (!name) name = (/([^\\\/]+)[\\\/][^\\\/]+$/.exec(path) || [])[1] || 'unnamed';
+    return { name: name, path: path, desc: skillDesc(strs(s.lines)), mark: '', line: '' };
   }
   /* The log is free-form, so this is a best guess: a line counts for a skill when it names the skill
      and reads like a new skill or a fix. Lines about a notes file (portkey.md: ...) are left out. */
@@ -518,7 +514,7 @@
   /* Older data has no skills key: then the page says nothing about skills at all. */
   var hasSkills = !!data.skills;
   var skills = hasSkills ? data.skills.map(parseSkill).filter(function (s) { return s; }) : [];
-  try { markSkills(skills, data.log); } catch (e) {}
+  markSkills(skills, data.log);
 
   /* ---- Edits. A page cannot write files, so an edit is kept here, shown and marked, until its text has been pasted into
      Claude Code: there the plugin's script saves it (plugin/hooks/lib/page-edit.sh, which also says what the text looks
@@ -705,7 +701,7 @@
       return sv('path', { 'class': cls, stroke: 'url(#' + (sweep ? 'f' : 'n') + from + ')', 'stroke-width': sw, d: 'M' + (X(k) + off) + ' ' + (mid - A - rim / 2) + 'H' + X(k) + 'A' + rx + ' ' + (A + rim / 2) + ' 0 0 ' + sweep + ' ' + X(k) + ' ' + (mid + A + rim / 2) + 'H' + (X(k) + off) }, svg);
     }
     function shine(j, a) { rings[from + j].push(sv('path', a, svg)); }
-    for (j = 0; j < m; j++) { rings[from + j] = [half('hoop', j, 1, 0, rim)]; shine(j, { 'class': 'shine', opacity: .35, 'stroke-width': rim * .12, d: 'M' + (X(j) + rx * .62) + ' ' + (mid - A * .78) + 'Q' + (X(j) + rx - rim * .42) + ' ' + (mid - A * .3) + ' ' + (X(j) + rx - rim * .42) + ' ' + (mid + A * .3) }, svg); }
+    for (j = 0; j < m; j++) { rings[from + j] = [half('hoop', j, 1, 0, rim)]; shine(j, { 'class': 'shine', opacity: .35, 'stroke-width': rim * .12, d: 'M' + (X(j) + rx * .62) + ' ' + (mid - A * .78) + 'Q' + (X(j) + rx - rim * .42) + ' ' + (mid - A * .3) + ' ' + (X(j) + rx - rim * .42) + ' ' + (mid + A * .3) }); }
     /* a wire is bright where it runs through its own ring and an ember where it passes the others */
     function glow(k, kind) {
       var id = 'g' + (from + k) + kind;
@@ -738,7 +734,7 @@
     if (first) rope.classList.add('weave');
     for (j = 0; j < m; j++) {
       rings[from + j].push(half('hoop', j, 0, 1, rim));
-      shine(j, { 'class': 'shine', 'stroke-width': Math.max(1, rim * .13), d: 'M' + (X(j) - rx * .86) + ' ' + (mid - A * .7) + 'Q' + (X(j) - rx - rim * .22) + ' ' + (mid - A * .25) + ' ' + (X(j) - rx - rim * .22) + ' ' + (mid + A * .12) }, svg);
+      shine(j, { 'class': 'shine', 'stroke-width': Math.max(1, rim * .13), d: 'M' + (X(j) - rx * .86) + ' ' + (mid - A * .7) + 'Q' + (X(j) - rx - rim * .22) + ' ' + (mid - A * .25) + ' ' + (X(j) - rx - rim * .22) + ' ' + (mid + A * .12) });
     }
     box.style.width = W + 'px'; box.appendChild(svg);
     var foot = el('div', 'names'), tight = gap < 120, flip = m % 2 === 0 && set[m - 1].name.length > set[0].name.length ? 0 : 1; box.appendChild(foot);
@@ -924,7 +920,7 @@
     if (!n) sec.appendChild(el('p', 'none', 'No notes in this file.'));
     var loom = el('div', 'loom'), L = { g: g, head: head, loom: loom, rows: [] };
     g.facts.forEach(function (f, fi) {
-      var d = el('details', 'row k-' + f.kind); d.id = 'r' + gi + '-' + fi; d.style.setProperty('--c', 'var(--' + VAR[f.kind] + ')');
+      var d = el('details', 'row'); d.id = 'r' + gi + '-' + fi; d.style.setProperty('--c', 'var(--' + VAR[f.kind] + ')');
       d.setAttribute('data-text', (f.raw + ' ' + g.name + ' ' + g.tag).toLowerCase());
       d.setAttribute('data-kind', f.kind);
       var s = el('summary', 'row-sum');
@@ -998,9 +994,11 @@
     files.appendChild(sw);
     indexed('wskills', 'skills', skills.length);
   }
+  var KEEP = 'si-keep';
+  function store(v) { try { if (v == null) sessionStorage.removeItem(KEEP); else sessionStorage.setItem(KEEP, JSON.stringify(v)); } catch (e) {} }
+  function stored() { try { return JSON.parse(sessionStorage.getItem(KEEP) || 'null'); } catch (e) { return null; } }
   /* The wires are drawn in when the page is opened, not when it reloads itself after a change. */
-  var fresh = true;
-  try { var k0 = JSON.parse(sessionStorage.getItem('si-keep') || 'null'); fresh = !(k0 && k0.to); } catch (e) {}
+  var k0 = stored(), fresh = !(k0 && k0.to);
   if (!groups.length) $('rail').classList.add('bare');
   weave(fresh);
   window.addEventListener('resize', function () { weave(false); looms.forEach(strand); apply(); });
@@ -1146,9 +1144,6 @@
      the new build's id into notes.stamp.js beside it. A page cannot read a local file, but it can load a local
      script, so every few seconds (while the tab is in view) it loads that one-line script; when the id is not
      its own, it reloads and puts the filter, the open notes and the scroll position back. */
-  var KEEP = 'si-keep';
-  function store(v) { try { if (v == null) sessionStorage.removeItem(KEEP); else sessionStorage.setItem(KEEP, JSON.stringify(v)); } catch (e) {} }
-  function stored() { try { return JSON.parse(sessionStorage.getItem(KEEP) || 'null'); } catch (e) { return null; } }
   var kept = stored(); store(null);
   if (isObj(kept) && kept.to) {
     if (kept.to === data.build) {
