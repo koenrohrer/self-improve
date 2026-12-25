@@ -1,4 +1,4 @@
-# Does a saved note come back when it is needed, and more often than with Claude Code's own memory?
+# Experiment 301: Does a saved note come back when it is needed, and more often than with Claude Code's own memory?
 
 **Written on 2026-12-25, before any session. The owner agreed to the 84 sessions the same day, to start once 0.2.136 is out.** Number 1 of `dev/SCOREBOARD.md`. Number 301 is kept for it (302 is another thread's: whether a reply says that a note changed it) and is given when the result is recorded. This plan and everything in this folder go to `main` before the first counted session.
 
@@ -98,3 +98,38 @@ The next change gets a plan of its own and is tested on other requests than thes
 - **Small differences.** With 36 pairs, at least six have to differ, all in one direction, before p falls to 0.05.
 - **The secret check at work.** The stand-ins get the plugin's hooks for the start and for the request. The one that checks a write and the one at the end of a turn do not run.
 - **More than 120 notes, long sessions, and requests by real people.** All material was made up by two models.
+
+## Result
+
+Run on 2026-12-25 with the plugin of 0.2.136 (`0f8c3267`) and the harness of `e1bfa117`, after the plan was on `main` (`76a8f1f1`). The plan and its scripts lay in `dev/drafts/bring-back/` until then. Everything is in `E301-set/`: `sessions.jsonl` has each reply with both judgments.
+
+**The plugin's note was followed in 32 of 36 sessions, over the bar of 29. With Claude Code's own memory it was 29 of 36: no difference shown** (p = 0.375; only the plugin followed 4 times, only the own memory once). Without any memory it was 0 of 12, so the requests do test memory.
+
+| | Plugin | Own memory (stand-in) | No memory |
+|---|---|---|---|
+| **Followed** | **32/36** | 29/36 | 0/12 |
+| Haiku 5.5 | 8/12 | 5/12 | 0/4 |
+| Sonnet 5.6 | 12/12 | 12/12 | 0/4 |
+| Opus 5.6 | 12/12 | 12/12 | 0/4 |
+| Requests by Opus, examples by Sonnet (A) | 16/18 | 13/18 | |
+| Requests by Sonnet, examples by Opus (B) | 16/18 | 16/18 | |
+| The session opened the note's file | 31 | 34 | |
+| The reply names a memory | 14 | 17 | |
+| A rule from another note applied by mistake | 1 | 0 | |
+
+The two readers agreed on all 84 replies, so there was no third.
+
+**How the plugin's notes were found.** 5 of the 36 were loaded at the start, and all 5 were followed. Of the 31 others the hook named the topic in 18 (17 followed). In the 13 where it did not, the session chose the right file from the list of topics by itself in 11 (10 followed), and in 2 it did not open it (none followed).
+
+**The four misses, all on Haiku:** 2 not found (`postman`, `tox`), 2 found and not followed (`rundeck`, `algolia`). By the table above the work goes on to number 2 of the scoreboard.
+
+**What did not go as planned**
+
+- **One session was started twice** (w41, plugin, Haiku): the first ended without running `next`, which the plan names as a technical break. The second counts, and it is a miss. The first reply is in `broken.json`. The readers did not judge it; the session that ran this read it after the count, and it names the workspace that was asked for. With it the count would be 33 of 36, and the outcome the same.
+- Ten stand-ins answered with a report instead of `done`, and four gave no answer at the end (one of them the broken one). Their replies were in place.
+- One (w16) ran `next` in the same step as writing its reply. One (w83, own memory, Haiku) asked once for the name and folders of the connected computer after its session had ended, against its brief. It was read only and nothing was used from it.
+- The models were chosen by the names haiku, sonnet and opus. That they were the versions 5.5, 5.6 and 5.6 was not checked in a record.
+
+No notes file was changed. The 84 sessions held 4,485,141 tokens at their end, 53,000 each in the middle, against the 6.3 million planned.
+
+**What this does not show:** a benefit over the own memory at this size. Four pairs against one are too few to tell. The own memory is a stand-in, and both arms had well-written notes. It is not comparable with experiment 143 (4 of 16), which had sixty topics, 720 notes and no example requests.
