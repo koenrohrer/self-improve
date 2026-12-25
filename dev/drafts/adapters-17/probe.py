@@ -82,10 +82,10 @@ def draw(r, u, texts):
     old = {"hook_event_name": "PreToolUse", "session_id": sid, "cwd": P, "tool_name": r.choice(["create_file", "run_in_terminal", "replace_string_in_file"]), "tool_input": {"filePath": path, "content": text, "explanation": text}}      # the older kind of session
     return ("Copilot", "guard", GUARD, spoil(r, packed(**r.choice([{"sessionId": sid, "timestamp": 1797910429666, "cwd": P, "toolCallId": "c", "toolName": n, "toolArgs": x}] * 4 + [old]))))
 def start_of(app, r, sid="s-1", P="@P", source="startup"): return (app.title(), "start", app, (spoil(r, packed(session_id=sid, sessionId=sid, cwd=P, source=source)) if r else packed(session_id=sid, sessionId=sid, cwd=P, source=source)))
-def opening(s):      # what is not left to chance: first sessions, and in bash a start with notes in both apps
+def opening(s):      # what is not left to chance: first sessions, and in bash three starts in both apps, right after they are switched on
     begin = ("Claude Code", "SessionStart 1", CLAUDE["SessionStart 1"], packed(session_id="s-1", cwd="@P", source="startup", hook_event_name="SessionStart"))
     if s < 2: return [begin if s or PART == "bash" else ("Copilot", "start", START, packed(sessionId="s-1", cwd="@P", source="new"))]
-    return [x for app in ("codex", "copilot") for x in (("", "command", ["agents", "on", app], ""), start_of(app, None))] if PART == "bash" else []
+    return [x for app in ("codex", "copilot") for x in (("", "command", ["agents", "on", app], ""), *(start_of(app, None, n) for n in ("s-1", "s-2", "s-3")))] if PART == "bash" else []
 def run(sh, ev, home, proj, plug):
     app, kind, what, i = ev; raw = (i if isinstance(i, bytes) else i.encode()).replace(b"@H", home.as_posix().encode()).replace(b"@P", proj.as_posix().encode())
     if sh != "bash":
