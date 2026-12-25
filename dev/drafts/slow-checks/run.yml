@@ -1,7 +1,7 @@
-name: experiment 308      # the deciding run, once. BASE: the plugin that the patch was made against; the branch this runs on has the patch applied
+name: experiment 322      # the deciding run, once. BASE: the plugin that the patch was made against; the branch this runs on has the patch applied
 on:
   push:
-    branches: ["ci/slow-checks-308b"]
+    branches: ["ci/slow-checks-322"]
 env: {PYTHONUTF8: "1", OLD: "89613494", BASE: "ac72c5bb"}
 jobs:
   run:
@@ -9,7 +9,8 @@ jobs:
       fail-fast: false
       matrix:
         os: [windows-2025, macos-15, ubuntu-24.04]
-        part: [time, guard, trial]
+        part: [time, guard, trial, compare]
+        exclude: [{os: windows-2025, part: compare}]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 40
     defaults: {run: {shell: bash}}
@@ -25,3 +26,7 @@ jobs:
         run: python3 dev/test_secret_guard.py
       - if: matrix.part == 'trial'     # condition 4
         run: python3 dev/test_try.py
+      - if: matrix.part == 'compare'   # condition 2, the made-up texts
+        run: |
+          git show "$BASE:plugin/hooks/secret-guard.sh" > join-guard.sh; bad=0
+          for seed in 4 5 6; do python3 dev/drafts/slow-checks/compare_guard.py join-guard.sh plugin/hooks/secret-guard.sh $seed 4000 || bad=1; done; exit $bad

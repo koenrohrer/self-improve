@@ -48,9 +48,9 @@ b = Box(worktree=True).ran(*RUN).draft(GOOD); was = b.state(); o = b.run(*W); ok
 # -- broken ones
 def broken(name, steps, *words, **k):
     ran = k.pop("ran", RUN); b = Box().ran(*ran).draft(steps, **k); was = b.state(); o = b.run(*W); ok("broken: " + name, o.startswith("Broken:") and all(w in o for w in words) and not b.kept() and b.state() == was and not b.left(), o + b.err)
-for how, end in (("ended by the system", "sh -c 'kill -9 $PPID'"), ("ended without a word", "exit 0"), ("ended by a fault of its own", "exit 1")):      # row 75: once nothing at all came back on Windows. The bash of a Mac does not know $BASHPID
+for how, end, code in (("ended by the system", "sh -c 'kill -9 $PPID'", 137), ("ended without a word", "exit 0", 0), ("ended by a fault of its own", "exit 1", 1)):      # row 75: once nothing at all came back on Windows. The bash of a Mac does not know $BASHPID
     b = Box().ran(*RUN).draft(GOOD); plug = b.root / "plug"; shutil.copytree(SI.parent.parent, plug); f = plug / "hooks/lib/try.sh"; f.write_bytes(f.read_bytes().replace(b"\ntry_run() {", b"\ntry_run() { " + end.encode() + b"; ", 1))
-    o = b.run(*W, si=plug / "hooks/si.sh", env={"CLAUDE_PLUGIN_ROOT": plug.as_posix()}); ok("a trial that is " + how + " says that it was cut off", o.startswith("Not finished: the trial was cut off") and not b.kept(), o + b.err)
+    o = b.run(*W, si=plug / "hooks/si.sh", env={"CLAUDE_PLUGIN_ROOT": plug.as_posix()}); ok("a trial that is " + how + " says that it was cut off", o.startswith(f"Not finished: the trial was cut off (code {code})") and not b.kept(), o + b.err)
 broken("a misspelt target is not what was run", GOOD[:4] + ["Check: `make chekc`"], "step 5 is not what worked", 'What worked was "make check"')
 broken("a step that fails in a fresh copy", [GOOD[1], "Then run `cat dist/app-1.1.0.txt`"], "step 2", "ended with 1")
 broken("steps in the wrong order", ["Then run `cat dist/app-<version>.txt`", GOOD[1]], "step 1")
