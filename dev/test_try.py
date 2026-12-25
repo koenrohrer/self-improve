@@ -45,6 +45,19 @@ ok("a good skill is tried and kept", o.startswith("Saved: new skill release") an
 ok("nothing changed in the real project, no copy is left, and the log has it", b.state() == was and not b.left() and "new skill release" in (b.c / "self-improve/log.md").read_text(), b.state() + str(b.left()))
 b = Box().ran(*RUN).draft(GOOD); o = b.run(); ok("it asks for the inputs' values", o.startswith("Give a value for each input") and '--with "version=...' in o and not b.kept(), o)
 b = Box(worktree=True).ran(*RUN).draft(GOOD); was = b.state(); o = b.run(*W); ok("from a worktree the tag and the commit stay in the copy", o.startswith("Saved:") and b.state() == was and "v1.2.0" not in was, o + b.err + b.state())
+# -- nothing in the copy leads back to the real repository (experiment 323)
+def everything(*tops): return {str(f): os.readlink(f) if f.is_symlink() else f.read_bytes() if f.is_file() else b"" for t in tops for f in sorted(t.rglob("*"))}
+def stays(name, setup, *steps, note=False, env={}):
+    b = Box(); far = b.root / "far"; far.mkdir(); git(far, "init", "-q", "-b", "main"); git(far, "commit", "-q", "--allow-empty", "-m", "far"); setup(b, far); b.ran(*steps).draft([f"Do it: `{x}`" for x in steps], inputs="none"); was = everything(b.proj, far); o = b.run(env=env)
+    now = everything(b.proj, far); ok("the real one stays as it was: " + name, o.startswith("Saved:") and ("Not tried" in o) == note and now == was and not b.left(), o + b.err + str([k for k in {**was, **now} if was.get(k) != now.get(k)][:5]))
+C = "commit --allow-empty -m 'made in a trial'"
+stays("a worktree inside the project", lambda b, far: git(b.proj, "worktree", "add", "-q", "-b", "side", str(b.proj / "wt")), "git -C wt " + C, "git log -1 side")
+stays("a worktree beside it", lambda b, far: git(b.proj, "worktree", "add", "-q", "-b", "side", str(far / "wt")), "git worktree remove --force wt", note=True)
+stays("a .git file that names another repository", lambda b, far: ((b.proj / "sub").mkdir(), (b.proj / "sub/.git").write_bytes(f"gitdir: {(far / '.git').as_posix()}\n".encode())), "git -C sub " + C, note=False)
+stays("core.worktree of a nested repository", lambda b, far: ((b.proj / "sub").mkdir(), git(b.proj / "sub", "init", "-q"), (far / "a.txt").write_bytes(b"a\n"), git(b.proj / "sub", "config", "core.worktree", far.as_posix()), git(b.proj / "sub", "add", "a.txt"), git(b.proj / "sub", "commit", "-qm", "a"), (far / "a.txt").write_bytes(b"b\n")), "git -C sub restore a.txt")
+stays("GIT_DIR in the environment", lambda b, far: None, "git " + C, env={"GIT_DIR": str(Path(tempfile.gettempdir()) / "no-such-repository")})
+stays("a script that names the real folder", lambda b, far: ((b.proj / "bin/log").write_bytes(f"echo x >> {b.proj.as_posix()}/VERSION\n".encode()), git(b.proj, "add", "."), git(b.proj, "commit", "-qm", "log")), "bash bin/log", note=True)
+if not NT: stays("a .git that is a link", lambda b, far: ((b.proj / ".git").rename(far / "real"), (b.proj / ".git").symlink_to(far / "real")), "git " + C, note=True)
 # -- broken ones
 def broken(name, steps, *words, **k):
     ran = k.pop("ran", RUN); b = Box().ran(*ran).draft(steps, **k); was = b.state(); o = b.run(*W); ok("broken: " + name, o.startswith("Broken:") and all(w in o for w in words) and not b.kept() and b.state() == was and not b.left(), o + b.err)
@@ -206,7 +219,7 @@ b = Box(); o = b.run(name="../x"); o2 = b.run(name="none"); ok("a wrong name, an
 # -- a letter whose bytes hold A0: with no language set, =~ in Git Bash takes that byte for a blank (guard-lastbyte)
 BARE = {k: "" for k in ("LANG", "LC_ALL", "LC_CTYPE")}; b = Box().ran("bash dati\u00e0/run").draft(["Run `bash dati\u00e0/run`"]); (b.proj / "dati\u00e0").mkdir(); (b.proj / "dati\u00e0/run").write_bytes(b"echo git push\necho x > SHIPPED\n"); o = b.run(*W, env=BARE)
 ok("a script in a folder with such a letter is looked through before it is run", o.startswith("Saved:") and "run has a command in it that may reach out" in o, o + b.err)
-def inner(what, *a): return subprocess.run([BASH, "-c", '. "$0" status > /dev/null; . "${0%/*}/lib/note.sh"; . "${0%/*}/lib/try.sh"; . "${0%/*}/lib/try-commit.sh"; NAME=x; ' + what, SI.as_posix(), *a], capture_output=True, cwd=b.proj, env={**os.environ, "HOME": str(b.home), "USERPROFILE": str(b.home), **BARE}).stdout.decode("utf-8", "replace").strip()
+def inner(what, *a): return subprocess.run([BASH, "-c", '. "$0" status > /dev/null; . "${0%/*}/lib/note.sh"; . "${0%/*}/lib/try.sh"; . "${0%/*}/lib/try-commit.sh"; . "${0%/*}/lib/try-git.sh"; NAME=x; ' + what, SI.as_posix(), *a], capture_output=True, cwd=b.proj, env={**os.environ, "HOME": str(b.home), "USERPROFILE": str(b.home), **BARE}).stdout.decode("utf-8", "replace").strip()
 ok("what stands behind VAR=value, or is the rest of a name, is no argument", [inner('try_arg "$1"; echo $?', x) for x in ("K=voil\u00e0x ", "K=voil\u00e0x python3 ", "npm run voil\u00e0", "node voil\u00e0", "grep voil\u00e0 ")] == ["1", "1", "1", "1", "0"])
 ok("a skill's own script that was run from such a folder counts as run", inner('RAN=("bash /srv/voil\u00e0/x/a.sh"); try_known "bash ~/.claude/skills/x/a.sh"; echo $?') == "0")
 ok("a copy inside of such a folder does not reach out, one to another folder does", inner('for x in "$@"; do [[ $x =~ $TRY_RM ]]; printf $?; done', "cp dati\u00e0/x out", "cp x /srv/dati\u00e0") == "10")

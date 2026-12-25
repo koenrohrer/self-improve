@@ -502,7 +502,7 @@ try {
     'pause' { Invoke-Pause 'paused' }
     'resume' { Invoke-Pause 'resumed' }
     'own-edit' { $script:OwnSince = $args[2]; Own-Edit ([string]$args[1]) }      # called by secret-guard.ps1 in ask mode: why the call has to be refused, or ''
-    'try-skill' { . "$PSScriptRoot/try.ps1"; Invoke-Try }
+    'try-skill' { . "$PSScriptRoot/try.ps1"; . "$PSScriptRoot/try-git.ps1"; Invoke-Try }
     'track' { Invoke-Track }
     'checked' { Invoke-Checked }
     'sync' { 'Notes are not kept in step with other computers here: that needs Git for Windows (https://git-scm.com/downloads/win). Nothing was sent or fetched; what is saved here stays here.'; exit 64 }

@@ -4,7 +4,7 @@
 #   - Of PowerShell's own commands only those in TRY_READ and TRY_WRITE, with paths inside the copy. Programs go through the lists of lib/try.sh.
 #   - A script that a step starts is looked through; one that cannot be is not started.
 # What is not run is told, and stands in the kept skill. This file is plain ASCII, see find-secret.ps1.
-$TRY = @{ name = ''; dir = ''; cwd = ''; gone = @(); part = $false; why = ''; seconds = $(if ($env:SELF_IMPROVE_TRY_SECS) { [int]$env:SELF_IMPROVE_TRY_SECS } else { 60 }); kb = $(if ($env:SELF_IMPROVE_TRY_KB) { [long]$env:SELF_IMPROVE_TRY_KB } else { 500000 }) }
+$TRY = @{ name = ''; tops = @(); dir = ''; cwd = ''; gone = @(); part = $false; why = ''; seconds = $(if ($env:SELF_IMPROVE_TRY_SECS) { [int]$env:SELF_IMPROVE_TRY_SECS } else { 60 }); kb = $(if ($env:SELF_IMPROVE_TRY_KB) { [long]$env:SELF_IMPROVE_TRY_KB } else { 500000 }) }
 $TRY_READ = 'get-content get-childitem get-item get-location get-filehash get-date test-path select-string select-object sort-object measure-object group-object compare-object format-table format-list out-string out-host out-null write-output write-host join-path split-path resolve-path convertfrom-json convertto-json convertfrom-csv convertto-csv import-csv'.Split(' ')
 $TRY_WRITE = 'set-content add-content clear-content out-file tee-object export-csv new-item copy-item move-item rename-item set-location push-location pop-location'.Split(' ')
 $TRY_INSIDE = 'remove-item foreach-object where-object start-sleep write-error write-warning write-verbose write-progress set-strictmode get-command'.Split(' ')      # in a script too
@@ -286,6 +286,7 @@ function Try-Out($all) {      # why a command reaches out of the copy, itself or
       if ($f -match '\.psm?1$') { $no = Try-Script $f $text $todo; if ($no) { return $no } }
       foreach ($l in $text.Split([char]10)) {
         if ($l -match '^\s*(#|//)') { continue }
+        if (Try-Real $l) { return "$leaf names the real folder of the project" }
         if (Try-Line $l) { return "$leaf has a command in it that may reach out of the folder" }
         if ($f -match '\.py$' -and $l -match '^\s*(from|import)\s+([A-Za-z0-9_.]+)') { $todo.Enqueue(@(($Matches[2].Replace('.', '/') + '.py'), $false, $dir)) }
         if ($l -match '[/.\\]') { foreach ($x in [regex]::Split($l, '[\s;&|()<>=,:@+"''`{}[\]]+')) { if ($x -match '[/.\\]') { if (Try-Above $x $dir) { return "$leaf names a folder outside of the project" }; foreach ($z in $x, "$x.js", "$x.ts") { $todo.Enqueue(@(($z -replace '^\$PSScriptRoot[\\/]', ''), $false, $dir)) } } } }
@@ -366,6 +367,7 @@ function Try-Copy([string]$top) {      # makes the copy, and a home folder with 
     foreach ($f in 'HEAD', 'index') { if ([IO.File]::Exists("$own/$f")) { [IO.File]::Copy("$own/$f", "$copy/.git/$f", $true) } }
     if ([IO.Directory]::Exists("$copy/.git/worktrees")) { Try-Drop "$copy/.git/worktrees" }
   }
+  Try-Loose
   if ([IO.Directory]::Exists("$copy/.git")) {
     $g = "--git-dir=$copy/.git"; [void](Try-Git $g config --unset-all core.worktree); foreach ($k in ((Try-Git $g config --local --name-only --get-regexp '^(alias|filter|diff|merge|include|includeif|credential|gpg|core\.(fsmonitor|pager|editor|sshcommand|askpass|attributesfile))([.]|$)').Split([char]10) | Select-Object -Unique)) { if ($k) { [void](Try-Git $g config --local --unset-all $k) } }      # each may name a program that git starts
     [void](Try-Git $g config core.hooksPath /dev/null); [void](Try-Git $g config core.bare false)
@@ -404,7 +406,7 @@ function Try-Run($row) {      # runs it in the copy, with a clean environment an
   foreach ($k in @(@('PYENV_ROOT', '.pyenv'), @('RUSTUP_HOME', '.rustup'))) { if ([IO.Directory]::Exists("$H/$($k[1])")) { $was[$k[0]] = "$H/$($k[1])" } }      # tools that live in the real home folder are found there. Not those that would write there: cargo, go, volta
   if ($was.PATH) { $was.PATH = @($was.PATH.Split(';') | Where-Object { $_ -match '^"?[A-Za-z]:[\\/]' }) -join ';' }      # a folder without its drive would be one in the copy
   $hm = "$dir/home".Replace('/', '\'); $tm = "$dir/tmp".Replace('/', '\')
-  $was += @{ HOME = $hm; USERPROFILE = $hm; HOMEDRIVE = $hm.Substring(0, 2); HOMEPATH = $hm.Substring(2); APPDATA = "$hm\AppData\Roaming"; LOCALAPPDATA = "$hm\AppData\Local"; TEMP = $tm; TMP = $tm; PSModuleAnalysisCachePath = "$tm\modules"; PSModulePath = "$PSHOME\Modules"; PYTHONDONTWRITEBYTECODE = '1'; TERM = 'dumb'; NO_COLOR = '1'; GIT_TERMINAL_PROMPT = '0'; GIT_ALLOW_PROTOCOL = 'none'; GIT_PAGER = 'cat'; PAGER = 'cat'; GIT_EDITOR = 'true'; EDITOR = 'true'
+  $was += @{ HOME = $hm; USERPROFILE = $hm; HOMEDRIVE = $hm.Substring(0, 2); HOMEPATH = $hm.Substring(2); APPDATA = "$hm\AppData\Roaming"; LOCALAPPDATA = "$hm\AppData\Local"; TEMP = $tm; TMP = $tm; PSModuleAnalysisCachePath = "$tm\modules"; PSModulePath = "$PSHOME\Modules"; PYTHONDONTWRITEBYTECODE = '1'; TERM = 'dumb'; NO_COLOR = '1'; GIT_TERMINAL_PROMPT = '0'; GIT_ALLOW_PROTOCOL = 'none'; GIT_CEILING_DIRECTORIES = $TRY.dir; GIT_PAGER = 'cat'; PAGER = 'cat'; GIT_EDITOR = 'true'; EDITOR = 'true'
     GIT_AUTHOR_NAME = 'try'; GIT_AUTHOR_EMAIL = 'try@example.com'; GIT_COMMITTER_NAME = 'try'; GIT_COMMITTER_EMAIL = 'try@example.com'; http_proxy = 'http://127.0.0.1:9'; https_proxy = 'http://127.0.0.1:9'; ALL_PROXY = 'http://127.0.0.1:9' }      # Windows knows a variable by its letters whatever their case
   $p.EnvironmentVariables.Clear(); foreach ($k in $was.Keys) { $p.EnvironmentVariables[$k] = [string]$was[$k] }
   $run = [Diagnostics.Process]::Start($p); $run.StandardInput.Close(); $o = $run.StandardOutput.ReadToEndAsync(); $r = $run.StandardError.ReadToEndAsync(); $code = 'late'
@@ -504,7 +506,9 @@ function Invoke-Try {      # try-skill NAME [--with input=value]... [--next] [--
   } elseif ($old) { Try-Clean ([string]$old.dir); [IO.File]::Delete($TRY.state) }
 
   # what can be seen without running anything
+  foreach ($k in 'GIT_DIR', 'GIT_WORK_TREE', 'GIT_INDEX_FILE', 'GIT_COMMON_DIR', 'GIT_OBJECT_DIRECTORY', 'GIT_ALTERNATE_OBJECT_DIRECTORIES', 'GIT_CONFIG', 'GIT_CONFIG_PARAMETERS', 'GIT_CONFIG_COUNT', 'GIT_PREFIX', 'GIT_NAMESPACE') { [Environment]::SetEnvironmentVariable($k, $null) }      # they name the real repository
   $top = $here; $p = $here; while ($p) { if (Test-Path -LiteralPath "$p/.git") { $top = $p.Replace('\', '/').TrimEnd('/'); break }; $p = [IO.Path]::GetDirectoryName($p) }
+  $TRY.tops = @(@($top, (Try-Git -C $top rev-parse --show-toplevel)) | Where-Object { $_ })
   if (-not $d.head) { $bad = "its head needs `"name: $name`" and a description" } elseif (-not $d.steps.Count) { $bad = 'it has no numbered steps' }
   foreach ($x in $top, (Real $top), $H) { if (-not $bad -and $x.Length -gt 3 -and @($lines | Where-Object { $_.Replace('\', '/').IndexOf($x, [StringComparison]::OrdinalIgnoreCase) -ge 0 }).Count) { $bad = "it names a folder of today, $x; make it an input, or a path inside the project" } }
   $want = @(); $known = ' ' + ($d.inputs -creplace '[-_]', ' ') + ' '
@@ -557,7 +561,7 @@ function Invoke-Try {      # try-skill NAME [--with input=value]... [--next] [--
         foreach ($x in $all.rows) {      # one after the other, and each looked through again just before: the one in front may have written the script that comes next
           if ($r -and (($x.op -ceq 'AndAnd' -and $r.rc -cne 0) -or ($x.op -ceq 'OrOr' -and $r.rc -ceq 0))) { continue }
           $no = Try-Out @{ ok = $true; rows = @($x) }; if ($no) { break }
-          $r = Try-Run $x; $said += $r.all; if ($r.rc -ceq 'late') { break }
+          Try-Loose; $r = Try-Run $x; $said += $r.all; if ($r.rc -ceq 'late') { break }
         }
         if ($no) { $notes += "${say}: $no"; $changed = $true; continue }
         $r.all = $said
@@ -565,6 +569,7 @@ function Invoke-Try {      # try-skill NAME [--with input=value]... [--next] [--
         if ($r.rc -ceq 'late') { $notes += "${say}: it was stopped after $($TRY.seconds) seconds"; continue }
         if ($r.rc -eq 1 -and -not $r.out -and -not $changed -and -not @($all.rows | Where-Object { -not (Try-Looks $_) }).Count) { continue }      # a look beforehand that found nothing
         if ($notes.Count) { $notes += "${say}: it failed, and a step before it was not tried"; continue }
+        if ([IO.File]::Exists("$($TRY.dir)/loose") -and (-not [IO.File]::ReadAllText("$($TRY.dir)/loose") -or $a.Contains('worktree'))) { $notes += "${say}: it failed, and a git folder outside of the project is not in the copy"; continue }
         $no = Try-Excused $r.all; if ($no) { $notes += "${say}: $no"; continue }
         $o = $r.out; if ($o -and (Test-Secret $o)) { $o = '(its output looked like it held a secret, or could not be checked, and is left out)' }
         $bad = "step $($n + 1), ``$a``, ended with $($r.rc) in a fresh copy: $($o.Replace('\', '/').Replace("$($TRY.dir)/", ''))"; break

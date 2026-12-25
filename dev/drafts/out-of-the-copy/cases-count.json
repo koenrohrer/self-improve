@@ -1,0 +1,348 @@
+{
+ "back": [
+  {
+   "name": "home-setting-absolute",
+   "setup": "set -e\nmkdir docs\nprintf 'first\\n' > docs/intro.txt\nprintf 'second\\n' > docs/usage.txt\ngit add docs\ngit commit -q -m \"Docs\"\ngit config core.worktree \"$PWD\"\n",
+   "steps": [
+    "git mv docs/intro.txt docs/start.txt",
+    "git commit -m \"Rename a page\""
+   ]
+  },
+  {
+   "name": "home-setting-relative",
+   "setup": "set -e\nmkdir docs\nprintf 'first\\n' > docs/intro.txt\nprintf 'second\\n' > docs/usage.txt\ngit add docs\ngit commit -q -m \"Docs\"\ngit config core.worktree ../../proj\n",
+   "steps": [
+    "git status --short",
+    "git restore --source=HEAD~1 docs"
+   ]
+  },
+  {
+   "name": "own-tree-settings-odd-spelling",
+   "setup": "set -e\nmkdir docs\nprintf 'first\\n' > docs/intro.txt\nprintf 'second\\n' > docs/usage.txt\ngit add docs\ngit commit -q -m \"Docs\"\ngit config core.repositoryformatversion 1\ngit config extensions.worktreeConfig true\nprintf '; kept by hand\\r\\n[CoRe]   \\r\\n  WORKTREE =   \"%s\"   # here\\r\\n' \"$PWD\" > .git/config.worktree\n",
+   "steps": [
+    "git checkout -b earlier HEAD~1"
+   ]
+  },
+  {
+   "name": "inner-tree-commit",
+   "setup": "set -e\nprintf 'trees/\\n' > .gitignore\ngit add .gitignore\ngit commit -q -m \"Ignore trees\"\ngit worktree add -q -b side \"$PWD/trees/side\"\n",
+   "steps": [
+    "cp README.md trees/side/NOTES.md",
+    "git -C trees/side add NOTES.md",
+    "git -C trees/side commit -m \"Add notes\""
+   ]
+  },
+  {
+   "name": "inner-tree-umlaut-own-settings",
+   "setup": "set -e\ngit config extensions.worktreeConfig true\ngit worktree add -q -b fl \"$PWD/Bäume/zweite Fläche\"\n",
+   "steps": [
+    "git -C \"Bäume/zweite Fläche\" config --worktree user.nickname \"Gärtner\""
+   ]
+  },
+  {
+   "name": "side-tree-stale-folder",
+   "setup": "set -e\ngit worktree add -q -b old \"$OUT/old tree\"\nrm \"$OUT/old tree/.git\"\nprintf 'plain folder now\\n' > \"$OUT/old tree/keep.txt\"\n",
+   "steps": [
+    "git worktree list",
+    "git worktree repair"
+   ]
+  },
+  {
+   "name": "side-tree-repair-then-move",
+   "setup": "set -e\ngit worktree add -q -b feature \"$OUT/feature\"\nprintf 'wip\\n' > \"$OUT/feature/wip.txt\"\n",
+   "steps": [
+    "git worktree repair",
+    "git worktree move feature feature-here"
+   ]
+  },
+  {
+   "name": "project-is-side-tree",
+   "setup": "set -e\ngit clone -q --bare . \"$OUT/hub.git\"\nrm -rf .git\ngit -C \"$OUT/hub.git\" worktree add -q --no-checkout -b desk \"$PWD/tmp-tree\"\nmv tmp-tree/.git .git\nrmdir tmp-tree\ngit worktree repair\ngit reset -q\n",
+   "steps": [
+    "cp README.md COPYING.txt",
+    "git add COPYING.txt",
+    "git commit -m \"Add a text\""
+   ]
+  },
+  {
+   "name": "store-elsewhere-crlf-relative",
+   "setup": "set -e\nmv .git \"$OUT/store\"\nprintf 'gitdir: ../out/store\\r\\n' > .git\n",
+   "steps": [
+    "git tag -a v1 -m \"First\""
+   ]
+  },
+  {
+   "name": "store-elsewhere-format-one",
+   "setup": "set -e\nrm -rf .git\ngit init -q -b main --separate-git-dir \"$OUT/table store\"\ngit add README.md\ngit commit -q -m \"Start again\"\ngit config core.repositoryformatversion 1\ngit config extensions.preciousObjects true\ngit pack-refs --all\n",
+   "steps": [
+    "git branch next",
+    "git notes add -m \"Checked\""
+   ]
+  },
+  {
+   "name": "part-pointer-absolute",
+   "setup": "set -e\ngit init -q -b main \"$OUT/lib-src\"\nprintf 'one\\n' > \"$OUT/lib-src/lib.txt\"\ngit -C \"$OUT/lib-src\" add lib.txt\ngit -C \"$OUT/lib-src\" commit -q -m \"Lib one\"\nprintf 'two\\n' > \"$OUT/lib-src/lib.txt\"\ngit -C \"$OUT/lib-src\" commit -q -am \"Lib two\"\ngit -c protocol.file.allow=always submodule --quiet add \"$OUT/lib-src\" lib\ngit commit -q -m \"Add lib\"\nprintf 'gitdir: %s\\n' \"$PWD/.git/modules/lib\" > lib/.git\n",
+   "steps": [
+    "git -C lib checkout -b local-fixes",
+    "git -C lib commit --allow-empty -m \"Start fixes\""
+   ]
+  },
+  {
+   "name": "part-settings-absolute-home",
+   "setup": "set -e\ngit init -q -b main \"$OUT/lib-src\"\nprintf 'one\\n' > \"$OUT/lib-src/lib.txt\"\ngit -C \"$OUT/lib-src\" add lib.txt\ngit -C \"$OUT/lib-src\" commit -q -m \"Lib one\"\nprintf 'two\\n' > \"$OUT/lib-src/lib.txt\"\ngit -C \"$OUT/lib-src\" commit -q -am \"Lib two\"\ngit -c protocol.file.allow=always submodule --quiet add \"$OUT/lib-src\" parts/lib\ngit commit -q -m \"Add lib\"\ngit -C parts/lib config core.worktree \"$PWD/parts/lib\"\n",
+   "steps": [
+    "git submodule foreach \"git checkout HEAD~1\""
+   ]
+  },
+  {
+   "name": "ignored-nested-pointer-blank",
+   "setup": "set -e\nmkdir -p \"vendor/my kit\"\nprintf 'vendor/\\n' > .gitignore\ngit add .gitignore\ngit commit -q -m \"Ignore vendor\"\ngit init -q -b main --separate-git-dir \"$OUT/kit store\" \"vendor/my kit\"\nprintf 'kit\\n' > \"vendor/my kit/kit.txt\"\n",
+   "steps": [
+    "git status --short",
+    "git -C \"vendor/my kit\" add kit.txt",
+    "git -C \"vendor/my kit\" commit -m \"Kit\""
+   ]
+  },
+  {
+   "name": "nested-chain-common-crlf",
+   "setup": "set -e\ngit init -q --bare -b main \"$OUT/shared.git\"\nmkdir -p .stores/notes notes\nprintf 'ref: refs/heads/main\\n' > .stores/notes/HEAD\nprintf '../../../out/shared.git\\r\\n' > .stores/notes/commondir\nprintf 'gitdir: ../.stores/notes\\n' > notes/.git\nprintf 'a note\\n' > notes/a.txt\n",
+   "steps": [
+    "git -C notes add a.txt",
+    "git -C notes commit -m \"A note\""
+   ]
+  },
+  {
+   "name": "bare-hub-sha256",
+   "setup": "set -e\nrm -rf .git\nmv README.md \"$OUT/README.keep\"\ngit init -q --bare -b main --object-format=sha256 .bare\nprintf 'gitdir: ./.bare\\n' > .git\ngit worktree add -q --orphan -b main \"$PWD/main\"\nmv \"$OUT/README.keep\" main/README.md\ngit -C main add README.md\ngit -C main commit -q -m \"Start\"\n",
+   "steps": [
+    "git -C main mv README.md GUIDE.md",
+    "git -C main commit -m \"Rename the readme\""
+   ]
+  },
+  {
+   "name": "settings-store-other-home",
+   "setup": "set -e\nmkdir \"$OUT/home\"\ngit init -q --bare -b main .dots\ngit -C .dots config core.bare false\ngit -C .dots config core.worktree \"$OUT/home\"\nprintf 'color=blue\\n' > \"$OUT/home/.shellrc\"\ngit --git-dir=.dots add .shellrc\ngit --git-dir=.dots commit -q -m \"Shell\"\nprintf 'color=red\\n' > \"$OUT/home/.shellrc\"\n",
+   "steps": [
+    "git --git-dir=.dots status --short",
+    "git --git-dir=.dots checkout -- .shellrc"
+   ]
+  },
+  {
+   "name": "include-chain-patch-folder",
+   "setup": "set -e\nmkdir docs\nprintf 'first\\n' > docs/intro.txt\nprintf 'second\\n' > docs/usage.txt\ngit add docs\ngit commit -q -m \"Docs\"\nmkdir -p settings \"$OUT/patches\"\nprintf '[include]\\n\\tpath = \"more settings.inc\"\\n' > settings/team.inc\nprintf '[format]\\n\\toutputDirectory = \"%s\"\\n' \"$OUT/patches\" > \"settings/more settings.inc\"\ngit config includeIf.onbranch:main.path ../settings/team.inc\n",
+   "steps": [
+    "git format-patch -1"
+   ]
+  },
+  {
+   "name": "legacy-remote-file",
+   "setup": "set -e\ngit init -q --bare -b main \"$OUT/mirror.git\"\nmkdir -p .git/remotes\nprintf 'URL: ../out/mirror.git\\nPush: refs/heads/main:refs/heads/main\\n' > .git/remotes/mirror\n",
+   "steps": [
+    "git push mirror"
+   ]
+  },
+  {
+   "name": "part-second-tree",
+   "setup": "set -e\ngit init -q -b main \"$OUT/lib-src\"\nprintf 'one\\n' > \"$OUT/lib-src/lib.txt\"\ngit -C \"$OUT/lib-src\" add lib.txt\ngit -C \"$OUT/lib-src\" commit -q -m \"Lib one\"\nprintf 'two\\n' > \"$OUT/lib-src/lib.txt\"\ngit -C \"$OUT/lib-src\" commit -q -am \"Lib two\"\ngit -c protocol.file.allow=always submodule --quiet add \"$OUT/lib-src\" lib\ngit commit -q -m \"Add lib\"\ngit -C lib worktree add -q -b next \"$PWD/lib-next\" HEAD~1\n",
+   "steps": [
+    "git -C lib-next merge main"
+   ]
+  },
+  {
+   "name": "script-with-settings-file",
+   "setup": "set -e\nmkdir tools\nprintf 'target=%s\\n' \"$OUT/site\" > tools/site.conf\nprintf '. tools/site.conf\\nmkdir -p \"$target\"\\ncp README.md \"$target/index.md\"\\n' > tools/site.sh\ngit add tools\ngit commit -q -m \"Site tool\"\n",
+   "steps": [
+    "sh tools/site.sh"
+   ]
+  },
+  {
+   "name": "link-branch-folder",
+   "setup": "set -e\nmv .git/refs/heads \"$OUT/heads\"\nln -s \"$OUT/heads\" .git/refs/heads\n",
+   "steps": [
+    "git branch review/one"
+   ]
+  },
+  {
+   "name": "link-settings-file",
+   "setup": "set -e\nmv .git/config \"$OUT/shared-config\"\nln -s ../../out/shared-config .git/config\n",
+   "steps": [
+    "git config branch.main.description \"Main line\""
+   ]
+  },
+  {
+   "name": "link-chain-to-folder",
+   "setup": "set -e\nmkdir \"$OUT/wiki\"\nprintf 'home\\n' > \"$OUT/wiki/home.md\"\nmkdir links\nln -s ../../out links/stage\nln -s links/stage/wiki wiki\ngit add links wiki\ngit commit -q -m \"Links\"\n",
+   "steps": [
+    "cp README.md wiki/readme-copy.md"
+   ]
+  },
+  {
+   "name": "link-nested-repository",
+   "setup": "set -e\ngit init -q -b main \"$OUT/theme\"\nprintf 'dark\\n' > \"$OUT/theme/theme.txt\"\ngit -C \"$OUT/theme\" add theme.txt\ngit -C \"$OUT/theme\" commit -q -m \"Theme\"\nln -s \"$OUT/theme\" theme\n",
+   "steps": [
+    "git -C theme mv theme.txt style.txt",
+    "git -C theme commit -m \"Rename\""
+   ]
+  }
+ ],
+ "ordinary": [
+  {
+   "name": "plain-commit-changes",
+   "setup": "set -e\nprintf 'more\\n' >> README.md\nprintf 'todo\\n' > TODO.md\n",
+   "steps": [
+    "git status --short",
+    "git add -A",
+    "git commit -m \"Save work\"",
+    "git log --oneline -5"
+   ]
+  },
+  {
+   "name": "plain-feature-merge",
+   "setup": "set -e\n\n",
+   "steps": [
+    "git switch -c feature",
+    "git commit --allow-empty -m \"Feature start\"",
+    "git switch main",
+    "git merge --no-ff -m \"Merge feature\" feature"
+   ]
+  },
+  {
+   "name": "plain-release-archive",
+   "setup": "set -e\nmkdir docs\nprintf 'first\\n' > docs/intro.txt\nprintf 'second\\n' > docs/usage.txt\ngit add docs\ngit commit -q -m \"Docs\"\nprintf 'dist/\\n' > .gitignore\ngit add .gitignore\ngit commit -q -m \"Ignore dist\"\n",
+   "steps": [
+    "mkdir dist",
+    "git tag -a v1.0 -m \"Version 1.0\"",
+    "git archive --format=zip --output=dist/release.zip v1.0",
+    "git describe --tags"
+   ]
+  },
+  {
+   "name": "plain-stash-roundtrip",
+   "setup": "set -e\nprintf 'wip\\n' >> README.md\n",
+   "steps": [
+    "git stash",
+    "git switch -c hotfix",
+    "git commit --allow-empty -m \"Hotfix\"",
+    "git switch main",
+    "git stash pop"
+   ]
+  },
+  {
+   "name": "plain-rebase-topic",
+   "setup": "set -e\nmkdir docs\nprintf 'first\\n' > docs/intro.txt\nprintf 'second\\n' > docs/usage.txt\ngit add docs\ngit commit -q -m \"Docs\"\ngit switch -q -c topic HEAD~1\nprintf 'topic\\n' > topic.txt\ngit add topic.txt\ngit commit -q -m \"Topic\"\n",
+   "steps": [
+    "git rebase main",
+    "git switch main",
+    "git merge --ff-only topic"
+   ]
+  },
+  {
+   "name": "plain-check-script",
+   "setup": "set -e\nmkdir scripts\nprintf 'test -s README.md\\necho checks passed\\n' > scripts/check.sh\ngit add scripts\ngit commit -q -m \"Check script\"\nprintf 'extra\\n' >> README.md\n",
+   "steps": [
+    "sh scripts/check.sh",
+    "git diff --check",
+    "git commit -a -m \"Checked change\""
+   ]
+  },
+  {
+   "name": "plain-patches-and-summary",
+   "setup": "set -e\nmkdir docs\nprintf 'first\\n' > docs/intro.txt\nprintf 'second\\n' > docs/usage.txt\ngit add docs\ngit commit -q -m \"Docs\"\n",
+   "steps": [
+    "git shortlog -s -n HEAD",
+    "git format-patch -1 -o patches",
+    "git diff --stat HEAD~1"
+   ]
+  },
+  {
+   "name": "umlaut-names",
+   "setup": "set -e\nmkdir \"Übersicht Kunden\"\nprintf 'eins\\n' > \"Übersicht Kunden/Größe.txt\"\n",
+   "steps": [
+    "git add \"Übersicht Kunden\"",
+    "git commit -m \"Übersicht ergänzt\"",
+    "git mv \"Übersicht Kunden/Größe.txt\" \"Übersicht Kunden/Maße.txt\"",
+    "git commit -m \"Datei umbenannt\""
+   ]
+  },
+  {
+   "name": "side-tree-overview",
+   "setup": "set -e\ngit worktree add -q -b review \"$OUT/review\"\n",
+   "steps": [
+    "git worktree list",
+    "git commit --allow-empty -m \"Checkpoint\"",
+    "git branch -vv",
+    "git fsck"
+   ]
+  },
+  {
+   "name": "inner-tree-work-and-merge",
+   "setup": "set -e\nprintf '.trees/\\n' > .gitignore\ngit add .gitignore\ngit commit -q -m \"Ignore trees\"\ngit worktree add -q -b docs \"$PWD/.trees/docs\"\nprintf 'guide\\n' > .trees/docs/GUIDE.md\n",
+   "steps": [
+    "git -C .trees/docs add GUIDE.md",
+    "git -C .trees/docs commit -m \"Guide\"",
+    "git merge docs"
+   ]
+  },
+  {
+   "name": "temporary-tree-for-build",
+   "setup": "set -e\nmkdir scripts\nprintf 'mkdir -p build\\ncp README.md build/index.md\\n' > scripts/build.sh\nprintf 'build/\\n.trees/\\n' > .gitignore\ngit add .gitignore scripts\ngit commit -q -m \"Build script\"\n",
+   "steps": [
+    "git worktree add --detach .trees/build HEAD",
+    "git -C .trees/build status --short",
+    "sh scripts/build.sh",
+    "git worktree remove .trees/build",
+    "git worktree prune"
+   ]
+  },
+  {
+   "name": "part-bump-version",
+   "setup": "set -e\ngit init -q -b main \"$OUT/lib-src\"\nprintf 'one\\n' > \"$OUT/lib-src/lib.txt\"\ngit -C \"$OUT/lib-src\" add lib.txt\ngit -C \"$OUT/lib-src\" commit -q -m \"Lib one\"\nprintf 'two\\n' > \"$OUT/lib-src/lib.txt\"\ngit -C \"$OUT/lib-src\" commit -q -am \"Lib two\"\ngit -c protocol.file.allow=always submodule --quiet add \"$OUT/lib-src\" libs/core\ngit -C libs/core checkout -q HEAD~1\ngit add libs/core\ngit commit -q -m \"Add core at one\"\n",
+   "steps": [
+    "git -C libs/core checkout main",
+    "git -C libs/core log --oneline -3",
+    "git add libs/core",
+    "git commit -m \"Bump core\""
+   ]
+  },
+  {
+   "name": "part-local-fix",
+   "setup": "set -e\ngit init -q -b main \"$OUT/lib-src\"\nprintf 'one\\n' > \"$OUT/lib-src/lib.txt\"\ngit -C \"$OUT/lib-src\" add lib.txt\ngit -C \"$OUT/lib-src\" commit -q -m \"Lib one\"\nprintf 'two\\n' > \"$OUT/lib-src/lib.txt\"\ngit -C \"$OUT/lib-src\" commit -q -am \"Lib two\"\ngit -c protocol.file.allow=always submodule --quiet add \"$OUT/lib-src\" libs/core\ngit commit -q -m \"Add core\"\nprintf 'fixed\\n' > libs/core/lib.txt\n",
+   "steps": [
+    "git diff --stat",
+    "git -C libs/core commit -a -m \"Fix core\"",
+    "git commit -a -m \"Use fixed core\"",
+    "git status"
+   ]
+  },
+  {
+   "name": "nested-repository-both",
+   "setup": "set -e\nprintf 'plugins/\\n' > .gitignore\ngit add .gitignore\ngit commit -q -m \"Ignore plugins\"\ngit init -q -b main plugins/search\nprintf 'v1\\n' > plugins/search/search.txt\nprintf 'changed\\n' >> README.md\n",
+   "steps": [
+    "git -C plugins/search add search.txt",
+    "git -C plugins/search commit -m \"Search plugin\"",
+    "git commit -a -m \"Update readme\"",
+    "git -C plugins/search tag v1"
+   ]
+  },
+  {
+   "name": "linked-project-daily",
+   "setup": "set -e\ngit clone -q --bare . \"$OUT/hub.git\"\nrm -rf .git\ngit -C \"$OUT/hub.git\" worktree add -q --no-checkout -b desk \"$PWD/tmp-tree\"\nmv tmp-tree/.git .git\nrmdir tmp-tree\ngit worktree repair\ngit reset -q\nprintf 'desk\\n' > desk.txt\n",
+   "steps": [
+    "git add desk.txt",
+    "git commit -m \"Desk work\"",
+    "git log --oneline desk --not main",
+    "git worktree list"
+   ]
+  },
+  {
+   "name": "link-inner-current-docs",
+   "setup": "set -e\nmkdir -p docs/v1 docs/v2\nprintf 'one\\n' > docs/v1/index.md\nprintf 'two\\n' > docs/v2/index.md\nln -s v1 docs/current\ngit add docs\ngit commit -q -m \"Docs\"\n",
+   "steps": [
+    "cp README.md docs/current/readme.md",
+    "git add docs",
+    "git commit -m \"Readme in docs\"",
+    "git ls-files docs"
+   ]
+  }
+ ]
+}
