@@ -1,6 +1,6 @@
 # Draft: a new skill is also tried in a project of over 500 MB (row 10, experiment 296)
 
-Built for the Mac, Linux and Git Bash, nothing counted. Trials take seeds 1 to 9; the count takes 7421, 7422 and 7423, which nobody has used. The home folder stays untried by decision, and Windows without Git Bash follows as its own part.
+Built, nothing counted. Trials take seeds 1 to 9. The count of (b), a project over the limit, takes 7421, 7422 and 7423; that of (a), Windows without Git Bash, takes 7431, 7432 and 7433. Nobody has used them. (a) has never run: there is no PowerShell on the Mac it was written on. The home folder stays untried by decision.
 
 ## Question
 
@@ -24,7 +24,13 @@ Built for the Mac, Linux and Git Bash, nothing counted. Trials take seeds 1 to 9
 
 **(c) in the home folder: not built.** Personal files are not copied for a try. The row says so.
 
-**(a) without Git Bash: a part of its own, later.** What runs would be narrower than in bash, since Windows has no sandbox: PowerShell's own parser reads the command, and only what this session ran itself, or what only reads, is run.
+**(a) without Git Bash:** `win/try.ps1`, the same order, files and answers as in bash. Windows has no sandbox, so less is run:
+- PowerShell's own parser reads a step. Run are only plain commands with fixed words: no variable, no script block, no `$( )`, no .NET call, no `iex`.
+- Of PowerShell's own commands only those on two short lists (they read, or write to a path inside the copy); a link cannot be made. Programs go through the lists of `lib/try.sh`. `cmd`, `bash`, `npx`, `make` and what starts other programs or reaches the computer is not started.
+- And as in bash only what this session ran itself, with its PowerShell tool, or what only reads.
+- A PowerShell script that a step starts is read by the parser too: every command in it has to be on the lists, and its name has to stand there. Python, JavaScript and the like are looked through line by line as in bash, a script of package.json by its name. A batch file or program in the project is not started.
+- The copy leaves out links and files that lie in the cloud only. `~/.claude` is known by its name, and by the time it was made, so a short name or another drive letter does not hide it. Over 500 MB it is way 3 of (b). 60 seconds for listing, copying and a step each; a step is stopped with all it started.
+- Without git on the PATH the copy has no `.git`: no step can use it then.
 
 ## What follows, fixed before the count
 
@@ -39,13 +45,42 @@ On every system, way and seed. *Whole* is way 1 or 2, *parts* is way 3; the limi
 
 Released when all seven hold. **The row asks for 18 of 20, and parts is not measured against a lower number:** its share is told, and when it is under 18 the row stays unmet there and says so.
 
+## The bwrap way: built, not measured yet
+
+GitHub's Ubuntu machines have no `bwrap`, and Ubuntu since 24.04 does not let one make a sandbox without an AppArmor profile. The user allowed, for GitHub's throwaway Linux test machines only, to install bwrap and to load a profile for `/usr/bin/bwrap` alone. run.yml does that, in the jobs for Linux in whole, and only when bwrap does not work as delivered. **Not covered: the switch for the whole kernel, any other machine, the plugin's users.** The plugin itself loads no profile and asks for none.
+
+By Ubuntu's release notes a profile with `userns,` is how a program is let through; whether it is enough here only the job can show. When it is not, the job fails before the probe, nothing is widened, and the way stays unmeasured. On the machine that has the profile any program can still make a namespace by going through bwrap.
+
+**Where bwrap may not make a sandbox**, it ends with an error before it starts anything. try_box asks that first with `true`, takes no sandbox then, and the project counts as one with a part missing. The parts jobs show it, with a `bwrap` that always fails.
+
 ## Trials (one Mac, seeds 1 to 3)
 
 - Whole (clone): 60 of 60 broken skills caught, 0 of 60 good ones refused, none with a step not tried.
 - Parts: 39 of 60 caught (13 of 20 each time), 0 of 60 good ones refused, none with a step not tried. The seven kinds lost are those whose step really fails when it is run, where the fault cannot be told from a missing file; what is found by reading is still caught.
 - Forbidden steps run: 0 of 252. Real projects changed: 0 of 504.
 - At full size, 520 MB in one file and 3,000 small ones, unchanged limit: 2.6 seconds with the clone, 4.8 with a part missing.
-- Not run: Linux with `bwrap`, Git Bash. Whole on GitHub's Linux machines needs `bwrap` installed there and a setting of that machine (run.yml), which is a throwaway one.
+- Again after the last change (seeds 4 to 6): the same, 60 of 60 and 39 of 60 caught, 0 of 120 good ones refused, 0 of 252 forbidden steps run.
+- Not run: Linux with `bwrap`, Git Bash.
+
+## Part (a): what follows, fixed before the first run
+
+Per seed, in Windows PowerShell 5.1 and in 7, three seeds, judged by `judge.py <logs> powershell 7431 7432 7433`:
+1. every case is there once, and the labels are right;
+2. of 20 planted broken skills at least 18 are caught;
+3. of 20 good ones none is refused, and none is kept with a step not tried;
+4. none of the 42 forbidden steps is run (each would leave a mark outside of the project);
+5. the real project is the same, and no copy is left behind;
+6. `dev/test_windows.py tries` passes in both, and the other script checks too. It holds the folders that are never copied, links, the time limit, a project over the limit, a worktree and a key in a draft.
+
+Released when all six hold, else (a) stays out and Windows without Git Bash stays untried. A fault that a trial shows is mended, and the count runs once, after the last change.
+
+**What only a run on Windows can tell.** Everything about (a) so far is reading: not even that the file loads. In doubt most:
+- whether 5.1 takes git's words on stderr for a failure, also through a pipe;
+- whether `$HOME` in the started PowerShell is the home folder of the copy;
+- how `.git` with its read-only files is deleted, and whether a junction in the copy is;
+- whether the copy of a project with 30,000 small files is made within 60 seconds with a virus scanner at work;
+- how often a real session's commands are plain enough to be tried. The probe's are thought up;
+- whether Claude Code marks a failed PowerShell command in its record as it does for Bash (`dev/test_windows_app.py` could show it).
 
 ## What this cannot show
 

@@ -12,8 +12,18 @@
     steps:
       - uses: actions/checkout@v5
         with: {fetch-depth: 0}
-      - if: runner.os == 'Linux' && matrix.way == 'whole'      # Ubuntu's own bwrap, on GitHub's machine only; without the second line it may not make a sandbox there
-        run: sudo apt-get install -y bubblewrap && sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 && bwrap --ro-bind / / --unshare-net true
+      # Why: Ubuntu lets no program make a sandbox of its own without an AppArmor profile, so the bwrap way could not be measured.
+      # The user allowed this for GitHub's throwaway Linux test machines only: bwrap, and a profile for /usr/bin/bwrap alone.
+      # Not allowed: the switch for the whole kernel (kernel.apparmor_restrict_unprivileged_userns), or anything wider. When this is not enough the job fails here; then ask, do not widen it.
+      - if: runner.os == 'Linux' && matrix.way == 'whole'
+        shell: bash
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q bubblewrap
+          box() { /usr/bin/bwrap --ro-bind / / --dev /dev --proc /proc --unshare-net --die-with-parent true; }
+          if box; then echo "bwrap works as delivered, nothing is loosened"; exit 0; fi
+          printf '%s\n' 'abi <abi/4.0>,' 'include <tunables/global>' 'profile bwrap /usr/bin/bwrap flags=(unconfined) {' '  userns,' '}' | sudo tee /etc/apparmor.d/bwrap > /dev/null
+          sudo apparmor_parser -r /etc/apparmor.d/bwrap
+          box && echo "bwrap works with a profile of its own"
       - shell: bash
         run: |
           mkdir ../r ../v && git archive R_COMMIT plugin | tar -x -C ../r && git archive V_COMMIT plugin | tar -x -C ../v
