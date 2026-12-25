@@ -240,10 +240,13 @@ random_looking() { # long enough, letters and digits mixed, not a NAME_LIKE_THIS
 }
 
 line_secret() { # the newer rules, on one line of text; sets KIND
-  local t=$1 rest m v re
+  local t=$1 rest m v re long=1 named=1
+  # First two short looks: is there a long value at all, and does a name stand right before a separator? Most lines have neither, and each expression below costs Git Bash almost a millisecond.
+  [[ $t =~ [A-Za-z0-9+/_=-]{24} ]] || long=0
+  re="(pass|secret|token|key|credential|pw)[A-Za-z0-9_-]*\\\\?[\"']?\\]?[[:space:]]*[:=]"; shopt -s nocasematch; [[ $t =~ $re ]] || named=0; shopt -u nocasematch
   # "key = <32 or more hex digits>": a raw key, whatever the key is called. All one digit is a test value.
   rest=$t; re="((^|[^A-Za-z])key|secret|seed)[A-Za-z0-9_]*$Q?[[:space:]]*(=>|:=|[:=])[[:space:]]*$Q?([0-9a-fA-F]{32,})([^0-9a-fA-F]|\$)"
-  while :; do
+  while [ "$long" = 1 ]; do
     shopt -s nocasematch; [[ $rest =~ $re ]]; local hk=$?; shopt -u nocasematch
     [ "$hk" = 0 ] || break
     m=${BASH_REMATCH[0]}; v=${BASH_REMATCH[4]}
@@ -270,7 +273,7 @@ line_secret() { # the newer rules, on one line of text; sets KIND
             "$NAME()=([^\"'\`[:space:],;&\\\\]{4,200})[\"'&\\\\]" \
             "$NAME()=([^\"'\`[:space:],;&\\\\]{4,200})([[:space:]]|\$)"; do
     rest=$t
-    while :; do
+    while [ "$named" = 1 ]; do
       shopt -s nocasematch; [[ $rest =~ $re ]]; local ah=$?; shopt -u nocasematch
       [ "$ah" = 0 ] || break
       m=${BASH_REMATCH[0]}; v=${BASH_REMATCH[10]}
@@ -286,7 +289,7 @@ line_secret() { # the newer rules, on one line of text; sets KIND
   # Something called a key, an auth value, a salt, a nonce or a seed, with a long generated value:
   #   azureKey = 'FFc5jn...='    keyAuth: "weQIG4amL7..."    setAppKey("C4BE64C4...")
   rest=$t; re="([A-Za-z0-9_.-]*)(key|auth|verifier|salt|nonce|seed)([A-Za-z0-9_]*)$Q?\\]?([[:space:]]*(=>|:=|[:=])[[:space:]]*|\\()$Q?([A-Za-z0-9+/_=-]{24,200})([^A-Za-z0-9+/_=(-]|\$)"
-  while :; do
+  while [ "$long" = 1 ]; do
     shopt -s nocasematch; [[ $rest =~ $re ]]; local lk=$?; shopt -u nocasematch
     [ "$lk" = 0 ] || break
     m=${BASH_REMATCH[0]}; v=${BASH_REMATCH[6]}
@@ -448,7 +451,7 @@ find_secret() { # find_secret <text>: sets KIND to the kind of secret found, or 
   re='(^|[^A-Za-z0-9])n8n_api_[A-Za-z0-9]{20,}'; [[ $t == *n8n_api_* ]] && [[ $t =~ $re ]] && { KIND="an n8n API key"; return; }
   # Formats with a fixed opening that experiment 145 found missing, in one expression so that the cost is one match.
   re='(^|[^A-Za-z0-9])(hvs\.[A-Za-z0-9_-]{24,}|pypi-AgEI[A-Za-z0-9_-]{20,}|dckr_pat_[A-Za-z0-9_-]{20,}|SG\.[A-Za-z0-9_-]{16,}\.[A-Za-z0-9_-]{16,}|dapi[0-9a-f]{32}|lin_api_[A-Za-z0-9]{32,}|shp(at|ca|pa|ss)_[0-9a-f]{32}|key-[0-9a-f]{32}|GOCSPX-[A-Za-z0-9_-]{20,}|AGE-SECRET-KEY-1[A-Z0-9]{50,}|SK[0-9a-f]{32}|[0-9]{8,10}:AA[A-Za-z0-9_-]{33}|[MNO][A-Za-z0-9_-]{23,25}\.[A-Za-z0-9_-]{6}\.[A-Za-z0-9_-]{27,}|IQoJb3JpZ2luX2Vj[A-Za-z0-9+/=]{50,})([^A-Za-z0-9_-]|$)'
-  case $t in *hvs.*|*pypi-AgEI*|*dckr_pat_*|*SG.*|*dapi*|*lin_api_*|*shp??_*|*key-*|*GOCSPX-*|*AGE-SECRET-KEY-1*|*SK*|*:AA*|*IQoJb3JpZ2luX2Vj*|*.*.*) [[ $t =~ $re ]] && { KIND="an access token"; return; } ;; esac
+  case $t in *hvs.*|*pypi-AgEI*|*dckr_pat_*|*SG.*|*dapi*|*lin_api_*|*shp??_*|*key-*|*GOCSPX-*|*AGE-SECRET-KEY-1*|*SK*|*:AA*|*IQoJb3JpZ2luX2Vj*|*.??????.*) [[ $t =~ $re ]] && { KIND="an access token"; return; } ;; esac
   case $t in *hooks.slack.com/services/*) re='hooks\.slack\.com/services/T[A-Z0-9]+/B[A-Z0-9]+/[A-Za-z0-9]{20,}'; [[ $t =~ $re ]] && { KIND="a Slack webhook address"; return; } ;; esac
   case $t in *sig=*)                      re='[?&]sig=[A-Za-z0-9%+/=]{30,}';                                      [[ $t =~ $re ]] && { KIND="a signed address (SAS)"; return; } ;; esac
   case $t in *client-key-data:*)          re='client-key-data:[[:space:]]*[A-Za-z0-9+/=]{40,}';                   [[ $t =~ $re ]] && { KIND="a private key"; return; } ;; esac
@@ -487,8 +490,9 @@ find_secret() { # find_secret <text>: sets KIND to the kind of secret found, or 
 
   # "password: x", "password = x" and, as people write it in a sentence, "the password is x"
   rest=$t; re="(passw(or)?d|passphrase)$Q*([[:space:]]+[(]?[A-Za-z][A-Za-z0-9'-]{0,19}[)]?){0,6}[[:space:]]*([:=]|[[:space:]]is[[:space:]])[[:space:]]*$Q*($NQ{6,})"
+  local pre="(passw(or)?d|passphrase)[]\"'\`*()A-Za-z0-9[:space:]-]*([:=]|[[:space:]]is[[:space:]])"      # the same without counting, which is what costs
   while [ "$hasname" = 1 ]; do
-    shopt -s nocasematch; [[ $rest == *pass* && $rest =~ $re ]]; local hit=$?; shopt -u nocasematch
+    shopt -s nocasematch; [[ $rest == *pass* && $rest =~ $pre && $rest =~ $re ]]; local hit=$?; shopt -u nocasematch
     [ "$hit" = 0 ] || break
     m=${BASH_REMATCH[0]}; v=${BASH_REMATCH[5]}
     case $v in *\(*|\{SHA*|\{SSHA*|\$2[aby]\$*|\$[156]\$*|\$apr1\$*) rest=${rest#*"$m"}; continue ;; esac     # code, or a stored hash
@@ -506,16 +510,20 @@ find_secret() { # find_secret <text>: sets KIND to the kind of secret found, or 
 
   # The newer rules look at one line at a time, and only at lines that name something secret-like, so a
   # large file costs little. A very long line is looked at in pieces.
-  local ln piece lines named near=$t keep=0 KW='pass|pwd|secret|token|key|credential|auth|verifier|salt|nonce|seed|(^|[^a-z])pw'
+  local ln piece lines named near=$t pend="" KW='pass|pwd|secret|token|key|credential|auth|verifier|salt|nonce|seed|(^|[^a-z])pw'
   shopt -s nocasematch; case $t in *pass*|*pwd*|*secret*|*token*|*key*|*credential*|*auth*|*verifier*|*salt*|*nonce*|*seed*) named=0 ;; *pw*) [[ $t =~ $KW ]]; named=$? ;; *) named=1 ;; esac; shopt -u nocasematch
   if [ "$named" = 0 ]; then
-    near=""      # for the last two rules: only the lines that can hold a match, each with a name and the next one that is not blank
+    near=""      # for the last two rules: only the lines that can hold a match: one with a name and the next one that is not blank, when a long value stands in one of them
     local IFS=$'\n'; set -f; lines=($t); set +f; IFS=$' \t\n'     # split into lines in memory: reading 250 KB line by line is slow
     shopt -s nocasematch
     for ln in "${lines[@]}"; do      # set and unset only around a line that counts: in a build log of thousands the two cost more than the look
-      if [[ $ln =~ $KW ]]; then near+=$'\n'$ln; keep=1
+      if [[ $ln =~ $KW ]]; then
+        if [[ $ln =~ $VAL ]]; then near+=$pend$'\n'$ln; pend=$'\n'; else pend=$'\n'$ln; fi      # pend: what the next line needs in front of it
       else
-        case $ln in *[[:space:]]pat[!A-Za-z]*|pat[!A-Za-z]*) near+=$'\n'$ln; keep=1 ;; *) [ "$keep" = 0 ] || { near+=$'\n'$ln; case $ln in *[![:space:]]*) keep=0 ;; esac; } ;; esac
+        case $ln in
+          *[[:space:]]pat[!A-Za-z]*|pat[!A-Za-z]*) if [[ $ln =~ $VAL ]]; then near+=$pend$'\n'$ln; pend=$'\n'; else pend=$'\n'$ln; fi ;;
+          *) [ -z "$pend" ] || case $ln in *[![:space:]]*) [[ ! $ln =~ $VAL ]] || near+=$pend$'\n'$ln; pend="" ;; esac ;;
+        esac
         continue
       fi
       shopt -u nocasematch
