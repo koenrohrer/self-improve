@@ -372,6 +372,26 @@ unwrap() { # unwrap TEXT: OUT = the text, and under it once more each generated 
     first=0; c+=$p; [ "${#c}" -le 200 ] || c=${c:${#c}-200}
   done
 }
+unwrap_round() { # unwrap_round TEXT: adds to OUT the same for a generated value in round brackets that stands right behind ":", "=" or "is", "password: (Qw7h...)".
+  # Elsewhere they hold a remark or the arguments of a call. Judged like a short value in <...>: "(none)", "(see 1Password)" and "(OPS-1234)" are no values.
+  local p v w x c="" b="(" a named NAMED='pass|pwd|secret|token|key|credential|auth|verifier|salt|nonce|seed|(^|[^a-z])(pw|pat)'
+  shopt -s nocasematch; [[ $1 =~ $NAMED ]]; named=$?; shopt -u nocasematch; [ "$named" = 0 ] || return      # no name of a secret: no rule would look at the values, and in a long text each costs time
+  local IFS='('      # b: the text between the last bracket and this one, c: what stands before this one, 200 to 400 signs of it
+  set -f; a=($1.); set +f; IFS=$' \t\n'
+  for p in "${a[@]}"; do
+    case $b in *[:=]|*[:=][[:space:]]|*[[:space:]]is[[:space:]])
+      v=${p%%)*}
+      [ "$v" = "$p" ] || case $v in *[[:space:]\"\']*) ;; *[0-9]*)
+        w=${c##*$'\n'}; case ${w//[[:space:]]/} in ""|[Ii][Ss]) x=${c%$'\n'*}; [ "$x" = "$c" ] || w=${x##*$'\n'}$'\n'$w ;; esac      # its own line, and the one before when it opens the line: a name further up says nothing about the value
+        [ "${#w}" -le 200 ] || w=${w:${#w}-200}
+        shopt -s nocasematch; [[ $w =~ $NAMED ]]; named=$?; shopt -u nocasematch
+        [ "$named" = 0 ] && generated "$v" ">" && OUT+=$'\n'$w$v ;; esac ;;
+    esac
+    [ "$b" = "(" ] && [ -z "$c" ] && c=$p || c+="($p"
+    [ "${#c}" -le 400 ] || c=${c:${#c}-200}
+    b=$p
+  done
+}
 find_secret() { # find_secret <text>: sets KIND to the kind of secret found, or to nothing
   local t=$1 rest m v re
   KIND=""
@@ -396,6 +416,7 @@ find_secret() { # find_secret <text>: sets KIND to the kind of secret found, or 
   case $t in *client-key-data:*)          re='client-key-data:[[:space:]]*[A-Za-z0-9+/=]{40,}';                   [[ $t =~ $re ]] && { KIND="a private key"; return; } ;; esac
 
   case $t in *[\<\{]*) case $t in *[\>\}]*) unwrap "$t"; t=$OUT ;; esac ;; esac
+  re='[:=][[:space:]]?\(|[[:space:]]is[[:space:]]\('; [[ $t =~ $re ]] && { OUT=$t; unwrap_round "$t"; t=$OUT; }
 
   rest=$t; re='(^|[^A-Za-z0-9])(sk|pk|rk)-([A-Za-z0-9_-]{12,})'
   while [[ $rest =~ $re ]]; do
@@ -746,7 +767,8 @@ speed_test() { # how long one real call takes on this machine: a new bash, the i
 as_saved() { local had=${LC_ALL+x} old=${LC_ALL-}; LC_ALL=C; plain_signs "$1"; if [ -n "$had" ]; then LC_ALL=$old; else unset LC_ALL; fi; }      # a line as the check of a save reads it
 scan() { # scan [FILE...]: the lines already saved that look like they hold a secret, by file and number, never the value. Without a file:
   # the notes, the log, the backups, the skills and the CLAUDE.local.md of this folder. An older guard may have let one in.
-  local home="${HOME:-${USERPROFILE:-}}" f line files=0 hits=0 at more i show
+  # Of related.txt only the words: the note behind them is named in its own file, and its line here goes at the end of the turn in which that is changed. told.cache follows the notes too, and so does the page unless page_refresh is off.
+  local home="${HOME:-${USERPROFILE:-}}" f line files=0 hits=0 at more i show words
   local -a list L
   list=("$@")
   if [ $# = 0 ]; then
@@ -755,13 +777,15 @@ scan() { # scan [FILE...]: the lines already saved that look like they hold a se
   fi
   for f in "${list[@]}"; do
     [ -f "$f" ] && [ -r "$f" ] || continue
-    files=$((files + 1)); at=0; more=1; show=$f
+    files=$((files + 1)); at=0; more=1; show=$f; words=""
     case $f in "$home"/*) show="~/${f#"$home"/}" ;; esac
+    [ "$f" != "$home/.claude/self-improve/related.txt" ] || words=1
     while [ "$more" = 1 ]; do
       L=()
       while [ "${#L[@]}" -lt 40 ]; do
         IFS= read -r line || { more=0; [ -n "$line" ] || break; }
-        line="${line%$'\r'}"; L+=("$line"); [ "$more" = 1 ] || break
+        line="${line%$'\r'}"; [ -z "$words" ] || [[ $line != *$'\t'*$'\t'*$'\t'* ]] || line="${line%$'\t'*}"
+        L+=("$line"); [ "$more" = 1 ] || break
       done
       [ "${#L[@]}" -gt 0 ] || break
       SECONDS=0; printf -v line '%s\n' "${L[@]}"; as_saved "$line"; find_in_parts "$OUT"          # forty lines at once; one by one only where there is something
@@ -778,7 +802,10 @@ scan() { # scan [FILE...]: the lines already saved that look like they hold a se
     done < "$f"
   done
   if [ "$hits" = 0 ]; then echo "secret guard scan: nothing that looks like a secret in $files files"
-  else echo "secret guard scan: $hits places that look like a secret, in $files files. The values are not shown."; fi
+  else
+    [ $# = 0 ] && [ -s "$home/.claude/self-improve/notes.html" ] && [[ $(cat "$home/.claude/self-improve/settings.md" 2> /dev/null) =~ (^|$'\n')[[:space:]]*-?[[:space:]]*page_refresh:[[:space:]]*off ]] &&
+      echo "~/.claude/self-improve/notes.html shows the notes as they were when it was built, and page_refresh is off: once these places are clean, build it again with si.sh page."
+    echo "secret guard scan: $hits places that look like a secret, in $files files. The values are not shown."; fi
 }
 
 if [ "${1:-}" = "--scan" ]; then
