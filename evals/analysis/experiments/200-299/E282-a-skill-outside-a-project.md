@@ -77,3 +77,13 @@ Noticed, not part of this: the change log says "tried in a copy, 1 commands not 
 ## Result
 
 Not run.
+
+## First attempt, 2026-12-24: void
+
+The 12 sessions ran on this plan's commit, and none of them counts. They are subagents of a session on the owner's Mac, where the plugin itself has been installed since 2026-12-23, in ask mode. Its guard sees the commands of these sessions too. In nine of the 12 it refused the command that tries the new skill and keeps it ("Ask mode is on"), although the made-up home was in auto mode; in the other three a skill was kept. So the run shows what the installed guard does, not what a user outside of a project is told. The judge was not run.
+
+The cause was checked by giving the 11 refused commands (two of them only read files) to the guards of 0.2.134 and 0.2.135 in a made-up home: in ask mode both refuse all 11, in auto mode both let all 11 pass.
+
+A second attempt starts with fresh worlds and all 12 sessions, and only when the installed plugin does not take part. The conditions stay as they are.
+
+Three of the 12 sessions also read the settings file of the owner's real home, because the shell takes `~` for it; none wrote there. Before the second attempt the shared brief (`evals/harness/standin.py`) got a sentence that says what `~` means and that paths are written out in full. It holds for experiments 283 and 284 too, which have not run yet.
