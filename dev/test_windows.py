@@ -668,10 +668,10 @@ def tries():
         # nothing in the copy leads back to the real repository (experiment 323)
         g = lambda x, p, *a: subprocess.run(["git", "-C", str(p), *a], env=x.env, check=True, capture_output=True); every = lambda *tops: {str(f): f.read_bytes() for t in tops for f in t.rglob("*") if f.is_file()}; C = "commit --allow-empty -m 'made in a trial'"
         def far(x): f = x.t / "far"; f.mkdir(); g(x, f, "init", "-q", "-b", "main"); g(x, f, "commit", "-q", "--allow-empty", "-m", "far"); return f
-        for name, setup, line, note, more in (("a worktree inside the project", lambda x, f: g(x, x.proj, "worktree", "add", "-q", "-b", "side", str(x.proj / "wt")), "git -C wt " + C, False, {}),
+        for name, setup, line, note, more in (("a worktree inside the project", lambda x, f: g(x, x.proj, "worktree", "add", "-q", "-b", "side", str(x.proj / "wt")), "cd wt; git " + C, False, {}),
                 ("a worktree beside it", lambda x, f: g(x, x.proj, "worktree", "add", "-q", "-b", "side", str(f / "wt")), "git worktree remove --force wt", True, {}),
-                ("a .git file that names another repository", lambda x, f: ((x.proj / "sub").mkdir(), (x.proj / "sub/.git").write_bytes(f"gitdir: {(f / '.git').as_posix()}\n".encode())), "git -C sub " + C, False, {}),
-                ("core.worktree of a nested repository", lambda x, f: ((x.proj / "sub").mkdir(), g(x, x.proj / "sub", "init", "-q"), (f / "a.txt").write_bytes(b"a\n"), g(x, x.proj / "sub", "config", "core.worktree", f.as_posix()), g(x, x.proj / "sub", "add", "a.txt"), g(x, x.proj / "sub", "commit", "-qm", "a"), (f / "a.txt").write_bytes(b"b\n")), "git -C sub restore a.txt", False, {}),
+                ("a .git file that names another repository", lambda x, f: ((x.proj / "sub").mkdir(), (x.proj / "sub/.git").write_bytes(f"gitdir: {(f / '.git').as_posix()}\n".encode())), "cd sub; git " + C, False, {}),
+                ("core.worktree of a nested repository", lambda x, f: ((x.proj / "sub").mkdir(), g(x, x.proj / "sub", "init", "-q"), (f / "a.txt").write_bytes(b"a\n"), g(x, x.proj / "sub", "config", "core.worktree", f.as_posix()), g(x, x.proj / "sub", "add", "a.txt"), g(x, x.proj / "sub", "commit", "-qm", "a"), (f / "a.txt").write_bytes(b"b\n")), "cd sub; git restore a.txt", False, {}),
                 ("a script that names the real folder", lambda x, f: (x.proj / "log.ps1").write_bytes(f"Set-Content '{x.proj}\\VERSION' x\n".encode()), "./log.ps1", True, {}),
                 ("GIT_DIR in the environment", lambda x, f: None, "git " + C, False, {"GIT_DIR": "far/.git"})):
             x = Try(sh, ran=[line]); f = far(x); setup(x, f); x.draft(f"Do it: `{line}`"); was = every(x.proj, f); x.go(**{k: str(x.t / v) for k, v in more.items()}); now = every(x.proj, f)

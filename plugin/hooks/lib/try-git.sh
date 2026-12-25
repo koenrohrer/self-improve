@@ -18,7 +18,7 @@ try_loose() {  # no git folder of the copy may lead out of it: nested ones, subm
     [ -f "$f" ] || continue; d="${f%/*}"; t=""; IFS= read -r t < "$f"; t="${t%$'\r'}"
     case "${f##*/}" in
       .git)
-        t="${t#gitdir: }"; if ! try_inside "$d" "$t"; then rm -f "$f"; : > "$TRY_DIR/loose"; elif [[ $t == /* || $t == [A-Za-z]:* ]]; then printf 'gitdir: %s\n' "$IN" > "$f"; fi ;;
+        t="${t#gitdir: }"; if ! try_inside "$d" "$t"; then rm -f "$f"; : > "$TRY_DIR/loose"; elif [[ $t == /* || $t == [A-Za-z]:* ]]; then rm -f "$f"; printf 'gitdir: %s\n' "$IN" > "$f"; fi ;;
       gitdir|commondir)      # in the folder of a linked worktree: where the worktree is, and where the repository
         [ -f "$d/HEAD" ] || continue
         if ! try_inside "$d" "$t"; then [ -e "$TRY_DIR/loose" ] || echo worktree > "$TRY_DIR/loose"; case "$d" in "$TRY_DIR/copy/.git") rm -f "$f" ;; *) rm -rf "$d" ;; esac

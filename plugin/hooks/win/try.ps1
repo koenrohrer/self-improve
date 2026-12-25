@@ -506,7 +506,7 @@ function Invoke-Try {      # try-skill NAME [--with input=value]... [--next] [--
   } elseif ($old) { Try-Clean ([string]$old.dir); [IO.File]::Delete($TRY.state) }
 
   # what can be seen without running anything
-  foreach ($k in 'GIT_DIR', 'GIT_WORK_TREE', 'GIT_INDEX_FILE', 'GIT_COMMON_DIR', 'GIT_OBJECT_DIRECTORY', 'GIT_ALTERNATE_OBJECT_DIRECTORIES', 'GIT_CONFIG', 'GIT_CONFIG_PARAMETERS', 'GIT_CONFIG_COUNT', 'GIT_PREFIX', 'GIT_NAMESPACE') { [Environment]::SetEnvironmentVariable($k, $null) }      # they name the real repository
+  foreach ($k in 'GIT_DIR', 'GIT_WORK_TREE', 'GIT_INDEX_FILE', 'GIT_COMMON_DIR', 'GIT_OBJECT_DIRECTORY', 'GIT_ALTERNATE_OBJECT_DIRECTORIES', 'GIT_CONFIG', 'GIT_CONFIG_PARAMETERS', 'GIT_CONFIG_COUNT', 'GIT_PREFIX', 'GIT_NAMESPACE') { Remove-Item "Env:$k" -ErrorAction SilentlyContinue }      # they name the real repository
   $top = $here; $p = $here; while ($p) { if (Test-Path -LiteralPath "$p/.git") { $top = $p.Replace('\', '/').TrimEnd('/'); break }; $p = [IO.Path]::GetDirectoryName($p) }
   $TRY.tops = @(@($top, (Try-Git -C $top rev-parse --show-toplevel)) | Where-Object { $_ })
   if (-not $d.head) { $bad = "its head needs `"name: $name`" and a description" } elseif (-not $d.steps.Count) { $bad = 'it has no numbered steps' }

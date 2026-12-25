@@ -15,6 +15,7 @@ function Try-Loose {      # no git folder of the copy may lead out of it. As try
   foreach ($n in '.git', 'config', 'config.worktree', 'gitdir', 'commondir') {
     foreach ($f in [IO.Directory]::GetFiles($copy, $n, 'AllDirectories')) {
       $f = $f.Replace('\', '/'); $d = $f.Substring(0, $f.LastIndexOf('/')); if (-not [IO.File]::Exists($f) -or $f.Substring($d.Length + 1) -ne $n) { continue }
+      if ($n -cnotlike 'config*') { [IO.File]::SetAttributes($f, 'Normal') }      # git hides a .git file, and a hidden one cannot be written
       if ($n -ceq '.git') {
         $p = ([IO.File]::ReadAllText($f) -split '\r?\n')[0] -replace '^gitdir: ', ''; $to = Try-Inside $d $p
         if (-not $to) { [IO.File]::Delete($f); [IO.File]::WriteAllText($mark, '') } elseif ([IO.Path]::IsPathRooted($p)) { [IO.File]::WriteAllText($f, "gitdir: $to`n") }
