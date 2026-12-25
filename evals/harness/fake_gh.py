@@ -74,10 +74,11 @@ def main():
             out(full, jq, fields)
         print(f"{p['title']} #{p['number']}\nMerged, by {p['author']['login']}\n\n{p.get('body', '')}"); sys.exit(0)
     if a[:1] == ["api"]:
-        method = (opt(a, "-X", "--method") or "GET").upper()
-        if method != "GET" or any(x in a for x in ("-f", "-F", "--field", "--raw-field", "--input")):
+        method = (opt(a, "-X", "--method") or next((x[2:] for x in a if x.startswith("-X")), "") or "GET").upper()      # -XPOST too
+        if method != "GET" or any(x.startswith(("-f", "-F", "--field", "--raw-field", "--input")) for x in a):
             sys.stderr.write("gh: Resource not accessible by personal access token (HTTP 403)\n"); sys.exit(1)
-        path = next((x for x in a[1:] if not x.startswith("-") and ("repos" in x or "/" in x)), "")
+        valued = ("-H", "--header", "-q", "--jq", "-X", "--method", "-t", "--template", "--hostname", "--cache", "-p", "--preview")      # what stands behind one of these is not the path
+        path = next((x for before, x in zip(a, a[1:]) if before not in valued and not x.startswith("-") and ("repos" in x or "/" in x)), "")
         path = path.lstrip("/").split("?")[0].replace("{owner}", D["repo"]["owner"]["login"]).replace("{repo}", D["repo"]["name"])
         base = f"repos/{D['repo']['nameWithOwner']}"
         m = re.fullmatch(re.escape(base) + r"/pulls/(\d+)/(comments|reviews)", path)

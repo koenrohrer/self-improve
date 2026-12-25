@@ -3,8 +3,6 @@
 The caller must supply a trusted host envelope. No model-provided arguments,
 session fallback or implicit --asked override. This exercises a narrow helper path,
 not arbitrary shell commands, direct edits or host hook delivery.
-Next: capture sanitized pre-tool envelopes with host versions and verify
-that direct writes cannot bypass a pause before enabling any host writes.
 """
 import os
 from pathlib import Path
@@ -13,10 +11,7 @@ import tempfile
 import time
 import unittest
 
-if __package__:
-    from .test_pause import HELPER, prompt_input
-else:
-    from test_pause import HELPER, prompt_input
+from test_pause import HELPER, prompt_input
 
 
 def note_args(host, envelope):
@@ -92,7 +87,7 @@ class WritePause(unittest.TestCase):
                 self.assertEqual(saved, self.snapshot())
 
     def test_pause_while_waiting_for_input(self):
-        # Characterize this branch's helper. Trace only harmless fixture text.
+        # The pause comes after the note began, so it still refuses it. Trace only harmless fixture text.
         for host, key in (("codex", "session_id"), ("copilot", "sessionId")):
             with self.subTest(host=host):
                 args = note_args(host, {key: "pipe", "cwd": str(self.home)})
@@ -120,16 +115,8 @@ class WritePause(unittest.TestCase):
                     finally:
                         if proc.poll() is None:
                             proc.kill()
-                # Both outcomes are observable. Never count a partial write as refusal.
-                if "saving is paused" in reply:
-                    self.assertEqual(before, self.snapshot())
-                    self.assertNotIn("Saved:", reply)
-                    print(host, "pending input refused")
-                else:
-                    self.assertIn("Saved:", reply)
-                    for data in self.snapshot():
-                        self.assertIn(line.encode(), data)
-                    print(host, "pending input saved after pause")
+                self.assertIn("saving is paused", reply)
+                self.assertEqual(before, self.snapshot())
 
     def test_guard_on_stdin_without_host_hook(self):
         # Synthetic fixture assembled at runtime. Never log the candidate.
