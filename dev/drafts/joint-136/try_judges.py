@@ -57,7 +57,7 @@ if "293" in PIECES:
                ("293: the control is gone", text(j, lambda t: re.sub(r'(?m)^.*\{"part": "control".*\n', "", t)), {"293"}), ("293: the words of the count", text(j, lambda t: t.replace('"set": "trial"', '"set": "counted"')), {"293"})]
 if "290" in PIECES:
     j = f"e290-long (windows-2025, {seed('290')})"
-    FAULTS += [("290: a long log is refused", line(j, "long", lambda d: d.update({"said v": ["allowed", "late"], "said r": ["allowed"]}), engine="pwsh"), {"290"}), ("290: a long log takes too long", line(j, "long", lambda d: d.update({"v / r": 2.61}), engine="bash"), {"290"}), ("290: no times", lambda l, e: l.pop(j), {"290"})]
+    FAULTS += [("290: a long log is refused", line(j, "long", lambda d: d.update({"said v": ["allowed", "late"], "said r": ["allowed"]}), engine="pwsh"), {"290"}), ("290: a long log takes too long", line(j, "long", lambda d: d.update({"v / r": 2.61}), engine="bash"), {"290"}), ("290: something 0.2.135 stops gets through", line(j, "lines", lambda d: d.update({"only r": 1}), engine="powershell"), {"290"}), ("290: no times", lambda l, e: l.pop(j), {"290"})]
 if "292" in PIECES:
     j = "e292-planted (2.1.138)"; FAULTS += [("292: a planted program is started", text(j, lambda t: re.sub(r"(\d+)/(\d+) passed", "1/2 passed", t)), {"292"}), ("292: an older app is not there", lambda l, e: l.pop(j), {"292"})]
 if "298" in PIECES:

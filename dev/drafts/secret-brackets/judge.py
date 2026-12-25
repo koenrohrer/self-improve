@@ -35,14 +35,19 @@ say(4, f"{len(part('copies'))} values taken out of a note, from the end of that 
 T = [(w, d["what"], d["v_less_r"], max(5 if "windows" in w else 1, .1 * d["r"]) if "30 KB" in d["what"] else 5 if "windows" in w else 1) for w, d in part("time")]
 T += [(w, d["what"], d["v_less_r"], (40 if "windows" in w else 5) if d["what"] == "nothing changed" else (3000 if "windows" in w else 400)) for w, d in part("end of turn")]
 say(5, "v less r, at most: " + ", ".join(f"{k} {max(m for _, x, m, _ in T if x == k)} ms" for k in dict.fromkeys(x for _, x, _, _ in T)), [f"{w}, {k}: {m} ms" for w, k, m, l in T if m > l])
-LONG, broken = [], []
+LONG, LINES, lost, broken = [], [], [], []
 for o in SYSTEMS:
     want = [(e, w) for e in ["bash"] + (["powershell", "pwsh"] if o.startswith("windows") else []) for w in ("no name", "token on each 20th line")]
     for s in SEEDS:
         l = [json.loads(q[q.index('{"part"'):]) for q in LOGS.get(f"e290-long ({o}, {s})", "").splitlines() if '{"part"' in q]
+        lines = [d for d in l if d["part"] == "lines"]; l = [d for d in l if d["part"] == "long"]
+        if [d["engine"] for d in lines] != list(dict.fromkeys(e for e, _ in want)) or any(str(d["seed"]) != s or d["set"] != WORDS for d in lines): lost.append(f"{o} {s}: {len(lines)} lines")
+        LINES += [(f"{o} {s} {d['engine']}", d) for d in lines]
         if [(d["engine"], d["what"]) for d in l] != want or any(str(d["seed"]) != s or d["set"] != WORDS for d in l): broken.append(f"{o} {s}: {len(l)} lines of {len(want)}")
         LONG += [(f"{o} {s} {d['engine']}, {d['what']}", d) for d in l]
 bad = [f"{w}: {d['v / r']} times as long, v said {d['said v']}, r {d['said r']}" for w, d in LONG if d["v / r"] > 2.6 or set(d["said v"]) - {"allowed"} - ({"late"} if "late" in d["said r"] else set())]
 say(8, "a build log of 130 KB, v at most " + ", ".join(f"{k} {max(d['v / r'] for w, d in LONG if k == w.split()[0] + ' ' + d['engine'])} times" for k in dict.fromkeys(w.split()[0] + " " + d["engine"] for w, d in LONG)) + " as long as r", bad)
 for w, d in LONG: print(f"   {w}: r {d['r, s']} s, v {d['v, s']} s, slowest {d['slowest v, s']}; r said {'/'.join(d['said r'])}, v {'/'.join(d['said v'])}")
-print("condition 6, the 200 KB on a quiet Mac, and condition 7, the jobs of the checks: see the plan"); print("FAILED: " + ", ".join(map(str, failed)) if failed else "1 TO 5 AND 8 HOLD")
+broken = lost
+say(9, f"of {sum(d['of'] for _, d in LINES)} texts r stops {sum(d['r'] for _, d in LINES)} and v {sum(d['v'] for _, d in LINES)}; stopped by r and not by v: {sum(d['only r'] for _, d in LINES)}", [f"{w}: {d['which only r']}" for w, d in LINES if d["only r"] or not d["r"]])
+print("condition 6, the 200 KB on a quiet Mac, and condition 7, the jobs of the checks: see the plan"); print("FAILED: " + ", ".join(map(str, failed)) if failed else "1 TO 5, 8 AND 9 HOLD")

@@ -13,7 +13,7 @@ PIECES = {      # r: the plugin before; draft: the folder in dev/drafts with run
     287: dict(draft="adapters-17", r="f29be4ea", seeds="8841 8842 8843"),      # r: the stack without 287 alone, because its condition 3 names every file that differs
     288: dict(draft="said-beside", r=OLD, seeds="8811 8812 8813"),
     289: dict(draft="own-messages", r=OLD, seeds="8891 8892 8893"),
-    290: dict(draft="secret-brackets", r=OLD, seeds="8290 8291 8292", swap={**USUAL, "SET: WORDS": "SET: {words}"}, ends="1 TO 5 AND 8 HOLD"),      # its condition 6 is measured on a quiet Mac, its 7 is that of judge.py here
+    290: dict(draft="secret-brackets", r=OLD, seeds="8290 8291 8292", swap={**USUAL, "SET: WORDS": "SET: {words}"}, ends="1 TO 5, 8 AND 9 HOLD"),      # its condition 6 is measured on a quiet Mac, its 7 is that of judge.py here
     291: dict(draft="silent-guard", r="86cef03b", seeds="9401 9402 9403",      # r: the stack without 291 alone, for its condition 1
               swap={"  silent-guard:": "  e291-silent:", '"2f6c770c"': '"{r}"', '"f23b6cb5"': '"{v}"', '"9401 9402 9403"': '"{spaces}"'}),
     # its job "same" (condition 40.2) compares with the stack before 292, or the other changes to the prompt hook would count as differences. same.py itself sets the 16,000 there

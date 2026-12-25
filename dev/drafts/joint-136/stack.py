@@ -5,7 +5,7 @@ Last this branch comes in, for main, the plans and these scripts. The conflicts 
 Then: write V and the r it prints into count.py and the plans, and run the checks."""
 import re, subprocess, sys
 from pathlib import Path
-BASE = "cb01a6ba"; OTHERS = ["3ea2435e"]; ALONE = {287: "a8accddb", 291: "49fdef7d", 292: "ccc3de99"}; PICKED = {293: ["56e33f97"], 298: ["bfa094b8"]}; AFTER = {292: ["5b59d9c3"]}      # 3ea2435e: 290, the secret checks, with their repair
+BASE = "cb01a6ba"; OTHERS = ["55ec4c68"]; ALONE = {287: "a8accddb", 291: "49fdef7d", 292: "ccc3de99"}; PICKED = {293: ["56e33f97"], 298: ["bfa094b8"]}; AFTER = {292: ["5b59d9c3"]}      # 55ec4c68: 290, the secret checks, with their repair
 HERE = Path(__file__).resolve().parent
 def git(*a, at, ok=(0,)):
     p = subprocess.run(["git", "-c", "core.fsmonitor=false", "-c", "core.hooksPath=/dev/null", *a], cwd=at, capture_output=True); assert p.returncode in ok, (a, (p.stdout + p.stderr).decode()[-600:]); return p.stdout.decode().strip()

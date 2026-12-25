@@ -12,7 +12,7 @@
         run: |
           mkdir ../r ../v && git archive R_COMMIT plugin | tar -x -C ../r && git archive V_COMMIT plugin | tar -x -C ../v
           for f in round copies; do ${{ matrix.os == 'windows-2025' && 'python' || 'python3' }} -B dev/drafts/secret-brackets/$f.py ../r/plugin ../v/plugin; done
-  e290-long:      # by itself: it is about time
+  e290-long:      # by itself: it is about time. Then lines.py, for condition 9
     strategy:
       fail-fast: false
       matrix: {os: [ubuntu-26.04, macos-15, windows-2025], seed: [SEEDS]}
@@ -25,4 +25,4 @@
       - shell: bash
         run: |
           mkdir ../r ../v && git archive R_COMMIT plugin | tar -x -C ../r && git archive V_COMMIT plugin | tar -x -C ../v
-          ${{ matrix.os == 'windows-2025' && 'python' || 'python3' }} -B dev/drafts/secret-brackets/long.py ../r/plugin ../v/plugin
+          for f in long lines; do ${{ matrix.os == 'windows-2025' && 'python' || 'python3' }} -B dev/drafts/secret-brackets/$f.py ../r/plugin ../v/plugin; done
