@@ -50,7 +50,7 @@ with tempfile.TemporaryDirectory() as d:
         (repo / f).parent.mkdir(parents=True, exist_ok=True); (repo / f).write_text(text); git("add", "-A"); git("commit", "-qm", f); return git("rev-parse", "HEAD")
     def full(*passed, **more):
         q = subprocess.run([sys.executable, str(SCOPE)], cwd=repo, capture_output=True, text=True, env={**env, "PASSED": json.dumps([p if isinstance(p, tuple) else (p, "push") for p in passed]), **more}); return q.stdout.strip()
-    ALL, FEW = "full=true", "full=false"; git("init", "-q"); a = commit("plugin/x.sh", "1")
+    ALL, FEW = "full=true", "full=false"; git("init", "-q"); commit("plugin/.claude-plugin/plugin.json", '{"version": "0.2.9"}'); a = commit("plugin/x.sh", "1")
     ok("scope: code that never passed gets every check", full() == ALL); ok("scope: the same commit again, after it passed, does not", full(a) == FEW)
     ok("scope: a run started by hand gets every check", full(a, GITHUB_EVENT_NAME="workflow_dispatch") == ALL); ok("scope: GitHub away means every check", full(a, DOWN="1") == ALL)
     ok("scope: a pull request's run is no proof, it tested another commit", full((a, "pull_request")) == ALL)
@@ -58,6 +58,9 @@ with tempfile.TemporaryDirectory() as d:
     ok("scope: and the next one builds on a run that had only the docs", full(b) == FEW)
     for f in ("plugin/skills/a/SKILL.md", "plugin/README.md", "dev/test_si.py", "dev/planted/README.md", "evals/harness/sim.py", ".github/workflows/checks.yml", ".claude-plugin/marketplace.json", "new/notes.md", "new.txt"):
         was = git("rev-parse", "HEAD"); now = commit(f, "2"); ok(f"scope: a change to {f} gets every check", full(a, was) == ALL, f); commit("docs/limits.md", f); ok(f"scope: also when only the docs changed after it ({f})", full(a, was) == ALL and full(a, was, now) == FEW, f)
+    was = git("rev-parse", "HEAD"); (repo / "CHANGELOG.md").write_text("9"); git("add", "-A"); git("commit", "-qm", "0.2.9: a release"); now = git("rev-parse", "HEAD")
+    ok("scope: a release gets every check, also when only the changelog changed since they passed", full(was) == ALL); ok("scope: but not a second time on the same commit", full(was, now) == FEW)
+    c = commit("docs/limits.md", "after"); ok("scope: a docs commit after the release builds on it", full(now) == FEW)
     git("rm", "-q", "new.txt"); git("commit", "-qm", "gone"); ok("scope: a file taken away gets every check", full(git("rev-parse", "HEAD~1")) == ALL)
 
 bad = [r for r in results if not r[1]]
