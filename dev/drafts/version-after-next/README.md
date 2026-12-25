@@ -18,3 +18,13 @@ Begun on 2026-12-25 on `koen/project-thread-gzlx75`. It stands on `side/next-joi
 ## Tried here, on Linux
 
 All four together merge without a conflict (308 at `c1536c9c`, 314 at `e4952e1d`), in a copy that is not pushed. That says nothing about their deciding runs.
+
+Found this way, and told to the threads that work on them:
+
+- 314: `hooks/lib/try.sh` has 612 lines, 600 are allowed (`dev/test_si.py`).
+- 308: the check "parts: 'try-skill' loads every part it can reach" is no longer run, since the entry in `si.sh` takes more than one line.
+- The next version's own join (`634eb6cb`): a check of `dev/test_import.py` cut a fixed count of lines off the guard's end, which had grown. Repaired here in `a8d55806`.
+
+## Texts for the release
+
+313: `dev/drafts/by-hand-2/README.md`. 312: `notice-in-passing/312/release-texts.md` in the project's files. 308: `dev/drafts/slow-checks/texts.md` on `koen/project-thread-n9han0`, its numbers still blank. 314: not written yet.
