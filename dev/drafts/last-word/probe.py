@@ -97,7 +97,7 @@ def one(arm, c, i):
     if c["back"]: (d / "self-improve/history.md").write_bytes(f"@1 2026-12-24 remove 2 0 things\n-{l}\n".encode())
     if c["new"]: (d / f"self-improve/fails/{SID}.asks").write_bytes(f"+{c['line']}\n=\n".encode())
     p, s = call(arm, h, ["note", "things", "--ok", "--session", SID], (c["line"] + "\n").encode()) if c["new"] else call(arm, h, [*(["undo"] if c["back"] else ["note", "things", "--remove", c["part"], "--ok"]), "--session", SID, *(["--answer", c["answer"]] if c["answer"] else [])])
-    has = c["line"] in f.read_text(encoding="utf-8"); shutil.rmtree(h, ignore_errors=True); return has == (c["back"] or c["new"]), bool(p.stderr) or p.returncode != 0, s
+    has = c["line"] in f.read_text(encoding="utf-8"); shutil.rmtree(h, ignore_errors=True); return has == (c["back"] or c["new"]), bool(p.stderr) or p.returncode != 0, s, f"{p.returncode} {ascii(p.stderr[-300:])} {ascii(p.stdout[-200:])}"
 def report(d): print(json.dumps(d), flush=True)
 C = list(cases(random.Random(f"{SEED}{SH}"), int(os.environ.get("CASES", "1200"))))
 with ThreadPoolExecutor(POOL) as pool: got = list(pool.map(lambda j: one(*j), [(a, c, i) for i, c in enumerate(C) for a in "rv"]))
@@ -107,7 +107,7 @@ for a, g in (("r", r), ("v", v)):
     for c, x in zip(C, g): y = per.setdefault(c["kind"], [0, 0]); y[0] += 1; y[1] += x[0]
     n = lambda w, x: sum(c["may"] is w and g[i][0] is x for i, c in enumerate(C))
     report({"part": "lock", "arm": a, **head, "errors": sum(x[1] for x in g), "not agreed": n(False, True) + n(False, False), "changed all the same": n(False, True), "agreed": n(True, True) + n(True, False), "refused all the same": n(True, False), "new": sum(c["may"] == "new" for c in C), "of these heard": sum(c["may"] == "new" and x[0] for c, x in zip(C, g)), "changed, of": {k: f"{y[1]} of {y[0]}" for k, y in per.items()},
-            "wrong": [show(i) for i, (c, x) in enumerate(zip(C, g)) if a == "v" and (x[1] or c["may"] is not None and x[0] != bool(c["may"]))][:40], "s": round(time.time() - T0)})
+            "wrong": [show(i) for i, (c, x) in enumerate(zip(C, g)) if a == "v" and (x[1] or c["may"] is not None and x[0] != bool(c["may"]))][:40], "what the errors say": [[c["kind"], x[3]] for c, x in zip(C, g) if x[1]][:10], "s": round(time.time() - T0)})
 same = [i for i, c in enumerate(C) if c["kind"] == "nothing of it"]; other = [i for i in same if r[i][0] != v[i][0]]
 report({"part": "same", **head, "nothing of it": len(same), "of these changed by r": sum(r[i][0] for i in same), "v answers otherwise": len(other), "wrong": [show(i) for i in other][:20]})
 U, US = unseen(random.Random(f"{SEED}unseen"))
