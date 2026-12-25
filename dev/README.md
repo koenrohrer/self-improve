@@ -9,7 +9,7 @@ The build embeds the two fonts, converts the palette from OKLCH to hex, prints t
 
 # Tests
 
-    python3 check.py --changed     # while working: only the sections of test_si.py that your change can reach, in seconds
+    python3 check.py --changed     # while working: the sections of test_si.py that your change can reach, and seven smaller test files in full: a minute or two
     python3 check.py               # all of test_si.py's sections side by side: the same checks in about a third of the time
     python3 release.py check       # every check of a release at the same time, and a scan for secrets and personal data
     python3 release.py push "..."  # the same for a change that is no release: check, commit, push; stops at the first miss
@@ -23,7 +23,7 @@ What those run, each also on its own:
     python test_windows.py both    # on Windows only: PowerShell beside bash; `alone` where there is no bash
     python test_windows_app.py     # on GitHub's Windows machine only: the real Claude Code without a bash
     python3 test_page.py           # the notes page in a real browser
-    python3 test_experiments_page.py   # every number on evals/experiments.html against the repo; --bite changes 114 numbers one at a time
+    python3 test_experiments_page.py   # every number on evals/experiments.html against the repo; --bite changes the numbers one at a time
     python3 demo.py --check            # the demo shows what the scripts print today
     python3 test_docs.py           # the docs keep step with the plugin: versions, changelog, experiment record, counts
     python3 release_audit.py       # every release in the git history against the steps of RELEASING.md

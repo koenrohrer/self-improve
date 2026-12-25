@@ -109,7 +109,6 @@ def build_profile(root):
     si = c / "self-improve"; si.mkdir(parents=True, exist_ok=True)
     (si / "log.md").write_text("\n".join(LOG) + "\n")
     (si / "settings.md").write_text("mode: auto\ncap: 30\npage_refresh: on\nsecret_guard: on\n")
-    (si / "welcome-pending").write_text("")
     for repo, notes in (("portkey-gateway", REPO_NOTES), ("n8n-automation", OTHER_REPO)):
         r = work / repo; r.mkdir(parents=True, exist_ok=True)
         subprocess.run(["git", "init", "-q"], cwd=r)

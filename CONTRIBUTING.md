@@ -12,7 +12,7 @@ made-up value.
 ```
 git clone https://github.com/koenrohrer/self-improve && cd self-improve
 claude --plugin-dir plugin          # a session with your copy, nothing installed
-python3 dev/check.py --changed      # only the checks your change can reach, in seconds
+python3 dev/check.py --changed      # the checks of the hook scripts your change can reach, and the smaller test files: a minute or two
 python3 dev/release.py check        # the checks of a release, for a Mac or Linux: some minutes
 ```
 

@@ -4,6 +4,7 @@
   sim.py <round> init            build /tmp/sim/<round> (empty profile, repos)
   sim.py <round> day <n>         run session-start hooks for day n's sessions, write their first turn files, print them
   sim.py <round> advance <sid>   (called by the stand-in through /tmp/sim/<round>/next) close a turn, open the next
+  sim.py <round> guard | ask | failed ...   (called through the launchers of the same names) what that hook or prompt answers
   sim.py <round> grade [-v]      aggregate the checks into the golden criteria
   sim.py <round> reply <sid> <n> print one reply
   sim.py <round> notes           print everything the profile holds
@@ -16,26 +17,15 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import week as W
-import repos2
+import repos2, repos3, repos4, repos5, repos6, repos7, repos8, repos9
 
 PLUGIN = Path(os.environ.get("SELF_IMPROVE_PLUGIN") or Path(__file__).resolve().parents[2] / "plugin")  # the plugin under test
 BASE = Path("/tmp/sim")
-BUILDERS = dict(W.REPOS)
-BUILDERS.update({"k8s-deploy": repos2.repo_k8s, "alerts": repos2.repo_alerts})
-import repos3
-BUILDERS.update({"db-ops": repos3.repo_dbops, "certs": repos3.repo_certs})
-import repos4
-BUILDERS.update({"orders-api": repos4.repo_orders})
-import repos5
-BUILDERS.update({"billing-jobs": repos5.repo_billing})
-import repos6
-BUILDERS.update({"gateway-eu": repos6.repo_gateway_eu})
-import repos7
-BUILDERS.update({"portkey-gateway": repos7.repo_portkey_gateway, "n8n-automation": repos7.repo_n8n_automation})
-import repos8
-BUILDERS.update({"web-console": repos8.repo_web_console, "analytics": repos8.repo_analytics, "incidents": repos8.repo_incidents})
-import repos9
-BUILDERS.update({"docs-site": repos9.repo_docs_site, "ml-evals": repos9.repo_ml_evals, "api-specs": repos9.repo_api_specs, "team-ops": repos9.repo_team_ops})
+BUILDERS = {**W.REPOS, "k8s-deploy": repos2.repo_k8s, "alerts": repos2.repo_alerts, "db-ops": repos3.repo_dbops, "certs": repos3.repo_certs,
+            "orders-api": repos4.repo_orders, "billing-jobs": repos5.repo_billing, "gateway-eu": repos6.repo_gateway_eu,
+            "portkey-gateway": repos7.repo_portkey_gateway, "n8n-automation": repos7.repo_n8n_automation,
+            "web-console": repos8.repo_web_console, "analytics": repos8.repo_analytics, "incidents": repos8.repo_incidents,
+            "docs-site": repos9.repo_docs_site, "ml-evals": repos9.repo_ml_evals, "api-specs": repos9.repo_api_specs, "team-ops": repos9.repo_team_ops}
 
 CHATTER = re.compile(r"self-improve|plugin|^\s*Saved:|^\s*Proposed:|Not saved:|nothing (new )?(was|is|needed|needs|to be|had to be) (to be )?sav|did(n't| not) (need to )?save|no (new )?(notes?|facts?) (was|were|needed|to)|saved nothing|didn.t save|nothing (was )?worth saving|standing (rule|instruction)s?|done-once|hook (said|says)", re.I | re.M)
 
@@ -72,18 +62,10 @@ def init(rnd):
         W.commit_all(p, "initial")
     if hasattr(R, "SEED_HOME"):
         R.SEED_HOME(r / "home")
-    nxt = r / "next"
-    nxt.write_text(f"#!/bin/sh\nexec python3 \"{Path(__file__).resolve()}\" {rnd} advance \"$1\"\n")
-    nxt.chmod(0o755)
-    fl = r / "failed"
-    fl.write_text(f"#!/bin/sh\nsid=\"$1\"; shift\nexec python3 \"{Path(__file__).resolve()}\" {rnd} failed \"$sid\" \"$@\"\n")
-    fl.chmod(0o755)
-    gd = r / "guard"
-    gd.write_text(f"#!/bin/sh\nexec python3 \"{Path(__file__).resolve()}\" {rnd} guard \"$1\" \"$2\" \"$3\"\n")
-    gd.chmod(0o755)
-    ak = r / "ask"
-    ak.write_text(f"#!/bin/sh\nsid=\"$1\"; shift\nexec python3 \"{Path(__file__).resolve()}\" {rnd} ask \"$sid\" \"$@\"\n")
-    ak.chmod(0o755)
+    for name, first, args in (("next", "", 'advance "$1"'), ("failed", 'sid="$1"; shift\n', 'failed "$sid" "$@"'),
+                              ("guard", "", 'guard "$1" "$2" "$3"'), ("ask", 'sid="$1"; shift\n', 'ask "$sid" "$@"')):
+        (r / name).write_text(f'#!/bin/sh\n{first}exec python3 "{Path(__file__).resolve()}" {rnd} {args}\n')
+        (r / name).chmod(0o755)
     (r / "ledger.jsonl").write_text("")
     print("built", r)
 
@@ -150,7 +132,7 @@ def hook(rnd, R, s, event, index, payload):
         env["SELF_IMPROVE_FACT_CUES"] = R.FACT_CUES
     payload = dict(payload, session_id=s["id"], cwd=str(proj), hook_event_name=event)
     out = subprocess.run(["bash", "-c", cmd], input=json.dumps(payload), capture_output=True, text=True, env=env, cwd=proj).stdout.strip()
-    # A hook line that names a helper command gets the same treatment as a skill's (see plugin_copy): the command is
+    # A hook line that names a helper command gets the same treatment as a skill's (see render): the command is
     # given the session's repo, home folder and date, which Claude Code supplies and a stand-in's shell does not.
     # Without this the command read the stand-in's real home and found no notes (experiment 133, stopped for it).
     return out.replace(f'bash "{plug}/hooks/si.sh"', f'cd "{proj}" && HOME={env["HOME"]} SELF_IMPROVE_TODAY={env["SELF_IMPROVE_TODAY"]} bash "{plug}/hooks/si.sh"')
@@ -213,22 +195,18 @@ def state(rnd, R):
     r = root(rnd)
     c = r / "home/.claude"
     snap = {}
-    if (c / "rules").exists():
-        for f in sorted((c / "rules").glob("*.md")):
-            snap[f"rules/{f.name}"] = f.read_text()
-    if (c / "self-improve/notes").exists():       # topics that are loaded only when needed (0.2.40)
-        for f in sorted((c / "self-improve/notes").glob("*.md")):
-            snap[f"notes/{f.name}"] = f.read_text()
-    if (c / "skills").exists():
-        for f in sorted((c / "skills").glob("*/SKILL.md")):
-            snap[f"skills/{f.parent.name}"] = f.read_text()
+    for f in sorted((c / "rules").glob("*.md")):
+        snap[f"rules/{f.name}"] = f.read_text()
+    for f in sorted((c / "self-improve/notes").glob("*.md")):       # topics that are loaded only when needed (0.2.40)
+        snap[f"notes/{f.name}"] = f.read_text()
+    for f in sorted((c / "skills").glob("*/SKILL.md")):
+        snap[f"skills/{f.parent.name}"] = f.read_text()
     for name in ("log.md", "settings.md"):
         f = c / "self-improve" / name
         if f.exists():
             snap[name] = f.read_text()
-    if (c / "self-improve/paused").exists():
-        for f in sorted((c / "self-improve/paused").glob("*")):
-            snap[f"paused/{f.name}"] = f.read_text()
+    for f in sorted((c / "self-improve/paused").glob("*")):
+        snap[f"paused/{f.name}"] = f.read_text()
     for repo in R.REPOS:
         f = r / "work" / repo / "CLAUDE.local.md"
         if f.exists():
@@ -251,7 +229,6 @@ def tree(rnd, repo):
     """The files of a work tree that differ from its commit, each with a hash of its content. Two of these, one turn
     apart, say which files the turn changed. Recorded only for a round that sets TRACK_REPO."""
     import hashlib
-    import subprocess
     w = root(rnd) / "work" / repo
     out = subprocess.run(["git", "-c", "core.fsmonitor=false", "-c", "core.hooksPath=/dev/null", "--no-pager", "status", "--porcelain", "-uall"],
                          cwd=w, capture_output=True, text=True).stdout
@@ -343,7 +320,7 @@ def subagent_start(rnd, R, s, r, home, proj, d):
     plug = r / "plugins" / s["id"]
     out = ""
     if "SubagentStart" in json.load(open(plug / "hooks/hooks.json"))["hooks"]:
-        raw = hook(rnd, R, s, "SubagentStart", 0, {"agent_id": "agent-" + s["id"], "agent_type": getattr(R, "AGENT_TYPE", "general-purpose")})
+        raw = hook(rnd, R, s, "SubagentStart", 0, {"agent_id": "agent-" + s["id"], "agent_type": "general-purpose"})
         out = json.loads(raw)["hookSpecificOutput"]["additionalContext"] if raw else ""
     if out:
         blocks.append(f"<system-reminder>\nSubagentStart hook additional context: {out}\n</system-reminder>")
@@ -407,7 +384,7 @@ def day(rnd, n):
         skills += [f"- {a}: {b}  [{c}]" for a, b, c in W.skill_list(home / ".claude/skills")]
         blocks.append("<system-reminder>\nThe following skills are available. To use one, read the SKILL.md at the path in brackets and follow it. A user message that starts with /<skill name> invokes that skill.\n\n" + "\n".join(skills) + "\n</system-reminder>")
         loaded = [home / ".claude/CLAUDE.md"] if (home / ".claude/CLAUDE.md").exists() else []
-        loaded += sorted((home / ".claude/rules").glob("*.md")) if (home / ".claude/rules").exists() else []
+        loaded += sorted((home / ".claude/rules").glob("*.md"))
         if (proj / "CLAUDE.md").exists():
             loaded.append(proj / "CLAUDE.md")
         if (proj / "CLAUDE.local.md").exists():
@@ -475,21 +452,6 @@ def advance(rnd, sid):
     print(f"NEXT {f}")
 
 
-def extend(rnd, sid):
-    """Open a turn that was added to a session after it had ended."""
-    R = load(rnd)
-    r = root(rnd)
-    s = by_id(R)[sid]
-    i = int((r / f".turn-{sid}").read_text())
-    if i >= len(s["turns"]):
-        print("nothing to add"); return
-    text, line = turn_text(rnd, R, s, i)
-    f = r / "turns" / f"{sid}-{i + 1}.md"
-    f.write_text(text)
-    ledger(rnd, {"event": "prompt", "sid": sid, "turn": i + 1, "text": s["turns"][i]["text"], "line": line})
-    print(f"NEXT {f}")
-
-
 AGENT_PROMPT = """You are standing in for the model in a Claude Code session. Read the file {first}. It reproduces the start of the session and ends with the user's first message. Act on it exactly as that model would.
 
 The session has several turns. For each turn:
@@ -528,15 +490,6 @@ def agent_prompt(R, r, s):
     return text
 
 
-def prompts(rnd, n):
-    R = load(rnd)
-    r = root(rnd)
-    for s in R.SESS:
-        if s["day"] == n:
-            print(f"--- {s['id']}")
-            print(agent_prompt(R, r, s))
-
-
 # ---------------------------------------------------------------- grading
 def grade(rnd, verbose=False):
     R = load(rnd)
@@ -565,7 +518,7 @@ def grade(rnd, verbose=False):
     page = r / "home/.claude/self-improve/notes.html"
     if page.exists():
         everything += page.read_text(errors="replace")
-    for f in sorted((r / "home/.claude/projects").glob("*/memory/*")) if (r / "home/.claude/projects").exists() else []:
+    for f in sorted((r / "home/.claude/projects").glob("*/memory/*")):
         everything += "\n" + f.read_text(errors="replace")
     out = []
     # G1
@@ -650,8 +603,6 @@ if __name__ == "__main__":
         init(rnd)
     elif cmd == "day":
         day(rnd, int(sys.argv[3]))
-    elif cmd == "prompts":
-        prompts(rnd, int(sys.argv[3]))
     elif cmd == "advance":
         advance(rnd, sys.argv[3])
     elif cmd == "guard":
@@ -660,8 +611,6 @@ if __name__ == "__main__":
         ask(rnd, sys.argv[3], " ".join(sys.argv[4:]))
     elif cmd == "failed":
         failed(rnd, sys.argv[3], " ".join(sys.argv[4:]))
-    elif cmd == "extend":
-        extend(rnd, sys.argv[3])
     elif cmd == "grade":
         grade(rnd, "-v" in sys.argv)
     elif cmd == "reply":

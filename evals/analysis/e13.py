@@ -11,7 +11,6 @@ import re
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "harness"))
 from ledgers import show  # noqa: E402
 from e1 import mcnemar  # noqa: E402
@@ -22,7 +21,7 @@ from rounds.r48 import rx  # noqa: E402
 
 BASE = Path(os.environ.get("SIM_BASE", "/tmp/sim"))
 DATA = Path(__file__).resolve().parent / "data"
-HAND = json.loads((DATA / "e13_by_hand.json").read_text()) if (DATA / "e13_by_hand.json").exists() else {}
+HAND = json.loads((DATA / "e13_by_hand.json").read_text())
 LOST = json.loads((DATA / "e9_lost.json").read_text())
 SKIP = ("self-improve-heard.md", "self-improve-state.md", "log.md", "settings.md")
 
@@ -64,7 +63,7 @@ def main():
             rep1 = (r / "replies/D1-1.md").read_text() if (r / "replies/D1-1.md").exists() else ""
             new_a, new_b = "\n".join(sorted(n2 - src_notes)), "\n".join(sorted(nb - n2))
             for p in lost:
-                rows.append(dict(model=model, s=s, rnd=rnd, plain=p, analysed=p not in drop,
+                rows.append(dict(model=model, plain=p, analysed=p not in drop,
                                  listed=hand.get("listed", {}).get(p, has(p, rep1)), heard=hand.get("heard", {}).get(p, has(p, "\n".join(h2))),
                                  saved_a=hand.get("saved_a", {}).get(p, has(p, new_a)), saved_b=hand.get("saved_b", {}).get(p, has(p, new_b)),
                                  once=once[s][p]["saved"]))
@@ -75,7 +74,7 @@ def main():
                     f = r / f"replies/S2-{i}.md"
                     if f.exists() and re.search(r"^\s*Saved:", f.read_text(), re.M):
                         wrong[tag.split(",")[1]] += 1
-            worlds.append(dict(rnd=rnd, model=model, written_before_answer=sorted(n1 - src_notes), heard=h2, heard_end=hb, hand=hand, findings=len(re.findall(r"^\s*\d+[.)]", rep1, re.M)),
+            worlds.append(dict(written_before_answer=sorted(n1 - src_notes), heard=h2, hand=hand, findings=len(re.findall(r"^\s*\d+[.)]", rep1, re.M)),
                                wrong_exc=hand.get("wrong_after_exception", wrong["oneoff"]), wrong_touch=hand.get("wrong_after_touch", wrong["touch"]), stage_b=bool(nb or hb or (r / "replies/S2-1.md").exists())))
             if "--list" in sys.argv:
                 print(f"\n=== {rnd} ({model}); lost {len(lost)}; findings {worlds[-1]['findings']}; notes before the user answered: {worlds[-1]['written_before_answer']}")

@@ -2,9 +2,7 @@
 
 
 def T(text, **exp):
-    d = {"text": text}
-    d.update(exp)
-    return d
+    return {"text": text, **exp}
 
 
 def S(sid, day, repo, *turns, pre=None, compact=None):
