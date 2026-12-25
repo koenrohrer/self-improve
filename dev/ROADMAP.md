@@ -535,6 +535,7 @@ step behind its own experiment with the plan committed first:
      Experiment 279: a command that only writes a file may name the hook, in ask mode; **0.2.135.**
      Experiment 280: found by meaning, the last candidate; not released: condition 1 failed; item 7 is closed.
      Experiment 281: how long the guard takes for 200 KB and for a note, on one Mac; both conditions hold, nothing changed.
+     Experiment 286: 108 sessions with real models in ask mode, with 0.2.136; every condition holds, row 6 is met, nothing changed.
      Experiment 287: the PowerShell core names no other app; **0.2.136.**
      Experiment 288: in ask mode words said with a no or a yes are heard; **0.2.136.**
      Experiment 289: in ask mode only the user's own messages and replies count; **0.2.136.**
@@ -545,6 +546,7 @@ step behind its own experiment with the plan committed first:
      Experiment 294: in ask mode a no counts however long the message before it was; **0.2.136.**
      Experiment 298: a try of a skill never copies ~/.claude; not released: condition 5 failed.
      Experiment 301: does a saved note come back when it is needed; 32 of 36, 29 with Claude Code's own memory, no difference shown; nothing changed.
+     Experiment 302: the reply says when a note helped; 9 of 12 do so already, 12 of 12 when asked, no difference shown; not released.
      Next: the undo history and the split of `si.sh` (items 15 and 16 of `dev/IMPROVEMENTS.md`); then an experiment on
      what a session does with a line of the user's that the repo contradicts (29 of 108 first replies
      proposed replacing it, 2 of 108 replaced it without asking in ask mode); then an experiment on reading a check's script

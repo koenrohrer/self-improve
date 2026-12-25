@@ -10,6 +10,7 @@ This list is built by `evals/experiments_page.py`.
 
 | | What was asked | Released |
 |---|---|---|
+| [302](300-399/E302-say-when-a-note-helped.md) | The reply says when a note helped | no |
 | [301](300-399/E301-does-a-note-come-back.md) | Does a saved note come back when it is needed, and more often than with Claude Code's own memory? | no |
 
 ## 200 to 299
@@ -25,6 +26,7 @@ This list is built by `evals/experiments_page.py`.
 | [289](200-299/E289-only-the-users-own-messages-count.md) | In ask mode only the user's own messages and replies count | 0.2.136 |
 | [288](200-299/E288-words-said-with-a-no-or-a-yes.md) | In ask mode, words said with a no or a yes to a tool are heard | 0.2.136 |
 | [287](200-299/E287-the-powershell-core-names-no-other-app.md) | The PowerShell core names no other app (item 17 of `dev/IMPROVEMENTS.md`) | 0.2.136 |
+| [286](200-299/E286-108-sessions-in-ask-mode.md) | 108 sessions in ask mode, and no line the user told is replaced unasked | no |
 | [281](200-299/E281-long-texts-timed.md) | How long the guard takes for 200 KB of ordinary text, and for a note | no |
 | [280](200-299/E280-found-by-meaning-last.md) | A note is found by meaning, the last candidate: the new weighing with the eight requests that notes already have | no |
 | [279](200-299/E279-a-command-that-only-writes.md) | In ask mode a command that only writes texts into new files of the project may name the prompt hook | 0.2.135 |
