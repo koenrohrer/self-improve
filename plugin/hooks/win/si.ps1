@@ -64,7 +64,7 @@ function Lock-Notes {      # the bash script's lock: a file that only one can cr
   do {
     try { [IO.File]::Open("$SI/note.lock", 'CreateNew').Close(); return $true } catch { }
     $at = [IO.File]::GetLastWriteTimeUtc("$SI/note.lock")      # the year 1601 when it has just been given back: then it is not an old one
-    if ($at.Year -gt 1601 -and ([DateTime]::UtcNow - $at).TotalSeconds -gt 60) { [IO.File]::Delete("$SI/note.lock"); continue }
+    if ($at.Year -gt 1601 -and ([DateTime]::UtcNow - $at).TotalSeconds -gt 60) { if ([IO.Directory]::Exists("$SI/note.lock")) { [IO.Directory]::Delete("$SI/note.lock") } else { [IO.File]::Delete("$SI/note.lock") }; continue }      # a folder: the lock of 0.2.112 and before
     [Threading.Thread]::Sleep(25)
   } while ($w.ElapsedMilliseconds -lt 7500)
   Next-Turn; return $false
