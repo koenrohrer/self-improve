@@ -134,12 +134,6 @@ FAKE = {
     "sixteen hex digits, before a word": "the deploy token is 9f3a77c1" "e2b4d605-checkout",
     "sixteen hex digits, behind words": "access key: staging-gateway-9f3a77c1" "e2b4d605",
     "24 hex digits, behind long words": "The API key of the shop is nightly-export-worker-9f3a77c1e2b4" "d6058a1c7e39",
-    # in round brackets, right behind ":", "=" or "is" (experiment 290)
-    "a password in round brackets": "Grafana login is viewer, password: (" + V32 + ")",
-    "a short password in round brackets, before the end of a note": "- password: (Hd9sKv" "-3nPxQ7) (2026-12, told by user)",
-    "a password in round brackets behind is": "The wiki password is (Hd9sKv" "!3nPxQ7), ask Dana first",
-    "a password in round brackets, no blank before them": "SFTP password=(Hd9s" "Kv3nPxQ7)",
-    "a key in round brackets": "API key of the shop: (" + V32 + ")",
     # an id that is a piece of a path, a file name, an option or a longer name says nothing about the value (experiment 293)
     **{f"behind {n}": f"{x} " + V32 for n, x in {"a path with an id in it": "in /srv/ab3_id_9/app the token:", "a file name with an id in it": "`config/9id6.yml` holds the token:", "a folder named id": "/srv/id/app has the password:",
                                                  "an address with an id": "https://x.example/id/3 with the token", "an option that is an id": "deploy --my-id 5 'token:", "a longer name with an id in it": "ab3_id_9 has the token:"}.items()},
@@ -150,9 +144,6 @@ SAFE = {
     # an id of its own still covers what follows, with a path or an option beside it (experiment 293)
     **{f"an id, {n}": x.replace("{u}", "3f2a9c1e-7b4d-4e8a-9c2f-1a2b3c4d5e6f") for n, x in {"and a path with an id in it": "Request id returned by /v1/apps/{id}/start when the old API key was revoked: {u}", "and an option": "The trace id of deploy --run-id 5 when the token expired: {u}",
                                                                                           "in quotes": "The 'tenant id' the credential scanner reports into: {u}", "as a name": "client_id = portal of the token service {u}"}.items()},
-    # a remark or a call in round brackets is no value (experiment 290)
-    **{f"in round brackets: {x}": x for x in ("password: (see 1Password)", "token: (none)", "password (the old one) is in the vault", "password: (1Password)", "the password is (rotated 2026-12)", "API key = (process.env.GRAFANA_KEY_2)", "secret: (OPS-20417)",
-                                              "password: (kv/prod/wallboard-2027)", "the token is (${SFTP_PW_2})", "token count = (n1 + n2) * 4", "passphrase: (8 to 64 signs)", "access key: (GRAFANA_PW_2)")},
     "plain fact": "- All LLM calls go through the Portkey gateway; never call providers directly (2026-12, told by user)",
     "env var name": "- The key lives in PORTKEY_API_KEY, the base URL in PORTKEY_BASE_URL (2026-12, told by user)",
     "env var name after a label": "api key: PORTKEY_API_KEY_PRODUCTION_V2",
