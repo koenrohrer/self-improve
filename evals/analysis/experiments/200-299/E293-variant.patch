@@ -1,0 +1,45 @@
+diff --git a/plugin/hooks/secret-guard.sh b/plugin/hooks/secret-guard.sh
+index 67c85221..6709c2d6 100755
+--- a/plugin/hooks/secret-guard.sh
++++ b/plugin/hooks/secret-guard.sh
+@@ -315,14 +315,17 @@ modifier_of_other() { # modifier_of_other <text before the name of a secret> <fr
+   shopt -s nocasematch
+   # A line that opens with an id is about that id, wherever the name of a secret comes later:
+   # "Request id returned when the old API key was revoked: ...", "Workspace id the credential scanner reports into: ...".
+-  # Not when a secret is named before the id ("private key ID and secret: x"; "key id" and "token id" name ids).
++  # Not when a secret is named before the id ("private key ID and secret: x"; "key id" and "token id" name ids), nor when every
++  # id there is a piece of a path, a file name, an option or a longer name ("Set-Content '/x/ab3_id_9.md' 'token: x'").
++  local OWNID='(^|[[:space:]])([^[:space:]/\\-][^[:space:]/\\]*[^A-Za-z[:space:]/\\]|[^A-Za-z[:space:]/\\-])?(ids?|uuid|guid)([^A-Za-z0-9_./\\-]|$)'
+   if [[ $line =~ ^(.*[^A-Za-z])?(ids?|uuid|guid)([^A-Za-z]|$) ]]; then
+     head=${BASH_REMATCH[1]}; two=${BASH_REMATCH[2]}; lower_head
+     head=${head//key vault/}; head=${head//key id/}; head=${head//token id/}; head=${head//credential id/}
+     head=${head//secret version/}; head=${head//secret name/}; head=${head//key version/}; head=${head//key name/}; head=${head//token name/}
+     case "$head $two" in
+       *key*|*secret*|*token*|*passw*|*passphrase*|*pwd*|*credential*) ;;
+-      *) shopt -u nocasematch; return 0 ;;
++      *) case " $line " in *[[:space:]]id[[:space:]]*|*[[:space:]]ids[[:space:]]*|*[[:space:]]uuid[[:space:]]*|*[[:space:]]guid[[:space:]]*) shopt -u nocasematch; return 0 ;; esac      # what OWNID finds too, without its price
++         [[ $line =~ $OWNID ]] && { shopt -u nocasematch; return 0; } ;;
+     esac
+   fi
+   # "n8n login for the admin account uses the password x": what follows a verb is its own statement again
+diff --git a/plugin/hooks/win/find-secret.ps1 b/plugin/hooks/win/find-secret.ps1
+index 5134b8fd..73a21ae1 100644
+--- a/plugin/hooks/win/find-secret.ps1
++++ b/plugin/hooks/win/find-secret.ps1
+@@ -99,6 +99,7 @@ function Half([string]$m) { return $m.Substring(0, [Math]::Max(1, [Math]::Floor(
+ # ---------- a name of a secret that only says what something else is for ----------
+ $OTHER = 'id|kid|uuid|guid|arn|ticket|issue|incident|case|commit|hash|sha|checksum|digest|fingerprint|thumbprint|trace|span|build|run|job|link|url|uri|address|email|path|file|folder|version|revision|release|name|alias|number|serial|reference|ref|tag|label|tenant|subscription|workspace|project|region|vault|bucket|group|image|session|record|audit|owner|contact|channel|thread|message|request|order|invoice|date|policy|pipeline|certificate|cert'
+ $RIdLine = Rx '^(.*[^A-Za-z])?(ids?|uuid|guid)([^A-Za-z]|\z)' -i
++$ROwnId = Rx '(^|[ \t\n\r\f\v])([^ \t\n\r\f\v/\\-][^ \t\n\r\f\v/\\]*[^A-Za-z \t\n\r\f\v/\\]|[^A-Za-z \t\n\r\f\v/\\-])?(ids?|uuid|guid)([^A-Za-z0-9_./\\-]|\z)' -i      # one that is no piece of a path, a file name, an option or a longer name
+ $RSecretWord = Rx 'key|secret|token|passw|passphrase|pwd|credential' -i
+ $RVerb = Rx "$WS(uses|use|using|has|have|holds|needs|takes|requires|with|via)$WS+($NW+$WS+){0,4}\z" -i
+ $RThatVerb = Rx "$WS(that|which|who)$WS+(uses|use|has|have|holds|needs|takes|requires)$WS+($NW+$WS+){0,4}\z" -i
+@@ -114,7 +115,7 @@ function Test-Modifier([string]$before, [string]$m) {
+   if ($x.Success) {
+     $head = $x.Groups[1].Value.ToLowerInvariant()
+     foreach ($w in 'key vault', 'key id', 'token id', 'credential id', 'secret version', 'secret name', 'key version', 'key name', 'token name') { $head = $head.Replace($w, '') }
+-    if (-not $RSecretWord.IsMatch($head + ' ' + $x.Groups[2].Value)) { return $true }
++    if (-not $RSecretWord.IsMatch($head + ' ' + $x.Groups[2].Value) -and $ROwnId.IsMatch($line)) { return $true }
+   }
+   if ($RVerb.IsMatch($seg) -and -not $RThatVerb.IsMatch($seg)) { return $false }
+   $x = $RFor.Match($seg)

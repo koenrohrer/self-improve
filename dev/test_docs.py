@@ -39,11 +39,11 @@ ok("changelog: nothing but a 'Since' section stands above the newest version", h
 res = json.loads(T("evals/data/results.json"))
 exps = sorted(int(k[1:]) for k in res["experiments"] if re.fullmatch(r"E\d+", k))
 n = len(exps)
-ok("results: experiments are numbered 1 to n without a gap", exps == list(range(1, n + 1)), exps[-3:])
+last = exps[-1]; gaps = sorted(set(range(1, last)) - set(exps))      # numbers given out in parallel: the handover names each one that has no result yet
 ok("results: the plugin version is this version", res.get("plugin_version") == version, res.get("plugin_version"))
 golden = T("dev/GOLDEN.md")
 m = re.search(r"## Experiments 1 to (\d+) \(0\.2\.47 to ([\d.]+)\)", golden)
-ok("GOLDEN: the heading names the last experiment and this version", m and int(m.group(1)) == n and m.group(2) == version, m and m.group(0))
+ok("GOLDEN: the heading names the last experiment and this version", m and int(m.group(1)) == last and m.group(2) == version, m and m.group(0))
 rows = sorted(int(x) for x in re.findall(r"(?m)^\| E(\d+) \|", golden))
 ok("GOLDEN: one row for every experiment", rows == exps, f"{len(rows)} rows for {n}")
 docs = {int(re.match(r"E(\d+)-", p.name).group(1)): p for p in (ROOT / "evals/analysis/experiments").glob("*/E*-*.md")}
@@ -53,9 +53,11 @@ wrong = [p.name for k, p in docs.items() if p.parent.name != f"{k // 100}00-{k /
 ok("every experiment lies in the folder of its hundred", not wrong, wrong)
 no_result = [k for k in exps if k in docs and "## Result" not in docs[k].read_text()]
 ok("every recorded experiment's plan ends in a result", not no_result, no_result)
-planned = sorted(k for k in docs if k > n)
+planned = sorted(k for k in docs if k not in exps)
 waiting = re.findall(r"\*\*Last experiment:\*\* \d+\. Planned and waiting: ([\d, ]+)\.", T("dev/HANDOFF.md")); waiting = [int(x) for x in waiting[0].split(",")] if waiting else []
 ok("every experiment that is planned and has no result yet is named in the handover, and no other", planned == waiting, f"planned {planned}, named {waiting}")
+unplanned = re.findall(r"Numbers without a plan yet: ([\d, ]+)\.", T("dev/HANDOFF.md")); unplanned = [int(x) for x in unplanned[0].split(",")] if unplanned else []
+ok("results: every number up to the last one has a result, waits for it, or is named in the handover as given out", not set(gaps) - set(waiting) - set(unplanned) and not set(unplanned) & set(docs), f"gaps {gaps}, named {waiting} and {unplanned}")
 cl = T("CHANGELOG.md"); road = T("dev/ROADMAP.md"); ana = T("evals/analysis/README.md")
 recent = [k for k in exps if k >= 89]   # the record was kept this way from experiment 89 on
 for name, text in (("changelog", cl), ("roadmap", road), ("analysis README", ana)):

@@ -69,7 +69,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [both 5.1, both 7, locks, alone 5.1, alone 7, app]      # locks: ask mode, side by side; app: the real Claude Code with a stand-in for the model's server
+        part: [both 5.1, both 7, locks, alone 5.1, alone 7, planted, app]      # locks: ask mode, side by side; planted: programs that lie in the session's folder; app: the real Claude Code with a stand-in for the model's server
     runs-on: windows-2025
     timeout-minutes: 40
     env: {PYTHONUTF8: "1"}
