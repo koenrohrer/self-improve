@@ -13,7 +13,7 @@ jobs:
       - shell: bash
         run: |
           mkdir ../r
-          git archive -o ../r.tar v0.2.137 plugin && tar -xf ../r.tar -C ../r
+          git archive -o ../r.tar 79b41ee17de2e161558698a16eeb3b8d4609e95c plugin && tar -xf ../r.tar -C ../r
           $PY -B dev/drafts/out-of-the-copy/probe.py plugin ../r/plugin
       - if: always() && matrix.os == 'macos-15'
         shell: bash
