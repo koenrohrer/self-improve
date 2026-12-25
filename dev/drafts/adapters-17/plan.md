@@ -50,6 +50,8 @@ Seeds 8841, 8842 and 8843, on each system. None has been used.
 5. **The definition:** the checks below pass on v, and failed on r.
 6. **All jobs of the checks** are green on the same commit; only `docs` may fail, over the release texts.
 
+To judge: the log of each job as `<job name>.txt` and the output of `gh run view RUN --json jobs` as `jobs.json` in one folder, then `python3 -I judge.py <folder>`.
+
 One that does not hold: the change does not go out, and item 17 stays "part done". A missing or broken line of a run counts as a no.
 
 A job of the checks that fails only on its own time limit, in code the change does not touch, is started again once, and both results are reported. The jobs of this experiment get no second go.
@@ -78,6 +80,10 @@ One number was changed, before the count: the starts in Copilot with notes were 
 
 A control with seed 4, with one word changed in Copilot's start text, was noticed: 42 and 51 outputs differed.
 
+
+**Second trial**, seeds 5 to 7, with the repaired probe and only the jobs of this experiment ([run 51688080533](https://github.com/koenrohrer/self-improve/actions/runs/51688080533)). Conditions 1 to 4 held: all 9,000 events the same in exit status, output and files; at least 39 starts in Copilot with notes, 26 calls refused for Claude Code and 29 for Copilot in each run and PowerShell; v at most 10.0 ms slower; one answer asked again for lack of time. Conditions 5 and 6 cannot be judged there, as the checks did not run in it. In the run of the first trial condition 5 held; 6 did not, because the probe's own jobs were red.
+
+A control with seed 8, with a fault planted in how Copilot's adapter reads a patch, was noticed, but only in 2 and 4 of 600 outputs. So a fault that touches one rare form of input shows in few events, and a rarer one could be missed. The fixed cases of `dev/test_copilot_windows.py` stand beside the count for that.
 
 - The installed plugin's guard refused the shell command that was to write the probe, because its text names the plugin's own scripts. With the owner's yes it was written with the file editor instead.
 - The judge gives the right answer on 26 made-up runs: one in which all is well, and 25 with one thing wrong.
