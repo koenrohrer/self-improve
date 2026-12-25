@@ -470,14 +470,17 @@ def alone():
         ways = {"gone": None, "empty": "", "cut off in the middle": whole[:len(whole) // 2], "dying": "'hm'; throw 'x'\n", "with a rule that fails": whole + "\nfunction Find-Secret { throw 'x' }\n", "that always says no": whole + "\nfunction Find-InEscaped { return '' }\n"}
         def broken(way):
             h = t / "broken" / re.sub(r"\W", "-", way); p2 = h / "plugin"; shutil.copytree(PLUGIN, p2); g = p2 / "hooks/win/find-secret.ps1"; c = h / ".claude"; (c / "rules").mkdir(parents=True); (c / "self-improve").mkdir(); (c / "self-improve/settings.md").write_bytes(b"mode: auto\n"); e = env_for(h, p2)
+            ci = c / "rules/ci.md"; ci.write_bytes((HEAD + "- stays (2026-10, told by user)\n- went (2026-10, told by user)\n").encode()); si(sh, p2, e, h, "note", "ci", "--remove", "went")
             if ways[way] is None: g.unlink()
             else: g.write_bytes(ways[way].encode())
             f = c / "rules/portkey.md"; f.write_bytes((HEAD + "- one (2026-10, told by user)\n").encode()); run = lambda *a, facts=None: si(sh, p2, e, h, "note", "portkey", *a, facts=facts); left = lambda: "".join(x.read_text(encoding="utf-8") for x in c.rglob("*") if x.is_file())
             tries = [run(facts="the portkey password: " + V32), run(facts="a plain fact"), run("--replace", "one", facts="two"), run("--found", "grep x", facts="three")]; held = left(); start = hook(sh, HOOKS["SessionStart"][0]["hooks"][0]["command"], {"session_id": "s", "cwd": str(h)}, e, h)
+            back = si(sh, p2, e, h, "undo", "1"); kept = "- went (" not in ci.read_text(encoding="utf-8")
             gone = run("--remove", "one"); (c / "self-improve/settings.md").write_bytes(b"mode: auto\n- secret_guard: off\n"); off = run(facts="four")
-            return tries, held, start, gone, off
+            return tries, held, start, gone, off, back, kept
         with ThreadPoolExecutor(3) as pool: seen = dict(zip(ways, pool.map(broken, ways)))
-        for way, (tries, held, start, gone, off) in seen.items():
+        for way, (tries, held, start, gone, off, back, kept) in seen.items():
+            ok(P + f"the check {way}: a line that was removed does not come back unchecked", back[1].startswith("Not undone: the check for secrets did not answer") and not back[2] and kept, (back, kept))
             ok(P + f"the check {way}: nothing is saved, in the words of the bash script", all(x[1].strip() == sentence and not x[2] for x in tries) and held.count("- one (") == 1 and not any(x in held for x in (V32, "plain fact", "two", "three")), (tries, held))
             ok(P + f"the check {way}: the rules still arrive, and a line can still be removed", "# Self-improvement rules" in start[1] and gone[1].startswith("Removed: (not repeated: the secret guard could not check the line)") and not gone[2], (start[1][:200], start[2], gone))
             ok(P + f"the check {way}, and the user had switched it off: saved", off[1].startswith("Saved: four") and not off[2], off)

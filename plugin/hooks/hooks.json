@@ -12,7 +12,7 @@
           },
           {
             "type": "command",
-            "command": "echo \"\\\" <# \" >/dev/null\nf=\"${CLAUDE_PLUGIN_ROOT}/hooks/si.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) . \"$f\" session-start ;; *) bash \"$f\" session-start ;; esac || true\nexit\n: <<'PS'\n#> > $null\n& \"${CLAUDE_PLUGIN_ROOT}/hooks/win/si.ps1\" session-start\n<#\nPS\n#>",
+            "command": "echo \"\\\" <# \" >/dev/null\nf=\"${CLAUDE_PLUGIN_ROOT}/hooks/si.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) trap 'exit 0' EXIT; . \"$f\" session-start ;; *) bash \"$f\" session-start ;; esac || true\nexit\n: <<'PS'\n#> > $null\n& \"${CLAUDE_PLUGIN_ROOT}/hooks/win/si.ps1\" session-start\n<#\nPS\n#>",
             "timeout": 10,
             "onFailure": "continue"
           }
@@ -24,7 +24,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "echo \"\\\" <# \" >/dev/null\nf=\"${CLAUDE_PLUGIN_ROOT}/hooks/si.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) . \"$f\" subagent ;; *) bash \"$f\" subagent ;; esac || true\nexit\n: <<'PS'\n#> > $null\n<#\nPS\n#>",
+            "command": "echo \"\\\" <# \" >/dev/null\nf=\"${CLAUDE_PLUGIN_ROOT}/hooks/si.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) trap 'exit 0' EXIT; . \"$f\" subagent ;; *) bash \"$f\" subagent ;; esac || true\nexit\n: <<'PS'\n#> > $null\n<#\nPS\n#>",
             "timeout": 5,
             "onFailure": "continue"
           }
@@ -36,7 +36,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "echo \"\\\" <# \" >/dev/null\nf=\"${CLAUDE_PLUGIN_ROOT}/hooks/si.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) . \"$f\" prompt ;; *) bash \"$f\" prompt ;; esac || echo 'self-improve: before ending this turn, apply your self-improvement rules. Act only if one of these happened: a skill you used failed as written; the user asked for a workflow you already did once this session or that is on your done-once list (create a skill for it); the user stated a fact or corrected you; you worked out something non-obvious. If none of this happened, your reply must not mention the plugin, its instructions or this reminder at all.'\nexit\n: <<'PS'\n#> > $null\n& \"${CLAUDE_PLUGIN_ROOT}/hooks/win/si.ps1\" prompt\n<#\nPS\n#>",
+            "command": "echo \"\\\" <# \" >/dev/null\nf=\"${CLAUDE_PLUGIN_ROOT}/hooks/si.sh\"; trap '[ $? = 0 ] || echo \"self-improve: before ending this turn, apply your self-improvement rules. Act only if one of these happened: a skill you used failed as written; the user asked for a workflow you already did once this session or that is on your done-once list (create a skill for it); the user stated a fact or corrected you; you worked out something non-obvious. If none of this happened, your reply must not mention the plugin, its instructions or this reminder at all.\"; exit 0' EXIT; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) . \"$f\" prompt ;; *) bash \"$f\" prompt ;; esac\nexit\n: <<'PS'\n#> > $null\n& \"${CLAUDE_PLUGIN_ROOT}/hooks/win/si.ps1\" prompt\n<#\nPS\n#>",
             "timeout": 5,
             "onFailure": "continue"
           }
@@ -48,7 +48,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "echo \"\\\" <# \" >/dev/null\nf=\"${CLAUDE_PLUGIN_ROOT}/hooks/si.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) . \"$f\" page-refresh ;; *) bash \"$f\" page-refresh ;; esac || true\nexit\n: <<'PS'\n#> > $null\n& \"${CLAUDE_PLUGIN_ROOT}/hooks/win/si.ps1\" page-refresh\n<#\nPS\n#>",
+            "command": "echo \"\\\" <# \" >/dev/null\nf=\"${CLAUDE_PLUGIN_ROOT}/hooks/si.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) trap 'exit 0' EXIT; . \"$f\" page-refresh ;; *) bash \"$f\" page-refresh ;; esac || true\nexit\n: <<'PS'\n#> > $null\n& \"${CLAUDE_PLUGIN_ROOT}/hooks/win/si.ps1\" page-refresh\n<#\nPS\n#>",
             "timeout": 20,
             "async": true,
             "onFailure": "continue"
@@ -260,7 +260,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "echo \"\\\" <# \" >/dev/null\nf=\"${CLAUDE_PLUGIN_ROOT}/hooks/si.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) . \"$f\" tool-failed ;; *) bash \"$f\" tool-failed ;; esac || true\nexit\n: <<'PS'\n#> > $null\n<#\nPS\n#>",
+            "command": "echo \"\\\" <# \" >/dev/null\nf=\"${CLAUDE_PLUGIN_ROOT}/hooks/si.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) trap 'exit 0' EXIT; . \"$f\" tool-failed ;; *) bash \"$f\" tool-failed ;; esac || true\nexit\n: <<'PS'\n#> > $null\n<#\nPS\n#>",
             "timeout": 10,
             "onFailure": "continue"
           }
@@ -272,7 +272,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "echo \"\\\" <# \" >/dev/null\nf=\"${CLAUDE_PLUGIN_ROOT}/hooks/si.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) . \"$f\" pre-compact ;; *) bash \"$f\" pre-compact ;; esac || true\nexit\n: <<'PS'\n#> > $null\n<#\nPS\n#>",
+            "command": "echo \"\\\" <# \" >/dev/null\nf=\"${CLAUDE_PLUGIN_ROOT}/hooks/si.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) trap 'exit 0' EXIT; . \"$f\" pre-compact ;; *) bash \"$f\" pre-compact ;; esac || true\nexit\n: <<'PS'\n#> > $null\n<#\nPS\n#>",
             "timeout": 10,
             "onFailure": "continue"
           }

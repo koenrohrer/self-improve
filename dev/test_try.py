@@ -113,8 +113,8 @@ b = Box("ask").ran(*RUN).draft(GOOD, files={"x/a.txt": "one"}); b.run(*W); (b.c 
 key = "ghp_" + "a1B2c3D4e5F6g7H8i9J0" + "k1L2m3N4o5P6q7R8"; b = Box().ran(*RUN).draft(GOOD, files={"conf.txt": f"token {key}\n"}); o = b.run(*W); ok("a secret in a file beside the skill is not kept, nor shown", o.startswith("Not saved: conf.txt") and not b.kept() and key not in o, o.replace(key, "<key>"))
 b = Box().ran(*RUN).draft(GOOD); (b.c / f"self-improve/paused").mkdir(); (b.c / f"self-improve/paused/{SID}").write_text("paused\n"); o = b.run(*W); o2 = b.run(*W, "--asked"); ok("while saving is paused nothing is tried or kept, but with --asked", o.startswith("Not saved: saving is paused") and o2.startswith("Saved:"), o + o2)
 # the check for secrets gives no answer: at once, or only for the finished text
-BAD = "exit 3\n"; LATE = 'n="$HOME/asked"; echo x >> "$n"; [ "$(grep -c x "$n")" -ge 2 ] && exit 3\nexit 0\n'
-for how, text in (("never", BAD), ("not for the finished text", LATE)):
+BAD = "exit 3\n"; LATE = 'n="$HOME/asked"; echo x >> "$n"; [ "$(grep -c x "$n")" -ge 2 ] && exit 3\nexit 42\n'
+for how, text in (("never", BAD), ("with silence", ""), ("with silence for the finished text", LATE.replace("exit 3", "exit 0")),("not for the finished text", LATE)):
     b = Box().ran(*RUN).draft(GOOD); plug = b.root / "plug"; shutil.copytree(SI.parent.parent, plug); (plug / "hooks/secret-guard.sh").write_bytes(text.encode()); o = b.run(*W, si=plug / "hooks/si.sh", env={"CLAUDE_PLUGIN_ROOT": plug.as_posix()})
     ok(f"the check for secrets answers {how}: the skill is not kept, and the reply says why", o.startswith("Not saved: the check for secrets did not answer") and not b.kept(), o)
 b = Box().ran(*RUN, "cat docs/none.md").draft([*GOOD[:1], "Read `cat docs/none.md`."]); plug = b.root / "plug"; shutil.copytree(SI.parent.parent, plug); (plug / "hooks/secret-guard.sh").write_bytes(BAD.encode()); o = b.run(*W, si=plug / "hooks/si.sh", env={"CLAUDE_PLUGIN_ROOT": plug.as_posix()})

@@ -206,11 +206,11 @@ imp_read() {  # imp_read INDEX: file INDEX, line by line -> F_MARK, F_LEN, and w
 imp_ask() {  # for each entry of CHK that the secret guard would refuse: its number and what it looks like; "done" at the end. Runs in a process of its own
   # Each text is judged alone: in one text with others, an open bracket further up can hide a secret from the guard. To start it once and not
   # for every text, its functions are read in; its last lines, which answer a hook, then find no input and must not end this process.
-  local i
+  local i DONE=""
   exit() { :; }
   . "$ROOT/hooks/secret-guard.sh" < /dev/null > /dev/null 2>&1
   unset -f exit
-  declare -F guard > /dev/null || return 1
+  [ -n "$DONE" ] || return 1      # set in its last lines: all of it was read
   SECRET_GUARD_IGNORE_SETTINGS=1
   for i in "${CHK[@]}"; do
     jstr "${C_TEXT[$i]}"; INPUT="{\"tool_name\":\"Write\",\"tool_input\":{\"file_path\":\"/.claude/rules/note.md\",\"content\":$J}}"

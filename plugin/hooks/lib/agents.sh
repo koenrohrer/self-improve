@@ -88,7 +88,8 @@ mode_agents() {  # agents on|save|off APP, agents status
   return 0
 }
 agent_guard() {  # agent_guard JSON_STRING -> OUT = what the secret guard says; false when it did not run to its end. The user's switch for local saves does not count here
-  OUT="$(printf '{"tool_name":"Write","tool_input":{"file_path":"%s/rules/note.md","content":%s}}' "$D" "$1" | SECRET_GUARD_IGNORE_SETTINGS=1 bash "$ROOT/hooks/secret-guard.sh" 2>/dev/null)"
+  OUT="$(printf '{"tool_name":"Write","tool_input":{"file_path":"%s/rules/note.md","content":%s}}' "$D" "$1" | SECRET_GUARD_IGNORE_SETTINGS=1 bash "$ROOT/hooks/secret-guard.sh" --signed 2>/dev/null)"
+  [ $? = 42 ]      # its sign, as in note_secret (lib/note.sh)
 }
 agent_clean() { agent_guard "$1" && [ -z "$OUT" ]; }      # only "ran, and found nothing" counts as clean
 mode_agent_start() {  # agent-start APP: the hook. Anything unexpected: no notes, no error
@@ -142,7 +143,7 @@ mode_agent_save() {  # agent-save APP TOPIC [--replace PART | --remove PART] [--
   for a in "$@"; do case "$a" in --found|--from|--dir|--session) echo "Not saved: $a cannot be used from here."; return 2 ;; esac; done
   out="$(mode_note "$topic" --from "$APP_NAME" "$@")"; a=$?
   while IFS= read -r line; do
-    case "$line" in "  "*|"The other notes in this file."*) continue ;; esac
+    case "$line" in "  "*|"The other notes in this file."*) continue ;; "Not saved: the check for secrets did not answer"*) echo "$line"; continue ;; esac
     line="${line/ Its notes:/}"
     jstr "$line"; agent_clean "$J" || line="Done, but the line is not shown: it looks like it holds a secret. The user can see it in Claude Code."
     echo "$line"

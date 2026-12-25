@@ -372,6 +372,12 @@ function Invoke-Undo {
         return "Not undone: the user told you this line, and in ask mode it goes only when they say so: `"$(Own-Shown $e.new)`" ($($t.shown)). $($script:WHY)"
       }
     }
+    foreach ($i in $ids) {      # what comes back is checked like a new fact
+      if (-not $all[$i].old -or $(try { Test-GuardOff } catch { (Setting 'secret_guard' 'on') -ceq 'off' })) { continue }
+      $kind = Test-Secret $all[$i].old
+      if ($kind -ceq '?') { return 'Not undone: the check for secrets did not answer, and nothing is saved unchecked. Tell the user in one line; /self-improve:doctor finds the cause.' }
+      if ($kind) { return "Not undone: the line that would come back looks like it contains $kind. A secret value is never saved. Tell the user in one line." }
+    }
     $script:MAX++; $here = $PWD.ProviderPath.Replace('\', '/'); $ops = @(); Track-Write $here
     foreach ($i in $ids) {
       $e = $all[$i]; $t = Where-Is $e.where; $pos = $e.line      # where the line stands now: later changes to the same file have moved it
