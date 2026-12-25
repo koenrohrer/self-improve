@@ -12,4 +12,4 @@ for name, text, deny in (("start alone", "- x", False), ("full of quotes", Q, Fa
             for g in took:      # by turns, so that a slow minute of the machine meets both
                 t = time.time(); p = subprocess.run([BASH, g], input=call(text), capture_output=True, text=True, env={**os.environ, "HOME": h, "USERPROFILE": h}); took[g].append(time.time() - t)
                 if ('"deny"' in p.stdout) != deny: print("WRONG ANSWER", name, g, p.stdout[:80])
-    for g, x in took.items(): print(f"{name:16} {g:32} median {statistics.median(x):.2f} s, highest {max(x):.2f} s", flush=True)
+    for g, x in took.items(): print(f"{name:16} {g:32} median {statistics.median(x):.3f} s, highest {max(x):.3f} s", flush=True)

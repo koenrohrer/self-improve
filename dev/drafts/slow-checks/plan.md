@@ -1,6 +1,7 @@
-# Draft plan: the guard on text full of quotes, and a trial that ends without a word (rows 74 and 75)
+# Experiment 308, draft plan: the guard on text full of quotes, and a trial that ends without a word (rows 74 and 75)
 
-Draft. It gets its number and goes to `main` before the deciding run. The looks below are not that run.
+It goes to `main` before the deciding run, which is judged once. The looks below are not that run. The change is `variant.patch` in this folder,
+against the plugin of `side/next-join` (2686f013).
 
 ## What was seen before
 
@@ -17,10 +18,16 @@ Draft. It gets its number and goes to `main` before the deciding run. The looks 
 2. `si.sh try-skill`: the trial runs in a shell of its own, and a trial that does not come to its end is named, with its code. The skill says
    what to do then, also when nothing came back at all.
 
+## Before the deciding run
+
+The answers are compared first: 12,000 made-up texts (whole calls with quotes, backslashes, escapes, letters of other scripts and some that are no JSON)
+through the parser and the unescaping of the old and the new guard, in bash 3.2 and 5, with and without a UTF-8 language. All must be the same. It has not
+been done: a permission check refused the command, and the owner is asked. Until it is done and holds, the deciding run does not start.
+
 ## Counting, on Windows, macOS and Linux, 0.2.136 and the join as the other arms
 
 - Time: the two large checks, nine calls each, by turns with the other arms.
-- Answers: the same made-up texts through the old and the new guard, in bash 3.2 and 5; every check of `dev/test_secret_guard.py`.
+- Answers: every check of `dev/test_secret_guard.py`.
 - Trials: every check of `dev/test_try.py`, among them the three that end a trial by force.
 
 ## What follows, fixed beforehand
@@ -28,6 +35,6 @@ Draft. It gets its number and goes to `main` before the deciding run. The looks 
 It is released when all of these hold, and otherwise stays out:
 
 1. the median of each large check is at most 0.75 of that of 0.2.136 on Windows and on macOS;
-2. no made-up text gets another answer, and no check of the guard fails;
+2. no made-up text got another answer in the comparison before the run, and no check of the guard fails;
 3. a small call takes no more than 5 ms longer at the median;
 4. each trial that is ended by force says so and keeps no skill, and no other check of a trial changes.
