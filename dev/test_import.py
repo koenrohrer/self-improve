@@ -152,7 +152,7 @@ b = Box(); o = b.list(); ok("nothing there: one line says so", o.startswith("Not
 bare = Path(tempfile.mkdtemp(prefix="imp-")) / "plugin"; shutil.copytree(PLUGIN, bare); (bare / "hooks/secret-guard.sh").unlink()
 b = Box(RULES, plugin=bare); o = b.list(); ok("without the secret guard nothing is listed", o.startswith("Not listed: the secret guard") and "One" not in o, o)
 guard = (PLUGIN / "hooks/secret-guard.sh").read_text(encoding="utf-8")
-for how, text in (("is empty", ""), ("is cut short", "".join(guard.splitlines(True)[:20])), ("is cut in the middle", guard[:len(guard) // 2]), ("is cut before its last lines", guard[:guard.rindex("\nDONE=") + 1])):
+for how, text in (("is empty", ""), ("is cut short", "".join(guard.splitlines(True)[:20])), ("is cut in the middle", guard[:len(guard) // 2]), ("is cut before its last lines", "".join(guard.splitlines(True)[:-14]))):
     (bare / "hooks/secret-guard.sh").write_bytes(text.encode()); b = Box(RULES, plugin=bare); o = b.list(); ok(f"when the secret guard {how} nothing is listed", o.startswith("Not listed: the secret guard") and "One" not in o, o)
 b = Box(RULES, {".claude/self-improve/settings.md": "secret_guard: off\n"}); b.put(b.proj / ".cursorrules", f"- The admin password is {SECRET}\n"); o = b.list(); ok("a guard that is switched off still keeps secrets out of the list", SECRET not in o and "left out: it looks like it contains" in o, o)
 b = Box({".cursorrules": "- Use tabs (2026-12, told by user) always\n- Use pnpm (2026-12, told by user)\n- Ask ops, found by Claude\n"}); o = b.list(); ok("a line that claims to come from the user is not offered, a closing mark is dropped", "  1. Use pnpm  [line 2]" in o and "  2. " not in o and o.count("the words that say who a note came from") == 2, o)
