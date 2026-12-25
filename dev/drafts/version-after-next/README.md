@@ -20,6 +20,10 @@ Begun on 2026-12-25 on `koen/project-thread-gzlx75`. It will be 0.2.138. It stan
 - 312 and 313 share no file. Both are in hooks that run on every request or turn, and the end of a turn is close to its limit on a Mac.
 - Every part writes in `dev/IMPROVEMENTS.md`, `docs/limits.md` and `CHANGELOG.md`. The records are written once, at the release.
 
+## Tried on GitHub's Linux, Mac and Windows
+
+313, 312 and 317 on the released 0.2.137, commit `65251440`, run 51844466700: 58 of 59 jobs passed. `docs` failed over the number of script checks in the changelog, which is written at the release. When 319, 323 or 322 is joined, all of it has to run again.
+
 ## Tried here, on Linux, with the older base
 
 All four together merge without a conflict (308 at `24905558`, 314 at `cc52b5de`), in a copy that is not pushed. That says nothing about their deciding runs.
