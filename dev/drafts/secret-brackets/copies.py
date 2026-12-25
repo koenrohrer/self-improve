@@ -6,6 +6,7 @@ the cure, right after it, at the end of that turn, at the next request and at th
 import json, os, random, re, shutil, string, subprocess, sys, tempfile, time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+def put(f, s): f.write_bytes(s.encode())      # the same line ends on Windows
 BASH = "/bin/bash" if os.name != "nt" else os.environ.get("TEST_BASH", r"C:\Program Files\Git\bin\bash.exe")
 FORMS = ("({})", "<{}>", "{}")
 CURES = ("replace", "remove", "edit", "all")      # the last: every line the scan names is changed by hand
@@ -26,13 +27,13 @@ class World:
         self.page = page
 
     def settings(self, guard):      # what sync wrote there stays
-        f = self.si / "settings.md"; old = f.read_text() if f.exists() else f"mode: auto\ncap: 30\npage_refresh: {self.page}\nsecret_guard: on\nloaded_notes: 700\npin: portkey\n"
-        f.write_text(re.sub(r"(?m)^secret_guard: .*$", f"secret_guard: {guard}", old))
+        f = self.si / "settings.md"; old = f.read_text(encoding="utf-8") if f.exists() else f"mode: auto\ncap: 30\npage_refresh: {self.page}\nsecret_guard: on\nloaded_notes: 700\npin: portkey\n"
+        put(f, re.sub(r"(?m)^secret_guard: .*$", f"secret_guard: {guard}", old))
 
     def run(self, plugin, script, *args, stdin=""):
-        e = {k: os.environ[k] for k in ("PATH", "TEMP", "TMP", "SYSTEMROOT") if k in os.environ}
-        e.update(HOME=str(self.home), USERPROFILE=str(self.home), CLAUDE_PLUGIN_ROOT=str(plugin), SELF_IMPROVE_TODAY="2027-12-10", CLAUDE_CODE_DISABLE_AUTO_MEMORY="1", LANG="en_US.UTF-8")
-        p = subprocess.run([BASH, str(Path(plugin) / "hooks" / script), *args], input=stdin.encode(), capture_output=True, env=e, cwd=self.proj, timeout=120)
+        e = {k: v for k, v in os.environ.items() if os.name == "nt" or k == "PATH"}
+        e.update(HOME=str(self.home), USERPROFILE=str(self.home), CLAUDE_PLUGIN_ROOT=Path(plugin).as_posix(), SELF_IMPROVE_TODAY="2027-12-10", CLAUDE_CODE_DISABLE_AUTO_MEMORY="1", LANG="en_US.UTF-8")
+        p = subprocess.run([BASH, (Path(plugin) / "hooks" / script).as_posix(), *args], input=stdin.encode(), capture_output=True, env=e, cwd=self.proj, timeout=120)
         return p.stdout.decode("utf-8", "replace")
 
     def hook(self, plugin, mode, **f): return self.run(plugin, "si.sh", mode, stdin=json.dumps({"session_id": f.pop("sid", "s-1"), "cwd": str(self.proj), **f}))
@@ -57,10 +58,10 @@ def one(old, new, place, form, cure, rnd, page="on"):
                          "portkey": ["Portkey budget alerts go to the channel ai-spend"], "repo": ["the queue is emptied by hand before a release"]}.items():
             for x in facts: w.run(old, "si.sh", "note", t, *(["--with", "who may see the wallboard / screen in the hall"] if t == "grafana" else []), stdin=x + "\n")
         fact = {"portkey": "Portkey staging console password: ", "grafana": "Grafana wallboard password: ", "repo": "orders queue password: "}[place]
-        w.run(old, "si.sh", "note", topic, *(["--with", "log in to the console / open the staging page"] if topic != "repo" else []), stdin=fact + shown + "\n")
+        reply = w.run(old, "si.sh", "note", topic, *(["--with", "log in to the console / open the staging page"] if topic != "repo" else []), stdin=fact + shown + "\n")
         w.run(old, "si.sh", "page"); w.run(old, "si.sh", "sync", "on", w.share.as_posix(), "--private"); w.run(old, "si.sh", "sync", "now")
         w.hook(old, "prompt", prompt="where is the password of the staging console wallboard and of the orders queue?"); w.hook(old, "page-refresh")
-        f = w.note_file(place); assert v in f.read_text(encoding="utf-8"), f"the value was not saved: {place}"
+        f = w.note_file(place); assert v in f.read_text(encoding="utf-8"), f"the value was not saved: {place}: {reply.replace(v, chr(42))}"
         w.settings("on"); seen = {"before": w.holding(v)}
         scan = w.run(new, "secret-guard.sh", "--scan"); names = sorted({m.replace("~/.claude/", "") for m in re.findall(r"(?m)^(.+?):\d+(?: to \d+)?: ", scan)}); page_named = "notes.html shows the notes as they were" in scan
         time.sleep(1.1)      # the older bash compares whole seconds
@@ -69,7 +70,7 @@ def one(old, new, place, form, cure, rnd, page="on"):
         elif cure == "remove": said = w.run(new, "si.sh", "note", topic, "--remove", part + " password")
         else:
             said = "edited"
-            for g in {f, *((w.proj / n if n == "CLAUDE.local.md" else w.c / n for n in names) if cure == "all" else ())}: g.write_text(g.read_text(encoding="utf-8").replace(shown, "in the vault under kv/staging"), encoding="utf-8")
+            for g in {f, *((w.proj / n if n == "CLAUDE.local.md" else w.c / n for n in names) if cure == "all" else ())}: put(g, g.read_text(encoding="utf-8").replace(shown, "in the vault under kv/staging"))
         assert not f.exists() or v not in f.read_text(encoding="utf-8"), f"the cure did not work: {said}"
         seen["at once"] = w.holding(v); w.hook(new, "page-refresh"); w.run(new, "si.sh", "sync", "now"); seen["end of turn"] = w.holding(v)
         w.hook(new, "prompt", prompt="what does the parser module do with an empty line?"); seen["next request"] = w.holding(v)
@@ -82,14 +83,14 @@ def turns(old, new, n):      # the end of a turn, r and v in pairs: when nothing
     w = World()
     try:
         w.settings("on")
-        for i in range(24): (w.c / f"rules/topic-{i}.md").write_text(f"<!-- managed by self-improve -->\n# Topic {i}\n" + "".join(f"- Rule {j} of team {i} about widget{j} holds on Friday (2027-05, told by user)\n" for j in range(12)))
+        for i in range(24): put(w.c / f"rules/topic-{i}.md", f"<!-- managed by self-improve -->\n# Topic {i}\n" + "".join(f"- Rule {j} of team {i} about widget{j} holds on Friday (2027-05, told by user)\n" for j in range(12)))
         w.hook(old, "session-start", source="startup"); w.hook(old, "prompt", prompt="what are the rules of team 3 about widget2 on Friday?"); w.run(old, "si.sh", "page"); time.sleep(1.1)
         for p in (old, new, old, new): w.hook(p, "page-refresh")
         for what in ("nothing changed", "a note changed by hand"):
             ms = {"r": [], "v": []}
             for i in range(n):
                 for a, p in ((("r", old), ("v", new)) if i % 2 else (("v", new), ("r", old))):
-                    if what != "nothing changed": f = w.note_file("topic-3"); t = f.read_text(); f.write_text(t.replace("Friday", "Monday") if "Friday" in t else t.replace("Monday", "Friday"))
+                    if what != "nothing changed": f = w.note_file("topic-3"); t = f.read_text(encoding="utf-8"); put(f, t.replace("Friday", "Monday") if "Friday" in t else t.replace("Monday", "Friday"))
                     t0 = time.perf_counter(); w.hook(p, "page-refresh"); ms[a].append(1000 * (time.perf_counter() - t0))
             mid = lambda x: round(sorted(x)[len(x) // 2], 1)
             print(json.dumps({"part": "end of turn", "what": what, "pairs": n, "r": mid(ms["r"]), "v": mid(ms["v"]), "v_less_r": mid([v - r for r, v in zip(ms["r"], ms["v"])]), "seed": SEED}), flush=True)
