@@ -377,7 +377,7 @@ unwrap() { # unwrap TEXT: OUT = the text, and under it once more each generated 
 }
 unwrap_round() { # unwrap_round TEXT: adds to OUT the same for a generated value in round brackets that stands right behind ":", "=" or "is", "password: (Qw7h...)".
   # Elsewhere they hold a remark or the arguments of a call. Judged like a short value in <...>: "(none)", "(see 1Password)" and "(OPS-1234)" are no values.
-  local p v c="" b="(" a named NAMED='pass|pwd|secret|token|key|credential|auth|verifier|salt|nonce|seed|(^|[^a-z])(pw|pat)'
+  local p v w x c="" b="(" a named NAMED='pass|pwd|secret|token|key|credential|auth|verifier|salt|nonce|seed|(^|[^a-z])(pw|pat)'
   shopt -s nocasematch; [[ $1 =~ $NAMED ]]; named=$?; shopt -u nocasematch; [ "$named" = 0 ] || return      # no name of a secret: no rule would look at the values, and in a long text each costs time
   local IFS='('      # b: the text between the last bracket and this one, c: what stands before this one, 200 to 400 signs of it
   set -f; a=($1.); set +f; IFS=$' \t\n'
@@ -385,8 +385,10 @@ unwrap_round() { # unwrap_round TEXT: adds to OUT the same for a generated value
     case $b in *[:=]|*[:=][[:space:]]|*[[:space:]]is[[:space:]])
       v=${p%%)*}
       [ "$v" = "$p" ] || case $v in *[[:space:]\"\']*) ;; *[0-9]*)
-        shopt -s nocasematch; [[ $c =~ $NAMED ]]; named=$?; shopt -u nocasematch
-        [ "$named" = 0 ] && generated "$v" ">" && { [ "${#c}" -le 200 ] || c=${c:${#c}-200}; OUT+=$'\n'$c$v; } ;; esac ;;
+        w=${c##*$'\n'}; case ${w//[[:space:]]/} in ""|[Ii][Ss]) x=${c%$'\n'*}; [ "$x" = "$c" ] || w=${x##*$'\n'}$'\n'$w ;; esac      # its own line, and the one before when it opens the line: a name further up says nothing about the value
+        [ "${#w}" -le 200 ] || w=${w:${#w}-200}
+        shopt -s nocasematch; [[ $w =~ $NAMED ]]; named=$?; shopt -u nocasematch
+        [ "$named" = 0 ] && generated "$v" ">" && OUT+=$'\n'$w$v ;; esac ;;
     esac
     [ "$b" = "(" ] && [ -z "$c" ] && c=$p || c+="($p"
     [ "${#c}" -le 400 ] || c=${c:${#c}-200}
