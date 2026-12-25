@@ -10,6 +10,7 @@ This list is built by `evals/experiments_page.py`.
 
 | | What was asked | Released |
 |---|---|---|
+| [281](200-299/E281-long-texts-timed.md) | How long the guard takes for 200 KB of ordinary text, and for a note | no |
 | [280](200-299/E280-found-by-meaning-last.md) | A note is found by meaning, the last candidate: the new weighing with the eight requests that notes already have | no |
 | [279](200-299/E279-a-command-that-only-writes.md) | In ask mode a command that only writes texts into new files of the project may name the prompt hook | 0.2.135 |
 | [278](200-299/E278-messages-that-are-no-requests.md) | Messages that Claude Code or another session sends are no requests | 0.2.135 |

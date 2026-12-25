@@ -1,0 +1,55 @@
+"""Puts together one run of all experiments of 0.2.136, in one commit that is not pushed.
+  python3 dev/drafts/joint-136/count.py <new folder> <branch> count [287 288 ...]             with the seeds of the plans, used once
+  python3 dev/drafts/joint-136/count.py <new folder> <branch> "11 12 13" [287 288 ...]        a rehearsal
+Without numbers all experiments that are in the stack. The folder becomes a worktree at HEAD with one commit on top: the experiments' jobs at the end of checks.yml, and pieces.json, which tells judge.py what is in it.
+Everything that changes with the stack is set here, in one place."""
+import json, re, subprocess, sys
+from pathlib import Path
+V = "4be1a3e8"       # the stack: every change, the plugin of all of them. HEAD has to hold the same plugin
+OLD = "2f6c770c"     # 0.2.135
+USUAL = {"R_COMMIT": "{r}", "V_COMMIT": "{v}", "[SEEDS]": "[{commas}]"}      # the stand-ins of a run.yml and what comes in their place; {spaces}: the seeds with spaces between
+PIECES = {      # r: the plugin before; draft: the folder in dev/drafts with run.yml and judge.py, as they are in HEAD
+    # swap: other stand-ins than USUAL. The key of each job has to begin with e<number>, or the judges take it for a job of the checks. args, env: what the judge gets besides the folder and SEEDS
+    287: dict(draft="adapters-17", r="cb01a6ba", seeds="8841 8842 8843"),      # r: the stack without 287 alone, because its condition 3 wants four files to differ and no other
+    288: dict(draft="said-beside", r=OLD, seeds="8811 8812 8813"),
+    289: dict(draft="own-messages", r=OLD, seeds="8891 8892 8893"),
+}
+ROOT = Path(__file__).resolve().parents[3]; Y = ".github/workflows/checks.yml"; HERE = "dev/drafts/joint-136"
+def git(*a, at=ROOT):
+    p = subprocess.run(["git", "-c", "core.fsmonitor=false", "-c", "core.hooksPath=/dev/null", *a], cwd=at, capture_output=True); assert p.returncode == 0, (a, p.stderr.decode()[-300:]); return p.stdout.decode().rstrip()
+def filled(n, p, seeds):
+    """The jobs of one experiment, with the real commits and seeds. Each stand-in has to be there."""
+    t = git("show", f"HEAD:dev/drafts/{p['draft']}/run.yml") + "\n"
+    for a, b in p.get("swap", USUAL).items():
+        assert a in t, f"{n}: no {a} in its run.yml"; t = t.replace(a, b.format(r=p["r"], v=V, commas=", ".join(seeds), spaces=" ".join(seeds)))
+    return t
+def check(text, want, seeds):
+    """Reads the workflow as YAML: each experiment has its jobs, with its seeds, and each commit in them is r or v."""
+    y = json.loads(subprocess.run(["ruby", "-ryaml", "-rjson", "-e", "puts JSON.dump(YAML.load(STDIN.read))"], input=text.encode(), capture_output=True, check=True).stdout)["jobs"]; keys = re.findall(r"(?m)^  ([\w-]+):", text.split("\njobs:\n")[1]); assert len(keys) == len(set(keys)) and set(keys) == set(y), keys
+    own = lambda k: next((n for n in want if re.match(rf"e{n}(-|$)", k)), None)
+    assert not [k for k in y if re.match(r"e\d", k) and not own(k)] and {own(k) for k in y} - {None} == set(want)
+    for k, j in y.items():
+        n = own(k)
+        if not n: continue
+        got = j["strategy"]["matrix"].get("seed") or [int(s) for s in j.get("env", {}).get("SEEDS", "").split()] or None; assert got in (None, [int(s) for s in seeds[n]]), (k, got)
+        c = set(re.findall(r"\b[0-9a-f]{8}\b", json.dumps(j))); assert c in (set(), {want[n]["r"], V}), (k, c); print(f"{k}: seeds {got or 'none'}, r and v {want[n]['r'] + ' ' + V if c else 'none'}, {j['timeout-minutes']} minutes at most")
+def main():
+    to, branch, kind = Path(sys.argv[1]).resolve(), sys.argv[2], sys.argv[3]; want = {int(n): PIECES[int(n)] for n in sys.argv[4:]} or PIECES
+    assert not to.exists(), f"{to} is there already"; assert re.fullmatch(r"ci/[\w-]+", branch), "the branch has to begin with ci/"
+    assert not git("status", "--porcelain", "--untracked-files=no"), "commit first: the run is made from HEAD"
+    assert git("rev-parse", "HEAD:plugin") == git("rev-parse", f"{V}:plugin"), "HEAD holds another plugin than V"
+    seeds = {n: (p["seeds"] if kind == "count" else kind).split() for n, p in want.items()}; kept = {s for p in PIECES.values() for s in p["seeds"].split()}
+    assert kind == "count" or all(s.isdigit() for s in kind.split()) and kind.split() and not kept & set(kind.split()), "a rehearsal takes numbers that no count uses"
+    for n, p in want.items(): git("merge-base", "--is-ancestor", p["r"], V)
+    if kind == "count":      # what is counted is what the plan on main says
+        for n, p in want.items():
+            f = [x for x in git("ls-tree", "-r", "--name-only", "origin/main", "evals/analysis/experiments/").split("\n") if re.search(rf"/E{n}-[^/]*\.md$", x)]; assert len(f) == 1, f"{n}: no plan on origin/main"
+            plan = git("show", f"origin/main:{f[0]}"); gone = [x for x in (p["r"], V, *seeds[n]) if x not in plan]; assert not gone, f"{n}: its plan on origin/main does not name {gone}"; assert "## Result" not in plan, f"{n}: its plan has a result"
+    text = git("show", f"HEAD:{Y}") + "\n" + "".join(filled(n, p, seeds[n]) for n, p in want.items()); check(text, want, seeds)
+    git("worktree", "add", "-q", "--detach", str(to), "HEAD"); (to / Y).write_text(text, encoding="utf-8")
+    (to / HERE / "pieces.json").write_text(json.dumps({"branch": branch, "kind": "count" if kind == "count" else "rehearsal", "pieces": {n: {"draft": p["draft"], "seeds": " ".join(seeds[n]), "args": p.get("args", "").format(spaces=" ".join(seeds[n])).split(), "env": p.get("env", {})} for n, p in want.items()}}, indent=1) + "\n", encoding="utf-8")
+    git("add", "--", Y, f"{HERE}/pieces.json", at=to); git("commit", "-qm", f"{'The counted run' if kind == 'count' else 'A rehearsal'} of experiments {', '.join(map(str, want))}", "-m", "Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>", at=to)
+    assert not git("status", "--short", at=to), "something is left over"; c = git("rev-parse", "HEAD", at=to)
+    for n in PIECES.keys() - want.keys(): print(f"NOTE: {n} is not judged, but its change is in V, so everything runs with it. To leave the change out too, V has to be a stack without it.")
+    print(f"commit {c}, not pushed. To start it: git push origin {c}:refs/heads/{branch}")
+if __name__ == "__main__": main()
