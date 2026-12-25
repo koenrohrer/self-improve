@@ -1,4 +1,4 @@
-# Where the time goes in a long log, in PowerShell. Not for main
+# PowerShell's faster check: time against 0.2.136, and the same answers as before. Not for main
 name: look
 on:
   push:
@@ -6,13 +6,34 @@ on:
 permissions:
   contents: read
 jobs:
-  where:
+  long:
+    strategy:
+      fail-fast: false
+      matrix:
+        seed: [1, 2, 3, 4]
     runs-on: windows-2025
-    timeout-minutes: 15
+    timeout-minutes: 20
+    env: {PYTHONUTF8: "1", SEED: "${{ matrix.seed }}", SET: trial}
     steps:
       - uses: actions/checkout@v5
         with: {fetch-depth: 0}
       - shell: bash
         run: |
-          for a in r:0f8c3267 b:1da845b9 v:9049d092; do mkdir ../${a%%:*} && git archive ${a##*:} plugin | tar -x -C ../${a%%:*}; done
-          for s in powershell pwsh; do $s -NoProfile -ExecutionPolicy Bypass -File dev/drafts/look/compiled.ps1 ../v/plugin 1; done
+          mkdir ../r ../v && git archive 0f8c3267 plugin | tar -x -C ../r && git archive a63a89c1 plugin | tar -x -C ../v
+          python3 -B dev/drafts/path-words/long.py ../r/plugin ../v/plugin
+  same:
+    strategy:
+      fail-fast: false
+      matrix:
+        shell: [powershell, pwsh]
+        seed: [1, 2]
+    runs-on: windows-2025
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
+      - shell: bash
+        run: |
+          mkdir ../o ../v && git archive c5c98402 plugin | tar -x -C ../o && git archive a63a89c1 plugin | tar -x -C ../v
+          for a in o v; do ${{ matrix.shell }} -NoProfile -ExecutionPolicy Bypass -File dev/drafts/look/find.ps1 ../$a/plugin ${{ matrix.seed }} 4000 "$(cygpath -w "$PWD")\\$a.txt"; done
+          cut -d' ' -f2- v.txt | sort | uniq -c; cmp o.txt v.txt && echo "answers different: 0" || { diff o.txt v.txt | head -20; exit 1; }
