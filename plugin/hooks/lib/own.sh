@@ -94,13 +94,13 @@ own_talk() {  # own_talk SESSION [LATE [FROM]]: reads its record, from byte FROM
     [[ ${PIPESTATUS[*]} =~ ^[01](.0)+$ ]] && wc -c < "$f")); } 2>/dev/null      # into an array: from a pipe bash reads one byte at a time
   set +f; IFS=$' \t\n'; n=$((${#OWN_ROWS[@]} - 1))
   [ "$n" -gt 0 ] && [[ ${OWN_ROWS[0]}${OWN_ROWS[n]} != *[!0-9\ ]* ]] && [ "${OWN_ROWS[n]}" -ge "${OWN_ROWS[0]}" ] || return 2
-  unset "OWN_ROWS[0]" "OWN_ROWS[n]"
-  own_turns "${2:-}"
+  unset "OWN_ROWS[0]" "OWN_ROWS[n]"; own_turns "${2:-}"
 }
 own_turns() {  # own_turns [LATE], after own_talk -> TK_N messages of the user's, TK_LAST the latest, TK_SAID what was replied between the last two; TK_Q and TK_A the questions and answers when it came from the question dialog, TK_ASK what was offered there, TK_PICK what was picked beside a reply of their own, TK_NOTE the notes they added to their answers, and what they said since when they refused or allowed a tool (a no, when the message was not read to its end). TK_QUEUED=1 when the latest was typed while Claude worked; with LATE such messages are none of their own: TK_LATE holds what they say behind the latest other one, and like a note it can only stop
+  [ -n "${2:-}${TK_EACH:-}" ] || [ "${#OWN_ROWS[@]}" -le 60 ] || { own_turns "${1:-}" 40; [ "$TK_N" -lt 2 ] || return 0; }      # but for TK_EACH only the last two messages count: of a long record the last 40 rows do, when two of them are messages
   TK_MODE="${1:-}"; local LC_ALL=C INPUT V REST cut u said="" a q w o p r n t re='"content"[[:space:]]*:[[:space:]]*"(([^"\\]|\\.)*)"' qa='^,?("([^"\\]|\\.)*"):("([^"\\]|\\.)*"|\[("([^"\\]|\\.)*"(,"([^"\\]|\\.)*")*)?\])' qu='"question":("([^"\\]|\\.)*")' rp=',"response":"(([^"\\]|\\.)*)"' nt='[{,]"notes":"(([^"\\]|\\.)+)"' tx='"text"[[:space:]]*:[[:space:]]*"(([^"\\]|\\.)*)"'
   TK_N=0; TK_LAST=""; TK_SAID=""; TK_Q=(); TK_A=(); TK_ASK=""; TK_PICK=""; TK_NOTE=""; TK_LATE=""; TK_QUEUED=""
-  for INPUT in "${OWN_ROWS[@]}"; do
+  for INPUT in "${OWN_ROWS[@]: -${2:-0}}"; do
     cut=""; [ "${#INPUT}" -lt 20000 ] || { cut=1; [[ $INPUT != *[$'\200'-$'\377'] ]] || INPUT="${INPUT%[$'\300'-$'\377']*}"; t="${INPUT: -40}"; t="${t##*[!\\]}"; [ $((${#t} % 2)) = 0 ] || INPUT="${INPUT%?}"; }; INPUT+='"'      # a long one is cut, and closed again; its last letter goes, it may be half of one, and a backslash that belongs to the next
     u=""; case "$INPUT" in '"queued"'*) u=1 ;; '"unsure"'*) u=2 ;; esac
     case "$INPUT" in      # said with a no or a yes to a command, a file change or a plan: no message of its own, and like a note it can only stop

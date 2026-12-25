@@ -176,8 +176,8 @@ function Own-Held([string]$l, [string]$file) {      # false when the user has sa
   if ($r -eq 0 -and (Own-Names $of $l $file 2)) { return $true }
   if ($r -eq 2) { $n = Own-Plain $of; if ((Own-Regex " $(Own-Word 'OWN_CHANGE') ($(Own-Word 'OWN_OBJECT'))").IsMatch($n) -or ((Own-Names $of $l $file 2) -and $n -cnotmatch ' (that|which|who) ')) { return $true } }
   $re = Own-Regex " ($(Own-No)|$(Own-Word 'OWN_BACK')) "
-  for ($i = 0; $i -lt $script:TkAll.Count - 1; $i++) { $x = $script:TkAll[$i]; if ($re.IsMatch((Own-Plain "$($x.last) $($x.rest)"))) { return $false } }
-  return $true
+  $was = New-Object Text.StringBuilder; for ($i = 0; $i -lt $script:TkAll.Count - 1; $i++) { $x = $script:TkAll[$i]; [void]$was.Append(" $($x.last) $($x.rest) ;") }      # in one piece: a call for each message takes too long in a long session
+  return -not $re.IsMatch((Own-Plain $was.ToString()))
 }
 function Own-Find([string]$t, [string]$re) { $m = [regex]::Match($t, $re, 'IgnoreCase, CultureInvariant, Singleline'); if ($m.Success) { return $m }; return $null }
 function Own-Blanks([string]$re) { $b = '[\x20\t\n\r\f\v]'; return $re.Replace(' *', "$b*").Replace(' ', "$b+") }      # a blank in the pattern: one or more of any kind
