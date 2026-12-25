@@ -1,11 +1,11 @@
 """Builds the stack and the "stack without one change" that some experiments need as r. Nothing is pushed.
   python3 dev/drafts/joint-136/stack.py <new folder> [commit ...]      the commits: more changes that need no such r, besides OTHERS; each comes in by its own merge
-BASE holds 288 and 289. OTHERS and the commits given come on top of it. ALONE and PICKED are the changes that some condition compares with the stack without them: each r is BASE, those and all of ALONE and PICKED but that one. ALONE come in by a merge. PICKED were made on the finished stack, so a merge would bring all the others along: of them only the commits named are taken over. AFTER are later repairs of one of ALONE, made on the finished stack too: they come in with it and stay out with it. V is the merge of these r, so each r is an ancestor of V.
+BASE holds 288 and 289. LOCK is the faster lock: it belongs to those two, is picked right behind OTHERS and so is in every r, that of 294 too, which was made on it. OTHERS and the commits given come on top of it. ALONE and PICKED are the changes that some condition compares with the stack without them: each r is BASE, those and all of ALONE and PICKED but that one. ALONE come in by a merge. PICKED were made on the finished stack, so a merge would bring all the others along: of them only the commits named are taken over. AFTER are later repairs of one of ALONE, made on the finished stack too: they come in with it and stay out with it. V is the merge of these r, so each r is an ancestor of V.
 Last this branch comes in, for main, the plans and these scripts. The conflicts that resolve.py knows are solved; at any other it stops, with the worktree as it is.
 Then: write V and the r it prints into count.py and the plans, and run the checks."""
 import re, subprocess, sys
 from pathlib import Path
-BASE = "cb01a6ba"; OTHERS = ["31c0b911"]; ALONE = {287: "a8accddb", 291: "49fdef7d", 292: "ccc3de99"}; PICKED = {293: ["56e33f97"], 298: ["bfa094b8"]}; AFTER = {292: ["5b59d9c3"]}      # 31c0b911: 290, the secret checks, with their repair
+BASE = "cb01a6ba"; OTHERS = ["31c0b911"]; ALONE = {287: "a8accddb", 291: "49fdef7d", 292: "ccc3de99"}; LOCK = ["793c9276", "c17e73b4"]; PICKED = {293: ["56e33f97"], 294: ["6e52603c", "559e8942", "cdb86a47", "7175740e"], 298: ["bfa094b8"]}; AFTER = {292: ["5b59d9c3"]}      # 31c0b911: 290, the secret checks, with their repair
 HERE = Path(__file__).resolve().parent
 def git(*a, at, ok=(0,)):
     p = subprocess.run(["git", "-c", "core.fsmonitor=false", "-c", "core.hooksPath=/dev/null", *a], cwd=at, capture_output=True); assert p.returncode in ok, (a, (p.stdout + p.stderr).decode()[-600:]); return p.stdout.decode().strip()
@@ -26,6 +26,7 @@ def main():
     to = Path(sys.argv[1]).resolve(); assert not to.exists(), f"{to} is there already"; top = git("rev-parse", "HEAD", at=HERE); assert not git("status", "--porcelain", "--untracked-files=no", at=HERE), "commit first"
     git("worktree", "add", "-q", "--detach", str(to), BASE, at=HERE); base = BASE; r = {}
     for c in [*OTHERS, *sys.argv[2:]]: base = merge(to, c, f"Stack for 0.2.136: {git('log', '-1', '--format=%s', c, at=to)}")
+    base = pick(to, LOCK, "Stack for 0.2.136: the faster lock, for experiments 288 and 289")
     for n in [*ALONE, *PICKED]:
         git("checkout", "-q", "--detach", base, at=to)
         for m in [*ALONE, *PICKED]:
