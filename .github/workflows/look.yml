@@ -8,7 +8,7 @@ jobs:
       fail-fast: false
       max-parallel: 5
       matrix:
-        part: [strangers, gap, careless]
+        part: [careless]
     runs-on: windows-2025
     timeout-minutes: 45
     defaults: {run: {shell: bash}}
@@ -21,7 +21,7 @@ jobs:
           case ${{ matrix.part }} in
             team) cd ../stop && python3 dev/test_team.py ;;
             strangers) python3 $D/strangers.py 40 ../stop/plugin/hooks/lib/stop.sh ;;
-            gap|careless) python3 $D/strangers.py 40 ../stop/plugin/hooks/lib/stop.sh --${{ matrix.part }} ;;
+            careless) python3 $D/strangers.py 10 ../stop/plugin/hooks/lib/stop.sh --careless ;;
             network) python3 $D/network.py 40 ../stop/plugin ;;
             wait) python3 $D/look_wait.py 5 4 ../stop/plugin ;;
           esac

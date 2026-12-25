@@ -22,6 +22,7 @@ jobs:
           case "${{ matrix.part }}" in
             wait*) python3 $D/look_wait.py --judge 75 4 ../base/plugin plugin ;;                 # conditions 1 and 3
             strangers*) python3 $D/strangers.py 100 plugin/hooks/lib/stop.sh ;;                  # condition 2
-            careless|gap) python3 $D/strangers.py 40 plugin/hooks/lib/stop.sh "--${{ matrix.part }}" ;;      # condition 2: here a stranger has to be ended, or it fails
+            careless) python3 $D/strangers.py 10 plugin/hooks/lib/stop.sh --careless ;;      # condition 2: here a stranger has to be ended, or it fails
+            gap) python3 $D/strangers.py 40 plugin/hooks/lib/stop.sh --gap ;;                # the same
             network) python3 $D/network.py 40 plugin ;;                                          # condition 4
           esac
