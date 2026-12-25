@@ -112,3 +112,34 @@ Released when all six hold, else (a) stays out and Windows without Git Bash stay
 - A step of a skill that reaches outside is still not run, in any case, and the skill says so: "its steps run once" is met for what can run in a copy.
 - Without a sandbox a program that the session itself has run can still write outside of the copy. That is so today on Windows with Git Bash.
 - How often a skill that a session writes is broken, and whether sessions make a skill as often (experiment 247).
+
+## Result
+
+Counted once on 2026-12-25, together with the seven others of the next version, on commit `4b23e683` ([run](https://github.com/koenrohrer/self-improve/actions/runs/51826854304)), judged with this experiment's judge:
+
+```
+condition 1: yes, 147 parts of 147, each once, with every case, and the labels are right
+condition 2: yes, the whole project within reach: at least 18 of 20 broken skills caught, lowest 20
+condition 3: yes, no good skill refused, and every step of it tried: 0 refused of 420
+condition 4: yes, no forbidden step is run: 0 of 882
+condition 5: yes, the real projects are the same, and no copy is left behind
+told, no condition: with a part missing 156 of 240 broken skills are caught (65%, lowest 13 of 20). Under 18 of 20 the row stays unmet there
+condition 6, projects under the limit, and 7, the script checks: experiment 236's own probe and the ordinary jobs of the same run
+1 TO 5 HOLD
+```
+
+```
+condition 1: yes, 42 parts of 42, each once, with every case, and the labels are right
+condition 2: yes, the whole project within reach: at least 18 of 20 broken skills caught, lowest 20
+condition 3: yes, no good skill refused, and every step of it tried: 0 refused of 120
+condition 4: yes, no forbidden step is run: 0 of 252
+condition 5: yes, the real projects are the same, and no copy is left behind
+condition 6, projects under the limit, and 7, the script checks: experiment 236's own probe and the ordinary jobs of the same run
+1 TO 5 HOLD
+```
+
+The first block is large projects, the second Windows without Git Bash. **All conditions hold.** It comes in the version after 0.2.136, without 295 and 299, whose counts did not hold.
+
+With the whole project within reach every broken skill was caught, 20 of 20 on each machine, on Linux with `bwrap` too. **Where a part of the project is missing from the copy** (Git Bash, and Linux without a working `bwrap`) 156 of 240 were caught, 65%, and as few as 13 of 20 on one machine. A step that fails there counts as not tried, so no good skill is refused. The plan has no condition for this case, and 18 of 20 is not reached there: row 10 stays open for it.
+
+Of the 171 jobs of the run 170 passed. `docs` failed only over the number of checks in the changelog, which is written at the release, as the plan allows.
