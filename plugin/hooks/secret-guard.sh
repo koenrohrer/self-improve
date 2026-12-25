@@ -506,13 +506,18 @@ find_secret() { # find_secret <text>: sets KIND to the kind of secret found, or 
 
   # The newer rules look at one line at a time, and only at lines that name something secret-like, so a
   # large file costs little. A very long line is looked at in pieces.
-  local ln piece lines named KW='pass|pwd|secret|token|key|credential|auth|verifier|salt|nonce|seed|(^|[^a-z])pw'
+  local ln piece lines named near=$t keep=0 KW='pass|pwd|secret|token|key|credential|auth|verifier|salt|nonce|seed|(^|[^a-z])pw'
   shopt -s nocasematch; [[ $t =~ $KW ]]; named=$?; shopt -u nocasematch
   if [ "$named" = 0 ]; then
+    near=""      # for the last two rules: only the lines that can hold a match, each with a name and the next one that is not blank
     local IFS=$'\n'; set -f; lines=($t); set +f; IFS=$' \t\n'     # split into lines in memory: reading 250 KB line by line is slow
     shopt -s nocasematch
     for ln in "${lines[@]}"; do      # set and unset only around a line that counts: in a build log of thousands the two cost more than the look
-      [[ $ln =~ $KW ]] || continue
+      if [[ $ln =~ $KW ]]; then near+=$'\n'$ln; keep=1
+      else
+        case $ln in *[[:space:]]pat[!A-Za-z]*|pat[!A-Za-z]*) near+=$'\n'$ln; keep=1 ;; *) [ "$keep" = 0 ] || { near+=$'\n'$ln; case $ln in *[![:space:]]*) keep=0 ;; esac; } ;; esac
+        continue
+      fi
       shopt -u nocasematch
       while [ -n "$ln" ]; do
         piece=${ln:0:3000}
@@ -547,8 +552,8 @@ find_secret() { # find_secret <text>: sets KIND to the kind of secret found, or 
   for re in "$NAMES[,)]?$Q*$GAP[[:blank:]]*$SEPS[[:space:]]*$Q*$VAL" \
             "$NAMES$Q*([[:blank:]]+\\([^)]{1,60}\\))?[[:blank:]]+$Q*$VAL"; do
     rest=$t
-    while [ "$hasname" = 1 ]; do
-      shopt -s nocasematch; [[ $rest =~ $re ]]; local hit=$?; shopt -u nocasematch
+    while [ "$hasname" = 1 ]; do      # first a look at the few lines of near: Git Bash needs some 25 ms for a whole part
+      shopt -s nocasematch; [[ $near =~ $re && $rest =~ $re ]]; local hit=$?; shopt -u nocasematch
       [ "$hit" = 0 ] || break
       m=${BASH_REMATCH[0]}
       # "key: x" and "key = x" with nothing between belong to the rules for code and config above, which know a test key

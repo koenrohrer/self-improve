@@ -11,7 +11,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {os: macos-15, file: loc.py .}
+          - {os: windows-2025, file: micro.py}
           - {os: windows-2025, file: loc.py .}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 40
