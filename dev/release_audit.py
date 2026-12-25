@@ -16,6 +16,8 @@ and, across the history, that nothing under plugin/ changed in a commit that is 
 step; older breaches are history and are listed, not rewritten.
 A breach in EXCUSED does not stop the release it stands for; it is listed all the same. Only the owner adds one."""
 import json, re, subprocess, sys
+from concurrent.futures import ThreadPoolExecutor
+from fnmatch import fnmatchcase
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -29,10 +31,21 @@ log = [l.split("\t", 1) for l in git("log", "--first-parent", "--reverse", "--fo
 order = {h: i for i, (h, _) in enumerate(log)}
 releases = [(h, s, re.match(r"(\d+\.\d+\.\d+)\b", s).group(1)) for h, s in log if re.match(r"\d+\.\d+\.\d+\b", s)]
 
-def files(h):
-    return set(git("show", "-m", "--first-parent", "--name-only", "--format=", h).split())      # of a merge what it brought in; without -m that is empty
+# The history is read once and looked up from then on: one git program per question meant over 4,000 of them, about a minute
+def by_commit(*a):
+    """commit -> what git log prints for it, the oldest first"""
+    return {x[:40]: x[41:] for x in git("log", "--first-parent", "--reverse", *a).split("\0")[1:]}
+brought = {h: set(x.split()) for h, x in by_commit("-m", "--name-only", "--format=%x00%H").items()}      # of a merge what it brought in; without -m that is empty
+added = [(h, p) for h, x in by_commit("--diff-filter=A", "--name-only", "--format=%x00%H", "--", "evals/analysis/experiments").items() for p in x.split()]
+bodies = by_commit("--format=%x00%H%n%B")
+def files(h): return brought.get(h, set())
+blobs = subprocess.Popen(["git", "-C", str(ROOT), "cat-file", "--batch"], stdin=subprocess.PIPE, stdout=subprocess.PIPE)
 def show(h, path):
-    return subprocess.run(["git", "-C", str(ROOT), "show", f"{h}:{path}"], capture_output=True, text=True).stdout
+    blobs.stdin.write(f"{h}:{path}\n".encode()); blobs.stdin.flush()
+    head = blobs.stdout.readline().split()
+    if head[-1] == b"missing": return ""
+    text = blobs.stdout.read(int(head[2])); blobs.stdout.read(1)
+    return text.decode("utf-8")
 def named(subject):
     out = []
     for m in re.finditer(r"[Ee]xperiments? (\d+(?:(?:, | and | to )\d+\b(?! (?:sessions|turns|runs|of)\b))*)", subject):
@@ -43,19 +56,19 @@ def named(subject):
             else: out.append(k)
     return sorted(set(out))
 def first_commit(glob):
-    hs = git("log", "--first-parent", "--reverse", "--diff-filter=A", "--format=%H", "--", glob, glob.replace("experiments/", "experiments/*/")).split()      # in a folder by hundred since item 30
-    return hs[0] if hs else None
+    return next((h for h, p in added if fnmatchcase(p, glob) or fnmatchcase(p, glob.replace("experiments/", "experiments/*/"))), None)      # in a folder by hundred since item 30
 
 EXCUSED = {("0.2.135", k): "its plan was on a public side branch before the run and came to main with the result; it failed and nothing of it is released (the owner, 2026-12-24)" for k in (272, 273)}
 checks = ["version", "docs", "plan", "patch", "commit"]
 tally = {c: [0, 0] for c in checks}; breaches = []; forward = []; excused = []; newest_bad = []
+with ThreadPoolExecutor(8) as ex: trees = dict(zip([h for h, _, _ in releases], ex.map(lambda r: git("ls-tree", "-r", "--name-only", r[0]).split("\n"), releases)))
 prev = None
 for h, subject, v in releases:
     in_scope = since is None or ver(v) >= since
     if in_scope:
         f = files(h); bad = {}
         manifest = re.search(r'"version": "([\d.]+)"', show(h, "plugin/.claude-plugin/plugin.json") or show(h, ".claude-plugin/plugin.json"))
-        skills = [p for p in git("ls-tree", "-r", "--name-only", h).split("\n") if re.search(r"skills/[^/]+/SKILL\.md$", p)]
+        skills = [p for p in trees[h] if re.search(r"skills/[^/]+/SKILL\.md$", p)]
         sk = {p: re.search(r'(?m)^\s*version: "?([\d.]+)"?', show(h, p)) for p in skills}
         wrong = [p.split("/")[-2] for p, m in sk.items() if m and m.group(1) != v]
         if not manifest or manifest.group(1) != v: bad["version"] = f"manifest says {manifest and manifest.group(1)}"
@@ -89,7 +102,7 @@ for h, subject, v in releases:
         if exps:
             got = [k for k in exps if (lambda c: c and order[c] < order[h])(first_commit(f"evals/analysis/experiments/E{k}-variant*.patch"))]
             if not got: bad["patch"] = f"no variant patch committed before the release for {['E%d' % k for k in exps]}"
-        body = git("show", "-s", "--format=%B", h)
+        body = bodies[h]
         if "Co-Authored-By:" not in body or ("Claude-Session:" not in body and tuple(map(int, v.split("."))) <= (0, 2, 111)): bad["commit"] = "a trailer line is missing"
         applies = {"version": True, "docs": True, "plan": bool(exps), "patch": bool(exps), "commit": True}
         for c in checks:

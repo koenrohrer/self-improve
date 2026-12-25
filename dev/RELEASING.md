@@ -80,6 +80,8 @@ too.
     `python3 dev/test_secret_guard.py`, `bash plugin/hooks/si.sh --self-test`,
     `claude plugin validate plugin`, `python3 dev/test_docs.py`, `python3 dev/release_audit.py`;
     `python3 dev/test_page.py` and `python3 dev/test_page_edit.py` when the notes page changed.
+    To wait for GitHub's checks, run `python3 dev/ci.py` in the background: it ends at the first job that fails and shows its FAIL
+    lines. Of 324 failed runs up to 2026-12-25 half had their first failure within 80 seconds and ended after more than 10 minutes.
 
 15. **Check what no test checks.**
     - No secret value and nothing shaped like a token anywhere in the repo.
