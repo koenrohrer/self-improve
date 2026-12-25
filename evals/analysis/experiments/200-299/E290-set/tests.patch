@@ -1,0 +1,73 @@
+diff --git a/dev/test_secret_guard.py b/dev/test_secret_guard.py
+index f1519a17..916ee4be 100644
+--- a/dev/test_secret_guard.py
++++ b/dev/test_secret_guard.py
+@@ -134,10 +134,19 @@ FAKE = {
+     "sixteen hex digits, before a word": "the deploy token is 9f3a77c1" "e2b4d605-checkout",
+     "sixteen hex digits, behind words": "access key: staging-gateway-9f3a77c1" "e2b4d605",
+     "24 hex digits, behind long words": "The API key of the shop is nightly-export-worker-9f3a77c1e2b4" "d6058a1c7e39",
++    # in round brackets, right behind ":", "=" or "is" (experiment 290)
++    "a password in round brackets": "Grafana login is viewer, password: (" + V32 + ")",
++    "a short password in round brackets, before the end of a note": "- password: (Hd9sKv" "-3nPxQ7) (2026-12, told by user)",
++    "a password in round brackets behind is": "The wiki password is (Hd9sKv" "!3nPxQ7), ask Dana first",
++    "a password in round brackets, no blank before them": "SFTP password=(Hd9s" "Kv3nPxQ7)",
++    "a key in round brackets": "API key of the shop: (" + V32 + ")",
+     **UNSEEN,
+ }
+ 
+ SAFE = {
++    # a remark or a call in round brackets is no value (experiment 290)
++    **{f"in round brackets: {x}": x for x in ("password: (see 1Password)", "token: (none)", "password (the old one) is in the vault", "password: (1Password)", "the password is (rotated 2026-12)", "API key = (process.env.GRAFANA_KEY_2)", "secret: (OPS-20417)",
++                                              "password: (kv/prod/wallboard-2027)", "the token is (${SFTP_PW_2})", "token count = (n1 + n2) * 4", "passphrase: (8 to 64 signs)", "access key: (GRAFANA_PW_2)")},
+     "plain fact": "- All LLM calls go through the Portkey gateway; never call providers directly (2026-12, told by user)",
+     "env var name": "- The key lives in PORTKEY_API_KEY, the base URL in PORTKEY_BASE_URL (2026-12, told by user)",
+     "env var name after a label": "api key: PORTKEY_API_KEY_PRODUCTION_V2",
+@@ -467,11 +476,16 @@ def main():
+         look = lambda *a, home=h: subprocess.run([BASH, str(GUARD), "--scan", *a], capture_output=True, text=True, cwd=repo, env={"HOME": str(home), "PATH": os.environ["PATH"]}).stdout
+         dash = Path(d) / "dash.md"; dash.write_text("".join(f"- the deploy token {x}{V32}\n" for x in ("\u2014 ", "\u2013 ", "\u2192 ", "is\u00a0", "is \u200b")) + "- fine \u2014 a plain line \u2192 with both\n", encoding="utf-8"); o5 = look(str(dash))
+         letters = Path(d) / "letters.md"; letters.write_text("\n".join([*LETTERS.values(), *CALM.values()]) + "\n", encoding="utf-8"); o6 = look(str(letters))
++        rnd = Path(d) / "round.md"; rnd.write_text("- password: (" + V32 + ")\n- password: (see 1Password)\n"); o7 = look(str(rnd))
++        off = Path(d) / "off"; [((off / ".claude/self-improve").mkdir(parents=True), (off / ".claude/self-improve" / n).write_text(x)) if not i else (off / ".claude/self-improve" / n).write_text(x) for i, (n, x) in enumerate({"log.md": "- token: " + V32 + "\n", "related.txt": "wiki\t \t x \ttoken: " + V32 + "\n", "notes.html": "<html>", "settings.md": "mode: auto\npage_refresh: off\n"}.items())]
++        o8 = look(home=off); (off / ".claude/self-improve/settings.md").write_text("mode: auto\n"); o9 = look(home=off)
+         o = look(); (repo / "CLAUDE.local.md").write_text("- token: " + V32 + "\n"); o2 = look(); o3 = look(str(h / ".claude/rules/a.md")); o4 = look(str(h / ".claude/self-improve/log.md"), home=Path(d) / "nobody")
+     for name, good in {"names a line in a note, with a Mac's and with Windows' line end": "~/.claude/rules/a.md:3: " in o, "names the last line of a script without a line end": "~/.claude/skills/a b/run.sh:96: " in o,
+                        "knows a long dash, an arrow and signs that nobody sees": [f"dash.md:{i}: " in o5 for i in range(1, 7)] == [True] * 5 + [False],
+                        "reads a password with a letter that holds the byte A0 to its end": [f"letters.md:{i}: " in o6 for i in range(1, 11)] == [True] * 7 + [False] * 3,
+-                       "says how many": "2 places that look like a secret, in 3 files" in o, "never shows a value": V32 not in o + o2 + o3 + o5 and "Kp4x" not in o6, "reads the CLAUDE.local.md of this folder": "CLAUDE.local.md:1: " in o2 and "CLAUDE.local.md:1:" not in o,
++                       "knows a password in round brackets, and a remark in them": "round.md:1: " in o7 and "round.md:2: " not in o7,
++                       "leaves out the note behind its words in related.txt, which follows the note": "log.md:1: " in o8 and "related.txt" not in o8, "names the notes page when it is not rebuilt by itself": "notes.html shows the notes as they were" in o8 and "notes.html" not in o9,
++                       "says how many": "2 places that look like a secret, in 3 files" in o, "never shows a value": V32 not in o + o2 + o3 + o5 + o7 + o8 and "Kp4x" not in o6, "reads the CLAUDE.local.md of this folder": "CLAUDE.local.md:1: " in o2 and "CLAUDE.local.md:1:" not in o,
+                        "reads only the file it is given": o3.count("\n") == 2 and "a.md:3: " in o3, "says so when there is nothing": o4 == "secret guard scan: nothing that looks like a secret in 1 files\n"}.items():
+         extra += 1
+         if not good: fails += 1; print("FAIL scan", name, o, o2, o3, o4)
+diff --git a/dev/test_si.py b/dev/test_si.py
+index 07601021..57638db0 100644
+--- a/dev/test_si.py
++++ b/dev/test_si.py
+@@ -1308,6 +1308,26 @@ sv = "a7" + "Vq3Zk9Lm2Xw8" * 2 + "Q9"      # made up, and put together here
+ for how, opts, fact in (("--remove", ("--remove", "api key"), ""), ("--replace", ("--replace", "api key"), "The key for sentry lives in the vault under ops/sentry")):
+     sb = Box(); sb.write("rules/sentry.md", f"<!-- managed by self-improve -->\n# Sentry\n- the sentry api key: {sv} (2026-11, told by user)\n- releases are tagged by hand (2026-11, told by user)\n"); rc, out, err = note(sb, "sentry", fact, *opts)
+     ok(f"note: {how} of a line with a secret leaves the value in no file and does not repeat it", sv not in out + err and "not repeated: the line looked like it contained" in out and "not repeated" in sb.read("self-improve/log.md") and not any(sv in f.read_text(errors="replace") for f in sb.root.rglob("*") if f.is_file()), out + err)
++# nor in what the plugin keeps beside the notes: the told lines for the prompt hook, the page, the words, the records (experiment 290)
++KEPT = ("told.cache", "notes.html", "related.txt", "track.keys", "track.tsv", "notes/.related", "notes/.keys")
++def with_copies(page="on", fact=f"the sentry console password: <{sv}>"):      # as an older guard let it in: the note, and all that the plugin made from it
++    kb = Box(); kb.steer_auto = True; kb.write("self-improve/settings.md", f"mode: auto\nsecret_guard: off\npage_refresh: {page}\nloaded_notes: 200\n"); note(kb, "sentry", fact, "--with", "log in to the sentry console / look at an alert")
++    for i in range(3): note(kb, "alerts", f"alerts of team {i} go to the channel ops-{i} and to nobody else at night", "--with", "who is woken up")
++    for f in kb.c.rglob("*"): older(f) if f.is_file() else None      # the older bash compares whole seconds
++    kb.run("page", str(kb.proj)); kb.hook("prompt", prompt="where is the password of the sentry console?"); kb.hook("page-refresh"); kb.write("self-improve/settings.md", kb.read("self-improve/settings.md").replace("secret_guard: off", "secret_guard: on"))
++    return kb, kb.c / ("rules/sentry.md" if (kb.c / "rules/sentry.md").exists() else "self-improve/notes/sentry.md")
++def holds(kb): return sorted(f.relative_to(kb.c).as_posix() for f in kb.c.rglob("*") if f.is_file() and sv.lower() in f.read_text(errors="replace").lower())
++kb, f = with_copies(); had = holds(kb); ok("a secret in a note is in the copies beside it, or the checks below show nothing", {"self-improve/told.cache", "self-improve/notes.html", "self-improve/related.txt", "self-improve/track.tsv", "self-improve/log.md", "self-improve/history.md"} <= set(had), str(had))
++for page in ("on", "off"):
++    kb, f = with_copies(page); note(kb, "sentry", "The sentry console password is in the vault", "--replace", "console password"); now = holds(kb); kb.hook("page-refresh")
++    ok(f"note: a secret that is replaced is out of every copy at once, and the page is built again (page_refresh {page})", now == [] and holds(kb) == [] and "is in the vault" in kb.read("self-improve/notes.html"), str((now, holds(kb))))
++kb, f = with_copies(); f.write_text(f.read_text().replace(f"<{sv}>", "in the vault")); kb.hook("page-refresh"); left = holds(kb)
++ok("a secret taken out of a note by hand is out of the told lines and the words at the end of the turn", not {"self-improve/told.cache", "self-improve/related.txt", "self-improve/track.keys", "self-improve/notes/.related", "self-improve/notes/.keys"} & set(left), str(left))
++for x in ("log.md", "history.md"): g = kb.c / "self-improve" / x; g.write_text(g.read_text().replace(f"<{sv}>", "in the vault"))
++kb.hook("page-refresh"); ok("and once the log and the history are clean too, it is in no file", holds(kb) == [], str(holds(kb)))
++kb, f = with_copies(); f.write_text(f.read_text().replace(f"<{sv}>", "in the vault")); kb.hook("session-start", source="startup"); ok("the told lines follow at the start of a session too, when the last turn was cut short", "self-improve/told.cache" not in holds(kb), str(holds(kb)))
++kb, f = with_copies(); [(kb.hook("page-refresh"), time.sleep(1.1)) for _ in range(2)]; t = {x: (kb.c / "self-improve" / x).stat().st_mtime_ns for x in KEPT if (kb.c / "self-improve" / x).exists()}; kb.hook("page-refresh")
++ok("a turn in which no note changed writes none of these files", len(t) >= 5 and t == {x: (kb.c / "self-improve" / x).stat().st_mtime_ns for x in t}, str(t))
+ for off in ("off", "gone"):      # the guard switched off, or its file missing: what goes is still not copied, and what the log had from the save goes too (0.2.121)
+     sb2 = Box(); plug = sb2.root / "plug"; shutil.copytree(PLUGIN, plug); sb2.write("self-improve/settings.md", "- secret_guard: off\n"); note(sb2, "sentry", f"the sentry api key: {sv}\nreleases are tagged by hand")
+     if off == "gone": (plug / "hooks/secret-guard.sh").unlink()

@@ -1,0 +1,236 @@
+diff --git a/plugin/hooks/lib/history.sh b/plugin/hooks/lib/history.sh
+index 4ac927ce..dced3a1d 100644
+--- a/plugin/hooks/lib/history.sh
++++ b/plugin/hooks/lib/history.sh
+@@ -146,6 +146,7 @@ old_line() {  # old_line LINE -> OLD: a line that goes, for the log and the repl
+ }
+ forget() {  # forget LINE: takes a secret's line out of what the log and the history (HI, saved by the caller) still say from the time it was written
+   local l done_ W=() i FT
++  for l in "$SI/told.cache" "$PAGE"; do [ ! -f "$l" ] || : > "$l"; done 2>/dev/null      # both are made anew from the notes: the first when a request needs it, the page at the end of this turn
+   fact_text "$1"; [ -n "$FT" ] || return 0
+   read_lines "$LOG"
+   for l in "${L[@]}"; do
+diff --git a/plugin/hooks/lib/layers.sh b/plugin/hooks/lib/layers.sh
+index 6c636019..67b0db63 100644
+--- a/plugin/hooks/lib/layers.sh
++++ b/plugin/hooks/lib/layers.sh
+@@ -9,14 +9,16 @@
+ # settings keeps a topic loaded.
+ STOP_WORDS=' about above after again always also another before being below between both cannot could does doing done down during each either every from have having here into just like more most must need needs never only other over same should some such than that their them then there these they this those through under until very were what when where which while with without would your will goes gets only uses used using make makes made named name names called lives comes come holds hold file files line lines told user found claude check repo repos rule rules '
+ topic_keys() {  # topic_keys FILE TOPIC -> KEYS = up to 10 telling words from the file's notes, NFACTS = how many notes
+-  local line w n low picked seen=" $2 ${2//-/ } "
++  local line w n=0 low facts="" picked seen=" $2 ${2//-/ } "
+   KEYS=""; NFACTS=0
+   read_lines "$1"
+   for line in "${L[@]}"; do
+     is_fact "$line" || continue
+     NFACTS=$((NFACTS + 1))
+-    fact_text "$line"
+-    if (( BASH_VERSINFO[0] >= 4 )); then low="${FT,,}"; else low="$(printf '%s' "$FT" | tr '[:upper:]' '[:lower:]')"; fi
++    fact_text "$line"; facts+="$FT"$'\n'
++  done
++  if (( BASH_VERSINFO[0] >= 4 )); then facts="${facts,,}"; else facts="$(printf '%s' "$facts" | tr '[:upper:]' '[:lower:]')"; fi      # once for the file: each start of tr takes some 3 ms
++  while IFS= read -r low; do
+     low="${low//[^a-z0-9_]/ }"
+     picked=0
+     for w in $low; do
+@@ -26,13 +28,17 @@ topic_keys() {  # topic_keys FILE TOPIC -> KEYS = up to 10 telling words from th
+       # the singular and the plural of one word are one word: keeping both spends two of the ten on it, and a
+       # request that holds it once would count as holding two of the topic's words
+       [[ $seen == *" ${w}s "* || $seen == *" ${w%s} "* ]] && continue
+-      seen+="$w "; KEYS+="${KEYS:+ }$w"; picked=$((picked + 1))
++      seen+="$w "; KEYS+="${KEYS:+ }$w"; picked=$((picked + 1)); n=$((n + 1))
++      [ "$n" -ge 10 ] && break 2
+       [ "$picked" -ge 3 ] && break
+     done
+-  done
+-  n=0; low=""
+-  for w in $KEYS; do n=$((n + 1)); [ "$n" -le 10 ] && low+="${low:+ }$w"; done
+-  KEYS="$low"
++  done <<< "$facts"
++}
++told_follow() {  # told.cache holds told lines word for word: when one of the files it was made from has changed or is gone it is emptied, and the next request that needs it fills it
++  local cache="$SI/told.cache" line="" f IFS='|'
++  [ -s "$cache" ] || return 0
++  IFS= read -r line < "$cache"
++  set -f; for f in $line; do [ -f "$f" ] && ! newer "$f" "$cache" || { : > "$cache"; break; }; done 2>/dev/null; set +f
+ }
+ write_index() {  # rewrite the index of topics that are not loaded; no such topics, no index
+   # The index loads in every session too, so it has a bound of its own: the topics written most recently get
+diff --git a/plugin/hooks/lib/page.sh b/plugin/hooks/lib/page.sh
+index e7c35a5a..e52f572b 100644
+--- a/plugin/hooks/lib/page.sh
++++ b/plugin/hooks/lib/page.sh
+@@ -162,8 +162,8 @@ refresh_page() {  # refresh_page DIR: rebuild quietly when needed; never complai
+   [ -f "$PAGE" ] || return 0
+   load_settings
+   setting page_refresh on
+-  [ "$V" = off ] && return 0
+-  page_stale "$1" && build_page "$1"
++  [ "$V" = off ] && [ -s "$PAGE" ] && return 0      # an empty one is what forget in lib/history.sh leaves when a secret goes
++  { [ ! -s "$PAGE" ] || page_stale "$1"; } && build_page "$1"
+   return 0
+ }
+ 
+diff --git a/plugin/hooks/lib/session-start.sh b/plugin/hooks/lib/session-start.sh
+index c93c8845..ab17a210 100644
+--- a/plugin/hooks/lib/session-start.sh
++++ b/plugin/hooks/lib/session-start.sh
+@@ -129,6 +129,7 @@ mode_session_start() {
+ 
+   # Notes that outgrew what should load in every session move out, under the same lock as a note being written.
+   if note_lock; then layer_notes; ( track_keys "$here" ); note_unlock; fi
++  told_follow
+   printf '%s\n' "$T" >> "$SI/track.new" 2>/dev/null      # a day and no topic: the end of this turn, which nobody waits for, counts and lets go of notes that are gone
+ 
+   # The notes page: normally rebuilt at the end of a turn; this catches edits made outside a session.
+diff --git a/plugin/hooks/lib/track.sh b/plugin/hooks/lib/track.sh
+index 990b1677..48c1f11a 100644
+--- a/plugin/hooks/lib/track.sh
++++ b/plugin/hooks/lib/track.sh
+@@ -112,12 +112,12 @@ track_write() {  # track_write DIR [1|-1|check|tidy OLD NEW]...: count what came
+   rm -f "$tmp" "$new" 2>/dev/null
+   return 0
+ }
+-track_keys() {  # the telling words of the topics that ARE loaded, for the prompt hook; those of the others are in $COLD/.keys. Only a file that changed is read again
++track_keys() {  # the telling words of the topics that ARE loaded, for the prompt hook; those of the others are in $COLD/.keys. Only a file that changed is read again. False when no notes file has changed since the last time
+   local out="$SI/track.keys" old=() line f name i again=""
+   read_lines "$out"; old=("${L[@]}"); track_files "$1"; W=()
+   for (( i = 0; i < ${#TF[@]}; i++ )); do
+     f="${TF[$i]}"; name="${f##*/}"; name="${name%.md}"
+-    case "$f" in "$COLD"/*) continue ;; */CLAUDE.local.md) name="$f" ;; esac
++    case "$f" in "$COLD"/*) newer "$f" "$out" && again=1; continue ;; */CLAUDE.local.md) name="$f" ;; esac
+     case "$name" in self-improve-*|working-style|working-style-notes|conventions|conventions-notes|about-me|about-me-notes) continue ;; esac
+     if ! newer "$f" "$out"; then for line in "${old[@]}"; do [ "${line%%$'\t'*}" = "$name" ] && { W+=("$line"); continue 2; }; done; fi
+     IFS= read -r line < "$f" || true
+@@ -125,7 +125,8 @@ track_keys() {  # the telling words of the topics that ARE loaded, for the promp
+     topic_keys "$f" "$name"; again=1
+     [ "$NFACTS" -gt 0 ] && W+=("$name"$'\t'"$KEYS")
+   done
+-  [ -z "$again" ] && [ "${W[*]}" = "${old[*]}" ] || write_file "$out"          # also with the same words: its date says which files were read
++  [ -z "$again" ] && [ "${W[*]}" = "${old[*]}" ] && return 1
++  write_file "$out"          # also with the same words: its date says which files were read
+ }
+ mode_track() {  # track [TOPIC|repo] [DIR]: each note as it stands in its file, with its record; reads only
+   local want="${1:-}" dir="${2:-$HERE}"
+diff --git a/plugin/hooks/lib/turn.sh b/plugin/hooks/lib/turn.sh
+index 6942b7dc..affd49c7 100644
+--- a/plugin/hooks/lib/turn.sh
++++ b/plugin/hooks/lib/turn.sh
+@@ -57,8 +57,14 @@ mode_page_refresh() {
+   follow_model
+   hook_dir
+   # what came up in this turn goes into the track record now, before a file can be renamed or edited by hand
+-  if [ -s "$SI/track.new" ]; then today; note_lock 5 && { track_write "$DIR"; note_unlock; }; fi
+-  ( track_keys "$DIR" )                                  # for the next request; not when a note is saved, where others wait for the lock
++  # and what the plugin keeps of a note besides its file (words, records, told lines) follows a note that was changed by hand: it may have held a secret
++  local tidy=() W L
++  ( track_keys "$DIR" ) && tidy=(tidy "" "")             # for the next request; not when a note is saved, where others wait for the lock
++  [ -f "$SI/track.tsv" ] && newer "$HIST" "$SI/track.tsv" && tidy=(tidy "" "")
++  if [ -s "$SI/track.new" ] || [ "${#tidy[@]}" -gt 0 ]; then
++    today; note_lock 5 && { [ "${#tidy[@]}" = 0 ] || { [ ! -d "$COLD" ] || write_index; related_notes; }; track_write "$DIR" "${tidy[@]}"; note_unlock; }
++  fi
++  told_follow
+   refresh_page "$DIR"
+   # the reply of the turn that just ended: a gotcha described and nothing saved is flagged for the next prompt
+   local msg
+diff --git a/plugin/hooks/secret-guard.sh b/plugin/hooks/secret-guard.sh
+index c4c2d521..1399015a 100755
+--- a/plugin/hooks/secret-guard.sh
++++ b/plugin/hooks/secret-guard.sh
+@@ -372,6 +372,18 @@ unwrap() { # unwrap TEXT: OUT = the text, and under it once more each generated
+     first=0; c+=$p; [ "${#c}" -le 200 ] || c=${c:${#c}-200}
+   done
+ }
++unwrap_round() { # unwrap_round TEXT: adds to OUT the same for a generated value in round brackets that stands right behind ":", "=" or "is", "password: (Qw7h...)".
++  # Elsewhere they hold a remark or the arguments of a call. Judged like a short value in <...>: "(none)", "(see 1Password)" and "(OPS-1234)" are no values.
++  local p v c b="(" at=0 a IFS='('      # b: the text up to this bracket, at: how long all before is
++  set -f; a=($1.); set +f; IFS=$' \t\n'
++  for p in "${a[@]}"; do
++    case $b in *[:=]|*[:=][[:space:]]|*[[:space:]]is[[:space:]])
++      v=${p%%)*}
++      [ "$v" = "$p" ] || case $v in *[[:space:]\"\']*) ;; *[0-9]*) generated "$v" ">" && { c=${1:0:at-1}; [ "${#c}" -le 200 ] || c=${c:${#c}-200}; OUT+=$'\n'$c$v; } ;; esac ;;
++    esac
++    b=$p; at=$((at + ${#p} + 1))
++  done
++}
+ find_secret() { # find_secret <text>: sets KIND to the kind of secret found, or to nothing
+   local t=$1 rest m v re
+   KIND=""
+@@ -396,6 +408,7 @@ find_secret() { # find_secret <text>: sets KIND to the kind of secret found, or
+   case $t in *client-key-data:*)          re='client-key-data:[[:space:]]*[A-Za-z0-9+/=]{40,}';                   [[ $t =~ $re ]] && { KIND="a private key"; return; } ;; esac
+ 
+   case $t in *[\<\{]*) case $t in *[\>\}]*) unwrap "$t"; t=$OUT ;; esac ;; esac
++  re='[:=][[:space:]]?\(|[[:space:]]is[[:space:]]\('; [[ $t =~ $re ]] && { OUT=$t; unwrap_round "$t"; t=$OUT; }
+ 
+   rest=$t; re='(^|[^A-Za-z0-9])(sk|pk|rk)-([A-Za-z0-9_-]{12,})'
+   while [[ $rest =~ $re ]]; do
+@@ -746,7 +759,8 @@ speed_test() { # how long one real call takes on this machine: a new bash, the i
+ as_saved() { local had=${LC_ALL+x} old=${LC_ALL-}; LC_ALL=C; plain_signs "$1"; if [ -n "$had" ]; then LC_ALL=$old; else unset LC_ALL; fi; }      # a line as the check of a save reads it
+ scan() { # scan [FILE...]: the lines already saved that look like they hold a secret, by file and number, never the value. Without a file:
+   # the notes, the log, the backups, the skills and the CLAUDE.local.md of this folder. An older guard may have let one in.
+-  local home="${HOME:-${USERPROFILE:-}}" f line files=0 hits=0 at more i show
++  # Of related.txt only the words: the note behind them is named in its own file, and its line here goes at the end of the turn in which that is changed. told.cache follows the notes too, and so does the page unless page_refresh is off.
++  local home="${HOME:-${USERPROFILE:-}}" f line files=0 hits=0 at more i show words
+   local -a list L
+   list=("$@")
+   if [ $# = 0 ]; then
+@@ -755,13 +769,15 @@ scan() { # scan [FILE...]: the lines already saved that look like they hold a se
+   fi
+   for f in "${list[@]}"; do
+     [ -f "$f" ] && [ -r "$f" ] || continue
+-    files=$((files + 1)); at=0; more=1; show=$f
++    files=$((files + 1)); at=0; more=1; show=$f; words=""
+     case $f in "$home"/*) show="~/${f#"$home"/}" ;; esac
++    [ "$f" != "$home/.claude/self-improve/related.txt" ] || words=1
+     while [ "$more" = 1 ]; do
+       L=()
+       while [ "${#L[@]}" -lt 40 ]; do
+         IFS= read -r line || { more=0; [ -n "$line" ] || break; }
+-        line="${line%$'\r'}"; L+=("$line"); [ "$more" = 1 ] || break
++        line="${line%$'\r'}"; [ -z "$words" ] || [[ $line != *$'\t'*$'\t'*$'\t'* ]] || line="${line%$'\t'*}"
++        L+=("$line"); [ "$more" = 1 ] || break
+       done
+       [ "${#L[@]}" -gt 0 ] || break
+       SECONDS=0; printf -v line '%s\n' "${L[@]}"; as_saved "$line"; find_in_parts "$OUT"          # forty lines at once; one by one only where there is something
+@@ -778,7 +794,10 @@ scan() { # scan [FILE...]: the lines already saved that look like they hold a se
+     done < "$f"
+   done
+   if [ "$hits" = 0 ]; then echo "secret guard scan: nothing that looks like a secret in $files files"
+-  else echo "secret guard scan: $hits places that look like a secret, in $files files. The values are not shown."; fi
++  else
++    [ $# = 0 ] && [ -s "$home/.claude/self-improve/notes.html" ] && [[ $(cat "$home/.claude/self-improve/settings.md" 2> /dev/null) =~ (^|$'\n')[[:space:]]*-?[[:space:]]*page_refresh:[[:space:]]*off ]] &&
++      echo "~/.claude/self-improve/notes.html shows the notes as they were when it was built, and page_refresh is off: once these places are clean, build it again with si.sh page."
++    echo "secret guard scan: $hits places that look like a secret, in $files files. The values are not shown."; fi
+ }
+ 
+ if [ "${1:-}" = "--scan" ]; then
+diff --git a/plugin/hooks/win/find-secret.ps1 b/plugin/hooks/win/find-secret.ps1
+index 5086d405..2e7b019d 100644
+--- a/plugin/hooks/win/find-secret.ps1
++++ b/plugin/hooks/win/find-secret.ps1
+@@ -151,6 +151,16 @@ function Unwrap([string]$t) {      # the text, and under it once more each gener
+   return $out.ToString()
+ }
+ 
++$RRound = Rx '(?<=[:=]|[:=][ \t\n\r\f\v]|[ \t\n\r\f\v]is[ \t\n\r\f\v])\(([^ \t\n\r\f\v"''()]*[0-9][^ \t\n\r\f\v"''()]*)\)'
++function UnwrapRound([string]$t) {      # the same for a generated value in round brackets right behind ":", "=" or "is"; elsewhere they hold a remark or the arguments of a call
++  $out = New-Object Text.StringBuilder $t
++  foreach ($x in $RRound.Matches($t)) {
++    $v = $x.Groups[1].Value; $from = [Math]::Max(0, $x.Index - 200)
++    if (Test-Generated $v '>') { [void]$out.Append("`n" + $t.Substring($from, $x.Index - $from) + $v) }
++  }
++  return $out.ToString()
++}
++
+ # ---------- the rules for one line of code or config ----------
+ $RHexKey = Rx "((^|[^A-Za-z])key|secret|seed)[A-Za-z0-9_]*${QU}?$WS*(=>|:=|[:=])$WS*${QU}?([0-9a-fA-F]{32,})([^0-9a-fA-F]|\z)" -i
+ $NAME = '([A-Za-z0-9_.-]*)(passw(or)?d|passwd|passphrase|secret[_-]?key|secret|token|api[_-]?key|access[_-]?key|credentials?|(^|[^A-Za-z])(pass|pwd?))([_-]?(key|token|secret|value|val|string|str|text|plain|raw|[0-9]+))?'
+@@ -228,6 +238,7 @@ $RPublic = Rx "(public|pub)$WS*\z" -i; $RBareKey = Rx "^$WS[Kk][Ee][Yy]$WS*[:=]"
+ function Find-Secret([string]$t) {      # the kind of secret found, or ''
+   foreach ($r in $Fixed) { if ($t.Contains($r[0]) -and $r[1].IsMatch($t)) { return $r[2] } }
+   if ($t.IndexOfAny('<{'.ToCharArray()) -ge 0 -and $t.IndexOfAny('>}'.ToCharArray()) -ge 0) { $t = Unwrap $t }
++  if ($t.Contains('(')) { $t = UnwrapRound $t }
+ 
+   $rest = $t
+   while (($x = $RSk.Match($rest)).Success) { if ($x.Groups[3].Value -match '[0-9]') { return 'an API key' }; $rest = After $rest $x.Value }
