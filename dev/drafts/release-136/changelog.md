@@ -157,7 +157,7 @@
 - **Experiment 289, not released: only your own messages count.** It failed on {{289 failed}} of its plan. So what 0.2.135 said is still not true: a message from Claude Code or another session can pass for your answer when it begins with `[SYSTEM NOTIFICATION - NOT USER INPUT]`, has its tag behind a line break, ends in `</side-sessions-event>` or comes from another session's agent, and so can your answer to a question called "response".
 [end]
 [not 290]
-- **Experiment 290, not released: secrets in round brackets and in copies.** It failed on {{290 failed}} of its plan. `password: (...)` can still be saved.
+- **Experiment 290, not released: secrets in round brackets and in copies.** It failed on {{290 failed}} of its plan: on one of GitHub's Macs a build log of 130 KB with many values in brackets was refused in some of the runs, because the check ran out of time, and 0.2.135 let it pass. So `password: (...)` can still be saved, and after you take a secret out of a note, the plugin's own copies beside the note can keep it until the next session or longer.
 [end]
 [not 291]
 - **Experiment 291, not released: no edit of notes without the check.** It failed on {{291 failed}} of its plan.
@@ -172,7 +172,7 @@
 - **Experiment 294, not released: a no behind a long message.** It failed on {{294 failed}} of its plan. In ask mode, 0.2.132 to 0.2.136 can miss a no in a message of more than 20,000 bytes, and on a Mac also one after it, when the check cuts that message inside a letter; the script for PowerShell does not.
 [end]
 [not 298]
-- **Experiment 298, not released: the copy for trying a skill.** It failed on {{298 failed}} of its plan. Do not make a skill in a session that runs in `/Users`, `/home` or `~/.claude`.
+- **Experiment 298, not released: the copy for trying a skill.** It failed on {{298 failed}} of its plan: in one case on a Mac the made-up home folder of the test was not the same afterwards; why is not known yet. It copied nothing in any case, but one condition is one too many. So the gap is still there: when a session runs in a folder that holds your home folder, `/Users` or `/home`, or in `~/.claude` itself, or in Git Bash in a project with a link to that folder, the copy for trying a new skill takes your `~/.claude` folder in too. Only you can read that copy, and it is deleted after the try, or a day later at the earliest when the try was broken off. Until it is repaired: do not make a skill in such a folder or project.
 [end]
 [out 294]
 - **Not in this version:** the repair for a no that is missed when the message it stands in is over 20,000 bytes long and the check cuts it inside a letter, on a Mac also when it comes after such a message (experiment 294).
@@ -180,5 +180,5 @@
 [out 298]
 - **Not in this version:** a repair for the copy in which a new skill is tried (experiment 298). In a session that runs in a folder that holds your home folder, `/Users` or `/home`, or in `~/.claude` itself, that copy takes your `~/.claude` folder in too. Do not make a skill there.
 [end]
-- **Known and still open: `undo` does not ask the check for secrets.** A line with a secret that you took out can come back with `undo` when the check was broken at that time without an error, or when the version of that day did not know the value for a secret yet, such as a password in round brackets before 0.2.136. It comes back even when the check works again. We saw that in 0.2.135 and in this version, with the script for Mac, Linux and Git Bash; for PowerShell we read it in the code. A line that was taken out while the check worked is not kept, and cannot come back. The repair is built and comes in a later version (experiment 300).
+- **Known and still open: `undo` does not ask the check for secrets.** A line with a secret that you took out can come back with `undo` when the check was broken at that time without an error, or when the version of that day did not know the value for a secret yet, such as a key behind a path with "id" in it before 0.2.136. It comes back even when the check works again. We saw that in 0.2.135 and in this version, with the script for Mac, Linux and Git Bash; for PowerShell we read it in the code. A line that was taken out while the check worked is not kept, and cannot come back. The repair is built and comes in a later version (experiment 300).
 {{since}}

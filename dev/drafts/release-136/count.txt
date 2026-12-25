@@ -2,24 +2,24 @@
 # The numbers of the judges, of the script checks and of the run are read from the folders below; they are not written here.
 
 # The folder count.py made, and the folder that joint-136/judge.py filled (judge-N-1.txt, logs-1, run)
-tree = ??
-judged = ??
+tree = /private/tmp/claude-501/s/174689936452/scratchpad/count136
+judged = /private/tmp/claude-501/s/174689936452/scratchpad/judgedcount
 # Only when jobs were started again: what failed first, and what the second attempt gave
 second =
 
 # What timing.py printed on the quiet Mac, seed 8296, as files: with the stack, and with the stack without 293 (condition 6 of 290 and 293)
-timing v = ??
-timing r = ??
+timing v = /private/tmp/claude-501/s/174689936452/scratchpad/tm/timing-v.txt
+timing r = /private/tmp/claude-501/s/174689936452/scratchpad/tm/timing-r.txt
 
 # One sentence on the rehearsal with 293 in it, or nothing. It ends the point on the limits on time
-rehearsal = ??
+rehearsal = In the fifth rehearsal a note with a remark took 1.23 ms longer on one Mac (290), 1 ms allowed; the test now measures processor time there in place of the clock, and the limit stayed. In the sixth every experiment held, and one ordinary check on Windows missed its time limit (a start took 1.90 s in place of 0.89, 1 s more allowed); run once more, as the plan allows, it passed.
 
 # Only when an experiment failed its count and its change is taken out: its numbers with blanks between; the commit of the stack without it, on which every check passed; that run;
 # and what its checks said: test_si with a newer bash, with bash 3.2, test_first_note, and the checks on Windows, with blanks between
-left out =
-stack =
-checks run =
-checks =
+left out = 290 298
+stack = c73c7fb5
+checks run = 51759752321
+checks = 1330 1318 157 1265
 
 # 294, needed only when it is in the count. Its trials in one or two sentences
 294 trials = two trials. The first failed in Git Bash, by faults of the test and of the new checks. The second held: 0 of 6,252 changes that nobody had agreed to went through, 1,222 with 0.2.135, and 0 of 3,456 agreed ones were refused, 591 with 0.2.135.
@@ -45,4 +45,4 @@ row open 2 = | 66 | Two changes in ask mode without a check for the yes | a new 
 row open 3 = | 67 | Edits copied from the notes page are taken from any message | a message that carries the page's key is taken for the user's paste, whoever sent it; in 0.2.135 too | only a message of the user's own is taken | **working** (experiment 299) |
 row open 4 = | 68 | Near forms of a password in round brackets pass | two blanks in front, a second bracket, quotes inside, or words behind the value; in 0.2.135 too | at least 95% of them caught, no harmless text newly refused | **working** (experiment 295) |
 row open 5 = | 69 | Some harmless ids are refused | in a sentence about keys an id behind `id/uuid`, `workspace/id` or an option like `--workspace-id` is taken for a secret; new in 0.2.136 (experiment 293) | the five forms of the review pass, and no secret of the probes gets through for it | **working** (experiment 295) |
-row open 6 = | 70 | A value taken out by hand can stay in `track.tsv` on Windows without Git Bash | the end of a turn cleans that file only when a note came up in it; read in the code, not run. In bash the same for the notes `working-style`, `conventions` and `about-me`, seen on a Mac, for a line taken out and for a whole file deleted by hand | a value taken out by hand is in it no longer than to the end of the turn | open |
+row open 6 = | 70 | A value taken out by hand can stay in `track.tsv` on Windows without Git Bash | with the repair of row 61 (experiment 290, not released) the end of a turn still cleans that file only when a note came up in it; read in the code, not run. Without that repair no system cleans it after a change by hand before a note comes up. In bash the same for the notes `working-style`, `conventions` and `about-me`, seen on a Mac, for a line taken out and for a whole file deleted by hand | a value taken out by hand is in it no longer than to the end of the turn | open |
