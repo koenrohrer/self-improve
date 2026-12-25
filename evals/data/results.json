@@ -1,6 +1,6 @@
 {
  "about": "Every number in evals/README.md and its charts comes from this file. The file is written by hand from the grader output and the hand checks recorded in dev/GOLDEN.md. Run evals/build.py after changing it.",
- "plugin_version": "0.2.135",
+ "plugin_version": "0.2.136",
  "models": {
   "Sonnet": "Claude Sonnet 5.5",
   "Haiku": "Claude Haiku 5.5"
@@ -14728,6 +14728,186 @@
    "failed_conditions": [],
    "decision": "both conditions hold; nothing changed",
    "plugin": "0.2.135",
+   "sessions": 0,
+   "turns": 0
+  },
+  "E287": {
+   "question": "on Windows without Git Bash, does the core name no other app",
+   "found": "9,000 events with the same answer and files as before",
+   "decision": "released in 0.2.136",
+   "plugin": "0.2.135 with the changes of 0.2.136",
+   "checks": [
+    1330,
+    1330
+   ],
+   "checks_bash_3_2": [
+    1318,
+    1318
+   ],
+   "checks_windows": [
+    1265,
+    1265
+   ],
+   "sessions": 0,
+   "turns": 0
+  },
+  "E288": {
+   "question": "in ask mode, are words heard that are said while refusing or allowing something",
+   "found": "0 of 6,576 changes made without agreement, 5,754 before",
+   "decision": "released in 0.2.136",
+   "plugin": "0.2.135 with the changes of 0.2.136",
+   "checks": [
+    1330,
+    1330
+   ],
+   "checks_bash_3_2": [
+    1318,
+    1318
+   ],
+   "checks_windows": [
+    1265,
+    1265
+   ],
+   "sessions": 0,
+   "turns": 0
+  },
+  "E289": {
+   "question": "in ask mode, do only the user's own messages and replies count",
+   "found": "0 of 5,904 changes made without agreement, 2,602 before",
+   "decision": "released in 0.2.136",
+   "plugin": "0.2.135 with the changes of 0.2.136",
+   "checks": [
+    1330,
+    1330
+   ],
+   "checks_bash_3_2": [
+    1318,
+    1318
+   ],
+   "checks_windows": [
+    1265,
+    1265
+   ],
+   "sessions": 0,
+   "turns": 0
+  },
+  "E290": {
+   "question": "is a password in round brackets caught, and is a removed value gone from every copy",
+   "found": "condition 8 failed",
+   "decision": "not released: condition 8 failed",
+   "plugin": "0.2.135 with the changes of 0.2.136",
+   "checks": [
+    1330,
+    1330
+   ],
+   "checks_bash_3_2": [
+    1318,
+    1318
+   ],
+   "checks_windows": [
+    1265,
+    1265
+   ],
+   "sessions": 0,
+   "turns": 0
+  },
+  "E291": {
+   "question": "does a guard that gives no answer stop a file edit in the notes folders",
+   "found": "732 of 732 edits stopped, 732 let through before",
+   "decision": "released in 0.2.136",
+   "plugin": "0.2.135 with the changes of 0.2.136",
+   "checks": [
+    1330,
+    1330
+   ],
+   "checks_bash_3_2": [
+    1318,
+    1318
+   ],
+   "checks_windows": [
+    1265,
+    1265
+   ],
+   "sessions": 0,
+   "turns": 0
+  },
+  "E292": {
+   "question": "on Windows, does the track record cost less, is a long paste read as far as before, and is a command in the notes' folders checked",
+   "found": "a request 24.2 to 50.5 ms sooner without Git Bash, the record alone 4.4 to 6.5 ms, and 126 of 126 keys stopped",
+   "decision": "released in 0.2.136",
+   "plugin": "0.2.135 with the changes of 0.2.136",
+   "checks": [
+    1330,
+    1330
+   ],
+   "checks_bash_3_2": [
+    1318,
+    1318
+   ],
+   "checks_windows": [
+    1265,
+    1265
+   ],
+   "sessions": 0,
+   "turns": 0
+  },
+  "E293": {
+   "question": "is a key behind a path with an id in it caught",
+   "found": "1,980 of 1,980 secrets behind such a path stopped, 180 before",
+   "decision": "released in 0.2.136",
+   "plugin": "0.2.135 with the changes of 0.2.136",
+   "checks": [
+    1330,
+    1330
+   ],
+   "checks_bash_3_2": [
+    1318,
+    1318
+   ],
+   "checks_windows": [
+    1265,
+    1265
+   ],
+   "sessions": 0,
+   "turns": 0
+  },
+  "E294": {
+   "question": "in ask mode, does a no count behind a long message",
+   "found": "0 of 6,252 changes made without agreement, 1,198 before",
+   "decision": "released in 0.2.136",
+   "plugin": "0.2.135 with the changes of 0.2.136",
+   "checks": [
+    1330,
+    1330
+   ],
+   "checks_bash_3_2": [
+    1318,
+    1318
+   ],
+   "checks_windows": [
+    1265,
+    1265
+   ],
+   "sessions": 0,
+   "turns": 0
+  },
+  "E298": {
+   "question": "does the copy for trying a skill leave ~/.claude out",
+   "found": "condition 5 failed",
+   "decision": "not released: condition 5 failed",
+   "plugin": "0.2.135 with the changes of 0.2.136",
+   "checks": [
+    1330,
+    1330
+   ],
+   "checks_bash_3_2": [
+    1318,
+    1318
+   ],
+   "checks_windows": [
+    1265,
+    1265
+   ],
    "sessions": 0,
    "turns": 0
   }

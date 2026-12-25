@@ -1,0 +1,796 @@
+diff --git a/plugin/hooks/hooks.json b/plugin/hooks/hooks.json
+index 57204bb1..c5f43be3 100644
+--- a/plugin/hooks/hooks.json
++++ b/plugin/hooks/hooks.json
+@@ -48,7 +48,7 @@
+         "hooks": [
+           {
+             "type": "command",
+-            "command": "echo \"\\\" <# \" >/dev/null\nf=\"${CLAUDE_PLUGIN_ROOT}/hooks/si.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) . \"$f\" page-refresh ;; *) bash \"$f\" page-refresh ;; esac || true\nexit\n: <<'PS'\n#> > $null\n<#\nPS\n#>",
++            "command": "echo \"\\\" <# \" >/dev/null\nf=\"${CLAUDE_PLUGIN_ROOT}/hooks/si.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) . \"$f\" page-refresh ;; *) bash \"$f\" page-refresh ;; esac || true\nexit\n: <<'PS'\n#> > $null\n& \"${CLAUDE_PLUGIN_ROOT}/hooks/win/si.ps1\" page-refresh\n<#\nPS\n#>",
+             "timeout": 20,
+             "async": true,
+             "onFailure": "continue"
+@@ -243,6 +243,13 @@
+             "command": "echo \"\\\" <# \" >/dev/null\nf=\"${CLAUDE_PLUGIN_ROOT}/hooks/secret-guard.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) . \"$f\" ;; *) bash \"$f\" ;; esac || true\nexit\n: <<'PS'\n#> > $null\n& \"${CLAUDE_PLUGIN_ROOT}/hooks/win/secret-guard.ps1\"\n<#\nPS\n#>",
+             "timeout": 30,
+             "onFailure": "continue"
++          },
++          {
++            "type": "command",
++            "command": "C:\\Windows\\not a shell command\\..\\System32\\cmd.exe",
++            "args": ["/d", "/v:on", "/c", "for", "%p", "in", "(rules", "skills", "self-improve", "projects)", "do", "@set", "d=!CD:.claude\\%p=!&if", "not", "!d!==!CD!", "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", ".", "$env:CLAUDE_PLUGIN_ROOT/hooks/win/secret-guard.ps1"],
++            "timeout": 30,
++            "onFailure": "continue"
+           }
+         ]
+       }
+diff --git a/plugin/hooks/lib/prompt.sh b/plugin/hooks/lib/prompt.sh
+index 3c9cd63f..d4caab90 100644
+--- a/plugin/hooks/lib/prompt.sh
++++ b/plugin/hooks/lib/prompt.sh
+@@ -1,6 +1,42 @@
+ # self-improve helper, one part: the reminder on a request, only when the request calls for one. si.sh loads it and says for which commands.
+ 
+ # ---------- UserPromptSubmit ----------
++# What a request may say, in any capitals: one pattern per line, asked for by its name (says)
++SAYS_page='^[[:space:]]*(remove[[:space:]]this[[:space:]]note[[:space:]]from|change[[:space:]]this[[:space:]]note[[:space:]]in)[[:space:]]'
++SAYS_pause='^[[:space:]]*(pause|unpause|resume)[[:space:].!]*$|(pause|unpause|resume)[[:space:]]+(saving|self-improve|the[[:space:]]plugin|learning|remembering)|paus.{0,24}(sav|self-improve|plugin|session|repo)|save[[:space:]]in[[:space:]]this[[:space:]]repo|(start|turn|switch)[[:space:]].{0,16}saving|off[[:space:]]the[[:space:]]record|((don.?t|do[[:space:]]not|stop|no|nothing|without|never)[[:space:]].{0,24}(sav|remember|record|learn|note))'
++SAYS_plugin='^[[:space:]]*/|self-improve|skill|undo|save[[:space:]]automatically|keep[[:space:]]asking|(auto|ask)[[:space:]]mode|resume[[:space:]]saving|my[[:space:]]notes|notes[[:space:]]page|have[[:space:]]you[[:space:]]saved|did[[:space:]]you[[:space:]]learn|learn[[:space:]]from[[:space:]](our|my|the|these)[[:space:]](code[[:space:]])?(reviews?|prs?|pull[[:space:]-]requests?|review[[:space:]]comments)|learn[[:space:]](this|the)[[:space:]]repo|reviewers[[:space:]]keep|you[[:space:]]learned|weekly[[:space:]]digest|secret[[:space:]]guard|(remove|delete|forget|drop|correct|update|change)[[:space:]]+(the|that|this|my|your)[[:space:]]+(saved[[:space:]]+)?(note|notes|rule)([^a-z]|$)|forget[[:space:]]+that|look[[:space:]]back[[:space:]](over|at|on)|what[[:space:]](did|have)[[:space:]]you[[:space:]](miss|missed)'
++SAYS_undo='^[[:space:]]*((please|pls|ok|okay|no|actually)[,[:space:]]+)*undo([[:space:]]+(that|it|this|the[[:space:]]last[[:space:]](one|change|thing)))?[[:space:].!]*$'
++SAYS_wrong='^[[:space:]]*(no|nope|incorrect|wrong)[,.![:space:]]|use[[:space:]].{1,30}[[:space:]]not[[:space:]]|^[[:space:]]*[^[:space:]]+[[:space:]]not[[:space:]]|[[:space:]]not[[:space:]]+-'
++SAYS_rule='(^|[^a-z])(fyi|heads[[:space:]-]?up|remember|note[[:space:]]that|so[[:space:]]you[[:space:]]know|for[[:space:]]the[[:space:]]record|for[[:space:]]reference|keep[[:space:]]in[[:space:]]mind|one[[:space:]]more[[:space:]]thing|by[[:space:]]the[[:space:]]way|btw|from[[:space:]]now[[:space:]]on|going[[:space:]]forward|in[[:space:]]future|for[[:space:]]the[[:space:]]future|next[[:space:]]time|by[[:space:]]convention|the[[:space:]]convention|our[[:space:]](team|company|org|convention|standard|policy|process|rule)|company[[:space:]](policy|standard)|save[[:space:]](that|this|it)|we[[:space:]](always|never|usually|normally|only|use|don.?t|do[[:space:]]not|prefer|tag|name|call|keep|store|route|deploy|ship|have[[:space:]]to|must)|always[[:space:]]use|never[[:space:]]use|(is|are)[[:space:]](named|called|kept|stored)|go(es)?[[:space:]]through|that.?s[[:space:]](wrong|not[[:space:]]right|incorrect)|actually,?[[:space:]]+(we|it.?s|that.?s|no|use)[[:space:]]|i[[:space:]]prefer|i.?d[[:space:]]rather|i[[:space:]]want[[:space:]]you[[:space:]]to|tell[[:space:]]me[[:space:]]when|are[[:space:]]now[[:space:]]|is[[:space:]]now[[:space:]](named|called|kept|stored|in|at|on)|no[[:space:]]longer|that.?s[[:space:]]our|ha(s|ve)[[:space:]]to[[:space:]]be|(names?|naming)[[:space:]](are|is|follow|use|must|should|convention)|in[[:space:]](kebab|snake|camel|pascal)[[:space:]-]?case|(every|each|all|any)[[:space:]]+([a-z0-9_-]+[[:space:]]+){1,3}(needs?|must|gets?|has[[:space:]]to|have[[:space:]]to|should|requires?)[[:space:]]|(every|each)[[:space:]]+[a-z_-]+[[:space:]]+[a-z]{2,}s[[:space:]]|should[[:space:]]be[[:space:]].{1,60}[[:space:]]not[[:space:]]|now,?[[:space:]]not[[:space:]]|,[[:space:]]not[[:space:]](a|an|the|in|on|at|by)[[:space:]])|^[[:space:]]*(every|each)[[:space:]]|(^|[^a-z])no[[:space:]]+[a-z-]+([[:space:]]+[a-z-]+)?,[[:space:]]+no[[:space:]]+[a-z]|^[[:space:]]*for[[:space:]]+(the|our|all|every)[[:space:]]+[^:?]{1,40}:[[:space:]]'
++SAYS_mine='(^|[^a-z])i(.m|[[:space:]]+am)?[[:space:]]+((really|strongly|absolutely|firmly|generally|usually|normally|mostly|always|strictly|personally|just|also|much|definitely|have|do)[[:space:]]+)*(prefer|dislike|hate|loathe|detest|avoid|refuse|like|love|use|work|keep|read|write|review|can.?t[[:space:]]stand|cannot[[:space:]]stand|(not|don.?t|never|only|always)[[:space:]]+(like|enjoy|eat|drink|use|wear|watch|buy|read|play)|not[[:space:]]+(a[[:space:]]+fan|interested|comfortable)|allergic|vegan|vegetarian|([a-z-]+[[:space:]]+)?colou?r.?blind|dyslexic|(an?|no)[[:space:]]+([a-z]+[[:space:]]+)?(aversion|allergy|intolerance|phobia|fear|preference|interest|sensitivity|objection)|follow[[:space:]]+an?[[:space:]])([^a-z]|$)'
++SAYS_once='(^|[^a-z])(this[[:space:]]+(one|time|once|pr|report|file|change)|for[[:space:]]+(now|today|this[[:space:]]+(one|time|pr|report|task|ticket|file|change))|just[[:space:]]+(this[[:space:]]+)?once|today|right[[:space:]]+now|here)([^a-z]|$)'
++SAYS_it='(prefer|dislike|hate|like|love|enjoy|use|stand|avoid|read|write|review)[[:space:]]+(this|that|these|those|it|them)([^a-z]|$)'
++SAYS_seeing='(^|[^a-z])i[[:space:]]+keep[[:space:]]+(getting|seeing|hitting|having|running|it|this|them)([^a-z]|$)'
++SAYS_asks='\?[[:space:]]*$'
++SAYS_how='^[[:space:]]*(please[[:space:]]+)?(if|when|whenever|before|after|every[[:space:]]+time|each[[:space:]]+time)[[:space:]]+(you|you.re|any|every|each|i[[:space:]]+ask)[[:space:]]|(^|[^a-z])(keep|make)[[:space:]]+(your[[:space:]]+|the[[:space:]]+)?(answers|replies|responses|explanations|summaries|commit[[:space:]]+messages|pr[[:space:]]+descriptions|comments|tables|diffs|messages|reports)([^a-z]|$)|don.?t[[:space:]].{1,60}[[:space:]]without[[:space:]]+(asking|checking|telling|my[[:space:]])|[[:space:]]in[[:space:]]+((all|every|my|our)[[:space:]]+)?(docs|reports|commits|commit[[:space:]]+messages|prs|pull[[:space:]]+requests|comments|answers|replies|summaries|tickets)([[:space:]]+and[[:space:]]+[a-z]+)?([[:space:]]+please)?[[:space:].!]*$|that.?s[[:space:]]+how[[:space:]]+(i|we)[[:space:]]|(give|show|tell)[[:space:]]+me[[:space:]].{1,40}[[:space:]]first[[:space:],]'
++SAYS_now='(^|[^a-z])(this[[:space:]]+(one|time|once)|for[[:space:]]+(now|today)|just[[:space:]]+(this[[:space:]]+)?once|today|right[[:space:]]+now)([^a-z]|$)'
++SAYS_fyi='(^|[^a-z])(fyi|remember|note[[:space:]]that|from[[:space:]]now[[:space:]]on|going[[:space:]]forward|btw|by[[:space:]]the[[:space:]]way|for[[:space:]]the[[:space:]]record)([^a-z]|$)'
++SAYS_moment='(^|[^a-z])(again|today|tonight|tomorrow|yesterday|currently|right[[:space:]]+now|at[[:space:]]+the[[:space:]]+moment|just[[:space:]]+now|this[[:space:]]+(morning|afternoon|evening|week|sprint)|brb|about[[:space:]]+to|(is|are|am|i.m|it.s|that.s|there.s|we.re|they.re|you.re)[[:space:]]+(still[[:space:]]+)?[a-z]+ing)([^a-z]|$)'
++SAYS_state='(^|[^a-z])(is|are|was|were|isn.?t|aren.?t|has|have|moved|goes|go|means?|expires?|owns?|belongs?|lives?|starts?|ends?|needs?|requires?|gets?|happens?|must|never|always|only)[[:space:]]'
++SAYS_we='(^|[^a-z])we[[:space:]]+[a-z-]+[[:space:]]'
++SAYS_weplan='(^|[^a-z])we[[:space:]]+(need[[:space:]]+to|should|could|can|can.?t|will|won.?t|are|were|was|had|just|got|still|might|may|did|didn.?t|have|haven.?t|also|then|now)[[:space:]]'
++SAYS_again='(^|[^a-z])(again|same[[:space:]](as|for|thing|way)|as[[:space:]]before|like[[:space:]](last|before)|once[[:space:]]more|another[[:space:]]one|as[[:space:]]well|also[[:space:]]for|ditto|likewise)([^a-z]|$)|[[:space:]]too[[:space:].!]*$'
++says() {  # says NAME: does the request (prompt) say it
++  local re="SAYS_$1"
++  if [ -n "$SAID" ]; then [[ $SAID == *" $1 "* ]]; else [[ $prompt =~ ${!re} ]]; fi
++}
++each_once() {  # each_once TEXT -> OUT: its words in small letters, each once, a blank around each. For a long request in Git Bash: looking for hundreds of words in all of it takes a second there
++  local w; local -A had
++  set -f; for w in ${1,,}; do had[$w]=1; done; set +f
++  OUT=" ${!had[*]} "
++}
++look_once() {  # for a long request in Git Bash, whose patterns take 30 to 400 ms each on 32,000 characters: awk tries all of them at once -> SAID, the names of those that fit. Empty when awk gives no answer: then bash tries each one
++  local k all=""
++  for k in ${!SAYS_@}; do all+="${k#SAYS_} ${!k}"$'\n'; done
++  SAID="$(LC_ALL=C awk 'have { t = tolower($0); for (i = 1; i <= n; i++) if (t ~ re[i]) out = out " " name[i]; print "said" out " ."; exit }
++    $0 == "" { have = 1; next } { name[++n] = $1; re[n] = substr($0, length($1) + 2) }' <<< "$all"$'\n'"$prompt" 2>/dev/null)"
++  [[ $SAID == said*" ." ]] || SAID=""
++}
+ flat_words() {  # flat2 = the request as plain words between blanks. Word by word on a Mac: replacing in the whole text takes its old bash 11 s at 6 KB
+   local w IFS=$' \t\n'
+   [ "${BASH_VERSINFO[0]}" -gt 3 ] && { flat2=" ${prompt//[^A-Za-z0-9_-]/ } "; return; }
+@@ -35,8 +71,8 @@ mode_prompt() {
+   local LC_ALL=C      # bytes, not characters: for 40,000 letters the patterns below take 0.1 s instead of 4 on Linux, 1 instead of 4 in Git Bash
+   # A long paste: only its start and its end are looked at, each up to a space, so that no escape is cut in two. Git Bash
+   # takes ten seconds for 500 KB, and the hook is stopped after five. Session and folder come from the whole input, above.
+-  # Its patterns need 30 to 50 ms each for 32,000 characters, so there it looks at less.
+-  local part=16000; [[ $OSTYPE == msys* || $OSTYPE == cygwin* ]] && part=6000
++  local part=16000 slow=0; SAID=""
++  case "${SELF_IMPROVE_OS:-$OSTYPE}" in msys*|cygwin*) [ "${BASH_VERSINFO[0]}" -lt 4 ] || slow=1 ;; esac
+   long_prompt || { jfield prompt; prompt="$V"; }
+   if [ "${#prompt}" -gt 40000 ]; then
+     local head="${prompt:0:$part}" tail="${prompt:$((${#prompt} - part))}"
+@@ -47,6 +83,7 @@ mode_prompt() {
+   if [[ $prompt == *'\n'* || $prompt == *’* ]]; then
+     V="$(printf '%s' "$prompt" | sed 's/\\n/\\n /g; s/’/'"'"'/g' 2>/dev/null)"; [ -n "$V" ] && prompt="$V"
+   fi
++  [ "$slow" = 0 ] || [ "${#prompt}" -le 4000 ] || look_once
+   today
+   load_settings
+   [ -n "$sid" ] && [ -f "$SI/sessions/$sid.team-new" ] && ! paused "$sid" && bash "$SRC" team-news "$sid"      # the team's notes changed while this session was open (lib/team.sh)
+@@ -54,7 +91,7 @@ mode_prompt() {
+   shopt -s nocasematch
+   # A request copied from the notes page. It is the user's own instruction about one saved line, so it
+   # holds in either mode and also while saving is paused; it is not a fact to save and not a routine.
+-  if [[ $prompt =~ ^[[:space:]]*(Remove[[:space:]]this[[:space:]]note[[:space:]]from|Change[[:space:]]this[[:space:]]note[[:space:]]in)[[:space:]] ]]; then
++  if says page; then
+     local what='the user wants one saved note removed. If the file named is a notes file (its first line says "managed by self-improve") or a CLAUDE.local.md, delete exactly that line and nothing else, add a line to the change log (~/.claude/self-improve/log.md) with the removed text, and reply in one line that starts with "Saved: removed"'
+     [[ $prompt =~ ^[[:space:]]*Change ]] && what='the user wants one saved note reworded. If the file named is a notes file (its first line says "managed by self-improve") or a CLAUDE.local.md, replace exactly that line with the wording after "to:", ending in "('"${T:0:7}"', told by user)", add a line to the change log (~/.claude/self-improve/log.md) with the old and the new text, and reply in one line that starts with "Saved: changed". If nothing follows "to:", ask for the new wording and change nothing yet'
+     shopt -u nocasematch
+@@ -62,11 +99,11 @@ mode_prompt() {
+     return 0
+   fi
+   local idnote="" pausenote="" direct=0 plug=""
+-  if [ -n "$sid" ] && [[ $prompt =~ ^[[:space:]]*(pause|unpause|resume)[[:space:].!]*$ || $prompt =~ (pause|unpause|resume)[[:space:]]+(saving|self-improve|the[[:space:]]plugin|learning|remembering) || $prompt =~ paus.{0,24}(sav|self-improve|plugin|session|repo) || $prompt =~ save[[:space:]]in[[:space:]]this[[:space:]]repo|(start|turn|switch)[[:space:]].{0,16}saving|off[[:space:]]the[[:space:]]record|((don.?t|do[[:space:]]not|stop|no|nothing|without|never)[[:space:]].{0,24}(sav|remember|record|learn|note)) ]]; then
++  if [ -n "$sid" ] && says pause; then
+     pausenote="use the pause skill so that it is recorded and holds for the whole session; a reply alone does not record it. Session id for the pause skill: $sid."
+     idnote=" If this request asks to stop or resume saving, $pausenote"
+   fi
+-  [[ $prompt =~ ^[[:space:]]*/ || $prompt =~ self-improve|skill|undo|save[[:space:]]automatically|keep[[:space:]]asking|(auto|ask)[[:space:]]mode|resume[[:space:]]saving|my[[:space:]]notes|notes[[:space:]]page|have[[:space:]]you[[:space:]]saved|did[[:space:]]you[[:space:]]learn|learn[[:space:]]from[[:space:]](our|my|the|these)[[:space:]](code[[:space:]])?(reviews?|prs?|pull[[:space:]-]requests?|review[[:space:]]comments)|learn[[:space:]](this|the)[[:space:]]repo|reviewers[[:space:]]keep|you[[:space:]]learned|weekly[[:space:]]digest|secret[[:space:]]guard|(remove|delete|forget|drop|correct|update|change)[[:space:]]+(the|that|this|my|your)[[:space:]]+(saved[[:space:]]+)?(note|notes|rule)([^a-z]|$)|forget[[:space:]]+that|look[[:space:]]back[[:space:]](over|at|on)|what[[:space:]](did|have)[[:space:]]you[[:space:]](miss|missed) ]] && direct=1   # a skill runs, or the plugin is addressed
++  says plugin && direct=1   # a skill runs, or the plugin is addressed
+   [ "$direct" = 1 ] && [ -z "$idnote" ] && plug=" This request is addressed to the plugin or runs a skill: handle it as asked; only saving on its own is off."
+   if paused "$sid"; then
+     shopt -u nocasematch
+@@ -84,7 +121,7 @@ mode_prompt() {
+   if [ "$second" = 1 ]; then setting found_nudge on; [ "$V" = off ] || extra+=" $SECOND_NOTE"; fi
+   [ "$acked" = 1 ] && extra+=" $ACK_NOTE"
+   if [ -n "$sid" ] && [ -f "$SI/sessions/$sid.compacted" ]; then rm -f "$SI/sessions/$sid.compacted" 2>/dev/null; extra+=" $COMPACT_NOTE"; fi
+-  if [ "$savedlast" = 0 ] && [[ $prompt =~ ^[[:space:]]*((please|pls|ok|okay|no|actually)[,[:space:]]+)*undo([[:space:]]+(that|it|this|the[[:space:]]last[[:space:]](one|change|thing)))?[[:space:].!]*$ ]]; then
++  if [ "$savedlast" = 0 ] && says undo; then
+     extra+=" Nothing was saved during your previous turn, so \"undo\" most likely means the work you just did (the files you changed), not a note. Do not remove or revert an older note for it. If the user could mean a note, ask which one."
+   fi
+ 
+@@ -95,11 +132,10 @@ mode_prompt() {
+   shopt -u nocasematch
+   [[ $prompt =~ (^|[^A-Za-z0-9_])[A-Z][A-Z0-9]+_[A-Z0-9_]+ ]] && fact=1        # an ENV_STYLE name: often a fact about the setup
+   shopt -s nocasematch
+-  [[ $prompt =~ ^[[:space:]]*(no|nope|incorrect|wrong)[,.![:space:]] || $prompt =~ use[[:space:]].{1,30}[[:space:]]not[[:space:]] || $prompt =~ ^[[:space:]]*[^[:space:]]+[[:space:]]not[[:space:]] || $prompt =~ [[:space:]]not[[:space:]]+- ]] && fact=1   # a correction
++  says wrong && fact=1   # a correction
+   [[ $INPUT == *'"prompt"'* ]] || unread=1                                 # could not read the request: play safe
+   # the user states a fact, a convention or a correction
+-  if [[ $prompt =~ (^|[^a-z])(fyi|heads[[:space:]-]?up|remember|note[[:space:]]that|so[[:space:]]you[[:space:]]know|for[[:space:]]the[[:space:]]record|for[[:space:]]reference|keep[[:space:]]in[[:space:]]mind|one[[:space:]]more[[:space:]]thing|by[[:space:]]the[[:space:]]way|btw|from[[:space:]]now[[:space:]]on|going[[:space:]]forward|in[[:space:]]future|for[[:space:]]the[[:space:]]future|next[[:space:]]time|by[[:space:]]convention|the[[:space:]]convention|our[[:space:]](team|company|org|convention|standard|policy|process|rule)|company[[:space:]](policy|standard)|save[[:space:]](that|this|it)|we[[:space:]](always|never|usually|normally|only|use|don.?t|do[[:space:]]not|prefer|tag|name|call|keep|store|route|deploy|ship|have[[:space:]]to|must)|always[[:space:]]use|never[[:space:]]use|(is|are)[[:space:]](named|called|kept|stored)|go(es)?[[:space:]]through|that.?s[[:space:]](wrong|not[[:space:]]right|incorrect)|actually,?[[:space:]]+(we|it.?s|that.?s|no|use)[[:space:]]|i[[:space:]]prefer|i.?d[[:space:]]rather|i[[:space:]]want[[:space:]]you[[:space:]]to|tell[[:space:]]me[[:space:]]when|are[[:space:]]now[[:space:]]|is[[:space:]]now[[:space:]](named|called|kept|stored|in|at|on)|no[[:space:]]longer|that.?s[[:space:]]our|ha(s|ve)[[:space:]]to[[:space:]]be|(names?|naming)[[:space:]](are|is|follow|use|must|should|convention)|in[[:space:]](kebab|snake|camel|pascal)[[:space:]-]?case|(every|each|all|any)[[:space:]]+([a-z0-9_-]+[[:space:]]+){1,3}(needs?|must|gets?|has[[:space:]]to|have[[:space:]]to|should|requires?)[[:space:]]|(every|each)[[:space:]]+[a-z_-]+[[:space:]]+[a-z]{2,}s[[:space:]]|should[[:space:]]be[[:space:]].{1,60}[[:space:]]not[[:space:]]|now,?[[:space:]]not[[:space:]]|,[[:space:]]not[[:space:]](a|an|the|in|on|at|by)[[:space:]]) || $prompt =~ \<[a-z][a-z0-9_-]*\>[^[:space:]]*\<[a-z][a-z0-9_-]*\> \
+-     || $prompt =~ ^[[:space:]]*(every|each)[[:space:]] || $prompt =~ (^|[^a-z])no[[:space:]]+[a-z-]+([[:space:]]+[a-z-]+)?,[[:space:]]+no[[:space:]]+[a-z] || $prompt =~ ^[[:space:]]*for[[:space:]]+(the|our|all|every)[[:space:]]+[^:?]{1,40}:[[:space:]] ]]; then
++  if says rule || [[ $prompt =~ \<[a-z][a-z0-9_-]*\>[^[:space:]]*\<[a-z][a-z0-9_-]*\> ]]; then
+     # the last three: a rule that opens with "every ..." or "each ...", a list of the form "no file names, no ticket
+     # numbers", and a format given as "for the weekly numbers: ..."
+     fact=1; stated=1
+@@ -107,11 +143,11 @@ mode_prompt() {
+   # The user says what they themselves prefer, dislike, avoid or cannot have ("I prefer written material over
+   # videos", "I'm allergic to peanuts", "I never use the mouse"). Words that tie it to the task at hand ("this
+   # one", "for now", "today", "I don't like that name") switch the cue off: that is a wish about one task.
+-  if [[ $prompt =~ (^|[^a-z])i(.m|[[:space:]]+am)?[[:space:]]+((really|strongly|absolutely|firmly|generally|usually|normally|mostly|always|strictly|personally|just|also|much|definitely|have|do)[[:space:]]+)*(prefer|dislike|hate|loathe|detest|avoid|refuse|like|love|use|work|keep|read|write|review|can.?t[[:space:]]stand|cannot[[:space:]]stand|(not|don.?t|never|only|always)[[:space:]]+(like|enjoy|eat|drink|use|wear|watch|buy|read|play)|not[[:space:]]+(a[[:space:]]+fan|interested|comfortable)|allergic|vegan|vegetarian|([a-z-]+[[:space:]]+)?colou?r.?blind|dyslexic|(an?|no)[[:space:]]+([a-z]+[[:space:]]+)?(aversion|allergy|intolerance|phobia|fear|preference|interest|sensitivity|objection)|follow[[:space:]]+an?[[:space:]])([^a-z]|$) ]] \
+-     && [[ ! $prompt =~ (^|[^a-z])(this[[:space:]]+(one|time|once|pr|report|file|change)|for[[:space:]]+(now|today|this[[:space:]]+(one|time|pr|report|task|ticket|file|change))|just[[:space:]]+(this[[:space:]]+)?once|today|right[[:space:]]+now|here)([^a-z]|$) ]] \
+-     && [[ ! $prompt =~ (prefer|dislike|hate|like|love|enjoy|use|stand|avoid|read|write|review)[[:space:]]+(this|that|these|those|it|them)([^a-z]|$) ]] \
+-     && [[ ! $prompt =~ (^|[^a-z])i[[:space:]]+keep[[:space:]]+(getting|seeing|hitting|having|running|it|this|them)([^a-z]|$) ]] \
+-     && [[ ! $prompt =~ \?[[:space:]]*$ ]]; then
++  if says mine \
++     && ! says once \
++     && ! says it \
++     && ! says seeing \
++     && ! says asks; then
+     own=1; stated=1
+   fi
+   # A standing instruction about how to work with the user: it opens with its condition ("if you're unsure ask
+@@ -119,18 +155,13 @@ mode_prompt() {
+   # it ("keep answers short", "use british spelling in docs and reports"), or it says what never to do unasked
+   # ("don't touch files outside the repo without checking with me"). Measured on messages the patterns were not
+   # written on, these were the statements the hook saw least often.
+-  if [ "$own" = 0 ] && [[ ! $prompt =~ \?[[:space:]]*$ ]] \
+-     && [[ $prompt =~ ^[[:space:]]*(please[[:space:]]+)?(if|when|whenever|before|after|every[[:space:]]+time|each[[:space:]]+time)[[:space:]]+(you|you.re|any|every|each|i[[:space:]]+ask)[[:space:]] \
+-          || $prompt =~ (^|[^a-z])(keep|make)[[:space:]]+(your[[:space:]]+|the[[:space:]]+)?(answers|replies|responses|explanations|summaries|commit[[:space:]]+messages|pr[[:space:]]+descriptions|comments|tables|diffs|messages|reports)([^a-z]|$) \
+-          || $prompt =~ don.?t[[:space:]].{1,60}[[:space:]]without[[:space:]]+(asking|checking|telling|my[[:space:]]) \
+-          || $prompt =~ [[:space:]]in[[:space:]]+((all|every|my|our)[[:space:]]+)?(docs|reports|commits|commit[[:space:]]+messages|prs|pull[[:space:]]+requests|comments|answers|replies|summaries|tickets)([[:space:]]+and[[:space:]]+[a-z]+)?([[:space:]]+please)?[[:space:].!]*$ \
+-          || $prompt =~ that.?s[[:space:]]+how[[:space:]]+(i|we)[[:space:]] \
+-          || $prompt =~ (give|show|tell)[[:space:]]+me[[:space:]].{1,40}[[:space:]]first[[:space:],] ]] \
+-     && [[ ! $prompt =~ (^|[^a-z])(this[[:space:]]+(one|time|once)|for[[:space:]]+(now|today)|just[[:space:]]+(this[[:space:]]+)?once|today|right[[:space:]]+now)([^a-z]|$) ]]; then
++  if [ "$own" = 0 ] && ! says asks \
++     && says how \
++     && ! says now; then
+     own=2; stated=1
+   fi
+-  if [ "$stated" = 1 ] && [[ $prompt =~ \?[[:space:]]*$ ]] && [[ $prompt =~ ^[[:space:]]*(what|which|who|whose|where|when|why|how|is|are|was|were|does|do|did|should|can|could|would|will|have|has)[[:space:]] ]] \
+-     && [[ ! $prompt =~ (^|[^a-z])(fyi|remember|note[[:space:]]that|from[[:space:]]now[[:space:]]on|going[[:space:]]forward|btw|by[[:space:]]the[[:space:]]way|for[[:space:]]the[[:space:]]record)([^a-z]|$) ]]; then
++  if [ "$stated" = 1 ] && says asks && [[ $prompt =~ ^[[:space:]]*(what|which|who|whose|where|when|why|how|is|are|was|were|does|do|did|should|can|could|would|will|have|has)[[:space:]] ]] \
++     && ! says fyi; then
+     fact=0; stated=0; own=0
+   fi
+   # For experiments: the line for a standing instruction on every prompt, whatever its words.
+@@ -146,23 +177,23 @@ mode_prompt() {
+       # "the build is red again", "the db is under maintenance this afternoon", "dynatrace is showing a spike":
+       # true now, not next week. Words that tie a statement to the moment switch the wide test off.
+       local moment=0
+-      [[ $prompt =~ (^|[^a-z])(again|today|tonight|tomorrow|yesterday|currently|right[[:space:]]+now|at[[:space:]]+the[[:space:]]+moment|just[[:space:]]+now|this[[:space:]]+(morning|afternoon|evening|week|sprint)|brb|about[[:space:]]+to|(is|are|am|i.m|it.s|that.s|there.s|we.re|they.re|you.re)[[:space:]]+(still[[:space:]]+)?[a-z]+ing)([^a-z]|$) ]] && moment=1
++      says moment && moment=1
+       # "release notes are for customers", "test fixtures are kept in tests/data": the first word could be an
+       # instruction, but a noun phrase followed by is/are/has is a statement
+-      if [ "$moment" = 0 ] && [[ ! $prompt =~ \?[[:space:]]*$ ]] && [[ $prompt =~ ${lead}[a-z0-9-]+[[:space:]]+[a-z0-9-]+([[:space:]]+[a-z0-9-]+)?[[:space:]]+(is|are|was|were|has|have|isn.?t|aren.?t|starts?|ends?|needs?|goes|runs|happens?|gets?|means?|owns?|must)[[:space:]] ]] \
++      if [ "$moment" = 0 ] && ! says asks && [[ $prompt =~ ${lead}[a-z0-9-]+[[:space:]]+[a-z0-9-]+([[:space:]]+[a-z0-9-]+)?[[:space:]]+(is|are|was|were|has|have|isn.?t|aren.?t|starts?|ends?|needs?|goes|runs|happens?|gets?|means?|owns?|must)[[:space:]] ]] \
+          && [[ ! $prompt =~ ${lead}(what|which|who|whose|where|when|why|how|is|are|was|were|does|do|did|should|can|could|would|will|have|has)[[:space:]] ]] \
+          && [[ ! $prompt =~ ${lead}[a-z-]+[[:space:]]+(the|a|an|that|if|whether|it|this|these|those|my|our|your|all|every|each|for|to|in|on|up|out|me|us|them|what|which|how|why|where|when)[[:space:]] ]]; then
+         fact=1; stated=1
+       fi
+-      if [ "$stated" = 0 ] && [ "$moment" = 0 ] && [[ ! $prompt =~ \?[[:space:]]*$ ]] \
++      if [ "$stated" = 0 ] && [ "$moment" = 0 ] && ! says asks \
+          && [[ ! $prompt =~ ^[[:space:]]*((and|so|ok|okay|now|then|also|but|please|pls|just|hey|hi|thanks|great|good|nice|yes|no|sure)[,.![:space:]]+)*(what|which|who|whose|where|when|why|how|is|are|was|were|does|do|did|should|can|could|would|will|have|has|show|list|explain|tell|describe|read|print|summari[sz]e|find|search|look|compare|count|see|open|add|run|rerun|fix|write|rewrite|create|make|update|change|remove|delete|review|prepare|upgrade|check|scale|roll|deploy|leave|take|put|set|get|give|let|lets|let.s|format|rename|move|clean|test|build|install|bump|backfill|undo|forget|stop|pause|resume|save|start|use|try|help|go|close|commit|push|pull|merge|generate|convert|refactor|implement|debug|document|draft|translate|plan|estimate|sort|filter|group|calculate|compute|plot|export|import|load|migrate|rotate|renew|restart|kill|enable|disable|turn|switch|keep|drop|skip|ignore|revert|restore|apply|send|post|call|query|select|insert|ship|release|publish|hotfix|provision|onboard|verify|validate|lint|analy[sz]e|investigate|figure|work|continue|do|finish|redo|retry|wrap|split|extract|inline|replace|swap|bring|pick|choose|answer|reply|respond|i[[:space:]]+(need|want|would)|i.d[[:space:]]+like|we[[:space:]]+need[[:space:]]+to)([^a-z]|$) ]] \
+-         && [[ $prompt =~ (^|[^a-z])(is|are|was|were|isn.?t|aren.?t|has|have|moved|goes|go|means?|expires?|owns?|belongs?|lives?|starts?|ends?|needs?|requires?|gets?|happens?|must|never|always|only)[[:space:]] ]]; then
++         && says state; then
+         fact=1; stated=1
+       fi
+       # "we track p95 for latency", "we squash-merge every pull request": what the team does, said in the present
+       # tense. "we need to ship", "we should", "we are behind" are about the moment or a plan.
+-      if [ "$stated" = 0 ] && [ "$moment" = 0 ] && [[ ! $prompt =~ \?[[:space:]]*$ ]] && [[ $prompt =~ (^|[^a-z])we[[:space:]]+[a-z-]+[[:space:]] ]] \
+-         && [[ ! $prompt =~ (^|[^a-z])we[[:space:]]+(need[[:space:]]+to|should|could|can|can.?t|will|won.?t|are|were|was|had|just|got|still|might|may|did|didn.?t|have|haven.?t|also|then|now)[[:space:]] ]]; then
++      if [ "$stated" = 0 ] && [ "$moment" = 0 ] && ! says asks && says we \
++         && ! says weplan; then
+         fact=1; stated=1
+       fi
+     fi
+@@ -171,7 +202,7 @@ mode_prompt() {
+   # staging"). The hook notes it itself, so Claude has nothing to do the first time; a second
+   # request then finds the line and becomes a skill. Questions and statements are not noted.
+   local words=() stem="" line2 f covered=0 known=0 flat
+-  read -r -a words <<< "$prompt"
++  set -f; words=($prompt); set +f
+   if [ "${#words[@]}" -le 10 ] && [[ ! $prompt =~ \?[[:space:]]*$ && ! $prompt =~ (^|[[:space:]])(so|because|notes?|skills?)([[:space:]:,.!]|$) && ! $prompt =~ (^|[[:space:]])--[a-z] ]] && [[ ! $prompt =~ [[:space:]](it|this|that|them)[[:space:].!?]*$ ]] && [[ $prompt =~ ^[[:space:]]*((please|pls|now|ok|okay|then|and|just|go|lets|let.?s|run|do|start|cut|make|create|prepare|a|an|the|new|another)[[:space:]]+){0,3}(release|deploy|deployment|ship|publish|roll[[:space:]-]?back|roll[[:space:]-]?out|hotfix|migrate|migration|bump|backport|cherry.?pick|rotate|provision|onboard|upgrade|promote|backfill|fail.?over|cut.?over|restore|back[[:space:]-]?up|renew|revoke|decommission|retire|archive|offboard|drain|scale|resync|reindex|rebuild|restart|redeploy|snapshot|purge|tear[[:space:]-]?down|spin[[:space:]-]?up|replay|reprocess|rebalance|cordon|uncordon)([[:space:]]|$) ]]; then
+     proc=1
+     stem="${BASH_REMATCH[3]}"; stem="${stem//[ -]/}"; stem="${stem:0:6}"
+@@ -321,7 +352,7 @@ mode_prompt() {
+     fi
+   fi
+   [ "$known" = 1 ] && again=1               # the same kind of procedure is already on the done-once list
+-  [[ $prompt =~ (^|[^a-z])(again|same[[:space:]](as|for|thing|way)|as[[:space:]]before|like[[:space:]](last|before)|once[[:space:]]more|another[[:space:]]one|as[[:space:]]well|also[[:space:]]for|ditto|likewise)([^a-z]|$) || $prompt =~ [[:space:]]too[[:space:].!]*$ ]] && again=1
++  says again && again=1
+   shopt -u nocasematch
+ 
+   # Due dates: the hook moves them, Claude only writes the text.
+@@ -518,68 +549,6 @@ mode_prompt() {
+   return 0
+ }
+ 
+-told_touch() {  # told_touch PROMPT DIR -> TT: the told line that shares most words with the request (two at least), TTN: how many other lines do
+-  # Runs on every request until it has spoken once in a session, so it must cost next to nothing: no git, no
+-  # search of the repo, and the words of the told lines are kept in a small file (told.cache) that is rebuilt only
+-  # when a notes file is newer than it or the set of notes files changed. The repo's own notes come first.
+-  local prompt="$1" dir="$2" f line k n best=0 i sig="" cache="$SI/told.cache" fresh=1 first="" files=() raw=() low=()
+-  TT=""; TTN=0
+-  [ -n "$prompt" ] || return 0
+-  local top="${dir%/}" up
+-  up="$top"
+-  while [ -n "$up" ] && [ ! -e "$up/.git" ]; do [[ $up == */* ]] || { up=""; break; }; up="${up%/*}"; done
+-  [ -n "$up" ] && top="$up"
+-  for f in "$top/CLAUDE.local.md" "$RULES"/*.md "$COLD"/*.md; do
+-    [ -f "$f" ] || continue
+-    case "${f##*/}" in self-improve-index.md|self-improve-state.md) continue ;; esac
+-    files+=("$f"); sig+="$f|"
+-  done
+-  [ ${#files[@]} -gt 0 ] || return 0
+-  if [ -f "$cache" ]; then
+-    IFS= read -r first < "$cache" || true
+-    [ "$first" = "$sig" ] || fresh=0
+-    if [ $fresh = 1 ]; then for f in "${files[@]}"; do newer "$f" "$cache" && { fresh=0; break; }; done; fi
+-  else fresh=0; fi
+-  if [ $fresh = 0 ]; then
+-    for f in "${files[@]}"; do
+-      [ ${#raw[@]} -ge 120 ] && break
+-      read_lines "$f"
+-      [ ${#L[@]} -gt 0 ] || continue
+-      [[ ${f##*/} == CLAUDE.local.md || ${L[0]} == *"$MARK"* ]] || continue
+-      for line in "${L[@]}"; do
+-        [[ $line =~ ^-\ (.*)\ \([0-9]{4}-[0-9]{2},\ told\ by\ user[^\)]*\)[[:space:]]*$ ]] || continue
+-        [ ${#raw[@]} -ge 120 ] && break
+-        raw+=("${BASH_REMATCH[1]}")
+-      done
+-    done
+-    if [ ${#raw[@]} -gt 0 ]; then
+-      if (( BASH_VERSINFO[0] >= 4 )); then for line in "${raw[@]}"; do low+=("${line,,}"); done
+-      else while IFS= read -r line; do low+=("$line"); done < <(printf '%s\n' "${raw[@]}" | tr '[:upper:]' '[:lower:]'); fi
+-    fi
+-    W=("$sig")
+-    for (( i = 0; i < ${#raw[@]}; i++ )); do
+-      told_words "${low[$i]:-}" lc
+-      [ ${#KW[@]} -ge 2 ] && W+=("${KW[*]}|${raw[$i]}")
+-    done
+-    mkdir -p "$SI" 2>/dev/null
+-    write_file "$cache" 2>/dev/null || true
+-  fi
+-  [ -f "$cache" ] || return 0
+-  shopt -s nocasematch
+-  first=1
+-  while IFS= read -r line || [ -n "$line" ]; do
+-    if [ $first = 1 ]; then first=0; continue; fi
+-    [[ $line == *"|"* ]] || continue
+-    n=0
+-    for k in ${line%%|*}; do [[ " $prompt" =~ [^[:alnum:]]$k ]] && n=$((n + 1)); done
+-    [ $n -ge 2 ] || continue
+-    TTN=$((TTN + 1))
+-    [ $n -gt $best ] && { best=$n; TT="${line#*|}"; }
+-  done < "$cache"
+-  shopt -u nocasematch
+-  [ -n "$TT" ] && TTN=$((TTN - 1))
+-  return 0
+-}
+ # What Claude works out by itself is saved about half the time: once the task is done, the thing that cost a
+ # failed attempt no longer looks like news. Three reminders, none of which the user sees unless a note results:
+ #  1. at the first failed command of a turn, while Claude is still working (most gotchas cost exactly one);
+diff --git a/plugin/hooks/lib/related.sh b/plugin/hooks/lib/related.sh
+index f1e579b7..db9421fd 100644
+--- a/plugin/hooks/lib/related.sh
++++ b/plugin/hooks/lib/related.sh
+@@ -1,4 +1,4 @@
+-# self-improve helper, one part: which topics that are not loaded a request is about, also when it says so in other words than the notes do. si.sh loads it and says for which commands.
++# self-improve helper, one part: which notes a request is about, for topics that are not loaded also when it says so in other words than the notes do. si.sh loads it and says for which commands.
+ # Claude gives eight such requests when it saves a note (--with). Their words stand beside the notes in $RELATED and never in them, one line per note: topic,
+ # a list that only 0.2.132 took, the words, the note. A line goes when its note goes, however that happened, so nothing of a removed note stays.
+ # A word counts the more, the fewer topics have it, and 100 points within one note name its topic, more in a long request. The weights are in the index: see RELATED_INDEX.
+@@ -66,6 +66,97 @@ related_fit() {  # looks the request up in the index below -> names: the topic o
+   for n in "${!at[@]}"; do [ "${at[$n]}" -ge 60 ] && fits+="${names[$n]}:${at[$n]} "; done
+ }
+ 
++# For the track record (lib/track.sh); here, so that a request does not have to read that part
++topic_hit() {  # is the request (flat2, words between blanks) about the topic kname: it has its name, or two of its telling words (kwords)? The caller has case switched off
++  # A word counts with or without a plural s ("postmortem" for the topic postmortems), and once: a keys file written before 0.2.64 may still hold both forms.
++  local kw khits=0 kdone=" "
++  [[ $flat2 == *" $kname "* || $flat2 == *" ${kname//-/ } "* || $flat2 == *" ${kname}s "* || $flat2 == *" ${kname%s} "* ]] && return 0
++  for kw in $kwords; do
++    [[ $flat2 == *" ${kw%s}"* && $kdone != *" ${kw%s} "* ]] && [[ $flat2 == *" $kw "* || $flat2 == *" ${kw}s "* || $flat2 == *" ${kw%s} "* ]] && { khits=$((khits + 1)); kdone+="${kw%s} "; }
++  done
++  [ "$khits" -ge 2 ]
++}
++track_came() {  # the end of the prompt hook (its variables): write down what this request was about: came, what the hook has named itself, and the loaded topics. No program is started
++  local found="" w all="$flat2"
++  read_lines "$SI/track.keys"; [ -n "$flat2" ] || [ "${#L[@]}" = 0 ] || { flat_words; all="$flat2"; }
++  [ -z "$SAID" ] || [ "${#L[@]}" = 0 ] || { each_once "$flat2"; all="$OUT"; }
++  shopt -s nocasematch
++  # Which words of the request are in the file at all? None: done. One: it can only be the name of a topic, since other words count from two on
++  kwords=" ${L[*]} "; for w in $all; do [ "${#w}" = 1 ] || w="${w%[sS]}"; [[ $kwords == *[$' \t-']"$w"[$' \ts-']* && $w != "$found" ]] || continue; [ -z "$found" ] || { found="*"; break; }; found="$w"; done
++  [ -n "$found" ] || L=()
++  for kline in "${L[@]}"; do
++    [[ $kline == $found* ]] || continue
++    kname="${kline%%$'\t'*}"; kwords="${kline#*$'\t'}"
++    [[ $kname != */* || $cwd/ == "${kname%CLAUDE.local.md}"* ]] && topic_hit || continue        # notes of one repo count there only
++    [[ $kname == */* ]] || [ -f "$RULES/$kname.md" ] && came+=$'\t'"$kname"        # the file asked for last: a look at one is slow on Windows
++  done
++  shopt -u nocasematch
++  [ -n "$came" ] && [ -d "$SI" ] && is_date "$T" && printf '%s\n' "$T$came" >> "$SI/track.new" 2>/dev/null
++}
++
++told_touch() {  # told_touch PROMPT DIR -> TT: the told line that shares most words with the request (two at least), TTN: how many other lines do
++  # Runs on every request until it has spoken once in a session, so it must cost next to nothing: no git, no
++  # search of the repo, and the words of the told lines are kept in a small file (told.cache) that is rebuilt only
++  # when a notes file is newer than it or the set of notes files changed. The repo's own notes come first.
++  local prompt="$1" dir="$2" f line k n best=0 i sig="" cache="$SI/told.cache" fresh=1 first="" files=() raw=() low=()
++  TT=""; TTN=0
++  [ -n "$prompt" ] || return 0
++  local top="${dir%/}" up
++  up="$top"
++  while [ -n "$up" ] && [ ! -e "$up/.git" ]; do [[ $up == */* ]] || { up=""; break; }; up="${up%/*}"; done
++  [ -n "$up" ] && top="$up"
++  for f in "$top/CLAUDE.local.md" "$RULES"/*.md "$COLD"/*.md; do
++    [ -f "$f" ] || continue
++    case "${f##*/}" in self-improve-index.md|self-improve-state.md) continue ;; esac
++    files+=("$f"); sig+="$f|"
++  done
++  [ ${#files[@]} -gt 0 ] || return 0
++  if [ -f "$cache" ]; then
++    IFS= read -r first < "$cache" || true
++    [ "$first" = "$sig" ] || fresh=0
++    if [ $fresh = 1 ]; then for f in "${files[@]}"; do newer "$f" "$cache" && { fresh=0; break; }; done; fi
++  else fresh=0; fi
++  if [ $fresh = 0 ]; then
++    for f in "${files[@]}"; do
++      [ ${#raw[@]} -ge 120 ] && break
++      read_lines "$f"
++      [ ${#L[@]} -gt 0 ] || continue
++      [[ ${f##*/} == CLAUDE.local.md || ${L[0]} == *"$MARK"* ]] || continue
++      for line in "${L[@]}"; do
++        [[ $line =~ ^-\ (.*)\ \([0-9]{4}-[0-9]{2},\ told\ by\ user[^\)]*\)[[:space:]]*$ ]] || continue
++        [ ${#raw[@]} -ge 120 ] && break
++        raw+=("${BASH_REMATCH[1]}")
++      done
++    done
++    if [ ${#raw[@]} -gt 0 ]; then
++      if (( BASH_VERSINFO[0] >= 4 )); then for line in "${raw[@]}"; do low+=("${line,,}"); done
++      else while IFS= read -r line; do low+=("$line"); done < <(printf '%s\n' "${raw[@]}" | tr '[:upper:]' '[:lower:]'); fi
++    fi
++    W=("$sig")
++    for (( i = 0; i < ${#raw[@]}; i++ )); do
++      told_words "${low[$i]:-}" lc
++      [ ${#KW[@]} -ge 2 ] && W+=("${KW[*]}|${raw[$i]}")
++    done
++    mkdir -p "$SI" 2>/dev/null
++    write_file "$cache" 2>/dev/null || true
++  fi
++  [ -f "$cache" ] || return 0
++  shopt -s nocasematch
++  first=1; [ -z "$SAID" ] || each_once "${prompt//[^A-Za-z0-9]/ }"
++  while IFS= read -r line || [ -n "$line" ]; do
++    if [ $first = 1 ]; then first=0; continue; fi
++    [[ $line == *"|"* ]] || continue
++    n=0
++    for k in ${line%%|*}; do if [ -n "$SAID" ]; then [[ $OUT == *" $k"* ]]; else [[ " $prompt" =~ [^[:alnum:]]$k ]]; fi && n=$((n + 1)); done
++    [ $n -ge 2 ] || continue
++    TTN=$((TTN + 1))
++    [ $n -gt $best ] && { best=$n; TT="${line#*|}"; }
++  done < "$cache"
++  shopt -u nocasematch
++  [ -n "$TT" ] && TTN=$((TTN - 1))
++  return 0
++}
++
+ # --- When notes are written
+ related_add() {  # related_add TOPIC WITH NOTE: one line for RNEW, without the small words. The note's own words count as well, so that a request may mix them with the others
+   local LC_ALL=C w own=""
+diff --git a/plugin/hooks/lib/track.sh b/plugin/hooks/lib/track.sh
+index 48c1f11a..806b69e1 100644
+--- a/plugin/hooks/lib/track.sh
++++ b/plugin/hooks/lib/track.sh
+@@ -1,31 +1,11 @@
+ # self-improve helper, one part: the track record of each note: how often it came up, was corrected and was re-checked. si.sh loads it and says for which commands.
+ 
+ # ---------- the track record ----------
+-# The prompt hook adds one line to track.new for a request that notes came up for: the day, the topics it was about, and "=" with a note it quoted.
++# The prompt hook (track_came in related.sh) adds one line to track.new for a request that notes came up for: the day, the topics it was about, and "=" with a note it quoted.
+ # Everything else happens here, at the end of a turn and when a note is changed, taken back or re-checked: the lines go into track.tsv, one line per
+ # note with a count: times it came up, last day, corrections, re-checks, last day, the note's words. A note is known by its words, without its
+ # bracket: a file with another name, a topic that moves out of the session and a new month change nothing, and the same sentence in two places has one
+ # record. A record goes when its note is in no file and in none of the last 100 changes, so it holds no words the notes and the history do not hold.
+-topic_hit() {  # is the request (flat2, words between blanks) about the topic kname: it has its name, or two of its telling words (kwords)? The caller has case switched off
+-  # A word counts with or without a plural s ("postmortem" for the topic postmortems), and once: a keys file written before 0.2.64 may still hold both forms.
+-  local kw khits=0 kdone=" "
+-  [[ $flat2 == *" $kname "* || $flat2 == *" ${kname//-/ } "* || $flat2 == *" ${kname}s "* || $flat2 == *" ${kname%s} "* ]] && return 0
+-  for kw in $kwords; do
+-    [[ $kdone != *" ${kw%s} "* ]] && [[ $flat2 == *" $kw "* || $flat2 == *" ${kw}s "* || $flat2 == *" ${kw%s} "* ]] && { khits=$((khits + 1)); kdone+="${kw%s} "; }
+-  done
+-  [ "$khits" -ge 2 ]
+-}
+-track_came() {  # the end of the prompt hook (its variables): write down what this request was about: came, what the hook has named itself, and the loaded topics. No program is started
+-  read_lines "$SI/track.keys"; [ -n "$flat2" ] || [ "${#L[@]}" = 0 ] || flat_words; shopt -s nocasematch
+-  kwords=" ${L[*]} "; for kname in $flat2 =; do [ "$kname" = "=" ] && L=(); [[ $kwords == *[$' \t-']"${kname%[sS]}"[$' \ts-']* ]] && break; done        # no word of the request is in the file at all: done
+-  for kline in "${L[@]}"; do
+-    kname="${kline%%$'\t'*}"; kwords="${kline#*$'\t'}"
+-    [[ $kname != */* || $cwd/ == "${kname%CLAUDE.local.md}"* ]] && topic_hit || continue        # notes of one repo count there only
+-    [[ $kname == */* ]] || [ -f "$RULES/$kname.md" ] && came+=$'\t'"$kname"        # the file asked for last: a look at one is slow on Windows
+-  done
+-  shopt -u nocasematch
+-  [ -n "$came" ] && [ -d "$SI" ] && is_date "$T" && printf '%s\n' "$T$came" >> "$SI/track.new" 2>/dev/null
+-}
+ TRACK="$SI/track.tsv"
+ NOTE_AWK='
+ function key(l,   r, off, p) {
+diff --git a/plugin/hooks/si.sh b/plugin/hooks/si.sh
+index 1794b7f1..985818d2 100644
+--- a/plugin/hooks/si.sh
++++ b/plugin/hooks/si.sh
+@@ -157,7 +157,7 @@ long_prompt() {  # for mode_prompt: sets prompt for a long paste, without a look
+   # the first bare quote behind one, in the last part of the input, is where a string ends. It is the request if no other
+   # string began before: inside a string a quote never follows a comma or a space, it has a backslash in front.
+   local rest end re='^([^"\\]|\\.)*'
+-  [ "$part" = 6000 ] && [ "${#INPUT}" -gt 100000 ] && [[ ${INPUT:0:8000} =~ \"prompt\"[[:space:]]*:[[:space:]]*\" ]] || return 1
++  [ "$slow" = 1 ] && [ "${#INPUT}" -gt 100000 ] && [[ ${INPUT:0:8000} =~ \"prompt\"[[:space:]]*:[[:space:]]*\" ]] || return 1
+   rest="${INPUT#*"${BASH_REMATCH[0]}"}"
+   [ "${#rest}" -gt 90000 ] || return 1
+   end="${rest:$((${#rest} - 20000))}"; end="${end#* }"
+@@ -505,7 +505,7 @@ sync_kick() {  # sync_kick [start]: notes in step with the user's other computer
+   ( trap '' HUP; bash "$SRC" sync auto < /dev/null > /dev/null 2>&1 & )
+ }
+ case "${1:-}" in
+-  prompt)                          load rules prompt related track ;;
++  prompt)                          load rules prompt related ;;
+   session-start)                   load session-start team layers related note page memory agents track ;;
+   rules)                           load rules ;;
+   subagent)                        load rules ;;
+@@ -538,7 +538,7 @@ case "${1:-}" in
+ esac || { return 3 2>/dev/null || exit 3; }
+ case "${1:-}" in
+   prompt)        read_input
+-                 [[ ${INPUT:0:4000} == *"$EDITS_HEAD"* ]] && load page-edit page memory note history layers related switches own && mode_page_paste && exit 0
++                 [[ ${INPUT:0:4000} == *"$EDITS_HEAD"* ]] && load page-edit page memory note history layers related switches track own && mode_page_paste && exit 0
+                  mode_prompt; exit 0 ;;
+   session-start) mode_session_start; sync_kick start; exit 0 ;;
+   rules)         mode_rules; exit $? ;;
+diff --git a/plugin/hooks/win/si.ps1 b/plugin/hooks/win/si.ps1
+index e5427996..51f23c7d 100644
+--- a/plugin/hooks/win/si.ps1
++++ b/plugin/hooks/win/si.ps1
+@@ -1,12 +1,12 @@
+ # self-improve helper on Windows without Git Bash: the part of ../si.sh that saves, loads and takes back notes, for Windows PowerShell 5.1 and 7.
+-#   si.ps1 rules | session-start | prompt | <app>-start      hooks (JSON on stdin); <app>: another app, which has a file in apps/
+-#   <facts> | si.ps1 note <topic|repo> [...]         the options of si.sh note; also history [N], undo [N], pause|resume <session>
++#   si.ps1 rules | session-start | prompt | page-refresh | <app>-start      hooks (JSON on stdin); <app>: another app, which has a file in apps/
++#   <facts> | si.ps1 note <topic|repo> [...]         the options of si.sh note; also history [N], undo [N], pause|resume <session>, track [topic|repo], checked
+ # Same files, same formats and same answers as the bash script, so either can go on where the other stopped (dev/test_windows.py runs both side by side).
+ # Not here: everything else si.sh does; session-start says so. Texts the two share are read from si.sh. This file is plain ASCII, see find-secret.ps1.
+-try { $null = . "$PSScriptRoot/find-secret.ps1" } catch { }      # gone or broken: Test-Secret says so, and the rest goes on
++if ($args[0] -cne 'prompt') { try { $null = . "$PSScriptRoot/find-secret.ps1" } catch { } }      # gone or broken: Test-Secret says so, and the rest goes on. A request needs nothing of it, and waits
+ $ErrorActionPreference = 'Stop'
+ $cmd = [string]$args[0]
+-$piped = if ($cmd -ceq 'note') { @($input) } else { @() }
++$piped = if ($cmd -cin 'note', 'checked') { @($input) } else { @() }
+ $rest = @($args | Select-Object -Skip 1 | ForEach-Object { [string]$_ })
+ 
+ $H = if ($env:USERPROFILE) { $env:USERPROFILE } else { $env:HOME }
+@@ -275,6 +275,7 @@ function Invoke-Note {
+   try {
+     # the lock may have been waited for: look again at what may have changed since
+     if (-not $off) { $off = Test-Off $sid $dir; if ($off -and -not $asked) { return & $refuse $off } }
++    Track-Write $dir      # what came up until now belongs to the notes as they are now
+     $t = Where-Is $topic; $n = Read-Note $t.file; $k = -1
+     if (-not [IO.File]::Exists($LOG)) { [IO.File]::WriteAllText($LOG, '') }
+     $part = $o.remove + $o.replace
+@@ -302,26 +303,26 @@ function Invoke-Note {
+     if ($o.remove) {
+       $gone = $n.lines[$k]; $n.lines = @(for ($i = 0; $i -lt $n.lines.Count; $i++) { if ($i -ne $k) { $n.lines[$i] } })
+       $left = Put-Note $t $n; $old = Old-Line $gone
+-      Add-History 'remove' $k 0 $topic $old '' $left; Save-History; Add-Log "- $TODAY $($t.name): removed `"$old`""
++      Add-History 'remove' $k 0 $topic $old '' $left; Save-History; Add-Log "- $TODAY $($t.name): removed `"$old`""; Track-Write $dir -Tidy
+       return "Removed: $(Fact $old) -> $($t.shown)" + $(if ($left) { ' (the file held nothing else and is gone)' })
+     }
+     if (-not [IO.File]::Exists($t.file) -and -not $t.repo) { $n.lines = Heading $t.name }
+     $ag = if ($t.repo -and -not (Test-Path -LiteralPath $t.file)) { Get-AgentsMd ($t.file -creplace '/[^/]*\z', '') } else { @{ lines = @(); above = '' } }
+     if ($ag.lines.Count) { $n.lines = @($ag.lines) + '' }
+-    $said = @(); $logged = @(); $from = if ($o.from) { " (from $($o.from))" } else { '' }
++    $said = @(); $logged = @(); $ops = @(); $from = if ($o.from) { " (from $($o.from))" } else { '' }
+     foreach ($l in $new) {
+       $f = Fact $l; $there = $false
+       for ($i = 0; $i -lt $n.lines.Count; $i++) { if ($i -ne $k -and (Test-Fact $n.lines[$i]) -and [string]::Equals((Fact $n.lines[$i]), $f, [StringComparison]::OrdinalIgnoreCase)) { $there = $true } }
+       if ($there) { $said += "Already saved, nothing written: $f -> $($t.shown)"; continue }
+       if ($o.replace) {
+-        $old = Old-Line $n.lines[$k]; $n.lines[$k] = $l
++        $old = Old-Line $n.lines[$k]; $ops = , @(1, $n.lines[$k], $l); $n.lines[$k] = $l
+         $logged += "- $TODAY $($t.name): replaced `"$old`" with `"$l`"$from"; $said += "Saved: $f -> $($t.shown) (replaced: $(Fact $old))"; Add-History 'replace' $k 0 $topic $old $l
+       } else {
+         Add-History 'add' $n.lines.Count 0 $topic '' $l; $n.lines = @($n.lines) + $l
+         $logged += "- $TODAY $($t.name): added `"$f`"$from"; $said += "Saved: $f -> $($t.shown)"
+       }
+     }
+-    if ($logged.Count) { Write-Note $t.file $n.lines $n; Save-History; $logged | ForEach-Object { Add-Log $_ } }
++    if ($logged.Count) { Write-Note $t.file $n.lines $n; Save-History; $logged | ForEach-Object { Add-Log $_ }; if ($ops.Count) { Track-Write $dir $ops } }
+   } finally { Unlock-Notes }
+   $said
+   if ($ag.lines.Count) { "Say so in half a sentence: CLAUDE.local.md is new, and with one Claude Code no longer loads this repo's AGENTS.md by itself. Its first line, $($ag.lines -join ' '), loads it as before." }
+@@ -371,7 +372,7 @@ function Invoke-Undo {
+         return "Not undone: the user told you this line, and in ask mode it goes only when they say so: `"$(Own-Shown $e.new)`" ($($t.shown)). $($script:WHY)"
+       }
+     }
+-    $script:MAX++
++    $script:MAX++; $here = $PWD.ProviderPath.Replace('\', '/'); $ops = @(); Track-Write $here
+     foreach ($i in $ids) {
+       $e = $all[$i]; $t = Where-Is $e.where; $pos = $e.line      # where the line stands now: later changes to the same file have moved it
+       for ($j = $i + 1; $j -lt $all.Count; $j++) {
+@@ -391,6 +392,7 @@ function Invoke-Undo {
+         }
+         'replace' {
+           $n.lines[$k] = $e.old; Write-Note $t.file $n.lines $n; Add-History 'replace' $k $want $e.where $old $e.old
++          $by = -1; $u = $e.undoes; for ($j = $i - 1; $j -ge 0 -and $u; $j--) { if ($all[$j].id -eq $u) { $by = -$by; $u = $all[$j].undoes } }; $ops += , @($by, $e.new, $e.old)      # the correction is taken back; when the change was itself an undo, it counts again
+           $done = "Undone: `"$say`" is `"$(Fact $e.old)`" again -> $($t.shown)"
+         }
+         'remove' {
+@@ -407,7 +409,7 @@ function Invoke-Undo {
+       Add-Log "- $TODAY $($t.name): undid change $want ($say)"
+       $done
+     }
+-    Save-History
++    Save-History; Track-Write $here $ops -Tidy
+   } finally { Unlock-Notes }
+ }
+ function Invoke-Pause([string]$word) {
+@@ -443,34 +445,42 @@ self-improve: this computer has no Git Bash. Where one of its skills says ``bash
+ @'
+ <the fact>
+ '@ | & "$me" note <topic> --session <session id>
+-Only note, history, undo, pause and resume are there. For another command do what the skill says for a computer without bash; if it says nothing, tell the user in one line that this needs Git for Windows (https://git-scm.com/downloads/win). Otherwise do not mention any of this.
++Only note, history, undo, pause, resume, track and checked are there. For another command do what the skill says for a computer without bash; if it says nothing, tell the user in one line that this needs Git for Windows (https://git-scm.com/downloads/win). Otherwise do not mention any of this.
+ "@
+   if ([IO.Directory]::Exists("$SI/fails")) { foreach ($f in [IO.Directory]::GetFiles("$SI/fails")) { if (([DateTime]::UtcNow - [IO.File]::GetLastWriteTimeUtc($f)).TotalDays -ge 8) { try { [IO.File]::Delete($f) } catch { } } } }      # marks of old sessions, as the bash script does
+   $w = Get-Welcome 'This computer has no Git Bash: saving, undo and the check for secrets work, the weekly digest and some other parts need Git for Windows.'
+   if ($w) { $text += "`n`n$w" }
+-  Say $text
++  Say $text; Start-Track
++}
++function Came-Up([string]$m) {      # for the track record: which words of loaded topics the request M has. Which topics that makes is worked out when the turn ends (Topics-Of in track.ps1), so that nobody waits for it; the pattern in track.look is made there too
++  if (-not [IO.File]::Exists("$SI/track.look")) { return }
++  if ($m.Length -gt 40000) { $m = $m.Substring(0, 16000) + ' ' + $m.Substring($m.Length - 16000) }
++  $has = [regex]::Matches($m, [IO.File]::ReadAllText("$SI/track.look")) -join ' . '
++  if ($has) { $l = "$TODAY`t?`t$(Field 'cwd')`t$has`n"; try { [IO.File]::AppendAllText("$SI/track.new", $l) } catch { When-Free { [IO.File]::AppendAllText("$SI/track.new", $l) } } }
+ }
+ function Invoke-Prompt {      # the fixed reminder: what the bash script finds out about a request is not known here
+   Read-Hook; $repo = Off-Repo (Field 'cwd'); $sid = Clean-Id (Field 'session_id')
+   if ($script:HOOK -cmatch ('"prompt"\s*:\s*"' + (Shared 'SENT')) -or $script:HOOK.Contains((Shared 'SENT_END') + '"')) { return }      # sent by Claude Code or another session: no request, and no answer to what was proposed
+-  Mark-Session $sid 0; $yes = ''
++  Mark-Session $sid 0; $yes = ''; $m = [regex]::Match($script:HOOK, '"prompt"\s*:\s*"((?>[^"\\]+|\\.)*)"').Groups[1].Value.Replace('\n', '\n ').Replace([string][char]0x2019, "'")
+   if ($sid -and [IO.Directory]::Exists("$SI/fails")) {      # for Ok-Given in own.ps1: a new message, and whether it is itself a yes ("remember that ..."; the same patterns as in lib/prompt.sh)
+-    $m = [regex]::Match($script:HOOK, '"prompt"\s*:\s*"((?>[^"\\]+|\\.)*)"').Groups[1].Value.Replace('\n', '\n ').Replace([string][char]0x2019, "'"); $s = '[ \t\n\r\f\v]'
++    $s = '[ \t\n\r\f\v]'
+     if ((Setting 'mode' 'auto') -ceq 'ask' -and $m -match "\A$s*((please|pls|ok|okay|also|and)(,|$s)+)*remember($s+this|$s+that)?(:|$s+(we$s+)?(never|always)$s|$s+that$s)" -and
+         $m -notmatch "\A[^.!?]*\?|remember$s+that$s+(one|time|thing|day|bug|issue|problem|error|file|script|command|talk|idea|question|mistake)([^a-z]|\z)|(\A|[^a-z])(today|tonight|tomorrow|this$s+(time|once|week|session)|for$s+now|right$s+now)([^a-z]|\z)") { $yes = "yes`n" }
+     try { [IO.File]::AppendAllText("$SI/fails/$sid.asks", "=`n$yes") } catch { $yes = '' }
+   }
+   if (Test-Paused $sid) { $off = 'saving is paused for this session' } elseif ($repo) { $off = "saving is switched off for this repo ($repo)" } else { $off = '' }
+   if ($off) { Say "self-improve: $off at the user's request. Write nothing to notes, skills, the change log or the state file, and do not bring the plugin up. If the user tells you a fact you would normally save, add the one line ``Not saved: $off.`` and nothing more about it. One exception: if the user explicitly asks you to remember or save something, save that one thing with the note command and its ``--asked`` option, and end with the lines it prints." }
+-  else { Say ((Shared 'FALLBACK_HEAD') + (Shared 'FALLBACK_TAIL') + $(if ($yes) { ' This message asks you to remember something: save that with the capture-knowledge skill ' + (Shared 'ASKED_YES') + '.' }) + (Shared 'SILENCE')) }
++  else { Say ((Shared 'FALLBACK_HEAD') + (Shared 'FALLBACK_TAIL') + $(if ($yes) { ' This message asks you to remember something: save that with the capture-knowledge skill ' + (Shared 'ASKED_YES') + '.' }) + (Shared 'SILENCE')); try { Came-Up $m } catch { } }
+ }
+ 
+ try {
+   if ($cmd -cin 'note', 'undo', 'own-edit') { . "$PSScriptRoot/own.ps1" }
++  if ($cmd -cin 'note', 'undo', 'session-start', 'page-refresh', 'track', 'checked') { . "$PSScriptRoot/track.ps1" }
+   switch -CaseSensitive ($cmd) {
+     'rules' { Say ([IO.File]::ReadAllText("$ROOT/context/standing-rules.md")) }
+     'session-start' { Invoke-SessionStart }
+     'prompt' { Invoke-Prompt }
++    'page-refresh' { Invoke-TurnEnd }      # there is no page here, but a turn ends for the track record too
+     { $_ -cmatch '\A[a-z]+-start\z' -and $_ -cnotin 'session-start', 'agent-start' } { . "$PSScriptRoot/apps/$($cmd -creplace '-start').ps1"; Invoke-AppStart }      # another app, with hooks of its own; agent-start is a command of si.sh
+     'note' { Invoke-Note }
+     'history' { Invoke-History }
+@@ -479,10 +489,11 @@ try {
+     'resume' { Invoke-Pause 'resumed' }
+     'own-edit' { $script:OwnSince = $args[2]; Own-Edit ([string]$args[1]) }      # called by secret-guard.ps1 in ask mode: why the call has to be refused, or ''
+     'try-skill' { "The steps cannot be tried here: that needs Git for Windows. In ask mode show the draft and wait for the user's OK. Then move its folder from ~/.claude/self-improve/drafts/ to ~/.claude/skills/ yourself, and tell the user that no step was tried." }
+-    'checked' { 'Checks are not counted here: that needs Git for Windows. Set the month of the lines Claude found to this one yourself, in their file.' }
++    'track' { Invoke-Track }
++    'checked' { Invoke-Checked }
+     'sync' { 'Notes are not kept in step with other computers here: that needs Git for Windows (https://git-scm.com/downloads/win). Nothing was sent or fetched; what is saved here stays here.'; exit 64 }
+     'stale' { 'No list is made here: that needs Git for Windows. Read the notes yourself: which ran out, name a file or command this repo no longer has, or are contradicted by a newer one?' }
+-    default { "This part of the plugin needs Git for Windows (https://git-scm.com/downloads/win). Here: note, history, undo, pause, resume."; exit 64 }
++    default { "This part of the plugin needs Git for Windows (https://git-scm.com/downloads/win). Here: note, history, undo, pause, resume, track, checked."; exit 64 }
+   }
+ } catch {
+   if ($cmd -cin 'note', 'undo') { $(if ($script:WROTE) { 'The notes were changed, but the save did not finish, so undo may not know this change. Look at the file before you try again, and tell the user in one line: ' } else { 'Nothing changed: ' }) + $_.Exception.Message; exit 1 }
+diff --git a/plugin/hooks/win/track.ps1 b/plugin/hooks/win/track.ps1
+new file mode 100644
+index 00000000..8467837a
+--- /dev/null
++++ b/plugin/hooks/win/track.ps1
+@@ -0,0 +1,169 @@
++# self-improve on Windows without Git Bash: the track record of each note, ../lib/track.sh for PowerShell. si.ps1 loads it for the commands that need it.
++# Same files and same counts: track.new (what came up since the last count), track.tsv (the record), track.keys (the telling words of each topic).
++# Only here: track.look, those words as a pattern for the prompt hook, which writes down what it found of them (Came-Up in si.ps1); such a line has a "?" after its day.
++# Plain ASCII, see find-secret.ps1.
++$TRACK = "$SI/track.tsv"; $TNEW = "$SI/track.new"; $TKEYS = "$SI/track.keys"; $TLOOK = "$SI/track.look"
++
++function Note-Key([string]$l) {      # the words a note is known by: without its "- " and its bracket
++  $l = $l -creplace '^- ', ''; $m = [regex]::Matches($l, '\(20[0-9][0-9]-[0-9][0-9], (told by user|found by Claude)')
++  if ($m.Count) { $l = $l.Substring(0, $m[$m.Count - 1].Index) }
++  return $l.TrimEnd(' ', "`t")
++}
++function Track-Files([string]$dir) {      # every notes file, loaded, waiting or kept in a repo: @{ top = its topic, or its path; path }
++  foreach ($d in $RULES, $COLD) { if ([IO.Directory]::Exists($d)) { foreach ($f in @([IO.Directory]::GetFiles($d, '*.md') | Sort-Object)) { @{ top = [IO.Path]::GetFileNameWithoutExtension($f); path = $f.Replace('\', '/') } } } }
++  $seen = @{}
++  foreach ($d in @(Lines "$SI/repos.list") + $dir.TrimEnd('/')) {
++    $f = "$d/CLAUDE.local.md"; if (-not $d -or -not [IO.File]::Exists($f)) { continue }
++    $k = Norm (Real $f); if (-not $seen[$k]) { $seen[$k] = $true; @{ top = $f; path = $f } }
++  }
++}
++function Rec([string]$t) {      # the record of the note T, a new one when it has none
++  $r = $null; if (-not $script:REC.TryGetValue($t, [ref]$r)) { $r = @{ note = $t; up = 0; last = ''; fixed = 0; checked = 0; when = '' }; $script:REC.Add($t, $r); $script:ORDER.Add($r) }
++  return $r
++}
++function Later([string]$a, [string]$b) { if ([string]::CompareOrdinal($a, $b) -gt 0) { return $a }; return $b }
++function Topics-Of([string]$found, [string]$cwd) {      # the loaded topics that a request with these words is about: it has the topic's name or two of its telling words (topic_hit and track_came in ../lib/related.sh)
++  if ($found.StartsWith(' ', [StringComparison]::Ordinal)) { return }      # an empty match in front: a request to the plugin itself, see Write-Look
++  $flat = " $($found.Replace('.', ' ')) "; $has = New-Object 'Collections.Generic.HashSet[string]' ([StringComparer]::OrdinalIgnoreCase)
++  foreach ($w in $flat.Split(' ')) { if ($has.Add($w) -and $w -match 's\z') { [void]$has.Add($w.Substring(0, $w.Length - 1)) } }      # a word counts with or without a plural s
++  foreach ($l in @(Lines $TKEYS)) {
++    $name, $keys = $l.Split([char]9); if (-not $name) { continue }
++    $repo = $name.Contains('/'); if ($repo -and -not "$cwd/".StartsWith(($name -creplace 'CLAUDE\.local\.md\z', ''), [StringComparison]::OrdinalIgnoreCase)) { continue }      # notes of one repo count there only
++    if (-not ($has.Contains($name) -or $has.Contains(($name -replace 's\z', '')) -or ($name.Contains('-') -and $flat.IndexOf(" $($name.Replace('-', ' ')) ", [StringComparison]::OrdinalIgnoreCase) -ge 0))) {
++      $hits = 0; foreach ($k in ([string]$keys).Split(' ')) { if ($k -and ($has.Contains($k) -or ($k.EndsWith('s') -and $has.Contains($k.Substring(0, $k.Length - 1))))) { $hits++ } }
++      if ($hits -lt 2) { continue }
++    }
++    if ($repo -or [IO.File]::Exists("$RULES/$name.md")) { $name }
++  }
++}
++function Write-Look($lines) {      # one pattern, since each step more costs a request a millisecond. At the start of a request to the plugin itself (the patterns of lib/prompt.sh) it matches nothing at all; then it takes names and telling words, those side by side as one, since a name may be written with blanks
++  $words = @(foreach ($l in $lines) { $name, $keys = $l.Split([char]9); if (-not $name.Contains('/')) { $name; $name.Split('-') }; ([string]$keys).Split(' ') }) | Where-Object { $_ } | Sort-Object -Unique | ForEach-Object { [regex]::Escape($_) -replace 's\z', 's?' }
++  if (-not $words) { if ([IO.File]::Exists($TLOOK)) { [IO.File]::Delete($TLOOK) }; return }
++  $says = [IO.File]::ReadAllText("$ROOT/hooks/lib/prompt.sh"); $self = foreach ($k in 'page', 'plugin') { [regex]::Match($says, "(?m)^SAYS_$k='([^'\n]*)'").Groups[1].Value.Replace('[:space:]', ' \t\n\r\f\v') }
++  $one = "(?:$($words -join '|'))s?(?![a-z0-9_-])"; Write-Note $TLOOK "(?i)\A(?=[\s\S]*?(?:$($self -join '|')))|(?<![a-z0-9_-])$one(?: $one)*" @{ open = $true }
++}
++function Read-Track([string]$dir, [string]$new, $ops) {      # the record with the lines of the file NEW counted in, then the operations: @(1 | -1 | 'check', old line, new line)
++  $script:REC = New-Object 'Collections.Generic.Dictionary[string,object]' ([StringComparer]::Ordinal); $script:ORDER = New-Object Collections.Generic.List[object]; $script:SINCE = ''
++  $first = $true
++  foreach ($l in (Lines $TRACK)) {
++    if ($first) { $first = $false; $script:SINCE = [string]$l.Split(' ')[2]; continue }
++    $x = $l.Split([char[]]"`t", 6); if ($x.Count -lt 6) { continue }
++    $r = Rec $x[5]; $r.up = [int]$x[0]; $r.last = $x[1]; $r.fixed = [int]$x[2]; $r.checked = [int]$x[3]; $r.when = $x[4]
++  }
++  if (-not $script:SINCE) { $script:SINCE = $TODAY }
++  $script:LIVE = New-Object 'Collections.Generic.HashSet[string]' ([StringComparer]::Ordinal); $script:AT = New-Object 'Collections.Generic.Dictionary[string,object]' ([StringComparer]::Ordinal); $script:SEEN_FILES = @()
++  foreach ($f in @(Track-Files $dir)) {
++    $l = @(Lines $f.path); $own = @()
++    if ($l.Count -and ($f.top.Contains('/') -or $l[0].Contains($MARK))) { foreach ($n in $l) { if (Test-Fact $n) { $k = Note-Key $n; [void]$script:LIVE.Add($k); $own += , @($k, $n) } } }
++    if ($script:AT.ContainsKey($f.top)) { $script:AT[$f.top] += $own } else { $script:AT.Add($f.top, $own); $script:SEEN_FILES += $f.top }
++  }
++  foreach ($l in (Lines $new)) {
++    $x = $l.Split([char]9); $once = New-Object 'Collections.Generic.HashSet[string]' ([StringComparer]::Ordinal)
++    foreach ($t in $(if ($x.Count -gt 3 -and $x[1] -ceq '?') { Topics-Of $x[3] $x[2] } else { $x | Select-Object -Skip 1 })) {
++      foreach ($k in $(if ($t.StartsWith('=', [StringComparison]::Ordinal)) { $t.Substring(1) } elseif ($script:AT.ContainsKey($t)) { foreach ($n in $script:AT[$t]) { $n[0] } })) {
++        if ($script:LIVE.Contains($k) -and $once.Add($k)) { $r = Rec $k; $r.up++; $r.last = Later $r.last $x[0] }
++      }
++    }
++  }
++  foreach ($o in $ops) {
++    $a = Note-Key $o[1]
++    if ($o[0] -ceq 'check') { $r = Rec $a; $r.checked++; $r.when = $TODAY; continue }
++    $b = Note-Key $o[2]; $r = Rec $b                      # a correction (1), or one taken back (-1): the record goes on under the new words
++    if ($a -cne $b -and $script:REC.ContainsKey($a)) {
++      $w = Rec $a; foreach ($k in 'up', 'fixed', 'checked') { $r[$k] = [Math]::Max($r[$k], $w[$k]) }; foreach ($k in 'last', 'when') { $r[$k] = Later $r[$k] $w[$k] }
++      if (-not $script:LIVE.Contains($a)) { $w.up = $w.fixed = $w.checked = 0 }
++    }
++    $r.fixed = [Math]::Max($r.fixed + $o[0], 0)
++  }
++}
++function Track-Write([string]$dir, $ops = @(), [switch]$Tidy) {      # count what came up since the last time, then the operations; Tidy only lets go of notes that are gone. The caller holds the note lock. A record that cannot be kept never stops a save
++  $old = "$SI/track.old"; $moved = $false
++  try {
++    $came = [IO.File]::Exists($TNEW) -and (New-Object IO.FileInfo $TNEW).Length
++    if (-not ($came -or $ops.Count -or ($Tidy -and [IO.File]::Exists($TRACK)))) { return }
++    [IO.File]::Delete($old); if ($came) { When-Free { [IO.File]::Move($TNEW, $old) }; $moved = $true }      # out of the way first: a request that comes now starts a new file
++    Read-Track $dir $old $ops
++    $keep = New-Object 'Collections.Generic.HashSet[string]' ([StringComparer]::Ordinal); foreach ($l in (Lines $HIST)) { if ($l -cmatch '^[-+]- ') { [void]$keep.Add((Note-Key $l.Substring(1))) } }
++    $was = $script:WROTE
++    Write-Note $TRACK (@("# since $($script:SINCE)") + @(foreach ($r in $script:ORDER) { if (($script:LIVE.Contains($r.note) -or $keep.Contains($r.note)) -and $r.up + $r.fixed + $r.checked -gt 0) { "$($r.up)`t$($r.last)`t$($r.fixed)`t$($r.checked)`t$($r.when)`t$($r.note)" } }))
++    $moved = $false; $script:WROTE = $was; [IO.File]::Delete($old)
++  } catch { if ($moved) { try { [IO.File]::AppendAllText($TNEW, [IO.File]::ReadAllText($old), $UTF8); [IO.File]::Delete($old) } catch { } } }
++}
++function Track-Keys([string]$dir) {      # up to ten telling words of each topic that is loaded, for the next request; topic_keys in ../lib/layers.sh
++  $stop = [regex]::Match([IO.File]::ReadAllText("$ROOT/hooks/lib/layers.sh"), "(?m)^STOP_WORDS='([^']*)'").Groups[1].Value; $out = @()
++  $was = @(Lines $TKEYS); $when = [IO.File]::GetLastWriteTimeUtc($TKEYS); $again = $false      # only a file that changed is read again
++  foreach ($f in @(Track-Files $dir)) {
++    if ($f.path.StartsWith("$COLD/", [StringComparison]::OrdinalIgnoreCase) -or $f.top -cmatch '^(self-improve-.*|(working-style|conventions|about-me)(-notes)?)$') { continue }
++    if ([IO.File]::GetLastWriteTimeUtc($f.path) -lt $when) { $same = @($was | Where-Object { $_.StartsWith("$($f.top)`t", [StringComparison]::Ordinal) }); if ($same.Count) { $out += $same[0]; continue } }
++    $l = @(Lines $f.path); if (-not $l.Count -or -not ($f.top.Contains('/') -or $l[0].Contains($MARK))) { continue }
++    $again = $true; $seen = " $($f.top) $($f.top.Replace('-', ' ')) "; $keys = @(); $facts = 0
++    foreach ($n in $l) {
++      if (-not (Test-Fact $n)) { continue }
++      $facts++; $picked = 0
++      foreach ($w in ((Fact $n) -creplace '[^A-Za-z0-9_]', ' ').ToLowerInvariant().Split([char[]]' ', [StringSplitOptions]::RemoveEmptyEntries)) {
++        if ($w.Length -lt 4 -or $w -cmatch '^[0-9_]+$' -or $stop.Contains(" $w ") -or $seen.Contains(" $w ") -or $seen.Contains(" ${w}s ") -or $seen.Contains(" $($w -creplace 's\z', '') ")) { continue }
++        $seen += "$w "; $keys += $w; $picked++; if ($picked -ge 3) { break }
++      }
++    }
++    if ($facts) { $out += "$($f.top)`t" + (@($keys | Select-Object -First 10) -join ' ') }
++  }
++  if ($again -or ($out -join "`n") -cne ($was -join "`n")) { Write-Note $TKEYS $out; Write-Look $out } elseif ($out.Count -and -not [IO.File]::Exists($TLOOK)) { Write-Look $out }      # also with the same words: its date says which files were read
++}
++
++# ---------- commands ----------
++function Top-Of([string]$dir) {      # the repo's folder, or DIR itself
++  $p = $dir; while ($p -and -not (Test-Path -LiteralPath "$p/.git")) { $p = ([string][IO.Path]::GetDirectoryName($p)).Replace('\', '/').TrimEnd('/') }
++  if ($p) { return $p }; return $dir
++}
++function Invoke-Track {      # track [topic|repo] [dir]: each note as it stands in its file, with its record; reads only
++  $want = ([string]$rest[0]) -creplace '\.md\z', ''; $dir = $(if ($rest[1]) { $rest[1] } else { $PWD.ProviderPath }).Replace('\', '/').TrimEnd('/')
++  if ($want -ceq 'repo') { $dir = Top-Of $dir; $want = "$dir/CLAUDE.local.md" }
++  Read-Track $dir $TNEW @(); $times = { param($n) "$n time" + $(if ($n -ne 1) { 's' }) }
++  "Track record since $($script:SINCE). Came up: in requests that name the topic or two of its telling words."
++  foreach ($t in $script:SEEN_FILES) {
++    if (-not $script:AT[$t].Count -or ($want -and $want -cne $t)) { continue }
++    "`n[$t" + $(if (-not $t.Contains('/')) { '.md' }) + ']'
++    foreach ($n in $script:AT[$t]) {
++      $r = $null; $o = @(if ($t -cmatch '^(working-style|conventions|about-me)(-notes)?$') { 'holds for every request' })
++      if ($script:REC.TryGetValue($n[0], [ref]$r)) {
++        if ($r.up) { $o += "came up $(& $times $r.up), last $($r.last)" }; if ($r.fixed) { $o += "corrected $(& $times $r.fixed)" }; if ($r.checked) { $o += "re-checked $(& $times $r.checked), last $($r.when)" }
++      }
++      "$($n[1]) [" + $(if ($o.Count) { $o -join '; ' } else { 'has not come up yet' }) + ']'
++    }
++  }
++}
++function Invoke-Checked {      # checked [dir]: the notes piped in, one per line as they stand in their files, were compared with the repo just now and still hold
++  $give = @(); foreach ($l in (($piped | ForEach-Object { [string]$_ }) -join "`n").Split([char]10)) { $k = Note-Key ($l -creplace '^\ufeff', '').TrimEnd("`r"); if ($k -and $give -cnotcontains $k) { $give += $k } }
++  if (-not $give.Count) { return 'Nothing noted: pipe in the notes that still hold, one per line.' }
++  $dir = Top-Of $(if ($rest[0]) { $rest[0] } else { $PWD.ProviderPath }).Replace('\', '/').TrimEnd('/'); $hit = @()
++  if (-not (Lock-Notes)) { return 'Nothing noted: another session is writing notes and did not finish. Try again.' }
++  try {
++    foreach ($f in @(Track-Files $dir)) {
++      $n = Read-Note $f.path; $changed = $false; if (-not $n.lines.Count -or -not ($f.top.Contains('/') -or $n.lines[0].Contains($MARK))) { continue }
++      for ($i = 0; $i -lt $n.lines.Count; $i++) {
++        if (-not (Test-Fact $n.lines[$i])) { continue }
++        $k = Note-Key $n.lines[$i]; if ($give -cnotcontains $k) { continue }
++        if ($hit -cnotcontains $k) { $hit += $k }
++        if ($n.lines[$i].Substring(2 + $k.Length) -cmatch '^(\s*\()20[0-9][0-9]-[0-9][0-9](, found by Claude.*)$') {      # the month of a found line says when it was last true; that of a told line when it was told
++          $new = "- $k$($Matches[1])$($TODAY.Substring(0, 7))$($Matches[2])"; if ($new -cne $n.lines[$i]) { $n.lines[$i] = $new; $changed = $true }
++        }
++      }
++      if ($changed) { Write-Note $f.path $n.lines $n }
++    }
++    Track-Write $dir @(foreach ($k in $hit) { , @('check', $k, '') })
++  } finally { Unlock-Notes }
++  "Noted as re-checked: $($hit.Count) of $($give.Count)."
++  foreach ($k in $give) { if ($hit -cnotcontains $k) { "Not in the notes in these words: $k" } }
++}
++function Invoke-TurnEnd {      # the end of a turn, which nobody waits for: what came up is counted before a file can be renamed or edited by hand
++  Read-Hook; if ($script:HOOK.Contains('"agent_id"') -or -not [IO.Directory]::Exists($SI)) { return }
++  $dir = $(if ($env:CLAUDE_PROJECT_DIR) { $env:CLAUDE_PROJECT_DIR } else { Field 'cwd' }).Replace('\', '/')
++  if ([IO.File]::Exists($TNEW) -and (Lock-Notes)) { try { Track-Write $dir } finally { Unlock-Notes } }
++  Track-Keys $dir
++}
++function Start-Track {      # at a session's start: the telling words, and a day with no topic, so that the end of the first turn lets go of notes that are gone
++  if (-not [IO.Directory]::Exists($SI)) { return }
++  $dir = $(if ($env:CLAUDE_PROJECT_DIR) { $env:CLAUDE_PROJECT_DIR } else { Field 'cwd' }).Replace('\', '/')
++  if ([IO.File]::Exists($TNEW) -and (Lock-Notes)) { try { Track-Write $dir } finally { Unlock-Notes } }      # what the last turn did not come to, while the words are still those it was asked with
++  Track-Keys $dir; if ([IO.File]::Exists($TRACK)) { [IO.File]::AppendAllText($TNEW, "$TODAY`n") }
++}

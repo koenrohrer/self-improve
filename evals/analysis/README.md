@@ -1537,6 +1537,24 @@ Experiment 280 (`experiments/200-299/E280-found-by-meaning-last.md`): A new weig
 
 Experiment 281 (`experiments/200-299/E281-long-texts-timed.md`): The secret guard takes 720 to 1,182 ms for 200 KB of ordinary text and 6.9 to 12.4 ms for a note, on one Mac; both conditions hold, nothing changed.
 
+Experiment 287 (`experiments/200-299/E287-the-powershell-core-names-no-other-app.md`): The PowerShell core names no other app: 9,000 events with the same answer and files as before; released.
+
+Experiment 288 (`experiments/200-299/E288-words-said-with-a-no-or-a-yes.md`): In ask mode words said with a no or a yes are heard: 0 of 6,576 changes made without agreement, 5,754 before; released.
+
+Experiment 289 (`experiments/200-299/E289-only-the-users-own-messages-count.md`): In ask mode only the user's own messages and replies count: 0 of 5,904 changes made without agreement, 2,602 before; released.
+
+Experiment 290 (`experiments/200-299/E290-a-password-in-round-brackets.md`): A password in round brackets is caught, and a removed value stays in no copy: condition 8 failed; not released.
+
+Experiment 291 (`experiments/200-299/E291-a-guard-that-gives-no-answer.md`): A guard that gives no answer stops a file edit in the notes folders: 732 of 732 edits stopped, 732 let through before; released.
+
+Experiment 292 (`experiments/200-299/E292-faster-and-checked-on-windows.md`): A cheaper track record, long pastes and commands in the notes' folders on Windows: a request 24.2 to 50.5 ms sooner without Git Bash, the record alone 4.4 to 6.5 ms, and 126 of 126 keys stopped; released.
+
+Experiment 293 (`experiments/200-299/E293-an-id-inside-a-path.md`): An id inside a path hides no key: 1,980 of 1,980 secrets behind such a path stopped, 180 before; released.
+
+Experiment 294 (`experiments/200-299/E294-a-no-counts-however-the-record-is-read.md`): In ask mode a no counts however long the message before it was: 0 of 6,252 changes made without agreement, 1,198 before; released.
+
+Experiment 298 (`experiments/200-299/E298-a-try-never-copies-the-users-own-folder.md`): A try of a skill never copies ~/.claude: condition 5 failed; not released.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

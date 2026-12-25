@@ -134,10 +134,16 @@ FAKE = {
     "sixteen hex digits, before a word": "the deploy token is 9f3a77c1" "e2b4d605-checkout",
     "sixteen hex digits, behind words": "access key: staging-gateway-9f3a77c1" "e2b4d605",
     "24 hex digits, behind long words": "The API key of the shop is nightly-export-worker-9f3a77c1e2b4" "d6058a1c7e39",
+    # an id that is a piece of a path, a file name, an option or a longer name says nothing about the value (experiment 293)
+    **{f"behind {n}": f"{x} " + V32 for n, x in {"a path with an id in it": "in /srv/ab3_id_9/app the token:", "a file name with an id in it": "`config/9id6.yml` holds the token:", "a folder named id": "/srv/id/app has the password:",
+                                                 "an address with an id": "https://x.example/id/3 with the token", "an option that is an id": "deploy --my-id 5 'token:", "a longer name with an id in it": "ab3_id_9 has the token:"}.items()},
     **UNSEEN,
 }
 
 SAFE = {
+    # an id of its own still covers what follows, with a path or an option beside it (experiment 293)
+    **{f"an id, {n}": x.replace("{u}", "3f2a9c1e-7b4d-4e8a-9c2f-1a2b3c4d5e6f") for n, x in {"and a path with an id in it": "Request id returned by /v1/apps/{id}/start when the old API key was revoked: {u}", "and an option": "The trace id of deploy --run-id 5 when the token expired: {u}",
+                                                                                          "in quotes": "The 'tenant id' the credential scanner reports into: {u}", "as a name": "client_id = portal of the token service {u}"}.items()},
     "plain fact": "- All LLM calls go through the Portkey gateway; never call providers directly (2026-12, told by user)",
     "env var name": "- The key lives in PORTKEY_API_KEY, the base URL in PORTKEY_BASE_URL (2026-12, told by user)",
     "env var name after a label": "api key: PORTKEY_API_KEY_PRODUCTION_V2",
@@ -293,6 +299,9 @@ def main():
         ("the change log", 2, payload("Edit", file_path="/home/kr/.claude/self-improve/log.md", old_string="", new_string=f"- 2026-12-08 portkey.md: removed '{note}'"), {}, key),
         ("the state file, safe", 0, payload("Write", file_path="/home/kr/.claude/rules/self-improve-state.md", content=SAFE["state file"]), {}, None),
         ("Bash appends a key to a rules file", 2, payload("Bash", command=f"echo '{note}' >> ~/.claude/rules/portkey.md", description="save note"), {}, key),
+        *[(f"a command with a path that holds an id: {c[:58]}", 2, payload(tool, command=c.replace("{v}", V32)), {}, V32) for tool, c in (
+            ("PowerShell", r"Set-Content 'C:\Users\kr\.claude\rules\ab3_id_9.md' 'token: {v}'"), ("PowerShell", "Set-Content -Path \"$HOME/.claude/rules/9id6/x.md\" -Value \"the token is {v}\""),
+            ("Bash", "python3 -c \"open('/home/kr/.claude/rules/my-id.md','a').write('token: {v}')\""), ("Bash", "cd ~/.claude/rules && ./put --uuid 5 'password: {v}' x.md"))],
         ("Bash heredoc into a rules file", 2, payload("Bash", command=f"cat > \"$HOME/.claude/rules/portkey.md\" <<'EOF'\n# Portkey\n{note}\nEOF"), {}, key),
         ("PowerShell appends a key", 2, payload("PowerShell", command=f"Add-Content -Path \"$env:USERPROFILE\\.claude\\rules\\portkey.md\" -Value '{note}'"), {}, key),
         ("Bash reads a rules file", 0, payload("Bash", command="cat ~/.claude/rules/portkey.md && grep -c told ~/.claude/rules/*.md"), {}, None),
