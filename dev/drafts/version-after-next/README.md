@@ -1,6 +1,6 @@
 # The version after the next one: what is joined
 
-Begun on 2026-12-25 on `koen/project-thread-gzlx75`. It will be 0.2.138. It stands on 0.2.137 (`79b41ee1`) and holds the patches of 313, 312 and 317 and nothing else; two lines were put together by hand, the list of variables in `mode_try_skill` and the parts that `try-skill` loads. 312, 313 and 317 were counted on a base that still held 295 and 299, which are not in 0.2.137. A part goes in only when its own deciding run has passed. 0.2.138 waits for 319 and 323, because the faults they repair are in the released 0.2.137; what has not passed by then waits for a later version.
+Begun on 2026-12-25 on `koen/project-thread-gzlx75`. It will be 0.2.138. It stands on 0.2.137 (`79b41ee1`) and holds the patches of 313, 312, 317 and 319 and nothing else; two lines were put together by hand, the list of variables in `mode_try_skill` and the parts that `try-skill` loads. 312, 313 and 317 were counted on a base that still held 295 and 299, which are not in 0.2.137. A part goes in only when its own deciding run has passed. 0.2.138 waits for 319 and 323, because the faults they repair are in the released 0.2.137; what has not passed by then waits for a later version.
 
 0.2.137 came to `main` as one commit. To merge it, the state it was made from (`a80379d2`) was given to git as the common base; an ordinary merge reports conflicts in 29 files that are none.
 
@@ -11,7 +11,7 @@ Begun on 2026-12-25 on `koen/project-thread-gzlx75`. It will be 0.2.138. It stan
 | 308, 322 (rows 74, 75) | a faster secret check on text full of quotes; a trial that was cut off says so | `hooks/secret-guard.sh`, `hooks/si.sh`, `hooks/lib/try.sh`, `skills/skill-upkeep/SKILL.md` | its deciding run did not pass: one of its new tests used a command that the old bash of a Mac does not know. A second attempt is planned as 322; not joined |
 | 314, 317 (row 76) | the trial of a new skill keeps right skills | `hooks/lib/try.sh`, `hooks/lib/try-commit.sh`, `hooks/win/try.ps1`, `hooks/si.sh` | passed in 317, joined (`cc52b5de`). 314 had failed on material that did not fit; 317 ran the same commit in 12 sessions: 11 made a skill, 11 needed. The release thread judges it again. The changelog has to say that in half of the sessions the commit was left untried, because of the word "open" (row 79) |
 | 318 (row 79) | a word in quotes is no program in the trial of a new skill | `hooks/lib/try.sh`, `hooks/win/try.ps1` | withdrawn before its count, not joined; reasons in `dev/drafts/quoted-words/plan.md` at `615d7317`. Row 79 stays open, and the changelog keeps the sentence on commits left untried |
-| 319 | faults and low-risk cuts from the audit of the code, two of them holes in the secret guard | not known yet, the guard among them | being made, not joined. Overlaps with 308 (the guard) and 318 (the trial) |
+| 319 (row 81) | two holes in the secret guard, and the faults and low-risk cuts from the audit of the code | `hooks/secret-guard.sh`, `hooks/win/find-secret.ps1`, `hooks/si.sh`, 17 files in `hooks/lib/`, the notes page | passed, joined (`e886a7ce`, counted as `ffcbc94b`). Closest value: a prompt took 4.4 ms longer on one of three Macs, 5 allowed. Texts: `dev/drafts/slop-bugs/texts.md` |
 | 323 | the trial of a new skill no longer writes into the real repository when a linked git worktree lies inside the project | the code that tries new skills | being made, not joined; 0.2.138 waits for it |
 
 ## Where the parts meet
@@ -22,7 +22,7 @@ Begun on 2026-12-25 on `koen/project-thread-gzlx75`. It will be 0.2.138. It stan
 
 ## Tried on GitHub's Linux, Mac and Windows
 
-313, 312 and 317 on the released 0.2.137, commit `65251440`, run 51844466700: 58 of 59 jobs passed. `docs` failed over the number of script checks in the changelog, which is written at the release. When 319, 323 or 322 is joined, all of it has to run again.
+313, 312 and 317 on the released 0.2.137, commit `65251440`, run 51844466700: 58 of 59 jobs passed. `docs` failed over the number of script checks in the changelog, which is written at the release. With 319 the plugin is exactly the one that was counted for it, `ffcbc94b`, on which 60 of 61 jobs passed (run 51846435114, `docs` for the same reason). When 323 or 322 is joined, all of it has to run again.
 
 ## Tried here, on Linux, with the older base
 

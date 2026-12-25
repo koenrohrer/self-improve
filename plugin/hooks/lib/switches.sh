@@ -58,9 +58,9 @@ mode_repo() {  # mode_repo off|on [DIR]
   [ -n "$dir" ] && [ ! -d "$dir" ] && dir=""   # not a folder (a session id, say): the switch is for the repo the command runs in
   repo_root "$dir"
   load_settings
-  norm "$R"; local want="$N" line keep=() found=0 re='^[[:space:]]*-?[[:space:]]*no_save:[[:space:]]*(.*'"$INK"')[[:space:]]*$'
+  norm "$R"; local want="$N" line keep=() found=0
   for line in "${SET[@]}"; do
-    if [[ $line =~ $re ]]; then
+    if [[ $line =~ $NO_SAVE ]]; then
       norm "${BASH_REMATCH[1]}"
       if [ "$N" = "$want" ]; then found=1; [ "$1" = on ] && continue; fi
     fi
@@ -69,7 +69,9 @@ mode_repo() {  # mode_repo off|on [DIR]
   [ "$1" = off ] && [ "$found" = 0 ] && keep+=("no_save: $R")
   mkdir -p "$SI" 2>/dev/null
   if { for line in "${keep[@]}"; do printf '%s\n' "$line"; done; } > "$SETTINGS.tmp.$$" 2>/dev/null && mv -f "$SETTINGS.tmp.$$" "$SETTINGS" 2>/dev/null; then
-    if [ "$1" = off ]; then echo "Saving is off in this repo ($R). Say \"save in this repo again\" to undo."
+    load_settings
+    if [ "$1" = on ] && repo_off "$R"; then echo "Saving is still off in this repo ($R): it is switched off for $OFF_REPO, and this repo is in that folder. To switch it back on for all of that folder: repo-on \"$OFF_REPO\"."
+    elif [ "$1" = off ]; then echo "Saving is off in this repo ($R). Say \"save in this repo again\" to undo."
     elif [ "$found" = 1 ]; then echo "Saving is back on in this repo ($R)."
     else echo "Saving was not off in this repo ($R)."; fi
   else

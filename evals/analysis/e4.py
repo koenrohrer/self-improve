@@ -7,7 +7,6 @@ import re
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "harness"))
 from ledgers import show  # noqa: E402
 from e1 import mcnemar  # noqa: E402

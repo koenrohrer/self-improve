@@ -9,7 +9,6 @@ import sys
 from collections import defaultdict
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "harness"))
 from ledgers import show  # noqa: E402
 import sim  # noqa: E402
@@ -28,7 +27,7 @@ def arm(rnd):
         rec = json.loads(raw)
         if rec.get("event") == "result":
             at_turn[(rec["sid"], int(rec["turn"]))] = rec.get("checks") or []
-    hand = (json.loads(HAND.read_text()) if HAND.exists() else {}).get(rnd, {})
+    hand = json.loads(HAND.read_text()).get(rnd, {})
     keep, none = {}, {}
     for s in R.SESS:
         for i, t in enumerate(s["turns"], 1):

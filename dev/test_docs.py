@@ -5,7 +5,7 @@ A release that changes the plugin and leaves a doc behind fails here: the versio
 newest entry, the experiment record, the evals page and the README's counts all have to agree.
 
 Two checks draw pictures and need tools of their own. Where one is missing, the check is named as left out, and the exit code is 3, never 0."""
-import json, re, subprocess, sys
+import json, re, shutil, subprocess, sys, tempfile
 from importlib.util import find_spec
 from pathlib import Path
 
@@ -64,25 +64,23 @@ for name, text in (("changelog", cl), ("roadmap", road), ("analysis README", ana
     gone = [k for k in recent if not re.search(rf"[Ee]xperiments? {k}\b|[Ee]xperiments? \d+ (?:and|to) {k}\b", text)]
     ok(f"{name}: every experiment since 89 is named", not gone, gone)
 
-# counts in words, as the README and the evals page give them
-ONES = "one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split()
-TENS = "twenty thirty forty fifty sixty seventy eighty ninety".split()
-def words(k):
-    if k < 20: return ONES[k - 1]
-    if k >= 200: return str(k)
-    if k < 100: return TENS[k // 10 - 2] + ("-" + ONES[k % 10 - 1] if k % 10 else "")
-    return "a hundred" + (" and " + words(k - 100) if k > 100 else "")
-ok("README: the number of controlled experiments", f"{words(n)} controlled experiments" in T("README.md"), words(n))
+# the counts that the README and the evals page give
+ok("README: the number of controlled experiments", f"{n} controlled experiments" in T("README.md"), n)
 ev = T("evals/README.md")
-ok("evals README: the number of experiments", re.search(rf"(?i)\b{re.escape(words(n))} experiments,", ev), words(n))
+ok("evals README: the number of experiments", re.search(rf"(?i)\b{n} experiments,", ev), n)
 
-# the evals page is what its builder makes from the data
+# the evals page is what its builder makes from the data; it is built in a copy, so that a stale page or index here is not put right unseen
 if not lacks("evals README and experiments page rebuilt from the data", pip("matplotlib")):
-    before = {p: (ROOT / p).read_bytes() for p in ("evals/README.md", "evals/experiments.html")}
-    built = subprocess.run([sys.executable, str(ROOT / "evals/build.py")], capture_output=True, text=True, cwd=ROOT)
-    same = all((ROOT / p).read_bytes() == b for p, b in before.items())
-    for p, b in before.items(): (ROOT / p).write_bytes(b)
-    ok("evals README and experiments page: rebuilding them from the data changes nothing", built.returncode == 0 and same, built.stderr[-300:])
+    with tempfile.TemporaryDirectory() as tmp:
+        copy = Path(shutil.copytree(ROOT, Path(tmp) / "repo", symlinks=True, ignore=shutil.ignore_patterns(".git", "node_modules", "__pycache__")))
+        built = subprocess.run([sys.executable, str(copy / "evals/build.py")], capture_output=True, text=True, cwd=copy)
+        stale = [p for p in ("evals/README.md", "evals/experiments.html", "evals/analysis/experiments/README.md") if (copy / p).read_bytes() != (ROOT / p).read_bytes()]
+    ok("evals README, experiments page and index: rebuilding them from the data changes nothing", built.returncode == 0 and not stale, f"{stale} {built.stderr[-300:]}")
+
+# evals/guard/explain.py refuses what it cannot finish before it starts on the lines
+def explain(*a): return subprocess.run([sys.executable, "-I", str(ROOT / "evals/guard/explain.py"), "no-such-folder", *a], capture_output=True, text=True)
+bare, newer = explain("--old", "HEAD", "--new", "HEAD"), explain("--old", "HEAD", "--new", "HEAD", "--out", "no-such-folder")
+ok("explain.py: without --out, or with a guard that its switches do not fit, it stops before it decides any line", "--out" in bare.stderr and "does not fit" in newer.stderr and not bare.stdout + newer.stdout, bare.stderr + newer.stderr + newer.stdout)
 
 # every number on the experiments page is the repo's
 site = subprocess.run([sys.executable, str(ROOT / "dev/test_experiments_page.py")], capture_output=True, text=True)
@@ -91,6 +89,11 @@ ok("experiments page: every number is the repo's", site.returncode == 0, (site.s
 # the script that waits for GitHub's checks stops when it should
 waits = subprocess.run([sys.executable, str(ROOT / "dev/test_ci.py")], capture_output=True, text=True)
 ok("dev/ci.py: stops at the first failure, and passes nothing that did not pass", waits.returncode == 0, (waits.stdout + waits.stderr)[-300:])
+
+# each machine takes another part of the test files; together they leave none out
+jobs = re.sub(r"(?m)(^| )#.*$", "", T(".github/workflows/checks.yml"))
+unrun = [p.name for p in sorted((ROOT / "dev").glob("test_*.py")) if not re.search(rf"\b{p.stem}\b", jobs) and f'"dev/{p.name}")' not in T("dev/test_docs.py")]
+ok("GitHub's checks: every test file in dev/ is run by a job or by this file", not unrun, unrun)
 
 # the README's pictures are what their script draws from the repo as it is, and every picture it shows exists
 if not lacks("README pictures", pip("fontTools"), pip("brotli", "brotlicffi"), ((ROOT / "dev/node_modules/@fontsource").exists(), "the typefaces (npm install in dev)")):

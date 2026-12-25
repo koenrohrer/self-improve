@@ -147,7 +147,7 @@ mode_note() {
   fi
 
   # the file
-  local f shown name title topic=""
+  local f shown name topic=""
   shopt -s nocasematch
   if [[ $where == repo ]]; then
     shopt -u nocasematch

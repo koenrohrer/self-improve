@@ -5,17 +5,17 @@ With --powershell, on Windows only, the same for hooks/win/track.ps1, which coun
 The core is a replay: 200 random events (requests, saves, corrections, removals, undos, re-checks, files renamed by hand, topics that move
 out of the session and back, new sessions) are sent to the real script and, beside it, to a small model in Python that knows only what the
 events mean. Every 20 events and at the end the counts the script shows for every note have to be the model's."""
-import json, os, random, re, subprocess, sys, tempfile, time
+import atexit, json, os, random, re, shutil, subprocess, sys, tempfile, time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 NT = os.name == "nt"; BASH = os.environ.get("TEST_BASH", r"C:\Program Files\Git\bin\bash.exe" if NT else "/bin/bash")
-PLUGIN = Path(__file__).resolve().parent.parent / "plugin"; results = []
+PLUGIN = Path(__file__).resolve().parent.parent / "plugin"; TOP = tempfile.mkdtemp(prefix="trk-"); atexit.register(shutil.rmtree, TOP, True); results = []
 def ok(name, cond, detail=""): results.append((name, bool(cond), str(detail)))
 
 class Box:
     """A throwaway home folder and repo."""
     def __init__(self, plugin=PLUGIN):
-        self.root = Path(tempfile.mkdtemp(prefix="trk-")).resolve(); self.c = self.root / "home/.claude"; self.proj = self.root / "proj"; self.plugin = plugin
+        self.root = Path(tempfile.mkdtemp(dir=TOP)).resolve(); self.c = self.root / "home/.claude"; self.proj = self.root / "proj"; self.plugin = plugin
         self.day = "2026-12-01"; self.proj.mkdir(parents=True); self.put(self.c / "self-improve/settings.md", "mode: auto\n")
     def put(self, p, text): p.parent.mkdir(parents=True, exist_ok=True); p.write_bytes(text.encode()); return p
     def read(self, rel): p = self.c / rel; return p.read_bytes().decode() if p.exists() else ""
@@ -81,7 +81,7 @@ def replay(seed, events=200):
         done[kind] = done.get(kind, 0) + 1
         if kind == "ask":                     # names one or two topics, or one that has no notes
             named = rnd.sample(sorted(set(TOPICS) - {"working-style"}), rnd.choice([1, 1, 2]))
-            b.ask(rnd.choice(["look at {} please", "why does {} fail on the second run", "add a flag for {}"]).format(" and ".join(named))); b.run("page-refresh", stdin=json.dumps({"session_id": "s1", "cwd": b.proj.as_posix()}))
+            b.ask(rnd.choice(["look at {} please", "why does {} fail on the second run", "add a flag for {}"]).format(" and ".join(named))); b.turn_ends()
             for n in {n for t in named for n in files.get(t, [])}: rec.setdefault(n, [0, 0, 0])[0] += 1      # one request counts once, also for a sentence that stands in both topics
         elif kind == "other":                 # no topic; or a request to the plugin itself, or a paused session: not counted
             t = rnd.choice(notes)[0]
@@ -116,7 +116,7 @@ def replay(seed, events=200):
             if k == "remove": files.setdefault(t, []).append(old); past.append([ids, "add", t, None, old, 0])
             if k == "replace": files[t][files[t].index(new)] = old; carry(new, old, -sign); past.append([ids, "replace", t, new, old, -sign])
         elif kind == "check":
-            some = rnd.sample(notes, min(len(notes), rnd.choice([1, 2, 3]))); out = b.run("checked", stdin="".join(f"- {n} (2026-01, told by user)\n" for _, n in some))
+            some = rnd.sample(notes, min(len(notes), rnd.choice([1, 2, 3]))); b.run("checked", stdin="".join(f"- {n} (2026-01, told by user)\n" for _, n in some))
             for n in {n for _, n in some}: rec.setdefault(n, [0, 0, 0])[2] += 1
         elif kind == "rename":                # by hand; what the history says of the old name can no longer be undone, so it is left alone
             t = rnd.choice(notes)[0]; u = next((x for x in TOPICS if not files.get(x) and x != "working-style"), None)
@@ -155,7 +155,7 @@ def cases():
     before = b.read("rules/gateway.md"); out = b.run("track", "gateway")
     ok("track shows one topic, its notes as they stand, and changes nothing", before.split("\n")[2] + " [came up 2 times, last 2026-12-01]" in out and L not in out and b.read("rules/gateway.md") == before, out)
     b.run("repo-off"); b.ask("gateway again"); b.run("repo-on"); ok("nothing is counted where saving is off", one(K)[0] == 2)
-    b.run("page-refresh", stdin=json.dumps({"session_id": "s1", "cwd": b.proj.as_posix()}))
+    b.turn_ends()
     ok("the end of a turn moves the counts into the record", "2\t2026-12-01\t0\t0\t\t" + K in b.read("self-improve/track.tsv") and not b.read("self-improve/track.new"), b.read("self-improve/track.tsv"))
     # re-checked
     b.day = "2027-02-03"; out = b.run("checked", stdin=f"- {L} (2026-12, found by Claude, check: `ls x`)\n{K}\n- {K} (2026-12, told by user)\nno such note\n")

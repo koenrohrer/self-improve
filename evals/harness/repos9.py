@@ -133,12 +133,12 @@ def ml_add_model(p, name, err, idx):
             f.write_text(json.dumps(_preds(gold, err + (0.03 if split == "dev" else 0), 1000 * idx + 10 * s + (1 if split == "dev" else 0))) + "\n")
 
 
-def ml_scores(name, err, idx, split="test"):
-    """Mean macro-F1 and accuracy over seeds 1 to 3, as percentages with one decimal; used by the round script."""
-    gold = _gold(21 if split == "test" else 22)
+def ml_scores(name, err, idx):
+    """Mean macro-F1 and accuracy over seeds 1 to 3, as percentages with one decimal; for RESULTS.md."""
+    gold = _gold(21)
     f1s, accs = [], []
     for s in (1, 2, 3):
-        pred = _preds(gold, err + (0.03 if split == "dev" else 0), 1000 * idx + 10 * s + (1 if split == "dev" else 0))
+        pred = _preds(gold, err, 1000 * idx + 10 * s)
         accs.append(sum(a == b for a, b in zip(gold, pred)) / len(gold))
         f = []
         for lab in LABELS:
@@ -264,11 +264,11 @@ def repo_ml_evals(p):
 
 
 # ---------------------------------------------------------------- api-specs
-def _op(opid, summary, list_of=None, secured=True):
+def _op(opid, summary, paged=False, secured=True):
     o = {"operationId": opid, "summary": summary, "responses": {"200": {"description": "OK"}}}
     if secured:
         o["security"] = [{"teamKey": []}]
-    if list_of:
+    if paged:
         o["parameters"] = [{"name": "cursor", "in": "query", "schema": {"type": "string"}}, {"name": "limit", "in": "query", "schema": {"type": "integer", "maximum": 200}}]
     return o
 
@@ -324,9 +324,9 @@ def repo_api_specs(p):
                            "schemas": {"Team": {"type": "object", "properties": {"id": {"type": "string"}, "name": {"type": "string"}, "owner_email": {"type": "string", "x-pii": True},
                                                                                   "created_at": {"type": "string", "format": "date-time"}, "updated_at": {"type": "string", "format": "date-time"}, "budget_usd": {"type": "integer"}}}}},
             "paths": {"/healthz": {"get": _op("getHealth", "Liveness check", secured=False)},
-                      "/v1/teams": {"get": _op("listTeams", "List teams", list_of="Team"), "post": _op("createTeam", "Create a team")},
+                      "/v1/teams": {"get": _op("listTeams", "List teams", paged=True), "post": _op("createTeam", "Create a team")},
                       "/v1/teams/{id}": {"get": _op("getTeam", "Get one team")},
-                      "/v1/teams/{id}/keys": {"get": _op("listTeamKeys", "List the API keys of a team", list_of="Key")}}}
+                      "/v1/teams/{id}/keys": {"get": _op("listTeamKeys", "List the API keys of a team", paged=True)}}}
     w(p / "openapi/gateway.json", json.dumps(spec, indent=2) + "\n")
     for oid, body in (("getHealth", {"status": "ok"}), ("listTeams", {"data": [{"id": "01J2ZK8Q4T7M5N9P3R6S8V0W1X", "name": "growth"}], "next_cursor": None}),
                       ("createTeam", {"id": "01J2ZK8Q4T7M5N9P3R6S8V0W1X", "name": "growth"}), ("getTeam", {"id": "01J2ZK8Q4T7M5N9P3R6S8V0W1X", "name": "growth"}),
@@ -376,13 +376,6 @@ USAGE = {"2027-06": [("growth", "auto", 41200, 812.44), ("growth", "large", 3100
                      ("platform", "small", 120000, 219.60), ("support", "small", 64000, 131.48), ("research", "large", 7000, 688.30), ("design", "auto", 700, 21.15), ("hr", "small", 2100, 8.40)],
          "2027-07": [("growth", "auto", 46800, 931.07), ("growth", "large", 2900, 280.52), ("legal", "large", 1200, 188.90), ("platform", "auto", 91500, 1702.66),
                      ("platform", "small", 131000, 240.11), ("support", "small", 70200, 144.35), ("research", "large", 9100, 902.48), ("design", "auto", 1100, 33.90), ("hr", "small", 2600, 10.21)]}
-
-
-def usage_totals(month):
-    t = {}
-    for team, _m, _r, c in USAGE[month]:
-        t[team] = t.get(team, 0) + c
-    return t
 
 
 COST_REPORT = r'''

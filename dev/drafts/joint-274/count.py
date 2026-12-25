@@ -8,7 +8,7 @@ GUARD = "eb502b66"     # 279: the plugin with the narrowed guard, side/guard-1
 BEFORE = "c3a62280"    # 280: the stack without its change
 BASE = "e5c3b271"      # side/stack-135c: BEFORE and 280's change, so main and every change; the jobs of the checks run on it
 OLD = "17fce3e7"       # 278: the two scripts of its control
-PIECES = {      # draft: its folder in dev/drafts at the commit "at"; None: the folder notice/ beside this script. names: what stands in for the number there
+PIECES = {      # draft: its folder in dev/drafts at the commit "at"; None: E278-set, beside its plan. names: what stands in for the number there
     274: dict(draft="lock-cd", at="1ebb7eb2", r="ddf8f833", v="cf6ccfc0", seeds="8714 8715 8716", names=["e53-"], default="8711 8712 8713"),
     275: dict(draft="dialog-answers", at="1ebb7eb2", r="cf6ccfc0", v="e99386be", seeds="8724 8725 8726", names=["e6-"], default="8721 8722 8723"),
     276: dict(draft="dialog-reply", at="cf0b6621", r="e99386be", v="17fce3e7", seeds="8741 8742 8743", names=["eNNN-"], default="8741 8742 8743"),
@@ -22,7 +22,7 @@ HERE = Path(__file__).resolve().parent; FILES = ("run.yml", "judge.py", "judge.m
 def git(*a, at=HERE.parents[2]):
     p = subprocess.run(["git", "-c", "core.fsmonitor=false", "-c", "core.hooksPath=/dev/null", *a], cwd=at, capture_output=True); assert p.returncode == 0, (a, p.stderr.decode()[-300:]); return p
 def files(p):
-    if not p["at"]: return {f.name: f.read_text(encoding="utf-8") for f in (HERE / p["draft"]).iterdir() if f.name in FILES}
+    if not p["at"]: return {f.name: f.read_text(encoding="utf-8") for f in (HERE.parents[2] / "evals/analysis/experiments/200-299/E278-set").iterdir() if f.name in FILES}
     names = git("ls-tree", "--name-only", f"{p['at']}:dev/drafts/{p['draft']}").stdout.decode().split(); return {f: git("show", f"{p['at']}:dev/drafts/{p['draft']}/{f}").stdout.decode() for f in names if f in FILES}
 def filled(n, p):
     """The draft's files with the real number, commits and seeds. A repaired one is taken from beside the plan."""

@@ -126,8 +126,7 @@ def known():
     src = (REPO / "dev/test_si.py").read_text(encoding="utf-8"); words = []; env = {"SI": "/p/hooks/si.sh", "H9": f"/h/.claude/projects/-proj/{ID9}.jsonl", "R9": f"~/.claude/projects/-proj/{ID9}.jsonl", "P9": "~/.claude/projects/-proj", "ID9": ID9}
     for n in ast.walk(ast.parse(src)):
         if isinstance(n, ast.For) and isinstance(n.target, (ast.Name, ast.Tuple)) and "words" in ast.unparse(n.target) and "own lines" in ast.unparse(n):
-            try: words += [(w, None) if isinstance(w, str) else (w[0], w[1] if isinstance(w[1], str) else w[0]) for w in ast.literal_eval(n.iter)]
-            except ValueError: pass
+            words += [(w, None) if isinstance(w, str) else (w[0], w[1] if isinstance(w[1], str) else w[0]) for w in ast.literal_eval(n.iter)]
     for l in src.split("\n"):
         if re.match(r"(SHELL|RECORD)_(NO|YES) |G = ", l): exec(l if l.rstrip().endswith("]") or l.startswith("G = ") else src[src.index(l):].split("]\n")[0] + "]", env)
     return words, env["SHELL_NO"] + env["SHELL_YES"], env["RECORD_NO"], env["RECORD_YES"]
@@ -302,8 +301,7 @@ def verdicts(what, lines, tmp, turns=False):
         s = tmp / "b.sh"; src = tg.GUARD.read_bytes().split(b"\nself_test() {")[0]
         if turns: src = src.replace(b"//[0-9]/d}", b"//[0-9]/0}").replace(b"//ld/", b"//l0/").replace(b"//dl/", b"//0l/").replace(b"//Ud/", b"//U0/").replace(b"//dU/", b"//0U/").replace(b'[ "${#p}" -ge 16 ] && return 1; continue; fi', b'[ "${#p}" -ge 16 ] && return 1; fi')      # see both()
         s.write_bytes(src + b"""
-while IFS= read -r line; do SECONDS=0; unescape "$line"; find_in_parts "$OUT"
-  if [ -z "$KIND" ]; then case $line in *\\\\u003[cCeE]*) LT="<"; GT=">"; unescape "$line"; LT=""; GT=""; find_in_parts "$OUT" ;; esac; fi
+while IFS= read -r line; do SECONDS=0; find_in_escaped "$line"
   printf '%s\\n' "$KIND"; done < "$1" > "$2"
 """)
         r = subprocess.run([tg.BASH, s.as_posix(), f.as_posix(), o.as_posix()], capture_output=True)
@@ -469,6 +467,8 @@ def alone():
                                 "function Age-Of($f) { if (-not $script:first) { return [IO.File]::GetLastWriteTimeUtc($f) }; $script:first = $false; [IO.File]::Delete($f); $a = [IO.File]::GetLastWriteTimeUtc($f); [IO.File]::WriteAllText($f, 'the third'); $a }; "
                                 "Lock-Notes; [IO.File]::ReadAllText(\"$SI/note.lock\"); [IO.File]::SetLastWriteTimeUtc(\"$SI/note.lock\", [DateTime]::UtcNow.AddMinutes(-2)); Lock-Notes; Unlock-Notes", env, proj)
         ok(P + "a lock that has just been given back is not an old one, and an old one is taken over", out.split() == ["False", "the", "third", "True"] and not err, (out, err))
+        rc, out, err = tool(sh, lock_ % "" + "[void][IO.Directory]::CreateDirectory(\"$SI/note.lock\"); [IO.Directory]::SetLastWriteTimeUtc(\"$SI/note.lock\", [DateTime]::UtcNow.AddMinutes(-2)); Lock-Notes; [IO.File]::Exists(\"$SI/note.lock\"); Unlock-Notes", env, proj)
+        ok(P + "an old lock that is a folder, as 0.2.112 and before made it, is taken over", out.split() == ["True", "True"] and not err, (out, err))
         # one session waits, and the one that has the lock gives it back and wants it again at once, five times over: the one that waited is next
         rc, out, err = tool(sh, lock_ % "" + "$said = [Collections.ArrayList]::Synchronized((New-Object Collections.ArrayList)); $other = \"param(`$said, `$SI) `$RULES = `$SI`n\" + ((Get-Item function:When-Free, function:Lock-Notes, function:Next-Turn, function:Unlock-Notes | ForEach-Object { \"function $($_.Name) { $($_.Definition) }\" }) -join \"`n\") + \"`nif (Lock-Notes) { [void]`$said.Add('waited'); Unlock-Notes }\"; "
                                 "foreach ($i in 1..5) { [void](Lock-Notes); $p = [PowerShell]::Create().AddScript($other).AddArgument($said).AddArgument($SI); $a = $p.BeginInvoke(); [Threading.Thread]::Sleep(700); Unlock-Notes; if (Lock-Notes) { [void]$said.Add('again') }; Unlock-Notes; [void]$p.EndInvoke($a) }; $said -join ' '", env, proj)
@@ -518,9 +518,12 @@ def alone():
         t0 = time.time(); code, rc, out, err = guard(sh, W_(tg.RULES, "password: <a1b2> " * 120000), env); slow["a text too long to check"] = round(time.time() - t0, 1); ok(P + "guard, a text that takes too long is refused in time", code == 2 and "too long to be checked" in out and time.time() - t0 < 25, (out[:200], err, slow))
         (C / "self-improve/settings.md").write_bytes(b"- secret_guard: off\r\n"); code, rc, out, err = guard(sh, W_(tg.RULES, key), env); ok(P + "guard, the user's off switch", code == 0 and rc == 0 and not out, out + err); 
         (C / "self-improve/settings.md").write_bytes("secret_guard:\u00a0off\n".encode()); code, rc, out, err = guard(sh, W_(tg.RULES, key), env); ok(P + "guard, an off switch that bash would not take", code == 2, out + err)
+        for name, body, want in tg.SWITCH: (C / "self-improve/settings.md").write_bytes(body); code, rc, out, err = guard(sh, W_(tg.RULES, key), env); ok(P + f"guard, the off switch, {name}: wanted {want}, got {code}", code == want and rc == 0, out + err)
         with open(C / "self-improve/settings.md", "wb") as held:
             import msvcrt; held.write(b"secret_guard: off\n" * 9); held.flush(); held.seek(0); msvcrt.locking(held.fileno(), msvcrt.LK_NBLCK, 99); code, rc, out, err = guard(sh, W_(tg.RULES, key), env); ok(P + "guard, settings that cannot be read leave it on", code == 2 and rc == 0, out + err); held.seek(0); msvcrt.locking(held.fileno(), msvcrt.LK_UNLCK, 99)
         (C / "self-improve/settings.md").write_bytes(b"mode: auto\n")
+        for text, want in ((tg.TYPED["password, a typed \\n"], False), (tg.UNTYPED["a path in the home folder"].lstrip("- "), True)): rc, out, err = si(sh, plug, env, proj, "note", "typed", facts=text); ok(P + f"note, a typed backslash and n: wanted saved {want}", out.startswith("Saved") == want and ("looks like it contains" in out) != want and not err, out + err)
+        (C / "rules/typed.md").unlink(missing_ok=True)
         rc, out, err = tool(sh, "& " + q(str(plug / "hooks/win/secret-guard.ps1")) + " --self-test", env); ok(P + "guard, its self-test", re.fullmatch(r"secret guard self-test: ok \(1\d cases\)", out.strip()), out + err)
         ts = sorted((lambda t0: (guard(sh, W_(tg.RULES, "- a plain fact"), env), time.time() - t0)[1])(time.time()) for _ in range(5)); tp = sorted((lambda t0: (say("UserPromptSubmit", prompt="x"), time.time() - t0)[1])(time.time()) for _ in range(5))
         COUNT[P + "ms"] = {"guard": round(ts[2] * 1000), "prompt": round(tp[2] * 1000), "longest text": max(slow.values())}
@@ -539,10 +542,14 @@ def alone():
         for what, k, there in (("where scripts are blocked", {"policy": "Restricted"}, plug), ("with the guard gone", {}, t / "nowhere"), ("with an empty guard", {}, quiet / "empty"), ("with a guard that lost its last part", {}, quiet / "cut")):
             got = {(h["onFailure"], hook(sh, h["command"], {"tool_name": "Write"}, {**env, "CLAUDE_PLUGIN_ROOT": str(there)}, proj, **k)[0]) for g in HOOKS["PreToolUse"] for h in g["hooks"]}; ok(P + what + " an edit in the notes folders or of a CLAUDE.local.md is stopped, and nothing else", {w for w, _ in got} == {"block", "continue"} and all(rc != (0 if w == "block" else 2) for w, rc in got), got)
             got = {h["if"]: hook(sh, h["command"], W_(proj.as_posix() + "/CLAUDE.local.md", "- a plain fact"), {**env, "CLAUDE_PLUGIN_ROOT": str(there)}, proj, **k)[0] for g in HOOKS["PreToolUse"] for h in g["hooks"] if h.get("if") in ("Edit(//**/CLAUDE.local.md)", "Write(//**/CLAUDE.local.md)")}; ok(P + what + " the two entries for a CLAUDE.local.md stop the edit", len(got) == 2 and all(rc not in (0, 2) for rc in got.values()), got)
+        # the notes page: a topic that is not always loaded is on it too, and the limit is read as every other script reads it
+        (C / "self-improve/notes").mkdir(exist_ok=True); (C / "self-improve/notes/depot.md").write_bytes(b"<!-- managed by self-improve -->\n# Depot\n- the depot closes early (2026-12, told by user)\n"); (C / "self-improve/settings.md").write_bytes(b"mode: ask\n- cap: 40\n")
+        rc, out, err = tool(sh, "& " + q(str(plug / "skills/notes-page/scripts/notes-page.ps1")) + " -Quiet", env, proj); page = (read("self-improve/notes.html") or b"").decode()
+        ok(P + "the notes page shows a topic from self-improve/notes", rc == 0 and not err and page.count('"name":"depot"') == 1 and "- the depot closes early (" in page, (rc, out, err)); ok(P + "the notes page takes a limit written as a list item", '"cap":40,' in page, re.findall(r'"cap":\d+', page))
         shutil.rmtree(t, ignore_errors=True)
         rc, out, err = tool(sh, "Set-StrictMode -Version Latest; . " + q(str(PLUGIN / "hooks/win/find-secret.ps1")) + "; 'all there'", env_for(Path.home(), PLUGIN)); ok(P + "no pattern is built from a name that does not exist", out.strip() == "all there" and not err, out + err)
     src = "".join(f.read_text(encoding="utf-8") for f in (PLUGIN / "hooks").rglob("*") if f.is_file()); ok("nothing changes the execution policy", "Set-ExecutionPolicy" not in src)
-    ok("the PowerShell scripts are plain ASCII", all(f.read_bytes().isascii() for f in (PLUGIN / "hooks/win").glob("*.ps1")))
+    ok("the PowerShell scripts are plain ASCII", all(f.read_bytes().isascii() for f in (PLUGIN / "hooks/win").rglob("*.ps1")))
 
 # ---- a program that somebody put into a repo under the name of one that the plugin starts. cmd.exe, and Windows' own search, look into the current folder first
 NAMES = "powershell pwsh cmd bash sh git explorer taskkill cygpath conhost awk sed grep cat find sort head tail tr cut mkdir mktemp mv cp rm date stat touch uname sleep xargs wmic".split()
@@ -568,7 +575,7 @@ def planted():
     for d in dirs if look else ():
         at = "~/.claude/rules" if d == C / "rules" else d.relative_to(repo).as_posix() if d != repo else "the repo itself"
         r = subprocess.run([look["command"], *look["args"]], input=json.dumps({**tg.payload("PowerShell", command=f"'{key}' > a.md"), "cwd": str(d)}).encode(), capture_output=True, env=env, cwd=d); got = started(d)
-        ok(f"the look at the folder starts no planted program in {at}", not got, got); ok(f"and the guard answers in {at}", d == repo or b'"permissionDecision":"deny"' in r.stdout, (r.stdout, r.stderr))
+        ok(f"the look at the folder starts no planted program in {at}", not got, got); ok(f"and the guard {'is not started' if d == repo else 'answers'} in {at}", (b'"permissionDecision":"deny"' in r.stdout) == (d != repo), (r.stdout, r.stderr))
     data = lambda ev, d: json.dumps({"session_id": "s-1", "cwd": str(d), "hook_event_name": ev.split()[0], "prompt": "remember that we squash", "source": "startup", **tg.payload("Write", file_path=str(C / "rules/z.md"), content=f"token {key}")})
     for d in (dirs[0], repo):
         at = "the repo itself" if d == repo else ".claude/rules"

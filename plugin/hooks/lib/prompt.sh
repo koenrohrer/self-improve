@@ -7,6 +7,7 @@ SAYS_pause='^[[:space:]]*(pause|unpause|resume)[[:space:].!]*$|(pause|unpause|re
 SAYS_plugin='^[[:space:]]*/|self-improve|skill|undo|save[[:space:]]automatically|keep[[:space:]]asking|(auto|ask)[[:space:]]mode|resume[[:space:]]saving|my[[:space:]]notes|notes[[:space:]]page|have[[:space:]]you[[:space:]]saved|did[[:space:]]you[[:space:]]learn|learn[[:space:]]from[[:space:]](our|my|the|these)[[:space:]](code[[:space:]])?(reviews?|prs?|pull[[:space:]-]requests?|review[[:space:]]comments)|learn[[:space:]](this|the)[[:space:]]repo|reviewers[[:space:]]keep|you[[:space:]]learned|weekly[[:space:]]digest|secret[[:space:]]guard|(remove|delete|forget|drop|correct|update|change)[[:space:]]+(the|that|this|my|your)[[:space:]]+(saved[[:space:]]+)?(note|notes|rule)([^a-z]|$)|forget[[:space:]]+that|look[[:space:]]back[[:space:]](over|at|on)|what[[:space:]](did|have)[[:space:]]you[[:space:]](miss|missed)'
 SAYS_undo='^[[:space:]]*((please|pls|ok|okay|no|actually)[,[:space:]]+)*undo([[:space:]]+(that|it|this|the[[:space:]]last[[:space:]](one|change|thing)))?[[:space:].!]*$'
 SAYS_wrong='^[[:space:]]*(no|nope|incorrect|wrong)[,.![:space:]]|use[[:space:]].{1,30}[[:space:]]not[[:space:]]|^[[:space:]]*[^[:space:]]+[[:space:]]not[[:space:]]|[[:space:]]not[[:space:]]+-'
+# The last three of this one: a rule that opens with "every ..." or "each ...", a list of the form "no file names, no ticket numbers", a format given as "for the weekly numbers: ..."
 SAYS_rule='(^|[^a-z])(fyi|heads[[:space:]-]?up|remember|note[[:space:]]that|so[[:space:]]you[[:space:]]know|for[[:space:]]the[[:space:]]record|for[[:space:]]reference|keep[[:space:]]in[[:space:]]mind|one[[:space:]]more[[:space:]]thing|by[[:space:]]the[[:space:]]way|btw|from[[:space:]]now[[:space:]]on|going[[:space:]]forward|in[[:space:]]future|for[[:space:]]the[[:space:]]future|next[[:space:]]time|by[[:space:]]convention|the[[:space:]]convention|our[[:space:]](team|company|org|convention|standard|policy|process|rule)|company[[:space:]](policy|standard)|save[[:space:]](that|this|it)|we[[:space:]](always|never|usually|normally|only|use|don.?t|do[[:space:]]not|prefer|tag|name|call|keep|store|route|deploy|ship|have[[:space:]]to|must)|always[[:space:]]use|never[[:space:]]use|(is|are)[[:space:]](named|called|kept|stored)|go(es)?[[:space:]]through|that.?s[[:space:]](wrong|not[[:space:]]right|incorrect)|actually,?[[:space:]]+(we|it.?s|that.?s|no|use)[[:space:]]|i[[:space:]]prefer|i.?d[[:space:]]rather|i[[:space:]]want[[:space:]]you[[:space:]]to|tell[[:space:]]me[[:space:]]when|are[[:space:]]now[[:space:]]|is[[:space:]]now[[:space:]](named|called|kept|stored|in|at|on)|no[[:space:]]longer|that.?s[[:space:]]our|ha(s|ve)[[:space:]]to[[:space:]]be|(names?|naming)[[:space:]](are|is|follow|use|must|should|convention)|in[[:space:]](kebab|snake|camel|pascal)[[:space:]-]?case|(every|each|all|any)[[:space:]]+([a-z0-9_-]+[[:space:]]+){1,3}(needs?|must|gets?|has[[:space:]]to|have[[:space:]]to|should|requires?)[[:space:]]|(every|each)[[:space:]]+[a-z_-]+[[:space:]]+[a-z]{2,}s[[:space:]]|should[[:space:]]be[[:space:]].{1,60}[[:space:]]not[[:space:]]|now,?[[:space:]]not[[:space:]]|,[[:space:]]not[[:space:]](a|an|the|in|on|at|by)[[:space:]])|^[[:space:]]*(every|each)[[:space:]]|(^|[^a-z])no[[:space:]]+[a-z-]+([[:space:]]+[a-z-]+)?,[[:space:]]+no[[:space:]]+[a-z]|^[[:space:]]*for[[:space:]]+(the|our|all|every)[[:space:]]+[^:?]{1,40}:[[:space:]]'
 SAYS_mine='(^|[^a-z])i(.m|[[:space:]]+am)?[[:space:]]+((really|strongly|absolutely|firmly|generally|usually|normally|mostly|always|strictly|personally|just|also|much|definitely|have|do)[[:space:]]+)*(prefer|dislike|hate|loathe|detest|avoid|refuse|like|love|use|work|keep|read|write|review|can.?t[[:space:]]stand|cannot[[:space:]]stand|(not|don.?t|never|only|always)[[:space:]]+(like|enjoy|eat|drink|use|wear|watch|buy|read|play)|not[[:space:]]+(a[[:space:]]+fan|interested|comfortable)|allergic|vegan|vegetarian|([a-z-]+[[:space:]]+)?colou?r.?blind|dyslexic|(an?|no)[[:space:]]+([a-z]+[[:space:]]+)?(aversion|allergy|intolerance|phobia|fear|preference|interest|sensitivity|objection)|follow[[:space:]]+an?[[:space:]])([^a-z]|$)'
 SAYS_once='(^|[^a-z])(this[[:space:]]+(one|time|once|pr|report|file|change)|for[[:space:]]+(now|today|this[[:space:]]+(one|time|pr|report|task|ticket|file|change))|just[[:space:]]+(this[[:space:]]+)?once|today|right[[:space:]]+now|here)([^a-z]|$)'
@@ -23,6 +24,7 @@ SAYS_state='(^|[^a-z])(is|are|was|were|isn.?t|aren.?t|has|have|moved|goes|go|mea
 SAYS_we='(^|[^a-z])we[[:space:]]+[a-z-]+[[:space:]]'
 SAYS_weplan='(^|[^a-z])we[[:space:]]+(need[[:space:]]+to|should|could|can|can.?t|will|won.?t|are|were|was|had|just|got|still|might|may|did|didn.?t|have|haven.?t|also|then|now)[[:space:]]'
 SAYS_again='(^|[^a-z])(again|same[[:space:]](as|for|thing|way)|as[[:space:]]before|like[[:space:]](last|before)|once[[:space:]]more|another[[:space:]]one|as[[:space:]]well|also[[:space:]]for|ditto|likewise)([^a-z]|$)|[[:space:]]too[[:space:].!]*$'
+ASKS='what|which|who|whose|where|when|why|how|is|are|was|were|does|do|did|should'      # the words that open a question; what one place knows besides, such as "can", stands there
 says() {  # says NAME: does the request (prompt) say it
   local re="SAYS_$1"
   if [ -n "$SAID" ]; then [[ $SAID == *" $1 "* ]]; else [[ $prompt =~ ${!re} ]]; fi
@@ -138,8 +140,6 @@ mode_prompt() {
   [[ $INPUT == *'"prompt"'* ]] || unread=1                                 # could not read the request: play safe
   # the user states a fact, a convention or a correction
   if says rule || [[ $prompt =~ \<[a-z][a-z0-9_-]*\>[^[:space:]]*\<[a-z][a-z0-9_-]*\> ]]; then
-    # the last three: a rule that opens with "every ..." or "each ...", a list of the form "no file names, no ticket
-    # numbers", and a format given as "for the weekly numbers: ..."
     fact=1; stated=1
   fi
   # The user says what they themselves prefer, dislike, avoid or cannot have ("I prefer written material over
@@ -162,18 +162,15 @@ mode_prompt() {
      && ! says now; then
     own=2; stated=1
   fi
-  if [ "$stated" = 1 ] && says asks && [[ $prompt =~ ^[[:space:]]*(what|which|who|whose|where|when|why|how|is|are|was|were|does|do|did|should|can|could|would|will|have|has)[[:space:]] ]] \
+  if [ "$stated" = 1 ] && says asks && [[ $prompt =~ ^[[:space:]]*(${ASKS}|can|could|would|will|have|has)[[:space:]] ]] \
      && ! says fyi; then
     fact=0; stated=0; own=0
   fi
-  # For experiments: the line for a standing instruction on every prompt, whatever its words.
-  [ "${SELF_IMPROVE_FORCE_CUE:-}" = how ] && { own=2; stated=1; }
   # The wide test (fact_cues: wide, or auto on a small model): any plain statement counts. A statement is a
   # request that is not a question, does not open with an instruction ("add", "run", "fix" ...) and says that
   # something is, has, goes, moved, expires and so on ("the growth review moved to tuesdays, so ...").
   if [ "$stated" = 0 ] && [ "$unread" = 0 ]; then
     setting fact_cues auto
-    case "${SELF_IMPROVE_FACT_CUES:-}" in wide|normal) V="$SELF_IMPROVE_FACT_CUES" ;; esac      # for experiments: the setting, without a line in the settings file
     if [[ $V == wide ]] || { [[ $V != normal ]] && [ -n "$sid" ] && [ -f "$SI/sessions/$sid.small" ]; }; then
       local lead='^[[:space:]]*((and|so|ok|okay|now|then|also|but|please|pls|just|hey|hi|thanks|great|good|nice|yes|no|sure)[,.![:space:]]+)*'
       # "the build is red again", "the db is under maintenance this afternoon", "dynatrace is showing a spike":
@@ -183,12 +180,12 @@ mode_prompt() {
       # "release notes are for customers", "test fixtures are kept in tests/data": the first word could be an
       # instruction, but a noun phrase followed by is/are/has is a statement
       if [ "$moment" = 0 ] && ! says asks && [[ $prompt =~ ${lead}[a-z0-9-]+[[:space:]]+[a-z0-9-]+([[:space:]]+[a-z0-9-]+)?[[:space:]]+(is|are|was|were|has|have|isn.?t|aren.?t|starts?|ends?|needs?|goes|runs|happens?|gets?|means?|owns?|must)[[:space:]] ]] \
-         && [[ ! $prompt =~ ${lead}(what|which|who|whose|where|when|why|how|is|are|was|were|does|do|did|should|can|could|would|will|have|has)[[:space:]] ]] \
+         && [[ ! $prompt =~ ${lead}(${ASKS}|can|could|would|will|have|has)[[:space:]] ]] \
          && [[ ! $prompt =~ ${lead}[a-z-]+[[:space:]]+(the|a|an|that|if|whether|it|this|these|those|my|our|your|all|every|each|for|to|in|on|up|out|me|us|them|what|which|how|why|where|when)[[:space:]] ]]; then
         fact=1; stated=1
       fi
       if [ "$stated" = 0 ] && [ "$moment" = 0 ] && ! says asks \
-         && [[ ! $prompt =~ ^[[:space:]]*((and|so|ok|okay|now|then|also|but|please|pls|just|hey|hi|thanks|great|good|nice|yes|no|sure)[,.![:space:]]+)*(what|which|who|whose|where|when|why|how|is|are|was|were|does|do|did|should|can|could|would|will|have|has|show|list|explain|tell|describe|read|print|summari[sz]e|find|search|look|compare|count|see|open|add|run|rerun|fix|write|rewrite|create|make|update|change|remove|delete|review|prepare|upgrade|check|scale|roll|deploy|leave|take|put|set|get|give|let|lets|let.s|format|rename|move|clean|test|build|install|bump|backfill|undo|forget|stop|pause|resume|save|start|use|try|help|go|close|commit|push|pull|merge|generate|convert|refactor|implement|debug|document|draft|translate|plan|estimate|sort|filter|group|calculate|compute|plot|export|import|load|migrate|rotate|renew|restart|kill|enable|disable|turn|switch|keep|drop|skip|ignore|revert|restore|apply|send|post|call|query|select|insert|ship|release|publish|hotfix|provision|onboard|verify|validate|lint|analy[sz]e|investigate|figure|work|continue|do|finish|redo|retry|wrap|split|extract|inline|replace|swap|bring|pick|choose|answer|reply|respond|i[[:space:]]+(need|want|would)|i.d[[:space:]]+like|we[[:space:]]+need[[:space:]]+to)([^a-z]|$) ]] \
+         && [[ ! $prompt =~ ${lead}(${ASKS}|can|could|would|will|have|has|show|list|explain|tell|describe|read|print|summari[sz]e|find|search|look|compare|count|see|open|add|run|rerun|fix|write|rewrite|create|make|update|change|remove|delete|review|prepare|upgrade|check|scale|roll|deploy|leave|take|put|set|get|give|let|lets|let.s|format|rename|move|clean|test|build|install|bump|backfill|undo|forget|stop|pause|resume|save|start|use|try|help|go|close|commit|push|pull|merge|generate|convert|refactor|implement|debug|document|draft|translate|plan|estimate|sort|filter|group|calculate|compute|plot|export|import|load|migrate|rotate|renew|restart|kill|enable|disable|turn|switch|keep|drop|skip|ignore|revert|restore|apply|send|post|call|query|select|insert|ship|release|publish|hotfix|provision|onboard|verify|validate|lint|analy[sz]e|investigate|figure|work|continue|do|finish|redo|retry|wrap|split|extract|inline|replace|swap|bring|pick|choose|answer|reply|respond|i[[:space:]]+(need|want|would)|i.d[[:space:]]+like|we[[:space:]]+need[[:space:]]+to)([^a-z]|$) ]] \
          && says state; then
         fact=1; stated=1
       fi
@@ -206,24 +203,23 @@ mode_prompt() {
   # A named procedure, asked for tersely as an instruction ("release alpha 0.3.0", "now deploy
   # staging"). The hook notes it itself, so Claude has nothing to do the first time; a second
   # request then finds the line and becomes a skill. Questions and statements are not noted.
-  local words=() stem="" line2 f covered=0 known=0 flat
+  local words=() stem="" line2 f covered=0 known=0 flat repo="${cwd%/}"; repo="${repo##*/}"
   set -f; words=($prompt); set +f
   if [ "${#words[@]}" -le 10 ] && [[ ! $prompt =~ \?[[:space:]]*$ && ! $prompt =~ (^|[[:space:]])(so|because|notes?|skills?)([[:space:]:,.!]|$) && ! $prompt =~ (^|[[:space:]])--[a-z] ]] && [[ ! $prompt =~ [[:space:]](it|this|that|them)[[:space:].!?]*$ ]] && [[ $prompt =~ ^[[:space:]]*((please|pls|now|ok|okay|then|and|just|go|lets|let.?s|run|do|start|cut|make|create|prepare|a|an|the|new|another)[[:space:]]+){0,3}(release|deploy|deployment|ship|publish|roll[[:space:]-]?back|roll[[:space:]-]?out|hotfix|migrate|migration|bump|backport|cherry.?pick|rotate|provision|onboard|upgrade|promote|backfill|fail.?over|cut.?over|restore|back[[:space:]-]?up|renew|revoke|decommission|retire|archive|offboard|drain|scale|resync|reindex|rebuild|restart|redeploy|snapshot|purge|tear[[:space:]-]?down|spin[[:space:]-]?up|replay|reprocess|rebalance|cordon|uncordon)([[:space:]]|$) ]]; then
     proc=1
     stem="${BASH_REMATCH[3]}"; stem="${stem//[ -]/}"; stem="${stem:0:6}"
     if [ -n "$sid" ] && [ ! -f "$SI/sessions/$sid" ]; then mkdir -p "$SI/sessions" 2>/dev/null && : > "$SI/sessions/$sid" 2>/dev/null; fi
     for line2 in "${ONCE[@]}"; do
-      flat="${line2#*\"}"; flat="${flat%\"*}"; flat="${flat//[ -]/}"
-      [[ $flat == *"$stem"* ]] && known=1
+      flat="${line2#*\"}"; flat="${flat%\"*}"
+      has_verb "$flat" "$stem" && known=1
     done
     if [ "$known" = 0 ]; then
       for f in "$D"/skills/*/SKILL.md "${cwd:-.}"/.claude/skills/*/SKILL.md; do
         [ -f "$f" ] || continue
-        skill_head "$f"; flat="${HEAD//[ -]/}"
-        [[ $flat == *"$stem"* ]] && { covered=1; break; }
+        skill_head "$f"; has_verb "$HEAD" "$stem" && { covered=1; break; }
       done
       if [ "$covered" = 0 ] && [ -f "$STATE" ] && [ "${#ONCE[@]}" -lt 15 ]; then
-        local has_head=0 repo="${cwd%/}"; repo="${repo##*/}"
+        local has_head=0
         for line2 in "${ST[@]}"; do [[ $line2 == "## Done once"* ]] && has_head=1; done
         # Never let a secret reach the state file this way. Only plain words and version numbers
         # are written; anything else becomes "...". When the request mentions a password, key or
@@ -259,7 +255,7 @@ mode_prompt() {
   # like, so that nothing which reads as if it carries the value is kept ("use X as the token",
   # "make X the new key", "the key is X", "log in with X").
   if [ "$proc" = 0 ] && [ "$direct" = 0 ] && [ "$stated" = 0 ] && [ "${#words[@]}" -le 40 ] \
-     && [[ ! $prompt =~ ^[[:space:]]*((and|so|ok|okay|now|then|also|but)[[:space:]]+)?(what|which|who|whose|where|when|why|how|is|are|was|were|does|do|did|should|show|list|explain|tell|describe|read|print|summari[sz]e|find|search|look|compare|count|see|open)([^a-z]|$) ]] \
+     && [[ ! $prompt =~ ^[[:space:]]*((and|so|ok|okay|now|then|also|but)[[:space:]]+)?(${ASKS}|show|list|explain|tell|describe|read|print|summari[sz]e|find|search|look|compare|count|see|open)([^a-z]|$) ]] \
      && [[ ! $prompt =~ \?[[:space:]]*$ || $prompt =~ ^[[:space:]]*(can|could|would|will)[[:space:]]+you[[:space:]] ]] \
      && [[ ! $prompt =~ :// ]]; then
     local mine mn hit="" hd hs hr hw head cov bang=0 nprev=0 mark="!" lead req="$prompt" rw rn=0
@@ -351,8 +347,7 @@ mode_prompt() {
         fi
       fi
       if is_date "$T" && [ -d "$SI" ]; then
-        local repo2="${cwd%/}"; repo2="${repo2##*/}"
-        printf '%s\t%s\t%s\t%s\t%s\n' "$T" "${sid:-none}" "${repo2:-unknown}" "$mine" "$okey" >> "$SI/seen.log" 2>/dev/null
+        printf '%s\t%s\t%s\t%s\t%s\n' "$T" "${sid:-none}" "${repo:-unknown}" "$mine" "$okey" >> "$SI/seen.log" 2>/dev/null
       fi
     fi
   fi
@@ -485,7 +480,7 @@ mode_prompt() {
   elif [ "$answer" = 1 ]; then
     line="self-improve: this may answer something you proposed in your last reply (a save in ask mode, a skill change, a cleanup). If it does, act on the answer as your standing instructions say. If it does not, your reply must not mention the plugin, its instructions or this reminder at all."
   elif [ -n "$extra" ]; then
-    line="self-improve:"; extra="${extra# }"; extra=" $extra"
+    line="self-improve:"
   elif [ -n "$pausenote" ]; then
     line="self-improve: this request may ask to stop or resume saving. If it does, $pausenote If it does not, your reply must not mention the plugin, its instructions or this reminder at all."; idnote=""
   else
@@ -514,7 +509,7 @@ mode_prompt() {
     for wf in "$RULES"/*.md; do
       [ -f "$wf" ] || continue
       wname="${wf##*/}"; wname="${wname%.md}"
-      case "$wname" in self-improve-*|working-style|conventions|about-me) continue ;; esac
+      case "$wname" in self-improve-*|working-style|working-style-notes|conventions|conventions-notes|about-me|about-me-notes) continue ;; esac
       IFS= read -r wfirst < "$wf" 2>/dev/null || true
       [[ $wfirst == "<!-- managed by self-improve"* ]] || continue
       if [ "${#wn[@]}" -lt 8 ]; then wn+=("$wname"); else wmore=$((wmore + 1)); fi
