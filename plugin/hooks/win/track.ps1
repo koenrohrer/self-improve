@@ -155,19 +155,27 @@ function Invoke-Checked {      # checked [dir]: the notes piped in, one per line
   "Noted as re-checked: $($hit.Count) of $($give.Count)."
   foreach ($k in $give) { if ($hit -cnotcontains $k) { "Not in the notes in these words: $k" } }
 }
-function Notes-Moved([string]$dir) {      # was a notes file changed since the record was written? One that was deleted, renamed or replaced by an older copy shows no new date, but its folder does. Reading every note to find out took 170 ms
-  if (-not [IO.File]::Exists($TRACK)) { return $false }
-  $when = [IO.File]::GetLastWriteTimeUtc($TRACK); $dir = $dir.TrimEnd('/'); $look = @($HIST, $RULES, $COLD)
-  if ([IO.File]::Exists("$dir/CLAUDE.local.md")) { $look += $dir }
-  foreach ($p in $look + @(Track-Files $dir | ForEach-Object { $_.path })) { if ([IO.File]::GetLastWriteTimeUtc($p) -ge $when) { return $true } }
-  foreach ($l in @(Lines $TKEYS)) { $name = $l.Split([char]9)[0]; if ($name.Contains('/') -and -not [IO.File]::Exists($name)) { return $true } }      # a repo's notes that are gone
+function Notes-Moved([string]$dir) {      # was a notes file changed since the record was written? One that was deleted, renamed or replaced by an older copy shows no new date, but its folder does. Dates only: reading every note to find out took 170 ms
+  if (-not [IO.File]::Exists($TRACK)) { return $true }
+  $when = [IO.File]::GetLastWriteTimeUtc($TRACK); $own = "$($dir.TrimEnd('/'))/CLAUDE.local.md"
+  foreach ($p in $HIST, $RULES, $COLD) { if ([IO.File]::GetLastWriteTimeUtc($p) -ge $when) { return $true } }
+  if ([IO.File]::Exists($own) -and [IO.File]::GetLastWriteTimeUtc($dir) -ge $when) { return $true }
+  foreach ($d in $RULES, $COLD) { if ([IO.Directory]::Exists($d)) { foreach ($p in [IO.Directory]::GetFiles($d, '*.md')) { if ([IO.File]::GetLastWriteTimeUtc($p) -ge $when) { return $true } } } }
+  foreach ($p in @($own) + @(foreach ($d in @(Lines "$SI/repos.list")) { if ($d) { "$d/CLAUDE.local.md" } })) { if ([IO.File]::GetLastWriteTimeUtc($p) -ge $when) { return $true } }      # the year 1601 when there is none
+  $known = $false
+  foreach ($l in @(Lines $TKEYS)) { $name = $l.Split([char]9)[0]; if ($name.Contains('/')) { if (-not [IO.File]::Exists($name) -or [IO.File]::GetLastWriteTimeUtc($name) -ge $when) { return $true }; if ($name -ceq $own) { $known = $true } } }      # a repo's notes that are gone
+  # nothing changed: are the telling words from after that, and with those of this repo?
+  $script:KEYS_HOLD = [IO.File]::Exists($TLOOK) -and [IO.File]::GetLastWriteTimeUtc($TKEYS) -ge $when -and ($known -or -not [IO.File]::Exists($own))
   return $false
 }
 function Invoke-TurnEnd {      # the end of a turn, which nobody waits for: what came up is counted before a file can be renamed or edited by hand
   Read-Hook; if ($script:HOOK.Contains('"agent_id"') -or -not [IO.Directory]::Exists($SI)) { return }
   $dir = $(if ($env:CLAUDE_PROJECT_DIR) { $env:CLAUDE_PROJECT_DIR } else { Field 'cwd' }).Replace('\', '/')
-  if (([IO.File]::Exists($TNEW) -or (Notes-Moved $dir)) -and (Lock-Notes)) { try { Track-Write $dir -Tidy } finally { Unlock-Notes } }      # also when no note came up: a line taken out by hand may have held a secret
-  Track-Keys $dir
+  $script:KEYS_HOLD = $false; $moved = Notes-Moved $dir; $had = [IO.File]::Exists($TRACK)
+  if (([IO.File]::Exists($TNEW) -or ($moved -and $had)) -and (Lock-Notes)) { try { Track-Write $dir -Tidy } finally { Unlock-Notes } }      # also when no note came up: a line taken out by hand may have held a secret
+  if ($KEYS_HOLD) { return }
+  $began = [DateTime]::UtcNow; Track-Keys $dir
+  if ([IO.File]::Exists($TKEYS) -and [IO.File]::GetLastWriteTimeUtc($TKEYS) -lt $began) { [IO.File]::SetLastWriteTimeUtc($TKEYS, $began) }      # looked at and still right: the next turn need not look again
 }
 function Start-Track {      # at a session's start: the telling words, and a day with no topic, so that the end of the first turn lets go of notes that are gone
   if (-not [IO.Directory]::Exists($SI)) { return }
