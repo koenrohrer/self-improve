@@ -99,7 +99,7 @@ for k in [k for k in C if k.startswith("row ")]:
     num_ = int(cells[0]); assert num_ not in NEW and num_ not in STATE, f"two rows {num_}"; cells[4] = fill(cells[4])
     if num_ in table: STATE[num_] = cells[4]
     else: NEW[num_] = "| " + " | ".join(cells) + " |"
-IN_USE = told("52 failed once")
+IN_USE = told("52 failed once"); FAULT = told("52 check at fault"); assert FAULT in ("yes", "no"), FAULT
 
 # --- the plugin, its checks and its pages for users: those of the commit that goes out
 new = [p for p in git("-c", "core.quotepath=off", "diff", "--no-renames", "--name-only", OLD, WANT).decode().splitlines() if p.startswith(("plugin/", "docs/")) or p == ".github/workflows/checks.yml" or re.match(r"dev/test_\w+\.py$", p)]; assert {p for p in new if p.startswith("docs/")} <= {L, REF}, new
@@ -213,6 +213,7 @@ fix(7, "**closed, not reached.**", "**dropped**, the goal was not reached.")
 size = max((len(rd(p).splitlines()), p) for p in ["plugin/hooks/si.sh", *glob.glob("plugin/hooks/lib/*.sh")]); assert size[0] <= 600, size; fix(16, "the longest 585 lines then and 591 now", f"the longest 585 lines then and {size[0]} in {N} (`{Path(size[1]).name}`)")
 fix(19, "all 62 sections and the guard's checks on every push;", f"all 62 sections and the guard's checks on every push, {len(re.findall(r'(?m)^# -{3,}', rd('dev/test_si.py'))) + 1} sections in {N};")
 fix(26, "**built** 2026-12-21:", "**waiting** for the owner's switch for GitHub Pages; built 2026-12-21:")
+if FAULT == "no": fix(52, "**done** in 0.2.134 (experiment 268):", "**part done**, in 0.2.134 (experiment 268):"); IN_USE = '**Not met:** "every save is answered with Saved". ' + IN_USE
 after(52, IN_USE)
 for n in sorted(NEW):
     t = rd(I); k = max(x for x in map(int, re.findall(r"(?m)^\| (\d+) \|", t)) if x < n); l = one(rf"(?m)^\| {k} \|.*$", t); wr(I, t.replace(l, l + "\n" + NEW[n]))
