@@ -9,6 +9,7 @@ and only this run is judged. Nothing of the first is counted with it.
   `BASHPID`. Each of the three forced ends is now also asked for by its code (137, 0 and 1), which shows that it really happened. The other checks are the same.
 - **Before the run:** the changed test is tried once on Windows and macOS, a look that is not counted: with the change all checks pass, and with the plugin of ac72c5bb,
   which does not have it, exactly the three forced ends fail.
+  Done on 2026-12-25 (run 51842274233): with the change 167 of 167 on Windows and 176 of 176 on macOS; without it exactly these three fail on both (164 of 167, 173 of 176).
 - **Counting, the run and the limits:** those of `plan.md`, conditions 1 to 4, unchanged. The comparison of condition 2 is made anew within the run,
   with new seeds (4 to 6, 4,000 texts each). The workflow is `run.yml`, on the branch `ci/slow-checks-322`. A job that ends by a fault of
   the machine, before it has measured anything, is run again; nothing else is.
