@@ -18,9 +18,13 @@ As before, when the list cannot be read at all, Git Bash's own numbers of the jo
 ## Seen before the plan (looks, not counted)
 
 - Trials that are given up, four machines, by turns (run 51854157065): 26 of 358 took over 30 seconds with the join, 0 of 355 with the change. The folder of row 85 was left in 13 and in 8: that is another fault.
-- Strangers (run 51856635829): 40 stops, 0 wrong. The same with a careless stop, which does not look at when a program began: 13 strangers ended. So the probe can find it.
+- Strangers (runs 51856635829 and 51857535436): 80 stops, 0 wrong; 47 strangers began in a number that a job had had before. The same with a careless stop, which does not look at when a program began: 13 and 7 strangers
+  ended in 40 stops each. So the probe can find it. With the stop as it is in the join: 15 stops, 0 wrong, 2 of them over 30 seconds.
 - The other places that stop a program, 40 times each (same run): the update of the team's notes from a remote that never answers, 0 over 30 seconds before and now; the sync's stop of a job that waits, 0 and 0;
-  the sync's stop of a job that starts programs all the time, 3 before and 0 now. So the sync can wait like this only when what it stops is just starting something; it was not seen in real use.
+  the sync's stop of a job that starts programs all the time, 3 before and 0 now (the ones with the change again in run 51857535436, all 0). So the sync can wait like this only when what it stops is just starting something; it was not seen in real use.
+
+- The new checks on Windows (run 51858808899): 67 of 67 in `test_team.py`, 199 of 199 in `test_try.py`; without the change the new one there fails, alone.
+- What the second look at the list costs was not measured before this plan; limit 3 judges it.
 
 ## The count
 
