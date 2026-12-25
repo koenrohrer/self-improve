@@ -964,6 +964,19 @@ for words in WIDE_NO:
     b24 = Box(); b24.hook("session-start", session_id="h1", model="claude-haiku-5-5"); b24.hook("prompt", prompt="hello", session_id="h1")
     rc, out, err = b24.hook("prompt", prompt=words, session_id="h1")
     ok(f"wide cues: '{words[:30]}...' is not a statement", not out.startswith(MAYBE + "state a fact"), out[:160])
+# a small model is asked about a task with a second sentence, and told that what the task itself changes is nothing to save (experiments 310 and 312)
+BESIDE = "nothing that is only the change this task makes in the repo"
+def second_sentence(words, model):
+    b = Box(); b.hook("session-start", session_id="h1", model=model); b.hook("prompt", prompt="hello", session_id="h1")
+    return b.hook("prompt", prompt=words, session_id="h1")[1]
+for words in ["write the migration for the new column. running it is my job", "turn the README list into sentences. the pictures come from Ines"]:
+    out = second_sentence(words, "claude-haiku-5-5")
+    ok(f"second sentence: on a small model the line comes with '{words[:30]}...'", out.startswith(MAYBE) and BESIDE in out, out[:300])
+    out = second_sentence(words, "claude-sonnet-5-5")
+    ok("second sentence: ... and not on another model", not out.startswith(MAYBE) and BESIDE not in out, out[:300])
+for words in ["write the migration for the new column. leave the old one in this time", "write the migration for the new column"]:
+    out = second_sentence(words, "claude-haiku-5-5")
+    ok(f"second sentence: no line with '...{words[-30:]}'", BESIDE not in out and not out.startswith(MAYBE), out[:300])
 # the model changes during a session: the transcript names the model of each reply
 def transcript(box, *models, pad=0):
     f = box.c / "t.jsonl"
