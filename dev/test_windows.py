@@ -499,6 +499,14 @@ def alone():
         x = {c: by_shell(c) for c in (f"Get-Content '{F_}'", f"Remove-Item '{r / 'README.md'}'", f"sed -i s/a/b/ {m_}/app.py", f"Move-Item {m_}/a.md {m_}/b.md", f"'x' > '{r / 'notes.txt'}'", "git status")}
         ok(P + "ask mode in a worktree: reading it, and commands on the main folder's other files, go through", all(y == (0, "", "") for y in x.values()), x)
         (h / ".claude/self-improve/settings.md").write_bytes(b"mode: auto\n")
+        # a notes file that is a link into the user's own dotfiles stays one, and one that cannot be read is not replaced
+        real = h / "dotfiles/vpn.md"; real.parent.mkdir(); real.write_bytes((HEAD + "# VPN\n- one (2026-10, told by user)\n").encode()); lk = h / ".claude/rules/vpn.md"; lk.symlink_to(Path("../../dotfiles/vpn.md"))
+        rc, out, err = si(sh, plug, e, h, "note", "vpn", facts="two"); ok(P + "a linked notes file: a save goes into the file the link leads to", lk.is_symlink() and b"- two (" in real.read_bytes() and b"- one (" in real.read_bytes() and not err, (out, err))
+        si(sh, plug, e, h, "note", "vpn", "--remove", "one"); rc, out, err = si(sh, plug, e, h, "note", "vpn", "--remove", "two"); ok(P + "a linked notes file: the removal of its last note is written into it", lk.is_symlink() and b"told by user" not in real.read_bytes() and "is gone" not in out and not err, (out, err))
+        shut = h / ".claude/rules/shut.md"; body = (HEAD + "# Shut\n- kept (2026-10, told by user)\n").encode(); shut.write_bytes(body); me = os.environ["USERNAME"]; subprocess.run(["icacls", str(shut), "/deny", me + ":(RD)"], check=True, capture_output=True)
+        try: shut.read_bytes(); denied = False
+        except PermissionError: denied = True
+        rc, out, err = si(sh, plug, e, h, "note", "shut", facts="another"); subprocess.run(["icacls", str(shut), "/remove:d", me], check=True, capture_output=True); ok(P + "a notes file that cannot be read is not replaced", denied and shut.read_bytes() == body and "Saved:" not in out, (denied, out, err))
         # the check for secrets broken: nothing is saved unchecked, and the rest goes on
         sentence = re.search(r'echo "(Not saved: the check for secrets did not answer[^"]*)"', (PLUGIN / "hooks/lib/note.sh").read_text(encoding="utf-8"))[1]; whole = (PLUGIN / "hooks/win/find-secret.ps1").read_text(encoding="utf-8")
         ways = {"gone": None, "empty": "", "cut off in the middle": whole[:len(whole) // 2], "dying": "'hm'; throw 'x'\n", "with a rule that fails": whole + "\nfunction Find-Secret { throw 'x' }\n", "that always says no": whole + "\nfunction Find-InEscaped { return '' }\n"}
