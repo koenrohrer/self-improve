@@ -14,6 +14,8 @@ SAYS_it='(prefer|dislike|hate|like|love|enjoy|use|stand|avoid|read|write|review)
 SAYS_seeing='(^|[^a-z])i[[:space:]]+keep[[:space:]]+(getting|seeing|hitting|having|running|it|this|them)([^a-z]|$)'
 SAYS_asks='\?[[:space:]]*$'
 SAYS_how='^[[:space:]]*(please[[:space:]]+)?(if|when|whenever|before|after|every[[:space:]]+time|each[[:space:]]+time)[[:space:]]+(you|you.re|any|every|each|i[[:space:]]+ask)[[:space:]]|(^|[^a-z])(keep|make)[[:space:]]+(your[[:space:]]+|the[[:space:]]+)?(answers|replies|responses|explanations|summaries|commit[[:space:]]+messages|pr[[:space:]]+descriptions|comments|tables|diffs|messages|reports)([^a-z]|$)|don.?t[[:space:]].{1,60}[[:space:]]without[[:space:]]+(asking|checking|telling|my[[:space:]])|[[:space:]]in[[:space:]]+((all|every|my|our)[[:space:]]+)?(docs|reports|commits|commit[[:space:]]+messages|prs|pull[[:space:]]+requests|comments|answers|replies|summaries|tickets)([[:space:]]+and[[:space:]]+[a-z]+)?([[:space:]]+please)?[[:space:].!]*$|that.?s[[:space:]]+how[[:space:]]+(i|we)[[:space:]]|(give|show|tell)[[:space:]]+me[[:space:]].{1,40}[[:space:]]first[[:space:],]'
+SAYS_task='(^|[^a-z])(this[[:space:]]+(one|time|once|pr|report|file|change|task|week|afternoon|morning)|for[[:space:]]+(now|today|once|this|the[[:space:]]+moment)|just[[:space:]]+(this[[:space:]]+)?once|only[[:space:]]+(this|for)|today|tonight|tomorrow|right[[:space:]]+now|temporar[a-z]*|exception|one-off|no[[:space:]]+need[[:space:]]+to|later[[:space:]]+this)([^a-z]|$)'
+SAYS_several='[.!?;][[:space:]]+[^[:space:]]'
 SAYS_now='(^|[^a-z])(this[[:space:]]+(one|time|once)|for[[:space:]]+(now|today)|just[[:space:]]+(this[[:space:]]+)?once|today|right[[:space:]]+now)([^a-z]|$)'
 SAYS_fyi='(^|[^a-z])(fyi|remember|note[[:space:]]that|from[[:space:]]now[[:space:]]on|going[[:space:]]forward|btw|by[[:space:]]the[[:space:]]way|for[[:space:]]the[[:space:]]record)([^a-z]|$)'
 SAYS_moment='(^|[^a-z])(again|today|tonight|tomorrow|yesterday|currently|right[[:space:]]+now|at[[:space:]]+the[[:space:]]+moment|just[[:space:]]+now|this[[:space:]]+(morning|afternoon|evening|week|sprint)|brb|about[[:space:]]+to|(is|are|am|i.m|it.s|that.s|there.s|we.re|they.re|you.re)[[:space:]]+(still[[:space:]]+)?[a-z]+ing)([^a-z]|$)'
@@ -128,7 +130,7 @@ mode_prompt() {
   # The full reminder is only sent when something in the request calls for it. An ordinary
   # coding request gets one short line instead: a list of things to check tempts Claude to
   # report that nothing was saved, and so does no line at all (both measured).
-  local fact=0 stated=0 proc=0 again=0 unread=0 own=0
+  local fact=0 stated=0 proc=0 again=0 unread=0 own=0 beside=0
   shopt -u nocasematch
   [[ $prompt =~ (^|[^A-Za-z0-9_])[A-Z][A-Z0-9]+_[A-Z0-9_]+ ]] && fact=1        # an ENV_STYLE name: often a fact about the setup
   shopt -s nocasematch
@@ -196,6 +198,9 @@ mode_prompt() {
          && ! says weplan; then
         fact=1; stated=1
       fi
+      # A task with one more sentence beside it, and no word that ties it to this task: what gets lost on a small model is said
+      # there ("write the migration. running it is my job", experiment 303). The line only asks. Not "stated": the request is a task all the same
+      if [ "$stated$fact$own" = 000 ] && says several && ! says task; then fact=1; own=2; beside=1; fi
     fi
   fi
   # A named procedure, asked for tersely as an instruction ("release alpha 0.3.0", "now deploy
@@ -452,6 +457,8 @@ mode_prompt() {
     # a message of several sentences is often saved in part by a small model (experiment 104): say so, there only
     local sre='[.;!?:][[:space:]]+[^[:space:]]'
     [[ $prompt =~ $sre ]] && todo+="; the message has several sentences, so go through them one by one and save every part that will still hold next time (an order, a format, a place, a name), not only the first, and no part that only describes what you were handed for this one task (the time zone or units of these notes, how this file is laid out, who this piece is for)"
+    # Asked only because of a second sentence: there a small model also saved what the task had just written into the repo (experiment 310)
+    [ "$beside" = 1 ] && todo+=", and nothing that is only the change this task makes in the repo (a word to correct, a price to make clear, what an endpoint is to accept): when the task is done, the repo shows it"
   fi
   if [ "$own" = 2 ]; then
     maybe+="${maybe:+, or }tell you how the user wants you to work with them from now on (a standing instruction, not a wish about this one task)"
