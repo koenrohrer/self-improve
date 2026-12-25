@@ -4,10 +4,11 @@
 # Stricter than the bash script in two things: every kind of blank counts as one, and a text whose check fails is refused, as one that takes too long is.
 # In ask mode it also refuses a call that would lose a line the user told, without their answer: own.ps1.
 #   secret-guard.ps1 --self-test     the cases of the bash script's own self-test
-#   secret-guard.ps1 --copilot       the hook of VS Code's Copilot, see copilot.ps1
+#   secret-guard.ps1 --<app>         the hook of another app, which has a file in apps/
 param([string]$Mode)
 function Read-Input { return (New-Object IO.StreamReader([Console]::OpenStandardInput(), (New-Object Text.UTF8Encoding($false)))).ReadToEnd() }      # as bytes: the console's own encoding is an old code page on most machines
-if ($Mode -ceq '--copilot') { $json = Read-Input; if ($json -notmatch '\.claude|CLAUDE\.local') { exit 0 } }      # it asks at every edit and command: out before the rules are loaded
+$App = if ($Mode -cmatch '\A--[a-z]+\z') { $Mode.Substring(2) }
+if ($App) { $json = Read-Input; if ($json -notmatch '\.claude|CLAUDE\.local') { exit 0 } }      # it asks at every edit and command: out before the rules are loaded
 . "$PSScriptRoot/find-secret.ps1"
 
 $E = '[^A-Za-z0-9]{1,4}'; $END = '([^A-Za-z0-9.-]|\z)'
@@ -90,9 +91,9 @@ if ($Mode -ceq '--self-test') {
 }
 
 $script:Since = [Diagnostics.Process]::GetCurrentProcess().StartTime      # hooks.json gives the guard 30 seconds, the start of PowerShell included; past them the call goes through unchecked
-if ($Mode -ceq '--copilot') { . "$PSScriptRoot/copilot.ps1"; $json = ConvertFrom-Copilot $json } else { $json = Read-Input }
+if ($App) { . "$PSScriptRoot/apps/$App.ps1"; $json = ConvertFrom-App $json } else { $json = Read-Input }
 $why = if ($json -and -not (Test-GuardOff)) { Get-Refusal $json }
-if (-not $why -and $json -and -not $Mode -and (Test-Ask) -and $json.Contains('"session_id"') -and ($RScope.IsMatch($json) -or ($RDotClaude.IsMatch($json) -and $RVarScope.IsMatch($json)) -or $json -match 'si\.(sh|ps1).*(note|undo|agent-save|prompt)|agent-notes\.sh' -or ($json -match '(?s)"tool_input".*?\.jsonl' -and $json -match '(?s)"tool_input"(?>.*?\.claude).*?projects'))) {      # lines the user told, in ask mode: own.ps1. Not in Copilot: what the user answered is not known there, so every change would be refused
+if (-not $why -and $json -and -not $Mode -and (Test-Ask) -and $json.Contains('"session_id"') -and ($RScope.IsMatch($json) -or ($RDotClaude.IsMatch($json) -and $RVarScope.IsMatch($json)) -or $json -match 'si\.(sh|ps1).*(note|undo|agent-save|prompt)|agent-notes\.sh' -or ($json -match '(?s)"tool_input".*?\.jsonl' -and $json -match '(?s)"tool_input"(?>.*?\.claude).*?projects'))) {      # lines the user told, in ask mode: own.ps1. Not in another app: what the user answered is not known there, so every change would be refused
   try { $why = [string](& "$PSScriptRoot/si.ps1" own-edit $json $script:Since) } catch { $why = 'not run. Ask mode is on, and the check for lines the user told did not answer. Try once more; if it stays so, tell the user in one line: /self-improve:doctor finds the cause.' }
   if ($why) { $why = 'self-improve: ' + (ConvertTo-JsonText $why) }
 }
