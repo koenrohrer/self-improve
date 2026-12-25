@@ -476,11 +476,16 @@ def main():
         look = lambda *a, home=h: subprocess.run([BASH, str(GUARD), "--scan", *a], capture_output=True, text=True, cwd=repo, env={"HOME": str(home), "PATH": os.environ["PATH"]}).stdout
         dash = Path(d) / "dash.md"; dash.write_text("".join(f"- the deploy token {x}{V32}\n" for x in ("\u2014 ", "\u2013 ", "\u2192 ", "is\u00a0", "is \u200b")) + "- fine \u2014 a plain line \u2192 with both\n", encoding="utf-8"); o5 = look(str(dash))
         letters = Path(d) / "letters.md"; letters.write_text("\n".join([*LETTERS.values(), *CALM.values()]) + "\n", encoding="utf-8"); o6 = look(str(letters))
+        rnd = Path(d) / "round.md"; rnd.write_text("- password: (" + V32 + ")\n- password: (see 1Password)\n"); o7 = look(str(rnd))
+        off = Path(d) / "off"; [((off / ".claude/self-improve").mkdir(parents=True), (off / ".claude/self-improve" / n).write_text(x)) if not i else (off / ".claude/self-improve" / n).write_text(x) for i, (n, x) in enumerate({"log.md": "- token: " + V32 + "\n", "related.txt": "wiki\t \t x \ttoken: " + V32 + "\n", "notes.html": "<html>", "settings.md": "mode: auto\npage_refresh: off\n"}.items())]
+        o8 = look(home=off); (off / ".claude/self-improve/settings.md").write_text("mode: auto\n"); o9 = look(home=off)
         o = look(); (repo / "CLAUDE.local.md").write_text("- token: " + V32 + "\n"); o2 = look(); o3 = look(str(h / ".claude/rules/a.md")); o4 = look(str(h / ".claude/self-improve/log.md"), home=Path(d) / "nobody")
     for name, good in {"names a line in a note, with a Mac's and with Windows' line end": "~/.claude/rules/a.md:3: " in o, "names the last line of a script without a line end": "~/.claude/skills/a b/run.sh:96: " in o,
                        "knows a long dash, an arrow and signs that nobody sees": [f"dash.md:{i}: " in o5 for i in range(1, 7)] == [True] * 5 + [False],
                        "reads a password with a letter that holds the byte A0 to its end": [f"letters.md:{i}: " in o6 for i in range(1, 11)] == [True] * 7 + [False] * 3,
-                       "says how many": "2 places that look like a secret, in 3 files" in o, "never shows a value": V32 not in o + o2 + o3 + o5 and "Kp4x" not in o6, "reads the CLAUDE.local.md of this folder": "CLAUDE.local.md:1: " in o2 and "CLAUDE.local.md:1:" not in o,
+                       "knows a password in round brackets, and a remark in them": "round.md:1: " in o7 and "round.md:2: " not in o7,
+                       "leaves out the note behind its words in related.txt, which follows the note": "log.md:1: " in o8 and "related.txt" not in o8, "names the notes page when it is not rebuilt by itself": "notes.html shows the notes as they were" in o8 and "notes.html" not in o9,
+                       "says how many": "2 places that look like a secret, in 3 files" in o, "never shows a value": V32 not in o + o2 + o3 + o5 + o7 + o8 and "Kp4x" not in o6, "reads the CLAUDE.local.md of this folder": "CLAUDE.local.md:1: " in o2 and "CLAUDE.local.md:1:" not in o,
                        "reads only the file it is given": o3.count("\n") == 2 and "a.md:3: " in o3, "says so when there is nothing": o4 == "secret guard scan: nothing that looks like a secret in 1 files\n"}.items():
         extra += 1
         if not good: fails += 1; print("FAIL scan", name, o, o2, o3, o4)

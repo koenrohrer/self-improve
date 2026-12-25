@@ -762,7 +762,8 @@ speed_test() { # how long one real call takes on this machine: a new bash, the i
 as_saved() { local had=${LC_ALL+x} old=${LC_ALL-}; LC_ALL=C; plain_signs "$1"; if [ -n "$had" ]; then LC_ALL=$old; else unset LC_ALL; fi; }      # a line as the check of a save reads it
 scan() { # scan [FILE...]: the lines already saved that look like they hold a secret, by file and number, never the value. Without a file:
   # the notes, the log, the backups, the skills and the CLAUDE.local.md of this folder. An older guard may have let one in.
-  local home="${HOME:-${USERPROFILE:-}}" f line files=0 hits=0 at more i show
+  # Of related.txt only the words: the note behind them is named in its own file, and its line here goes at the end of the turn in which that is changed. told.cache follows the notes too, and so does the page unless page_refresh is off.
+  local home="${HOME:-${USERPROFILE:-}}" f line files=0 hits=0 at more i show words
   local -a list L
   list=("$@")
   if [ $# = 0 ]; then
@@ -771,13 +772,15 @@ scan() { # scan [FILE...]: the lines already saved that look like they hold a se
   fi
   for f in "${list[@]}"; do
     [ -f "$f" ] && [ -r "$f" ] || continue
-    files=$((files + 1)); at=0; more=1; show=$f
+    files=$((files + 1)); at=0; more=1; show=$f; words=""
     case $f in "$home"/*) show="~/${f#"$home"/}" ;; esac
+    [ "$f" != "$home/.claude/self-improve/related.txt" ] || words=1
     while [ "$more" = 1 ]; do
       L=()
       while [ "${#L[@]}" -lt 40 ]; do
         IFS= read -r line || { more=0; [ -n "$line" ] || break; }
-        line="${line%$'\r'}"; L+=("$line"); [ "$more" = 1 ] || break
+        line="${line%$'\r'}"; [ -z "$words" ] || [[ $line != *$'\t'*$'\t'*$'\t'* ]] || line="${line%$'\t'*}"
+        L+=("$line"); [ "$more" = 1 ] || break
       done
       [ "${#L[@]}" -gt 0 ] || break
       SECONDS=0; printf -v line '%s\n' "${L[@]}"; as_saved "$line"; find_in_parts "$OUT"          # forty lines at once; one by one only where there is something
@@ -794,7 +797,10 @@ scan() { # scan [FILE...]: the lines already saved that look like they hold a se
     done < "$f"
   done
   if [ "$hits" = 0 ]; then echo "secret guard scan: nothing that looks like a secret in $files files"
-  else echo "secret guard scan: $hits places that look like a secret, in $files files. The values are not shown."; fi
+  else
+    [ $# = 0 ] && [ -s "$home/.claude/self-improve/notes.html" ] && [[ $(cat "$home/.claude/self-improve/settings.md" 2> /dev/null) =~ (^|$'\n')[[:space:]]*-?[[:space:]]*page_refresh:[[:space:]]*off ]] &&
+      echo "~/.claude/self-improve/notes.html shows the notes as they were when it was built, and page_refresh is off: once these places are clean, build it again with si.sh page."
+    echo "secret guard scan: $hits places that look like a secret, in $files files. The values are not shown."; fi
 }
 
 if [ "${1:-}" = "--scan" ]; then
