@@ -372,6 +372,21 @@ unwrap() { # unwrap TEXT: OUT = the text, and under it once more each generated 
     first=0; c+=$p; [ "${#c}" -le 200 ] || c=${c:${#c}-200}
   done
 }
+unwrap_round() { # unwrap_round TEXT: adds to OUT the same for a generated value in round brackets that stands right behind ":", "=" or "is", "password: (Qw7h...)".
+  # Elsewhere they hold a remark or the arguments of a call. Judged like a short value in <...>: "(none)", "(see 1Password)" and "(OPS-1234)" are no values.
+  local p v c="" first=1 a IFS='('
+  set -f; a=($1.); set +f; IFS=$' \t\n'
+  for p in "${a[@]}"; do
+    if [ "$first" = 0 ]; then
+      case $c in *[:=]|*[:=][[:space:]]|*[[:space:]]is[[:space:]])
+        v=${p%%)*}
+        [ "$v" = "$p" ] || case $v in *[[:space:]\"\']*) ;; *[0-9]*) generated "$v" ">" && OUT+=$'\n'$c$v ;; esac ;;
+      esac
+      c+="("
+    fi
+    first=0; c+=$p; [ "${#c}" -le 200 ] || c=${c:${#c}-200}
+  done
+}
 find_secret() { # find_secret <text>: sets KIND to the kind of secret found, or to nothing
   local t=$1 rest m v re
   KIND=""
@@ -396,6 +411,7 @@ find_secret() { # find_secret <text>: sets KIND to the kind of secret found, or 
   case $t in *client-key-data:*)          re='client-key-data:[[:space:]]*[A-Za-z0-9+/=]{40,}';                   [[ $t =~ $re ]] && { KIND="a private key"; return; } ;; esac
 
   case $t in *[\<\{]*) case $t in *[\>\}]*) unwrap "$t"; t=$OUT ;; esac ;; esac
+  re='[:=][[:space:]]?\(|[[:space:]]is[[:space:]]\('; [[ $t =~ $re ]] && { OUT=$t; unwrap_round "$t"; t=$OUT; }
 
   rest=$t; re='(^|[^A-Za-z0-9])(sk|pk|rk)-([A-Za-z0-9_-]{12,})'
   while [[ $rest =~ $re ]]; do

@@ -134,10 +134,19 @@ FAKE = {
     "sixteen hex digits, before a word": "the deploy token is 9f3a77c1" "e2b4d605-checkout",
     "sixteen hex digits, behind words": "access key: staging-gateway-9f3a77c1" "e2b4d605",
     "24 hex digits, behind long words": "The API key of the shop is nightly-export-worker-9f3a77c1e2b4" "d6058a1c7e39",
+    # in round brackets, right behind ":", "=" or "is" (experiment 290)
+    "a password in round brackets": "Grafana login is viewer, password: (" + V32 + ")",
+    "a short password in round brackets, before the end of a note": "- password: (Hd9sKv" "-3nPxQ7) (2026-12, told by user)",
+    "a password in round brackets behind is": "The wiki password is (Hd9sKv" "!3nPxQ7), ask Dana first",
+    "a password in round brackets, no blank before them": "SFTP password=(Hd9s" "Kv3nPxQ7)",
+    "a key in round brackets": "API key of the shop: (" + V32 + ")",
     **UNSEEN,
 }
 
 SAFE = {
+    # a remark or a call in round brackets is no value (experiment 290)
+    **{f"in round brackets: {x}": x for x in ("password: (see 1Password)", "token: (none)", "password (the old one) is in the vault", "password: (1Password)", "the password is (rotated 2026-12)", "API key = (process.env.GRAFANA_KEY_2)", "secret: (OPS-20417)",
+                                              "password: (kv/prod/wallboard-2027)", "the token is (${SFTP_PW_2})", "token count = (n1 + n2) * 4", "passphrase: (8 to 64 signs)", "access key: (GRAFANA_PW_2)")},
     "plain fact": "- All LLM calls go through the Portkey gateway; never call providers directly (2026-12, told by user)",
     "env var name": "- The key lives in PORTKEY_API_KEY, the base URL in PORTKEY_BASE_URL (2026-12, told by user)",
     "env var name after a label": "api key: PORTKEY_API_KEY_PRODUCTION_V2",
