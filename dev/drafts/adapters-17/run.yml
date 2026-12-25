@@ -1,0 +1,17 @@
+  e287:
+    name: e287 (${{ matrix.at.part }}, ${{ matrix.at.os }}, ${{ matrix.seed }})
+    strategy:
+      fail-fast: false
+      matrix:
+        seed: [SEEDS]
+        at: [{part: ps, os: windows-2025}, {part: bash, os: ubuntu-26.04}, {part: bash, os: macos-15}, {part: bash, os: windows-2025}]
+    runs-on: ${{ matrix.at.os }}
+    timeout-minutes: 60
+    env: {R: R_COMMIT, V: V_COMMIT, PYTHONUTF8: "1", SEED: "${{ matrix.seed }}", PART: "${{ matrix.at.part }}"}
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
+      - shell: bash
+        run: |
+          mkdir ../r ../v && git archive $R plugin | tar -x -C ../r && git archive $V plugin | tar -x -C ../v
+          ${{ matrix.at.os == 'windows-2025' && 'python' || 'python3' }} -I -X utf8 dev/drafts/adapters-17/probe.py ../r/plugin ../v/plugin
