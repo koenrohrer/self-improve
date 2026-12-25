@@ -1,0 +1,18 @@
+name: look
+on:
+  push:
+    branches: ["koen/project-thread-n9han0"]
+jobs:
+  left:      # after experiment 322: does a copy that is given up leave its folder behind without the change too? Not for main
+    strategy:
+      fail-fast: false
+      matrix:
+        n: [1, 2, 3, 4]
+    runs-on: windows-2025
+    timeout-minutes: 15
+    defaults: {run: {shell: bash}}
+    env: {PYTHONUTF8: "1"}
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
+      - run: git worktree add -q --detach ../base ac72c5bb && python3 dev/drafts/slow-checks/look_left.py 5 4 ../base/plugin plugin
