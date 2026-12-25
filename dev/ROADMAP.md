@@ -560,7 +560,6 @@ step behind its own experiment with the plan committed first:
      subagents; offering a note of one's own to the team (a draft for a pull request, never a write). Also from the post, not yet run: what the user told against what
      Claude found; how much of what is saved a colleague would need too; how much is learned from
      watching work.
-     Experiment 315: is the right note still named with many topics; by script 1,004 of 1,600 with thirty, 953 with sixty; nothing changed; next: the three nearest topics where the hook names nothing (316).
 4. **Transport.** Likely a separate team repo: a read-only copy on each laptop, refreshed with the digest; sharing
    by pull request, so review is the curation; confirmations and contradictions visible to all. Fallback on the
    same mechanism: export to a file and import by hand, or a synced folder, where a mistake found on one laptop
