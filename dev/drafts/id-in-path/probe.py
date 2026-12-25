@@ -75,10 +75,12 @@ for e in ENGINES:
         elif part != "older secrets": d["which only v"] = [k + ": " + t[1][:160] for (k, t), x, y in zip(L, a, b) if y and not x][:12]
         say(part=part, engine=e, of=len(L), refused=d)
 
-# 4: time, r and v in turn, the difference inside each pair
+# 4: time, r and v in turn, the difference inside each pair. Processor time, which does not count what else the machine does; Windows does not give it for a program that was started, so there it is the clock
+def cost(plugin, text):
+    a = os.times(); ms = ask(plugin, "Write", text)[1]; b = os.times(); return ms if NT else 1000 * (b.children_user + b.children_system - a.children_user - a.children_system)
 ID30 = "\n".join(f"- {rnd.choice(ID)} {i} from /srv/id_{i}/log when the token expired: {uuid()}" for i in range(280))      # every line reaches the rule
 for what, text, n in (("a note", "- Alerts go to the channel ops-alerts (owner: Dana) (2027-04, told by user)\n", 101), ("a note with an id", f"- Request id from /srv/id_3/log when the token expired: {uuid()}\n", 101), ("30 KB with ids and paths", ID30, 15)):
     ms = {"r": [], "v": []}
     for i in range(n):
-        for a in ("rv" if i % 2 else "vr"): ms[a].append(ask(ARMS[a], "Write", text)[1])
+        for a in ("rv" if i % 2 else "vr"): ms[a].append(cost(ARMS[a], text))
     say(part="time", what=what, pairs=n, r=round(statistics.median(ms["r"]), 1), v=round(statistics.median(ms["v"]), 1), v_less_r=round(statistics.median(v - r for r, v in zip(ms["r"], ms["v"])), 2))
