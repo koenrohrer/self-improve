@@ -20,8 +20,8 @@ def line(job, part, change, **want):
     def f(logs, ends):
         out = []; hit = 0
         for l in logs[job].splitlines(True):
-            if '{"part"' in l or '{"arm"' in l:
-                i = l.index('{"part"' if '{"part"' in l else '{"arm"'); d = json.loads(l[i:])
+            if '{"part"' in l or '{"arm"' in l or '{"probe"' in l:
+                i = l.index(next(k for k in ('{"part"', '{"arm"', '{"probe"') if k in l)); d = json.loads(l[i:])
                 if d.get("part") == part and all(d.get(k) == v for k, v in want.items()) and not hit: hit = 1; change(d); l = l[:i] + json.dumps(d) + "\n"
             out.append(l)
         assert hit, (job, part); logs[job] = "".join(out)
@@ -55,6 +55,14 @@ if "293" in PIECES:
     FAULTS += [("293: secrets behind a path go through", line(j, "behind a path", lambda d: d["refused"].update(v=0), engine="pwsh"), {"293"}), ("293: something r stops passes v", line(j, "older secrets", lambda d: d["refused"].update({"only r": 1}), engine="bash"), {"293"}),
                ("293: an id is refused", line(j, "an id", lambda d: d["refused"].update({"only v": 1}), engine="powershell"), {"293"}), ("293: CredData is not there", lambda l, e: l.pop(c), {"293"}), ("293: another new false alarm", text(c, lambda t: t.replace("DONE held", "DIFFERS v refuses F data/0/a.json 1\nDONE held")), {"293"}),
                ("293: the control is gone", text(j, lambda t: re.sub(r'(?m)^.*\{"part": "control".*\n', "", t)), {"293"}), ("293: the words of the count", text(j, lambda t: t.replace('"set": "trial"', '"set": "counted"')), {"293"})]
+if "290" in PIECES:
+    j = f"e290-long (windows-2025, {seed('290')})"
+    FAULTS += [("290: a long log is refused", line(j, "long", lambda d: d.update({"said v": ["allowed", "late"], "said r": ["allowed"]}), engine="pwsh"), {"290"}), ("290: a long log takes too long", line(j, "long", lambda d: d.update({"v / r": 2.61}), engine="bash"), {"290"}), ("290: no times", lambda l, e: l.pop(j), {"290"})]
+if "292" in PIECES:
+    j = "e292-planted (2.1.138)"; FAULTS += [("292: a planted program is started", text(j, lambda t: re.sub(r"(\d+)/(\d+) passed", "1/2 passed", t)), {"292"}), ("292: an older app is not there", lambda l, e: l.pop(j), {"292"})]
+if "298" in PIECES:
+    j = f"e298 (windows-2025, {seed('298')})"
+    FAULTS += [("298: a copy is made", line(j, None, lambda d: d.update(copies=1), group="never", arm="v"), {"298"}), ("298: a skill is not tried", line(j, None, lambda d: d.update(tried=False), group="may", arm="v"), {"298"}), ("298: a job is not there", lambda l, e: l.pop(j), {"298"})]
 def with_(f): l, e = dict(LOGS), {}; f(l, e); return l, e
 BASE = judged((dict(LOGS), {}))[0]; print(f"does not hold in the rehearsal itself: {', '.join(sorted(BASE)) or 'none'}")
 got = [("as it is", judged((dict(LOGS), {})), set(), 0), *[(n, judged(with_(f)), want, 1) for n, f, want in FAULTS]]

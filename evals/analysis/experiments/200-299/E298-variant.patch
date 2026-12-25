@@ -1,0 +1,47 @@
+diff --git a/plugin/hooks/lib/try.sh b/plugin/hooks/lib/try.sh
+index 389c0a53..6547cb3d 100644
+--- a/plugin/hooks/lib/try.sh
++++ b/plugin/hooks/lib/try.sh
+@@ -203,6 +203,25 @@ try_out() {  # try_out COMMAND: does it reach out of the copy, itself or through
+   done
+   return 1
+ }
++try_private() {  # try_private DIR: is DIR the home folder, .claude or the folder CLAUDE_CONFIG_DIR names, does it hold one of them, or lie in one of the last two? Asked of the disk, so that a link, a short name or other capitals change nothing
++  local d p t c
++  WHY="this folder is your home folder, holds it, or belongs to ~/.claude, and those are never copied"
++  for d in "$H" "$D" "${CLAUDE_CONFIG_DIR:-}"; do
++    [ -n "$d" ] && [ -d "$d" ] || continue
++    p="$(cd -P "$d" 2>/dev/null && pwd)" || return 0
++    t=""                                                  # is it found under DIR, by the last parts of its path? A link in DIR does not count: the copy takes it away
++    while :; do
++      c="${1%/}/$t"; c="${c%/}"; [ "$c/" -ef "$d" ] && { [ -z "$t" ] || [ ! -L "$c" ]; } && return 0
++      [ -n "$p" ] || break; t="${p##*/}${t:+/$t}"; p="${p%/*}"
++    done
++  done
++  p="$(cd -P "$1" 2>/dev/null && pwd)" || return 0
++  while [ -n "$p" ]; do
++    for d in "$D" "${CLAUDE_CONFIG_DIR:-}"; do [ -n "$d" ] && [ "$p" -ef "$d" ] && return 0; done
++    p="${p%/*}"
++  done
++  return 1
++}
+ try_copy() {  # makes TRY_DIR/copy, the project as it stands, and TRY_DIR/home with the draft as the skill it will be
+   local g common l t size r
+   while IFS= read -r l; do try_clean "$l"; done < <(find "${TMPDIR:-/tmp}/" -maxdepth 1 -type d -name 'si-try.??????' -mmin +1440 2>/dev/null)      # a try that was given up yesterday
+@@ -214,6 +233,7 @@ try_copy() {  # makes TRY_DIR/copy, the project as it stands, and TRY_DIR/home w
+   if [ -f "$R/.git" ]; then                               # a worktree: its .git only points at the real repository, where a tag or commit must not land
+     g="$(git -C "$R" rev-parse --absolute-git-dir 2>/dev/null)"; common="$(cd "$R" && cd "$(git rev-parse --git-common-dir 2>/dev/null)" && pwd)"
+     [ -n "$g" ] && [ -d "$common" ] || { WHY="its git folder was not found"; return 1; }
++    try_private "$common" && return 1
+     rm "$TRY_DIR/copy/.git" && cp -R "$common" "$TRY_DIR/copy/.git" && cp "$g/HEAD" "$g/index" "$TRY_DIR/copy/.git/" 2>/dev/null
+     [ -d "$TRY_DIR/copy/.git/worktrees" ] && rm -r "$TRY_DIR/copy/.git/worktrees" < /dev/null 2>/dev/null
+   fi
+@@ -353,7 +373,7 @@ mode_try_skill() {  # try-skill NAME [--with input=value]... [--next] [--ok] [--
+   try_record "$sid" || rec=0
+   if [ "$next" = 0 ]; then
+     WHY="this is no project folder"
+-    if [ "$R" = "$H" ] || [ "$R" = / ] || [ -z "$R" ] || ! { WHY="the copy could not be made"; try_copy; }; then
++    if [ -z "$R" ] || try_private "$R" || ! { WHY="the copy could not be made"; try_copy; }; then
+       try_clean "$TRY_DIR"; TRY_DIR=""; notes=("none of its steps: $WHY"); at="${#ST[@]}"
+     fi
+   fi

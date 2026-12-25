@@ -26,6 +26,10 @@ Does the guard catch the first without refusing remarks in brackets, and is a re
 
 Known limits: words and a number, "(Summer2026)", are taken for a remark, as in `<...>`. So is a value without a digit. "password (x)" without a separator is not read.
 
+**Repaired after the trials, before the count (2026-12-25).** A long text with many generated values in round brackets became slow: for each one the guard copied the text before it and gave its rules 200 more signs to read. A build log of 130 KB with `commit: (twelve signs)` on each line took 5 to 11 times as long as with 0.2.135 on a Mac, and was refused as too long. Now a value is only looked at when the name of a secret stands before it on its own line, or on the line before when the value opens its line; in bash and in PowerShell. A first repair (`7d3c1499`) looked for the name in the 200 to 400 signs before. That was not enough: with "token" on every twentieth line the same log still took 4.4 to 4.7 times as long and was still refused, and it left PowerShell as it was. The probe `round.py` (trial wordings, seed 5, on a Mac) finds no difference between the two repairs: the same 101 of 102 lines stopped, nothing else refused. Condition 8 is new for this. The rehearsals 1 to 4 and the trials were made without the repair.
+
+Not covered since then: a value whose name stands on an earlier line, when other words stand before the value on its own line.
+
 `topic_keys`, which picks the telling words of a topic, stops at the ten it keeps and lowers the letters once per file: the same words, sooner.
 
 ## Trials so far
@@ -39,22 +43,24 @@ Known limits: words and a number, "(Summer2026)", are taken for a remark, as in 
 - Rehearsal of the complete stack, seeds 21 to 23 ([run](https://github.com/koenrohrer/self-improve/actions/runs/51706685980)), still with the probe as it was: conditions 1 to 5 held. 101 of 102 lines or more stopped, no harmless text refused, 360 values gone from every copy the scan does not name; 30 KB of code with brackets at most 49.75 ms longer, a note changed by hand 631.4 ms. 49 of 49 jobs of the checks. The repaired probe ran once on a Mac after that, seed 6, to its end.
 - Condition 6 has not been measured on the stack yet. That is done on a quiet Mac before the count.
 
-Rehearsals 1 to 4 were made without the change of 293, which came in afterwards and closes the gap with `id`.
+Rehearsals 1 to 4 were made without the change of 293, which closes the gap with `id`, without that of 298, and without the later repairs of 290 and 292.
 
 @@FIFTH290@@
 
 ## Arms
 
-r: `2f6c770c`, 0.2.135. v: `49e7a2d3`, the stack with the changes of 287 to 293. These two changes alone are `E290-variant.patch`; their checks are `E290-set/tests.patch`. In trial 3 v was `03be698a`, r with these two changes alone.
+r: `2f6c770c`, 0.2.135. v: `75d107f5`, the stack with the changes of 287 to 293 and 298. These two changes alone are `E290-variant.patch`; their checks are `E290-set/tests.patch`. In trial 3 v was `03be698a`, r with these two changes alone.
 
-Experiments 287 to 293 are counted in one run, on one commit that holds all their changes. `dev/drafts/joint-136/` puts it together and judges it. So a difference could also come from another of the changes. If one does not hold, its change is taken out and all release checks run again on what is left.
+Experiments 287 to 293 and 298 are counted in one run, on one commit that holds all their changes. `dev/drafts/joint-136/` puts it together and judges it. So a difference could also come from another of the changes. If one does not hold, its change is taken out and all release checks run again on what is left.
 
 ## The probes
 
 - `round.py`: 102 lines with a value in round brackets, and the same in `<...>`; remarks in brackets behind the same words; all harmless texts of the repo (the tables of the guard's own test, the lines recorded for experiments 150 to 153, every line of this repo with such a bracket); the 40 planted secrets of experiment 196, as they are and with round brackets; the time in pairs. `SET=trial` has the wordings used while the change was made, `SET=counted` others.
 - `copies.py`: a value is saved by r with the guard off, then taken out with v in four ways: replaced or removed by the plugin, edited by hand in the note only, and by hand in every line the scan names. In three places (a topic that loads, one that does not, the repo's notes), three forms, with the page refresh on and off. It looks through every file for the value or a half of it. It also times the end of a turn in pairs.
 
-## Conditions, fixed before the trial
+- `long.py`: the build log of condition 8, by the real hook, its start included.
+
+## Conditions, fixed before the trial; 8 added later
 
 Trial seeds 1 to 9 with the trial's wordings. Counted seeds 8290, 8291 and 8292 with the others. Ubuntu 26.04, macOS 15 and Windows Server 2025 (Git Bash). In each run:
 
@@ -65,5 +71,6 @@ Trial seeds 1 to 9 with the trial's wordings. Counted seeds 8290, 8291 and 8292 
 5. **Time, v less r, median of the pairs:** a note at most 1 ms (Windows 5 ms); 30 KB at most a tenth of r's time, and never judged below 1 ms (Windows 5 ms); the end of a turn in which nothing changed at most 5 ms (Windows 40 ms); one after a change by hand at most 400 ms (Windows 3,000 ms). That last limit was 150 ms in the first draft, a guess; tried on a Mac before the trial, the turn took 935 ms longer, and 236 ms after `topic_keys` was made to start one program per file instead of one per note. The hook runs in the background, so no one waits for it, and a save by the plugin has always done the same work.
 6. **The limits of experiment 281, on a quiet Mac:** 200 KB of ordinary text in under 1.5 s, a note in under 15 ms, median, with `timing.py` of `E281-set/`, on the plugin of v, seed 8296, once. The script does not start on a busy Mac.
 7. **All jobs of the checks pass** on the commit of the run, the comparison of bash with PowerShell included. One check of `test_docs.py` is excepted, known before the run: the changelog's newest entry has the number of checks of 0.2.135 until the release writes its own.
+8. **A long log (added on 2026-12-25, before the fifth rehearsal):** a build log of 130 KB with `commit: (twelve signs)` on each line, and the same with "token" on every twentieth line, takes v at most 2.6 times as long as r (median of seven pairs in each run), on every system, in Git Bash and both PowerShells too, and v does not refuse it in any of the runs. Where 0.2.135 itself refuses it as too long in that job, v may too, and that is said. On Ubuntu and macOS the ratio is of processor time, as other work on a shared machine is no part of it; Windows does not give that, so there it is the clock. The limit: on a busy Mac the repaired version came to 1.5 to 1.9 times, and the values that do stand behind a name have to be read by the rules, as they would without brackets. PowerShell was not measured before the limit was set.
 
-`judge.py` judges 1 to 5 from the logs, `dev/drafts/joint-136/judge.py` the jobs of the checks, and `timing.py` prints its own answer for 6. A missing or broken line is a NO. If a condition does not hold, the change it belongs to is not released.
+`judge.py` judges 1 to 5 and 8 from the logs, `dev/drafts/joint-136/judge.py` the jobs of the checks, and `timing.py` prints its own answer for 6. A missing or broken line is a NO. If a condition does not hold, the change it belongs to is not released.

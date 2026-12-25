@@ -1,5 +1,5 @@
 diff --git a/plugin/hooks/secret-guard.sh b/plugin/hooks/secret-guard.sh
-index 514a0ddc..fdddb0d3 100755
+index 67c85221..da5e0b44 100755
 --- a/plugin/hooks/secret-guard.sh
 +++ b/plugin/hooks/secret-guard.sh
 @@ -315,14 +315,16 @@ modifier_of_other() { # modifier_of_other <text before the name of a secret> <fr
@@ -22,7 +22,7 @@ index 514a0ddc..fdddb0d3 100755
    fi
    # "n8n login for the admin account uses the password x": what follows a verb is its own statement again
 diff --git a/plugin/hooks/win/find-secret.ps1 b/plugin/hooks/win/find-secret.ps1
-index 2e7b019d..47e796aa 100644
+index 5134b8fd..73a21ae1 100644
 --- a/plugin/hooks/win/find-secret.ps1
 +++ b/plugin/hooks/win/find-secret.ps1
 @@ -99,6 +99,7 @@ function Half([string]$m) { return $m.Substring(0, [Math]::Max(1, [Math]::Floor(

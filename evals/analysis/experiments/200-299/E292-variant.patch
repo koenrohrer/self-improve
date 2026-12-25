@@ -1,5 +1,5 @@
 diff --git a/plugin/hooks/hooks.json b/plugin/hooks/hooks.json
-index 57204bb1..b2ebcbe2 100644
+index 57204bb1..c5f43be3 100644
 --- a/plugin/hooks/hooks.json
 +++ b/plugin/hooks/hooks.json
 @@ -48,7 +48,7 @@
@@ -19,7 +19,7 @@ index 57204bb1..b2ebcbe2 100644
 +          {
 +            "type": "command",
 +            "command": "C:\\Windows\\not a shell command\\..\\System32\\cmd.exe",
-+            "args": ["/d", "/v:on", "/c", "for", "%p", "in", "(rules", "skills", "self-improve", "projects)", "do", "@set", "d=!CD:.claude\\%p=!&if", "not", "!d!==!CD!", "powershell.exe", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", ".", "$env:CLAUDE_PLUGIN_ROOT/hooks/win/secret-guard.ps1"],
++            "args": ["/d", "/v:on", "/c", "for", "%p", "in", "(rules", "skills", "self-improve", "projects)", "do", "@set", "d=!CD:.claude\\%p=!&if", "not", "!d!==!CD!", "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", ".", "$env:CLAUDE_PLUGIN_ROOT/hooks/win/secret-guard.ps1"],
 +            "timeout": 30,
 +            "onFailure": "continue"
            }

@@ -25,11 +25,11 @@ The documentation does not say how the record of a session holds these words. Th
 
 ## Arms
 
-r: `2f6c770c`, the released 0.2.135. v: `49e7a2d3`, the stack with the changes of 287 to 293. This change alone, as it was joined with that of 289, is `E288-variant.patch`; its checks are `E288-set/tests.patch`. In the trials r was `aa0d79cc`, whose plugin is byte for byte that of 0.2.135, and v that with this change alone: `0dc53434` in the first, `9d41dc43` in the second.
+r: `2f6c770c`, the released 0.2.135. v: `75d107f5`, the stack with the changes of 287 to 293 and 298. This change alone, as it was joined with that of 289, is `E288-variant.patch`; its checks are `E288-set/tests.patch`. In the trials r was `aa0d79cc`, whose plugin is byte for byte that of 0.2.135, and v that with this change alone: `0dc53434` in the first, `9d41dc43` in the second.
 
 ## Counted together with others
 
-Experiments 287 to 293 are counted in one run, on one commit that holds all their changes, with the jobs of the count on top. `dev/drafts/joint-136/` puts it together and judges it: r, v and the seeds stand in one table in `count.py`.
+Experiments 287 to 293 and 298 are counted in one run, on one commit that holds all their changes, with the jobs of the count on top. `dev/drafts/joint-136/` puts it together and judges it: r, v and the seeds stand in one table in `count.py`.
 
 - **v is not this change alone, but the stack with every change.** So what is seen is what a user of the next version gets. It also means that a difference could come from another of the changes. `E288-variant.patch` holds this change alone.
 - **The jobs of the checks** are judged on all changes together.
@@ -132,7 +132,7 @@ One check job failed there, for a reason outside this change: the real app witho
 
 **Condition 6 is close on GitHub's Macs.** In a session with 1,000 results the twelve Mac jobs of the four rehearsals came to -6.7 to 42.24 ms, one of them over 40. This change alone came to 13.03, 27.09 and 31.42 ms in the trials. The condition is asked of every job, so the count can fail on it by chance. The limit is unchanged.
 
-Rehearsals 1 to 4 were made without the change of 293, which came in afterwards and closes the gap with `id`.
+Rehearsals 1 to 4 were made without the change of 293, which closes the gap with `id`, without that of 298, and without the later repairs of 290 and 292.
 
 @@FIFTH288@@
 

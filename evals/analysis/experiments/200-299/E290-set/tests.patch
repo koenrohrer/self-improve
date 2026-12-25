@@ -1,8 +1,8 @@
 diff --git a/dev/test_secret_guard.py b/dev/test_secret_guard.py
-index f1519a17..916ee4be 100644
+index f1519a17..30d91bdc 100644
 --- a/dev/test_secret_guard.py
 +++ b/dev/test_secret_guard.py
-@@ -134,10 +134,19 @@ FAKE = {
+@@ -134,10 +134,21 @@ FAKE = {
      "sixteen hex digits, before a word": "the deploy token is 9f3a77c1" "e2b4d605-checkout",
      "sixteen hex digits, behind words": "access key: staging-gateway-9f3a77c1" "e2b4d605",
      "24 hex digits, behind long words": "The API key of the shop is nightly-export-worker-9f3a77c1e2b4" "d6058a1c7e39",
@@ -12,6 +12,8 @@ index f1519a17..916ee4be 100644
 +    "a password in round brackets behind is": "The wiki password is (Hd9sKv" "!3nPxQ7), ask Dana first",
 +    "a password in round brackets, no blank before them": "SFTP password=(Hd9s" "Kv3nPxQ7)",
 +    "a key in round brackets": "API key of the shop: (" + V32 + ")",
++    "a password in round brackets on a line of its own": "Wiki password:\n(Hd9sKv" "3nPxQ7)",
++    "a password in round brackets behind others": "Wiki password (prod) (since May): (Hd9sKv" "3nPxQ7)",
      **UNSEEN,
  }
  
@@ -22,7 +24,7 @@ index f1519a17..916ee4be 100644
      "plain fact": "- All LLM calls go through the Portkey gateway; never call providers directly (2026-12, told by user)",
      "env var name": "- The key lives in PORTKEY_API_KEY, the base URL in PORTKEY_BASE_URL (2026-12, told by user)",
      "env var name after a label": "api key: PORTKEY_API_KEY_PRODUCTION_V2",
-@@ -467,11 +476,16 @@ def main():
+@@ -467,11 +478,16 @@ def main():
          look = lambda *a, home=h: subprocess.run([BASH, str(GUARD), "--scan", *a], capture_output=True, text=True, cwd=repo, env={"HOME": str(home), "PATH": os.environ["PATH"]}).stdout
          dash = Path(d) / "dash.md"; dash.write_text("".join(f"- the deploy token {x}{V32}\n" for x in ("\u2014 ", "\u2013 ", "\u2192 ", "is\u00a0", "is \u200b")) + "- fine \u2014 a plain line \u2192 with both\n", encoding="utf-8"); o5 = look(str(dash))
          letters = Path(d) / "letters.md"; letters.write_text("\n".join([*LETTERS.values(), *CALM.values()]) + "\n", encoding="utf-8"); o6 = look(str(letters))

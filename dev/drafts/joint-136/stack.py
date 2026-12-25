@@ -1,11 +1,11 @@
 """Builds the stack and the "stack without one change" that some experiments need as r. Nothing is pushed.
   python3 dev/drafts/joint-136/stack.py <new folder> [commit ...]      the commits: more changes that need no such r, besides OTHERS; each comes in by its own merge
-BASE holds 288 and 289. OTHERS and the commits given come on top of it. ALONE and PICKED are the changes that some condition compares with the stack without them: each r is BASE, those and all of ALONE and PICKED but that one. ALONE come in by a merge. PICKED were made on the finished stack, so a merge would bring all the others along: of them only the commits named are taken over. V is the merge of these r, so each r is an ancestor of V.
+BASE holds 288 and 289. OTHERS and the commits given come on top of it. ALONE and PICKED are the changes that some condition compares with the stack without them: each r is BASE, those and all of ALONE and PICKED but that one. ALONE come in by a merge. PICKED were made on the finished stack, so a merge would bring all the others along: of them only the commits named are taken over. AFTER are later repairs of one of ALONE, made on the finished stack too: they come in with it and stay out with it. V is the merge of these r, so each r is an ancestor of V.
 Last this branch comes in, for main, the plans and these scripts. The conflicts that resolve.py knows are solved; at any other it stops, with the worktree as it is.
 Then: write V and the r it prints into count.py and the plans, and run the checks."""
 import re, subprocess, sys
 from pathlib import Path
-BASE = "cb01a6ba"; OTHERS = ["e4b192d1"]; ALONE = {287: "a8accddb", 291: "49fdef7d", 292: "ccc3de99"}; PICKED = {293: ["56e33f97"]}      # e4b192d1: 290, the secret checks
+BASE = "cb01a6ba"; OTHERS = ["3ea2435e"]; ALONE = {287: "a8accddb", 291: "49fdef7d", 292: "ccc3de99"}; PICKED = {293: ["56e33f97"], 298: ["bfa094b8"]}; AFTER = {292: ["5b59d9c3"]}      # 3ea2435e: 290, the secret checks, with their repair
 HERE = Path(__file__).resolve().parent
 def git(*a, at, ok=(0,)):
     p = subprocess.run(["git", "-c", "core.fsmonitor=false", "-c", "core.hooksPath=/dev/null", *a], cwd=at, capture_output=True); assert p.returncode in ok, (a, (p.stdout + p.stderr).decode()[-600:]); return p.stdout.decode().strip()
@@ -14,13 +14,14 @@ def pick(to, commits, why):
     return commit(to, why)
 def merge(to, commit_, why):
     git("merge", "--no-ff", "--no-commit", commit_, at=to, ok=(0, 1)); solve(to, commit_); return commit(to, why)
-def bring(to, n, why): return merge(to, ALONE[n], why) if n in ALONE else pick(to, PICKED[n], why)
+def bring(to, n, why):
+    c = merge(to, ALONE[n], why) if n in ALONE else pick(to, PICKED[n], why); return pick(to, AFTER[n], f"{why}, repaired") if n in AFTER else c
 def commit(to, why): git("commit", "-qm", why, "-m", "Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>", at=to); return git("rev-parse", "--short=8", "HEAD", at=to)
 def solve(to, commit):
     open_ = git("diff", "--name-only", "--diff-filter=U", at=to).split()
     if open_:
         p = subprocess.run([sys.executable, "-I", str(HERE / "resolve.py")], cwd=to, capture_output=True); print(f"  conflict with {commit}: {' '.join(open_)}, {p.stdout.decode().strip()}")
-        assert set(open_) <= {"plugin/hooks/win/si.ps1", "docs/limits.md"} and p.returncode == 0, f"solve it by hand in {to}: {p.stderr.decode()[-300:]}"; git("add", "--", *open_, at=to)
+        assert set(open_) <= {"plugin/hooks/win/si.ps1", "docs/limits.md", "dev/test_secret_guard.py"} and p.returncode == 0, f"solve it by hand in {to}: {p.stderr.decode()[-300:]}"; git("add", "--", *open_, at=to)
 def main():
     to = Path(sys.argv[1]).resolve(); assert not to.exists(), f"{to} is there already"; top = git("rev-parse", "HEAD", at=HERE); assert not git("status", "--porcelain", "--untracked-files=no", at=HERE), "commit first"
     git("worktree", "add", "-q", "--detach", str(to), BASE, at=HERE); base = BASE; r = {}

@@ -1,11 +1,11 @@
 diff --git a/dev/test_secret_guard.py b/dev/test_secret_guard.py
-index 916ee4be..bab2891d 100644
+index 30d91bdc..65d9914d 100644
 --- a/dev/test_secret_guard.py
 +++ b/dev/test_secret_guard.py
-@@ -140,10 +140,16 @@ FAKE = {
-     "a password in round brackets behind is": "The wiki password is (Hd9sKv" "!3nPxQ7), ask Dana first",
-     "a password in round brackets, no blank before them": "SFTP password=(Hd9s" "Kv3nPxQ7)",
+@@ -142,10 +142,16 @@ FAKE = {
      "a key in round brackets": "API key of the shop: (" + V32 + ")",
+     "a password in round brackets on a line of its own": "Wiki password:\n(Hd9sKv" "3nPxQ7)",
+     "a password in round brackets behind others": "Wiki password (prod) (since May): (Hd9sKv" "3nPxQ7)",
 +    # an id that is a piece of a path, a file name, an option or a longer name says nothing about the value (experiment 293)
 +    **{f"behind {n}": f"{x} " + V32 for n, x in {"a path with an id in it": "in /srv/ab3_id_9/app the token:", "a file name with an id in it": "`config/9id6.yml` holds the token:", "a folder named id": "/srv/id/app has the password:",
 +                                                 "an address with an id": "https://x.example/id/3 with the token", "an option that is an id": "deploy --my-id 5 'token:", "a longer name with an id in it": "ab3_id_9 has the token:"}.items()},
@@ -19,7 +19,7 @@ index 916ee4be..bab2891d 100644
      # a remark or a call in round brackets is no value (experiment 290)
      **{f"in round brackets: {x}": x for x in ("password: (see 1Password)", "token: (none)", "password (the old one) is in the vault", "password: (1Password)", "the password is (rotated 2026-12)", "API key = (process.env.GRAFANA_KEY_2)", "secret: (OPS-20417)",
                                                "password: (kv/prod/wallboard-2027)", "the token is (${SFTP_PW_2})", "token count = (n1 + n2) * 4", "passphrase: (8 to 64 signs)", "access key: (GRAFANA_PW_2)")},
-@@ -302,6 +308,9 @@ def main():
+@@ -304,6 +310,9 @@ def main():
          ("the change log", 2, payload("Edit", file_path="/home/kr/.claude/self-improve/log.md", old_string="", new_string=f"- 2026-12-08 portkey.md: removed '{note}'"), {}, key),
          ("the state file, safe", 0, payload("Write", file_path="/home/kr/.claude/rules/self-improve-state.md", content=SAFE["state file"]), {}, None),
          ("Bash appends a key to a rules file", 2, payload("Bash", command=f"echo '{note}' >> ~/.claude/rules/portkey.md", description="save note"), {}, key),

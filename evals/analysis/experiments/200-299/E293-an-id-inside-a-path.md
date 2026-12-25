@@ -38,9 +38,9 @@ Decided on 2026-12-25 with the results of the trials at hand. All three trials s
 
 ## Arms
 
-r: `a83ec967`, the stack without this change: 0.2.135 with those of 287 to 292. v: `49e7a2d3`, the stack with all seven, so the two differ by this change alone (`E293-variant.patch`; its checks are `E293-set/tests.patch`). In the trials r was `b2d83bb0` and v `56e33f97`, with the same change between them.
+r: `8d19c021`, the stack without this change: 0.2.135 with those of 287 to 292 and 298. v: `75d107f5`, the stack with all eight, so the two differ by this change alone (`E293-variant.patch`; its checks are `E293-set/tests.patch`). In the trials r was `b2d83bb0` and v `56e33f97`, with the same change between them.
 
-Experiments 287 to 293 are counted in one run, on one commit that holds all their changes. `dev/drafts/joint-136/` puts it together and judges it. If one does not hold, its change is taken out and all release checks run again on what is left.
+Experiments 287 to 293 and 298 are counted in one run, on one commit that holds all their changes. `dev/drafts/joint-136/` puts it together and judges it. If one does not hold, its change is taken out and all release checks run again on what is left.
 
 @@FIFTH293@@
 
