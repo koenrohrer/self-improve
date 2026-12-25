@@ -8,7 +8,7 @@ Not counted. Trials used seeds 1 to 3, on one Mac; 31 to 33 are the joint rehear
 
 ## Arms
 
-- **r:** the plugin of `2f6c770c` (0.2.135). **v:** the commit under test.
+- **r:** the plugin of the released 0.2.136, set before the second count. **v:** the join of the next version.
 - **What is different.** `try_private` in `lib/try.sh` asks the disk whether the folder is, holds or lies in the home folder's `.claude` or the folder `CLAUDE_CONFIG_DIR` names, or is or holds the home folder. The same for the git folder of a worktree. The skill is kept untried then, and the user and the skill are told: "Not tried: none of its steps: this folder is your home folder, holds it, or belongs to ~/.claude, and those are never copied".
 
 ## Seen before the plan
