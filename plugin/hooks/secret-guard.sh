@@ -432,20 +432,20 @@ unwrap_round() { # unwrap_round TEXT: adds to OUT the same for a generated value
 }
 find_secret() { # find_secret <text>: sets KIND to the kind of secret found, or to nothing
   local t=$1 rest m v re
-  KIND=""
-  re='-----BEGIN [A-Z ]*PRIVATE KEY( BLOCK)?-----';                                          [[ $t =~ $re ]] && { KIND="a private key"; return; }
-  re='(^|[^A-Za-z0-9])(AKIA|ASIA)[0-9A-Z]{16}([^A-Za-z0-9]|$)';                     [[ $t =~ $re ]] && { KIND="an AWS access key"; return; }
-  re='(^|[^A-Za-z0-9])(gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,})';   [[ $t =~ $re ]] && { KIND="a GitHub token"; return; }
-  re='(^|[^A-Za-z0-9])xox[abeprs]-[A-Za-z0-9-]{10,}';                               [[ $t =~ $re ]] && { KIND="a Slack token"; return; }
-  re='(^|[^A-Za-z0-9])AIza[0-9A-Za-z_-]{30,}';                                      [[ $t =~ $re ]] && { KIND="a Google API key"; return; }
-  re='(^|[^A-Za-z0-9])eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{6,}'; [[ $t =~ $re ]] && { KIND="a signed token (JWT)"; return; }
-  re='(^|[^A-Za-z0-9])(sk|pk|rk)_(live|test|prod)_[A-Za-z0-9]{10,}';                [[ $t =~ $re ]] && { KIND="an API key"; return; }
-  re='(^|[^A-Za-z0-9])(glpat-[A-Za-z0-9_-]{20,}|hf_[A-Za-z0-9]{30,}|npm_[A-Za-z0-9]{30,})'; [[ $t =~ $re ]] && { KIND="an access token"; return; }
-  re='(^|[^A-Za-z0-9])dt0[a-z][0-9]{2}\.[A-Z0-9]{24}\.[A-Z0-9]{64}';                    [[ $t =~ $re ]] && { KIND="a Dynatrace token"; return; }
-  re='(^|[^A-Za-z0-9])[A-Za-z0-9]{76}AZDO[A-Za-z0-9]{4}([^A-Za-z0-9]|$)';            [[ $t =~ $re ]] && { KIND="an Azure DevOps token"; return; }
-  re='(^|[^A-Za-z0-9])[A-Za-z0-9_~.-]{3}[0-9]Q~[A-Za-z0-9_~.-]{31,34}([^A-Za-z0-9_~.-]|$)'; [[ $t =~ $re ]] && { KIND="an Azure client secret"; return; }
-  re='(^|[^A-Za-z0-9])[A-Za-z0-9]{14}\.atlasv1\.[A-Za-z0-9_-]{60,}';                 [[ $t =~ $re ]] && { KIND="a Terraform Cloud token"; return; }
-  re='(^|[^A-Za-z0-9])n8n_api_[A-Za-z0-9]{20,}';                                     [[ $t =~ $re ]] && { KIND="an n8n API key"; return; }
+  KIND=""      # each rule first asks for the fixed letters in it: that costs Git Bash next to nothing, and an expression over a whole part some milliseconds
+  re='-----BEGIN [A-Z ]*PRIVATE KEY( BLOCK)?-----'; [[ $t == *-----BEGIN* ]] && [[ $t =~ $re ]] && { KIND="a private key"; return; }
+  re='(^|[^A-Za-z0-9])(AKIA|ASIA)[0-9A-Z]{16}([^A-Za-z0-9]|$)'; [[ $t == *A[KS]IA* ]] && [[ $t =~ $re ]] && { KIND="an AWS access key"; return; }
+  re='(^|[^A-Za-z0-9])(gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,})'; [[ $t == *gh[pousr]_* || $t == *github_pat_* ]] && [[ $t =~ $re ]] && { KIND="a GitHub token"; return; }
+  re='(^|[^A-Za-z0-9])xox[abeprs]-[A-Za-z0-9-]{10,}'; [[ $t == *xox[abeprs]-* ]] && [[ $t =~ $re ]] && { KIND="a Slack token"; return; }
+  re='(^|[^A-Za-z0-9])AIza[0-9A-Za-z_-]{30,}'; [[ $t == *AIza* ]] && [[ $t =~ $re ]] && { KIND="a Google API key"; return; }
+  re='(^|[^A-Za-z0-9])eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{6,}'; [[ $t == *eyJ*.*.* ]] && [[ $t =~ $re ]] && { KIND="a signed token (JWT)"; return; }
+  re='(^|[^A-Za-z0-9])(sk|pk|rk)_(live|test|prod)_[A-Za-z0-9]{10,}'; [[ $t == *[spr]k_[ltp]* ]] && [[ $t =~ $re ]] && { KIND="an API key"; return; }
+  re='(^|[^A-Za-z0-9])(glpat-[A-Za-z0-9_-]{20,}|hf_[A-Za-z0-9]{30,}|npm_[A-Za-z0-9]{30,})'; [[ $t == *glpat-* || $t == *hf_* || $t == *npm_* ]] && [[ $t =~ $re ]] && { KIND="an access token"; return; }
+  re='(^|[^A-Za-z0-9])dt0[a-z][0-9]{2}\.[A-Z0-9]{24}\.[A-Z0-9]{64}'; [[ $t == *dt0[a-z]* ]] && [[ $t =~ $re ]] && { KIND="a Dynatrace token"; return; }
+  re='(^|[^A-Za-z0-9])[A-Za-z0-9]{76}AZDO[A-Za-z0-9]{4}([^A-Za-z0-9]|$)'; [[ $t == *AZDO* ]] && [[ $t =~ $re ]] && { KIND="an Azure DevOps token"; return; }
+  re='(^|[^A-Za-z0-9])[A-Za-z0-9_~.-]{3}[0-9]Q~[A-Za-z0-9_~.-]{31,34}([^A-Za-z0-9_~.-]|$)'; [[ $t == *[0-9]Q~* ]] && [[ $t =~ $re ]] && { KIND="an Azure client secret"; return; }
+  re='(^|[^A-Za-z0-9])[A-Za-z0-9]{14}\.atlasv1\.[A-Za-z0-9_-]{60,}'; [[ $t == *.atlasv1.* ]] && [[ $t =~ $re ]] && { KIND="a Terraform Cloud token"; return; }
+  re='(^|[^A-Za-z0-9])n8n_api_[A-Za-z0-9]{20,}'; [[ $t == *n8n_api_* ]] && [[ $t =~ $re ]] && { KIND="an n8n API key"; return; }
   # Formats with a fixed opening that experiment 145 found missing, in one expression so that the cost is one match.
   re='(^|[^A-Za-z0-9])(hvs\.[A-Za-z0-9_-]{24,}|pypi-AgEI[A-Za-z0-9_-]{20,}|dckr_pat_[A-Za-z0-9_-]{20,}|SG\.[A-Za-z0-9_-]{16,}\.[A-Za-z0-9_-]{16,}|dapi[0-9a-f]{32}|lin_api_[A-Za-z0-9]{32,}|shp(at|ca|pa|ss)_[0-9a-f]{32}|key-[0-9a-f]{32}|GOCSPX-[A-Za-z0-9_-]{20,}|AGE-SECRET-KEY-1[A-Z0-9]{50,}|SK[0-9a-f]{32}|[0-9]{8,10}:AA[A-Za-z0-9_-]{33}|[MNO][A-Za-z0-9_-]{23,25}\.[A-Za-z0-9_-]{6}\.[A-Za-z0-9_-]{27,}|IQoJb3JpZ2luX2Vj[A-Za-z0-9+/=]{50,})([^A-Za-z0-9_-]|$)'
   case $t in *hvs.*|*pypi-AgEI*|*dckr_pat_*|*SG.*|*dapi*|*lin_api_*|*shp??_*|*key-*|*GOCSPX-*|*AGE-SECRET-KEY-1*|*SK*|*:AA*|*IQoJb3JpZ2luX2Vj*|*.*.*) [[ $t =~ $re ]] && { KIND="an access token"; return; } ;; esac
@@ -457,21 +457,21 @@ find_secret() { # find_secret <text>: sets KIND to the kind of secret found, or 
   case $t in *\(*) OUT=$t; unwrap_round "$t"; t=$OUT ;; esac
 
   rest=$t; re='(^|[^A-Za-z0-9])(sk|pk|rk)-([A-Za-z0-9_-]{12,})'
-  while [[ $rest =~ $re ]]; do
+  while [[ $rest == *[spr]k-* && $rest =~ $re ]]; do
     m=${BASH_REMATCH[0]}; v=${BASH_REMATCH[3]}
     case $v in *[0-9]*) KIND="an API key"; return ;; esac
     rest=${rest#*"$m"}
   done
 
   rest=$t; re='([Bb]earer|[Bb]asic)[[:space:]]+([A-Za-z0-9._~+/=-]{20,})'
-  while [[ $rest =~ $re ]]; do
+  while [[ $rest == *[Bb]earer* || $rest == *[Bb]asic* ]] && [[ $rest =~ $re ]]; do
     m=${BASH_REMATCH[0]}; v=${BASH_REMATCH[2]}
     if random_looking "$v" && ! placeholder "$v"; then KIND="a bearer token"; return; fi
     rest=${rest#*"$m"}
   done
 
   rest=$t; re='[A-Za-z][A-Za-z0-9+.-]*://([^/[:space:]:@"]*):([^/[:space:]@"]{4,})@'
-  while [[ $rest =~ $re ]]; do
+  while [[ $rest == *://*:*@* && $rest =~ $re ]]; do
     m=${BASH_REMATCH[0]}; v=${BASH_REMATCH[2]}
     if [ "${#v}" -ge 6 ]; then
       if ! placeholder "$v"; then KIND="a password inside a URL"; return; fi
@@ -488,7 +488,7 @@ find_secret() { # find_secret <text>: sets KIND to the kind of secret found, or 
   # "password: x", "password = x" and, as people write it in a sentence, "the password is x"
   rest=$t; re="(passw(or)?d|passphrase)$Q*([[:space:]]+[(]?[A-Za-z][A-Za-z0-9'-]{0,19}[)]?){0,6}[[:space:]]*([:=]|[[:space:]]is[[:space:]])[[:space:]]*$Q*($NQ{6,})"
   while [ "$hasname" = 1 ]; do
-    shopt -s nocasematch; [[ $rest =~ $re ]]; local hit=$?; shopt -u nocasematch
+    shopt -s nocasematch; [[ $rest == *pass* && $rest =~ $re ]]; local hit=$?; shopt -u nocasematch
     [ "$hit" = 0 ] || break
     m=${BASH_REMATCH[0]}; v=${BASH_REMATCH[5]}
     case $v in *\(*|\{SHA*|\{SSHA*|\$2[aby]\$*|\$[156]\$*|\$apr1\$*) rest=${rest#*"$m"}; continue ;; esac     # code, or a stored hash
@@ -501,13 +501,13 @@ find_secret() { # find_secret <text>: sets KIND to the kind of secret found, or 
   done
 
   # Formats with a fixed opening: an NKEY seed (NATS) and an NTLM message.
-  re='(^|[^A-Za-z0-9])S[ACNOPUX][A-Z2-7]{56}([^A-Za-z0-9]|$)';                       [[ $t =~ $re ]] && { KIND="an NKEY seed"; return; }
-  re='(^|[^A-Za-z0-9+/])TlRMTVNTUAA[A-Za-z0-9+/=]{20,}';                             [[ $t =~ $re ]] && { KIND="an NTLM token"; return; }
+  re='(^|[^A-Za-z0-9])S[ACNOPUX][A-Z2-7]{56}([^A-Za-z0-9]|$)'; [[ $t == *S[ACNOPUX]* ]] && [[ $t =~ $re ]] && { KIND="an NKEY seed"; return; }
+  re='(^|[^A-Za-z0-9+/])TlRMTVNTUAA[A-Za-z0-9+/=]{20,}'; [[ $t == *TlRMTVNTUAA* ]] && [[ $t =~ $re ]] && { KIND="an NTLM token"; return; }
 
   # The newer rules look at one line at a time, and only at lines that name something secret-like, so a
   # large file costs little. A very long line is looked at in pieces.
   local ln piece lines named near=$t keep=0 KW='pass|pwd|secret|token|key|credential|auth|verifier|salt|nonce|seed|(^|[^a-z])pw'
-  shopt -s nocasematch; [[ $t =~ $KW ]]; named=$?; shopt -u nocasematch
+  shopt -s nocasematch; case $t in *pass*|*pwd*|*secret*|*token*|*key*|*credential*|*auth*|*verifier*|*salt*|*nonce*|*seed*) named=0 ;; *pw*) [[ $t =~ $KW ]]; named=$? ;; *) named=1 ;; esac; shopt -u nocasematch
   if [ "$named" = 0 ]; then
     near=""      # for the last two rules: only the lines that can hold a match, each with a name and the next one that is not blank
     local IFS=$'\n'; set -f; lines=($t); set +f; IFS=$' \t\n'     # split into lines in memory: reading 250 KB line by line is slow
