@@ -50,7 +50,7 @@
 
 [294]
 ### When the plugin asks before saving: your "no" counts however long the message before it was
-- **What was wrong (0.2.132 to 0.2.135, {{294 systems}}).** The check for your answer reads the first 20,000 bytes of a message. When that cut fell inside a letter such as é, は or 🙂, it stopped reading there and missed what came after, also your "no". A "yes" from before then still counted, and a line you had told could change. PowerShell was not affected.
+- **What was wrong (0.2.132 to 0.2.135; the script for PowerShell was not affected).** The check for your answer reads the first 20,000 bytes of a message. When that cut fell inside a letter such as é, は or 🙂, a "no" in that message was not seen, on a Mac, on Linux and in Git Bash. On a Mac it also stopped reading there and missed what you wrote after it. A "yes" from before then still counted, and a line you had told could change.
 - **Now** it reads on. And when the record of the session cannot be read to its end, for whatever reason, nothing is changed and Claude is told why.
 - **The evidence.** Experiment 294, by script on the same three systems: of {{294 not agreed}} changes nobody had agreed to {{294 not agreed r}} went through before, {{294 not agreed v}} now; of {{294 agreed}} agreed ones {{294 agreed v}} are refused.
 - **Not covered.** How often a real message is cut inside a letter was not counted. A record that was already shorter before the reading began is not noticed. No session with the real app.
@@ -62,7 +62,7 @@
 - **Now** such a value is refused when it stands right behind ":", "=" or "is". The copies follow at the end of the turn, whether the plugin took the secret out or you did it by hand.
 - **The evidence.** Experiment 290, by script on the same three systems: of 102 lines with a value in round brackets at least {{290 stopped}} are stopped, at most {{290 stopped r}} before. None of {{290 harmless}} harmless texts and lines is newly refused. {{290 copies}} values taken out of a note were gone from every copy, but for those the scan names.
 - **What it costs.** A log of 130 KB with many values in brackets takes up to {{290 longer}} times as long to check as with 0.2.135, {{290 slowest}} seconds at most on GitHub's machines.
-- **Not covered.** Near forms still pass: two blanks in front of the bracket, a second bracket, quotes inside, or words behind the value. Words and a number, "(Summer2026)", and a value without a digit are still taken for a remark. After a change by hand `log.md` and `history.md` keep the old line, as they are the record of changes; `/self-improve:doctor` runs the scan that names it. With `page_refresh: off` you have to build the notes page again. On Windows without Git Bash the plugin's count of how often notes came up (`track.tsv`) can keep a line you changed by hand past the end of the turn, at most until the first turn of your next session is over; we read that in the code and did not run it.
+- **Not covered.** Near forms still pass: two blanks in front of the bracket, a second bracket, quotes inside, or words behind the value. Words and a number, "(Summer2026)", and a value without a digit are still taken for a remark. After a change by hand `log.md` and `history.md` keep the old line, as they are the record of changes; `/self-improve:doctor` runs the scan that names it. With `page_refresh: off` you have to build the notes page again. On Windows without Git Bash the plugin's count of how often notes came up (`track.tsv`) can keep a line you changed by hand past the end of the turn, at most until the first turn of your next session is over; we read that in the code and did not run it. On the other systems it can do so for the notes `working-style`, `conventions` and `about-me`; that we saw.
 [end]
 
 [293]
@@ -169,13 +169,13 @@
 - **Experiment 293, not released: a key behind a path with "id" in it.** It failed on {{293 failed}} of its plan. Such a key can still be saved.
 [end]
 [not 294]
-- **Experiment 294, not released: a no behind a long message.** It failed on {{294 failed}} of its plan. In ask mode, 0.2.132 to 0.2.136 can miss a no that comes after a message of more than 20,000 bytes.
+- **Experiment 294, not released: a no behind a long message.** It failed on {{294 failed}} of its plan. In ask mode, 0.2.132 to 0.2.136 can miss a no in a message of more than 20,000 bytes, and on a Mac also one after it, when the check cuts that message inside a letter; the script for PowerShell does not.
 [end]
 [not 298]
 - **Experiment 298, not released: the copy for trying a skill.** It failed on {{298 failed}} of its plan. Do not make a skill in a session that runs in `/Users`, `/home` or `~/.claude`.
 [end]
 [out 294]
-- **Not in this version:** the repair for a no that is missed on a Mac when the message before it is over 20,000 bytes long and is cut inside a letter (experiment 294).
+- **Not in this version:** the repair for a no that is missed when the message it stands in is over 20,000 bytes long and the check cuts it inside a letter, on a Mac also when it comes after such a message (experiment 294).
 [end]
 [out 298]
 - **Not in this version:** a repair for the copy in which a new skill is tried (experiment 298). In a session that runs in a folder that holds your home folder, `/Users` or `/home`, or in `~/.claude` itself, that copy takes your `~/.claude` folder in too. Do not make a skill there.
