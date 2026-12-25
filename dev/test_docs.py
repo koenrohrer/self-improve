@@ -2,12 +2,21 @@
 """The docs keep step with the plugin. Run before every push; it reads files and changes nothing.
 
 A release that changes the plugin and leaves a doc behind fails here: the version in every skill, the changelog's
-newest entry, the experiment record, the evals page and the README's counts all have to agree."""
+newest entry, the experiment record, the evals page and the README's counts all have to agree.
+
+Two checks draw pictures and need tools of their own. Where one is missing, the check is named as left out, and the exit code is 3, never 0."""
 import json, re, subprocess, sys
+from importlib.util import find_spec
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-results = []
+results = []; left = []
+def lacks(name, *tools):
+    """Is a tool missing that this check needs? Then the check is left out, and not counted as passed."""
+    gone = [say for there, say in tools if not there]
+    if gone: left.append(f"{name}: missing: {', '.join(gone)}")
+    return gone
+def pip(*names): return any(find_spec(n) for n in names), f"{names[0].lower()} (pip install {names[0].lower()})"
 def ok(name, cond, detail=""):
     results.append((name, bool(cond), str(detail)))
 T = lambda rel: (ROOT / rel).read_text()
@@ -66,19 +75,21 @@ ev = T("evals/README.md")
 ok("evals README: the number of experiments", re.search(rf"(?i)\b{re.escape(words(n))} experiments,", ev), words(n))
 
 # the evals page is what its builder makes from the data
-before = {p: (ROOT / p).read_bytes() for p in ("evals/README.md", "evals/experiments.html")}
-built = subprocess.run([sys.executable, str(ROOT / "evals/build.py")], capture_output=True, text=True, cwd=ROOT)
-same = all((ROOT / p).read_bytes() == b for p, b in before.items())
-for p, b in before.items(): (ROOT / p).write_bytes(b)
-ok("evals README and experiments page: rebuilding them from the data changes nothing", built.returncode == 0 and same, built.stderr[-300:])
+if not lacks("evals README and experiments page rebuilt from the data", pip("matplotlib")):
+    before = {p: (ROOT / p).read_bytes() for p in ("evals/README.md", "evals/experiments.html")}
+    built = subprocess.run([sys.executable, str(ROOT / "evals/build.py")], capture_output=True, text=True, cwd=ROOT)
+    same = all((ROOT / p).read_bytes() == b for p, b in before.items())
+    for p, b in before.items(): (ROOT / p).write_bytes(b)
+    ok("evals README and experiments page: rebuilding them from the data changes nothing", built.returncode == 0 and same, built.stderr[-300:])
 
 # every number on the experiments page is the repo's
 site = subprocess.run([sys.executable, str(ROOT / "dev/test_experiments_page.py")], capture_output=True, text=True)
 ok("experiments page: every number is the repo's", site.returncode == 0, (site.stdout + site.stderr)[-300:])
 
 # the README's pictures are what their script draws from the repo as it is, and every picture it shows exists
-art = subprocess.run([sys.executable, str(ROOT / "dev/readme_art.py"), "--check"], capture_output=True, text=True)
-ok("README pictures: what dev/readme_art.py draws from the repo as it is", art.returncode == 0, (art.stdout + art.stderr)[-300:])
+if not lacks("README pictures", pip("fontTools"), pip("brotli", "brotlicffi"), ((ROOT / "dev/node_modules/@fontsource").exists(), "the typefaces (npm install in dev)")):
+    art = subprocess.run([sys.executable, str(ROOT / "dev/readme_art.py"), "--check"], capture_output=True, text=True)
+    ok("README pictures: what dev/readme_art.py draws from the repo as it is", art.returncode == 0, (art.stdout + art.stderr)[-300:])
 
 # the demo shows what the scripts print today
 demo = subprocess.run([sys.executable, str(ROOT / "dev/demo.py"), "--check"], capture_output=True, text=True)
@@ -101,9 +112,11 @@ if q:
     old = int(subprocess.run(["/bin/bash", "-c", "echo $BASH_VERSINFO"], capture_output=True, text=True).stdout) < 4
     says = q.group(1) if old or not q.group(2) else q.group(2)      # a few checks run only under a newer bash
     ok("changelog: the script-check count of the newest entry is what the tests run", got and got.group(1) == got.group(2) == says, f"says {says}, ran {got and got.group(0)}")
+else: ok("changelog: the newest entry gives the script-check count; without it test_si does not run here", False)
 
 bad = [r for r in results if not r[1]]
 for name, good, detail in bad:
     print("FAIL", name, "\n    ", detail[:400])
-print(f"{len(results) - len(bad)}/{len(results)} passed")
-sys.exit(1 if bad else 0)
+for l in left: print("LEFT OUT", l)
+print(f"{len(results) - len(bad)}/{len(results)} passed" + (f", {len(left)} left out" if left else ""))
+sys.exit(1 if bad else 3 if left else 0)

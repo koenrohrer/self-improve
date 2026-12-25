@@ -1,5 +1,9 @@
 # Changelog
 
+## Since 0.2.135 (no new version: nothing a session loads has changed)
+
+- **Experiment 281: how long the secret check takes for a long text.** On the owner's Mac, one text at a time: 16 texts of 200 KB took 0.72 to 1.18 seconds, and 5 ordinary notes 6.9 to 12.4 thousandths of a second. The goal was under 1.5 seconds and under 15 thousandths. Timed on one Mac only; nothing in the plugin changed.
+
 ## 0.2.135
 Six changes in one version. Five of them are for you if the plugin asks before it saves.
 
