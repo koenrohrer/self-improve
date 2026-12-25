@@ -491,6 +491,14 @@ def alone():
         # a repo note from a worktree inside the repo's main folder goes to the main folder
         r = h / "repo"; r.mkdir(); g = lambda *a: subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@example.com", *a], cwd=r, capture_output=True, check=True); g("init", "-q"); g("commit", "-q", "--allow-empty", "-m", "one"); g("worktree", "add", "-q", ".claude/worktrees/x")
         rc, out, err = si(sh, plug, e, r / ".claude/worktrees/x", "note", "repo", facts="kept past the worktree"); ok(P + "a repo note from a worktree inside the repo goes to its main folder", (r / "CLAUDE.local.md").exists() and not (r / ".claude/worktrees/x/CLAUDE.local.md").exists() and not err, (out, err))
+        # and ask mode watches it there from the worktree, for shell commands too; the main folder's other files are no matter
+        (h / ".claude/self-improve/settings.md").write_bytes(b"mode: ask\n"); m_ = r.as_posix(); F_ = r / "CLAUDE.local.md"; w_ = r / ".claude/worktrees/x"
+        def by_shell(c): return hook(sh, GUARD, {"session_id": "s-1", "cwd": str(w_), "hook_event_name": "PreToolUse", "tool_name": "PowerShell", "tool_input": {"command": c}}, e, w_)
+        x = {c: by_shell(c) for c in (f"Remove-Item '{F_}'", f"rm {m_}/CLAUDE.local.md", "rm ../../../CLAUDE.local.md", f"sed -i 1,9d {m_}/CLAUDE.local.md", f"Move-Item '{F_}' C:\\x.md", f"mv {m_}/CLAUDE.local.md C:/x.md", f"Set-Content '{F_}' 'x'", f"'x' > '{F_}'")}
+        ok(P + "ask mode in a worktree: a shell command that would lose a told line in the main folder is refused", all("the user told you this line" in y[1] for y in x.values()), x)
+        x = {c: by_shell(c) for c in (f"Get-Content '{F_}'", f"Remove-Item '{r / 'README.md'}'", f"sed -i s/a/b/ {m_}/app.py", f"Move-Item {m_}/a.md {m_}/b.md", f"'x' > '{r / 'notes.txt'}'", "git status")}
+        ok(P + "ask mode in a worktree: reading it, and commands on the main folder's other files, go through", all(y == (0, "", "") for y in x.values()), x)
+        (h / ".claude/self-improve/settings.md").write_bytes(b"mode: auto\n")
         # the check for secrets broken: nothing is saved unchecked, and the rest goes on
         sentence = re.search(r'echo "(Not saved: the check for secrets did not answer[^"]*)"', (PLUGIN / "hooks/lib/note.sh").read_text(encoding="utf-8"))[1]; whole = (PLUGIN / "hooks/win/find-secret.ps1").read_text(encoding="utf-8")
         ways = {"gone": None, "empty": "", "cut off in the middle": whole[:len(whole) // 2], "dying": "'hm'; throw 'x'\n", "with a rule that fails": whole + "\nfunction Find-Secret { throw 'x' }\n", "that always says no": whole + "\nfunction Find-InEscaped { return '' }\n"}
