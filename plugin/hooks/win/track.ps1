@@ -1,7 +1,8 @@
 # self-improve on Windows without Git Bash: the track record of each note, ../lib/track.sh for PowerShell. si.ps1 loads it for the commands that need it.
 # Same files and same counts: track.new (what came up since the last count), track.tsv (the record), track.keys (the telling words of each topic).
+# Only here: track.look, those words as patterns for the prompt hook, which writes down what it found of them (Came-Up in si.ps1); such a line has a "?" after its day.
 # Plain ASCII, see find-secret.ps1.
-$TRACK = "$SI/track.tsv"; $TNEW = "$SI/track.new"; $TKEYS = "$SI/track.keys"
+$TRACK = "$SI/track.tsv"; $TNEW = "$SI/track.new"; $TKEYS = "$SI/track.keys"; $TLOOK = "$SI/track.look"
 
 function Note-Key([string]$l) {      # the words a note is known by: without its "- " and its bracket
   $l = $l -creplace '^- ', ''; $m = [regex]::Matches($l, '\(20[0-9][0-9]-[0-9][0-9], (told by user|found by Claude)')
@@ -21,6 +22,26 @@ function Rec([string]$t) {      # the record of the note T, a new one when it ha
   return $r
 }
 function Later([string]$a, [string]$b) { if ([string]::CompareOrdinal($a, $b) -gt 0) { return $a }; return $b }
+function Topics-Of([string]$found, [string]$cwd) {      # the loaded topics that a request with these words is about: it has the topic's name or two of its telling words (topic_hit and track_came in ../lib/related.sh)
+  $flat = " $($found.Replace('.', ' ')) "; $has = New-Object 'Collections.Generic.HashSet[string]' ([StringComparer]::OrdinalIgnoreCase)
+  foreach ($w in $flat.Split(' ')) { if ($has.Add($w) -and $w -match 's\z') { [void]$has.Add($w.Substring(0, $w.Length - 1)) } }      # a word counts with or without a plural s
+  foreach ($l in @(Lines $TKEYS)) {
+    $name, $keys = $l.Split([char]9); if (-not $name) { continue }
+    $repo = $name.Contains('/'); if ($repo -and -not "$cwd/".StartsWith(($name -creplace 'CLAUDE\.local\.md\z', ''), [StringComparison]::OrdinalIgnoreCase)) { continue }      # notes of one repo count there only
+    if (-not ($has.Contains($name) -or $has.Contains(($name -replace 's\z', '')) -or ($name.Contains('-') -and $flat.IndexOf(" $($name.Replace('-', ' ')) ", [StringComparison]::OrdinalIgnoreCase) -ge 0))) {
+      $hits = 0; foreach ($k in ([string]$keys).Split(' ')) { if ($k -and ($has.Contains($k) -or ($k.EndsWith('s') -and $has.Contains($k.Substring(0, $k.Length - 1))))) { $hits++ } }
+      if ($hits -lt 2) { continue }
+    }
+    if ($repo -or [IO.File]::Exists("$RULES/$name.md")) { $name }
+  }
+}
+function Write-Look($lines) {      # three patterns, a line each: a name or telling word; a name of several words, written with blanks; a request to the plugin itself, as lib/prompt.sh has it
+  $any = { param($w) $w = @($w | Where-Object { $_ } | Sort-Object -Unique | ForEach-Object { [regex]::Escape($_) -replace 's\z', 's?' }); if ($w.Count) { "(?i)(?<![a-z0-9_-])(?:$($w -join '|'))s?(?![a-z0-9_-])" } }
+  $names = @(foreach ($l in $lines) { $l.Split([char]9)[0] } ) | Where-Object { $_ -and -not $_.Contains('/') }
+  $says = [IO.File]::ReadAllText("$ROOT/hooks/lib/prompt.sh"); $direct = foreach ($k in 'page', 'plugin') { [regex]::Match($says, "(?m)^SAYS_$k='([^'\n]*)'").Groups[1].Value.Replace('[:space:]', ' \t\n\r\f\v') }
+  $words = & $any (@($names) + @(foreach ($l in $lines) { $l.Split([char]9)[1].Split(' ') }))
+  if ($words) { Write-Note $TLOOK @($words, [string](& $any @($names | Where-Object { $_.Contains('-') } | ForEach-Object { $_.Replace('-', ' ') })), ($direct -join '|')) } elseif ([IO.File]::Exists($TLOOK)) { [IO.File]::Delete($TLOOK) }
+}
 function Read-Track([string]$dir, [string]$new, $ops) {      # the record with the lines of the file NEW counted in, then the operations: @(1 | -1 | 'check', old line, new line)
   $script:REC = New-Object 'Collections.Generic.Dictionary[string,object]' ([StringComparer]::Ordinal); $script:ORDER = New-Object Collections.Generic.List[object]; $script:SINCE = ''
   $first = $true
@@ -38,7 +59,7 @@ function Read-Track([string]$dir, [string]$new, $ops) {      # the record with t
   }
   foreach ($l in (Lines $new)) {
     $x = $l.Split([char]9); $once = New-Object 'Collections.Generic.HashSet[string]' ([StringComparer]::Ordinal)
-    foreach ($t in @($x | Select-Object -Skip 1)) {
+    foreach ($t in $(if ($x.Count -gt 3 -and $x[1] -ceq '?') { Topics-Of $x[3] $x[2] } else { $x | Select-Object -Skip 1 })) {
       foreach ($k in $(if ($t.StartsWith('=', [StringComparison]::Ordinal)) { $t.Substring(1) } elseif ($script:AT.ContainsKey($t)) { foreach ($n in $script:AT[$t]) { $n[0] } })) {
         if ($script:LIVE.Contains($k) -and $once.Add($k)) { $r = Rec $k; $r.up++; $r.last = Later $r.last $x[0] }
       }
@@ -86,7 +107,7 @@ function Track-Keys([string]$dir) {      # up to ten telling words of each topic
     }
     if ($facts) { $out += "$($f.top)`t" + (@($keys | Select-Object -First 10) -join ' ') }
   }
-  if ($again -or ($out -join "`n") -cne ($was -join "`n")) { Write-Note $TKEYS $out }      # also with the same words: its date says which files were read
+  if ($again -or ($out -join "`n") -cne ($was -join "`n")) { Write-Note $TKEYS $out; Write-Look $out } elseif ($out.Count -and -not [IO.File]::Exists($TLOOK)) { Write-Look $out }      # also with the same words: its date says which files were read
 }
 
 # ---------- commands ----------
@@ -142,5 +163,7 @@ function Invoke-TurnEnd {      # the end of a turn, which nobody waits for: what
 }
 function Start-Track {      # at a session's start: the telling words, and a day with no topic, so that the end of the first turn lets go of notes that are gone
   if (-not [IO.Directory]::Exists($SI)) { return }
-  Track-Keys $(if ($env:CLAUDE_PROJECT_DIR) { $env:CLAUDE_PROJECT_DIR } else { Field 'cwd' }).Replace('\', '/'); if ([IO.File]::Exists($TRACK)) { [IO.File]::AppendAllText($TNEW, "$TODAY`n") }
+  $dir = $(if ($env:CLAUDE_PROJECT_DIR) { $env:CLAUDE_PROJECT_DIR } else { Field 'cwd' }).Replace('\', '/')
+  if ([IO.File]::Exists($TNEW) -and (Lock-Notes)) { try { Track-Write $dir } finally { Unlock-Notes } }      # what the last turn did not come to, while the words are still those it was asked with
+  Track-Keys $dir; if ([IO.File]::Exists($TRACK)) { [IO.File]::AppendAllText($TNEW, "$TODAY`n") }
 }

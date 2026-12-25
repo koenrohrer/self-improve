@@ -452,24 +452,12 @@ Only note, history, undo, pause, resume, track and checked are there. For anothe
   if ($w) { $text += "`n`n$w" }
   Say $text; Start-Track
 }
-function Came-Up([string]$m) {      # which loaded topics the request M is about, for the track record: it has the topic's name or two of its telling words (topic_hit and track_came in ../lib/related.sh)
-  if (-not [IO.File]::Exists("$SI/track.keys")) { return }
+function Came-Up([string]$m) {      # for the track record: which telling words of loaded topics the request M has. Which topics that makes is worked out when the turn ends (Topics-Of in track.ps1), so that nobody waits for it; track.look holds the patterns, made there too
+  if (-not [IO.File]::Exists("$SI/track.look")) { return }
   if ($m.Length -gt 40000) { $m = $m.Substring(0, 16000) + ' ' + $m.Substring($m.Length - 16000) }
-  $flat = ' ' + [regex]::Replace($m, '\\(?:u[0-9a-fA-F]{4}|.)|[^A-Za-z0-9_-]', ' ') + ' '; $has = New-Object 'Collections.Generic.HashSet[string]' ([StringComparer]::OrdinalIgnoreCase); $came = ''
-  foreach ($w in $flat.Split(' ')) { if ($has.Add($w) -and $w -match 's\z') { [void]$has.Add($w.Substring(0, $w.Length - 1)) } }      # a word counts with or without a plural s
-  foreach ($l in [IO.File]::ReadAllText("$SI/track.keys").Split([char]10)) {
-    $name, $keys = $l.TrimEnd("`r").Split([char]9); if (-not $keys) { if (-not $name) { continue }; $keys = '' }
-    $repo = $name.Contains('/'); if ($repo -and -not ((Field 'cwd') + '/').StartsWith(($name -creplace 'CLAUDE\.local\.md\z', ''), [StringComparison]::OrdinalIgnoreCase)) { continue }      # notes of one repo count there only
-    if (-not ($has.Contains($name) -or $has.Contains(($name -replace 's\z', '')) -or ($name.Contains('-') -and $flat.IndexOf(" $($name.Replace('-', ' ')) ", [StringComparison]::OrdinalIgnoreCase) -ge 0))) {
-      $hits = 0; foreach ($k in $keys.Split(' ')) { if ($k -and ($has.Contains($k) -or ($k.EndsWith('s') -and $has.Contains($k.Substring(0, $k.Length - 1))))) { $hits++ } }
-      if ($hits -lt 2) { continue }
-    }
-    if ($repo -or [IO.File]::Exists("$RULES/$name.md")) { $came += "`t$name" }
-  }
-  if (-not $came) { return }
-  $says = [IO.File]::ReadAllText("$ROOT/hooks/lib/prompt.sh")      # a request to the plugin itself is not one about a topic
-  foreach ($k in 'page', 'plugin') { if ($m -match [regex]::Match($says, "(?m)^SAYS_$k='([^'\n]*)'").Groups[1].Value.Replace('[:space:]', ' \t\n\r\f\v')) { return } }
-  When-Free { [IO.File]::AppendAllText("$SI/track.new", "$TODAY$came`n", $UTF8) }
+  $words, $names, $direct = [IO.File]::ReadAllText("$SI/track.look").Split([char]10)
+  $has = @([regex]::Matches($m, $words)) + @(if ($names) { [regex]::Matches($m, $names) }) -join ' . '
+  if ($has -and $m -notmatch $direct[0]) { $l = "$TODAY`t?`t$(Field 'cwd')`t$has`n"; try { [IO.File]::AppendAllText("$SI/track.new", $l) } catch { When-Free { [IO.File]::AppendAllText("$SI/track.new", $l) } } }      # a request to the plugin itself is not one about a topic
 }
 function Invoke-Prompt {      # the fixed reminder: what the bash script finds out about a request is not known here
   Read-Hook; $repo = Off-Repo (Field 'cwd'); $sid = Clean-Id (Field 'session_id')

@@ -15,7 +15,7 @@ def main():
     for sh in sys.argv[3:] or ("5.1", "7"):
         Home.shell = sh; H = {a: Home(p, f"h{sh}{a}") for a, p in P.items()}
         print(sh, "telling words written:", {a: (h.c / "self-improve/track.keys").exists() for a, h in H.items()}, {a: h.err[:200] for a, h in H.items() if h.err})
-        for name, text, n in (("ordinary", m.ORD, 40), ("names a loaded topic", "why does topic3 drop the last row of the report", 20)):
+        for name, text, n in (("ordinary", m.ORD, 40), ("no word of a topic", "write a haiku on the sea", 20), ("names a loaded topic", "why does topic3 drop the last row of the report", 20)):
             print(json.dumps({"shell": sh, "part": name + ", ms: median, and median of pairs against r", **m.pairs(H, "r", n, prompt=text)}), flush=True)
         print(sh, "lines in track.new:", {a: (h.c / "self-improve/track.new").read_text().count("\n") if (h.c / "self-improve/track.new").exists() else 0 for a, h in H.items()}, "same answer:", H["r"].out == H["v"].out)
 if __name__ == "__main__": main()

@@ -188,10 +188,12 @@ def cases_ps():
     p = b.put(b.c / "rules/win.md", win % "2026-01"); b.run("checked", stdin="Paths take a slash\nA caf\u00e9 note\n"); ok("checked: a file with Windows line ends and a byte-order mark keeps its form", p.read_bytes().decode() == win % "2027-02" and one("A caf\u00e9 note")[2] == 1, p.read_bytes())
     F = "The fixture loader wants port 7001"; b.put(b.proj / "CLAUDE.local.md", f"- {F} (2026-12, told by user)\n"); b.start(); other = b.root / "other"; other.mkdir()
     b.ask("the fixture loader hangs", cwd=other.as_posix()); a = one(F)[0]; b.ask("the fixture loader hangs"); ok("a repo's own notes come up in that repo only", (a, one(F)[0]) == (0, 1), (a, one(F)))
+    b.turn_ends(); b.ask("Please rotate nothing. CALL me when the ledger is quiet; on second thought, the nightly one: mustardseed"); got = b.read("self-improve/track.new"); ok("of a request only words are written down that the notes have, and only until the turn ends", "ledger" in got and "nightly" in got and not re.search("rotate|quiet|mustard|thought", got), got)
+    Q = "Zebra crossings are painted in May"; b.save("alarms-nightly", Q); b.ask("the alarms were not nightly"); a = one(Q)[0]; b.ask("look at alarms nightly"); ok("a name of two words counts when they stand side by side", (a, one(Q)[0]) == (0, 1), (a, one(Q), b.read("self-improve/track.look")))
     word = "hunter" + "2Zq9xKp42LmW8"; b.put(b.c / "rules/vault.md", MARK + f"# Vault\n- The admin password is {word} (2026-12, told by user)\n- The vault is read by the platform team (2026-12, told by user)\n")
     b.start(); b.ask("who reads the vault"); b.turn_ends(); was = word in b.read("self-improve/track.tsv"); b.run("note", "vault", "--remove", "admin password", "--ok")
     ok("a removed line that held a secret leaves no trace in the record", was and not [p for p in (b.c / "self-improve").glob("track*") if word in p.read_text(errors="replace")], b.read("self-improve/track.tsv"))
-    b.start(); said = b.ask("look at the gateway"); (b.c / "self-improve/track.keys").unlink(); ok("the record adds no text to a session", said == b.ask("look at the gateway") and said, said)
+    b.start(); said = b.ask("look at the gateway"); (b.c / "self-improve/track.look").unlink(); ok("the record adds no text to a session", said == b.ask("look at the gateway") and said, said)
 
 def report():
     bad = [r for r in results if not r[1]]
