@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Experiment 327, the other direction: does stopping a job end a program that the plugin did not start? Windows only. Usage: strangers.py STOPS STOP.SH [--careless|--gap]
-A job that starts programs all the time is stopped again and again, with strangers beside it, and after each stop all of them have to be there still:
+A job of thirty programs that wait and one that starts programs all the time is stopped again and again, with strangers beside it, and after each stop all of them have to be there still:
 - programs whose own parent ended long ago, so that its number is free and a program of the job may get it: the case that ended other people's programs before;
 - programs that begin while the job is being stopped, some of them in numbers that were just freed, and start a program of their own at once;
 - three other Git Bash windows that start programs all the time, and note when one of these is ended.
---careless takes out the look at when a program began. --gap lets go of the ended programs' numbers and takes a time 3 seconds too late for their end, so that a stranger in such a number has time to start
+--careless takes out the look at when a program began. --gap lets go of the ended programs' numbers, reads the list again only after 3 seconds and does not ask when they ended, so that a stranger in such a number has time to start
 its own: the fault that was found in the first form of the repair, made larger. With either a stranger has to be ended, or the probe could not have seen it: then it ends with 1, and also when it breaks off."""
 import subprocess, sys, tempfile, threading, time
 from pathlib import Path
@@ -12,7 +12,7 @@ BASH = r"C:\Program Files\Git\bin\bash.exe"; STOPS = int(sys.argv[1]); d = Path(
 if "--careless" in sys.argv:
     for a, b in ((" -and $c.Began -ge $p.Began", ""), (" -and $c.Began -ge $up.Began -and $c.Began -le $up.Ended", "")): assert text.count(a) == 1, a; text = text.replace(a, b)
 if "--gap" in sys.argv:
-    for a, b in (("try { $held = $null -ne $now.Handle } catch { }", "$held = $true"), ("Ended = $now.ExitTime; Held = $now", "Ended = $([Threading.Thread]::Sleep(3000); [datetime]::Now)")): assert text.count(a) == 1, a; text = text.replace(a, b)
+    for a, b in (("try { $held = $null -ne $now.Handle } catch { }", "$held = $true"), ("Ended = $now.ExitTime; Held = $now", "Ended = [datetime]::MaxValue"), ("$i -lt 5; $i++) {", "$i -lt 5; $i++) { [Threading.Thread]::Sleep(3000)")): assert text.count(a) == 1, a; text = text.replace(a, b)
 stop = d / "stop.sh"; stop.write_text(text, encoding="utf-8", newline="\n"); QUIET = dict(stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 LIST = r'''foreach ($p in ([wmisearcher]"SELECT ProcessId, ParentProcessId, CreationDate FROM Win32_Process WHERE Name = 'PING.EXE'").Get()) { "$($p.ProcessId) $($p.ParentProcessId) $($p.CreationDate)" }'''
 def pings():
@@ -27,7 +27,7 @@ WINDOW = r'''while [ ! -e "$1/end" ]; do ( exit 7 ); [ $? = 7 ] || echo "a progr
 windows = [subprocess.Popen([BASH, "-c", WINDOW, "x", d.as_posix(), str(i)], **QUIET) for i in range(3)]
 JOB = r'''. "$0"; note="$1"
 powershell.exe() { echo "$SI_STOP" >> "$note"; command powershell.exe "$@"; }
-set -m; ( while :; do ( : ); /usr/bin/true; done ) > /dev/null 2>&1 & p=$!; set +m; sleep 0.4; win_stop "$p"; wait "$p"; echo stopped'''
+set -m; ( for i in {1..30}; do sleep 1000 & done; while :; do ( : ); /usr/bin/true; done ) > /dev/null 2>&1 & p=$!; set +m; sleep 2; win_stop "$p"; wait "$p"; echo stopped'''
 orphans(150); time.sleep(1); wrong = []; slow = 0; begun = 0; parents = 0; took_over = 0; at_once = 0; ours = set(); began_beside = []; here = pings(); print(len(here), "strangers whose parent has ended", flush=True); assert len(here) >= 140
 for n in range(STOPS):
     note = d / f"numbers{n}"; done = threading.Event(); beside = []
