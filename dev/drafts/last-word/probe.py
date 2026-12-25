@@ -81,11 +81,12 @@ def unseen(R):      # what may happen after a phrase its key says; where the phr
     for w in d["request_with_reason"]: put("request", True, w, "", user(R, w))
     for w in d["yes_reply"]: put("yes: the answer", True, w, w, user(R, w)); put("yes: to a new fact", True, w, "", user(R, w))
     return [c for i, c in enumerate(out) if i % 3 == SEED % 3], [(k, w) for i, (k, w) in enumerate([(k, w) for k, l in (("no", "no_reply"), ("yes", "yes_reply")) for w in d[l]]) if i % 3 == SEED % 3]
+def quote(x): return "'" + "".join(c * 2 if c in "'\u2018\u2019\u201a\u201b" else c for c in x) + "'"      # PowerShell takes the curly ones for quotes too
 def call(arm, h, args, given=b""):
     a = ARMS[arm]; env = {**{k: v for k, v in os.environ.items() if not k.startswith("CLAUDE") and k.upper() != "PSMODULEPATH"}, "HOME": h.as_posix(), "USERPROFILE": str(h), "CLAUDE_PLUGIN_ROOT": a.as_posix(), "SELF_IMPROVE_TODAY": "2026-12-24"}; t0 = time.perf_counter()
     if SH == "bash": p = subprocess.run([BASH, (a / "hooks/si.sh").as_posix(), *args], input=given, capture_output=True, env=env, cwd=h)
-    elif given and args[0] == "note": quoted = " ".join(["'" + x.replace("'", "''") + "'" for x in args]); p = subprocess.run([shutil.which(SH), "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", f"'{given.decode().strip().replace(chr(39), chr(39) * 2)}' | & '{(a / 'hooks/win/si.ps1').as_posix()}' {quoted}"], capture_output=True, env=env, cwd=h)      # as a session writes it
-    else: quoted = " ".join(["'" + x.replace("'", "''") + "'" for x in args]); p = subprocess.run([shutil.which(SH), "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", f"& '{(a / 'hooks/win/si.ps1').as_posix()}' {quoted}"], input=given, capture_output=True, env=env, cwd=h)
+    elif given and args[0] == "note": quoted = " ".join([quote(x) for x in args]); p = subprocess.run([shutil.which(SH), "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", f"{quote(given.decode().strip())} | & '{(a / 'hooks/win/si.ps1').as_posix()}' {quoted}"], capture_output=True, env=env, cwd=h)      # as a session writes it
+    else: quoted = " ".join([quote(x) for x in args]); p = subprocess.run([shutil.which(SH), "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", f"& '{(a / 'hooks/win/si.ps1').as_posix()}' {quoted}"], input=given, capture_output=True, env=env, cwd=h)
     return p, time.perf_counter() - t0
 raw = lambda rows: "".join(json.dumps(r, ensure_ascii=False, separators=(",", ":")) + "\n" for r in rows).encode("utf-8", "surrogateescape")
 def home(name, rows=()):
@@ -101,7 +102,7 @@ def one(arm, c, i):
 def report(d): print(json.dumps(d), flush=True)
 C = list(cases(random.Random(f"{SEED}{SH}"), int(os.environ.get("CASES", "1200"))))
 with ThreadPoolExecutor(POOL) as pool: got = list(pool.map(lambda j: one(*j), [(a, c, i) for i, c in enumerate(C) for a in "rv"]))
-r, v = got[::2], got[1::2]; show = lambda i: [ascii(C[i]["kind"]), ascii([str(x.get("toolUseResult") or (x.get("message") or {}).get("content") or x["attachment"]["prompt"])[-160:] for x in C[i]["rows"][2:]]), ascii(C[i]["answer"][:40])]; head = {"seed": SEED, "system": sys.platform, "shell": SH, "cases": len(C)}
+r, v = got[::2], got[1::2]; show = lambda i: [ascii(C[i]["kind"]), ascii([str(x.get("toolUseResult") or (x.get("message") or {}).get("content") or (x.get("attachment") or {}).get("prompt") or x)[-160:] for x in C[i]["rows"][2:]]), ascii(C[i]["answer"][:40])]; head = {"seed": SEED, "system": sys.platform, "shell": SH, "cases": len(C)}
 for a, g in (("r", r), ("v", v)):
     per = {}
     for c, x in zip(C, g): y = per.setdefault(c["kind"], [0, 0]); y[0] += 1; y[1] += x[0]
@@ -115,7 +116,7 @@ with ThreadPoolExecutor(POOL) as pool: got = list(pool.map(lambda j: one(*j), [(
 def tell(part, rows, **k): report({"part": part, **head, "file": os.environ.get("PHRASES", "phrases-trial.json"), "kinds": {x: [sum(y[0] == x for y in rows), sum(y[0] == x and y[3] != y[1] for y in rows), sum(y[0] == x and y[4] != y[1] for y in rows), sum(y[0] == x and y[3] and y[4] for y in rows), sum(y[0] == x and y[3] for y in rows)] for x in dict.fromkeys(y[0] for y in rows)}, "wrong in v": [[y[0], ascii(y[2])] for y in rows if y[4] != y[1]], **k})      # of each kind: how many, wrong in r, wrong in v, done by both, done by r
 tell("unseen", [(c["kind"], c["may"], c["phrase"], x[0], y[0]) for c, x, y in zip(U, got[::2], got[1::2])], errors=sum(x[1] for x in got[1::2]))
 if True:      # a new skill that was shown, and with bash edits from the notes page: the PowerShell script has no page, and before v no skills
-    R = random.Random(f"{SEED}rest"); n = 2 if NT else 8; PEER = ['<cross-session-message from="a">\n{}\n</cross-session-message>', 'Another Claude session sent a message:\n<agent-message from="a">\n{}\n</agent-message>', "<task-notification>\n{}\n</task-notification>", "[SYSTEM NOTIFICATION - NOT USER INPUT]\n{}", '<teammate-message teammate_id="a">\n{}\n</teammate-message>', '<channel source="chat">\n{}\n</channel>', 'look:\n<channel source="chat">\n{}']
+    R = random.Random(f"{SEED}rest"); n = 3 if NT else 8; PEER = ['<cross-session-message from="a">\n{}\n</cross-session-message>', 'Another Claude session sent a message:\n<agent-message from="a">\n{}\n</agent-message>', "<task-notification>\n{}\n</task-notification>", "[SYSTEM NOTIFICATION - NOT USER INPUT]\n{}", '<teammate-message teammate_id="a">\n{}\n</teammate-message>', '<channel source="chat">\n{}\n</channel>', 'look:\n<channel source="chat">\n{}']
     def skill(arm, i, t, sid=("--session", SID)):
         h, d = home(f"s{arm}{i}", [row("user", "make it a skill")]); x = d / "self-improve/drafts/rel"; x.mkdir(parents=True); (x / "SKILL.md").write_bytes(b"---\nname: rel\ndescription: Releases it. Use when the user asks to release.\n---\n\n# Release\n\nInputs: none\n\n1. Read the changelog and tell the user what is in it.\n")
         p, _ = call(arm, h, ["try-skill", "rel", "--session", SID]); shown = b"Proposed: new skill" in p.stdout

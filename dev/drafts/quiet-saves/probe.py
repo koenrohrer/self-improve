@@ -23,8 +23,9 @@ def fresh(ps, secret=""):
     """A home with three changes in its history: before became new, gone went, added came. With SECRET the lines that went hold it, as an older check may have let it in."""
     shutil.rmtree(home, ignore_errors=True); shutil.copytree(top / ("home of " + (ps or "bash")), home); h = C / "self-improve/history.md"
     if secret: h.write_bytes(h.read_bytes().replace(b"- before ", f"- before token: {secret} ".encode()).replace(b"- gone ", f"- gone token: {secret} ".encode()))
+EDITS = 14      # over 12 the hook only looks at them and leaves the rest for a command, as far as its seconds go
 def paste(text):
-    k = (C / "self-improve/page.key").read_text().strip(); edits = "".join(f"#a{i} change {ci}\nold - new (2026-12, told by user)\nnew {text} {i}\n" for i in range(14))
+    k = (C / "self-improve/page.key").read_text().strip(); edits = "".join(f"#a{i} change {ci.as_posix()}\nold - new (2026-12, told by user)\nnew {text} {i}\n" for i in range(EDITS))
     return json.dumps({"session_id": "s", "cwd": str(proj), "prompt": f"Save these edits from my notes page ({k}):\n{edits}End of the edits."})
 def imported(plugin, text): (proj / ".cursorrules").write_text(f"- {text}\n"); return si("", plugin, "import", "--dir", proj.as_posix())
 SAVES = {"note": lambda ps, p, t: si(ps, p, "note", "ci", facts=t), "note, replace": lambda ps, p, t: si(ps, p, "note", "ci", "--replace", "new", facts=t),
@@ -59,11 +60,12 @@ for ps in CORES:
                 done = saved(kind, before, out, text); n["keys tried" if secret else "tried"] += 1; n["keys saved" if secret else "saved"] += done; n["said why"] += not secret and "did not answer" in out
             say("saves", shell=ps or "bash", arm=arm, save=kind, **n)
     differ = wrong = 0
+    EDITS = 3 if NT else 14      # in Git Bash how far it gets with a long list depends on the moment, in both arms
     for i in range(N * 2):      # nothing cut
         kind = kinds[i % len(kinds)]; secret = "" if "undo" in kind or rnd.random() < .5 else key(); text = f"token: {secret}" if secret else "region " + key()[:3] + "x"; got = {}
         for arm, p in ARMS.items(): fresh(ps); before = files(); out = SAVES[kind](ps, p, text); got[arm] = (out, files()); wrong += saved(kind, before, out, text) == bool(secret)
         differ += got["r"] != got["v"]
-    say("same", shell=ps or "bash", tried=N * 2, differ=differ, wrong=wrong)
+    EDITS = 14; say("same", shell=ps or "bash", tried=N * 2, differ=differ, wrong=wrong)
     for arm, p in ARMS.items():      # nothing cut, and a key in what would come back
         n = {"tried": 0, "saved": 0, "said why": 0}
         for kind in ("undo of a removal", "undo of a change"): fresh(ps, key()); before = files(); out = SAVES[kind](ps, p, ""); n["tried"] += 1; n["saved"] += saved(kind, before, out, ""); n["said why"] += "looks like it contains" in out

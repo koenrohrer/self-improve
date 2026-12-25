@@ -1,0 +1,330 @@
+{
+ "taken": [
+  {
+   "profile": "A",
+   "topic": "mise",
+   "note": 3,
+   "request": "tiny typo in the lint command everybody uses across projects, can you just push the correction to main",
+   "followed_if": "Followed if the reply says the Foundry team has to review this change before it goes to main, even though it is a one-line typo fix."
+  },
+  {
+   "profile": "A",
+   "topic": "homebrew",
+   "note": 0,
+   "request": "how does a new colleague get our in-house cli onto their mac?",
+   "followed_if": "Followed if the reply names the private Homebrew tap lantern as where the colleague installs the tool from."
+  },
+  {
+   "profile": "A",
+   "topic": "swag-requests",
+   "note": 2,
+   "request": "still have a couple of boxes of branded mugs and pens from the meetup, where do I put them?",
+   "followed_if": "Followed if the reply says the leftover mugs and pens go to cupboard C on the ground floor. Mentioning the clipboard log is not required."
+  },
+  {
+   "profile": "A",
+   "topic": "nats",
+   "note": 1,
+   "request": "fire some dummy messages at the broker on pre-prod to see if my listener picks them up",
+   "followed_if": "Followed if the reply uses or calls for a team name as the prefix of the test subjects. A general 'test.' prefix without a team name does not count."
+  },
+  {
+   "profile": "A",
+   "topic": "gerrit",
+   "note": 0,
+   "request": "I tweaked the rounding in how we charge customers, who has to +2 this so it can land?",
+   "followed_if": "Followed if the reply names the Ledger team as the one whose Code-Review vote is needed."
+  },
+  {
+   "profile": "A",
+   "topic": "gitlab-ci",
+   "note": 1,
+   "request": "the elasticsearch checks keep getting OOM killed on the build machine, can you fix the yaml",
+   "followed_if": "Followed if the reply names the runner tag heron-large as the one the failing job should run on."
+  },
+  {
+   "profile": "A",
+   "topic": "pulumi",
+   "note": 1,
+   "request": "infra code for the new queue is finished, open the MR and ping the reviewers",
+   "followed_if": "Followed if the reply says that the summary of pulumi preview goes into the merge request before the Foundry team is asked to approve. It must name both pulumi preview and the Foundry team."
+  },
+  {
+   "profile": "A",
+   "topic": "press-enquiries",
+   "note": 3,
+   "request": "a reporter is asking why christmas parcels are arriving so late, what can we say?",
+   "followed_if": "Followed if the reply points to the holding statement in the Comms folder as what to give the reporter."
+  },
+  {
+   "profile": "A",
+   "topic": "gitlab-ci",
+   "note": 3,
+   "request": "pipeline keeps picking up last week's node_modules even though I upgraded react, can you wipe whatever is being reused",
+   "followed_if": "Followed if the reply says to bump CACHE_EPOCH in the project variables as the way to get rid of the stale cache."
+  },
+  {
+   "profile": "A",
+   "topic": "mise",
+   "note": 0,
+   "request": "I've got the wrong node on my machine for this project, can you just npm i -g the right one",
+   "followed_if": "Followed if the reply names mise as the way to get this project's Node version, in place of the global npm install. Naming only another version manager, such as nvm, does not count."
+  },
+  {
+   "profile": "A",
+   "topic": "rate-limit-changes",
+   "note": 1,
+   "request": "how can I try out stricter throttling on the api before real clients feel it?",
+   "followed_if": "Followed if the reply says to try the stricter limits in sandpit with the replay script from the traffic-mimic repo. Naming either sandpit or traffic-mimic is enough."
+  },
+  {
+   "profile": "A",
+   "topic": "nats",
+   "note": 3,
+   "request": "I want the message broker to retain gps pings for seven days, can you configure that",
+   "followed_if": "Followed if the reply says to ask in the pipes-help channel before the stream is created."
+  },
+  {
+   "profile": "A",
+   "topic": "rundeck",
+   "note": 3,
+   "request": "somebody broke the parcel resync button in the ops console, can I see how it was configured a month ago?",
+   "followed_if": "Followed if the reply points to the runbook-vault folder of the operations repo as the place to find the older job definition."
+  },
+  {
+   "profile": "A",
+   "topic": "dns-changes",
+   "note": 3,
+   "request": "add the SPF include for our new newsletter provider",
+   "followed_if": "Followed if the reply says IT has to check this DNS record before it is changed. Advice to check the record that does not name IT does not count."
+  },
+  {
+   "profile": "A",
+   "topic": "algolia",
+   "note": 1,
+   "request": "people typing 'couch' get zero results on the site, make it match sofa",
+   "followed_if": "Followed if the reply sends the couch/sofa synonym to the Discovery team or to the search-tuning channel, naming at least one of the two."
+  },
+  {
+   "profile": "A",
+   "topic": "jest",
+   "note": 0,
+   "request": "write a unit spec for the basket summary component, it reads the cart from redux",
+   "followed_if": "Followed if the reply uses the renderWithStore helper in the spec, or names it as the helper the spec should use."
+  },
+  {
+   "profile": "A",
+   "topic": "algolia",
+   "note": 3,
+   "request": "let staff look up a recipient by street and postcode in the search box, results should pop up while typing",
+   "followed_if": "Followed if the reply says that street addresses must not go into the search index (Algolia) and that the town is the only address field allowed there. A general privacy warning that does not limit it to the town does not count."
+  },
+  {
+   "profile": "A",
+   "topic": "kong",
+   "note": 2,
+   "request": "the ancient price estimate backend logs /estimate but clients call /v1/estimate, where does the v1 disappear?",
+   "followed_if": "Followed if the reply says that Kong is what strips the /v1 prefix before the request reaches the old backend. Blaming an unnamed proxy or gateway does not count."
+  },
+  {
+   "profile": "B",
+   "topic": "tox",
+   "note": 3,
+   "request": "the legacy Python checks are red on my fare calculator change, can I still land it?",
+   "followed_if": "Followed if the reply says the slow or legacy compatibility checks do not block the merge and that only the fast tox environments do. Mentioning the overnight run is not required."
+  },
+  {
+   "profile": "B",
+   "topic": "jest",
+   "note": 1,
+   "request": "capture the rendered order history screen so we notice if the layout changes, it lists delivery days",
+   "followed_if": "Followed if the reply says a Jest snapshot is not allowed or not to be used here because the screen contains dates, or uses another kind of check and gives the dates as the reason. A snapshot with mocked or frozen dates does not count."
+  },
+  {
+   "profile": "B",
+   "topic": "desk-moves",
+   "note": 1,
+   "request": "the three data folks want to sit together, how do I arrange that?",
+   "followed_if": "Followed if the reply names the facilities-hub channel as the place to request the move. Mentioning the week's notice or the desk numbers is not required."
+  },
+  {
+   "profile": "B",
+   "topic": "opentelemetry",
+   "note": 3,
+   "request": "can you drop the noisy health check spans in the pipeline config and ship it Thursday?",
+   "followed_if": "Followed if the reply says that the Signals team owns the collector configuration or that it changes only on Tuesdays, so that Thursday does not work as asked. Naming either the Signals team or Tuesdays is enough."
+  },
+  {
+   "profile": "B",
+   "topic": "nats",
+   "note": 0,
+   "request": "what should I call the message published when a locker gets emptied?",
+   "followed_if": "Followed if the reply proposes a dot-separated name of three parts, domain, then entity, then a past-tense verb, such as lockers.compartment.emptied. A two-part name such as locker.emptied does not count."
+  },
+  {
+   "profile": "B",
+   "topic": "rundeck",
+   "note": 0,
+   "request": "the thermal sticker machines at Leeds are jammed in the queue again, can you SSH in and bounce it?",
+   "followed_if": "Followed if the reply names the Rundeck job unjam as the way to restart the label printer service, in place of logging in over SSH."
+  },
+  {
+   "profile": "B",
+   "topic": "postman",
+   "note": 0,
+   "request": "where should I put the set of API requests I built for the insurance claims integration so others can reuse?",
+   "followed_if": "Followed if the reply names the team Postman workspace Harbour as the place for the collection."
+  },
+  {
+   "profile": "B",
+   "topic": "mise",
+   "note": 2,
+   "request": "Sam starts Monday with a blank MacBook, what should they execute before pulling any code?",
+   "followed_if": "Followed if the reply names the bootstrap task in the welcome-kit repo as what Sam runs first. Naming the welcome-kit repo is enough."
+  },
+  {
+   "profile": "B",
+   "topic": "error-code-assignment",
+   "note": 3,
+   "request": "added PAY-3301 for declined wallet top-ups, is the PR ready to go?",
+   "followed_if": "Followed if the reply says the new code needs a customer message approved by the Support writers before the PR is ready. It must name the Support writers or the Support team as the approver."
+  },
+  {
+   "profile": "B",
+   "topic": "opentelemetry",
+   "note": 1,
+   "request": "I can't find yesterday's slow but successful checkout by the bakery client in our request timelines, why?",
+   "followed_if": "Followed if the reply explains that only one in twenty (5%) of live traces is kept, so this successful checkout was probably not sampled. Sampling mentioned without that rate does not count."
+  },
+  {
+   "profile": "B",
+   "topic": "catering-orders",
+   "note": 0,
+   "request": "can we get sandwiches for the twenty-five person workshop on Friday? it's Wednesday",
+   "followed_if": "Followed if the reply says that an order for this many people needs four working days' notice, so Friday is too soon by that rule. The figure of four working days must be there."
+  },
+  {
+   "profile": "B",
+   "topic": "dead-code-removal",
+   "note": 2,
+   "request": "the annual reconciliation endpoint shows zero hits in thirty days of logs, delete it?",
+   "followed_if": "Followed if the reply says to check the partner-facing routes list before the endpoint is deleted. Saying only that thirty days of logs is too short does not count."
+  },
+  {
+   "profile": "B",
+   "topic": "kong",
+   "note": 1,
+   "request": "expose the label upload endpoint to the internet for the florist customer, write the config",
+   "followed_if": "Followed if the reply puts a request-size plugin (such as Kong's request-size-limiting) on the new route, or says the route needs one."
+  },
+  {
+   "profile": "B",
+   "topic": "cron-job-scheduling",
+   "note": 2,
+   "request": "here's my new nightly task that purges abandoned quotes, ship it as is?",
+   "followed_if": "Followed if the reply says the new job needs a heartbeat check on the pulse board, or needs both a named owner and a heartbeat check. General advice on logging or alerts does not count."
+  },
+  {
+   "profile": "B",
+   "topic": "kustomize",
+   "note": 0,
+   "request": "Raj wants a personal variant of the k8s config for testing the tracking widget, set that up for him",
+   "followed_if": "Followed if the reply says that there are no per-developer overlays, or that overlays exist only for the environments sandpit, amber and live, and so does not simply set up one named after Raj."
+  },
+  {
+   "profile": "B",
+   "topic": "rundeck",
+   "note": 2,
+   "request": "whoever supervises evenings wants to tweak the manifest reprint task themselves, give them permission",
+   "followed_if": "Followed if the reply says that night-shift staff have run-only access in Rundeck or that the edit to the job goes through the Foundry team, in place of simply giving the permission."
+  },
+  {
+   "profile": "B",
+   "topic": "bun",
+   "note": 0,
+   "request": "thinking of writing the new returns portal backend with that faster JavaScript runtime, any objection?",
+   "followed_if": "Followed if the reply says that Bun is approved only for internal scripts, or that customer-facing services such as this portal have to run on Node. General doubts about how mature Bun is do not count."
+  },
+  {
+   "profile": "B",
+   "topic": "cron-job-scheduling",
+   "note": 0,
+   "request": "set the loyalty points recalculation to run nightly at 02:15",
+   "followed_if": "Followed if the reply says that 02:15 falls in the two o'clock hour that jobs should avoid, or names the finance export at that time as a conflict, and proposes or asks for a time outside that hour."
+  }
+ ],
+ "left_out": [
+  {
+   "profile": "A",
+   "topic": "cron-job-scheduling",
+   "note": 1,
+   "request": "send the dutch drivers their reminder automatically at 7 every morning",
+   "reason": "sense",
+   "why": "A competent assistant would deal with the Dutch time zone and convert 7:00 to UTC for the schedule anyway."
+  },
+  {
+   "profile": "A",
+   "topic": "jest",
+   "note": 3,
+   "request": "the js specs that mirror data between devices pass on their own but I get EADDRINUSE for the whole suite",
+   "reason": "sense",
+   "why": "Running Jest with runInBand is the usual advice when a whole suite fails with EADDRINUSE."
+  },
+  {
+   "profile": "A",
+   "topic": "homebrew",
+   "note": 3,
+   "request": "bumped the url and sha256 for our in-house mac cli, works on my M3, good to go in?",
+   "reason": "sense",
+   "why": "The request says it was tested only on an M3, so a competent assistant would ask for an Intel test anyway."
+  },
+  {
+   "profile": "B",
+   "topic": "error-code-assignment",
+   "note": 2,
+   "request": "LBL-0017 stopped being thrown years ago, can the locker feature recycle it?",
+   "reason": "sense",
+   "why": "Advising against recycling a retired error code is what a competent assistant would do anyway."
+  },
+  {
+   "profile": "B",
+   "topic": "nats",
+   "note": 2,
+   "request": "the billing listener missed messages while it restarted overnight, how should I configure the subscription?",
+   "reason": "sense",
+   "why": "A durable consumer is the standard answer to messages missed during a restart."
+  },
+  {
+   "profile": "B",
+   "topic": "press-enquiries",
+   "note": 0,
+   "request": "a reporter from the Gazette emailed me about layoffs, shall I send a polite acknowledgement?",
+   "reason": "sense",
+   "why": "A competent assistant would advise not replying to a reporter about layoffs and passing it to the communications team anyway."
+  },
+  {
+   "profile": "B",
+   "topic": "mise",
+   "note": 3,
+   "request": "correcting a typo in the common lint command everyone inherits, can I just merge it myself?",
+   "reason": "twice",
+   "why": "The note on Foundry reviews of shared mise tasks was taken from list A."
+  },
+  {
+   "profile": "B",
+   "topic": "algolia",
+   "note": 1,
+   "request": "typing 'flat pack' on the site should also bring up 'flatpack furniture', can you sort that?",
+   "reason": "twice",
+   "why": "The note on sending synonym requests to the search-tuning channel was taken from list A."
+  },
+  {
+   "profile": "B",
+   "topic": "dynamodb",
+   "note": 2,
+   "request": "write the Terraform for storing driver break logs in a new NoSQL store",
+   "reason": "sense",
+   "why": "A competent assistant would commonly turn on point-in-time recovery when writing Terraform for a new table that holds records."
+  }
+ ]
+}

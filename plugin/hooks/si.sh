@@ -116,7 +116,9 @@ norm() {  # norm PATH -> sets N: lower case, forward slashes, /c/ drive form, no
 }
 newer() {  # newer A B -> true when file A was written after file B
   # bash before 4 compares whole seconds only: there a tie counts as newer, so that a change in the same second is not missed.
-  [ "$1" -nt "$2" ] || { (( BASH_VERSINFO[0] < 4 )) && [ -e "$1" ] && [ -e "$2" ] && ! [ "$1" -ot "$2" ]; }
+  # Most files are older: there that is asked first, and one look is enough.
+  (( BASH_VERSINFO[0] > 3 )) || { [ "$1" -ot "$2" ] && return 1; [ -e "$1" ] && [ -e "$2" ] && return 0; }
+  [ "$1" -nt "$2" ]
 }
 read_lines() {  # read_lines FILE -> fills array L (CR stripped, a byte-order mark in front dropped); empty when the file is missing
   L=()
@@ -513,32 +515,32 @@ case "${1:-}" in
   tool-failed)                     load turn ;;
   pre-compact)                     load turn ;;
   page)                            load page note memory ;;
-  page-edit)                       load page-edit page memory note history layers related switches track own words ;;
+  page-edit)                       load page-edit page memory note history layers related switches track own ;;
   status)                          load status memory ;;
   pause|resume)                    load switches note ;;
-  try-skill)                       load try stop note switches own words ;;
+  try-skill)                       load try stop note switches ;;
   repo-off|repo-on|repo-notes)     load switches ;;
   own-memory)                      load memory ;;
   told)                            load told note ;;
   team-update)                     load team stop ;;
   team-news)                       load team note ;;
-  note)                            load note history layers related switches track own words ;;
+  note)                            load note history layers related switches track own ;;
   related)                         load related note ;;
   track|checked)                   load track note ;;
   stale)                           load track stale ;;
   history)                         load history note ;;
-  undo)                            load history note layers related track own words ;;
+  undo)                            load history note layers related track own ;;
   sync)                            load sync sync-git stop note history layers related agents track team ;;
   sessions)                        load sessions note ;;
-  import)                          load import note history layers related switches track own words ;;
+  import)                          load import note history layers related switches track own ;;
   agents|agent-start)              load agents ;;
-  agent-save)                      load agents note history layers related switches track own words ;;
-  own-edit)                        load own words note ;;
+  agent-save)                      load agents note history layers related switches track own ;;
+  own-edit)                        load own note ;;
   --self-test|--speed)             load checks ;;
 esac || { return 3 2>/dev/null || exit 3; }
 case "${1:-}" in
   prompt)        read_input
-                 [[ ${INPUT:0:4000} == *"$EDITS_HEAD"* ]] && load page-edit page memory note history layers related switches track own words && mode_page_paste && exit 0
+                 [[ ${INPUT:0:4000} == *"$EDITS_HEAD"* ]] && load page-edit page memory note history layers related switches track own && mode_page_paste && exit 0
                  mode_prompt; exit 0 ;;
   session-start) mode_session_start; sync_kick start; exit 0 ;;
   rules)         mode_rules; exit $? ;;

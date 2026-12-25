@@ -45,7 +45,7 @@ after a section or a function was added). GitHub runs all of them but `release_a
 ## Where to find what
 
 `HANDOFF.md` is where to start: the state of things and the rules. `IMPROVEMENTS.md` is the work list, with what "done" means for each item. `PRINCIPLES.md`, `RELEASING.md` and `DEFINITION_OF_DONE.md` say how
-work is done, `GOLDEN.md` and `COVERAGE.md` what has been tested. `portability/` is the Codex agent's work on other apps: plans, test
+work is done, `GOLDEN.md` and `COVERAGE.md` what has been tested. `SCOREBOARD.md` has one number per feature (a draft). `portability/` is the Codex agent's work on other apps: plans, test
 tools and prototypes, nothing the plugin uses. `aiaddr.py` looks for lines in a repo that are addressed to AI assistants; it was used
 for one measurement (`evals/analysis/data/lines_addressed_to_assistants.json`).
 

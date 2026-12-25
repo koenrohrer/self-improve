@@ -48,7 +48,8 @@ note_secret() {  # note_secret TEXT -> true when the secret guard would refuse i
   local g="$ROOT/hooks/secret-guard.sh" out
   [ -f "$g" ] || return 2
   jstr "$1"
-  out="$(printf '{"tool_name":"Write","tool_input":{"file_path":"%s/rules/note.md","content":%s}}' "$D" "$J" | bash "$g" 2>/dev/null)" || return 2
+  out="$(printf '{"tool_name":"Write","tool_input":{"file_path":"%s/rules/note.md","content":%s}}' "$D" "$J" | bash "$g" --signed 2>/dev/null)"
+  [ $? = 42 ] || return 2      # 42 is its sign that it got to its end; one that is empty or cut short ends with 0 and says nothing
   [[ $out == *'"deny"'* ]] || return 1
   KIND="a secret"
   [[ $out =~ looks\ like\ it\ contains\ ([^.]*)\. ]] && KIND="${BASH_REMATCH[1]}"
@@ -176,7 +177,7 @@ mode_note() {
   [ -n "$check" ] && src="found by Claude, check: \`$check\`"
   for line in "${facts[@]}"; do new+=("- $line ($stamp, $src)"); done
   if [ "$mode" = ask ] && [ -z "$remove" ] && { [ "$okd" = 0 ] || [ -z "$replace" ]; }; then      # with --ok a new fact is written only after a yes (ok_given in lib/own.sh; with --replace below, once the old line is known); each one proposed is written down for the next message
-    local i yes=() why="" WHY OK_OLD OK_JUST OK_YES OK_N OK_TALK OK_SAID OK_MSG TK_N TK_LAST TK_SAID TK_LATE TK_QUEUED
+    local i yes=() why="" WHY OK_OLD OK_JUST OK_YES OK_N OK_TALK OK_SAID OK_MSG TK_N TK_LAST TK_SAID
     clean_id "${CLAUDE_CODE_SESSION_ID:-$sid}"; line="$ID"
     [ "$okd" = 0 ] || [ -z "$line" ] || ok_read "$line"
     for i in "${!facts[@]}"; do
@@ -229,7 +230,7 @@ mode_note() {
       note_unlock; return 0
     fi
     clean_id "${CLAUDE_CODE_SESSION_ID:-$sid}"; line="$ID"
-    if [ "$mode" = ask ] && [ -n "$replace" ] && ! own_line "${cur[$k]}" && ! { own_talk "$line" && own_clear && own_wants "${cur[$k]}" "$topic"; }; then      # a line Claude found needs no answer of its own, but the new one is a new fact, unless the user asks for the change
+    if [ "$mode" = ask ] && [ -n "$replace" ] && ! own_line "${cur[$k]}" && ! { own_talk "$line" && own_request "${cur[$k]}" "$topic"; }; then      # a line Claude found needs no answer of its own, but the new one is a new fact, unless the user asks for the change
       local why="" WHY OK_OLD OK_JUST OK_YES OK_N OK_TALK OK_SAID OK_MSG
       [ -z "$line" ] || ok_read "$line"
       for i in "${!facts[@]}"; do ok_given "${facts[$i]}" "$line" || { why="$WHY"; break; }; done
