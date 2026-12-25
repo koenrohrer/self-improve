@@ -10,6 +10,7 @@ This list is built by `evals/experiments_page.py`.
 
 | | What was asked | Released |
 |---|---|---|
+| [302](300-399/E302-say-when-a-note-helped.md) | The reply says when a note helped | no |
 | [301](300-399/E301-does-a-note-come-back.md) | Does a saved note come back when it is needed, and more often than with Claude Code's own memory? | no |
 
 ## 200 to 299
