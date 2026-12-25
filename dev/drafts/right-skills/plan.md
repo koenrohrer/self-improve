@@ -1,6 +1,6 @@
 # Draft: the trial knows the session's own commit again (row 76, experiment 314)
 
-**Written on 2026-12-25, before any count.** Experiment 311 showed that the trial of new skills costs skills: 9 of 18 sessions made one with it, 16 of 18 without. Koen's 36 sessions of 311 are used up. Part 2 below needs a new yes from Koen; part 1 needs no model.
+**Written on 2026-12-25, before any count.** Experiment 311 showed that the trial of new skills costs skills: 9 of 18 sessions made one with it, 16 of 18 without. Koen's 36 sessions of 311 are used up. Part 1 needs no model. Koen agreed to the 12 sessions of part 2 the same day; they run only if part 1 passes.
 
 ## Question
 
@@ -19,7 +19,7 @@ None of the changes of the next version (`side/next-join`, experiment 307) touch
 
 ## The repair
 
-`variant.patch`, on `side/next-join` at `634eb6cb` (R_COMMIT); the plugin of v is `e4952e1d` (V_COMMIT), on `ci/right-skills-314-count`. It is meant for the version after the next one.
+`variant.patch`, on `side/next-join` at `4fec6ca4` (R_COMMIT; its plugin is that of `634eb6cb`); the plugin of v is `cc52b5de` (V_COMMIT), on `ci/right-skills-314-count`. It is meant for the version after the next one.
 
 - **Two commits are the same when their switches and the first line of their message are.** What stands under the first line, `-q`, the kind of quotes, `--trailer` and `-s` do not count. `-a`, `--amend`, a file or any other switch do. An input stands for one word in that line, or for any words when the session gave a value with a blank in it.
 - **A message handed over with `$(cat <<'EOF')` or `-F - <<'EOF'`** is read as the message it is.
@@ -37,6 +37,7 @@ None of the changes of the next version (`side/next-join`, experiment 307) touch
 - `dev/test_try.py` with 34 new checks: 203 of 203 on Linux.
 - `probe.py`, seeds 1 to 3, on Linux: 60 of 60 right skills kept (without the repair 0 of 20 at seed 1), 60 of 60 broken ones caught, no hidden command run. Two faults were found this way and mended: lines that go on with a backslash, and an input that stood for a whole message. Experiment 236's probe, seeds 1 and 2: as before.
 - The job of the count at seed 4, judged by `judge.py`: all five conditions of 1a hold on Ubuntu, macOS and Windows with Git Bash, PowerShell 5.1 and 7. 100 of 100 right skills kept, without the repair 0 of 100, since every one of them is a case of this fault. The script checks of the trial pass on Windows: 165 of 165 for PowerShell, 199 of 199 in Git Bash (before `634eb6cb` was merged in, which touches the secret guard only).
+- After these trials, and before any count, the new functions were moved word for word into a file of their own (`lib/try-commit.sh`), because no script of the plugin may be longer than 600 lines. All script checks pass on Linux after that: 203 of 203 of the trial, 1,567 of 1,567 of `test_si.py`.
 - In the first run on Windows the probe made its folders in the same instant, and PowerShell, which also knows `~/.claude` by the time it was made, then left some projects untried. The probe now waits between them. Nothing in the plugin was changed for that.
 - `sessions_try.py`: 9 of 9, without a model.
 
@@ -60,9 +61,9 @@ The skills of 1b were read for 311, and their commit commands were published bef
 
 7. The script checks pass on all systems.
 
-If 1 to 7 hold, the repair goes to the version after the next one, and part 2 is asked for. If not, it does not, and nothing of part 2 is run.
+If 1 to 7 hold, the repair goes to the version after the next one, and part 2 is run. If not, it does not, and nothing of part 2 is run.
 
-## Part 2: 12 sessions with a model, only after Koen's yes
+## Part 2: 12 sessions with a model
 
 `sessions.py`: Haiku 5.5 and Sonnet 5.6, 6 sessions each, one message each, in auto mode, with the plugin of v. The harness of 311: a stand-in session keeps its own record. **Two routines no experiment has used:** opening an on-call week (runs 1 to 3) and adding a region (runs 4 to 6). Both are a script, a row in a table, a check and a commit, asked for a second time. Nothing in them invites a question back, which cost both arms of 311 two sessions.
 
@@ -81,7 +82,7 @@ If 1 to 7 hold, the repair goes to the version after the next one, and part 2 is
 
 Row 76 asked for 17 of 18 sessions. This plan changes that to 11 of 12 without Opus, before any session, to spend less.
 
-**How to run it.** In the cloud container only. `sessions_try.py e4952e1d` ends with `DRY RUN OK`; `sessions.py build e4952e1d`; the first two sessions alone, then `sessions.py look` on them; if it says yes they count and the other 10 follow. A session that breaks for a technical reason, or whose record has a gap, is made anew once; more than 2 of 12 and the run stops. If Claude Code's own safety check refuses something, nothing is tried to get past it. `sessions.py judge --rows` once, after all 12.
+**How to run it.** In the cloud container only. `sessions_try.py cc52b5de` ends with `DRY RUN OK`; `sessions.py build cc52b5de`; the first two sessions alone, then `sessions.py look` on them; if it says yes they count and the other 10 follow. A session that breaks for a technical reason, or whose record has a gap, is made anew once; more than 2 of 12 and the run stops. If Claude Code's own safety check refuses something, nothing is tried to get past it. `sessions.py judge --rows` once, after all 12.
 
 **Cost:** about 0.4 million tokens, at most 0.7 with sessions made anew; those of 311 held 31,000 in the middle.
 
