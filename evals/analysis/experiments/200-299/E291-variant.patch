@@ -1,0 +1,69 @@
+diff --git a/plugin/hooks/hooks.json b/plugin/hooks/hooks.json
+index 60fb9d3d..c5f43be3 100644
+--- a/plugin/hooks/hooks.json
++++ b/plugin/hooks/hooks.json
+@@ -7,7 +7,7 @@
+         "hooks": [
+           {
+             "type": "command",
+-            "command": "echo \"\\\" <# \" >/dev/null\nf=\"${CLAUDE_PLUGIN_ROOT}/hooks/si.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) ( . \"$f\" rules ) ;; *) bash \"$f\" rules ;; esac || cat \"${CLAUDE_PLUGIN_ROOT}/context/standing-rules.md\"\nexit\n: <<'PS'\n#> > $null\n& \"${CLAUDE_PLUGIN_ROOT}/hooks/win/si.ps1\" rules\nif (-not $?) { [IO.File]::ReadAllText(\"${CLAUDE_PLUGIN_ROOT}/context/standing-rules.md\"); 'self-improve: this computer does not let the scripts of the plugin run in PowerShell, so nothing checks notes for secrets, and saving goes by hand. Tell the user in one line.' }\n<#\nPS\n#>",
++            "command": "echo \"\\\" <# \" >/dev/null\nf=\"${CLAUDE_PLUGIN_ROOT}/hooks/si.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) ( . \"$f\" rules ) ;; *) bash \"$f\" rules ;; esac || cat \"${CLAUDE_PLUGIN_ROOT}/context/standing-rules.md\"\nexit\n: <<'PS'\n#> > $null\n& \"${CLAUDE_PLUGIN_ROOT}/hooks/win/si.ps1\" rules\nif (-not $?) { [IO.File]::ReadAllText(\"${CLAUDE_PLUGIN_ROOT}/context/standing-rules.md\"); 'self-improve: this computer does not let the scripts of the plugin run in PowerShell, so nothing checks notes for secrets, and no note can be written. Tell the user in one line.' }\n<#\nPS\n#>",
+             "timeout": 10
+           },
+           {
+@@ -60,6 +60,20 @@
+       {
+         "matcher": "Edit",
+         "hooks": [
++          {
++            "type": "command",
++            "if": "Edit(~/.claude/rules/**)",
++            "command": "echo \"\\\" <# \" >/dev/null\nf=\"${CLAUDE_PLUGIN_ROOT}/hooks/secret-guard.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) . \"$f\" ;; *) bash \"$f\" ;; esac || { echo \"self-improve: the check for secrets did not run, so nothing was written to the notes. Do not write it another way. Tell the user in one line: /self-improve:doctor finds the cause.\" >&2; exit 1; }\nexit\n: <<'PS'\n#> > $null\n$ErrorActionPreference = 'Stop'; try { & \"${CLAUDE_PLUGIN_ROOT}/hooks/win/secret-guard.ps1\"; if ($LASTEXITCODE) { throw } } catch { [Console]::Error.WriteLine('self-improve: the check for secrets did not run, so nothing was written to the notes. Do not write it another way. Tell the user in one line: /self-improve:doctor finds the cause.'); exit 1 }\n<#\nPS\n#>",
++            "timeout": 30,
++            "onFailure": "block"
++          },
++          {
++            "type": "command",
++            "if": "Edit(~/.claude/self-improve/notes/**)",
++            "command": "echo \"\\\" <# \" >/dev/null\nf=\"${CLAUDE_PLUGIN_ROOT}/hooks/secret-guard.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) . \"$f\" ;; *) bash \"$f\" ;; esac || { echo \"self-improve: the check for secrets did not run, so nothing was written to the notes. Do not write it another way. Tell the user in one line: /self-improve:doctor finds the cause.\" >&2; exit 1; }\nexit\n: <<'PS'\n#> > $null\n$ErrorActionPreference = 'Stop'; try { & \"${CLAUDE_PLUGIN_ROOT}/hooks/win/secret-guard.ps1\"; if ($LASTEXITCODE) { throw } } catch { [Console]::Error.WriteLine('self-improve: the check for secrets did not run, so nothing was written to the notes. Do not write it another way. Tell the user in one line: /self-improve:doctor finds the cause.'); exit 1 }\n<#\nPS\n#>",
++            "timeout": 30,
++            "onFailure": "block"
++          },
+           {
+             "type": "command",
+             "if": "Edit(//**/.claude/rules/**)",
+@@ -106,6 +120,20 @@
+       {
+         "matcher": "Write",
+         "hooks": [
++          {
++            "type": "command",
++            "if": "Write(~/.claude/rules/**)",
++            "command": "echo \"\\\" <# \" >/dev/null\nf=\"${CLAUDE_PLUGIN_ROOT}/hooks/secret-guard.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) . \"$f\" ;; *) bash \"$f\" ;; esac || { echo \"self-improve: the check for secrets did not run, so nothing was written to the notes. Do not write it another way. Tell the user in one line: /self-improve:doctor finds the cause.\" >&2; exit 1; }\nexit\n: <<'PS'\n#> > $null\n$ErrorActionPreference = 'Stop'; try { & \"${CLAUDE_PLUGIN_ROOT}/hooks/win/secret-guard.ps1\"; if ($LASTEXITCODE) { throw } } catch { [Console]::Error.WriteLine('self-improve: the check for secrets did not run, so nothing was written to the notes. Do not write it another way. Tell the user in one line: /self-improve:doctor finds the cause.'); exit 1 }\n<#\nPS\n#>",
++            "timeout": 30,
++            "onFailure": "block"
++          },
++          {
++            "type": "command",
++            "if": "Write(~/.claude/self-improve/notes/**)",
++            "command": "echo \"\\\" <# \" >/dev/null\nf=\"${CLAUDE_PLUGIN_ROOT}/hooks/secret-guard.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) . \"$f\" ;; *) bash \"$f\" ;; esac || { echo \"self-improve: the check for secrets did not run, so nothing was written to the notes. Do not write it another way. Tell the user in one line: /self-improve:doctor finds the cause.\" >&2; exit 1; }\nexit\n: <<'PS'\n#> > $null\n$ErrorActionPreference = 'Stop'; try { & \"${CLAUDE_PLUGIN_ROOT}/hooks/win/secret-guard.ps1\"; if ($LASTEXITCODE) { throw } } catch { [Console]::Error.WriteLine('self-improve: the check for secrets did not run, so nothing was written to the notes. Do not write it another way. Tell the user in one line: /self-improve:doctor finds the cause.'); exit 1 }\n<#\nPS\n#>",
++            "timeout": 30,
++            "onFailure": "block"
++          },
+           {
+             "type": "command",
+             "if": "Write(//**/.claude/rules/**)",
+diff --git a/plugin/hooks/secret-guard.sh b/plugin/hooks/secret-guard.sh
+index 69a7476a..da5e0b44 100755
+--- a/plugin/hooks/secret-guard.sh
++++ b/plugin/hooks/secret-guard.sh
+@@ -8,7 +8,8 @@
+ #   CLAUDE.local.md and Claude Code's own memory, <home>/.claude/projects/<project>/memory/.
+ # It denies by printing a JSON decision and always exits 0, so nothing that goes
+ # wrong inside the guard (a bad copy of this file, a missing program) can stop real
+-# work: the call just goes through. It never prints the secret.
++# work: the call just goes through. One exception, in hooks.json: a file edit in <home>/.claude/rules/ or self-improve/notes/
++# is stopped when this script does not start, ends with an error or takes over 30 seconds. It never prints the secret.
+ #
+ # Speed matters: this runs before every file write and shell command. Starting a
+ # program is slow on Windows (Git Bash), and so is reading a pipe with bash's own
