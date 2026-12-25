@@ -12,7 +12,6 @@ jobs:
       matrix:
         include:
           - {os: windows-2025, file: own5.py ../rel/plugin}
-          - {os: windows-2025, file: ../quiet-saves/probe.py ../w300/plugin plugin}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 40
     env: {PYTHONUTF8: "1"}

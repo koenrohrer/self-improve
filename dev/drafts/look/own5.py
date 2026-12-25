@@ -15,6 +15,11 @@ K = T / "compiled"; shutil.copytree(P, K); f = K / "hooks/win/own.ps1"; x = f.re
 f.write_text(x.replace(y, """  $was = Own-Plain $was.ToString(); return -not (New-Object Text.RegularExpressions.Regex($re.ToString(), 'CultureInvariant, Singleline, Compiled')).IsMatch($was)"""), encoding="utf-8", newline="")
 for q in (M,): 
     f = q / "hooks/win/own.ps1"; x = f.read_text(encoding="utf-8"); assert y in x; f.write_text(x.replace(y, "  " + mark("plain") + " $was = Own-Plain $was.ToString(); " + mark("match") + " $w = $re.IsMatch($was); " + mark("matched") + " return -not $w"), encoding="utf-8", newline="")
+MR = T / "marked r"; shutil.copytree(Path(sys.argv[1]).resolve(), MR); f = MR / "hooks/win/own.ps1"; out = []
+for l in f.read_text(encoding="utf-8").split("\n"):
+    m = re.match(r"function (Own-\w+)\b", l); out.append(l)
+    if m and not re.search(r"\}\s*(#.*)?$", l): out.append("  " + mark(m[1]))
+f.write_text("\n".join(out), encoding="utf-8", newline="")
 def go(sh, plug, rs):
     h = T / "h"; shutil.rmtree(h, ignore_errors=True)
     for x in ("rules", "self-improve/fails", "projects/-p"): (h / ".claude" / x).mkdir(parents=True)
@@ -25,9 +30,15 @@ R = Path(sys.argv[1]).resolve()
 for sh in ("powershell", "pwsh"):
     s = collections.defaultdict(list)
     for i in range(9):
-        for n, p, rs in (("released, 400", R, rows), ("join, 400", P, rows), ("join, larger cache, 400", C, rows), ("join, compiled, 400", K, rows), ("released, 2", R, rows[-2:]), ("join, 2", P, rows[-2:])): s[n].append(go(sh, p, rs)[0])
+        for n, p, rs in (("released, 400", R, rows), ("join, 400", P, rows), ("released, 2", R, rows[-2:]), ("join, 2", P, rows[-2:])): s[n].append(go(sh, p, rs)[0])
     print(sh, {n: round(statistics.median(x)) for n, x in s.items()}, go(sh, P, rows)[1].stdout[:90], flush=True)
-    e = go(sh, M, rows)[1].stderr.decode("utf-8", "replace"); freq = 1e7; last = None
-    for m in re.finditer(r"@([\w-]+) (\d+)", e):
-        if last: print("  ", last[0], round(1000 * (int(m[2]) - last[1]) / freq, 1), "ms to the next mark")
-        last = (m[1], int(m[2]))
+    for name, plug in (("join", M), ("released", MR)):
+        table = {}
+        for size, rs in (("400", rows), ("2", rows[-2:])):
+            runs = []
+            for _ in range(5):
+                a = time.perf_counter(); p = go(sh, plug, rs)[1]; z = time.perf_counter(); t = collections.OrderedDict(); last = ("start", a); n = collections.Counter()
+                for m in re.finditer(r"@([\w-]+) (\d+)", p.stderr.decode("utf-8", "replace")): x = int(m[2]) / 1e7; n[last[0]] += 1; t[f"{last[0]} {n[last[0]]}"] = 1000 * (x - last[1]); last = (m[1], x)
+                t[f"{last[0]} last"] = 1000 * (z - last[1]); runs.append(t)
+            table[size] = {k: statistics.median(r.get(k, 0) for r in runs) for k in runs[0]}
+        print(" ", name, "400 | 2:", "; ".join(f"{k} {v:.0f} | {table['2'].get(k, 0):.0f}" for k, v in table["400"].items() if v > 3 or table["2"].get(k, 0) > 3), flush=True)
