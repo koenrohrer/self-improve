@@ -56,7 +56,7 @@ No difference is shown on the main count. The other rows lean to the plugin, but
 In this order. Each starts by measuring today's version, with Claude Code's own memory (the stand-in) as a second arm, so that the first run also answers point 1.
 
 1. **Bringing notes back. Measured (E301): 32 of 36, over the bar of 29 that was set before, so nothing is changed and number 2 is next.** What stays open: Haiku misses a third, and sixty topics or more were not counted again.
-2. **Keeping what is said in passing.** When last counted, Sonnet lost a third at the moment it was said and Haiku more than half. The look back finds part of it later (27 of 39 on Haiku, 6 of 12 on Sonnet, E7). First run: new instructions on the current version and models, with the wrong saves counted beside them.
+2. **Keeping what is said in passing.** Plan: `dev/drafts/keep-in-passing/plan.md`; the owner agreed to its 72 sessions on 2026-12-25, none has run. When last counted, Sonnet lost a third at the moment it was said and Haiku more than half. The look back finds part of it later (27 of 39 on Haiku, 6 of 12 on Sonnet, E7). First run: new instructions on the current version and models, with the wrong saves counted beside them.
 3. **Skills from repeats.** Where it works the gain is large, but since 0.2.132 changed how a skill is made, nobody has counted whether sessions still make one. First run: E247's question again, with a harness that lets a session keep its own record.
 
 **Not now:** the secret guard, ask mode and speed. They have the best values, and most of their open rows are already in work for the next versions. **The notes page** needs a person to watch, not a script; the owner is the only one there is (row 21).
