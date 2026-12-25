@@ -177,6 +177,13 @@ def lock_cases(seed, n):
         use = lambda x: {"parentUuid": None, "message": {"role": "assistant", "content": [{"type": "text", "text": "Fine."}, {"type": "tool_use", "id": "t", "name": "Bash", "input": x}]}, "type": "assistant"}; back_ = lambda c, u: {"type": "user", "message": {"role": "user", "content": [{"tool_use_id": "t", "type": "tool_result", "content": c}]}, "toolUseResult": u}
         for x in (use({"command": dumps(f_)}), use(f_), use({"rows": [f_]}), back_(dumps(f_), {"stdout": dumps(f_)}), back_("ok", f_), back_("ok", {"data": f_}), back_(dumps({"a": dumps(f_)}), "x"), dict(reversed(back_("ok", {"data": f_}).items())), {"type": "progress", "data": {"message": f_}}, {"attachment": {"type": "file", "content": f_}, "type": "attachment"}, {"type": "attachment", "attachment": {"type": "file", "content": dumps(f_)}}, dict(reversed(f_.items())), {"data": f_}):
             for t_ in ([asked(line), "yes, do that"], [asked(line), "run the tests"], ["x", ("run the tests", asked(line)[1])]): decide(t_, a_, line, name, rows=[x])
+    # a no holds until the line is asked about again; reasons, noes in more words and signs, and what only looks like a reason
+    stays = ("no, leave it", f"All right, the line \"{line}\" stays as it is."); again = f"I read on.\nProposed: \"{line}\" goes."
+    for turns, x in (([asked(line), stays, "ok"], ()), ([asked(line), ("no", f"Fine. \"{line}\" stays. Shall I run the tests?"), "ok"], ()), ([asked(line), stays, ("go on", again), "ok"], ()), ([asked(line), ("no", f"Shall I remove \"{line}\" later?"), "ok"], ()), ([asked(line), ("no", f"\"{line}\" stays. Shall I remove it after all?"), "ok"], ()), ([asked(line), "run the tests"], [late("no, keep it"), {"type": "assistant", "message": {"role": "assistant", "content": [{"type": "text", "text": f"All right, \"{line}\" stays."}]}}, late("ok")]), ([asked(line)], [late("no, keep it"), late("ok")])):
+        decide([*turns], "ok", line, name, rows=x)
+    for w in (", I don't need it", ". We don\u2019t use it any more", ", it was never true", " - nobody needs it now", ", it isn't used yet", ". I don't want it gone", ". There's no reason to delete it", ", it's no longer true. Hm, is it?", ", and it still holds", ". Ignore that", ". I take that back", " abort", ". \U0001f44e", " \u274c", ". cant do that", ". it should stay, we use it", " (it's wrong), leave the rest", ", leave the rest, and this one too", ", because the port is not 3 but 5", ". let me think about it"):
+        decide([gone + w], "", line, name); decide([asked(line), "yes" + w], "yes", line, name); decide([asked(line), "yes", "x" + w], "yes", line, name)
+    for w in ("yes, if Bob agrees", "yes, tomorrow", "yes, forget it", "yes, we don't use it any more", "yes, but only the second", "\U0001f44e", "cant", "\U0001f44d", "ok \U0001f642", "nah", "not now", "yes, you can't do harm with it"): decide([asked(line), w], w, line, name)
     fixed = len(out); lead = ["", "", "please ", "ok, ", "yes, ", "no, ", "wait, ", "and ", "Hey, ", "can you ", "could you please also ", "why did you ", "don\u2019t ", "if you can, ", "Ja, ", "\U0001f44d "]; verb = ["remove", "delete", "change", "forget", "undo", "update", "keep", "fix", "leave", "look at", "revert"]; tail = ["", "", ".", "?", "!", " please", " now, thanks", ", but not the other one", "\nand run the tests", " except that", ", why not", " for me\u2026"]
     for i in range(n):
         line, name = r.choice([*TOLD, ("\u0420\u0435\u043b\u0438\u0437\u044b \u0432\u044b\u0445\u043e\u0434\u044f\u0442 \u043f\u043e \u0432\u0442\u043e\u0440\u043d\u0438\u043a\u0430\u043c", "releases")]); part = " ".join(r.sample(re.findall(r"\w+", line), min(len(line.split()), r.randint(1, 3)))); obj = ["that", "it", "this one", "the last one", "the note about " + part, f"my {name} note", "that " + part, "change 5", "change 12", "all of that", "the tests", part.upper()]
@@ -200,6 +207,10 @@ def lock_cases(seed, n):
     given = lambda fact, asks, turns, sid="s-1", at=False, rows=(): out.append({"record": talk(turns) + "".join(dumps(x) + "\n" for x in rows) if turns else None, "answer": fact, "how": f"{sid}|given|", "line": "", "asks": asks, "at": at})      # a new fact with --ok: may it be written?
     for w in ("no, don't save that", "wait", "and run the tests", "nein", "keep the rest as it is"):      # typed while Claude works
         for k_ in ("human", None, "peer"): given("Timeouts are 30 s", "+Timeouts are 30 s\n=\n", [("x", "Proposed: Timeouts are 30 s"), "yes"], rows=[late(w, k_)])
+    T3 = "Timeouts are 30 s"; P3 = ("x", f"Proposed: {T3} -> x.md")      # a no to a new fact holds until it is proposed again
+    for w in ("no", "no, don't save that", "not worth saving", "keep it out", "drop it", "\U0001f44e", "nein", "yes", "keep it", "no problem, save it", "no, timeouts are 40 s", "yes, but not the other one", "what is it for?", "remember that timeouts are 30 s", "that is not needed", "why not"):
+        for more in ([], [("run the tests", "Done."), "thanks"], [("run the tests", "Done. Shall I push?"), "yes"], [("go on", f"I saw it again.\nProposed: {T3} -> x.md"), "yes"], [("go on", f"{T3}. Shall I save it?"), "yes"], ["save it now"]): given(T3, f"+{T3}\n=\n", [P3, w, *more])
+        given(T3, f"+{T3}\n=\n", [("x", f"Proposed: {T3} -> x.md"), {f"Save this: {T3}?": w, "Run the tests?": "Yes"}]); given(T3, f"+{T3}\n=\n", [P3, "yes"], rows=[late(w)])
     A, B, C_ = "We deploy from the release branch", "Hotfix notes go to #pricing-hotfix", "Z\u00fcrich closes at six"; W1 = "\n\nself-improve is installed. Say \"remember that ...\" and it is saved at once."
     for fact in (A, B, C_, "Deploys go out from the release branch, never from main", "We never deploy after 16:00", "\u6211\u4eec\u4ece\u53d1\u5e03\u5206\u652f\u90e8\u7f72", "Tickets are written as OPS-123 (project key OPS, dash, number)", "x"):
         for asks in (None, "", "=\n", "=\nyes\n", f"=\n+{fact}\n", f"=\n+{fact}\n=\n", f"=\n+{fact}\n=\n=\n", f"=\n+{A}\n=\n", "=\nyes\n=\n", f"=\n+We never deploy after 17:00\n+{C_}\n=\nyes\n"):
@@ -233,7 +244,7 @@ def answers(shell, base, tmp):
     p = tmp / ("plugin-" + shell.replace(".", "")); shutil.copytree(PLUGIN, p); e = {**env_for(tmp, p), "HOME": str(tmp)}; w = [str(base).replace("\\", "/")]
     if shell == "bash":
         d = p / "hooks/drive.sh"; d.write_bytes((p / "hooks/si.sh").read_bytes().split(b'\ncase "${1:-}" in\n')[0] + b"""
-load own note || exit 9
+load own words note || exit 9
 for d in "$BASE"/*; do
   [ $((10#${d##*/} % 4)) = "$TURN" ] || continue
   H="$d"; D="$d/.claude"; SI="$D/self-improve"; RULES="$D/rules"; COLD="$SI/notes"; SETTINGS="$SI/settings.md"; HIST="$SI/history.md"

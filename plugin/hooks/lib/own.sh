@@ -8,7 +8,7 @@
 #     session and no refusal, and it or the reply before it named the line.
 # What they said last counts: a no behind a request or a yes takes it back, and a message that is not read to its end is no yes.
 # What the user wrote is read from Claude Code's own record of the session, and nothing of it is kept. That record can be switched
-# off, and other apps have none here: there the answer is taken as given.
+# off, and other apps have none here: there the answer is taken as given. What counts as a no is in words.sh.
 OWN_APP=""            # set by agent-save and import, never taken from outside
 own_line() {  # told by the user, and not given to the team since: about such a line the team's word holds
   local shared='\([^()]*, told by user, shared with the team\)[[:space:]]*$'
@@ -18,9 +18,6 @@ own_shown() {  # own_shown LINE -> FT = its fact for a refusal; one that looks l
   local -x SECRET_GUARD_IGNORE_SETTINGS=1
   fact_text "$1"; if unproven "$FT"; then FT="(not repeated: it looks like it holds a secret, or could not be checked)"; fi
 }
-OWN_MARKS=$'\342\200[\200-\277]|\302\264|\312\274'      # curly quotes, long dashes and the like, as bytes: "don\u2019t" and "ok\u2014no" are two words each
-own_plain() { N="$(set -o pipefail; printf '%s' "$1" | LC_ALL=C sed -E 's/\\[nrt]|'"$OWN_MARKS"'/ /g' | LC_ALL=C tr 'A-Z' 'a-z' | LC_ALL=C tr -s '[:punct:][:space:]' ' ')" || N=no; N=" $N "; while [[ $N == "  "* ]]; do N="${N# }"; done; while [[ $N == *"  " ]]; do N="${N% }"; done; }      # N = its words, one space around each: a quote may differ in its commas. What cannot be read is a no
-OWN_NO="no|nope|nah|not|don t|dont|do not|never|nevermind|stop|wait|keep|leave|stay|stays|remains?|unchanged|cancel|cannot|(can|won|shouldn|couldn|wouldn|mustn|needn) t|skip|except|but|hold (on|off)|hang on|hands off|scratch that|second thoughts?|chang(ed|ing) my mind|nein|nicht|kein|keine|lass|bleibt|warte|halt|behalte?|non|pas|ne|laisse|garde|attends"      # words of a no, as own_plain gives them
 OWN_TAG='^<(tick|channel|[a-z]+[-_][a-z_-]*)([ >]|\\[nrt])'      # what the app puts in front of a message or sends as one: "<system-reminder>", "<ide_opened_file>"
 own_sent() { [[ $1 =~ ^$SENT || $1 == *"$SENT_END" ]]; }      # own_sent TEXT: sent by Claude Code or another session, not by the user
 # Of a tool's result only what the user said with their no (then the row has holdsPersonsWords: any such no counts) or their yes (a text behind the result; the texts inside a result are the tool's)
@@ -78,7 +75,6 @@ b
 }
 s/.*/"refused"/'      # "queued": typed while Claude works, only the words; "unsure": the same, but it does not say that a person sent it. What cannot be told can only stop
 OWN_KIND="${OWN_KIND//F/$OWN_F}"
-own_past() { REST="${1%%"${BASH_REMATCH[0]}"*}"; REST="${1:${#REST}+${#BASH_REMATCH[0]}}"; }      # own_past TEXT, right after a pattern was found in it -> REST = what follows that place. "${1#*...}" says the same, but takes the bash of a Mac half a second when 18 KB were found
 own_talk() {  # own_talk SESSION [LATE [FROM]]: reads its record, from byte FROM on, and goes through it with own_turns; 1 without a record, 2 when it cannot be read to its end: then what was read so far is no answer
   local f from
   for f in "$D"/projects/*/"$1".jsonl; do [ -f "$f" ] && break; done
@@ -98,7 +94,7 @@ own_talk() {  # own_talk SESSION [LATE [FROM]]: reads its record, from byte FROM
   own_turns "${2:-}"
 }
 own_turns() {  # own_turns [LATE], after own_talk -> TK_N messages of the user's, TK_LAST the latest, TK_SAID what was replied between the last two; TK_Q and TK_A the questions and answers when it came from the question dialog, TK_ASK what was offered there, TK_PICK what was picked beside a reply of their own, TK_NOTE the notes they added to their answers, and what they said since when they refused or allowed a tool (a no, when the message was not read to its end). TK_QUEUED=1 when the latest was typed while Claude worked; with LATE such messages are none of their own: TK_LATE holds what they say behind the latest other one, and like a note it can only stop
-  local LC_ALL=C INPUT V REST cut u said="" a q w o p r n t re='"content"[[:space:]]*:[[:space:]]*"(([^"\\]|\\.)*)"' qa='^,?("([^"\\]|\\.)*"):("([^"\\]|\\.)*"|\[("([^"\\]|\\.)*"(,"([^"\\]|\\.)*")*)?\])' qu='"question":("([^"\\]|\\.)*")' rp=',"response":"(([^"\\]|\\.)*)"' nt='[{,]"notes":"(([^"\\]|\\.)+)"' tx='"text"[[:space:]]*:[[:space:]]*"(([^"\\]|\\.)*)"'
+  TK_MODE="${1:-}"; local LC_ALL=C INPUT V REST cut u said="" a q w o p r n t re='"content"[[:space:]]*:[[:space:]]*"(([^"\\]|\\.)*)"' qa='^,?("([^"\\]|\\.)*"):("([^"\\]|\\.)*"|\[("([^"\\]|\\.)*"(,"([^"\\]|\\.)*")*)?\])' qu='"question":("([^"\\]|\\.)*")' rp=',"response":"(([^"\\]|\\.)*)"' nt='[{,]"notes":"(([^"\\]|\\.)+)"' tx='"text"[[:space:]]*:[[:space:]]*"(([^"\\]|\\.)*)"'
   TK_N=0; TK_LAST=""; TK_SAID=""; TK_Q=(); TK_A=(); TK_ASK=""; TK_PICK=""; TK_NOTE=""; TK_LATE=""; TK_QUEUED=""
   for INPUT in "${OWN_ROWS[@]}"; do
     cut=""; [ "${#INPUT}" -lt 20000 ] || { cut=1; [[ $INPUT != *[$'\200'-$'\377'] ]] || INPUT="${INPUT%[$'\300'-$'\377']*}"; t="${INPUT: -40}"; t="${t##*[!\\]}"; [ $((${#t} % 2)) = 0 ] || INPUT="${INPUT%?}"; }; INPUT+='"'      # a long one is cut, and closed again; its last letter goes, it may be half of one, and a backslash that belongs to the next
@@ -133,7 +129,7 @@ own_turns() {  # own_turns [LATE], after own_talk -> TK_N messages of the user's
       [ -n "$V" ] || TK_NOTE+="$n"
     fi
     case "$V" in "<command-"*) ;; "<"[a-zA-Z/!]*) [[ $V =~ $OWN_TAG ]] || TK_NOTE+=" $V$n"; continue ;; ""|"[Request interrupted"*|"Caveat:"*|"This session is being continued"*) continue ;; esac      # in tags of another kind it may be the user's: like a note it can only stop
-    [ "$u" != 2 ] && [ -z "$u" -o -z "${1:-}" ] || { TK_LATE+="; $V$n"; continue; }      # one of unknown origin can only stop
+    [ "$u" != 2 ] && [ -z "$u" -o -z "${1:-}" ] || { TK_LATE+="; $V$n"; said+=$'\002'; continue; }      # one of unknown origin can only stop
     [ -z "${TK_EACH:-}" ] || "$TK_EACH"
     TK_N=$((TK_N + 1)); TK_LAST="$V"; TK_SAID="$said"; said=""; TK_Q=("${q[@]}"); TK_A=("${w[@]}"); TK_ASK="$o"; TK_PICK="$p"; TK_NOTE="$n"; TK_LATE=""; TK_QUEUED="$u"
   done
@@ -143,6 +139,27 @@ own_turns() {  # own_turns [LATE], after own_talk -> TK_N messages of the user's
 own_kw() {  # own_kw LINE FILE -> KW = the telling words of the line and its topic
   local k FT; fact_text "$1"; told_words "$FT ${2//-/ }"; [ "${#KW[@]}" -gt 0 ] || KW=("${2//-/ }")
 }
+own_offers() {  # own_offers REPLY VERBS: does the reply end by asking for such a change? 0 for a line "Proposed: ...", 2 for a question with one of VERBS, 1 when neither; OF = what it proposes or asks
+  local LC_ALL=C t="${1//\\[nrt]/ ; }" q p="" r=1 re='^(.*[.;!?])?[^a-z0-9.;!?]*proposed[^.;!?:]{0,20}:(.*)$'
+  shopt -s nocasematch
+  [[ $t =~ $re ]] && { p="${BASH_REMATCH[2]}"; r=0; t="$p"; }
+  OF="$p"
+  if [[ $t == *'?'* ]]; then      # the last question decides: "Shall I?" is about what was proposed, "Shall I run the tests?" is not
+    q="${t%\?*}"; q="${q##*[.!?;:] }"
+    if [[ " $q " =~ [^a-z]($2)[^a-z] ]]; then [ "$r" = 0 ] || { r=2; OF="$q"; }
+    elif [ "$r" = 1 ] || [[ ! $q =~ ^[^a-z]*[a-z]+([^a-z]+[a-z]+){0,2}[^a-z]*$ ]]; then r=1; fi
+  fi
+  shopt -u nocasematch; return "$r"
+}
+own_was() { WAS+=" $NOW"; NOW="$TK_LAST $TK_PICK $TK_NOTE $TK_LATE ;"; }
+own_held() {  # own_held LINE FILE, when the user's words are a yes and the reply before them named the line: false when they have said no to something before and that reply did not ask about the line again. A yes to "the note stays" is none to its removal
+  local WAS="" NOW="" OF N TK_EACH r
+  own_offers "${TK_SAID##*$'\002'}" 'remove|delete|drop|replace|change|update|correct|reword|fix|forget|take|bring|restore|undo|put|do (it|that)'; r=$?
+  [ "$r" != 0 ] || ! own_names "$OF" "$1" "$2" 2 || return 0
+  [ "$r" != 2 ] || { own_plain "$OF"; [[ ! $N =~ \ (it|that|this|them|note|line)\  ]] && ! own_names "$OF" "$1" "$2"; } || return 0
+  r="$TK_MODE"; TK_EACH=own_was; own_turns "$r"; TK_EACH=""; own_plain "$WAS"
+  LC_ALL=C grep -qE " ($OWN_NO|$OWN_BACK) " <<< "$N"; [ "$?" = 1 ]
+}
 own_uses() {  # own_uses TEXT N, after own_kw: does TEXT (from own_plain) use N of those words (all there are, when fewer)? USED = how many, 9 for all
   local k n=0
   shopt -s nocasematch
@@ -151,31 +168,13 @@ own_uses() {  # own_uses TEXT N, after own_kw: does TEXT (from own_plain) use N 
   [ "$n" = "${#KW[@]}" ] && n=9; USED="$n"; [ "$n" -ge "$2" ]
 }
 own_names() { local KW=() N; own_kw "$2" "$3"; own_plain "$1"; own_uses "$N" "${4:-1}"; }      # own_names TEXT LINE FILE [N]
-own_nay() {  # own_nay TEXT LINE [change]: does TEXT, what stands behind a request of the user's, take it back? Any word of a no does, but those of a reason ("it's no longer true"), of a no to the rest, and up to the first stop those that the line has as well. With "change" TEXT holds the new wording, and only a no that stands alone does
-  local LC_ALL=C t="$1" f w n=0 FT N REST M not='(no longer|not|never)' is="(is|are|was|were)" more='( any ?more| any longer| now| today| here| at all)' it='(it|that|this|they|which|(the|that|this|our|my) [a-z_-]+( [a-z_-]+)?)' ap='[^a-z[:space:]]{1,3}' gap='[^a-z]{1,4}' no why
-  fact_text "$2"; own_json "$FT"; t="${t//"$N"/ }"; t="${t//\\[nrt]/;}"; t="${t//$'\342\200\224'/;}"; t="${t// - /;}"
-  no="(^|[^a-z])(${OWN_NO// /$gap}|[a-z]+n$ap""t)([^a-z]|\$)"
-  if [ -n "${3:-}" ]; then no="(^|[.,;:!?])[^a-z]*((actually|oh|hm+|sorry|and|but|or|ok|okay|please)[^a-z]+)*(((no|nope|nah|wait|stop|cancel|never *mind|don$ap""t|do not)( please| thanks)?[[:space:]]*([.,;!]|\$))|((keep|leave|don$ap""t (change|touch|do)) (it|that|this|the note)([^a-z]|\$)))|second thought|chang(ed|ing) my mind|hold on|forget it"; no="${no// \*/[[:space:]]*}"; no="${no// /[[:space:]]+}"; fi
-  why="($it($ap""s|$ap""re| $is) $not|$it (${is}n$ap""t|(does|do)n$ap""t|does not|do not)|(it )?(is )?no longer) (true|right|correct|used|valid|relevant|accurate|current|up to date|in use|so|the case|apply|hold|exist|matter)$more*|(we|i|they) ((don$ap""t|do not) (use|have|run|need)( it| that| this| them)?$more+|no longer (use|have|run|need)( it| that| this| them)?)|$it($ap""s| is) (no longer needed|not needed$more+)|$it($ap""s| is| was) not [^[:space:]]*[0-9][^[:space:],;.]*( but [^[:space:]]*[0-9][^[:space:],;.]*)?|(please )?(just )?(keep|leave|(don$ap""t|do not) (touch|change|remove|delete)) (all )?(the )?(rest|others|other (ones|notes|lines)|everything else)( alone| unchanged| untouched| in place| as (it|they) (is|are|was|were))*"
-  why="(^|[.,;:!?()]| (because|since|as|cause|and) ) ?((and|because|since|as|so|sorry|but) )*($why)( please)? ?(\$|[.,;:!?()]| (and|so|thanks) )"; why="${why// \?/[[:space:]]*}"; why="${why// /[[:space:]]+}"
-  shopt -s nocasematch
-  [[ $t =~ $no ]]; case $? in 1) shopt -u nocasematch; return 1 ;; 2) shopt -u nocasematch; return 0 ;; esac
-  if [ -z "${3:-}" ]; then while [ "$n" -lt 9 ] && [[ $t =~ $why ]]; do M="${BASH_REMATCH[0]}"; own_past "$t"; t="${t%%"$M"*};$REST"; n=$((n + 1)); done; fi
-  if [[ $t =~ $no ]]; then n=0; else n=1; fi
-  if [ "$n" = 0 ] && [ -z "${3:-}" ]; then      # those that the line has as well
-    f="${t%%[.,;:!?]*}"; t="${t:${#f}}"; n=1
-    while [[ $f =~ $no ]]; do w="${BASH_REMATCH[2]}"; M="${BASH_REMATCH[0]}"; own_past "$f"; [[ $FT =~ (^|[^a-z])"$w"([^a-z]|$) ]] || { n=0; break; }; f="${f%%"$M"*} , $REST"; done
-    [[ ! $t =~ $no ]] || n=0
-  fi
-  shopt -u nocasematch; return "$n"
-}
 own_request() {  # own_request LINE FILE [undo|back [ID]]: does the user's latest message itself ask for LINE to be changed, removed or taken back? "back": for one that was removed to come back
   local m="${TK_LAST:0:2000}" bare=1 r=1 l id="" last="" page="" rest="" at=+ REST
   [ -z "$TK_NOTE" ] || return 1      # with a note beside it, it is judged as an answer
   local verb='(remove|delete|drop|correct|update|change|replace|reword|fix|forget|undo|revert)' no='(not|never|cannot|without|if|unless|whether|why|how|what|explain|nobody|stop|avoid|(do|does|did|wo|would|should|could|ca|is|was)n[^a-z ]{0,3}t)'
   local ask='^[[:space:]]*((and|but|so|hey|wait)[,[:space:]]+)?(why|when|who|how|what|which|where|did|do|does|have|has|had|was|were|is|are|should|shall)[[:space:]]' S='[[:space:]]+' it back='^$' named='^$'
   if [ "${3:-}" = back ]; then at=-; verb="${verb%)}|restore|bring|put|get|take|give)"; it="(that|it|this|(the|that|this|my)$S(last$S)?(one|change|note|line|removal|deletion|edit))"
-    back="(^|[^a-z])((undo|revert|restore)$S$it([[:space:]]*([.,;!?\\]|\$)|$S(please|again|now)([^a-z]|\$))|(bring|put|get|take|give|want|need|have)$S((me|us)$S)?$it${S}back([^a-z]|\$))"; named="(^|[^a-z])((undo|revert|restore)$S|(bring|put|get|take|give|want|need|have)$S([^.;!?]*[[:space:]])?back([^a-z]|\$))"; fi
+    back="(^|[^a-z])((undo|revert|restore)$S$it([[:space:]]*([.,;!?\\]|\$)|$S(please|again|now)([^a-z]|\$))|(bring|put|get|give|want|need|have)$S((me|us)$S)?$it${S}back([^a-z]|\$))"; named="(^|[^a-z])((undo|revert|restore)$S|(bring|put|get|give|want|need|have)$S([^.;!?]*[[:space:]])?back([^a-z]|\$))"; fi
   shopt -s nocasematch
   if [[ ${m//changelog/} =~ (^|[^a-z])$no[,[:space:]]([^.\;!?]*[[:space:]])?$verb || $m =~ $ask ]]; then :      # "don't ever delete ...", "why did you delete ...?"
   elif [[ $m == *'?'* && ! $m =~ (can|could|would|will)[[:space:]]+(you|we)[[:space:]]+((please|also|just)[[:space:]]+)*$verb[[:space:]] && ! $m =~ ^[[:space:]]*((please|ok|okay)[,[:space:]]+)*$verb[[:space:]] ]]; then :
@@ -238,31 +237,36 @@ own_asked() {  # own_asked ANSWER SESSION LINE FILE [undo|back ID] -> true when 
   WHY="$w"; return 1
 }
 own_judge() {  # own_judge LINE FILE [undo|back [ID]], for own_asked, with its said, aye and ask
-  local N last no all TIE TIE_NO w
+  local N T last no all TIE TIE_NO w yes='^ (yes|yep|yeah|yup|ok|okay|sure|ja|oui|si|agreed|go ahead) ' no_="Their latest message says no to something, and it cannot be told to what. Ask about this line alone, and wait."
   own_request "$@" && return 0
   [ -n "${said// /}" ] && [ "$TK_N" -gt 1 ] || return 1
-  own_tie "$1" "$2"; TIE_NO+="$TK_LATE"; own_plain "$TIE"; last="$N"; [ "$TIE" = "$TIE_NO" ] || own_plain "$TIE_NO"; no="$N"; all="$N"
+  WHY="$no_"; [ -z "$TK_LATE" ] || ! own_nay "$TK_LATE" "$1" || return 1
+  own_tie "$1" "$2"; own_plain "$TIE"; last="$N"; [ "$TIE" = "$TIE_NO" ] || own_plain "$TIE_NO"; no="$N"; all="$N"
   # an emoji or accent may arrive garbled in a Windows terminal: then the rest has to match
   [[ $last == *"$said"* ]] || { w="$(printf '%s' "$said" | LC_ALL=C tr '\200-\377' ' ')"; [ -n "${w// /}" ] && { own_plain "$w"; w="$N"; own_plain "$(printf '%s' "$last" | LC_ALL=C tr '\200-\377' ' ')"; [[ $N == *"$w"* ]] && said="$last"; }; }
   [[ $last == *"$said"* ]] || { WHY="--answer has to be words from their latest message. If that message was no answer to this, they have not been asked. $ask"; return 1; }
+  if [[ $no =~ $yes && $no =~ \ ($OWN_NO|$OWN_BACK)\  ]] && own_reasons "$TIE_NO"; then own_plain "$T"; no="$N"; fi      # "yes, we don't use it any more"
+  [ -z "${3:-}" ] || { no="${no/ undo / }"; no="${no/ back / }"; }      # there these are the change itself
   for w in problem worries objection objections; do no="${no#" no $w"}"; done
   [[ $no == *" why not "* ]] && no="${no%%" why not "*} ${no#*" why not "}"
-  if [[ $no =~ \ (${OWN_NO})\  ]]; then
-    WHY="Their latest message says no to something, and it cannot be told to what. Ask about this line alone, and wait."
-    [[ $no =~ ^\ (yes|yep|yeah|yup|ok|okay|sure|ja|oui|si|agreed|go\ ahead)\  && ! $no =~ ^\ [a-z]+\ (no|nope|nah|not|don\ t|dont|do\ not|never|stop|wait|keep|leave|cancel|skip|nein|nicht)\  ]] || return 1
-    [[ $no =~ \ (no|not|don\ t|dont|do\ not|never|keep|leave|except|but|skip)\ ([a-z]+\ )?((it|that|this|them|these|those)\ |$) ]] && return 1      # no to "it" or "that": to what?
+  WHY="$no_"; [[ $no =~ ^\ (yes|yep|yeah|yup|ok|okay|sure|ja)\ (please\ )?forget\ (it|that)\  ]] && no="${no#*forget}"
+  [[ ! $no =~ \ ($OWN_BACK)\  && ! $no =~ ^\ [a-z]+\ (if|once|when|tomorrow|but\ only)\  ]] || return 1      # "yes, if Bob agrees"
+  if [[ $no =~ \ ($OWN_NO)\  ]]; then
+    [[ $no =~ $yes && ! $no =~ ^\ [a-z]+\ ((please|bitte)\ )*(so|well|then|actually|oh|sorry|hm+|um+|no|nope|nah|not|don\ t|dont|do\ not|never|stop|wait|keep|leave|cancel|skip|nein|nicht|warte|non|ne|pas|later|maybe|perhaps)\  ]] || return 1
+    [[ $no =~ \ (no|not|don\ t|dont|do\ not|never|cannot|(ca|wo|should|could|would|must|need)n(\ t|t)|keep|leave|except|but|skip)\ ([a-z]+\ )?((it|that|this|them|these|those)\ |$) ]] && return 1      # no to "it" or "that": to what?
     own_names "$all" "$1" "$2" && return 1
     [ "$said" = "$all" ] || { [ "$last" = "$all" ] && WHY="Their latest message also says no to something. Read it again: only if it agrees to this very change, run the command again with the whole message as --answer."; return 1; }
   fi
+  w=""
   if [[ $TIE$TK_NOTE == *'?'* && ! $last =~ ^\ $aye\  ]]; then      # a question is no yes, unless one stands beside it
     own_plain "${TIE##*'?'}"
     [[ $TK_NOTE != *'?'* && $N =~ ^\ $aye\  ]] || { WHY="Their latest message is a question, not an answer. Answer it, ask about this line again, and wait."; return 1; }
   fi
   [ -z "$TK_QUEUED" ] || [[ $last =~ ^\ $aye\  ]] || { WHY="Their latest message was typed while you worked, and it is no yes. Ask about this line, and wait."; return 1; }
-  own_names "$TK_SAID" "$1" "$2" 2 && return 0
+  if own_names "$TK_SAID" "$1" "$2" 2; then own_held "$1" "$2" && return 0; w="They have said no before, and your reply before their latest message did not ask about this line again. $ask"; fi
   # or they name it themselves, and say what is to happen: "yes, and change my GATEWAY_URL line too"
   [[ $TIE != *'?'* && $last =~ \ (yes|yep|ok|okay|sure|ja|oui|si|change|replace|correct|update|remove|delete|drop|fix|forget)\  ]] && own_names "$last" "$1" "$2" 2 && return 0
-  WHY="Your reply before their latest message did not name this line, so that message was no answer about it. $ask"
+  WHY="${w:-Your reply before their latest message did not name this line, so that message was no answer about it. $ask}"
   return 1
 }
 
@@ -271,7 +275,7 @@ own_judge() {  # own_judge LINE FILE [undo|back [ID]], for own_asked, with its s
 #   - it was proposed before the user's latest message, by the command or in the reply before that message, or
 #   - the prompt hook marked the latest message as a yes ("remember that ..."), or that message opens with a yes to a proposal
 #     and tells one more fact; in both cases only what the message itself says, and of a marked one its first sentence.
-# Whether the user did agree to what was proposed is still for Claude to read. fails/<session>.asks holds "=" for each message
+# A no to the proposal as their latest answer to it stops it (ok_refused). Whether anything else agrees is still for Claude to read. fails/<session>.asks holds "=" for each message
 # of the user's and "yes" for a marked one, both from the prompt hook, and "+<fact>" for each proposal of the command.
 ok_same() {  # ok_same FACT TEXT (from own_plain): does TEXT say this fact? It holds two of its telling words and at least a third of them (a session rewords and adds); of a fact with fewer, half of all its words
   local k KW=() N n=0 min=2
@@ -282,7 +286,7 @@ ok_same() {  # ok_same FACT TEXT (from own_plain): does TEXT say this fact? It h
 }
 ok_proposed() { [ -z "$2" ] || { mkdir -p "$SI/fails" && printf '+%s\n' "$1" >> "$SI/fails/$2.asks"; } 2>/dev/null; }      # ok_proposed FACT SESSION
 ok_kept() {  # ok_kept SESSION SIZE NAME, for a new skill (lib/try.sh): since the record had SIZE bytes, has the user said yes to it, and no no since? Otherwise WHY
-  local w name="$3" yes=0 no=0 said="" TK_EACH=ok_turn
+  local w name="$3" yes=0 no=0 told="" TK_EACH=ok_turn
   WHY="The user has not agreed to this skill since it was shown. Show its text, end your reply with \"Proposed: new skill $name\", wait, and run this again with --ok after their yes."
   [[ $2 =~ ^[0-9]{1,15}$ ]] || return 1
   own_talk "$1" "" "$((10#$2 + 1))"; w=$?
@@ -291,15 +295,50 @@ ok_kept() {  # ok_kept SESSION SIZE NAME, for a new skill (lib/try.sh): since th
   [ "$no" = 0 ] || { WHY="They have said no to something since this skill was shown. Ask about this skill alone, and wait."; return 1; }
   [ "$yes" = 1 ]
 }
-ok_turn() {  # for ok_kept: what the message in TK_* says to the skill. A no holds until a yes comes behind it; a question and all else say nothing
-  local N i t="" a="$TK_LAST" l="${OWN_NO/keep|/}"; l="${l/stay|stays|remains?|/}"      # "keep it" is a yes here
-  said+=" $TK_SAID"
+ok_no() {  # ok_no TEXT: does it say no to saving something? "keep it" is a yes here, "drop it" a no
+  local N l_ l="${OWN_NO/keep|keeping|/}"; l="${l/stays?|staying|remains?|unchanged|untouched|/}"
+  own_plain "$1"; for l_ in problem worries objection objections; do N="${N/ no $l_ / }"; done; N="${N/ why not / }"
+  [[ $N =~ \ ($l|$OWN_BACK|(drop|discard|delete|remove|trash|bin|throw)\ (it|that|this|the\ (skill|draft|note))|keep\ it\ (out|as\ a\ draft)|(it|that|this)\ (is|was|does|did)n(\ t|t))\  ]]
+}
+ok_turn() {  # for ok_kept: what the message in TK_* says to the skill. A no holds until a yes to the skill itself comes behind it; a question and all else say nothing
+  local N OF r i t="" a="$TK_LAST" l_
+  told+=" $TK_SAID"      # not "said": that is a name in own_turns
   if [ "${#TK_Q[@]}" -gt 0 ]; then a=""; for i in "${!TK_Q[@]}"; do case "${TK_Q[i]}" in *[Ss]kill*|*"$name"*) a+="${TK_A[i]}. " ;; esac; done; fi      # picked in a dialog: only the answers to questions about it
-  own_plain "$a $TK_PICK $TK_NOTE $TK_LATE"; for i in problem worries objection objections; do N="${N#" no $i"}"; done
-  if [[ $N =~ \ ($l)\  ]]; then no=1; yes=0; return; fi
+  if ok_no "$a $TK_PICK $TK_NOTE $TK_LATE"; then no=1; yes=0; return; fi
   a="${a//\\[nrt]/. }"; while [[ $a =~ ^([^.\!\;?]*)([.\!\;?]|$) ]] && [ -n "${BASH_REMATCH[0]}" ]; do [ "${BASH_REMATCH[2]}" = "?" ] || t+="${BASH_REMATCH[1]} . "; a="${a:${#BASH_REMATCH[0]}}"; done      # without its questions
-  own_plain "$t"; [[ $said == *[Ss]kill* || $said == *"$name"* ]] || [[ $N == *" skill "* ]] || return 0      # a yes to what was said before it, and that was not this
-  [[ $N =~ ^\ (yes|yep|yeah|yup|ok|okay|sure|ja|oui|si|agreed|go\ ahead|do\ it|do\ that|please\ do|looks\ good|sounds\ good)\  || $N =~ \ (keep|save|install|add|create)\ (it|that|this|(the|this|that|my)\ ([a-z0-9-]+\ ){0,3}skill)\  ]] && { yes=1; no=0; }
+  own_offers "$TK_SAID" 'keep|save|add|install|create|store|want'; r=$?; own_plain "$OF"
+  case "$r$N" in 0*skill*|0*" $name "*|2*skill*|2*" $name "*|2*" it "*|2*" this "*) r=0 ;; *) [[ $TK_SAID == *'?'* || $TK_SAID == *Proposed:* ]] && r=2 || r=1 ;; esac      # r: 0 the reply before it asked about the skill, 2 about something else, 1 about nothing
+  own_plain "$t"
+  if [[ $N =~ \ (keep|save|install|add|create)\ (the|this|that|my)\ ([a-z0-9-]+\ ){0,3}skill\  ]]; then yes=1; no=0; return; fi
+  [[ $told == *[Ss]kill* || $told == *"$name"* ]] && [ "$no$r" != 12 ] || return 0      # a yes to what was said before it, and that was not this
+  [[ $TK_SAID == *[Ss]kill* || $TK_SAID == *"$name"* || $r != 2 ]] || return 0
+  if [[ $N =~ \ (keep|save|install)\ (it|that|this)\  ]] || { [ "$no$r" != 11 ] && [[ $N =~ ^\ (yes|yep|yeah|yup|ok|okay|sure|ja|oui|si|agreed|go\ ahead|do\ it|do\ that|please\ do|looks\ good|sounds\ good)\  ]]; }; then yes=1; no=0; fi
+  return 0
+}
+ok_said() {  # for ok_refused: what the message in TK_* says to the fact. Only an answer to its proposal counts, or words about saving; of these a yes takes back a no when the reply before it asked again
+  local N OF r=1 about=0 a="$TK_LAST" i l_ save='(save|saving|remember|note|noting|store|record)'
+  own_plain "${TK_SAID%%self-improve is installed.*}"; [[ $N =~ \ (propos[a-z]*|save|saving|remember)\  ]] && ok_same "$fact" "$N" && about=1
+  if [ "${#TK_Q[@]}" -gt 1 ]; then a=""; for i in "${!TK_Q[@]}"; do own_plain "${TK_Q[i]}"; if [[ $N =~ \ $save\  ]] || ok_same "$fact" "$N"; then a+=" ${TK_A[i]}"; fi; done; a="${a:-$TK_LAST}"; fi
+  own_plain "$a $TK_PICK $TK_NOTE $TK_LATE"; last="$N"; latest=0
+  if ok_no "$a $TK_PICK $TK_NOTE $TK_LATE"; then latest=1
+    if [[ $last =~ ^\ (yes|yep|yeah|yup|ok|okay|sure|ja|oui|si|both|all|only|just|save|remember|add|the\ [a-z]+|first|[0-9]+)\  && ! $last =~ \ ($OWN_BACK)\  && ! $last =~ ^\ [a-z]+\ ((please|bitte)\ )*(so|well|then|actually|oh|sorry|hm+|um+|no|nope|nah|not|don\ t|dont|do\ not|never|stop|wait|leave|cancel|skip|nein|nicht|warte|non|ne|pas|later|maybe|perhaps)\  && ! $last =~ \ (no|not|don\ t|dont|do\ not|never)\ ([a-z]+\ )?((it|that|this|them|these|those)\ |$) ]]; then latest=0      # "yes, and never on Fridays", "the first, not the second": for Claude to read
+    elif [ "$about" = 1 ] || [[ $last =~ \ $save\  ]]; then no=1; fi
+  elif [ "$no" = 1 ]; then
+    own_offers "$TK_SAID" "$save|keep|add"; r=$?; own_plain "$OF"
+    if [ "$r" != 1 ] && { ok_same "$fact" "$N" || { [ "$r" = 2 ] && [ "$about" = 1 ] && [[ $N =~ \ (it|this|that|fact|note)\  ]]; }; }; then no=0
+    elif [[ $last =~ \ $save\  ]] && ok_same "$fact" "$last"; then no=0
+    elif [[ $TK_SAID != *'?'* && $last =~ \ (save|remember|note|keep)\ (it|that|this)\  ]]; then no=0; fi
+  fi
+}
+ok_refused() {  # ok_refused FACT, after ok_read: was the user's latest answer to this fact a no? A fact that they put right themselves in the latest message ("no, it is 8081") is another one
+  local fact="$1" no=0 last="" latest=0 w N TK_EACH=ok_said p old=""
+  own_turns 1; TK_EACH=""
+  [ "$OK_YES" = 0 ] || return 1                           # the latest one is marked: "remember that we never ..."
+  [ "$OK_JUST$latest" != 11 ] || no=1
+  [ "$no" = 1 ] || return 1
+  [ "$latest" = 1 ] || return 0
+  for p in "${OK_OLD[@]}"; do own_plain "$p"; old+="$N"; done; own_plain "$TK_SAID"; old+="$N"
+  own_plain "$fact"; for w in $N; do [[ $last == *" $w "* && $old != *" $w "* ]] && return 1; done
   return 0
 }
 ok_read() {  # ok_read SESSION, once for ok_given: OK_OLD what was proposed before the latest message, OK_JUST=1 when some of it right before, OK_YES=1 for a marked message, OK_N messages; OK_TALK=1 when Claude Code's record can be read (TK_*, own_talk), 2 when there is one that cannot, or what the prompt hook writes cannot be read or written
@@ -320,7 +359,8 @@ ok_given() {  # ok_given FACT SESSION, after ok_read: may this new fact be writt
   [ -z "$OWN_APP" ] || return 0
   [ -n "$2" ] || { WHY="Run it again with --session and the id of this session."; return 1; }
   [ "$OK_TALK" != 2 ] || { WHY="$OWN_UNREAD"; return 1; }
-  [ "$OK_TALK" != 1 ] || [ -z "$TK_LATE" ] || ! own_nay "$TK_LATE" "$1" || { WHY="They have said no to something while you worked, and it cannot be told to what. Ask about this alone, and wait."; return 1; }
+  [ "$OK_TALK" != 1 ] || [ -z "$TK_LATE" ] || { ! ok_no "$TK_LATE" && ! own_nay "$TK_LATE" "$1"; } || { WHY="They have said no to something while you worked, and it cannot be told to what. Ask about this alone, and wait."; return 1; }
+  [ "$OK_TALK" != 1 ] || ! ok_refused "$1" || { WHY="They have said no to this. Leave it, or say what speaks for it, end your reply with the Proposed line, and wait."; return 1; }
   for p in "${OK_OLD[@]}"; do own_plain "$p"; ok_same "$1" "$N" && return 0; done
   if [ "$OK_TALK" = 0 ]; then
     [ "$OK_YES" = 0 ] || return 0
