@@ -22,7 +22,7 @@ Faults 1 and 2 are in all versions with this lock, 0.2.132 to 0.2.135: the relea
 
 ## Arms
 
-r: `c743320a`, the stack without this change alone. v: `959ed70c`, the stack with every change. The faster lock (`793c9276`, `c17e73b4`) belongs to experiments 288 and 289 and is in both. In the trials r was `2f6c770c`, the released 0.2.135, and v `6e52603c`, the faster lock with this change.
+r: `ad92f005`, the stack without this change alone. v: `fca73b61`, the stack with every change. The faster lock (`793c9276`, `c17e73b4`) belongs to experiments 288 and 289 and is in both. In the trials r was `2f6c770c`, the released 0.2.135, and v `6e52603c`, the faster lock with this change.
 
 ## The probe (`probe.py`)
 

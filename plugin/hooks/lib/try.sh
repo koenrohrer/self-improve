@@ -234,6 +234,16 @@ try_private() {  # try_private DIR: is DIR the home folder, .claude or the folde
   done
   return 1
 }
+try_cp() {  # try_cp FROM TO: a copy with the links as links. In Git Bash cp puts what lies behind a link in its place, ~/.claude too: when a link leads out of FROM there, every link is left out
+  local from r t out=0 l=()
+  from="$(cd -P "$1" 2>/dev/null && pwd)" && [ -n "$from" ] || return 1      # FROM can be a link itself, and find does not look into one
+  case "${OSTYPE:-}" in msys*|cygwin*)
+    r="$(readlink -f "$from")"; [ -n "$r" ] || out=1; while IFS= read -r t; do [[ $t/ == "$r/"* ]] || out=1; done < <(find "$from" -type l -exec readlink -f {} + 2>/dev/null) ;;
+  esac
+  [ "$out" = 1 ] || { cp -R "$from/." "$2/" 2>/dev/null; return 0; }
+  while IFS= read -r t; do l+=("--exclude=$t"); TRY_GONE+=" ${t##*/}"; done < <(cd "$from" && find . -type l 2>/dev/null)
+  (cd "$from" && tar --anchored --no-wildcards ${l[@]+"${l[@]}"} -cf - . 2>/dev/null) | tar -xf - -C "$2" 2>/dev/null; return 0
+}
 try_clones() {  # does this disk clone a folder: at once, with no room taken, and writing to it does not reach the real files? A Mac's does, for a folder on the same one
   [[ $OSTYPE == darwin* ]] || return 1
   local at; at="$(df -P "$1" | awk 'NR == 2 { print $1 }')"
@@ -242,22 +252,23 @@ try_clones() {  # does this disk clone a folder: at once, with no room taken, an
 try_git() {  # try_git DIR KB: the git folder DIR as that of the copy. One of over KB with its last 50 commits and without their large files, read by git itself: objects borrowed from the real one would get a new time when a step writes the same
   local size u="file://$R"; [[ $R == /* ]] || u="file:///$R"
   size="$(du -sk "$1" 2>/dev/null)"; size="${size%%[!0-9]*}"
-  if [ "${size:-0}" -le "$2" ]; then cp -R "$1" "$TRY_DIR/copy/.git"; return; fi
+  if [ "${size:-0}" -le "$2" ]; then mkdir "$TRY_DIR/copy/.git" && try_cp "$1" "$TRY_DIR/copy/.git"; return; fi
   if try_clones "$1"; then cp -Rc "$1" "$TRY_DIR/copy/.git"; return; fi
   : > "$TRY_DIR/partial"; git clone -q --bare --template= --depth 50 --filter=blob:limit=100k --upload-pack "git -c uploadpack.allowFilter=true upload-pack" "$u" "$TRY_DIR/copy/.git" 2>/dev/null || return 1
   size="$(du -sk "$TRY_DIR/copy/.git")"; [ "${size%%[!0-9]*}" -le "$2" ]
 }
 try_large() {  # the copy of a project over the limit, in the background. $TRY_DIR/why says why not, rest lists the files left out, and partial is there when a part of the project is missing
-  local to="$TRY_DIR/copy" st=(stat -c '%s %n') at left="$TRY_KB"
+  local to="$TRY_DIR/copy" st=(stat -c '%s %n') at left="$TRY_KB" types=(\( -type f -o -type l \))
   [ "$(find "$R" 2>/dev/null | head -n 200001 | wc -l)" -le 200000 ] || { echo "the project has over 200,000 files" > "$TRY_DIR/why"; return 1; }
   if try_clones "$R"; then cp -Rc "$R/." "$to/" 2>/dev/null || : > "$TRY_DIR/partial"; return 0; fi
   [[ $OSTYPE != darwin* ]] || st=(stat -f '%z %N')
   if [ -d "$R/.git" ]; then try_git "$R/.git" $((TRY_KB / 2)) || { echo "its git folder could not be copied" > "$TRY_DIR/why"; return 1; }; at="$(du -sk "$to")"; left=$((left - ${at%%[!0-9]*})); fi
   # the smallest files first, so that what is left out is little in number and seldom a program
   cd "$R" && set -o pipefail || return 1
+  case "$OSTYPE" in msys*|cygwin*) types=(-type f); find . -path ./.git -prune -o -type l -print > "$TRY_DIR/rest" ;; esac      # a link would be unpacked there as a copy of what lies behind it
   { find . -path ./.git -prune -o -type d -print0
-    find . -path ./.git -prune -o \( -type f -o -type l \) -print0 | xargs -0 "${st[@]}" 2>/dev/null | LC_ALL=C sort -n |
-      LC_ALL=C awk -v max="$left" -v rest="$TRY_DIR/rest" '{ kb += int($1 / 1024) + 4; sub(/^[0-9]+ /, ""); if (kb <= max) print; else print > rest }' | tr '\n' '\0'
+    find . -path ./.git -prune -o "${types[@]}" -print0 | xargs -0 "${st[@]}" 2>/dev/null | LC_ALL=C sort -n |
+      LC_ALL=C awk -v max="$left" -v rest="$TRY_DIR/rest" '{ kb += int($1 / 1024) + 4; sub(/^[0-9]+ /, ""); if (kb <= max) print; else print >> rest }' | tr '\n' '\0'
   } | tar --no-recursion --null -T - -cf - 2>/dev/null | tar -xf - -C "$to" 2>/dev/null || : > "$TRY_DIR/partial"
   return 0
 }
@@ -273,7 +284,8 @@ try_copy() {  # makes TRY_DIR/copy, the project as it stands, and TRY_DIR/home w
   TRY_DIR="$(mktemp -d "${TMPDIR:-/tmp}/si-try.XXXXXX")" && TRY_DIR="$(cd -P "$TRY_DIR" && pwd)" || return 1
   mkdir -p "$TRY_DIR/copy" "$TRY_DIR/home/.claude/skills" "$TRY_DIR/tmp"
   size="$(du -sk "$R" 2>/dev/null)"; size="${size%%[!0-9]*}"
-  if [ "${size:-0}" -le "$TRY_KB" ]; then cp -R "$R/." "$TRY_DIR/copy/" 2>/dev/null
+  TRY_GONE=""
+  if [ "${size:-0}" -le "$TRY_KB" ]; then try_cp "$R" "$TRY_DIR/copy" || return 1
   else
     { set -m; try_large < /dev/null > /dev/null 2>&1 & set +m; } 2>/dev/null      # the bash of a Mac sometimes says that a job has its group already
     try_wait $! "$TRY_SECS"; [ "$RC" != late ] || { WHY="the project is over 500 MB, and its copy took over $TRY_SECS seconds"; return 1; }
@@ -293,7 +305,7 @@ try_copy() {  # makes TRY_DIR/copy, the project as it stands, and TRY_DIR/home w
     [ ! -s "$TRY_DIR/rest" ] || git -C "$TRY_DIR/copy" ls-files -z -d 2>/dev/null | git -C "$TRY_DIR/copy" update-index -z --skip-worktree --stdin 2>/dev/null      # what was left out is not deleted
     while IFS= read -r r; do [ -z "$r" ] || { git --git-dir="$TRY_DIR/copy/.git" config --replace-all "remote.$r.url" none:; git --git-dir="$TRY_DIR/copy/.git" config --unset-all "remote.$r.pushurl"; }; done < <(git --git-dir="$TRY_DIR/copy/.git" remote 2>/dev/null)
   fi
-  TRY_GONE=""                                             # a link that leads out of the copy is taken away: writing through it would reach the real file
+  # a link that leads out of the copy is taken away: writing through it would reach the real file
   while IFS= read -r l; do
     t="$(readlink "$l")"; case "$t" in /*|[A-Za-z]:*) ;; *) t="$(cd "${l%/*}" 2>/dev/null && cd "$(dirname "$t")" 2>/dev/null && pwd -P)"; [[ $t/ == "$TRY_DIR/copy/"* ]] && continue ;; esac
     rm "$l" 2>/dev/null; TRY_GONE+=" ${l##*/}"

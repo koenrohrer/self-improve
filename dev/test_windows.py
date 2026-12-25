@@ -471,12 +471,15 @@ def alone():
         ok(P + "five sessions that save at once lose nothing", (read("rules/race.md") or b"").count(b"- fact number") == 5, outs)
         # a file that is in use: another session that replaces it, or a virus scanner. FREE: let go after that many thousandths of a second, or only when the save has answered
         SI_ = C / "self-improve"; use = {}; full = lambda: {n: read(f) or b"" for n, f in (("note", "rules/used.md"), ("history", "self-improve/history.md"), ("log", "self-improve/log.md"))}
-        def used(f, free, text):
-            held_ = f"$h = [IO.File]::Open({q(str(f))}, 'Open', 'Read', 'None'); $p = [PowerShell]::Create().AddScript({{ param($h, $ms) [Threading.Thread]::Sleep($ms); $h.Close() }}).AddArgument($h).AddArgument({free}); $a = $p.BeginInvoke(); " if free else f"$h = [IO.File]::Open({q(str(f))}, 'Open', 'Read', 'None'); "
-            return tool(sh, held_ + f"'{text}' | & {q(str(plug / 'hooks/win/si.ps1'))} note used; " + ("[void]$p.EndInvoke($a)" if free else "$h.Close()"), env, proj)
+        def used(f, free, text):      # the last line says for how many thousandths of a second the file was really held: on a busy machine it is let go late
+            held_ = f"$w = [Diagnostics.Stopwatch]::StartNew(); $h = [IO.File]::Open({q(str(f))}, 'Open', 'Read', 'None'); $p = [PowerShell]::Create().AddScript({{ param($h, $ms, $w) [Threading.Thread]::Sleep($ms); $h.Close(); $w.ElapsedMilliseconds }}).AddArgument($h).AddArgument({free}).AddArgument($w); $a = $p.BeginInvoke(); " if free else f"$h = [IO.File]::Open({q(str(f))}, 'Open', 'Read', 'None'); "
+            return tool(sh, held_ + f"'{text}' | & {q(str(plug / 'hooks/win/si.ps1'))} note used; " + ("\"held $($p.EndInvoke($a))\"" if free else "$h.Close()"), env, proj)
         note("note", "used", facts="the first one")
         for n, f in (("note", C / "rules/used.md"), ("history", SI_ / "history.md"), ("log", SI_ / "log.md")):
-            rc, out, err = used(f, 1200, f"held {n} for a moment"); now_ = full(); ok(P + f"the {n} in use for a moment: the save waits and is whole", out.startswith(f"Saved: held {n} for a moment") and not err and all(f"held {n} for a moment".encode() in x and b"the first one" in x for x in now_.values()), (out, err, now_))
+            for i in range(9):      # the plugin waits for 2 seconds: a save refused after a longer hold says nothing, so once more. None in nine that counts is a failure
+                text = f"held {n} for a moment" + " again" * i; rc, out, err = used(f, 1200, text); ms = re.search(r"^held (\d+)$", out, re.M)
+                if out.startswith("Saved: ") or not ms or int(ms[1]) < 2000: break
+            now_ = full(); ok(P + f"the {n} in use for a moment: the save waits and is whole", out.startswith(f"Saved: {text}") and not err and all(text.encode() in x and b"the first one" in x for x in now_.values()), (out, err, now_))
             was_ = full(); rc, out, err = used(f, 0, f"held {n} to the end"); now_ = full(); there = f"held {n} to the end".encode() in now_["note"]
             ok(P + f"the {n} in use all the time: the answer says what was written", (out.startswith("Nothing changed: ") and now_ == was_ if n != "log" else out.startswith("The notes were changed, but the save did not finish") and there) and not (SI_ / "note.lock").exists() and not list(SI_.glob("write.tmp*")), (out, err, there, now_ == was_))
         (SI_ / "settings.md").write_bytes(b"mode: ask\n"); ask_ = f"$h = [IO.File]::Open({q(str(SI_ / 'settings.md'))}, 'Open', 'Read', 'None'); " + f"$s = [IO.File]::ReadAllText({q(str(plug / 'hooks/win/secret-guard.ps1'))}); Invoke-Expression ([regex]::Match($s, '(?ms)^function Test-Ask .*?^}}').Value); Test-Ask; $h.Close(); Test-Ask"
