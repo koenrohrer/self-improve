@@ -155,10 +155,18 @@ function Invoke-Checked {      # checked [dir]: the notes piped in, one per line
   "Noted as re-checked: $($hit.Count) of $($give.Count)."
   foreach ($k in $give) { if ($hit -cnotcontains $k) { "Not in the notes in these words: $k" } }
 }
+function Notes-Moved([string]$dir) {      # was a notes file changed since the record was written? One that was deleted, renamed or replaced by an older copy shows no new date, but its folder does. Reading every note to find out took 170 ms
+  if (-not [IO.File]::Exists($TRACK)) { return $false }
+  $when = [IO.File]::GetLastWriteTimeUtc($TRACK); $dir = $dir.TrimEnd('/'); $look = @($HIST, $RULES, $COLD)
+  if ([IO.File]::Exists("$dir/CLAUDE.local.md")) { $look += $dir }
+  foreach ($p in $look + @(Track-Files $dir | ForEach-Object { $_.path })) { if ([IO.File]::GetLastWriteTimeUtc($p) -ge $when) { return $true } }
+  foreach ($l in @(Lines $TKEYS)) { $name = $l.Split([char]9)[0]; if ($name.Contains('/') -and -not [IO.File]::Exists($name)) { return $true } }      # a repo's notes that are gone
+  return $false
+}
 function Invoke-TurnEnd {      # the end of a turn, which nobody waits for: what came up is counted before a file can be renamed or edited by hand
   Read-Hook; if ($script:HOOK.Contains('"agent_id"') -or -not [IO.Directory]::Exists($SI)) { return }
   $dir = $(if ($env:CLAUDE_PROJECT_DIR) { $env:CLAUDE_PROJECT_DIR } else { Field 'cwd' }).Replace('\', '/')
-  if (([IO.File]::Exists($TNEW) -or [IO.File]::Exists($TRACK)) -and (Lock-Notes)) { try { Track-Write $dir -Tidy } finally { Unlock-Notes } }      # also when no note came up: a line taken out by hand may have held a secret
+  if (([IO.File]::Exists($TNEW) -or (Notes-Moved $dir)) -and (Lock-Notes)) { try { Track-Write $dir -Tidy } finally { Unlock-Notes } }      # also when no note came up: a line taken out by hand may have held a secret
   Track-Keys $dir
 }
 function Start-Track {      # at a session's start: the telling words, and a day with no topic, so that the end of the first turn lets go of notes that are gone

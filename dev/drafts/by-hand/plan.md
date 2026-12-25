@@ -20,7 +20,7 @@ Cases of 2 and 3 were found by reading the code first and then run.
 
 - `lib/track.sh`, `lib/turn.sh`: at the end of a turn the folders of the notes are compared with the record, which is written last. A folder that is newer was changed since, and then its notes are read again and the record is cleaned. For the repo's top folder, where other files change too, only the record is cleaned.
 - When the lock is taken, `track.keys` gets an old date, so that the next turn takes every notes file for a changed one and cleans then. The same when a save in the middle of a turn renews the record.
-- `win/track.ps1`: the record is cleaned at every end of a turn since `7fd39e60`. New: the telling words are read again when the note's folder changed.
+- `win/track.ps1`: `7fd39e60` cleans the record at every end of a turn, and reads every note for that. Now only when a notes file, its folder or the history is newer than the record. The telling words are read again when the note's folder changed.
 
 ## Arms
 
@@ -31,6 +31,10 @@ r: 0.2.136, `0f8c3267`. v: the commit named in the counted run's job, `c5c98402`
 `probe.py`, 102 cases a run. Six places: a topic that loads, `working-style`, `conventions`, `about-me`, a topic that waits outside the session, the repo's notes. Five ways: the line cut out, the only note cut out, the file deleted, the file renamed to `.bak`, an older copy put back. At once after the last turn or later; with the lock held; and with another note saved in the same turn. Then the time of a turn's end in pairs, r and v in turns, with 24 topics.
 
 On a Mac's bash 3.2, which compares whole seconds, "at once" waits 1.1 seconds after the last turn.
+
+## Trials
+
+- Trial 1, seed 1, v `a1facc24` ([run](https://github.com/koenrohrer/self-improve/actions/runs/51800680021)): condition 1 and 2 held on all five, 0 of 510 values left in v, 345 of 510 in r. **Condition 3 did not hold in PowerShell:** 171 ms longer in 5.1 and 189 ms in 7, 40 allowed; 0.6 ms on Ubuntu, 1.6 on macOS, 7.8 in Git Bash. The cause is the cleaning at every turn that `7fd39e60` brought. The limit stays; PowerShell now looks at the dates first.
 
 ## Conditions, fixed before the counted run
 

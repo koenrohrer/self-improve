@@ -145,7 +145,7 @@ def by_hand(b):
         b.turn_ends(); kept = [f.name for f in si.glob("track.*") if word.lower() in f.read_text(encoding="utf-8", errors="replace").lower()]
         if not had or kept: left.append(f"{topic}, the {how}: {'still in ' + ', '.join(kept) if had else 'was never there'}")
     ok("a value taken out of a note by hand is out of the record at the end of that turn, with no request about a note in it", not left, left)
-    if not PsBox.shell: b.turn_ends(); was = (si / "track.tsv").stat().st_mtime_ns; b.turn_ends(); ok("the end of a turn in which nothing changed leaves the record alone", (si / "track.tsv").stat().st_mtime_ns == was)
+    b.turn_ends(); was = (si / "track.tsv").stat().st_mtime_ns; b.turn_ends(); ok("the end of a turn in which nothing changed leaves the record alone", (si / "track.tsv").stat().st_mtime_ns == was)
 def cases():
     b = Box(); b.start(); K, L = "Every virtual key needs a budget", "The nightly ledger lands in the bucket finance-raw"
     b.save("gateway", K); b.save("exports", L, "--found", "ls x"); one = lambda t: b.shown().get(t, (0, 0, 0))
