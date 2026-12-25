@@ -24,7 +24,7 @@ Cases of 2 and 3 were found by reading the code first and then run.
 
 ## Arms
 
-r: 0.2.136, `0f8c3267`. v: the commit named in the counted run's job, `c5c98402` with this change. The plugin of v also holds the other changes of the version it stands on; they are judged by their own plans.
+r: 0.2.136, `0f8c3267`. v: `83b9124f`, the plugin of `c5c98402` with this change, which is `variant.patch`. The plugin of v also holds the other changes of the version it stands on; they are judged by their own plans.
 
 ## The probe
 
@@ -35,6 +35,7 @@ On a Mac's bash 3.2, which compares whole seconds, "at once" waits 1.1 seconds a
 ## Trials
 
 - Trial 1, seed 1, v `a1facc24` ([run](https://github.com/koenrohrer/self-improve/actions/runs/51800680021)): condition 1 and 2 held on all five, 0 of 510 values left in v, 345 of 510 in r. **Condition 3 did not hold in PowerShell:** 171 ms longer in 5.1 and 189 ms in 7, 40 allowed; 0.6 ms on Ubuntu, 1.6 on macOS, 7.8 in Git Bash. The cause is the cleaning at every turn that `7fd39e60` brought. The limit stays; PowerShell now looks at the dates first.
+- Trial 2, seed 2, v `e7516af3`'s plugin, the same as in `83b9124f` ([run](https://github.com/koenrohrer/self-improve/actions/runs/51802673667)): conditions 1 to 3 hold. 0 of 510 values left in v, 345 of 510 in r. A turn's end in which nothing changed takes 0.5 ms longer on Ubuntu, 1.2 on macOS, 7.8 in Git Bash, 17.7 in PowerShell 5.1 and 16.4 in 7. `dev/test_track.py` passes in both PowerShells.
 
 ## Conditions, fixed before the counted run
 
@@ -43,7 +44,7 @@ Trial seeds 1 to 9; counted seeds 3061, 3062 and 3063. Ubuntu 26.04 and macOS 15
 1. **Gone:** in v no file named `track.*` and no temp file beside it holds the value after that turn, in any capitals: 0 of 102. With the lock held: after the next turn.
 2. **It was there:** in both arms the value was in the record before, in every case.
 3. **Time:** the end of a turn in which nothing changed takes v at most 5 ms longer than r, 40 ms on Windows, median of the pairs. These are the limits of experiment 290.
-4. **All jobs of the checks pass** on v.
+4. **All jobs of the checks pass** on v, in a run started by hand. As in the plan of 290, the check of `test_docs.py` that wants the number of checks in the changelog's newest entry is excepted until a release writes it. A job that fails on a time limit in code this change does not touch is started again once, and that is said.
 
 `judge.py` judges 1 to 3. A missing or broken line is a NO. If a condition does not hold, the change is not released.
 
