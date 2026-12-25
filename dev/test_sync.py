@@ -542,8 +542,8 @@ def main():
     # ---- the switch
     if section("the switch"):
         with Box() as root:
-            a = Home(root, "a"); a.note("portkey", "one"); before = {str(f.relative_to(a.h)): f.read_bytes() for f in a.h.rglob("*") if f.is_file()}
-            o = a.sync() + a.sync("status"); a.run("session-start", stdin="{}"); ok("off until it is switched on: nothing is written, nothing runs", o.count("Sync is off.") == 2 and not (a.c / "self-improve/sync").exists() and all(k in before or "sync" not in k for k in (str(f.relative_to(a.h)) for f in a.h.rglob("*"))), o)
+            a = Home(root, "a"); a.note("portkey", "one"); files = lambda: {str(f.relative_to(a.h)): f.read_bytes() for f in a.h.rglob("*") if f.is_file()}; before = files()
+            o = a.sync() + a.sync("status"); after = files(); a.run("session-start", stdin="{}"); ok("off until it is switched on: nothing is written, nothing runs", o.count("Sync is off.") == 2 and after == before and not (a.c / "self-improve/sync").exists() and not [f for f in a.h.rglob("*") if "sync" in f.relative_to(a.h).as_posix()], o)
             (root / "code/notes").mkdir(parents=True); git("init", "-q", root / "code")
             for f, why in ((root / "nowhere", "is not there"), (root / "code/notes", "lies inside a git repo"), (a.c / "rules", "Claude's own")): ok(f"refused: {why}", why in a.run("sync", "on", f.as_posix()) and "sync_folder" not in ((a.c / "self-improve/settings.md").read_text() if (a.c / "self-improve/settings.md").exists() else ""))
             (root / "my share").mkdir(); o = a.on(root / "my share"); ok("a folder with a blank in its name", "Synced through" in o and "Whoever can read" in o and len(list((root / "my share/self-improve-sync").glob("*.txt"))) == 1, o)

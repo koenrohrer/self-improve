@@ -23,7 +23,7 @@ OLD_BASH = int(subprocess.run([BASH, "-c", "echo $BASH_VERSINFO"], capture_outpu
 
 
 def ok(name, cond, detail=""):
-    results.append((name, bool(cond), detail))
+    results.append((name, bool(cond), str(detail)))
 
 
 class Box:
@@ -315,7 +315,8 @@ pb.hook("prompt", prompt="release alpha 0.3.0")
 ok("procedure in a switched-off repo: not noted", once_lines(pb) == [])
 b.state("2027-01-05", "2026-12-12", once=[ONCE])
 rc, out, err = b.hook("prompt", prompt="release beta 1.1.0", session_id="once-1")
-ok("prompt: done-once clause only when the list has entries", "or that is on your done-once list" in out)
+b.state("2027-01-05", "2026-12-12"); empty = b.run("prompt")[1]
+ok("prompt: done-once clause only when the list has entries", "or that is on your done-once list" in out and empty.startswith(NORMAL) and "done-once list" not in empty, out + empty)
 
 # ---- prompt: robustness
 b = Box()
@@ -809,10 +810,10 @@ for words in ["heads up, we never change routes on fridays", "remember that ledg
     pb.hook("prompt", prompt=words, session_id="s1")
 f = pb.c / "self-improve/seen.log"
 ok("request memory: statements of fact are not kept", not f.exists() or f.read_text() == "", f.read_text() if f.exists() else "")
-pb = Box()
-rc, out, err = pb.run("--speed")
+pb = Box(); tmp = pb.root / "tmp"; tmp.mkdir()
+rc, out, err = pb.run("--speed", env={"TMPDIR": str(tmp)})
 m = re.fullmatch(r"prompt hook speed: (\d+) ms per call\n", out)
-ok("--speed: prints the time per prompt hook call and leaves nothing behind", bool(m) and int(m.group(1)) < 1000 and not list(Path(tempfile.gettempdir()).glob("si-speed.*")) and not (pb.c / "self-improve").exists(), out + err)
+ok("--speed: prints the time per prompt hook call and leaves nothing behind", bool(m) and int(m.group(1)) < 1000 and not list(tmp.iterdir()) and not (pb.c / "self-improve").exists(), out + err)
 pb = Box(); pb.hook("session-start"); pb.hook("prompt", prompt="hello")
 pb.write("skills/commit-msg/SKILL.md", "---\nname: commit-msg\ndescription: Write a commit message. Types are feat, fix, test, docs and chore; prefix the subject with one.\n---\n")
 pb.hook("prompt", prompt="fix the failing test", session_id="s1")
@@ -1096,8 +1097,8 @@ pb.hook("session-start")
 ok("round 10: a done-once line older than 90 days is dropped at session start", once_lines(pb) == ['- 2026-09-10 asked: "set up the legal team on the gateway" (repo: gw)', '- 2026-11-30 asked: "decommission the old ingress" (repo: k8s)'], str(once_lines(pb)))
 ok("round 10: ... and the dates in the state file are untouched", "cleanup_due: 2027-01-05" in pb.read("rules/self-improve-state.md"), pb.read("rules/self-improve-state.md"))
 pb = Box(); pb.hook("session-start"); pb.hook("prompt", prompt="hello")
-pb.hook("prompt", prompt="add a job called credit_notes that lists customers with a negative balance", session_id="s1")
-rc, out, err = pb.hook("prompt", prompt="add a job called refunds_export that writes refunds per customer", session_id="s2")
+pb.hook("prompt", prompt="add job called credit_notes that lists customers with a negative balance", session_id="s1")
+rc, out, err = pb.hook("prompt", prompt="add job called refunds_export that writes refunds per customer", session_id="s2")
 ok("request memory: the same three opening words make two requests alike, whatever follows", "repeat a workflow" in out and len(once_lines(pb)) == 1, out + str(once_lines(pb)))
 pb = Box(); pb.hook("session-start"); pb.hook("prompt", prompt="hello")
 pb.hook("prompt", prompt="add a function to the store that lists migration files newest first", session_id="s1")
@@ -1127,9 +1128,9 @@ pb.hook("prompt", prompt="add a test for the parser that covers empty input", se
 rc, out, err = pb.hook("prompt", prompt="add a test for the lexer that covers unicode names", session_id="s2")
 ok("round 28: 'add a test for ...' twice is ordinary work", out.startswith(QUIET) and once_lines(pb) == [], out[:200] + str(once_lines(pb)))
 pb = Box(); pb.hook("session-start"); pb.hook("prompt", prompt="hello")
-(pb.c / "self-improve").mkdir(exist_ok=True); (pb.c / "self-improve/seen.log").write_text(f"{TODAY}\ts0\tproj\twrite how-to rotating api key\n")
-rc, out, err = pb.hook("prompt", prompt="write a how-to for setting a team budget in the console", session_id="s2")
-ok("round 28: a line written by an older version (no opening stored) still reads", rc == 0 and out.startswith(QUIET), out[:200])
+(pb.c / "self-improve").mkdir(exist_ok=True); (pb.c / "self-improve/seen.log").write_text(f"{TODAY}\ts0\tproj\ttranslate welcome mail Oslo office\n")
+rc, out, err = pb.hook("prompt", prompt="translate the welcome mail for the Lyon office", session_id="s2")
+ok("round 28: a line written by an older version (no opening stored) still reads", "repeat a workflow" in out and len(once_lines(pb)) == 1 and "Oslo" in once_lines(pb)[0], out[:200] + str(once_lines(pb)))
 # ---- round 23: a routine whose request names a key or token is still recognised, without keeping any value
 pb = Box(); pb.hook("session-start"); pb.hook("prompt", prompt="hello")
 pb.hook("prompt", prompt="add a page called audit-log that lists the last 20 admin actions", session_id="s1")
