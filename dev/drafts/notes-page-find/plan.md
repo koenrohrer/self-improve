@@ -85,3 +85,5 @@ Results of r that v changes: 0 of 2,120. Shown where r shows nothing: 1 note in 
 - Other languages than English, notes with other wording, Safari and Firefox.
 - A phone as people have it: the page is a file on the computer, so the narrow width stands for a narrow window.
 - Finding a note by leafing through the page.
+- Too many notes for short words. The script never types a word of fewer than four letters, and such a word is also found inside a longer one ("ops" in "stops"). Tried at the join, by a copy of the search in Python on the practice notes: of 99 searches with a short word and another word of the same note, 7 also showed a note that has the short word only inside another word, 6 notes at most. Searches made only of small words, such as "i m", showed up to 207 of 240; no condition would notice that.
+- Whether what is shown is the right note, where only wrong ones are shown. Condition 4 counts how many are shown, not which. On the practice notes that was 3 of the 32 "any words" searches that showed something, and none of the other kinds.
