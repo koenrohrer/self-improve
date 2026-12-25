@@ -12,6 +12,7 @@
         run: |
           mkdir ../r ../v && git archive R_COMMIT plugin | tar -x -C ../r && git archive V_COMMIT plugin | tar -x -C ../v
           ${{ matrix.os == 'windows-2025' && 'python' || 'python3' }} -B dev/drafts/id-in-path/probe.py ../r/plugin ../v/plugin
+          ${{ matrix.os == 'windows-2025' && 'python' || 'python3' }} -B dev/drafts/id-in-path/control.py ../r/plugin ../v/plugin
   e293-creddata:
     strategy:
       fail-fast: false
@@ -27,3 +28,4 @@
           python3 -m venv /tmp/v && /tmp/v/bin/pip -q install pybase62 && { [ -f requirements.txt ] && /tmp/v/bin/pip -q install -r requirements.txt || true; }
           /tmp/v/bin/python download_data.py --data_dir data --jobs 8 > /tmp/dl.txt 2>&1; echo "download ended with $?"; du -sh data
       - run: for a in r v; do echo "ARM $a"; python3 -I evals/guard/score_creddata.py ../CredData --half ${{ matrix.half }} --jobs 6 --guard ../$a/plugin/hooks/secret-guard.sh; done
+      - run: python3 -B dev/drafts/id-in-path/differ.py ../CredData ${{ matrix.half }} ../r/plugin/hooks/secret-guard.sh ../v/plugin/hooks/secret-guard.sh

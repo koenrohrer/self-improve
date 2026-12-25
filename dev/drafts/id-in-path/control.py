@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""How far do two equal versions lie apart?  control.py <plugin r> <plugin v>, from the top of the repo, with SEED: the lines with ids and paths of probe.py, asked of r, of r once more and of v, in changing order. Processor time in ms, Mac and Linux."""
+"""How far do two equal versions lie apart?  control.py <plugin r> <plugin v>, from the top of the repo, with SEED: the lines with ids and paths of probe.py, asked of r, of r once more and of v, in changing order. Processor time in ms; on Windows the clock."""
 import json, os, statistics, sys
 from pathlib import Path
 src = Path("dev/drafts/id-in-path/probe.py").read_text(encoding="utf-8").replace("range(280)", "range(56)"); a, b = src.split("\nfor e in ENGINES:")      # 6 KB: more rounds in the same time
