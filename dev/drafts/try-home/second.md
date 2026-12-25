@@ -1,4 +1,4 @@
-# Experiment 303, planned: a try of a new skill never copies ~/.claude, second attempt
+# Experiment 307, planned: a try of a new skill never copies ~/.claude, second attempt
 
 Written on 2026-12-25, before its trial. Nothing here is counted.
 

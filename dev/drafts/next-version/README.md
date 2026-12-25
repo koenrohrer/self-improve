@@ -2,7 +2,7 @@
 
 Written on 2026-12-25. Nothing here is counted. The join is the branch `side/next-join`; since `260b93af` it stands on the released 0.2.136 (`0f8c3267`). It holds experiments 295, 296, 297, 299, 300, 305 (a time limit of 15 seconds) and `side/small-136b`.
 
-**290 and 298 are not in 0.2.136:** each failed one condition of its count. The join was built on a stack that held both, and 295 (the brackets) and 296 (`try_cp`, `try_private`, and the same in PowerShell) need them. So both come with this version, as second attempts: experiment 303 for 298, first in line (`dev/drafts/try-home/second.md`), and 304 for 290 (`dev/drafts/secret-brackets/second.md`). If 303 fails, 296 cannot go out as it is; if 304 fails, the part of 295 on round brackets cannot.
+**290 and 298 are not in 0.2.136:** each failed one condition of its count. The join was built on a stack that held both, and 295 (the brackets) and 296 (`try_cp`, `try_private`, and the same in PowerShell) need them. So both come with this version, as second attempts: experiment 307 for 298, first in line (`dev/drafts/try-home/second.md`), and 304 for 290 (`dev/drafts/secret-brackets/second.md`). If 307 fails, 296 cannot go out as it is; if 304 fails, the part of 295 on round brackets cannot.
 
 ## The trial and the count
 
@@ -23,7 +23,7 @@ The four other commits are kept on `side/next-arms`. They are made from the join
 
 The plans, probes and judges are on `main` before the count. Then one count, judged once.
 
-Count seeds, none used so far: 295: 8304 to 8306. 296: 7421 to 7423 (large projects) and 7431 to 7433 (Windows without Git Bash). 297: 9701 to 9703. 299: 8991 to 8993. 300: 9711 to 9713. 305: 9721 to 9723. 303: 7441 to 7443. 304: 8331 to 8333.
+Count seeds, none used so far: 295: 8304 to 8306. 296: 7421 to 7423 (large projects) and 7431 to 7433 (Windows without Git Bash). 297: 9701 to 9703. 299: 8991 to 8993. 300: 9711 to 9713. 305: 9721 to 9723. 307: 7441 to 7443. 304: 8331 to 8333.
 
 The phrases for the count of 299 lie sealed in the project's files (`next-version/phrases-count.json`). Nobody who works on the word list opens them. They are put beside `dev/drafts/last-word/probe.py` for the count and not before.
 
