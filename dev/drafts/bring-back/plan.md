@@ -77,8 +77,8 @@ The next change gets a plan of its own and is tested on other requests than thes
 
 ## Before the first session
 
-1. 0.2.136 is released. The plugin of all b worlds is that release, whose commit is written here: **(open)**.
-2. `python3 try.py --plugin <that plugin>` ends with `ALL OK`. It plays all 84 worlds with written answers and no model, then spoils them one way at a time: too few or too many followed, a pair more or less, readers who differ, misses of each kind, an index over its limit, a fact in the repo. It passed on 2026-12-25 with the plugin of 0.2.135.
+1. 0.2.136 is released. The plugin of all b worlds is that release, commit `0f8c3267`.
+2. `python3 try.py --plugin <that plugin>` ends with `ALL OK`. It plays all 84 worlds with written answers and no model, then spoils them one way at a time: too few or too many followed, a pair more or less, readers who differ, misses of each kind, an index over its limit, a fact in the repo. It passed on 2026-12-25 with the plugin of 0.2.135 and with that of 0.2.136.
 3. This folder is on `main`.
 
 ## How to run it
