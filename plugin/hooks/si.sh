@@ -515,32 +515,32 @@ case "${1:-}" in
   tool-failed)                     load turn ;;
   pre-compact)                     load turn ;;
   page)                            load page note memory ;;
-  page-edit)                       load page-edit page memory note history layers related switches track own words ;;
+  page-edit)                       load page-edit page memory note history layers related switches track own ;;
   status)                          load status memory ;;
   pause|resume)                    load switches note ;;
-  try-skill)                       load try stop note switches own words ;;
+  try-skill)                       load try stop note switches ;;
   repo-off|repo-on|repo-notes)     load switches ;;
   own-memory)                      load memory ;;
   told)                            load told note ;;
   team-update)                     load team stop ;;
   team-news)                       load team note ;;
-  note)                            load note history layers related switches track own words ;;
+  note)                            load note history layers related switches track own ;;
   related)                         load related note ;;
   track|checked)                   load track note ;;
   stale)                           load track stale ;;
   history)                         load history note ;;
-  undo)                            load history note layers related track own words ;;
+  undo)                            load history note layers related track own ;;
   sync)                            load sync sync-git stop note history layers related agents track team ;;
   sessions)                        load sessions note ;;
-  import)                          load import note history layers related switches track own words ;;
+  import)                          load import note history layers related switches track own ;;
   agents|agent-start)              load agents ;;
-  agent-save)                      load agents note history layers related switches track own words ;;
-  own-edit)                        load own words note ;;
+  agent-save)                      load agents note history layers related switches track own ;;
+  own-edit)                        load own note ;;
   --self-test|--speed)             load checks ;;
 esac || { return 3 2>/dev/null || exit 3; }
 case "${1:-}" in
   prompt)        read_input
-                 [[ ${INPUT:0:4000} == *"$EDITS_HEAD"* ]] && load page-edit page memory note history layers related switches track own words && mode_page_paste && exit 0
+                 [[ ${INPUT:0:4000} == *"$EDITS_HEAD"* ]] && load page-edit page memory note history layers related switches track own && mode_page_paste && exit 0
                  mode_prompt; exit 0 ;;
   session-start) mode_session_start; sync_kick start; exit 0 ;;
   rules)         mode_rules; exit $? ;;

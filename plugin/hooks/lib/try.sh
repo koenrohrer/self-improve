@@ -412,7 +412,7 @@ mode_try_whole() {  # a trial in a shell of its own, so that one that is cut off
   echo "Not finished: the trial was cut off (code $rc), which says nothing about the skill. Run the same command once more, without --next. If it is cut off again, do not keep the skill, and tell the user in one line."; return 1
 }
 mode_try_skill() {  # try-skill NAME [--with input=value]... [--next] [--ok] [--session ID]
-  local NAME="${1:-}" sid="" next=0 okd=0 asked=0 WAS="" given=() new=() a V N R DRAFT L=() ST=() SC=() RAN=() INPUTS="" HEAD_OK n c k v bad="" MISS WHY OUT RC state notes=() todo=() at=0 hand=-1 TRY_DIR="" TRY_CWD="" TRY_GONE="" mode sum rec=1 changed=0 ranit=0 BOX=() seen=0      # seen: the session, and how long its record was when the draft was shown
+  local NAME="${1:-}" sid="" next=0 okd=0 asked=0 WAS="" given=() new=() a V N R DRAFT L=() ST=() SC=() RAN=() INPUTS="" HEAD_OK n c k v bad="" MISS WHY OUT RC state notes=() todo=() at=0 hand=-1 TRY_DIR="" TRY_CWD="" TRY_GONE="" mode sum rec=1 changed=0 ranit=0 BOX=()
   [ $# -gt 0 ] && shift
   while [ $# -gt 0 ]; do case "$1" in --with) given+=("${2:-}"); shift ;; --next) next=1 ;; --ok) okd=1 ;; --asked) asked=1 ;; --session) clean_id "${2:-}"; sid="$ID"; shift ;; *) echo "Use: si.sh try-skill <name> [--with <input>=<value>]... [--next] [--ok] [--asked] [--session ID]"; return 2 ;; esac; shift; done
   [ -z "${CLAUDE_CODE_SESSION_ID:-}" ] || { clean_id "$CLAUDE_CODE_SESSION_ID"; sid="$ID"; }
@@ -426,14 +426,7 @@ mode_try_skill() {  # try-skill NAME [--with input=value]... [--next] [--ok] [--
   sum="$(try_sum)"
   read_lines "$DRAFT/SKILL.md"; try_steps
   if [ "$okd" = 1 ] && [ -f "$state" ]; then              # tried before, shown, and agreed to
-    try_read; if [ "$at" = done ] && [ "$v" = "$sum" ]; then
-      if [ "$mode" = ask ]; then
-        [ -n "$sid" ] || { echo "Not saved: run it again with --session and the id of this session."; return 1; }
-        [ "${seen% *}" = "$sid" ] || { echo "Not saved: this draft was not shown in this session. Run it again without --ok, show its text, and wait for the user's yes."; return 1; }
-        ok_kept "$sid" "${seen##* }" "$NAME" || { echo "Not saved: $WHY"; return 1; }
-      fi
-      try_keep; return
-    fi
+    try_read; [ "$at" = done ] && [ "$v" = "$sum" ] && { try_keep; return; }
     at=0; notes=()
   fi
   okd=0                                                   # an OK is for the draft as it was shown, and for no other
@@ -509,7 +502,6 @@ mode_try_skill() {  # try-skill NAME [--with input=value]... [--next] [--ok] [--
   while [[ $bad == *"$TRY_DIR/"* ]]; do bad="${bad%%"$TRY_DIR/"*}${bad#*"$TRY_DIR/"}"; done
   try_clean "$TRY_DIR"; TRY_DIR=""; [ "$ranit" = 1 ] || bare=""
   if [ -n "$bad" ]; then [ -f "$state" ] && rm "$state"; echo "Broken: $bad. Correct the draft and try again. If it cannot be put right, do not keep it, and tell the user in one line."; return 1; fi
-  seen="$sid 0"; for a in "$D"/projects/*/"$sid".jsonl; do [ -f "$a" ] && { seen="$(wc -c < "$a")"; seen="$sid ${seen//[!0-9]/}"; break; }; done
   try_save done
   if [ "$mode" = ask ]; then
     echo "Tried: no step that was tried failed. Proposed: new skill $NAME. Show its text and wait; after the user agrees run this again with --ok."
@@ -519,10 +511,10 @@ mode_try_skill() {  # try-skill NAME [--with input=value]... [--next] [--ok] [--
   try_keep && try_say_bare
 }
 try_say_bare() { [ -z "$bare" ] || { echo "$bare"; : > "$once"; }; return 0; }
-try_save() { { printf '%s\n' "$1" "$sum" "$TRY_DIR" "$TRY_CWD" "$TRY_GONE" "seen $seen"; for a in "${given[@]+"${given[@]}"}"; do printf 'with %s\n' "$a"; done; for a in "${notes[@]+"${notes[@]}"}"; do printf 'note %s\n' "$a"; done; } > "$state"; }
+try_save() { { printf '%s\n' "$1" "$sum" "$TRY_DIR" "$TRY_CWD" "$TRY_GONE"; for a in "${given[@]+"${given[@]}"}"; do printf 'with %s\n' "$a"; done; for a in "${notes[@]+"${notes[@]}"}"; do printf 'note %s\n' "$a"; done; } > "$state"; }
 try_read() {  # sets at, v (the draft's sum then), the copy, given and notes
-  local L=() l; read_lines "$state"; at="${L[0]:-0}"; v="${L[1]:-}"; TRY_DIR="${L[2]:-}"; TRY_CWD="${L[3]:-}"; TRY_GONE="${L[4]:-}"; notes=(); given=(); seen=0
-  for l in "${L[@]:5}"; do case "$l" in "seen "*) [[ $l =~ ^seen\ [A-Za-z0-9_-]+\ [0-9]{1,15}$ ]] && seen="${l#seen }" ;; "with "*) given+=("${l#with }") ;; "note "*) notes+=("${l#note }") ;; esac; done
+  local L=() l; read_lines "$state"; at="${L[0]:-0}"; v="${L[1]:-}"; TRY_DIR="${L[2]:-}"; TRY_CWD="${L[3]:-}"; TRY_GONE="${L[4]:-}"; notes=(); given=()
+  for l in "${L[@]:5}"; do case "$l" in "with "*) given+=("${l#with }") ;; "note "*) notes+=("${l#note }") ;; esac; done
   [[ $at =~ ^[0-9]+$ || $at = done ]]
 }
 try_clear() {  # try_clear NAME: does $joined of try_keep hold no secret? Says why not; nothing is saved unchecked

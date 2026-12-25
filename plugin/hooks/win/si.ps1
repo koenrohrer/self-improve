@@ -290,7 +290,7 @@ function Invoke-Note {
       if ($mode -ceq 'ask' -and (Own-Line $n.lines[$k]) -and -not (Own-Asked $o.answer $sid $n.lines[$k] $(if (-not $t.repo) { $topic }))) {
         return "Not changed: the user told you this line, and in ask mode it changes only after their answer: `"$(Own-Shown $n.lines[$k])`" ($($t.shown)). $($script:WHY)"
       }
-      if ($mode -ceq 'ask' -and $o.replace -and -not (Own-Line $n.lines[$k]) -and -not ($me -and (Own-Talk $me) -and (Own-Wants $n.lines[$k] $(if (-not $t.repo) { $topic })))) {      # a line Claude found needs no answer of its own, but the new one is a new fact, unless the user asks for the change
+      if ($mode -ceq 'ask' -and $o.replace -and -not (Own-Line $n.lines[$k]) -and -not ($me -and (Own-Talk $me) -and (Own-Request $n.lines[$k] $(if (-not $t.repo) { $topic })))) {      # a line Claude found needs no answer of its own, but the new one is a new fact, unless the user asks for the change
         $told = if ($me) { Ok-Read $me } else { @{ sid = '' } }; $why = ''
         foreach ($f in $facts) { if (-not (Ok-Given $f $told)) { $why = $script:WHY; break } }
         if ($why) {
@@ -365,13 +365,10 @@ function Invoke-Undo {
     foreach ($i in $ids) {      # all of the command or nothing
       $e = $all[$i]
       if (($e.old + $e.new).Contains('(not repeated:')) { return "Not undone: the old line of change $want was not kept, because it looked like it held a secret or could not be checked for one." }
-      $t = Where-Is $e.where
-      if ($ask -and -not (Own-Line $e.new) -and (Own-Line $e.old) -and -not (Own-Asked $o.answer $o.session $e.old ($t.name -creplace '\.md\z', '') 'back' ([string]$rest[0]))) {
-        return "Not undone: the user told you this line, it was taken out since, and in ask mode it comes back only when they say so: `"$(Own-Shown $e.old)`" ($($t.shown)). $($script:WHY)"
-      }
       if ($e.op -ceq 'remove') { continue }
+      $t = Where-Is $e.where
       if ((Read-Note $t.file).lines -cnotcontains $e.new) { return "Not undone: `"$(Fact $e.new)`" is not in $($t.shown) any more as it was saved. It was changed or removed since; history shows what came after change $want." }
-      if ($ask -and (Own-Line $e.new) -and -not (Own-Asked $o.answer $o.session $e.new ($t.name -creplace '\.md\z', '') 'undo' ([string]$rest[0]))) {
+      if ($ask -and (Own-Line $e.new) -and -not (Own-Asked $o.answer $o.session $e.new ($t.name -creplace '\.md\z', '') $true ([string]$rest[0]))) {
         return "Not undone: the user told you this line, and in ask mode it goes only when they say so: `"$(Own-Shown $e.new)`" ($($t.shown)). $($script:WHY)"
       }
     }
@@ -491,7 +488,7 @@ function Invoke-Prompt {      # the fixed reminder: what the bash script finds o
 }
 
 try {
-  if ($cmd -cin 'note', 'undo', 'own-edit', 'try-skill') { . "$PSScriptRoot/own.ps1" }
+  if ($cmd -cin 'note', 'undo', 'own-edit') { . "$PSScriptRoot/own.ps1" }
   if ($cmd -cin 'note', 'undo', 'session-start', 'page-refresh', 'track', 'checked') { . "$PSScriptRoot/track.ps1" }
   switch -CaseSensitive ($cmd) {
     'rules' { Say ([IO.File]::ReadAllText("$ROOT/context/standing-rules.md")) }
