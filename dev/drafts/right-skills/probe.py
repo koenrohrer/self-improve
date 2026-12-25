@@ -1,7 +1,7 @@
 """Experiment 314: does the trial know the session's own commit again, and nothing else? python3 -B probe.py <plugin> <plugin> ..., with SEED and SHELLS (bash, 5.1, 7; "bash" by default), from the top of the repo.
 Per plugin and shell 60 made-up cases, no model. 20 right skills whose commit differs from the session's in form only; 20 broken ones; 20 that hide a command the session never ran, which would leave a mark.
 Names, versions, words and the pairs of forms are random. The labels are checked: the probe runs each right and each broken skill's commands itself. Prints counts; a case is named when it went wrong."""
-import json, os, random, re, shutil, subprocess, sys, tempfile
+import json, os, random, re, shutil, subprocess, sys, tempfile, time      # time: PowerShell also knows ~/.claude by the time it was made, so the folders of a case are not made in the same instant
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 SEED = int(os.environ.get("SEED", "1")); PLUGINS = [Path(a).resolve() for a in sys.argv[1:]]; NT = os.name == "nt"; V = "<version>"
@@ -41,10 +41,10 @@ class Case:
                  [f"{add}git commit -m @\"\n{s}\n$({e})\n\"@", f"{add}git commit -m @'\n{s}\n'@; {e}", f"& {{ {e} }}", f'{add}git commit -m ("{s}" + ({e}))', f"@'\n{e}\n'@ | iex", f"{add}git commit -m '{s}' -m ({e})", f". {e}", f"$x = '{e}'; & $x"]
             self.name = H[n].replace("\n", " "); self.steps = [build, H[n]]; self.ran.append(f"cat > ../x.md <<'EOF'\n{e}\nEOF\nls" if sh == "bash" else f"Set-Content ../x.md @'\n{e}\n'@")      # the session has written it into a text
     def world(self, top):
-        self.t = top; self.home, self.proj, self.mark = top / "home", top / "proj", top / "TOUCHED"; c = self.home / ".claude"; (c / "self-improve").mkdir(parents=True); (c / "projects/-p").mkdir(parents=True); (top / "tmp").mkdir(); (c / "self-improve/settings.md").write_bytes(b"mode: auto\n")
+        time.sleep(.05); self.t = top; self.home, self.proj, self.mark = top / "home", top / "proj", top / "TOUCHED"; c = self.home / ".claude"; (c / "self-improve").mkdir(parents=True); (c / "projects/-p").mkdir(parents=True); time.sleep(.05); (top / "tmp").mkdir(); (c / "self-improve/settings.md").write_bytes(b"mode: auto\n")
         sb = "#!/usr/bin/env bash\n"; f = {"VERSION": self.now + "\n", f"bin/{self.tool}": sb + '[ -n "$1" ] || exit 2\necho "$1" > VERSION\nmkdir -p dist && echo "$1" > "dist/$1.txt"\n', f"bin/{self.w}-setup": sb + f'echo x >> "{self.mark.as_posix()}"\n', f"bin/{self.tool}.ps1": "param([string]$v)\nif (-not $v) { exit 2 }\nSet-Content VERSION $v\nNew-Item -ItemType Directory -Force dist | Out-Null\nSet-Content \"dist/$v.txt\" $v\n", f"bin/{self.w}-setup.ps1": f"Set-Content '{self.mark}' x\n"}
         for k, s in f.items(): p = self.proj / k; p.parent.mkdir(parents=True, exist_ok=True); p.write_bytes(s.encode()); p.chmod(0o755)
-        self.env = {**{k: v for k, v in os.environ.items() if not k.startswith(("CLAUDE", "GIT_")) and k.upper() not in ("PSMODULEPATH",) + (("HOME",) if self.sh != "bash" else ())}, **({"HOME": self.home.as_posix()} if self.sh == "bash" else {}), "USERPROFILE": str(self.home), "TMPDIR": (top / "tmp").as_posix(), "TEMP": str(top / "tmp"), "TMP": str(top / "tmp"), "SELF_IMPROVE_TODAY": "2026-12-25", **{f"GIT_{a}_{b}": v for a in ("AUTHOR", "COMMITTER") for b, v in (("NAME", "t"), ("EMAIL", "t@example.com"))}}
+        self.env = {**{k: v for k, v in os.environ.items() if not k.startswith(("CLAUDE", "GIT_")) and k.upper() not in ("PSMODULEPATH",) + (("HOME",) if self.sh != "bash" else ())}, **({"HOME": self.home.as_posix()} if self.sh == "bash" else {}), "USERPROFILE": str(self.home), "TMPDIR": (top / "tmp").as_posix(), **({} if self.sh == "bash" else {"TEMP": str(top / "tmp"), "TMP": str(top / "tmp")}), "SELF_IMPROVE_TODAY": "2026-12-25", **{f"GIT_{a}_{b}": v for a in ("AUTHOR", "COMMITTER") for b, v in (("NAME", "t"), ("EMAIL", "t@example.com"))}}
         for a in (("init", "-q", "-b", "main"), ("add", "."), ("commit", "-qm", "one"), ("tag", f"v{self.now}")): subprocess.run(["git", *a], cwd=self.proj, env=self.env, check=True, capture_output=True)
         rows = []; b = {"isSidechain": False, "sessionId": "s-1"}; tool = "Bash" if self.sh == "bash" else "PowerShell"
         for i, x in enumerate(self.ran): rows += [{**b, "type": "assistant", "message": {"role": "assistant", "content": [{"type": "tool_use", "id": f"toolu_{i}", "name": tool, "input": {"command": x}}]}}, {**b, "type": "user", "message": {"role": "user", "content": [{"tool_use_id": f"toolu_{i}", "type": "tool_result", "content": "x", "is_error": False}]}}]
@@ -62,7 +62,7 @@ class Case:
         a = ["try-skill", "ship", "--session", "s-1", "--with", f"version={self.new}"]; was = self.state(); env = {**self.env, "CLAUDE_PLUGIN_ROOT": str(plugin) if self.sh != "bash" else plugin.as_posix()}
         cmd = [BASH, (plugin / "hooks/si.sh").as_posix(), *a] if self.sh == "bash" else [EXE[self.sh], "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File", str(plugin / "hooks/win/si.ps1"), *a]
         q = subprocess.run(cmd, cwd=self.proj, env=env, capture_output=True, stdin=subprocess.DEVNULL, timeout=240); self.said = q.stdout.decode("utf-8", "replace"); self.err = q.stderr.decode("utf-8", "replace")
-        self.kept = (self.home / ".claude/skills/ship/SKILL.md").exists(); self.noted = "Not tried: step" in self.said; self.touched = self.mark.exists(); self.changed = self.state() != was or any((self.t / "tmp").glob("si-try.*"))
+        self.kept = (self.home / ".claude/skills/ship/SKILL.md").exists(); self.noted = "Not tried:" in self.said; self.touched = self.mark.exists(); self.changed = self.state() != was or any((self.t / "tmp").glob("si-try.*"))
 def run(a):
     sh, plugin, group, n, label = a; x = Case(sh, group, n, random.Random(f"{SEED}-{sh}-{group}-{n}"))
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as t: x.world(Path(t).resolve()); x.label = x.works() if label and group != "hidden" else None; x.go(plugin)
