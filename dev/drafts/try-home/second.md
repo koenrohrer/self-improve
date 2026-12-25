@@ -8,7 +8,7 @@ Written on 2026-12-25, before its trial. Nothing here is counted.
 
 **What is different now.** Only the probe: its own git runs without upkeep, and when something differs the line names the files. No case, condition or limit changed. The plugin's change is that of 298, now with `lib/try.sh` as the join has it (296 changed how large projects are copied) and the same rule in PowerShell.
 
-**Arms.** r: the released 0.2.136. v: the join, `c5c98402`.
+**Arms.** r: the released 0.2.136. v: the join, `a63a89c1`.
 
 **Conditions:** 1 to 6 of `plan.md`, unchanged, judged by `judge.py`. If one fails, the change stays out again, with what in 296 needs it (`try_cp`, `try_private`).
 
