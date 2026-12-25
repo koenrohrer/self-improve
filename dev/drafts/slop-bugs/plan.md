@@ -21,6 +21,9 @@ First trial on GitHub's machines, seeds 11 and 12 (run 51840995944): conditions 
 one of two Macs (end of a turn 33 and 39 ms) and one of two Git Bash jobs (204 and 238 ms), and held in the others (37 and 37, 200 and 201 ms). The probe let both versions share a home folder, so the first of each
 pair did work that the second was spared. Since then each has a home of its own, and the times are compared pair by pair. No limit was changed.
 
+Second trial, seeds 13 and 14 (run 51842580088): every condition from 1 to 7 held in the jobs that were read, all but Windows with seed 13. The script checks beside it (run 51842580241) found two faults:
+saving a note no longer made an empty change log, which PowerShell does, and the line is back; and one new check called a script by a path that Git Bash does not take.
+
 ## The count
 
 `probe.py` on Windows (Git Bash, PowerShell 7 and 5.1), macOS and Linux, `d9bdb275` (r) against the change (v), through the hook as the app calls it. For each shell and seed: 14 settings files, 60 random

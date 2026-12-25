@@ -436,11 +436,11 @@ def main():
     # The note command asks the same guard: a typed \n in a value is refused there too, and one in a path is saved
     for text, want in ((TYPED["password, a typed \\n"], False), (TYPED["in a sentence, a typed \\t"], False), (UNTYPED["a path in the home folder"].lstrip("- "), True)):
         with tempfile.TemporaryDirectory() as home:
-            p = subprocess.run([BASH, str(GUARD.parent / "si.sh"), "note", "wiki"], input=text + "\n", capture_output=True, text=True, cwd=home, env={**os.environ, "HOME": home, "USERPROFILE": home})
+            p = subprocess.run([BASH, (GUARD.parent / "si.sh").as_posix(), "note", "wiki"], input=text + "\n", capture_output=True, text=True, cwd=home, env={**os.environ, "HOME": home, "USERPROFILE": home})
             f = Path(home) / ".claude/rules/wiki.md"; saved = f.exists() and text in f.read_text(encoding="utf-8")
         if saved != want or ("looks like it contains" in p.stdout) == want:
             fails += 1
-            print(f"FAIL the note command and a typed backslash: wanted saved {want}, got {saved}: {p.stdout[:200]}")
+            print(f"FAIL the note command and a typed backslash: wanted saved {want}, got {saved}: {(p.stdout + p.stderr)[:300]}")
 
     # A call that has nothing to do with the notes must start no other program.
     p = subprocess.run([BASH, str(GUARD)], input=json.dumps(payload("Bash", command="ls -la")), capture_output=True, text=True, env={"PATH": "/nonexistent"})

@@ -207,6 +207,7 @@ mode_note() {
   # Look again where the topic lives now that the lock is held: another session may have moved its file in the meantime.
   if [ -n "$topic" ]; then note_target "$topic"; f="$NT_FILE"; shown="$NT_SHOWN"; name="$NT_NAME"; fi
   mkdir -p "$RULES" "$SI" 2>/dev/null
+  [ -f "$LOG" ] || : > "$LOG" 2>/dev/null
   track_write "$dir"                                     # what came up until now belongs to the notes as they are now
   file_form "$f"; read_lines "$f"
   local cur=("${L[@]}") i hits=() n out=() said=() k low ops=()
