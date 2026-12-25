@@ -472,19 +472,31 @@ def alone():
         # a session that was stopped in its turn does not stop the queue
         rc, out, err = tool(sh, lock_ % "" + "$n = \"self-improve $($SI.ToLowerInvariant())\"; $keep = New-Object Threading.Mutex($false, $n); & (Get-Process -Id $PID).Path -NoProfile -Command \"`$m = New-Object Threading.Mutex(`$false, '$n'); `$m.WaitOne(0); [Environment]::Exit(0)\"; $w = [Diagnostics.Stopwatch]::StartNew(); Lock-Notes; $w.ElapsedMilliseconds -lt 3000; Unlock-Notes", env, proj)
         ok(P + "a session that was stopped in its turn does not stop the others", out.split() == ["True"] * 3 and not err, (out, err))
+        # what else was in a file that a removal emptied comes back with the note, or neither does; it may stand in a later change
+        for i, (notes_, bad_) in enumerate(((("only",), False), (("only",), True), (("first", "second"), False), (("first", "second"), True))):
+            h = t / f"emptied {i}"; f = h / ".claude/rules/ci.md"; f.parent.mkdir(parents=True); (h / ".claude/self-improve").mkdir(); (h / ".claude/self-improve/settings.md").write_bytes(b"mode: auto\n"); e = env_for(h, plug); body = HEAD + "# CI\nset up by hand\n" + "".join(f"- {x} (2026-10, told by user)\n" for x in notes_); f.write_bytes(body.encode())
+            for x in notes_: si(sh, plug, e, h, "note", "ci", "--remove", x)
+            hist = h / ".claude/self-improve/history.md"; went = not f.exists(); x = hist.read_bytes(); once = x.count(b" set up by hand") == 1
+            if bad_: hist.write_bytes(x.replace(b" set up by hand", b" password: " + V32.encode()))
+            rc, out, err = si(sh, plug, e, h, "undo", "1"); label = f"undo of a removal that emptied the file, its other lines in {'the same' if len(notes_) == 1 else 'a later'} change"
+            if bad_: ok(P + label + ": with a secret among them neither they nor the note come back", went and once and not f.exists() and not err and out.startswith("Not undone: the note itself did not come back either, because another line of its file looks like it contains") and V32 not in out, (out.replace(V32, "<value>"), err))
+            else: ok(P + label + ": all of it comes back", went and once and not err and out.startswith("Undone: saved again: ") and f.exists() and f.read_bytes().replace(b"\r\n", b"\n") == body.replace("- second (2026-10, told by user)\n", "").encode(), (out, err))
         # the check for secrets broken: nothing is saved unchecked, and the rest goes on
         sentence = re.search(r'echo "(Not saved: the check for secrets did not answer[^"]*)"', (PLUGIN / "hooks/lib/note.sh").read_text(encoding="utf-8"))[1]; whole = (PLUGIN / "hooks/win/find-secret.ps1").read_text(encoding="utf-8")
         ways = {"gone": None, "empty": "", "cut off in the middle": whole[:len(whole) // 2], "dying": "'hm'; throw 'x'\n", "with a rule that fails": whole + "\nfunction Find-Secret { throw 'x' }\n", "that always says no": whole + "\nfunction Find-InEscaped { return '' }\n"}
         def broken(way):
             h = t / "broken" / re.sub(r"\W", "-", way); p2 = h / "plugin"; shutil.copytree(PLUGIN, p2); g = p2 / "hooks/win/find-secret.ps1"; c = h / ".claude"; (c / "rules").mkdir(parents=True); (c / "self-improve").mkdir(); (c / "self-improve/settings.md").write_bytes(b"mode: auto\n"); e = env_for(h, p2)
+            ci = c / "rules/ci.md"; ci.write_bytes((HEAD + "- stays (2026-10, told by user)\n- went (2026-10, told by user)\n").encode()); si(sh, p2, e, h, "note", "ci", "--remove", "went")
             if ways[way] is None: g.unlink()
             else: g.write_bytes(ways[way].encode())
             f = c / "rules/portkey.md"; f.write_bytes((HEAD + "- one (2026-10, told by user)\n").encode()); run = lambda *a, facts=None: si(sh, p2, e, h, "note", "portkey", *a, facts=facts); left = lambda: "".join(x.read_text(encoding="utf-8") for x in c.rglob("*") if x.is_file())
             tries = [run(facts="the portkey password: " + V32), run(facts="a plain fact"), run("--replace", "one", facts="two"), run("--found", "grep x", facts="three")]; held = left(); start = hook(sh, HOOKS["SessionStart"][0]["hooks"][0]["command"], {"session_id": "s", "cwd": str(h)}, e, h)
+            back = si(sh, p2, e, h, "undo", "1"); kept = "- went (" not in ci.read_text(encoding="utf-8")
             gone = run("--remove", "one"); (c / "self-improve/settings.md").write_bytes(b"mode: auto\n- secret_guard: off\n"); off = run(facts="four")
-            return tries, held, start, gone, off
+            return tries, held, start, gone, off, back, kept
         with ThreadPoolExecutor(3) as pool: seen = dict(zip(ways, pool.map(broken, ways)))
-        for way, (tries, held, start, gone, off) in seen.items():
+        for way, (tries, held, start, gone, off, back, kept) in seen.items():
+            ok(P + f"the check {way}: a line that was removed does not come back unchecked", back[1].startswith("Not undone: the check for secrets did not answer") and not back[2] and kept, (back, kept))
             ok(P + f"the check {way}: nothing is saved, in the words of the bash script", all(x[1].strip() == sentence and not x[2] for x in tries) and held.count("- one (") == 1 and not any(x in held for x in (V32, "plain fact", "two", "three")), (tries, held))
             ok(P + f"the check {way}: the rules still arrive, and a line can still be removed", "# Self-improvement rules" in start[1] and gone[1].startswith("Removed: (not repeated: the secret guard could not check the line)") and not gone[2], (start[1][:200], start[2], gone))
             ok(P + f"the check {way}, and the user had switched it off: saved", off[1].startswith("Saved: four") and not off[2], off)
@@ -519,7 +531,8 @@ def alone():
         COUNT[P + "ms"]["look at the folder"] = round(1000 * sorted(ms)[len(ms) // 2]); print(P + f"the look at the folder {COUNT[P + 'ms']['look at the folder']} ms", flush=True)
         # a computer that lets no script run
         rc, out, err = hook(sh, HOOKS["SessionStart"][0]["hooks"][0]["command"], {"session_id": "s", "cwd": str(proj)}, env, proj, policy="Restricted"); ok(P + "where scripts are blocked the rules still arrive, with a word about it", "# Self-improvement rules" in out and "does not let the scripts of the plugin run" in out, out[-400:] + err)
-        for what, k, there in (("where scripts are blocked", {"policy": "Restricted"}, plug), ("with the guard gone", {}, t / "nowhere")):
+        quiet = t / "quiet"; shutil.copytree(plug, quiet / "empty"); shutil.copytree(plug, quiet / "cut"); (quiet / "empty/hooks/win/secret-guard.ps1").write_bytes(b""); g_ = quiet / "cut/hooks/win/secret-guard.ps1"; g_.write_bytes(g_.read_bytes().split(b"\nif ($why) {")[0])
+        for what, k, there in (("where scripts are blocked", {"policy": "Restricted"}, plug), ("with the guard gone", {}, t / "nowhere"), ("with an empty guard", {}, quiet / "empty"), ("with a guard that lost its last part", {}, quiet / "cut")):
             got = {(h["onFailure"], hook(sh, h["command"], {"tool_name": "Write"}, {**env, "CLAUDE_PLUGIN_ROOT": str(there)}, proj, **k)[0]) for g in HOOKS["PreToolUse"] for h in g["hooks"]}; ok(P + what + " an edit in the notes folders is stopped, and nothing else", {w for w, _ in got} == {"block", "continue"} and all(rc != (0 if w == "block" else 2) for w, rc in got), got)
         shutil.rmtree(t, ignore_errors=True)
         rc, out, err = tool(sh, "Set-StrictMode -Version Latest; . " + q(str(PLUGIN / "hooks/win/find-secret.ps1")) + "; 'all there'", env_for(Path.home(), PLUGIN)); ok(P + "no pattern is built from a name that does not exist", out.strip() == "all there" and not err, out + err)
