@@ -17,8 +17,8 @@ Claude Code's public documentation, read on 2026-12-24:
 
 ## Arms
 
-- **r:** `86cef03b`, the stack without this change: 0.2.135 with those of 287 to 290, 292, 293 and 298. **v:** `75d107f5`, the stack with all eight, so the two differ by this change alone (`E291-variant.patch`; its checks are `E291-set/tests.patch`). In `E291-set/run.yml` the commits of trial 3 stand; `dev/drafts/joint-136/count.py` puts in those of the count.
-- Experiments 287 to 293 and 298 are counted in one run, on one commit that holds all their changes. `dev/drafts/joint-136/` puts it together and judges it. If one does not hold, its change is taken out and all release checks run again on what is left.
+- **r:** `d8acfba7`, the stack without this change: 0.2.135 with those of 287 to 290, 292 to 294 and 298. **v:** `959ed70c`, the stack with all nine, so the two differ by this change alone (`E291-variant.patch`; its checks are `E291-set/tests.patch`). In `E291-set/run.yml` the commits of trial 3 stand; `dev/drafts/joint-136/count.py` puts in those of the count.
+- Experiments 287 to 294 and 298 are counted in one run, on one commit that holds all their changes. `dev/drafts/joint-136/` puts it together and judges it. If one does not hold, its change is taken out and all release checks run again on what is left.
 - In v `hooks.json` has the guard with `"onFailure": "block"` for Edit and Write of `~/.claude/rules/**` and `~/.claude/self-improve/notes/**`. Its command ends with 1 and one sentence for the session when the guard ends with an error, where it said `|| true` before. The entries that were there stay as they are.
 - Left as it is, on purpose: shell commands, a repo's `CLAUDE.local.md`, skills, the plugin's settings and log, Claude Code's own memory, rules and skills in a repo, notebooks. Settings stay open so that Claude can still switch the guard off for a user whose guard is broken.
 - For a file in these folders the guard now starts twice, side by side: the old entry covers `.claude/rules` of every repo as well, and a filter cannot leave a folder out.

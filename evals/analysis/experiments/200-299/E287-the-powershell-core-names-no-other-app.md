@@ -4,7 +4,7 @@ Written on 2026-12-24, before its counted run. The probe, the judge and the jobs
 
 ## Counted together with others
 
-Experiments 287 to 293 and 298 are counted in one run, on one commit that holds all their changes, with the jobs of the count on top. `dev/drafts/joint-136/` puts it together and judges it: r, v and the seeds stand in one table in `count.py`.
+Experiments 287 to 294 and 298 are counted in one run, on one commit that holds all their changes, with the jobs of the count on top. `dev/drafts/joint-136/` puts it together and judges it: r, v and the seeds stand in one table in `count.py`.
 
 - **v is not this change alone, but the stack with every change.** So what is seen is what a user of the next version gets. Here r is the stack without this change, because condition 3 asks for every file that differs.
 - **The jobs of the checks** are judged on all changes together.
@@ -16,7 +16,7 @@ On Windows without Git Bash, `win/si.ps1` and `win/secret-guard.ps1` name Copilo
 
 ## The change
 
-r: `f29be4ea`, the stack without this change: 0.2.135 with those of 288 to 293 and 298. v: `75d107f5`, the stack with all eight, so the two differ by this change alone. The trials had r `2f6c770c` (0.2.135) and v `b3473916`, which differ by the same change (`E287-variant.patch`; its checks are `E287-set/tests.patch`).
+r: `1f89fca4`, the stack without this change: 0.2.135 with those of 288 to 294 and 298. v: `959ed70c`, the stack with all nine, so the two differ by this change alone. The trials had r `2f6c770c` (0.2.135) and v `b3473916`, which differ by the same change (`E287-variant.patch`; its checks are `E287-set/tests.patch`).
 
 - `hooks/win/copilot.ps1` moves to `hooks/win/apps/copilot.ps1`, as `hooks/lib/apps/copilot.sh` lies on the bash side. Two of its functions get a name that fits every app: `Invoke-AppStart` and `ConvertFrom-App`. The rest of it changes in two comments only.
 - `si.ps1 <app>-start` and `secret-guard.ps1 --<app>` load `apps/<app>.ps1`. Copilot's hook file still gives the same two commands, so it does not change.

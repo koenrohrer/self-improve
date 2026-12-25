@@ -441,10 +441,10 @@ index 48c1f11a..806b69e1 100644
  NOTE_AWK='
  function key(l,   r, off, p) {
 diff --git a/plugin/hooks/si.sh b/plugin/hooks/si.sh
-index 962dd208..5013ad06 100644
+index 1794b7f1..985818d2 100644
 --- a/plugin/hooks/si.sh
 +++ b/plugin/hooks/si.sh
-@@ -156,7 +156,7 @@ long_prompt() {  # for mode_prompt: sets prompt for a long paste, without a look
+@@ -157,7 +157,7 @@ long_prompt() {  # for mode_prompt: sets prompt for a long paste, without a look
    # the first bare quote behind one, in the last part of the input, is where a string ends. It is the request if no other
    # string began before: inside a string a quote never follows a comma or a space, it has a backslash in front.
    local rest end re='^([^"\\]|\\.)*'
@@ -453,7 +453,7 @@ index 962dd208..5013ad06 100644
    rest="${INPUT#*"${BASH_REMATCH[0]}"}"
    [ "${#rest}" -gt 90000 ] || return 1
    end="${rest:$((${#rest} - 20000))}"; end="${end#* }"
-@@ -504,7 +504,7 @@ sync_kick() {  # sync_kick [start]: notes in step with the user's other computer
+@@ -505,7 +505,7 @@ sync_kick() {  # sync_kick [start]: notes in step with the user's other computer
    ( trap '' HUP; bash "$SRC" sync auto < /dev/null > /dev/null 2>&1 & )
  }
  case "${1:-}" in
@@ -462,7 +462,7 @@ index 962dd208..5013ad06 100644
    session-start)                   load session-start team layers related note page memory agents track ;;
    rules)                           load rules ;;
    subagent)                        load rules ;;
-@@ -537,7 +537,7 @@ case "${1:-}" in
+@@ -538,7 +538,7 @@ case "${1:-}" in
  esac || { return 3 2>/dev/null || exit 3; }
  case "${1:-}" in
    prompt)        read_input

@@ -37,10 +37,10 @@ index b1743e0b..b35823e2 100644
      shutil.rmtree(t, ignore_errors=True)
  
 diff --git a/dev/test_si.py b/dev/test_si.py
-index 8ce5ab27..1d5f3210 100644
+index be108d9e..00c85036 100644
 --- a/dev/test_si.py
 +++ b/dev/test_si.py
-@@ -2822,6 +2822,8 @@ else:
+@@ -2871,6 +2871,8 @@ else:
      b = Box(); ok("agents: an app that is not there is not set up", b.run("agents", "on", "codex")[1].startswith("Not changed: Codex was not found") and not (b.home / ".codex").exists())
      core = {f.name: f.read_text(encoding="utf-8") for f in [*(PLUGIN / "hooks").glob("*.sh"), *(PLUGIN / "hooks/lib").glob("*.sh")] if f.name != "import.sh"}; names = [f.stem for f in sorted((PLUGIN / "hooks/lib/apps").glob("*.sh"))]
      ok("apps: the core names none of them (import.sh does and is left out: it reads those apps' own rule files), and what is particular to one is under 150 lines", names == ["codex", "copilot"] and not [n for n, s in core.items() if re.search("|".join(names), s, re.I)] and all(f.read_text(encoding="utf-8").count("\n") < 150 for f in (PLUGIN / "hooks/lib/apps").glob("*.sh")), str([n for n, s in core.items() if re.search("|".join(names), s, re.I)]))

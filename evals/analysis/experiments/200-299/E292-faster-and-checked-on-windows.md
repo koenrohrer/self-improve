@@ -4,11 +4,11 @@ Written on 2026-12-24, before its counted run. One change with three parts, for 
 
 ## In the joint count
 
-Experiments 287 to 293 and 298 are counted in one run, on one commit that holds all their changes. `dev/drafts/joint-136/` puts it together and judges it. If one does not hold, its change is taken out and all release checks run again on what is left.
+Experiments 287 to 294 and 298 are counted in one run, on one commit that holds all their changes. `dev/drafts/joint-136/` puts it together and judges it. If one does not hold, its change is taken out and all release checks run again on what is left.
 
-- **v** is `75d107f5`, the stack with the changes of 287 to 293 and 298. So a difference could also come from another of the changes. This change alone, on the stack without it, is `E292-variant.patch`; its checks are `E292-set/tests.patch`. In the trials v was this change alone, on 0.2.135.
+- **v** is `959ed70c`, the stack with the changes of 287 to 294 and 298. So a difference could also come from another of the changes. This change alone, on the stack without it, is `E292-variant.patch`; its checks are `E292-set/tests.patch`. In the trials v was this change alone, on 0.2.135.
 - **r** is `2f6c770c`, 0.2.135, as the three plans say, for all conditions but 40.2.
-- **For condition 40.2 r is another one than its plan says, settled before the count:** `82a79b5e`, the stack without this change, with only the number set to 16,000 (`same.py` does that itself, the plain way). The plan has 0.2.135 there. But 289 changes what the prompt hook answers to messages that were sent, and against 0.2.135 that would count as a difference of this change. With the stack without it, what is compared is what is released. The control, with 6,000 characters, comes from `82a79b5e` too. The condition itself is unchanged: no difference at all.
+- **For condition 40.2 r is another one than its plan says, settled before the count:** `0d8f1631`, the stack without this change, with only the number set to 16,000 (`same.py` does that itself, the plain way). The plan has 0.2.135 there. But 289 changes what the prompt hook answers to messages that were sent, and against 0.2.135 that would count as a difference of this change. With the stack without it, what is compared is what is released. The control, with 6,000 characters, comes from `0d8f1631` too. The condition itself is unchanged: no difference at all.
 - **The jobs of the checks** ("the script checks pass") are judged on all changes together.
 
 ## Trials

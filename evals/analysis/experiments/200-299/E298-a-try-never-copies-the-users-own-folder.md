@@ -8,8 +8,8 @@ Not counted. Trials used seeds 1 to 3, on one Mac; 31 to 33 are the joint rehear
 
 ## Arms
 
-- **r:** `078b1755`, the stack without this change: 0.2.135 with those of 287 to 293. **v:** `75d107f5`, the stack with all eight, so the two differ by this change alone (`E298-variant.patch`; its checks are `E298-set/tests.patch`). In the trials r was `2f6c770c` (0.2.135) and v that plugin with this change.
-- Experiments 287 to 293 and 298 are counted in one run, on one commit that holds all their changes. `dev/drafts/joint-136/` puts it together and judges it. If one does not hold, its change is taken out and all release checks run again on what is left.
+- **r:** `487b7128`, the stack without this change: 0.2.135 with those of 287 to 294. **v:** `959ed70c`, the stack with all nine, so the two differ by this change alone (`E298-variant.patch`; its checks are `E298-set/tests.patch`). In the trials r was `2f6c770c` (0.2.135) and v that plugin with this change.
+- Experiments 287 to 294 and 298 are counted in one run, on one commit that holds all their changes. `dev/drafts/joint-136/` puts it together and judges it. If one does not hold, its change is taken out and all release checks run again on what is left.
 - **What is different.** `try_private` in `lib/try.sh` asks the disk whether the folder is, holds or lies in the home folder's `.claude` or the folder `CLAUDE_CONFIG_DIR` names, or is or holds the home folder. The same for the git folder of a worktree. The skill is kept untried then, and the user and the skill are told: "Not tried: none of its steps: this folder is your home folder, holds it, or belongs to ~/.claude, and those are never copied".
 
 ## Seen before the plan
