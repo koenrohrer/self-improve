@@ -14910,6 +14910,50 @@
    ],
    "sessions": 0,
    "turns": 0
+  },
+  "E301": {
+   "question": "does a saved note come back when a request needs it and shares no word with it, and more often than with Claude Code's own memory",
+   "sessions": 84,
+   "turns": 84,
+   "plugin": "0.2.136",
+   "models": [
+    "Claude Haiku 5.5",
+    "Claude Sonnet 5.6",
+    "Claude Opus 5.6"
+   ],
+   "followed": {
+    "plugin": 32,
+    "own memory": 29,
+    "of": 36,
+    "no memory": 0,
+    "of without memory": 12
+   },
+   "followed_by_model": {
+    "haiku": {
+     "plugin": 8,
+     "own memory": 5,
+     "of": 12
+    },
+    "sonnet": {
+     "plugin": 12,
+     "own memory": 12,
+     "of": 12
+    },
+    "opus": {
+     "plugin": 12,
+     "own memory": 12,
+     "of": 12
+    }
+   },
+   "only_plugin": 4,
+   "only_own_memory": 1,
+   "p": 0.375,
+   "misses": {
+    "not found": 2,
+    "found and not followed": 2
+   },
+   "started_again": 1,
+   "decision": "over the bar of 29; no difference shown against the own memory; nothing changed"
   }
  }
 }
