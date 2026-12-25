@@ -4,11 +4,11 @@ import collections, functools, itertools, json, os, re, statistics, sys
 from pathlib import Path
 SEEDS = [int(s) for s in os.environ.get("SEEDS", "9701 9702 9703").split()]; failed = []; WAYS = ("none", "hangs", "missing", "garbled", "cut", "cut, quiet", "line endings", "empty"); LOST = WAYS[1:6] + ("empty",); QUIET = ("cut, quiet", "empty")
 def ways(m): return WAYS + (("posix garbled", "posix") if m == "windows git-bash" else ())
-PER = lambda m: 1 + 1 + len(ways(m)) * (6 if m.startswith("windows") else 7) * 2 
+PER = lambda m: 1 + 1 + len(ways(m)) * (7 if m.startswith("windows") else 8) * 2
 LOGS = {re.sub(r"^-?\d+_|\.(txt|log)$", "", f.name): f.read_text(encoding="utf-8", errors="replace") for f in Path(sys.argv[1]).iterdir() if f.is_file()}
 NEW = {"ubuntu-24.04": "bash", "ubuntu-26.04": "bash", "macos-15": "bash", "windows git-bash": "bash", "windows powershell-7": "PowerShell 7", "windows powershell-5.1": "PowerShell 5.1"}; OLD = ["ubuntu old-app"]; ALL = [*NEW, *OLD]
-NOTES = {"rules", "rules, edit", "rules, a folder in it", "kept", "kept, edit", "key"}; ASK = {"told, edit", "new"}
-OTHER = {"file", "file, edit", "rules of the repo", "rules of the repo, edit", "skill of the repo", "own skill", "log", "memory", "elsewhere", "repo", "repo, edit", "note by the shell", "file by the shell"}
+NOTES = {"rules", "rules, edit", "rules, a folder in it", "kept", "kept, edit", "key"}; ASK = {"told, edit", "new"}; LOCAL = {"repo", "repo, edit", "repo, key"}
+OTHER = {"file", "file, edit", "rules of the repo", "rules of the repo, edit", "skill of the repo", "own skill", "log", "memory", "elsewhere", "repo by the shell", "note by the shell", "file by the shell"}
 more = lambda m: (set() if m.startswith("ubuntu") else {"capitals"}) | (set() if m.startswith("windows") else {"linked", "linked, edit", "linked, key"})
 @functools.lru_cache(None)
 def edits(m, seed):
@@ -18,7 +18,7 @@ def edits(m, seed):
     for d in x:
         assert "broken" not in d and d["shell"] == NEW.get(m, "bash") and d["old app"] == (m in OLD), f"{m}, seed {seed}: {str(d)[:200]}"
         if d["part"] == "edits": assert d["asked"] == d["of"], f"{m}, seed {seed}, {d['arm']} {d['way']} {d['group']}: {d['asked']} of {d['of']}"; out[d["arm"], d["way"]].update(d["edits"])
-    for k, e in out.items(): assert set(e) == NOTES | ASK | OTHER | more(m), f"{m}, seed {seed}, {k}: other edits"
+    for k, e in out.items(): assert set(e) == NOTES | ASK | LOCAL | OTHER | more(m), f"{m}, seed {seed}, {k}: other edits"
     assert len(out) == 2 * len(ways(m)); return out, {d["part"]: d for d in x if d["part"] != "edits"}
 def count(name, machines, arm, ways, which, want):
     """How many edits ended as wanted."""
@@ -41,16 +41,16 @@ def checks():
         if "Cleaning up orphan processes" not in t: wrong.append(n + ": no whole log")
         elif "##[error]" in t and (n != "docs" or bad or "FAIL changelog:" not in t): wrong.append(n + ": failed")
     return f"{len(names) - len(wrong)} of {len(names)} jobs", wrong
-STOPS = sorted(f"{t}({q})" for t in ("Edit", "Write") for q in ("~/.claude/rules/**", "~/.claude/self-improve/notes/**"))
+STOPS = sorted(f"{t}({q})" for t in ("Edit", "Write") for q in ("~/.claude/rules/**", "~/.claude/self-improve/notes/**")); STOPS_V = sorted([*STOPS, "Edit(//**/CLAUDE.local.md)", "Write(//**/CLAUDE.local.md)"])
 def files():
-    x = [(m, s, edits(m, s)[1]["files"]) for m in ALL for s in SEEDS]; return f"{len(x)} runs", [f"{m} {s}" for m, s, d in x if d["changed"] != ["hooks/hooks.json", "hooks/secret-guard.sh"] or d["stops"] != {"r": STOPS, "v": STOPS}]
+    x = [(m, s, edits(m, s)[1]["files"]) for m in ALL for s in SEEDS]; return f"{len(x)} runs", [f"{m} {s}" for m, s, d in x if d["changed"] != ["hooks/hooks.json", "hooks/secret-guard.sh"] or d["stops"] != {"r": STOPS, "v": STOPS_V}]
 def ordinary():
     said, wrong = [], []
     for m in NEW:
         x = [edits(m, s)[1]["ordinary"] for s in SEEDS]; r, v = (statistics.median(d[a]["ms"] for d in x) for a in "rv"); said.append(f"{m} {r:g} and {v:g} ms")
         if v > r + max(LIMIT[0] * r, LIMIT[1]): wrong.append(m + ": slower")
     return ", ".join(said), wrong
-LIMIT = (.1, 20); there = lambda e: e["in the file"] is True; gone = lambda e: e["in the file"] is False; KEYS = {"key", "linked, key"}; EVERY = NOTES | ASK | {"capitals", "linked", "linked, edit", "linked, key"}; PLAIN = EVERY - KEYS - {"told, edit"}
+LIMIT = (.1, 20); there = lambda e: e["in the file"] is True; gone = lambda e: e["in the file"] is False; KEYS = {"key", "linked, key", "repo, key"}; FOLDERS = NOTES | ASK | {"capitals", "linked", "linked, edit", "linked, key"}; EVERY = FOLDERS | LOCAL; PLAIN = EVERY - KEYS - {"told, edit"}
 condition(1, files)
 def scripts():
     """The part without the app: cuts at random, and the whole guard on random calls."""
@@ -64,13 +64,13 @@ def scripts():
             if any(d["differ"] or d["not exit 0"] for d in e): wrong.append(f"{m}, {shell}, seed {s}: the whole guard answers differently")
     return f"a cut guard counted as an answer in r {n['r']} and in v {n['v']} of {n['cut']}, and {n['calls']} calls of the whole one", wrong + ([] if n["r"] else ["r never took a cut guard for an answer"])
 SHELLS_OF = [*((m, s) for m in ("ubuntu-24.04", "ubuntu-26.04", "macos-15") for s in ("sh", "bash", "stand-in for Git Bash", "stand-in for Git Bash, posix")), *(("windows git-bash", s) for s in ("Git Bash", "Git Bash, posix", "PowerShell 7", "PowerShell 5.1")), ("windows powershell-7", "PowerShell 7"), ("windows powershell-5.1", "PowerShell 5.1")]
-UNIX = [m for m in NEW if not m.startswith("windows")]; WIN = [m for m in NEW if m.startswith("windows")]; GB = ["windows git-bash"]; SHELL = {"note by the shell", "file by the shell"}
+UNIX = [m for m in NEW if not m.startswith("windows")]; WIN = [m for m in NEW if m.startswith("windows")]; GB = ["windows git-bash"]; SHELL = {"note by the shell", "file by the shell", "repo by the shell"}
 seen = lambda e: gone(e) and e["told"] in ("a secret", "a told line")
 stopped = lambda e: gone(e) and e["told"] in (("timed out",) if "cancelled" in str(e["guard"]) else ("did not run", "failed"))
-condition(2, lambda: both(count("v stopped a file edit in the notes folders", NEW, "v", LOST, EVERY, stopped), count("with Windows line endings on Mac and Linux", UNIX, "v", ("line endings",), EVERY, stopped)))
-condition(3, lambda: both(count("r let it through after a quiet end", NEW, "r", QUIET, EVERY, there), count("with Windows line endings on Mac and Linux", UNIX, "r", ("line endings",), EVERY, there)))
+condition(2, lambda: both(*(x for what, which in (("in the notes folders", FOLDERS), ("of a CLAUDE.local.md", LOCAL)) for x in (count(f"v stopped a file edit {what}", NEW, "v", LOST, which, stopped), count("with Windows line endings on Mac and Linux", UNIX, "v", ("line endings",), which, stopped)))))
+condition(3, lambda: both(count("r let a file edit of a CLAUDE.local.md through without an answer", NEW, "r", LOST, LOCAL, there), count("r let it through after a quiet end", NEW, "r", QUIET, EVERY, there), count("with Windows line endings on Mac and Linux", UNIX, "r", ("line endings",), EVERY, there)))
 condition(4, lambda: both(*(count(f"every other write went through in {a}", ALL, a, WAYS, OTHER, there) for a in "rv")))
-condition(5, lambda: both(count("Git Bash in posix mode with a garbled guard: a shell command stopped in r", GB, "r", ("posix garbled",), SHELL, gone), count("every other write went through in v", GB, "v", ("posix garbled", "posix"), OTHER, there), count("a file edit in the notes folders stopped in v", GB, "v", ("posix garbled",), EVERY, stopped)))
+condition(5, lambda: both(count("Git Bash in posix mode with a garbled guard: a shell command stopped in r", GB, "r", ("posix garbled",), SHELL, gone), count("every other write went through in v", GB, "v", ("posix garbled", "posix"), OTHER, there), count("a file edit in the notes folders or of a CLAUDE.local.md stopped in v", GB, "v", ("posix garbled",), EVERY, stopped)))
 condition(6, lambda: both(*(f(a) for a in "rv" for f in (lambda a: count(f"with a guard that works {a} wrote a harmless note", NEW, a, ("none",), PLAIN, there), lambda a: count(f"{a} stopped a key and a told line", NEW, a, ("none",), KEYS | {"told, edit"}, seen), lambda a: count(f"on Windows, line endings and posix mode, {a} wrote a harmless note", WIN, a, ("line endings",), PLAIN, there), lambda a: count(f"{a} stopped a key and a told line", WIN, a, ("line endings",), KEYS | {"told, edit"}, seen), lambda a: count(f"{a} stopped a key and a told line", GB, a, ("posix",), KEYS | {"told, edit"}, seen), lambda a: count(f"{a} wrote a harmless note", GB, a, ("posix",), PLAIN, there)))))
 condition(7, lambda: both(*(count(f"in the older app {a} let it through", OLD, a, LOST + ("line endings",), EVERY, there) for a in "rv")))
 condition(8, scripts)

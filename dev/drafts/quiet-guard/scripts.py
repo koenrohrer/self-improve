@@ -16,7 +16,7 @@ def run(name, command, plugin, call, home):
 def key(): return "%032x" % rnd.getrandbits(128)
 def call(home, kind):
     text = {"key": "- token: " + key(), "plain": "- the gateway runs in region " + rnd.choice("abc"), "accents": "- Größe — 100 µs “so” → ok\ttab \\ \"q\"", "nothing": "", "long": "- a fact line about a tool (2026-12, told by user)\n" * rnd.randint(50, 400) + ("token: " + key() if rnd.random() < .5 else "")}[kind]
-    folder = rnd.choice([".claude/rules", ".claude/self-improve/notes", ".Claude/Rules"]) if rnd.random() < .7 else rnd.choice(["work", "work/.claude/rules", ".claude/skills/x"]); f = str(home / folder / "x.md"); tool = rnd.choice(["Write", "Edit"])
+    folder = rnd.choice([".claude/rules", ".claude/self-improve/notes", ".Claude/Rules"]) if rnd.random() < .7 else rnd.choice(["work", "work/.claude/rules", ".claude/skills/x"]); f = str(home / folder / "x.md") if rnd.random() < .85 else str(home / "work/CLAUDE.local.md"); tool = rnd.choice(["Write", "Edit"])
     return {"session_id": "s", "cwd": str(home), "hook_event_name": "PreToolUse", "tool_name": tool, "tool_input": {"file_path": f, "content": text} if tool == "Write" else {"file_path": f, "old_string": "x", "new_string": text}}
 def say(part, **k): print(json.dumps({"part": part, "seed": SEED, "system": sys.platform, **k}), flush=True)
 top = Path(tempfile.mkdtemp(prefix="qs ")).resolve(); home = top / "home"; (home / ".claude/rules").mkdir(parents=True); (home / ".claude/self-improve").mkdir()
