@@ -80,7 +80,7 @@
 - **Now** an edit of a file in your notes folders (`~/.claude/rules` and `~/.claude/self-improve/notes`) is stopped then. It needs Claude Code 2.1.295 or newer; in an older one all is as before.
 - **What you may notice.** As long as the check fails that way, Claude cannot edit these files. `/self-improve:doctor` finds the cause; its own text still says that every write goes through then, which is out of date.
 - **The evidence.** Experiment 291, in the real Claude Code with a stand-in for the model: with a check that gave no answer {{291 stopped}} of {{291 edits}} such edits were stopped, before {{291 through r}} of {{291 edits}} went through. All {{291 others}} other writes went through as before. An edit of a notes file waits a little longer, since the check now starts twice: up to {{291 slower}} ms, on Windows without Git Bash.
-- **Not covered, on purpose.** Everything else is still written unchecked when the check gives no answer: what a shell command writes, also into your notes, a repo's `CLAUDE.local.md`, your skills and the plugin's log. A check that ends without an error but has not looked is not noticed: a script that is empty, has lost its last lines or, on a Mac or Linux, has Windows line endings. With such a script the plugin's own saves go through unchecked too, as before. That is repaired later (experiment 300).
+- **Not covered, on purpose.** Everything else is still written unchecked when the check gives no answer: what a shell command writes, also into your notes, a repo's `CLAUDE.local.md`, your skills and the plugin's log. A check that ends without an error but has not looked is not noticed: a script that is empty, has lost its last lines or, on a Mac or Linux, has Windows line endings. With such a script the plugin's own saves go through unchecked too, as before; not on Windows without Git Bash, where a save first tries the check on a made-up password. That is repaired later (experiment 300).
 [end]
 
 [292]
@@ -180,4 +180,5 @@
 [out 298]
 - **Not in this version:** a repair for the copy in which a new skill is tried (experiment 298). In a session that runs in a folder that holds your home folder, `/Users` or `/home`, or in `~/.claude` itself, that copy takes your `~/.claude` folder in too. Do not make a skill there.
 [end]
+- **Known and still open: `undo` does not ask the check for secrets.** A line with a secret that you took out can come back with `undo` when the check was broken at that time without an error, or when the version of that day did not know the value for a secret yet, such as a password in round brackets before 0.2.136. It comes back even when the check works again. We saw that in 0.2.135 and in this version, with the script for Mac, Linux and Git Bash; for PowerShell we read it in the code. A line that was taken out while the check worked is not kept, and cannot come back. The repair is built and comes in a later version (experiment 300).
 {{since}}

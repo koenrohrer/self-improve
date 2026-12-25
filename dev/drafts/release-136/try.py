@@ -39,7 +39,7 @@ for kind in ("all", "left"):
     (to / "judge-294-1.txt").write_text(S294); (to / "judge-298-1.txt").write_text(S298)
     sys.path.insert(0, str(TREE / "dev/drafts/joint-136")); import judge as J
     for w in J.checks(TREE, to / "logs-1")[1]: assert w.endswith(": no whole log"), w; (to / "logs-1" / (w[:-14] + ".txt")).write_text("made up\nCleaning up orphan processes\n"); print("made-up log:", w[:-14])
-    fill = {"tree": tree, "judged": to, "timing v": to / "timing-v", "timing r": to / "timing-r", "rehearsal": "", "294 trials": "Two trials, made up.", "298 trials": "One trial, made up."}
+    fill = {"tree": tree, "judged": to, "timing v": to / "timing-v", "timing r": to / "timing-r", "rehearsal": "", "294 trials": "Two trials, made up.", "298 trials": "One trial, made up.", "52 failed once": "Failed once, cause made up."}
     if kind == "left": fill.update({"left out": "293", "stack": re.search(r'(?m)^    293: dict\(draft="id-in-path", r="(\w+)"', (TREE / "dev/drafts/joint-136/count.py").read_text())[1], "checks run": "1", "checks": "1329 1317 157 1265"})
     out, k = [], 90
     for l in (HERE / "count.txt").read_text().splitlines():
