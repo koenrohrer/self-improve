@@ -35,6 +35,9 @@ The judge was given seven doctored copies of these logs, one fault in each, and 
 
 **Narrowed after trial 2, because of the owner's words and not because of a number.** Up to there v also stopped edits of any `CLAUDE.local.md`. The yes reads "It would cover only file edits in the notes folders", and that file lies in a repo. So its two entries are as in r again, and the probe and the judge count it with the other writes, which go through as before. The counts of trials 1 and 2 above are with the wider form. The owner is asked about that file separately; the wiring for it is kept in `claude-local.patch` and is not part of v.
 
+Trial 3, the narrowed form ([run](https://github.com/koenrohrer/self-improve/actions/runs/51692764267), seeds 4 and 5, f23b6cb5 against 2f6c770c, `judge.py`): every condition held. With no answer v stopped 488 of 488 file edits in the notes folders and r none; 1092 of 1092 other writes went through in each, those to a `CLAUDE.local.md` among them.
+The guard in r and v: 10.5 and 11, 8.5 and 10 ms on Ubuntu, 14.5 and 17 on the Mac, 50 and 58 in Git Bash, 589.5 and 723.5 in PowerShell 7, 528.5 and 697 in 5.1. The last is 32% longer, close to the 35% of condition 7. The limit stays as it was.
+
 ## Counting
 
 `run.yml` holds the job, `probe.py <plugin of r> <plugin of v>` runs with SEED 9401, 9402 and 9403 from a copy of v on Ubuntu 24.04 and 26.04, macOS 15, Windows Server 2025 with Git Bash, with PowerShell 7 and with 5.1, and on Ubuntu with Claude Code 2.1.290. The plugin is installed into the real Claude Code; a stand-in for the model asks for a fixed list of edits. No model, no account, made-up keys. Not on the owner's Mac.
