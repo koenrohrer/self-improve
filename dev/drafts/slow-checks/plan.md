@@ -6,7 +6,7 @@ Draft. It gets its number and goes to `main` before the deciding run. The looks 
 
 - Row 74: the guard is slow, not only the machine. On an idle Windows machine of GitHub's (run 51800586215, nine calls each, by turns)
   "250 KB skill full of escaped quotes" took 3.22 s in 0.2.136, 2.70 s in the join of the next version (c5c98402) and 1.63 s with this
-  change; "key at the end of a 250 KB skill" 3.19, 2.67 and 1.62 s. In bash 3.2, which a Mac has, on Linux: about 5 s before.
+  change; "key at the end of a 250 KB skill" 3.19, 2.67 and 1.62 s. On its Mac, with bash 3.2: 3.42, 3.39 and 1.67 s, and 2.79, 2.77 and 1.27 s.
 - Row 75: one trial printed nothing, neither output nor error (run 51777137874, job "windows (check)"). The test did not keep the exit code.
 
 ## The change
