@@ -1,0 +1,16 @@
+# The version after the next one: what is joined
+
+Begun on 2026-12-25 on `koen/project-thread-gzlx75`. It stands on `side/next-join` (plugin `634eb6cb`), which is final only after its own count; when its plugin changes, it is merged again. Nothing of this goes to `main` before the next version is released. A part goes in only when its own deciding run has passed.
+
+| Experiment | What | Files under `plugin/` | State |
+|---|---|---|---|
+| 313 (row 70) | a value taken out of a note by hand leaves the track record | `hooks/lib/track.sh`, `hooks/lib/turn.sh`, `hooks/win/track.ps1` | passed, joined. Texts: `dev/drafts/by-hand-2/README.md` |
+| 312 | a small model is asked about every task with a second sentence | `hooks/lib/prompt.sh` | conditions 1 to 3 passed, joined (`5491d99e`). Condition 4 waits for Mac and Windows; if it fails, it is taken out |
+| 308 (rows 74, 75) | a faster secret check on text full of quotes; a trial that was cut off says so | `hooks/secret-guard.sh`, `hooks/si.sh`, `skills/skill-upkeep/SKILL.md` | not counted, not joined |
+| 314 | the trial of a new skill keeps right skills | not pushed yet | not measured, not joined |
+
+## Where the parts meet
+
+- 308 and 314 are both about the trial of a new skill: 308 reads the exit code of `mode_try_skill` in `si.sh`, 314 changes the trial itself. If 314 adds an exit code, 308 has to know it: it takes everything but 0, 1 and 2 for a trial that was cut off.
+- 312 and 313 share no file. Both are in hooks that run on every request or turn, and the end of a turn is close to its limit on a Mac.
+- Every part writes in `dev/IMPROVEMENTS.md`, `docs/limits.md` and `CHANGELOG.md`. The records are written once, at the release.
