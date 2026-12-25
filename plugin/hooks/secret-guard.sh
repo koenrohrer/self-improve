@@ -863,7 +863,7 @@ if [ "${1:-}" = "--self-test" ]; then
 fi
 
 read_input
-DONE=0; [ "${1:-}" = --signed ] && DONE=42      # hooks.json asks so for a file edit in the notes folders or of a CLAUDE.local.md, and the plugin for its own saves (note_secret); any other end, a quiet one too, is no answer. lib/import.sh looks whether DONE is set
+DONE=0; [ "${1:-}" = --signed ] && DONE=42      # hooks.json asks so for a file edit in the notes folders or of a CLAUDE.local.md, and takes any other end, a quiet one too, for no answer
 # Fast path: most calls never mention these files.
 names_record() { local r t="${INPUT#*\"tool_input\"}"; shopt -s nocasematch; [[ $t == *.jsonl* && $t == *.claude*projects* ]]; r=$?; shopt -u nocasematch; return $r; }      # a record of Claude Code's; that of the session itself stands in front of the tool's input in every call
 in_scope "$INPUT" any || [[ $INPUT =~ si\.sh.*(note|undo|agent-save|prompt)|agent-notes\.sh ]] || names_record || exit "$DONE"
