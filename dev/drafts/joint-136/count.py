@@ -5,17 +5,20 @@ Without numbers all experiments that are in the stack. The folder becomes a work
 Everything that changes with the stack is set here, in one place."""
 import json, re, subprocess, sys
 from pathlib import Path
-V = "26f1ae14"       # the stack: every change, the plugin of all of them. HEAD has to hold the same plugin
+V = "b2d83bb0"       # the stack: every change, the plugin of all of them. HEAD has to hold the same plugin
 OLD = "2f6c770c"     # 0.2.135
-USUAL = {"R_COMMIT": "{r}", "V_COMMIT": "{v}", "[SEEDS]": "[{commas}]"}      # the stand-ins of a run.yml and what comes in their place; {spaces}: the seeds with spaces between, {words}: "counted" or "trial"
+USUAL = {"R_COMMIT": "{r}", "V_COMMIT": "{v}", "[SEEDS]": "[{commas}]"}      # the stand-ins of a run.yml and what comes in their place; {spaces}: the seeds with spaces between, {words}: "counted" or "trial", {before}: a second r, for a job that is compared with the stack before this change
 PIECES = {      # r: the plugin before; draft: the folder in dev/drafts with run.yml and judge.py, as they are in HEAD
     # swap: other stand-ins than USUAL. The key of each job has to begin with e<number>, or the judges take it for a job of the checks. args, env: what the judge gets besides the folder. ends: its last line when all holds. SEEDS it gets in a rehearsal alone: in the count its own seeds have to be those here
-    287: dict(draft="adapters-17", r="d4fc4972", seeds="8841 8842 8843"),      # r: the stack without 287 alone, because its condition 3 names every file that differs
+    287: dict(draft="adapters-17", r="ba75f5b1", seeds="8841 8842 8843"),      # r: the stack without 287 alone, because its condition 3 names every file that differs
     288: dict(draft="said-beside", r=OLD, seeds="8811 8812 8813"),
     289: dict(draft="own-messages", r=OLD, seeds="8891 8892 8893"),
     290: dict(draft="secret-brackets", r=OLD, seeds="8290 8291 8292", swap={**USUAL, "SET: WORDS": "SET: {words}"}, ends="1 TO 5 HOLD"),      # its condition 6 is measured on a quiet Mac, its 7 is that of judge.py here
-    291: dict(draft="silent-guard", r="63fd015d", seeds="9401 9402 9403",      # r: the stack without 291 alone, for its condition 1
+    291: dict(draft="silent-guard", r="dd8975c5", seeds="9401 9402 9403",      # r: the stack without 291 alone, for its condition 1
               swap={"  silent-guard:": "  e291-silent:", '"2f6c770c"': '"{r}"', '"f23b6cb5"': '"{v}"', '"9401 9402 9403"': '"{spaces}"'}),
+    # its job "same" (condition 40.2) compares with the stack before 292, or the other changes to the prompt hook would count as differences. same.py itself sets the 16,000 there
+    292: dict(draft="win-speed", r=OLD, before="fdd8627a", seeds="6451 6452 6453", args="{spaces}", env={"JOBS": "e292"},
+              swap={"git archive R_COMMIT plugin | tar -x -C ../r && git archive V_COMMIT plugin | tar -x -C ../v\n          [ '${{ matrix.system }}'": "git archive {before} plugin | tar -x -C ../r && git archive V_COMMIT plugin | tar -x -C ../v\n          [ '${{ matrix.system }}'", "eNNN": "e292", **USUAL}),
 }
 ROOT = Path(__file__).resolve().parents[3]; Y = ".github/workflows/checks.yml"; HERE = "dev/drafts/joint-136"
 def git(*a, at=ROOT):
@@ -24,7 +27,9 @@ def filled(n, p, seeds, words):
     """The jobs of one experiment, with the real commits and seeds. Each stand-in has to be there."""
     t = git("show", f"HEAD:dev/drafts/{p['draft']}/run.yml") + "\n"
     for a, b in p.get("swap", USUAL).items():
-        assert a in t, f"{n}: no {a} in its run.yml"; t = t.replace(a, b.format(r=p["r"], v=V, commas=", ".join(seeds), spaces=" ".join(seeds), words=words))
+        assert a in t, f"{n}: no {a} in its run.yml"; 
+        for k, x in dict(r=p["r"], v=V, before=p.get("before", ""), commas=", ".join(seeds), spaces=" ".join(seeds), words=words).items(): b = b.replace("{" + k + "}", x)
+        t = t.replace(a, b)
     return t
 def check(text, want, seeds):
     """Reads the workflow as YAML: each experiment has its jobs, with its seeds, and each commit in them is r or v."""
@@ -35,7 +40,7 @@ def check(text, want, seeds):
         n = own(k)
         if not n: continue
         got = j["strategy"]["matrix"].get("seed") or [int(s) for s in j.get("env", {}).get("SEEDS", "").split()] or None; assert got in (None, [int(s) for s in seeds[n]]), (k, got)
-        c = set(re.findall(r"\b[0-9a-f]{8}\b", json.dumps(j))); assert c in (set(), {want[n]["r"], V}), (k, c); print(f"{k}: seeds {got or 'none'}, r and v {want[n]['r'] + ' ' + V if c else 'none'}, {j['timeout-minutes']} minutes at most")
+        c = set(re.findall(r"\b[0-9a-f]{8}\b", json.dumps(j))); assert c in (set(), {want[n]["r"], V}, {want[n].get("before"), V}), (k, c); print(f"{k}: seeds {got or 'none'}, r and v {' '.join([*(c - {V}), V]) if c else 'none'}, {j['timeout-minutes']} minutes at most")
 def main():
     to, branch, kind = Path(sys.argv[1]).resolve(), sys.argv[2], sys.argv[3]; want = {int(n): PIECES[int(n)] for n in sys.argv[4:]} or PIECES
     assert not to.exists(), f"{to} is there already"; assert re.fullmatch(r"ci/[\w-]+", branch), "the branch has to begin with ci/"
@@ -43,12 +48,13 @@ def main():
     assert git("rev-parse", "HEAD:plugin") == git("rev-parse", f"{V}:plugin"), "HEAD holds another plugin than V"
     seeds = {n: (p["seeds"] if kind == "count" else kind).split() for n, p in want.items()}; kept = {s for p in PIECES.values() for s in p["seeds"].split()}
     assert kind == "count" or all(s.isdigit() for s in kind.split()) and kind.split() and not kept & set(kind.split()), "a rehearsal takes numbers that no count uses"
-    for n, p in want.items(): git("merge-base", "--is-ancestor", p["r"], V)
+    for p in want.values():
+        for x in {p["r"], p.get("before", p["r"])}: git("merge-base", "--is-ancestor", x, V)
     for n, p in want.items(): assert f'"{p["seeds"]}"' in git("show", f"HEAD:dev/drafts/{p['draft']}/judge.py") or p.get("args"), f"{n}: its judge has other seeds than {p['seeds']}"
     if kind == "count":      # what is counted is what the plan on main says
         for n, p in want.items():
             f = [x for x in git("ls-tree", "-r", "--name-only", "origin/main", "evals/analysis/experiments/").split("\n") if re.search(rf"/E{n}-[^/]*\.md$", x)]; assert len(f) == 1, f"{n}: no plan on origin/main"
-            plan = git("show", f"origin/main:{f[0]}"); gone = [x for x in (p["r"], V, *seeds[n]) if x not in plan]; assert not gone, f"{n}: its plan on origin/main does not name {gone}"; assert "## Result" not in plan, f"{n}: its plan has a result"
+            plan = git("show", f"origin/main:{f[0]}"); gone = [x for x in (p["r"], p.get("before", V), V, *seeds[n]) if x not in plan]; assert not gone, f"{n}: its plan on origin/main does not name {gone}"; assert "## Result" not in plan, f"{n}: its plan has a result"
     text = git("show", f"HEAD:{Y}") + "\n" + "".join(filled(n, p, seeds[n], "counted" if kind == "count" else "trial") for n, p in want.items()); check(text, want, seeds)
     git("worktree", "add", "-q", "--detach", str(to), "HEAD"); (to / Y).write_text(text, encoding="utf-8")
     (to / HERE / "pieces.json").write_text(json.dumps({"branch": branch, "kind": "count" if kind == "count" else "rehearsal", "pieces": {n: {"draft": p["draft"], "seeds": " ".join(seeds[n]), "args": p.get("args", "").format(spaces=" ".join(seeds[n])).split(), "env": p.get("env", {}), "ends": p.get("ends", "ALL HOLD")} for n, p in want.items()}}, indent=1) + "\n", encoding="utf-8")

@@ -47,6 +47,9 @@ if "290" in PIECES:
 if "291" in PIECES:
     j = "silent-guard windows powershell-5.1"; s = int(seed("291"))
     FAULTS += [("291: a third file differs", line(j, "files", lambda d: d["changed"].append("hooks/si.sh")), {"291"}), ("291: the guard is slow", text(j, lambda t: re.sub(r'(\{"part": "ordinary".*?"v": \{"edits": \d+, "ms": )[\d.]+', r"\g<1>9999", t)), {"291"})]
+if "292" in PIECES:
+    s = seed("292")
+    FAULTS += [("292: another answer to a long request", line(f"e292-same (linux, {s})", "same answers", lambda d: d.update(same=119)), {"292"}), ("292: a key is written", line(f"e292-folder (no, {s})", "writes", lambda d: d.update(stopped=13), arm="PowerShell 7, v"), {"292"})]
 def with_(f): l, e = dict(LOGS), {}; f(l, e); return l, e
 BASE = judged((dict(LOGS), {}))[0]; print(f"does not hold in the rehearsal itself: {', '.join(sorted(BASE)) or 'none'}")
 got = [("as it is", judged((dict(LOGS), {})), set(), 0), *[(n, judged(with_(f)), want, 1) for n, f, want in FAULTS]]
