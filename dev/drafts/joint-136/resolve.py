@@ -2,7 +2,7 @@
 A conflict that is not one of these stays as it is and is shown. Nothing is staged or committed."""
 import re, subprocess, sys
 from pathlib import Path
-left = []; done = []; OLD = [x for c in ("2f6c770c", "3ea2435e") for x in subprocess.run(["git", "show", f"{c}:docs/limits.md"], capture_output=True, check=True).stdout.decode("utf-8").splitlines(True)]      # 0.2.135, and 290's first wording, which 293 still carries
+left = []; done = []; OLD = [x for c in ("2f6c770c", "3ea2435e", "55ec4c68") for x in subprocess.run(["git", "show", f"{c}:docs/limits.md"], capture_output=True, check=True).stdout.decode("utf-8").splitlines(True)]      # 0.2.135, and 290's first wording, which 293 still carries
 def one(a, start):
     l = [x for x in a.splitlines(True) if x.strip().startswith(start)]; assert len(l) == 1, (start, len(l)); return l[0]
 def pick(m):
