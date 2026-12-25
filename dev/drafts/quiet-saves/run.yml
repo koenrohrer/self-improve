@@ -1,0 +1,32 @@
+  quiet-saves:      # the plugin's own saves and hooks with a script cut short. dev/drafts/quiet-saves/plan.md
+    name: quiet-saves ${{ matrix.machine }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {machine: ubuntu-24.04, os: ubuntu-24.04}
+          - {machine: ubuntu-26.04, os: ubuntu-26.04}
+          - {machine: macos-15, os: macos-15}
+          - {machine: windows git-bash, os: windows-2025}
+          - {machine: windows powershell, os: windows-2025}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    env: {PYTHONUTF8: "1", R_COMMIT: "cd23d846", V_COMMIT: "7aaef0e8", SEEDS: "9711 9712 9713"}
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
+      - shell: bash
+        run: |
+          mkdir ../r ../v && git archive $R_COMMIT plugin | tar -xf - -C ../r && git archive $V_COMMIT plugin | tar -xf - -C ../v
+          cp dev/drafts/quiet-saves/probe.py ../quiet-saves.py
+      - if: matrix.machine == 'windows powershell'
+        shell: pwsh
+        run: |
+          foreach ($d in 'C:\Program Files\Git', 'C:\Program Files (x86)\Git', 'C:\msys64', 'C:\cygwin64') { if (Test-Path $d) { Rename-Item $d ($d + '.away') } }
+          $wsl = 'C:\Windows\System32\bash.exe'
+          if (Test-Path $wsl) { takeown /f $wsl | Out-Null; icacls $wsl /grant 'Administrators:F' | Out-Null; Rename-Item $wsl 'bash.exe.away' }
+      - if: runner.os == 'Windows'
+        shell: powershell
+        run: foreach ($s in $env:SEEDS.Split(' ')) { $env:SEED = $s; python -I ../quiet-saves.py ../r/plugin ../v/plugin; if ($LASTEXITCODE) { exit 1 } }
+      - if: runner.os != 'Windows'
+        run: for s in $SEEDS; do SEED=$s python3 -I ../quiet-saves.py ../r/plugin ../v/plugin || exit 1; done
