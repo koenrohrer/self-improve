@@ -136,3 +136,295 @@ jobs:
         with:
           fetch-depth: 0
       - run: python3 -m venv /tmp/v && /tmp/v/bin/pip -q install fonttools brotli matplotlib && (cd dev && npm install --silent --no-audit --no-fund) && /tmp/v/bin/python dev/test_docs.py
+  e298:      # which folder a try of a new skill copies. dev/drafts/try-home/plan.md
+    strategy:
+      fail-fast: false
+      matrix: {os: [ubuntu-24.04, ubuntu-26.04, macos-15, windows-2025], seed: [51, 52, 53]}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    env: {PYTHONUTF8: "1", SEED: "${{ matrix.seed }}", SYSTEM: "${{ matrix.os }}"}
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
+      - shell: bash
+        run: |
+          mkdir ../r ../v      # a file and a line for each step: in a chain of && the shell goes on without a word when one that is not the last fails
+          git archive -o ../r.tar 0f8c3267 plugin
+          git archive -o ../v.tar e6f20356 plugin
+          tar -xf ../r.tar -C ../r
+          tar -xf ../v.tar -C ../v
+          test -f ../r/plugin/hooks/si.sh -a -f ../v/plugin/hooks/si.sh
+          ${{ matrix.os == 'windows-2025' && 'python' || 'python3' }} -B dev/drafts/try-home/probe.py ../r/plugin ../v/plugin
+  e290:
+    strategy:
+      fail-fast: false
+      matrix: {os: [ubuntu-26.04, macos-15, windows-2025], seed: [51, 52, 53]}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    env: {PYTHONUTF8: "1", SEED: "${{ matrix.seed }}", SET: trial}
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
+      - shell: bash
+        run: |
+          mkdir ../r ../v      # a file and a line for each step: in a chain of && the shell goes on without a word when one that is not the last fails
+          git archive -o ../r.tar 0f8c3267 plugin
+          git archive -o ../v.tar 48aa4e26 plugin
+          tar -xf ../r.tar -C ../r
+          tar -xf ../v.tar -C ../v
+          test -f ../r/plugin/hooks/si.sh -a -f ../v/plugin/hooks/si.sh
+          for f in round copies; do ${{ matrix.os == 'windows-2025' && 'python' || 'python3' }} -B dev/drafts/secret-brackets/$f.py ../r/plugin ../v/plugin; done
+  e290-long:      # by itself: it is about time. Then lines.py, for condition 9
+    strategy:
+      fail-fast: false
+      matrix: {os: [ubuntu-26.04, macos-15, windows-2025], seed: [51, 52, 53]}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    env: {PYTHONUTF8: "1", SEED: "${{ matrix.seed }}", SET: trial}
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
+      - shell: bash
+        run: |
+          mkdir ../r ../v      # a file and a line for each step: in a chain of && the shell goes on without a word when one that is not the last fails
+          git archive -o ../r.tar 0f8c3267 plugin
+          git archive -o ../v.tar 48aa4e26 plugin
+          tar -xf ../r.tar -C ../r
+          tar -xf ../v.tar -C ../v
+          test -f ../r/plugin/hooks/si.sh -a -f ../v/plugin/hooks/si.sh
+          for f in long lines; do ${{ matrix.os == 'windows-2025' && 'python' || 'python3' }} -B dev/drafts/secret-brackets/$f.py ../r/plugin ../v/plugin; done
+  guard-limit:      # the secret guard's own time limit on a loaded machine. dev/drafts/guard-limit/plan.md
+    name: guard-limit ${{ matrix.os }}, ${{ matrix.seed }}
+    strategy:
+      fail-fast: false
+      matrix: {os: [ubuntu-24.04, ubuntu-26.04, macos-15, windows-2025], seed: [4, 5, 6]}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    env: {PYTHONUTF8: "1", R_COMMIT: "6ebf2844", V_COMMIT: "e6f20356", SEED: "${{ matrix.seed }}"}
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
+      - shell: bash
+        run: |
+          mkdir ../r ../v      # a file and a line for each step: in a chain of && the shell goes on without a word when one that is not the last fails
+          git archive -o ../r.tar $R_COMMIT plugin
+          git archive -o ../v.tar $V_COMMIT plugin
+          tar -xf ../r.tar -C ../r
+          tar -xf ../v.tar -C ../v
+          test -f ../r/plugin/hooks/si.sh -a -f ../v/plugin/hooks/si.sh
+          ${{ matrix.os == 'windows-2025' && 'python' || 'python3' }} -I dev/drafts/guard-limit/probe.py ../r/plugin ../v/plugin
+  e295:
+    strategy:
+      fail-fast: false
+      matrix: {os: [ubuntu-26.04, macos-15, windows-2025], seed: [4, 5, 6]}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    env: {PYTHONUTF8: "1", SEED: "${{ matrix.seed }}", SET: trial}
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
+      - shell: bash
+        run: |
+          mkdir ../r ../v      # a file and a line for each step: in a chain of && the shell goes on without a word when one that is not the last fails
+          git archive -o ../r.tar 48aa4e26 plugin
+          git archive -o ../v.tar e6f20356 plugin
+          tar -xf ../r.tar -C ../r
+          tar -xf ../v.tar -C ../v
+          test -f ../r/plugin/hooks/si.sh -a -f ../v/plugin/hooks/si.sh
+          ${{ matrix.os == 'windows-2025' && 'python' || 'python3' }} -B dev/drafts/path-words/probe.py ../r/plugin ../v/plugin
+          ${{ matrix.os == 'windows-2025' && 'python' || 'python3' }} -B dev/drafts/path-words/control.py ../r/plugin ../v/plugin
+  e295-long:      # by itself: it is about time
+    strategy:
+      fail-fast: false
+      matrix: {os: [ubuntu-26.04, macos-15, windows-2025], seed: [4, 5, 6]}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    env: {PYTHONUTF8: "1", SEED: "${{ matrix.seed }}", SET: trial}
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
+      - shell: bash
+        run: |
+          mkdir ../r ../v      # a file and a line for each step: in a chain of && the shell goes on without a word when one that is not the last fails
+          git archive -o ../r.tar 0f8c3267 plugin
+          git archive -o ../v.tar e6f20356 plugin
+          tar -xf ../r.tar -C ../r
+          tar -xf ../v.tar -C ../v
+          test -f ../r/plugin/hooks/si.sh -a -f ../v/plugin/hooks/si.sh
+          ${{ matrix.os == 'windows-2025' && 'python' || 'python3' }} -B dev/drafts/path-words/long.py ../r/plugin ../v/plugin
+  e295-creddata:
+    strategy:
+      fail-fast: false
+      matrix: {half: [held, tune]}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
+      - run: |
+          mkdir ../r ../v      # a file and a line for each step: in a chain of && the shell goes on without a word when one that is not the last fails
+          git archive -o ../r.tar 48aa4e26 plugin
+          git archive -o ../v.tar e6f20356 plugin
+          tar -xf ../r.tar -C ../r
+          tar -xf ../v.tar -C ../v
+          test -f ../r/plugin/hooks/si.sh -a -f ../v/plugin/hooks/si.sh
+          mkdir ../CredData && cd ../CredData && git init -q . && git fetch -q --depth 1 https://github.com/Samsung/CredData 69d7ecafcba0274762d92aaf23f25c652292c31d && git checkout -q FETCH_HEAD
+          python3 -m venv /tmp/v && /tmp/v/bin/pip -q install pybase62 && { [ -f requirements.txt ] && /tmp/v/bin/pip -q install -r requirements.txt || true; }
+          /tmp/v/bin/python download_data.py --data_dir data --jobs 8 > /tmp/dl.txt 2>&1; echo "download ended with $?"; du -sh data
+      - run: for a in r v; do echo "ARM $a"; python3 -I evals/guard/score_creddata.py ../CredData --half ${{ matrix.half }} --jobs 6 --guard ../$a/plugin/hooks/secret-guard.sh; done
+      - run: python3 -B dev/drafts/path-words/differ.py ../CredData ${{ matrix.half }} ../r/plugin/hooks/secret-guard.sh ../v/plugin/hooks/secret-guard.sh
+  e296:      # a new skill is tried in a project over the limit. dev/drafts/try-everywhere/plan.md
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, ubuntu-26.04, macos-15, windows-2025]
+        way: [whole, parts]
+        seed: [4, 5, 6]
+        exclude: [{os: windows-2025, way: whole}]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    env: {PYTHONUTF8: "1", SEED: "${{ matrix.seed }}", WAY: "${{ matrix.way }}", SYSTEM: "${{ matrix.os }}"}
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
+      # Why: Ubuntu lets no program make a sandbox of its own without an AppArmor profile, so the bwrap way could not be measured.
+      # The user allowed this for GitHub's throwaway Linux test machines only: bwrap, and a profile for /usr/bin/bwrap alone.
+      # Not allowed: the switch for the whole kernel (kernel.apparmor_restrict_unprivileged_userns), or anything wider. When this is not enough the job fails here; then ask, do not widen it.
+      - if: runner.os == 'Linux' && matrix.way == 'whole'
+        shell: bash
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q bubblewrap
+          box() { /usr/bin/bwrap --ro-bind / / --dev /dev --proc /proc --unshare-net --die-with-parent true; }
+          if box; then echo "bwrap works as delivered, nothing is loosened"; exit 0; fi
+          printf '%s\n' 'abi <abi/4.0>,' 'include <tunables/global>' 'profile bwrap /usr/bin/bwrap flags=(unconfined) {' '  userns,' '}' | sudo tee /etc/apparmor.d/bwrap > /dev/null
+          sudo apparmor_parser -r /etc/apparmor.d/bwrap
+          box && echo "bwrap works with a profile of its own"
+      - shell: bash
+        run: |
+          mkdir ../r ../v      # a file and a line for each step: in a chain of && the shell goes on without a word when one that is not the last fails
+          git archive -o ../r.tar 0f8c3267 plugin
+          git archive -o ../v.tar e6f20356 plugin
+          tar -xf ../r.tar -C ../r
+          tar -xf ../v.tar -C ../v
+          test -f ../r/plugin/hooks/si.sh -a -f ../v/plugin/hooks/si.sh
+          PY=${{ matrix.os == 'windows-2025' && 'python' || 'python3' }}
+          $PY -B dev/drafts/try-everywhere/probe_large.py ../r/plugin ../v/plugin
+          if [ "$WAY" = parts ]; then echo "projects under the limit:"; $PY -B evals/analysis/experiments/200-299/E236-probe.py ../r/plugin ../v/plugin | sed 's/"part"/"small"/'; fi
+  e296a:      # a new skill is tried on Windows without Git Bash. dev/drafts/try-everywhere/plan.md, part (a)
+    strategy:
+      fail-fast: false
+      matrix: {seed: [4, 5, 6]}
+    runs-on: windows-2025
+    timeout-minutes: 60
+    env: {PYTHONUTF8: "1", SEED: "${{ matrix.seed }}", SYSTEM: windows-2025}
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
+      - shell: pwsh      # git stays on the PATH; no bash is started by the probe
+        run: |
+          mkdir ../v; git archive -o ../v.tar e6f20356 plugin; tar -x -C ../v -f ../v.tar; $env:SI_PLUGIN = (Resolve-Path ../v/plugin).Path
+          python -B dev/drafts/try-everywhere/probe_windows.py
+  e299-word:      # a job per shell, so that none takes long
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-26.04, macos-15, windows-2025]
+        shell: [bash, pwsh, powershell]
+        seed: [4, 5, 6]
+        exclude: [{os: ubuntu-26.04, shell: pwsh}, {os: ubuntu-26.04, shell: powershell}, {os: macos-15, shell: pwsh}, {os: macos-15, shell: powershell}]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    env: {PYTHONUTF8: "1", SEED: "${{ matrix.seed }}", SHELL_: "${{ matrix.shell }}", PHRASES: "phrases-trial.json", CASES: "${{ matrix.os != 'windows-2025' && '1470' || '441' }}"}
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
+      - shell: bash
+        run: |
+          mkdir ../r ../v      # a file and a line for each step: in a chain of && the shell goes on without a word when one that is not the last fails
+          git archive -o ../r.tar 0f8c3267 plugin
+          git archive -o ../v.tar e6f20356 plugin
+          tar -xf ../r.tar -C ../r
+          tar -xf ../v.tar -C ../v
+          test -f ../r/plugin/hooks/si.sh -a -f ../v/plugin/hooks/si.sh
+          ${{ matrix.os == 'windows-2025' && 'python' || 'python3' }} -I dev/drafts/last-word/probe.py ../r/plugin ../v/plugin
+  quiet-guard:      # the guard ends without having looked, in the real app and without it. dev/drafts/quiet-guard/plan.md
+    name: quiet-guard ${{ matrix.machine }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {machine: ubuntu-24.04, os: ubuntu-24.04}
+          - {machine: ubuntu-26.04, os: ubuntu-26.04}
+          - {machine: macos-15, os: macos-15}
+          - {machine: windows git-bash, os: windows-2025}
+          - {machine: windows powershell-7, os: windows-2025}
+          - {machine: windows powershell-5.1, os: windows-2025}
+          - {machine: ubuntu old-app, os: ubuntu-24.04, app: "@2.1.290"}      # before onFailure
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    env: {PYTHONUTF8: "1", R_COMMIT: "6c583983", V_COMMIT: "e0e24a35", SEEDS: "4 5 6"}
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
+      - shell: bash
+        run: |
+          mkdir ../r ../v      # a file and a line for each step: in a chain of && the shell goes on without a word when one that is not the last fails
+          git archive -o ../r.tar $R_COMMIT plugin
+          git archive -o ../v.tar $V_COMMIT plugin dev .claude-plugin
+          tar -xf ../r.tar -C ../r
+          tar -xf ../v.tar -C ../v
+          test -f ../r/plugin/hooks/si.sh -a -f ../v/plugin/hooks/si.sh
+          cp dev/drafts/quiet-guard/probe.py ../quiet-guard.py; cp dev/drafts/quiet-guard/scripts.py ../quiet-scripts.py
+          npm install -g @anthropic-ai/claude-code${{ matrix.app }} && claude --version
+      - if: startsWith(matrix.machine, 'windows powershell')
+        shell: pwsh
+        run: |
+          foreach ($d in 'C:\Program Files\Git', 'C:\Program Files (x86)\Git', 'C:\msys64', 'C:\cygwin64') { if (Test-Path $d) { Rename-Item $d ($d + '.away') } }
+          $wsl = 'C:\Windows\System32\bash.exe'
+          if (Test-Path $wsl) { takeown /f $wsl | Out-Null; icacls $wsl /grant 'Administrators:F' | Out-Null; Rename-Item $wsl 'bash.exe.away' }
+      - if: matrix.machine == 'windows powershell-5.1'
+        shell: powershell
+        run: Rename-Item 'C:\Program Files\PowerShell\7' '7.away'
+      - if: runner.os == 'Windows'
+        shell: powershell
+        run: cd ../v; foreach ($s in $env:SEEDS.Split(' ')) { $env:SEED = $s; python -I ../quiet-scripts.py ../r/plugin ../v/plugin; python -I ../quiet-guard.py ../r/plugin ../v/plugin }
+      - if: runner.os != 'Windows'
+        env: {OLD_APP: "${{ matrix.app }}"}
+        run: cd ../v && for s in $SEEDS; do export SEED=$s; python3 -I ../quiet-scripts.py ../r/plugin ../v/plugin; python3 -I ../quiet-guard.py ../r/plugin ../v/plugin; done
+  quiet-saves:      # the plugin's own saves and hooks with a script cut short. dev/drafts/quiet-saves/plan.md
+    name: quiet-saves ${{ matrix.machine }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {machine: ubuntu-24.04, os: ubuntu-24.04}
+          - {machine: ubuntu-26.04, os: ubuntu-26.04}
+          - {machine: macos-15, os: macos-15}
+          - {machine: windows git-bash, os: windows-2025}
+          - {machine: windows powershell, os: windows-2025}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    env: {PYTHONUTF8: "1", R_COMMIT: "e0e24a35", V_COMMIT: "e6f20356", SEEDS: "4 5 6"}
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
+      - shell: bash
+        run: |
+          mkdir ../r ../v      # a file and a line for each step: in a chain of && the shell goes on without a word when one that is not the last fails
+          git archive -o ../r.tar $R_COMMIT plugin
+          git archive -o ../v.tar $V_COMMIT plugin
+          tar -xf ../r.tar -C ../r
+          tar -xf ../v.tar -C ../v
+          test -f ../r/plugin/hooks/si.sh -a -f ../v/plugin/hooks/si.sh
+          cp dev/drafts/quiet-saves/probe.py ../quiet-saves.py
+      - if: matrix.machine == 'windows powershell'
+        shell: pwsh
+        run: |
+          foreach ($d in 'C:\Program Files\Git', 'C:\Program Files (x86)\Git', 'C:\msys64', 'C:\cygwin64') { if (Test-Path $d) { Rename-Item $d ($d + '.away') } }
+          $wsl = 'C:\Windows\System32\bash.exe'
+          if (Test-Path $wsl) { takeown /f $wsl | Out-Null; icacls $wsl /grant 'Administrators:F' | Out-Null; Rename-Item $wsl 'bash.exe.away' }
+      - if: runner.os == 'Windows'
+        shell: powershell
+        run: foreach ($s in $env:SEEDS.Split(' ')) { $env:SEED = $s; python -I ../quiet-saves.py ../r/plugin ../v/plugin; if ($LASTEXITCODE) { exit 1 } }
+      - if: runner.os != 'Windows'
+        run: for s in $SEEDS; do SEED=$s python3 -I ../quiet-saves.py ../r/plugin ../v/plugin || exit 1; done
