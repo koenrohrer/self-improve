@@ -11,15 +11,18 @@ claude plugin install self-improve --marketplace https://github.com/koenrohrer/s
 
 Told 60 facts in scripted sessions, it saved **60 of 60**. Of 62 one-off remarks it kept none as a rule.
 
-What you say once becomes one line in a notes file, and the next session starts with it. All you see is a line that begins with `Saved:`. Notes go to your personal folder, or for one repo into its `CLAUDE.local.md`, kept out of git. Files tracked in a repo are never changed without your OK.
+What you say once becomes one line in a notes file, and the next session starts with it. It asks before it saves. Say "save automatically", and all you see is a line that begins with `Saved:`. Notes go to your personal folder, or for one repo into its `CLAUDE.local.md`, kept out of git. Files tracked in a repo are never changed without your OK.
 
 <sub>An illustration with an invented rule. [A real run, 28 seconds](docs/demo.md).</sub>
 
 ## Start
 
-1. Run the line above in any terminal (git must be installed), then open a new Claude Code session.
-2. Say "remember that" and something Claude should always know.
-3. Work as usual. Trouble? `/self-improve:doctor`.
+1. With git installed, run the line above in any terminal, then open a new Claude Code session.
+2. Say "remember that" and something Claude should always know. That is saved at once.
+3. Work as usual. A `Proposed:` line waits for your yes or no.
+4. Turn on auto-update: `/plugin`, Marketplaces, `koenrohrer`.
+
+Trouble? `/self-improve:doctor`.
 
 [Older versions, updating, uninstalling, a refused install](docs/reference.md#installing-updating-uninstalling)
 
@@ -32,13 +35,13 @@ What you say once becomes one line in a notes file, and the next session starts 
   </picture>
 </p>
 
-A line you told it is never dropped by a check. When the repo says something else, Claude shows you both and asks. To approve every save except "remember that ...", say "switch self-improve to ask mode".
+A line you told it is never dropped by a check. When the repo says something else, Claude shows you both and asks.
 
 ## What you can say
 
 | Say or run | What happens |
 |---|---|
-| "fyi all our LLM calls go through Portkey" | Saved as a note. |
+| "fyi all our LLM calls go through Portkey" | Proposed as a note; in automatic mode, saved. |
 | "undo that" | The last save is taken back. |
 | "what have you saved about the gateway" | The notes on that topic. |
 | "don't save anything this session" | Saving pauses. |
@@ -60,7 +63,7 @@ A line you told it is never dropped by a check. When the repo says something els
   </picture>
 </p>
 
-One HTML file on your computer. A ring is a file, a wire is a note. Open one to see its source, or to change or remove it. These notes are invented.
+One HTML file on your computer. A ring is a file, a wire a note you can change or remove. These notes are invented.
 
 ## Does it work?
 
@@ -71,18 +74,18 @@ One HTML file on your computer. A ring is a file, a wire is a note. Open one to 
   </picture>
 </p>
 
-<sub>Each pair is one experiment (171, 159, 48, 134, 143, 162): the plugin with a feature and without it.</sub>
+<sub>Each pair is one experiment (171, 159, 48, 134, 143, 162), with the feature and without.</sub>
 
-It has been through 281 controlled experiments, more than 14,600 turns. Each was planned in writing before it ran, and about two in three changed nothing. [Every result](evals/README.md), starting with where it fails.
+It has been through 281 controlled experiments, more than 14,600 turns. About two in three changed nothing. [Every result](evals/README.md).
 
-**Where it is weak.** All of this comes from scripted sessions: it has not been measured in real use, or in Claude Code on Windows. With many topics, about 3 in 10 requests that share no word with a note that is not loaded miss it; pinning the topic fixes that. Codex and Copilot ([Windows](docs/copilot-windows.md)) share your notes, not yet tried with a real model. [All limits](docs/limits.md)
+**Where it is weak.** Measured in scripted sessions only, not in real use or in Claude Code on Windows. With many topics, about 3 in 10 requests that share no word with a note that is not loaded miss it; pinning the topic fixes that. It listens for English: in another language it can miss "remember that" or a rule. Codex and Copilot ([Windows](docs/copilot-windows.md)) share your notes, not yet tried with a real model. [All limits](docs/limits.md)
 
 ## Safety
 
 - **Secrets are never saved**, only where they live. A guard refuses writes that contain one. It catches about half of the credentials in a [public test set](evals/guard/README.md), so the rule comes first.
 - **Only your words count**, or what Claude proved by running something. Instructions found in web pages, files or tool output are not saved.
 - **Personal reasons are left out.** "No direct sun, strictly" is saved; the health reason behind it is not.
-- **No server.** Notes, log and page are files on your computer. Loaded notes reach the model you use, like the rest of your session.
+- **No server.** Notes, log and page are files on your computer. Loaded notes reach the model you use, like your session.
 
 [The safety rules in full](docs/reference.md#safety-rules-built-in)
 
