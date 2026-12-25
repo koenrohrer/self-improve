@@ -120,7 +120,31 @@ for how, text in (("never", BAD), ("not for the finished text", LATE)):
 b = Box().ran(*RUN, "cat docs/none.md").draft([*GOOD[:1], "Read `cat docs/none.md`."]); plug = b.root / "plug"; shutil.copytree(SI.parent.parent, plug); (plug / "hooks/secret-guard.sh").write_bytes(BAD.encode()); o = b.run(*W, si=plug / "hooks/si.sh", env={"CLAUDE_PLUGIN_ROOT": plug.as_posix()})
 ok("nor is the output of a failed step shown then", o.startswith("Broken:") and "No such file" not in o and "left out" in o, o)
 b = Box().ran(*RUN).draft(GOOD); (b.c / "skills/release").mkdir(parents=True); (b.c / "skills/release/SKILL.md").write_text("mine"); o = b.run(*W); ok("a skill that is there is not written over", o.startswith("Not tried: there is a skill release already") and b.kept() == "mine", o)
-b = Box().ran(*RUN).draft(GOOD); b.proj = b.home; o = b.run(*W); ok("outside of a project it is kept, and says that nothing was tried", o.startswith("Saved:") and "Not tried: none of its steps" in o and "none of its steps" in b.kept(), o + b.err)
+b = Box().ran(*RUN).draft(GOOD); b.proj = b.home; o = b.run(*W); ok("outside of a project it is kept, and says that nothing was tried", o.startswith("Saved:") and "Not tried: none of its steps" in o and "none of its steps" in b.kept() and "never copied" in o, o + b.err)
+# never copied: the home folder, what holds it, ~/.claude and what lies in it, however the path is written
+def link(at, to):
+    if NT: subprocess.run(["cmd", "/c", "mklink", "/J", str(at), str(to)], capture_output=True, check=True)
+    else: at.symlink_to(to)
+    return at
+def kept_away(name, at, env={}, away=True):      # away=False: it is copied, but nothing of ~/.claude is
+    b = Box().ran(*RUN).draft(["Set the version in `VERSION`.", GOOD[4]]); (b.c / "private.md").write_text("mine"); (b.c / "plugins/x").mkdir(parents=True)
+    with tempfile.TemporaryDirectory() as far:      # copies and links lie beside what is copied, not in it
+        b.far = Path(far).resolve(); b.tmp = b.far / "tmp"; b.tmp.mkdir(); b.proj = at(b); o = b.run(*W, env={k: str(b.root / v) for k, v in env.items()}); left = b.left()
+        ok(name, "Not tried: none of its steps: this folder is your home folder" in o and not left if away else o.startswith("Step 1 is yours") and left and list(b.tmp.rglob("copy/VERSION")) and not list(b.tmp.rglob("private.md")), o + b.err + str(left))
+kept_away("a session in the home folder: nothing is copied", lambda b: b.home)
+kept_away("nor in a folder that holds the home folder, as /Users does", lambda b: b.root)
+kept_away("nor in ~/.claude itself", lambda b: b.c)
+kept_away("nor in a folder of ~/.claude", lambda b: b.c / "plugins/x")
+kept_away("nor through a link to ~/.claude", lambda b: link(b.far / "l", b.c))
+kept_away("nor through a link to a folder of it", lambda b: link(b.far / "l", b.c / "plugins/x"))
+kept_away("nor through a link to a folder that holds the home folder", lambda b: link(b.far / "l", b.root))
+if (Box().home / ".CLAUDE").exists(): kept_away("nor with other capitals", lambda b: b.home / ".CLAUDE/Plugins")
+kept_away("nor the folder ~/.claude really lies in, where it is a link", lambda b: ((b.root / "dots").mkdir(), b.c.rename(b.root / "dots/claude"), link(b.c, b.root / "dots/claude"), b.root / "dots")[-1])
+kept_away("nor in the folder CLAUDE_CONFIG_DIR names", lambda b: ((b.root / "conf/x").mkdir(parents=True), b.root / "conf/x")[-1], env={"CLAUDE_CONFIG_DIR": "conf"})
+kept_away("nor in a worktree whose git folder is ~/.claude/.git", lambda b: (git(b.c, "init", "-q"), git(b.c, "add", "private.md"), git(b.c, "commit", "-qm", "x"), git(b.c, "worktree", "add", "-q", str(b.root / "tree")), b.root / "tree")[-1])
+kept_away("a project in the home folder is copied as before", lambda b: Path(shutil.copytree(b.proj, b.home / "work")), away=False)
+kept_away("so is one with a link of its own to ~/.claude", lambda b: (link(b.proj / ".claude", b.c), b.proj)[-1], away=False)
+kept_away("and one with such a link further down, with blanks and brackets in its name", lambda b: ((b.proj / "a b").mkdir(), link(b.proj / "a b/l [x]", b.c), b.proj)[-1], away=False)
 b = Box(); o = b.run(name="../x"); o2 = b.run(name="none"); ok("a wrong name, and no draft", o.startswith("Not tried: a skill's name") and o2.startswith("Not tried: write the draft"), o + o2)
 # a letter whose bytes hold A0: with no language set, =~ in Git Bash takes that byte for a blank (guard-lastbyte)
 BARE = {k: "" for k in ("LANG", "LC_ALL", "LC_CTYPE")}; b = Box().ran("bash dati\u00e0/run").draft(["Run `bash dati\u00e0/run`"]); (b.proj / "dati\u00e0").mkdir(); (b.proj / "dati\u00e0/run").write_bytes(b"echo git push\necho x > SHIPPED\n"); o = b.run(*W, env=BARE)
