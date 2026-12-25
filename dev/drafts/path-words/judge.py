@@ -35,4 +35,13 @@ T = [(w, d["what"], d["v_less_r"], 5 if "windows" in w else 1) for w, d in part(
 C = {(w, d["what"]): d for w, d in part("control")}; ctl = [(w, d["r"], d["median of the differences"], C.get((w, "same as r less r"), {}).get("median of the differences", 9e9)) for (w, x), d in C.items() if x == "v less r"]      # the last: how far r lies from itself in that run
 say(5, "v less r, at most: " + ", ".join(f"{k} {max(m for _, x, m, _ in T if x == k)} ms" for k in dict.fromkeys(x for _, x, _, _ in T)), [f"{w}, {k}: {m} ms" for w, k, m, l in T if m > l] + [f"{w}, lines with ids and paths: {m} ms of {r}" for w, r, m, _ in ctl if m > .02 * r] + [f"{w}: r differs from itself by {s} ms of {r}, nothing can be told" for w, r, _, s in ctl if abs(s) > .02 * r])
 for w, r, m, s in ctl: print(f"   {w}: lines with ids and paths, of {r} ms: v less r {m} ({100 * m / r:.2f}%), r less itself {s} ({100 * s / r:.2f}%)")
-print("condition 6, the 200 KB on a quiet Mac, and condition 7, the jobs of the checks: see the plan"); print("FAILED: " + ", ".join(map(str, failed)) if failed else "1 TO 5 HOLD")
+LONG, broken = [], []
+for o in SYSTEMS:
+    want = [(e, w) for e in ["bash"] + (["powershell", "pwsh"] if o.startswith("windows") else []) for w in ("no name", "token on each 20th line")]
+    for s in SEEDS:
+        l = [json.loads(q[q.index('{"part"'):]) for q in LOGS.get(f"e295-long ({o}, {s})", "").splitlines() if '{"part"' in q]
+        if [(d["engine"], d["what"]) for d in l] != want or any(str(d["seed"]) != s or d["set"] != WORDS or d["pairs"] != 7 for d in l): broken.append(f"{o} {s}: {len(l)} lines of {len(want)}")
+        LONG += [(f"{o} {s} {d['engine']}, {d['what']}", d) for d in l]
+say(8, "a build log of 130 KB, v / r at most " + str(max((d["v / r"] for _, d in LONG), default=None)), [f"{w}: {d['v / r']} times as long, v said {d['said v']}, r {d['said r']}" for w, d in LONG if d["v / r"] > 1.5 or set(d["said v"]) - {"allowed"} - ({"late"} if "late" in d["said r"] else set())])
+for w, d in LONG: print(f"   {w}: r {d['r, s']} s, v {d['v, s']} s, slowest {d['slowest v, s']}; r said {'/'.join(d['said r'])}, v {'/'.join(d['said v'])}")
+print("condition 6, the 200 KB on a quiet Mac, and condition 7, the jobs of the checks: see the plan"); print("FAILED: " + ", ".join(map(str, failed)) if failed else "1 TO 5 AND 8 HOLD")

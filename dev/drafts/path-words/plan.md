@@ -34,6 +34,7 @@ The probe with the trial wordings, one run for each version of the change.
 - `control.py`, seed 2, third version, load 11 to 37: v took 31 ms more of 957 (3.3%), r differed from itself by 0.0. Over the limit of condition 5. The "for" rule asked three searches where r asks one; the plain case, a word between blanks on a line without a quote, now needs one.
 - Fourth version, on the stack with `3ea2435e`, with that repair and the forms on two lines, seed 3: 130 of 132 behind a path (r 72), missed twice "`config/my build 3.yml` holds the ...", a path with blanks in backticks; in round brackets 80 of 80 (r 8); no secret looser; of 790 sentences, 2,071 kept texts and 5,621 lines of this repo none newly refused, and 34 that r refuses pass.
 - Its time, beside other work (load 10 to 32), so only a hint: a note 0.21 ms longer, a note with an id 0.32 ms; by `control.py` 4 ms more of 904 (0.5%), r from itself 0.5 ms; 130 KB of `size: (generated value)` 1,255 ms for 1,028, a log with "token" every 20 lines 1,276 for 1,083, a plain build log 494 for 471.
+- `long.py`, seed 1, run once after its limit was written down (load 10 to 14): 1.23 and 1.12 times as long as r, 1.6 and 3.4 s, never refused.
 
 ## Not measured
 
@@ -54,6 +55,7 @@ That of experiment 293 with other words. Per seed, through the real hook in bash
 - **kept:** the harmless texts of the guard's own test and the lines recorded for experiments 150 to 153.
 - **repo:** every line of this repo that names a word of `OTHER` and a secret.
 - **time:** in pairs; the 30 KB have lines for both rules.
+- `long.py`: the build log of condition 8, by the real hook, its start included. A job by itself.
 
 And both halves of CredData. `SET=trial` has the wordings used while the change was made, with "build", "ticket", "ref", "hash" and "id"; `SET=counted` others that were never asked, with the other words of the list.
 
@@ -69,4 +71,6 @@ Trial seeds 1, 2 and 3. Counted seeds 8304, 8305 and 8306 with the other wording
 6. **The 200 KB texts of experiment 281, on a quiet Mac:** its limits hold (1.5 s, 15 ms), and the slowest and the middle text take at most 1% longer than with r, same seed.
 7. **All jobs of the checks pass** on the commit of the run, with the same exception for the changelog's count as in experiment 293, as long as it holds.
 
-`judge.py` judges 1 to 5 from the logs. If a condition does not hold, the change waits.
+8. **A long log** (added on 2026-12-25, before any trial): a build log of 130 KB with `commit: (twelve signs)` on each line, and the same with "token" on every twentieth line, takes v at most 1.5 times as long as r, the median of seven pairs in each run, on every system, in Git Bash and both PowerShells too. v does not refuse it as too long in any run; only where r does so in the same job, v may too, and that is said. Processor time on Ubuntu and macOS, the clock on Windows. **Why 1.5:** on a busy Mac, one call each, v took 1.05 times as long on a plain log, 1.18 with "token" on every twentieth line and 1.22 with a generated value on each line and little else. That is the price of the new forms of brackets. The rest is room for the clock of a shared Windows machine and for PowerShell, which was not measured before the limit was set. The limit stays as it is, whatever the trial shows. r is 0.2.136 as released.
+
+`judge.py` judges 1 to 5 and 8 from the logs. If a condition does not hold, the change waits.
