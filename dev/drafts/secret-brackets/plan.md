@@ -33,6 +33,7 @@ Known limits: words and a number, "(Summer2026)", are taken for a remark, as in 
 - Trial 1, seeds 1 to 3, run 51694599865: a NO. On Windows the probe of the copies stopped, as its own files had other line ends and paths there; repaired. All jobs of the checks passed but the excepted one.
 - Seed 4, run 51696242758: that probe alone on Windows, to see it work.
 - Trial 2, seeds 5 to 7, run 51696685610: a NO. Conditions 1 to 4 held; condition 5 did not, as 30 KB of code full of brackets took 238 ms longer in one of three runs on macOS. The limit stays. `unwrap_round` no longer keeps the text before each bracket at hand, only looks it up at a hit: the same result on 3,000 made-up texts, and 26 ms instead of 107 on a Mac.
+- Trial 3, seeds 4, 8 and 9, run 51698657357, v `03be698a`: conditions 1 to 5 hold. On a quiet Mac condition 6 held for the same version (seed 2, slowest text 1,437 ms).
 
 ## Arms
 
