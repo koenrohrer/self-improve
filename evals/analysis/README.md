@@ -1561,6 +1561,8 @@ Experiment 301 (`experiments/300-399/E301-does-a-note-come-back.md`): A saved no
 
 Experiment 302 (`experiments/300-399/E302-say-when-a-note-helped.md`): As released, 9 of 12 replies name the note that changed the work, 12 of 12 with a sentence that asks for it (p = 0.109, no difference shown); the note was followed in all 24 sessions; not released.
 
+Experiment 303 (`experiments/300-399/E303-kept-in-passing.md`): Of lasting instructions given in passing, Haiku 5.5 keeps 75 of 96 with the plugin and 0 of 96 with a stand-in of Claude Code's own memory, Sonnet 5.6 47 of 48 and 44 of 48 (no difference shown); no wrong saves; 18 of the plugin's 22 losses had no line from the hook; nothing changed.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

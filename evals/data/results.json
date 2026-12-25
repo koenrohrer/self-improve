@@ -15004,6 +15004,54 @@
    },
    "p": 0.109,
    "decision": "condition 4 failed; not released"
+  },
+  "E303": {
+   "question": "is a lasting instruction kept when it is given in passing with a task, and more often than by Claude Code's own memory",
+   "sessions": 72,
+   "turns": 432,
+   "plugin": "0.2.136",
+   "models": [
+    "Claude Haiku 5.5",
+    "Claude Sonnet 5.6"
+   ],
+   "kept": {
+    "haiku": {
+     "plugin": 75,
+     "own memory": 0,
+     "of": 96
+    },
+    "sonnet": {
+     "plugin": 47,
+     "own memory": 44,
+     "of": 48
+    }
+   },
+   "pairs": {
+    "haiku": {
+     "plugin more": 24,
+     "fewer": 0,
+     "of": 24,
+     "p": 1.2e-07
+    },
+    "sonnet": {
+     "plugin more": 2,
+     "fewer": 0,
+     "of": 12,
+     "p": 0.5
+    }
+   },
+   "wrong_saves": {
+    "plugin": 0,
+    "own memory": 0,
+    "of": 72
+   },
+   "losses": {
+    "plugin": 22,
+    "without the hook's line": 18
+   },
+   "readers_differ": 0,
+   "started_again": 0,
+   "decision": "more on Haiku, no difference shown on Sonnet; next is noticing such an instruction; nothing changed"
   }
  }
 }
