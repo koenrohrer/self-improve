@@ -62,16 +62,19 @@ with ThreadPoolExecutor(max(2, os.cpu_count() or 2)) as ex:
         lame = [k for k, x in R.items() if {"no answer", "late"} & set(x)]; hold(sh, "every call was answered", not lame, lame)
 for sh in SHELLS:      # by turns, one at a time, with the machine at rest
     took = {(a, w): [] for a in ARMS for w in ("small", "big")}
-    for i in range(16):
+    for i in range(31):
         for a in ("rv" if i % 2 else "vr"):
             for w, t in (("small", small), ("big", big)):
-                if w == "small" or i < 8: said, s = ask(sh, a, plain, t); took[a, w].append(s * 1000); said == "allowed" or wrong.append(said)
+                if w == "small" or i < 16: said, s = ask(sh, a, plain, t); took[a, w].append(s * 1000); said == "allowed" or wrong.append(said)
     m = {k: statistics.median(x[1:]) for k, x in took.items()}; told = ", ".join(f"{a} {w} {m[a, w]:.0f} ms" for w in ("small", "big") for a in "rv")
     limit = 5 if sh == "bash" else 15
-    hold(sh, f"6. a small note takes at most {limit} ms longer, a clean one of 200 KB at most a tenth", m["v", "small"] - m["r", "small"] <= limit and m["v", "big"] <= 1.1 * m["r", "big"], told + f"; {len(big)} letters")
+    first = statistics.median(y - x for x, y in zip(took["r", "small"][1:], took["v", "small"][1:]))
+    large = statistics.median(y / x for x, y in zip(took["r", "big"][1:], took["v", "big"][1:]))
+    hold(sh, f"6. a small note takes at most {limit} ms longer, a clean one of 200 KB at most a tenth", first <= limit and large <= 1.1, told + f"; small, pair by pair {first:+.1f}, big {large:.2f} times; {len(big)} letters")
     if not sh.startswith("PowerShell"):      # the other hooks that changed run in bash
-        h = home(); (h / "w").mkdir(); took = {(a, w): [] for a in ARMS for w in ("session-start", "prompt", "page-refresh")}
-        def hook(a, w):
+        own = {a: home() for a in ARMS}; [(h / "w").mkdir() for h in own.values()]; took = {(a, w): [] for a in ARMS for w in ("session-start", "prompt", "page-refresh")}
+        def hook(a, w):      # each arm in a home of its own: the first to come does work there that the second would be spared
+            h = own[a]
             env = {k: v for k, v in os.environ.items() if not k.startswith("CLAUDE") and k.upper() != "HOME"}; env.update(HOME=h.as_posix(), USERPROFILE=str(h), CLAUDE_PLUGIN_ROOT=ARMS[a].as_posix()); t = time.perf_counter()
             q = subprocess.run([SHELLS[sh][0], (ARMS[a] / "hooks/si.sh").as_posix(), w], input=json.dumps({"session_id": "s", "cwd": str(h / "w"), "prompt": "fix the failing test in the parser and run it again"}).encode(), capture_output=True, env=env, cwd=h / "w", timeout=90)
             if q.returncode or q.stderr: wrong.append(f"{w}: an error in {a}")
@@ -79,6 +82,6 @@ for sh in SHELLS:      # by turns, one at a time, with the machine at rest
         for i in range(61):
             for w in ("session-start", "prompt", "page-refresh"):
                 for a in ("rv" if i % 2 else "vr"): took[a, w].append(hook(a, w))
-        m = {k: statistics.median(x[1:]) for k, x in took.items()}
-        hold(sh, f"7. the start of a session, a prompt and the end of a turn take at most {limit} ms longer", all(m["v", w] - m["r", w] <= limit for w in ("session-start", "prompt", "page-refresh")), ", ".join(f"{a} {w} {x:.0f} ms" for (a, w), x in m.items()))
+        more = {w: statistics.median(y - x for x, y in zip(took["r", w][1:], took["v", w][1:])) for w in ("session-start", "prompt", "page-refresh")}      # pair by pair: a slow minute of the machine meets both
+        hold(sh, f"7. the start of a session, a prompt and the end of a turn take at most {limit} ms longer", all(x <= limit for x in more.values()), ", ".join(f"{w} {statistics.median(took['r', w][1:]):.0f} ms, v {x:+.1f}" for w, x in more.items()))
 shutil.rmtree(top, ignore_errors=True); print("experiment 319, seed", SEED, sys.platform, "FAILED: " + "; ".join(wrong) if wrong else "holds"); sys.exit(bool(wrong))

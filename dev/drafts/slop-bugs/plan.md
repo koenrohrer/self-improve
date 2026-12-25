@@ -15,6 +15,12 @@ All passwords and keys here and in the probe are made up.
   options of the notes page in PowerShell; a lock in PowerShell that is a folder. A subagent is now told of the team's notes with the same caution as the session (only with `company_update: on`).
 - About 60 lines that did nothing are gone.
 
+## Seen before the plan
+
+First trial on GitHub's machines, seeds 11 and 12 (run 51840995944): conditions 1 to 6 held in every shell, PowerShell 7 and 5.1 among them, where the change had never run before. Condition 7 failed in
+one of two Macs (end of a turn 33 and 39 ms) and one of two Git Bash jobs (204 and 238 ms), and held in the others (37 and 37, 200 and 201 ms). The probe let both versions share a home folder, so the first of each
+pair did work that the second was spared. Since then each has a home of its own, and the times are compared pair by pair. No limit was changed.
+
 ## The count
 
 `probe.py` on Windows (Git Bash, PowerShell 7 and 5.1), macOS and Linux, `d9bdb275` (r) against the change (v), through the hook as the app calls it. For each shell and seed: 14 settings files, 60 random
@@ -29,8 +35,8 @@ It is released when all of these hold for every shell and seed, and otherwise th
 3. Nothing that r refuses is let through by v (the settings files aside).
 4. v refuses at most 2 in 100 of the harmless lines that r lets through.
 5. Every shell command gets the same answer from both.
-6. A small note takes at most 5 ms longer at the median, in Git Bash and PowerShell 15 ms; 200 KB of clean notes at most a tenth longer.
-7. The start of a session, a prompt and the end of a turn take at most 5 ms longer at the median, in Git Bash 15 ms.
+6. A small note takes at most 5 ms longer, at the median of 30 pairs, in Git Bash and PowerShell 15 ms; 200 KB of clean notes at most a tenth longer, at the median of 15 pairs.
+7. The start of a session, a prompt and the end of a turn take at most 5 ms longer, at the median of 60 pairs, in Git Bash 15 ms.
 8. Every script check passes on all of GitHub's machines. Only the number of checks in the changelog may be off: it is written at the release.
 
 A job that ends by a fault of the machine, before it has measured anything, is run again; nothing else is. When condition 6 or 7 fails in one job, the other jobs of that system are not asked to outvote it.
