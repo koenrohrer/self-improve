@@ -717,6 +717,34 @@ unescape() { # unescape TEXT: OUT = the text that the JSON-escaped TEXT stands f
   OUT=$t
 }
 
+typed() { # typed TEXT: OUT = the lines of the JSON-escaped TEXT with a typed \n, \r or \t in a value (the backslash is doubled there), each with the line before it. An unseen sign keeps
+  # the two apart, and unescape drops it: without, it takes them for a line end or a blank. That is right for printf in a command, and cuts a password in a file in two.
+  # Right for these too, which stay as they are: the folders of a path (C:\new\tools, ~\notes), and a line end as code writes it: at the end of a word, before a "name:" or "NAME=", or behind
+  # ":", "=", a number, a variable or a placeholder ("password: %s\n2 tries left").
+  local had=${LC_ALL+x} old=${LC_ALL-} p a ln="" last="" was="" first=1 two=0 hit=0 word=0 IFS='\' at="(^|[\"'\`(<=:])([A-Za-z]:|~|[.][A-Za-z.]*|%[A-Za-z_]+%|[\$][A-Za-z_:]+|[0-9]{5,}|%[a-z])\$|[}>=:]\$" code="^.[A-Za-z_][A-Za-z0-9_-]*[[:space:]]?[:=]"
+  LC_ALL=C; set -f; a=($1.); set +f; IFS=$' \t\n'; OUT=""
+  for p in "${a[@]}"; do
+    if [ $first = 1 ]; then ln=$p; was=$p; first=0; continue; fi
+    [ "$SECONDS" -lt "$LATE_AT" ] || { KIND="$LATE"; break; }
+    if [ $two = 1 ]; then two=0
+      case $word:$p in 1:[nrt][!\"\'\`\)\>[:space:]]*) if [[ $p =~ $code ]]; then word=0; else ln+='\u2060'; hit=1; fi ;; esac
+      ln+=$p
+    else case $p in
+      "") ln+='\\'; two=1; if [ $word = 0 ]; then word=1; [[ ${was##*[[:space:]]} =~ $at ]] && word=2; fi; continue ;;      # word: 0 no backslash in it yet, 1 one, 2 one that is no part of a value
+      n*) if [ $hit = 1 ]; then OUT+=$last$ln$'\n'; last=""; hit=0; else case ${ln%'\r'} in *[![:space:]]*) last=$ln$'\n' ;; esac; fi; p=${p#n}; ln=$p; word=0 ;;
+      *) ln+='\'$p; case $p in [rt]*) p=${p#?}; word=0 ;; esac ;;
+    esac; fi
+    was=$p; case $p in *[[:space:]]*) word=0 ;; esac
+  done
+  [ $hit = 0 ] || OUT+=$last${ln%.}
+  if [ -n "$had" ]; then LC_ALL=$old; else unset LC_ALL; fi
+}
+find_in_escaped() { # find_in_escaped TEXT [TOOL]: find_secret, for a JSON-escaped text: up to three looks, each only when the ones before found nothing
+  unescape "$1"; find_in_parts "$OUT"
+  [ -n "$KIND" ] || case $1 in *\\u003[cCeE]*) LT="<"; GT=">"; unescape "$1"; LT=""; GT=""; find_in_parts "$OUT" ;; esac      # < and > written as escapes, as some programs do: with the real ones
+  [ -n "$KIND" ] || case ${2:-}:$1 in Bash:*|PowerShell:*) ;; *'\\'[nrt]*) typed "$1"; [ -z "$KIND" ] || return 0; LT="<"; GT=">"; unescape "$OUT"; LT=""; GT=""; find_in_parts "$OUT" ;; esac
+}
+
 guard() { # guard: reads $INPUT, sets $REASON and returns 2 to deny, 0 to allow
   local target text
   REASON=""
@@ -729,10 +757,7 @@ guard() { # guard: reads $INPUT, sets $REASON and returns 2 to deny, 0 to allow
   esac
   in_scope "$target" "$TOOL" || return 0
   [ -n "$text" ] || return 0
-  unescape "$text"; find_in_parts "$OUT"
-  if [ -z "$KIND" ]; then                                          # < and > written as escapes, as some programs do: a second look with the real ones
-    case $text in *\\u003[cCeE]*) LT="<"; GT=">"; unescape "$text"; LT=""; GT=""; find_in_parts "$OUT" ;; esac
-  fi
+  find_in_escaped "$text" "$TOOL"
   [ -n "$KIND" ] || return 0
   if [ "$KIND" = "$LATE" ]; then
     REASON="self-improve secret guard: blocked. This text is too long to be checked for secrets in time, so nothing was written. Write it in smaller pieces, and tell the user in one line."

@@ -332,8 +332,7 @@ def verdicts(what, lines, tmp, turns=False):
         s = tmp / "b.sh"; src = tg.GUARD.read_bytes().split(b"\nself_test() {")[0]
         if turns: src = src.replace(b"//[0-9]/d}", b"//[0-9]/0}").replace(b"//ld/", b"//l0/").replace(b"//dl/", b"//0l/").replace(b"//Ud/", b"//U0/").replace(b"//dU/", b"//0U/").replace(b'[ "${#p}" -ge 16 ] && return 1; continue; fi', b'[ "${#p}" -ge 16 ] && return 1; fi')      # see both()
         s.write_bytes(src + b"""
-while IFS= read -r line; do SECONDS=0; unescape "$line"; find_in_parts "$OUT"
-  if [ -z "$KIND" ]; then case $line in *\\\\u003[cCeE]*) LT="<"; GT=">"; unescape "$line"; LT=""; GT=""; find_in_parts "$OUT" ;; esac; fi
+while IFS= read -r line; do SECONDS=0; find_in_escaped "$line"
   printf '%s\\n' "$KIND"; done < "$1" > "$2"
 """)
         r = subprocess.run([tg.BASH, s.as_posix(), f.as_posix(), o.as_posix()], capture_output=True)
@@ -554,6 +553,8 @@ def alone():
         with open(C / "self-improve/settings.md", "wb") as held:
             import msvcrt; held.write(b"secret_guard: off\n" * 9); held.flush(); held.seek(0); msvcrt.locking(held.fileno(), msvcrt.LK_NBLCK, 99); code, rc, out, err = guard(sh, W_(tg.RULES, key), env); ok(P + "guard, settings that cannot be read leave it on", code == 2 and rc == 0, out + err); held.seek(0); msvcrt.locking(held.fileno(), msvcrt.LK_UNLCK, 99)
         (C / "self-improve/settings.md").write_bytes(b"mode: auto\n")
+        for text, want in ((tg.TYPED["password, a typed \\n"], False), (tg.UNTYPED["a path in the home folder"].lstrip("- "), True)): rc, out, err = si(sh, plug, env, proj, "note", "typed", facts=text); ok(P + f"note, a typed backslash and n: wanted saved {want}", out.startswith("Saved") == want and ("looks like it contains" in out) != want and not err, out + err)
+        (C / "rules/typed.md").unlink(missing_ok=True)
         rc, out, err = tool(sh, "& " + q(str(plug / "hooks/win/secret-guard.ps1")) + " --self-test", env); ok(P + "guard, its self-test", re.fullmatch(r"secret guard self-test: ok \(1\d cases\)", out.strip()), out + err)
         ts = sorted((lambda t0: (guard(sh, W_(tg.RULES, "- a plain fact"), env), time.time() - t0)[1])(time.time()) for _ in range(5)); tp = sorted((lambda t0: (say("UserPromptSubmit", prompt="x"), time.time() - t0)[1])(time.time()) for _ in range(5))
         COUNT[P + "ms"] = {"guard": round(ts[2] * 1000), "prompt": round(tp[2] * 1000), "longest text": max(slow.values())}

@@ -363,10 +363,34 @@ function Unescape([string]$t, [bool]$brackets) {      # what a JSON-escaped text
   $t = ($t -creplace '\\u[0-9a-fA-F]{4}', 'U').Replace('\"', '"').Replace('\\', '\')
   return $t -creplace '[\u0085\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000]', ' '      # every kind of blank is a blank
 }
-function Find-InEscaped([string]$text) {      # the kind of secret in a JSON-escaped text, or ''
+$RTyped = Rx "^[nrt][^""'``)> \t\n\r\f\v]"; $RCodeEnd = Rx "^.[A-Za-z_][A-Za-z0-9_-]*${WS}?[:=]"; $RNoValue = Rx "(^|[""'``(<=:])([A-Za-z]:|~|[.][A-Za-z.]*|%[A-Za-z_]+%|[$][A-Za-z_:]+|[0-9]{5,}|%[a-z])\z|[}>=:]\z"
+function Typed-Lines([string]$t) {      # typed in the bash script, which says why: the lines of a JSON-escaped text with a typed \n, \r or \t in a value, marked so that Unescape keeps the two signs
+  $out = New-Object Text.StringBuilder; $ln = New-Object Text.StringBuilder; $last = ''; $was = ''; $first = $true; $two = $false; $hit = $false; $word = 0
+  foreach ($p in $t.Split([char]92)) {
+    if ($first) { [void]$ln.Append($p); $was = $p; $first = $false; continue }
+    if (Test-Late) { throw $script:Late }
+    if ($two) {
+      $two = $false
+      if ($word -eq 1 -and $RTyped.IsMatch($p)) { if ($RCodeEnd.IsMatch($p)) { $word = 0 } else { [void]$ln.Append('\u2060'); $hit = $true } }
+      [void]$ln.Append($p)
+    } elseif (-not $p) {
+      [void]$ln.Append('\\'); $two = $true
+      if ($word -eq 0) { $word = 1; if ($RNoValue.IsMatch(($was -creplace "(?s)^.*$WS", ''))) { $word = 2 } }      # 0: no backslash in this word yet, 1: one, 2: one that is no part of a value
+      continue
+    } elseif ($p[0] -ceq 'n') {
+      $l = $ln.ToString(); if ($hit) { [void]$out.Append($last + $l + "`n"); $last = ''; $hit = $false } elseif (($l -creplace '\\r\z', '') -cmatch $NW) { $last = "$l`n" }
+      $p = $p.Substring(1); [void]$ln.Clear().Append($p); $word = 0
+    } else { [void]$ln.Append('\' + $p); if ($p[0] -ceq 'r' -or $p[0] -ceq 't') { $p = $p.Substring(1); $word = 0 } }
+    $was = $p; if ($p -cmatch $WS) { $word = 0 }
+  }
+  if ($hit) { [void]$out.Append($last + $ln.ToString()) }
+  return $out.ToString()
+}
+function Find-InEscaped([string]$text, [string]$tool) {      # the kind of secret in a JSON-escaped text, or ''. In a command a typed \n is a line end, for printf
   try {
     $kind = Find-InParts (Unescape $text $false)
     if (-not $kind -and $text -match '\\u003[ce]') { $kind = Find-InParts (Unescape $text $true) }
+    if (-not $kind -and $tool -cnotin 'Bash', 'PowerShell' -and $text -cmatch '\\\\[nrt]') { $kind = Find-InParts (Unescape (Typed-Lines $text) $true) }
     return $kind
   } catch { return $script:Late }      # a pattern that took too long, or anything unexpected: not checked, so not written
 }
