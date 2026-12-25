@@ -146,6 +146,7 @@ old_line() {  # old_line LINE -> OLD: a line that goes, for the log and the repl
 }
 forget() {  # forget LINE: takes a secret's line out of what the log and the history (HI, saved by the caller) still say from the time it was written
   local l done_ W=() i FT
+  for l in "$SI/told.cache" "$PAGE"; do [ ! -f "$l" ] || : > "$l"; done 2>/dev/null      # both are made anew from the notes: the first when a request needs it, the page at the end of this turn
   fact_text "$1"; [ -n "$FT" ] || return 0
   read_lines "$LOG"
   for l in "${L[@]}"; do

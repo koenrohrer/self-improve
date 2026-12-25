@@ -18,31 +18,57 @@ own_shown() {  # own_shown LINE -> FT = its fact for a refusal; one that looks l
   fact_text "$1"; if unproven "$FT"; then FT="(not repeated: it looks like it holds a secret, or could not be checked)"; fi
 }
 own_plain() { N=" $(printf '%s' "$1" | LC_ALL=C sed 's/\\[nrt]/ /g' | LC_ALL=C tr 'A-Z' 'a-z' | LC_ALL=C tr -s '[:punct:][:space:]' ' ') "; while [[ $N == "  "* ]]; do N="${N# }"; done; while [[ $N == *"  " ]]; do N="${N% }"; done; }      # N = its words, one space around each: a quote may differ in its commas
-own_talk() {  # own_talk SESSION -> TK_N messages of the user's, TK_LAST the latest, TK_SAID what was replied between the last two; TK_Q and TK_A the questions and answers when it came from the question dialog, TK_ASK what was offered there, TK_PICK what was picked beside a reply of their own, TK_NOTE the notes they added to their answers; fails without a record
+own_sent() { [[ $1 =~ ^$SENT || $1 == *"$SENT_END" ]]; }      # own_sent TEXT: sent by Claude Code or another session, not by the user
+# Of a tool's result only what the user said with their no (then the row has holdsPersonsWords: any such no counts) or their yes (a text behind the result; the texts inside a result are the tool's)
+OWN_SAID='/"tool_use_id"/{
+/"holdsPersonsWords":true/{
+s/.*/"refused"/
+b
+}
+/},{"type":"text","text":"/!d
+s/,"toolUseResult":.*//
+/"type":"tool_result","content":"/s/},{"type":"text","text":"/@/
+s/]},{"type":"text","text":"/@/
+s/"is_error":[a-z]*},{"type":"text","text":"/@/
+s/"tool_use_id":"[^"]*"},{"type":"text","text":"/@/
+/@/!d
+s/^[^@]*@/"allowed","text":"/
+}'; OWN_SAID=${OWN_SAID//@/$'\001'}
+own_talk() {  # own_talk SESSION -> TK_N messages of the user's, TK_LAST the latest, TK_SAID what was replied between the last two; TK_Q and TK_A the questions and answers when it came from the question dialog, TK_ASK what was offered there, TK_PICK what was picked beside a reply of their own, TK_NOTE the notes they added to their answers, and what they said since when they refused or allowed a tool; fails without a record
   local f INPUT V said="" a q w o p r n t re='"content"[[:space:]]*:[[:space:]]*"(([^"\\]|\\.)*)"' qa='^,?("([^"\\]|\\.)*"):("([^"\\]|\\.)*"|\[("([^"\\]|\\.)*"(,"([^"\\]|\\.)*")*)?\])' qu='"question":("([^"\\]|\\.)*")' rp=',"response":"(([^"\\]|\\.)*)"' nt='[{,]"notes":"(([^"\\]|\\.)+)"' tx='"text"[[:space:]]*:[[:space:]]*"(([^"\\]|\\.)*)"'
   TK_N=0; TK_LAST=""; TK_SAID=""; TK_Q=(); TK_A=(); TK_ASK=""; TK_PICK=""; TK_NOTE=""
   for f in "$D"/projects/*/"$1".jsonl; do [ -f "$f" ] && break; done
   [ -f "$f" ] || return 1
   # api-request-blob: newer records keep copies of earlier messages in between; an old reply would pass for the latest one
   while IFS= read -r INPUT; do
+    case "$INPUT" in      # said with a no or a yes to a command, a file change or a plan: no message of its own, and like a note it can only stop
+      '"refused"'*) TK_NOTE+=" no"; continue ;;
+      '"allowed"'*) a="$INPUT"; while [[ $a =~ $tx ]]; do a="${a#*"${BASH_REMATCH[0]}"}"; V="${BASH_REMATCH[1]}"; [[ $V =~ ^\<[a-z]+[-_][a-z_-]*\> ]] || own_sent "$V" || TK_NOTE+=" $V"; done      # not what the app adds ("<system-reminder>...")
+        [[ $a == '}]}'* ]] || TK_NOTE+=" no"; continue ;;      # not closed behind the last one: it is cut, and may go on with a no
+    esac
     if [[ $INPUT == *'"role":"assistant"'* ]]; then jfield text; said+=" $V"; continue; fi
     q=(); w=(); o=""; p=""; n=""
     if [[ $INPUT == *'"toolUseResult":{"questions"'* ]]; then      # answered in Claude Code's question dialog: only what was picked or typed, not the question
-      a="${INPUT##*\"toolUseResult\":\{\"questions\"}"; o="${a%%\"answers\":\{*}"; r=""
-      # closed with a reply of the user's own: that is the message, like a typed one, and what they had picked can only stop it. One that is cut may go on with a no
-      [[ $a =~ $rp ]] && r=" ${BASH_REMATCH[1]}"; [[ $a == *'}"' ]] || r+=" no"
-      t="$a"; while [[ $t =~ $nt ]]; do n+=" ${BASH_REMATCH[1]}"; t="${t#*"${BASH_REMATCH[0]}"}"; done      # a note can only stop it as well, also one where nothing was picked
-      if [ -z "$r$n" ]; then said+=" $a"; else said+=" $o"; fi; a="${a#*\"answers\":\{}"; V=""
+      p="${INPUT##*\"toolUseResult\":\{\"questions\"}"; o="${p%%\"answers\":\{*}"; r=""
+      t="$p"; while [[ $t =~ $nt ]]; do n+=" ${BASH_REMATCH[1]}"; t="${t#*"${BASH_REMATCH[0]}"}"; done      # a note can only stop it as well, also one where nothing was picked
+      a="${p#*\"answers\":\{}"; V=""
       while [[ $a =~ $qa ]]; do V+=" ${BASH_REMATCH[3]}"; q+=("${BASH_REMATCH[1]}"); w+=("${BASH_REMATCH[3]}"); a="${a:${#BASH_REMATCH[0]}}"; done
+      # closed with a reply of the user's own: that is the message, like a typed one, and what they had picked can only stop it. It stands behind the answers: a question can be called "response" too. Answers that cannot be read to their end, or a row that is cut, may go on with a no
+      [[ $a == "}"* && $a =~ $rp ]] && r=" ${BASH_REMATCH[1]}"; [[ $a == "}"*'}"' ]] || r+=" no"
+      if [ -z "$r$n" ]; then said+=" $p"; else said+=" $o"; fi; p=""
       a="$o"; while [[ $a =~ $qu ]]; do a="${a#*"${BASH_REMATCH[0]}"}"; [[ ${q[*]} == *"${BASH_REMATCH[1]}"* ]] || { q+=("${BASH_REMATCH[1]}"); w+=('""'); }; done      # one left open has no answer there
       V="${V//[\[\]]/ }"; [ -z "$r" ] || { p="$V "; V="$r"; q=(); w=(); }; V="${V:-${n:+ }}"
-    elif [[ $INPUT =~ $re ]]; then V="${BASH_REMATCH[1]}"
+    elif [[ $INPUT =~ $re ]]; then V="${BASH_REMATCH[1]}"; own_sent "$V" && continue
     else                                                     # in parts: what an editor adds ("<ide_opened_file>...") stands in front of the user's words
-      a="$INPUT"; V=""; while [[ $a =~ $tx ]]; do a="${a#*"${BASH_REMATCH[0]}"}"; case "${BASH_REMATCH[1]}" in "<command-"*) V+="${BASH_REMATCH[1]}" ;; "<"*) ;; *) V+="${V:+ }${BASH_REMATCH[1]}" ;; esac; done
+      a="$INPUT"; V=""; t=""
+      while [[ $a =~ $tx ]]; do
+        a="${a#*"${BASH_REMATCH[0]}"}"; r="${BASH_REMATCH[1]}"
+        case "$r" in "<command-"*) V+="$r" ;; "<"*) ;; *) if own_sent "$r"; then t=1; elif [ -n "$t" ]; then n+=" $r"; else V+="${V:+ }$r"; fi ;; esac      # what follows a part that was sent may belong to it: like a note it can only stop
+      done; [ -n "$V" ] || TK_NOTE+="$n"
     fi
     case "$V" in "<command-"*) ;; ""|"<"*|"[Request interrupted"*|"Caveat:"*|"This session is being continued"*) continue ;; esac
     TK_N=$((TK_N + 1)); TK_LAST="$V"; TK_SAID="$said"; said=""; TK_Q=("${q[@]}"); TK_A=("${w[@]}"); TK_ASK="$o"; TK_PICK="$p"; TK_NOTE="$n"
-  done < <(grep -h -e '"type":"user"' -e '"role":"assistant".*"type":"text"' -- "$f" 2>/dev/null | grep -v -e '"isSidechain":true' -e '"isMeta":true' -e '"isCompactSummary":true' -e '"type":"api-request-blob"' | sed -e '/"toolUseResult":{"questions"/{s/.*\("toolUseResult":{"questions"\)/\1/;b' -e '}' -e '/"tool_use_id"/d' | tail -n 300 | LC_ALL=C cut -c1-20000 | sed 's/$/"/')      # a long one is cut, and closed again
+  done < <(grep -h -e '"type":"user"' -e '"role":"assistant".*"type":"text"' -- "$f" 2>/dev/null | grep -v -e '"isSidechain":true' -e '"isMeta":true' -e '"isCompactSummary":true' -e '"type":"api-request-blob"' | sed -e '/"toolUseResult":{"questions"/{s/.*\("toolUseResult":{"questions"\)/\1/;b' -e '}' -e "$OWN_SAID" | tail -n 300 | LC_ALL=C cut -c1-20000 | sed 's/$/"/')      # a long one is cut, and closed again
   return 0
 }
 own_kw() {  # own_kw LINE FILE -> KW = the telling words of the line and its topic

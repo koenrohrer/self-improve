@@ -62,6 +62,10 @@ MARK='managed by self-improve'
 TEMPLATE="$ROOT/skills/notes-page/scripts/notes-page.template.html"
 STATE_MARK='<!-- self-improve state: bookkeeping, not notes -->'
 EDITS_HEAD='Save these edits from my notes page ('      # a text copied from the notes page begins like this; see lib/page-edit.sh
+# What Claude Code itself or another session sends arrives like a message of the user's: it begins like the first, or ends in the second. As JSON has it, and
+# written so that bash and PowerShell read it alike; the prompt hook and the lock (lib/own.sh) both go by it
+SENT='(\\[nrt]| )*(<task-notification>|\[SYSTEM NOTIFICATION - NOT USER INPUT\]|<cross-session-message( |>|\\[nrt])|Another Claude session sent a message:(\\[nrt]| )*<agent-message from=)'
+SENT_END='</side-sessions-event>'
 HAVE_INPUT=
 BARE_NOTES=
 INK=$'[^ \t\r\n\v\f]'     # in a pattern: the last character of a text. Not [^[:space:]]: with no language set, =~ in Git Bash takes the single byte A0 for a space, and an a with a grave accent and many other letters end in it
@@ -152,7 +156,7 @@ long_prompt() {  # for mode_prompt: sets prompt for a long paste, without a look
   # the first bare quote behind one, in the last part of the input, is where a string ends. It is the request if no other
   # string began before: inside a string a quote never follows a comma or a space, it has a backslash in front.
   local rest end re='^([^"\\]|\\.)*'
-  [ "$part" = 6000 ] && [ "${#INPUT}" -gt 100000 ] && [[ ${INPUT:0:8000} =~ \"prompt\"[[:space:]]*:[[:space:]]*\" ]] || return 1
+  [ "$slow" = 1 ] && [ "${#INPUT}" -gt 100000 ] && [[ ${INPUT:0:8000} =~ \"prompt\"[[:space:]]*:[[:space:]]*\" ]] || return 1
   rest="${INPUT#*"${BASH_REMATCH[0]}"}"
   [ "${#rest}" -gt 90000 ] || return 1
   end="${rest:$((${#rest} - 20000))}"; end="${end#* }"
@@ -500,7 +504,7 @@ sync_kick() {  # sync_kick [start]: notes in step with the user's other computer
   ( trap '' HUP; bash "$SRC" sync auto < /dev/null > /dev/null 2>&1 & )
 }
 case "${1:-}" in
-  prompt)                          load rules prompt related track ;;
+  prompt)                          load rules prompt related ;;
   session-start)                   load session-start team layers related note page memory agents track ;;
   rules)                           load rules ;;
   subagent)                        load rules ;;
@@ -533,7 +537,7 @@ case "${1:-}" in
 esac || { return 3 2>/dev/null || exit 3; }
 case "${1:-}" in
   prompt)        read_input
-                 [[ ${INPUT:0:4000} == *"$EDITS_HEAD"* ]] && load page-edit page memory note history layers related switches own && mode_page_paste && exit 0
+                 [[ ${INPUT:0:4000} == *"$EDITS_HEAD"* ]] && load page-edit page memory note history layers related switches track own && mode_page_paste && exit 0
                  mode_prompt; exit 0 ;;
   session-start) mode_session_start; sync_kick start; exit 0 ;;
   rules)         mode_rules; exit $? ;;
