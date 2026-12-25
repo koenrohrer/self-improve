@@ -1561,6 +1561,40 @@ Experiment 301 (`experiments/300-399/E301-does-a-note-come-back.md`): A saved no
 
 Experiment 302 (`experiments/300-399/E302-say-when-a-note-helped.md`): As released, 9 of 12 replies name the note that changed the work, 12 of 12 with a sentence that asks for it (p = 0.109, no difference shown); the note was followed in all 24 sessions; not released.
 
+Experiment 303 (`experiments/300-399/E303-kept-in-passing.md`): Of lasting instructions given in passing, Haiku 5.5 keeps 75 of 96 with the plugin and 0 of 96 with a stand-in of Claude Code's own memory, Sonnet 5.6 47 of 48 and 44 of 48 (no difference shown); no wrong saves; 18 of the plugin's 22 losses had no line from the hook; nothing changed.
+
+Experiment 309 (`experiments/300-399/E309-in-the-next-repo.md`): Of rules said in one repo Sonnet 5.6 follows 29 of 32 in the next with the plugin and 17 of 32 with a stand-in of Claude Code's own memory (p = 0.016); the gap lies in rules whose scope the user did not say; a correction made there reaches the first repo in 16 of 16 and 15 of 16 (no difference shown); nothing changed.
+
+Experiment 310 (`experiments/300-399/E310-second-sentence.md`): With the hook's line on every task that has a second sentence, Haiku 5.5 keeps 138 instead of 115 of 144 instructions that the hook does not notice today, but saves something from 5 instead of 1 of 72 messages with nothing to keep, one more than allowed; not released; the five are facts that the task itself had just put into the repo.
+
+Experiment 311 (`experiments/300-399/E311-is-a-repeat-still-a-skill.md`): With the trial of new skills a repeated release became a skill in 9 of 18 sessions (8 after reading), without it in 16 of 18 (p = 0.014, one-sided). In six of the nine losses the draft was right and the script refused it, because it compares commands word for word: the session's commit had Claude's co-author lines, a `-q`, or stood in one call with a longer text. Nothing changed yet.
+
+Experiment 312 (`experiments/300-399/E312-second-sentence-again.md`): The second try of experiment 310, with a part in the line against saving what the task itself changes in the repo: Haiku 5.5 keeps 86 instead of 66 of 96 instructions that the hook does not notice today, and saves something from 1 instead of 0 of 96 messages with nothing to keep; passed, for a later version. It was compared with the release and not with the patch of 310, so what the new part does by itself is not shown.
+
+Experiment 314 (`experiments/300-399/E314-the-session-s-own-commit.md`): A repair for the trial of new skills, which takes two commits as the same when their switches and first lines are. Of made-up skills 300 of 300 right ones were kept (0 without it) and 300 of 300 broken ones caught, but of 12 real skills from experiment 311 none was kept, with 9 needed; not released. All 12 fell at their first step, for rules that the sessions which wrote them had not been told, so this check could not judge the repair either way.
+
+Experiment 315 (`experiments/300-399/E315-many-topics.md`): The hook names the right topic for 1,004 of 1,600 lookups with thirty topics, 953 with sixty and 866 with 180, by script. For sixty that is a smaller drop than the plan asked for before calling it one; for 180 no limit was set. Where it names nothing with sixty, the right one is among the three nearest in 438 of 560.
+
+Experiment 317 (`experiments/300-399/E317-a-repeat-becomes-a-skill-again.md`): With the repair of experiment 314 a repeated routine became a skill in 11 of 12 sessions on Haiku 5.5 and Sonnet 5.6; passed, for a later version. In six of the 12 the script never tried the commit, because it took the word "open" in the message for a program, so the repair was put to the test in the other six only and decided three of them. No arm without the repair was run.
+
+Experiment 295 (`experiments/200-299/E295-a-path-says-nothing-about-the-key.md`): A path, an option or an earlier argument says nothing about the key behind it: 1,800 of 1,980 such secrets stopped (900 before) and 1,080 of 1,200 in round brackets, 95% needed, and 65 of 11,970 harmless ids newly refused; not released.
+
+Experiment 296 (`experiments/200-299/E296-a-skill-is-tried-in-a-large-project.md`): A new skill is also tried in a project of over 500 MB and on Windows without Git Bash: 20 of 20 broken skills caught on every machine, 0 of 540 good ones refused; where a part of the project is missing from the copy 156 of 240 caught; released in 0.2.137.
+
+Experiment 297 (`experiments/200-299/E297-a-guard-that-ends-without-having-looked.md`): A guard that ends without having looked counts as no answer: 1,098 of 1,098 file edits in the notes folders and 324 of 324 of a `CLAUDE.local.md` stopped, every other write as before; released in 0.2.137.
+
+Experiment 299 (`experiments/200-299/E299-what-the-user-said-last-counts.md`): In ask mode what the user said last counts: 0 of 7,569 changes without agreement in the forms the script knows, but 43 of 300 noes missed in phrases its author had not seen (15 allowed, 227 to 267 in 0.2.136) and 3 of 10 requests still done at once (8 needed); not released.
+
+Experiment 300 (`experiments/300-399/E300-the-plugins-own-saves-ask-for-the-sign.md`): The plugin's own saves ask for the guard's sign: with the check cut short 720 harmless texts and 1,032 with a key were not saved, and undo brought a key back in 0 of 72 cases (72 before); released in 0.2.137.
+
+Experiment 304 (`experiments/300-399/E304-a-password-in-round-brackets-again.md`): A password in round brackets, second try: at least 99 of 102 stopped (0 before), 0 of 1,584 harmless remarks refused, a removed value in no copy that is not named; 200 KB on a quiet Mac in at most 1,164 ms, 1,485 before; released in 0.2.137.
+
+Experiment 305 (`experiments/300-399/E305-the-guard-looks-for-15-seconds.md`): The secret guard looks for up to 15 seconds, not 7: on busy machines 10 of 108 harmless texts refused as too long, 65 before; no key let through, the slowest answer 21.01 s; released in 0.2.137.
+
+Experiment 307 (`experiments/300-399/E307-a-try-never-copies-the-users-own-folder-again.md`): A try of a skill never copies ~/.claude, second try: 0 of 189 (156 before), and still tried in 96 of 96 other folders; released in 0.2.137.
+
+Experiment 316 (`experiments/300-399/E316-three-names.md`): Naming the three nearest topics where the hook names nothing did not show a gain: with sixty topics the note was followed in 20 of 24 sessions with the names and 19 of 24 without. The right topic was among the names in 20 of 24, but sessions opened the right file without them in 22 of 24. The misses are mostly on Haiku, which opened no file in three sessions with the right name in front of it.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

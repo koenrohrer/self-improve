@@ -1,0 +1,15 @@
+body { margin: 0; font-family: sans-serif; color: #333; }
+header { display: flex; align-items: center; gap: 12px; padding: 12px; background: #0b5d4e; color: #fff; }
+header img { height: 32px; }
+h1 { font-size: 20px; }
+main { padding: 16px; max-width: 640px; }
+#balance { font-size: 32px; font-weight: bold; margin: 0; }
+#tier { color: #999; }
+#vouchers { list-style: none; padding: 0; }
+#vouchers li { border: 1px solid #ddd; padding: 8px; margin-bottom: 6px; }
+input { padding: 6px; border: 1px solid #ddd; }
+button { padding: 6px 10px; background: #0b5d4e; color: #fff; border: 0; }
+.banner { background: #ffe9a8; padding: 8px; }
+#message { color: #c0392b; }
+footer { padding: 16px; font-size: 12px; }
+footer a { color: #999; }

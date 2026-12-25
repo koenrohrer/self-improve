@@ -1,0 +1,44 @@
+name: experiment 326      # the deciding run, once. BASE: the plugin that the patch was made against; the branch this runs on has the patch applied
+on:
+  push:
+    branches: ["ci/slow-checks-326"]
+env: {PYTHONUTF8: "1", OLD: "89613494", BASE: "ffead965"}
+jobs:
+  run:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2025, macos-15, ubuntu-24.04]
+        part: [time, guard, trial, compare]
+        exclude: [{os: windows-2025, part: compare}]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    defaults: {run: {shell: bash}}
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
+      - run: git diff "$BASE" HEAD -- plugin | diff --strip-trailing-cr - dev/drafts/slow-checks/third.patch      # what runs is the base with the patch and nothing else
+      - if: matrix.part == 'time'      # conditions 1 and 3; on Linux condition 1 is told, not judged
+        run: |
+          git show "$OLD:plugin/hooks/secret-guard.sh" > old-guard.sh; git show "$BASE:plugin/hooks/secret-guard.sh" > join-guard.sh
+          python3 dev/drafts/slow-checks/look_guard.py --judge old-guard.sh join-guard.sh plugin/hooks/secret-guard.sh
+      - if: matrix.part == 'guard'     # condition 2
+        run: python3 dev/test_secret_guard.py
+      - if: matrix.part == 'trial'     # condition 4
+        run: python3 dev/test_try.py
+      - if: matrix.part == 'compare'   # condition 2, the made-up texts
+        run: |
+          git show "$BASE:plugin/hooks/secret-guard.sh" > join-guard.sh; bad=0
+          for seed in 7 8 9; do python3 dev/drafts/slow-checks/compare_guard.py join-guard.sh plugin/hooks/secret-guard.sh $seed 4000 || bad=1; done; exit $bad
+  left:      # condition 5: 300 trials with each plugin whose copy takes too long
+    strategy:
+      fail-fast: false
+      matrix:
+        n: [1, 2, 3, 4]
+    runs-on: windows-2025
+    timeout-minutes: 40
+    defaults: {run: {shell: bash}}
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
+      - run: git worktree add -q --detach ../base "$BASE" && python3 dev/drafts/slow-checks/look_left.py --judge 75 4 ../base/plugin plugin

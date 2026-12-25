@@ -28,14 +28,13 @@ build_page() {  # build_page DIR -> writes the page; on failure sets PAGE_ERR an
     [ -f "$f" ] || continue
     read_lines "$f"
     [ "${#L[@]}" -gt 0 ] || continue
-    L[0]="${L[0]#$'\xEF\xBB\xBF'}"
     [[ ${L[0]} == *"$MARK"* ]] || continue
     name="${f##*/}"; name="${name%.md}"
     jlines; jstr "$name"; nj="$J"; jstr "$f"
     files+="${files:+,}{\"name\":$nj,\"path\":$J,\"lines\":$JL}"
   done
   if [ -n "$dir" ] && [ -f "$dir/CLAUDE.local.md" ]; then
-    read_lines "$dir/CLAUDE.local.md"; [ "${#L[@]}" -gt 0 ] && L[0]="${L[0]#$'\xEF\xBB\xBF'}"
+    read_lines "$dir/CLAUDE.local.md"
     jlines; jstr "${dir##*/}"; nj="$J"; jstr "$dir/CLAUDE.local.md"
     repo="{\"name\":\"this-repo\",\"folder\":$nj,\"path\":$J,\"lines\":$JL}"
   fi
@@ -46,7 +45,7 @@ build_page() {  # build_page DIR -> writes the page; on failure sets PAGE_ERR an
     for r in "${rl[@]}"; do
       r="${r%/}"
       [ -n "$r" ] && [ "$r" != "$dir" ] && [ -f "$r/CLAUDE.local.md" ] || continue
-      read_lines "$r/CLAUDE.local.md"; [ "${#L[@]}" -gt 0 ] && L[0]="${L[0]#$'\xEF\xBB\xBF'}"
+      read_lines "$r/CLAUDE.local.md"
       found=0; for line in "${L[@]}"; do is_fact "$line" && { found=1; break; }; done
       [ "$found" = 1 ] || continue                       # only the user's own text in that file
       nr=$((nr + 1)); [ "$nr" -gt 20 ] && break
@@ -65,7 +64,7 @@ build_page() {  # build_page DIR -> writes the page; on failure sets PAGE_ERR an
   for f in "$D"/skills/*/SKILL.md; do     # personal skills; a folder with .claude-plugin inside is a plugin
     [ -f "$f" ] || continue
     [ -d "${f%/SKILL.md}/.claude-plugin" ] && continue
-    read_lines "$f"; [ "${#L[@]}" -gt 0 ] && L[0]="${L[0]#$'\xEF\xBB\xBF'}"
+    read_lines "$f"
     name="${f%/SKILL.md}"; name="${name##*/}"
     jlines 25; jstr "$name"; nj="$J"; jstr "$f"
     skills+="${skills:+,}{\"name\":$nj,\"path\":$J,\"lines\":$JL}"
@@ -137,8 +136,7 @@ build_page() {  # build_page DIR -> writes the page; on failure sets PAGE_ERR an
   printf 'window.siStamp&&window.siStamp("%s");\n' "$bid" > "$SI/notes.stamp.js" 2>/dev/null
   return 0
 }
-page_stale() {  # page_stale DIR -> true when the page exists and something it shows is newer than it
-  [ -f "$PAGE" ] || return 1
+page_stale() {  # page_stale DIR -> true when something the page shows is newer than it
   local dir="${1%/}" f built=""
   for f in "$RULES" "$D/skills" "$RULES"/*.md "$COLD" "$COLD"/*.md "$LOG" "$SETTINGS" "$D"/skills/*/SKILL.md "$dir/CLAUDE.local.md" "$TEMPLATE" "$SI/repos.list" "$SI/page-edits.done"; do
     [[ $f == */SKILL.md ]] && [ -d "${f%/SKILL.md}/.claude-plugin" ] && continue  # a plugin, not a personal skill

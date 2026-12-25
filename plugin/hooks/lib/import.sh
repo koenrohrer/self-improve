@@ -18,7 +18,7 @@ imp_file() {  # imp_file PATH NAME: put a file on the list of files. One in the 
   local f="$1" i
   [ -f "$f" ] || return 0
   if [[ $2 == *[[:cntrl:]]* || $2 =~ $IMP_UNSEEN ]]; then IMP_ODD=$((IMP_ODD + 1)); return 0; fi      # the name goes into the list and into the note: it has to be one line, and what it looks like
-  if [[ $2 != "~/"* ]] && { [ -L "$f" ] || [[ "$(cd -P "${f%/*}" 2>/dev/null && pwd -P)/" != "$IMP_REAL"/* ]]; }; then IMP_LINKS+=("$2"); return 0; fi
+  if [[ $2 != "~/"* && -z $away ]] && { [ -L "$f" ] || [[ "$(cd -P "${f%/*}" 2>/dev/null && pwd -P)/" != "$IMP_REAL"/* ]]; }; then IMP_LINKS+=("$2"); return 0; fi
   for i in "${F_PATH[@]}"; do [ "$i" -ef "$f" ] && return 0; done
   F_PATH+=("$f"); F_NAME+=("$2")
 }
@@ -252,7 +252,7 @@ imp_span() {  # imp_span NUMBERS -> SPAN: "line 3" or "lines 3, 5-7"; the number
   if [ "$n" -gt 2 ]; then SPAN="lines $SPAN"; else SPAN="line $SPAN"; fi
 }
 imp_collect() {  # imp_collect DIR: find the files, read them, number what can be saved -> NUM (number -> entry), KEY
-  local i j LC_ALL=C CHK=() ag="${CODEX_HOME:-$H/.codex}" co="${COPILOT_HOME:-$H/.copilot}"
+  local i j LC_ALL=C CHK=() ag="${CODEX_HOME:-$H/.codex}" co="${COPILOT_HOME:-$H/.copilot}" away=""      # away: the files named now are the user's own, not the repo's
   F_PATH=(); F_NAME=(); F_LOAD=(); F_HOW=(); F_MARK=(); F_LEN=(); IMP_LINKS=(); IMP_AT=" "; IMP_SELF=0; IMP_ODD=0
   C_CORE=(); C_TEXT=(); C_H1=(); C_SUB=(); C_FILE=(); C_LINES=(); C_IS=(); C_OLD=(); C_NEAR=(); NUM=("")
   repo_root "$1"; IMP_REAL="$(cd -P "$R" 2>/dev/null && pwd -P)"
@@ -261,7 +261,8 @@ imp_collect() {  # imp_collect DIR: find the files, read them, number what can b
   imp_file "$R/CLAUDE.md" CLAUDE.md; imp_file "$R/.claude/CLAUDE.md" .claude/CLAUDE.md; imp_file "$D/CLAUDE.md" "~/.claude/CLAUDE.md"
   imp_file "$R/AGENTS.md" AGENTS.md; imp_file "$R/.github/copilot-instructions.md" .github/copilot-instructions.md
   imp_tree "$R/.github/instructions" .github/instructions .instructions.md; imp_tree "$R/.cursor/rules" .cursor/rules .mdc; imp_file "$R/.cursorrules" .cursorrules
-  imp_file "$ag/AGENTS.md" "~/.codex/AGENTS.md"; imp_file "$co/copilot-instructions.md" "~/.copilot/copilot-instructions.md"; imp_tree "$co/instructions" "~/.copilot/instructions" .instructions.md
+  away=1; ag="${ag//\\//}"; co="${co//\\//}"; i="$ag"; j="$co"; [[ $ag != "$H"/* ]] || i="~${ag#"$H"}"; [[ $co != "$H"/* ]] || j="~${co#"$H"}"
+  imp_file "$ag/AGENTS.md" "$i/AGENTS.md"; imp_file "$co/copilot-instructions.md" "$j/copilot-instructions.md"; imp_tree "$co/instructions" "$j/instructions" .instructions.md
   for (( i = 0; i < ${#F_PATH[@]}; i++ )); do imp_loads "$i"; imp_read "$i"; done
   for (( i = 0; i < ${#C_TEXT[@]}; i++ )); do [ -n "${C_IS[$i]}" ] || CHK+=("$i"); done
   imp_guard || { echo "Not listed: the secret guard did not answer, so the lines could not be checked for secrets."; return 1; }

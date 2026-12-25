@@ -8,7 +8,7 @@
 It prints and writes the file, the line number, the kind and the names of the rules. Never the text of a line: the values are other people's.
 
 Usage: python3 -I explain.py <CredData folder> --old COMMIT --new COMMIT [--jobs 4] --out DIR        (in a full clone of this repo)
-       python3 explain.py --switches            each switch still fits the guard of this commit"""
+The switches are written for the guard of 0.2.119 (49959ff). A --new that one of them does not fit is refused at the start."""
 import argparse
 import collections
 import csv
@@ -78,7 +78,7 @@ def switched(guard, names):
     for name in names:
         for old, new in SWITCHES[name][2]:
             if guard.count(old) != 1:
-                sys.exit(f"the switch {name} does not fit: {guard.count(old)} times {old[:70]!r}")
+                sys.exit(f"the switch {name} does not fit the guard of --new: {guard.count(old)} times {old[:70]!r}")
             guard = guard.replace(old, new)
     return guard
 
@@ -137,19 +137,15 @@ class Decide:
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("root", nargs="?"); ap.add_argument("--old"); ap.add_argument("--new", default="HEAD"); ap.add_argument("--jobs", type=int, default=4)
-    ap.add_argument("--out"); ap.add_argument("--switches", action="store_true")
+    ap.add_argument("root"); ap.add_argument("--old", required=True); ap.add_argument("--new", required=True); ap.add_argument("--jobs", type=int, default=4)
+    ap.add_argument("--out", required=True)
     a = ap.parse_args()
-    if a.switches:
-        now = (ROOT / "plugin/hooks/secret-guard.sh").read_text()
-        for name in SWITCHES:
-            g = switched(now, [name])
-            if subprocess.run(["bash", "-n"], input=g, text=True, capture_output=True).returncode:
-                sys.exit(f"the switch {name} breaks the script")
-        return print(f"{len(SWITCHES)} switches fit the guard")
+    now = guard_at(a.new)
+    for name in SWITCHES:
+        switched(now, [name])
     decide, rows = Decide(a.jobs), labelled(Path(a.root))
     texts = [r[4] for r in rows]
-    old, new = decide(guard_at(a.old), texts), decide(guard_at(a.new), texts)
+    old, new = decide(guard_at(a.old), texts), decide(now, texts)
     for name, v in ((version_at(a.old), old), (version_at(a.new), new)):
         c = collections.Counter((r[2], bool(x)) for r, x in zip(rows, v))
         print(f"{name}: caught {c['T', True]} of {c['T', True] + c['T', False]}, false alarms {c['F', True]} of {c['F', True] + c['F', False]}")
@@ -167,7 +163,7 @@ def main():
                 turned[i].append(v); before[i] = bool(x)
 
     # the rules
-    now = guard_at(a.new); cause = {i: [] for i in at}
+    cause = {i: [] for i in at}
     for name in SWITCHES:
         for i, x in zip(at, decide(switched(now, [name]), todo)):
             if bool(x) == bool(old[i]):

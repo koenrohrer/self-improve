@@ -10,7 +10,6 @@ import sys
 from math import comb
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "harness"))
 from ledgers import show  # noqa: E402
 import sim  # noqa: E402
@@ -61,7 +60,7 @@ def mcnemar(b, c):
 
 def main():
     A, B = arm("ordinary"), arm("wide")
-    hand = json.loads(OVERRIDE.read_text()) if OVERRIDE.exists() else {}
+    hand = json.loads(OVERRIDE.read_text())
     keep = [t for t in A if A[t]["kind"].startswith("keep")]
     none = [t for t in A if A[t]["kind"].startswith("none")]
 

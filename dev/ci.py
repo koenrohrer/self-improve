@@ -47,7 +47,7 @@ def main(a):
         for j in bad:
             if j["id"] not in told: told.add(j["id"]); print(f"FAILED {j['name']}\n     " + "\n     ".join(why(j)), flush=True)
         if over["status"] == "completed" or bad and not whole:
-            good = sum(j["conclusion"] in DONE for j in all_); print(f"run {run}: {good} passed, {len(bad)} failed, {left} not finished, after {time.time() - t0:.0f} s of waiting")
+            good = sum(j["conclusion"] in DONE for j in all_); no = sum(j["conclusion"] == "skipped" for j in all_); print(f"run {run}: {good - no} passed, {len(bad)} failed, {left} not finished{f', {no} not needed: the same code passed them before' if no else ''}, after {time.time() - t0:.0f} s of waiting")
             if bad: return 1
             if over["conclusion"] == "success": return 0
             print("the run ended as: " + str(over["conclusion"])); return 2

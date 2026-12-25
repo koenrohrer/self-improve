@@ -87,12 +87,7 @@ mode_session_start() {
   local msid mname
   jfield session_id; clean_id "$V"; msid="$ID"
   jfield model; mname="$V"
-  if [ -n "$msid" ]; then
-    shopt -s nocasematch
-    if [[ $mname == *haiku* ]]; then mkdir -p "$SI/sessions" 2>/dev/null && : > "$SI/sessions/$msid.small" 2>/dev/null
-    elif [ -n "$mname" ]; then rm -f "$SI/sessions/$msid.small" 2>/dev/null; fi
-    shopt -u nocasematch
-  fi
+  [ -z "$msid" ] || [ -z "$mname" ] || small_model "$msid" "$mname"
 
   # 0.2.6 and earlier kept "digest off" in the state file and told Claude to act on the dates.
   state_get digest_due
@@ -112,7 +107,7 @@ mode_session_start() {
     fi
   done
 
-  load_state; prune_once; prune_seen
+  prune_once; prune_seen
   # repos that keep their own notes, so that they can be listed from anywhere
   local here
   jfield cwd; here="${V//\\\\//}"
@@ -120,9 +115,7 @@ mode_session_start() {
   prune_repos
 
   # Pause markers from sessions that ended long ago.
-  [ -d "$SI/paused" ] && find "$SI/paused" -type f -mtime +7 -delete 2>/dev/null
-  [ -d "$SI/sessions" ] && find "$SI/sessions" -type f -mtime +7 -delete 2>/dev/null
-  [ -d "$SI/fails" ] && find "$SI/fails" -type f -mtime +7 -delete 2>/dev/null
+  find "$SI/paused" "$SI/sessions" "$SI/fails" -type f -mtime +7 -delete 2>/dev/null
   for line in "$SI"/write.tmp.* "$SI"/page.tmp.* "$RULES"/self-improve-state.md.tmp.*; do   # left behind when a hook was cut short
     [ -f "$line" ] && find "$line" -mmin +10 -delete 2>/dev/null
   done
@@ -142,9 +135,8 @@ mode_session_start() {
   if [ "$first_run" = 0 ]; then
     jfield source
     if [ "$V" = compact ]; then
-      jfield session_id; clean_id "$V"
-      if ! paused "$ID" && ! repo_off "$DIR"; then
-        [ -n "$ID" ] && mkdir -p "$SI/sessions" 2>/dev/null && : > "$SI/sessions/$ID.compacted" 2>/dev/null
+      if ! paused "$msid" && ! repo_off "$DIR"; then
+        [ -n "$msid" ] && mkdir -p "$SI/sessions" 2>/dev/null && : > "$SI/sessions/$msid.compacted" 2>/dev/null
         printf '%s\n' 'self-improve: this conversation was just compacted; your standing rules above still hold. Look at the summary once: if it holds something the user stated about how they or their company work, or something you worked out and confirmed, and no "Saved:" line covers it, save it at the end of your next turn with the capture-knowledge skill (in ask mode, propose it) and say so in the Saved: or Proposed: line. Something the summary shows as proposed and not yet answered still waits for the user. If everything is covered, do not mention this.'
       fi
     fi
@@ -170,13 +162,11 @@ mode_session_start() {
     norm "$ROOT/"; local a="$N"; norm "$D/skills/self-improve"
     [[ $a == "$N" || $a == "$N"/* ]] || fails+=("Check failed: an older copy is in ~/.claude/skills/self-improve. Delete that folder so the plugin does not load twice.")
   fi
-  local n=0
-  for line in "${fails[@]}"; do [ "$n" -lt 3 ] && printf '%s\n' "$line" >> "$SI/welcome-pending" 2>/dev/null; n=$((n + 1)); done
+  [ "${#fails[@]}" = 0 ] || printf '%s\n' "${fails[@]:0:3}" >> "$SI/welcome-pending" 2>/dev/null
 
   printf '%s\n' 'self-improve: this is the first session since the plugin was installed. Do what the user asks as usual. Then end your first reply with the welcome below, word for word, once. Do not show it again in later replies.'
   printf '\n%s\n' "$W1"
-  n=0
-  for line in "${fails[@]}"; do [ "$n" -lt 3 ] && printf '%s\n' "$line"; n=$((n + 1)); done
+  [ "${#fails[@]}" = 0 ] || printf '%s\n' "${fails[@]:0:3}"
   printf '%s\n' "$W2"
   printf '%s\n\n' "$W3"
   printf '%s\n' "The setting is already \`mode: ask\` in ~/.claude/self-improve/settings.md, $WELCOME_ASK $WELCOME_ANSWER"

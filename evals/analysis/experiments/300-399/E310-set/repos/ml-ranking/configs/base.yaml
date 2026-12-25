@@ -1,0 +1,13 @@
+model: gbdt
+objective: pairwise
+seed: 17
+data:
+  train: clicks_2031_q1
+  valid: clicks_2031_04
+  min_impressions: 20
+trainer:
+  trees: 600
+  learning_rate: 0.05
+  max_depth: 7
+  early_stopping: 40
+features: [text_match, price, stock, clicks_30d, rating]

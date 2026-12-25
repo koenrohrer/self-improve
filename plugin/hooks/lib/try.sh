@@ -48,9 +48,9 @@ try_plain() {  # try_plain COMMAND -> N: one space between words, and without wh
   N="${1//$'\t'/ }"; while [[ $N == *"  "* ]]; do N="${N//  / }"; done; N="${N# }"; N="${N% }"
   while [[ $N =~ $re ]]; do N="${BASH_REMATCH[1]}"; done
 }
-try_record() {  # try_record SESSION -> RAN: every shell command that this session has run and that worked; fails when there is no record
-  local f line INPUT V N good=" " PART k id
-  RAN=()
+try_record() {  # try_record SESSION -> RAN: every shell command that this session has run and that worked, and FORMS, the git ones by their form; fails when there is no record
+  local f line INPUT V N good=" " PART k id TEXTS FORM
+  RAN=(); FORMS=()
   for f in "$D"/projects/*/"$1".jsonl; do [ -f "$f" ] && break; done
   [ -n "$1" ] && [ -f "$f" ] || return 1
   # api-request-blob: newer records keep a copy of some results, without the word that it failed
@@ -64,8 +64,13 @@ try_record() {  # try_record SESSION -> RAN: every shell command that this sessi
       V="${V//\\\\/$'\x03'}"; V="${V//\\n/$'\n'}"; V="${V//\\t/ }"; V="${V//\\\"/\"}"; V="${V//$'\x03'/\\}"
       try_plain "$V"; RAN+=("$N"); try_parts "$V"
       for k in "${PART[@]}"; do try_plain "$k"; [ -z "$N" ] || RAN+=("$N"); done
+      if [[ $V == *'<<'* ]]; then      # what stood beside a text in the same call was run too
+        try_texts "$V" ran; [[ $TEXTS != *'<<'* ]] || continue
+        try_parts "$TEXTS"; for k in "${PART[@]}"; do try_plain "$k"; [[ -z $N || $N == *$'\x04'* ]] || RAN+=("$N"); done
+      fi
     done
   done < <(grep -h '"type":"tool_use"' -- "$f" 2>/dev/null | grep -v '"isSidechain":true' | tail -n 400 | LC_ALL=C cut -c1-12000)
+  for k in "${RAN[@]+"${RAN[@]}"}"; do [[ $k == 'git '* ]] || continue; try_form "$k"; [ -z "$FORM" ] || FORMS+=("$FORM"); done
   return 0
 }
 try_arg() {  # try_arg TEXT: is what stands next, behind TEXT, surely an argument of a program, and not the program, a script it runs or a setting? In doubt it is not
@@ -124,7 +129,7 @@ try_looks() {  # does COMMAND only read? Each part of it, and each command of a 
   done
 }
 try_known() {  # try_known COMMAND (inputs still as <name>): has the session run each part of it, and did it work, or does it only read? Otherwise MISS says which not
-  local PART p k r N ok own="~/.claude/skills/$NAME/" RAN=("${RAN[@]+"${RAN[@]}"}") i c="$1" re
+  local PART p k r N TEXTS ok own="~/.claude/skills/$NAME/" RAN=("${RAN[@]+"${RAN[@]}"}") i c="$1" re
   # a script of the skill's own was run from another folder in the session: only its name counts
   while [[ $c == *"$own"* ]]; do
     k="${c#*"$own"}"; k="${k%%[^A-Za-z0-9_./-]*}"; c="${c%%"$own"*}${c#*"$own"}"; re="[^$SP\"']*/${k//./\\.}"
@@ -132,12 +137,12 @@ try_known() {  # try_known COMMAND (inputs still as <name>): has the session run
   done
   set -- "$c"
   try_plain "$1"; for r in "${RAN[@]+"${RAN[@]}"}"; do try_same "$N" "$r" && return 0; done
-  try_parts "$1"
+  try_texts "$1"; try_parts "$TEXTS"
   for p in "${PART[@]}"; do
     try_plain "$p"; [ -n "$N" ] || continue
     try_looks "$N" && continue
     ok=0; for r in "${RAN[@]+"${RAN[@]}"}"; do try_same "$N" "$r" && { ok=1; break; }; done
-    [ "$ok" = 1 ] && continue
+    [ "$ok" = 1 ] || try_alike "$N" && continue
     MISS="$N"; WAS=""; p="${N%% *}"; k="${N#"$p" }"; k="${k%% *}"      # what the session ran instead, to put it right
     for r in "${RAN[@]+"${RAN[@]}"}"; do [[ $r != *$'\n'* && ${#r} -lt 200 ]] && { [[ $r == "$p $k"* ]] || { [ -z "$WAS" ] && [[ $r == "$p"* ]]; }; } && WAS="$r"; done
     return 1
@@ -416,7 +421,7 @@ mode_try_whole() {  # a trial in a shell of its own, so that one that is cut off
   echo "Not finished: the trial was cut off (code $rc), which says nothing about the skill. Run the same command once more, without --next. If it is cut off again, do not keep the skill, and tell the user in one line."; return 1
 }
 mode_try_skill() {  # try-skill NAME [--with input=value]... [--next] [--ok] [--session ID]
-  local NAME="${1:-}" sid="" next=0 okd=0 asked=0 WAS="" given=() new=() a V N R DRAFT L=() ST=() SC=() RAN=() INPUTS="" HEAD_OK n c k v bad="" MISS WHY OUT RC state notes=() todo=() at=0 hand=-1 TRY_DIR="" TRY_CWD="" TRY_GONE="" mode sum rec=1 changed=0 ranit=0 BOX=()
+  local NAME="${1:-}" sid="" next=0 okd=0 asked=0 WAS="" given=() new=() a V N R DRAFT L=() ST=() SC=() RAN=() FORMS=() INPUTS="" HEAD_OK n c k v bad="" MISS WHY OUT RC state notes=() todo=() at=0 hand=-1 TRY_DIR="" TRY_CWD="" TRY_GONE="" mode sum rec=1 changed=0 ranit=0 BOX=()
   [ $# -gt 0 ] && shift
   while [ $# -gt 0 ]; do case "$1" in --with) given+=("${2:-}"); shift ;; --next) next=1 ;; --ok) okd=1 ;; --asked) asked=1 ;; --session) clean_id "${2:-}"; sid="$ID"; shift ;; *) echo "Use: si.sh try-skill <name> [--with <input>=<value>]... [--next] [--ok] [--asked] [--session ID]"; return 2 ;; esac; shift; done
   [ -z "${CLAUDE_CODE_SESSION_ID:-}" ] || { clean_id "$CLAUDE_CODE_SESSION_ID"; sid="$ID"; }

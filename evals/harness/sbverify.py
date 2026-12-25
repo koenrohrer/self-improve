@@ -22,10 +22,14 @@ def verify(rnd):
     text = sb.remap(f.read_text(), R.WS)
     text = re.sub(r"(?<![A-Za-z0-9_.~-])/(verifier|tests)(?=[/\s`'\").,:;]|$)", str(ver), text)
     f.write_text(text)
-    out = subprocess.run([sys.executable, "-m", "pytest", str(f), "-q", "-p", "no:cacheprovider", "--rootdir", str(ver), "-c", "/dev/null",
-                          "--tb=line", "-rA"], cwd=R.WS, capture_output=True, text=True, timeout=900).stdout
+    ran = subprocess.run([sys.executable, "-m", "pytest", str(f), "-q", "-p", "no:cacheprovider", "--rootdir", str(ver), "-c", "/dev/null",
+                          "--tb=line", "-rA"], cwd=R.WS, capture_output=True, text=True, timeout=900)
+    out = ran.stdout
     (ver / "log.txt").write_text(out)
-    n = lambda w: int((re.findall(rf"(\d+) {w}", out.splitlines()[-1] if out.strip() else "") or [0])[0])
+    last = out.splitlines()[-1] if out.strip() else ""
+    if not re.search(r" in [\d.]+s", last):      # pytest itself did not run, or did not finish: that is no result
+        sys.exit(f"{rnd}: the checks did not run: {ran.stderr.strip() or last or 'pytest said nothing'}")
+    n = lambda w: int((re.findall(rf"(\d+) {w}", last) or [0])[0])
     return n("passed"), n("failed") + n("error"), n("skipped")
 
 

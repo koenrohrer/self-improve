@@ -3,7 +3,7 @@
 --shard 2/5 runs the second of five parts of the sections, for five machines side by side; together the parts are always all of it.
 Made-up homes in the temp folder, with a folder, two copies of a folder or a bare git repo between them. Nothing leaves this machine.
 SYNC_SERIES (100) random series, SYNC_SEED (1) to start from."""
-import http.server, json, os, random, re, shutil, signal, socket, subprocess, sys, tempfile, threading, time
+import http.server, json, os, random, re, shutil, socket, subprocess, sys, tempfile, threading, time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -18,6 +18,12 @@ ONLY = [w.lower() for w in sys.argv[1:] if w != "--shard"]
 def ok(name, cond, detail=""):
     results.append((name, bool(cond), str(detail)))
     if not cond: print("FAIL", name, "\n    ", str(detail)[:1500], flush=True)
+def until(cond, secs):
+    t = time.time()
+    while time.time() - t < secs:
+        if cond(): return True
+        time.sleep(.05)
+    return False
 def section(title): return not ONLY or any(w in title.lower() for w in ONLY)
 def git(*a, cwd=None):
     q = subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@localhost", "-c", "init.defaultBranch=main", *map(str, a)], capture_output=True, text=True, cwd=cwd)
@@ -42,13 +48,18 @@ class Home:
     def path(self, name): return next((d / name for d in (self.c / "rules", self.c / "self-improve/notes") if (d / name).exists()), None)
     def files(self):
         """topic file -> its bytes, wherever it lies"""
-        return {f.name: f.read_bytes() for d in (self.c / "rules", self.c / "self-improve/notes") if d.exists() for f in d.glob("*.md") if f.read_bytes().lstrip(b"\xef\xbb\xbf").startswith(HEAD.strip().encode())}
+        def read(f):      # Windows refuses to open a file at the moment a sync puts a new one in its place
+            for _ in range(50):
+                try: return f.read_bytes()
+                except PermissionError: time.sleep(.1)
+            return f.read_bytes()
+        return {f.name: b for d in (self.c / "rules", self.c / "self-improve/notes") if d.exists() for f in d.glob("*.md") for b in [read(f)] if b.lstrip(b"\xef\xbb\xbf").startswith(HEAD.strip().encode())}
     def lines(self): return {f[:-3]: [l for l in b.decode().replace("\r\n", "\n").split("\n") if FACT.match(l)] for f, b in self.files().items()}
     def write(self, topic, text, form=""):
         f = self.path(topic + ".md") or self.c / "rules" / (topic + ".md"); f.parent.mkdir(parents=True, exist_ok=True); f.write_bytes((text.replace("\n", "\r\n") if form == "crlf" else text).encode())
     def conflicts(self, text): return [l.split("both kept: ")[1] for l in text.split("\n") if l.startswith("Conflict, both kept: ")]
 
-def pair(root, how, a=("2026-12-08",), b=("2026-12-08",), init=True):
+def pair(root, how, a=("2026-12-08",), b=("2026-12-08",)):
     """Two computers and what lies between them -> (a, b, carry). carry() is the service that brings a folder's files to its other copy."""
     A, B = Home(root, "a", *a), Home(root, "b", *b); root = Path(root); carry = lambda *x: None
     if how == "folder": (root / "share").mkdir(); fa = fb = root / "share"
@@ -63,9 +74,8 @@ def pair(root, how, a=("2026-12-08",), b=("2026-12-08",), init=True):
     else:
         git("init", "-q", "--bare", root / "hub.git"); fa, fb = root / "ga", root / "gb"
         for f in (fa, fb): git("clone", "-q", root / "hub.git", f)
-    if init:
-        for h, f in ((A, fa), (B, fb)):
-            o = h.on(f); assert "Sync is on." in o and "Synced through" in o, o + h.err
+    for h, f in ((A, fa), (B, fb)):
+        o = h.on(f); assert "Sync is on." in o and "Synced through" in o, o + h.err
     A.folder, B.folder = fa, fb
     return A, B, carry
 def remote(h, *args):
@@ -135,7 +145,7 @@ def series(seed, plugin=PLUGIN):
             m.local(n, h.lines()); m.take(n, *shelf[n, other]); h.quiet(True); o = h.sync(); h.quiet(False); h.said = o; C["syncs"] += 1
             snap = (set(m.know[n]), set(m.fate[n])); shelf[n, n] = snap
             if how != "copies": shelf[other, n] = snap
-            m.base[n] = h.lines(); m.came[n] = {k: None for k in []}; C["moved"] += any(h.path(f) and before.get(f) and h.path(f).parent != before[f].parent for f in h.files())
+            m.base[n] = h.lines(); m.came[n] = {}; C["moved"] += any(h.path(f) and before.get(f) and h.path(f).parent != before[f].parent for f in h.files())
             if "Synced through" not in o: return f"{n} did not sync: {o} {h.err}"
             got = {t: {key(x) for x in ls} for t, ls in h.lines().items() if ls}
             if got != m.notes(n): return f"{n} shows {got}, the model {m.notes(n)}"
@@ -373,13 +383,9 @@ def main():
             (a.h / ".gitconfig").write_text(f"[core]\n\tsshCommand = sh '{ask.as_posix()}'\n"); remote(a, "origin", "nobody@127.0.0.1:x.git"); a.sync(); ok("git: an ssh command of the user's own is used, and it cannot ask for a passphrase", told.exists() and set(told.read_text().split("\n")) - {""} == {"true force 0"}, told.exists() and told.read_text())
             (a.h / ".gitconfig").unlink(); remote(a, "origin", mute)
             t0 = time.time(); a.run("session-start", stdin="{}", SELF_IMPROVE_SYNC_WAIT="6"); dt = time.time() - t0; lock = a.c / "self-improve/sync/lock"
-            for _ in range(100):
-                if lock.exists(): break
-                time.sleep(.05)
+            until(lock.exists, 5)
             ok("git: a session start does not wait for it; the sync goes on behind it", dt < 4 and lock.exists(), f"{dt:.1f} s")
-            for _ in range(600):
-                if not lock.exists(): break
-                time.sleep(.1)
+            until(lambda: not lock.exists(), 60)
             srv.close(); remote(a, "origin", root / "hub.git"); settle(a, b, c); ok("git: once it answers, the change arrives", "five" in str(b.lines()) and same(a, b), a.said)
         with Box() as root:      # who can read the repo
             a, b, c = pair(root, "git"); a.note("portkey", "one"); a.sync(); hub = root / "hub.git"; git("update-server-info", cwd=hub); git("init", "-q", "--bare", root / "empty.git"); git("update-server-info", cwd=root / "empty.git")
@@ -459,7 +465,7 @@ def main():
             if NT: ok("on Windows it is stopped without a signal: Git Bash hands one on to programs that are not ours", not sent.exists(), sent.read_text() if sent.exists() else "")
             settle(a, b, c); ok("and the next sync brings all", same(a, b) and len(b.lines()["portkey"]) == 3, b.lines())
         with Box() as root:      # a shared folder in which somebody puts a clone before the second computer is switched on
-            a, b, c = pair(root, "folder", init=False); hit = (root / "hit").as_posix(); a.on(root / "share") if not a.folder else None; share = Path(a.folder); git("init", "-q", "--bare", root / "x.git"); git("clone", "-q", root / "x.git", root / "x"); shutil.copytree(root / "x/.git", share / ".git"); git("config", "remote.origin.uploadpack", f"touch '{hit}'; git-upload-pack", cwd=share)
+            hit = (root / "hit").as_posix(); share = root / "share"; share.mkdir(); git("init", "-q", "--bare", root / "x.git"); git("clone", "-q", root / "x.git", root / "x"); shutil.copytree(root / "x/.git", share / ".git"); git("config", "remote.origin.uploadpack", f"touch '{hit}'; git-upload-pack", cwd=share)
             z = Home(root, "z"); z.note("portkey", "mine"); o = z.on(share); ok("a clone whose settings name a command is refused when sync is switched on", "Not changed" in o and "remote.uploadpack" in o and not os.path.exists(hit), o)
         with Box() as root:      # the same, but the clone's settings are harmless and its remote is a repo in that folder, with hooks and settings that name commands
             share = root / "share"; share.mkdir(); bare = share / ".x.git"; hit = (root / "hit").as_posix(); git("init", "-q", "--bare", bare); (bare / "hooks").mkdir(exist_ok=True)
@@ -507,7 +513,7 @@ def main():
             ok("a conflict whose text the guard would refuse by now is told without its text, the other with it", "9two" not in o and "9one" not in o and o.count("portkey: changed on two computers: (not repeated: ") == 4 and o.count("door xone") == 4, o); calm(a)
             a.plugin = pieces(root, "silent", b""); (root / "share").rename(root / "away"); o = a.sync() + a.sync("keep", "nowhere") + a.sync("status") + a.run("session-start", stdin=json.dumps({"session_id": "s2", "source": "startup"}))
             ok("a guard that does not answer: no text of a conflict is shown", "9one" not in o and "door x" not in o and o.count("(not repeated: ") == 8, o); calm(a); (root / "away").rename(root / "share"); a.plugin = was
-            o = a.sync("keep", "vault"); ok("a conflict can be named by its topic", "Settled" in o and len(a.conflicts(o)) == 2 - 1, o)
+            o = a.sync("keep", "vault"); ok("a conflict can be named by its topic", "Settled" in o and len(a.conflicts(o)) == 1, o)
         with Box() as root:
             a, b, c = pair(root, "folder"); rec = lambda h: {l.split("\t")[5]: l.split("\t")[:5] for l in (h.c / "self-improve/track.tsv").read_text(encoding="utf-8").split("\n") if l.count("\t") > 4}; new = lambda h: h.c / "self-improve/track.new"
             a.note("portkey", "the gateway runs on port 9000", "a second line"); settle(a, b, c); (b.c / "self-improve/track.tsv").write_bytes(b"# since 2026-12-01\n4\t2026-12-05\t1\t2\t2026-12-04\tthe gateway runs on port 9000\n7\t2026-12-05\t0\t0\t\ta second line\n"); new(b).write_bytes(b"2026-12-08\tportkey\n")
@@ -542,28 +548,19 @@ def main():
     # ---- the switch
     if section("the switch"):
         with Box() as root:
-            a = Home(root, "a"); a.note("portkey", "one"); before = {str(f.relative_to(a.h)): f.read_bytes() for f in a.h.rglob("*") if f.is_file()}
-            o = a.sync() + a.sync("status"); a.run("session-start", stdin="{}"); ok("off until it is switched on: nothing is written, nothing runs", o.count("Sync is off.") == 2 and not (a.c / "self-improve/sync").exists() and all(k in before or "sync" not in k for k in (str(f.relative_to(a.h)) for f in a.h.rglob("*"))), o)
+            a = Home(root, "a"); a.note("portkey", "one"); files = lambda: {str(f.relative_to(a.h)): f.read_bytes() for f in a.h.rglob("*") if f.is_file()}; before = files()
+            o = a.sync() + a.sync("status"); after = files(); a.run("session-start", stdin="{}"); ok("off until it is switched on: nothing is written, nothing runs", o.count("Sync is off.") == 2 and after == before and not (a.c / "self-improve/sync").exists() and not [f for f in a.h.rglob("*") if "sync" in f.relative_to(a.h).as_posix()], o)
             (root / "code/notes").mkdir(parents=True); git("init", "-q", root / "code")
             for f, why in ((root / "nowhere", "is not there"), (root / "code/notes", "lies inside a git repo"), (a.c / "rules", "Claude's own")): ok(f"refused: {why}", why in a.run("sync", "on", f.as_posix()) and "sync_folder" not in ((a.c / "self-improve/settings.md").read_text() if (a.c / "self-improve/settings.md").exists() else ""))
             (root / "my share").mkdir(); o = a.on(root / "my share"); ok("a folder with a blank in its name", "Synced through" in o and "Whoever can read" in o and len(list((root / "my share/self-improve-sync").glob("*.txt"))) == 1, o)
+            w = (a.c / "self-improve/sync/where").read_text(); ok("a folder that is no clone: the line on whether its repo is public stays empty", w.split("\n")[2] == "", w)
             b = Home(root, "b"); b.on(root / "my share"); a.note("portkey", "saved in a session")
-            for _ in range(200):
-                if any("saved in a session" in f.read_text() for f in (root / "my share/self-improve-sync").glob("*.txt")): break
-                time.sleep(.1)
-            else: ok("found in time", False)
+            until(lambda: any("saved in a session" in f.read_text() for f in (root / "my share/self-improve-sync").glob("*.txt")), 20) or ok("found in time", False)
             b.sync(); ok("a note that is saved goes out by itself, in the background", "saved in a session" in str(b.lines()), b.lines())
-            for _ in range(100):
-                if not (a.c / "self-improve/sync/lock").exists(): break
-                time.sleep(.1)
+            until(lambda: not (a.c / "self-improve/sync/lock").exists(), 10)
             a.setting("codex_notes", "save"); o = a.run("agent-save", "codex", "codexed", stdin="saved from another app\n")
-            for _ in range(200):
-                if any("saved from another app" in f.read_text() for f in (root / "my share/self-improve-sync").glob("*.txt")): break
-                time.sleep(.1)
-            else: ok("found in time", False, o)
-            for _ in range(100):
-                if not (a.c / "self-improve/sync/lock").exists(): break
-                time.sleep(.1)
+            until(lambda: any("saved from another app" in f.read_text() for f in (root / "my share/self-improve-sync").glob("*.txt")), 20) or ok("found in time", False, o)
+            until(lambda: not (a.c / "self-improve/sync/lock").exists(), 10)
             b.sync(); ok("so does one that is saved from Codex", "saved from another app" in str(b.lines()), o); a.run("note", "codexed", "--remove", "saved from another app"); b.sync()
             o = a.sync("off"); a.note("portkey", "after it was switched off"); b.sync(); ok("off: nothing goes out any more, the notes stay", "Sync is off" in o and "after it was" not in str(b.lines()) and len(b.lines()["portkey"]) == 2, b.lines())
             a.write("portkey", a.files()["portkey.md"].decode().replace("- one (2026-12, told by user)\n", "")); a.on(root / "my share"); b.sync(); ok("on again: what was changed in between goes too, removals included", {x.split(" (")[0] for x in b.lines()["portkey"]} == {"- saved in a session", "- after it was switched off"}, b.lines())

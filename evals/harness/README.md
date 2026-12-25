@@ -21,7 +21,6 @@ Strings in these files that look like passwords or tokens are made up for the te
 ```
 python3 sim.py r7 init      # build /tmp/sim/r7: an empty profile and the repos
 python3 sim.py r7 day 1     # run the session-start hooks for day 1 and write each session's first turn
-python3 sim.py r7 prompts   # print the one-line prompt for each stand-in session of that day
 ...                         # the stand-in sessions work through their turns
 python3 sim.py r7 grade -v  # check every turn and add the checks up per criterion
 ```
@@ -40,6 +39,7 @@ The harness does not launch the sessions itself. In our runs each one was a Clau
 - The plugin from this repo. `sim.py` uses the copy it sits in; set `SELF_IMPROVE_PLUGIN` to test another.
 - For `r17` and `r18`: `fixtures/fake_az.py` on the `PATH` as `az`. It finds the round's pull requests from the folder it is called in and records every call, so the test can see that nothing was written.
 - For `r21` and `r22`: the files of `fixtures/compact/` under `/tmp/np/compact/`.
+- Six rounds cannot be built again: `p1`, `p2`, `r3`, `r4`, `r5` and `r9` work in the repo `service-deploy`, and its builder (a module named `ev`) was never published. Their scripts are here to be read; `sim.py <round> init` stops and says so.
 - For `r11` and `r12`: the turn texts are what the notes page puts on the clipboard. The browser half of that check is in `dev/test_page.py`.
 
 ## Real Claude Code sessions (`real.py`)

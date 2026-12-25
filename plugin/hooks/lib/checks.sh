@@ -22,13 +22,11 @@ self_test() {
 }
 
 speed_test() { # how long one prompt hook call takes on this machine: a new bash, the input through a pipe, an empty profile
-  local tmp="${TMPDIR:-/tmp}/si-speed.$$" i t0 t1 n=5 json
+  local tmp="${TMPDIR:-/tmp}/si-speed.$$" i t n=5 json
   mkdir -p "$tmp" 2>/dev/null || { echo "prompt hook speed: could not measure (no temporary folder)"; return 0; }
   json='{"session_id":"speed","cwd":"'"$tmp"'","prompt":"what does this function do?"}'
-  now() { if [ -n "${EPOCHREALTIME:-}" ]; then OUT=${EPOCHREALTIME//[!0-9]/}; OUT=$((10#$OUT / 1000)); else OUT=$((SECONDS * 1000)); fi; }
-  now; t0=$OUT
-  for ((i = 0; i < n; i++)); do printf '%s' "$json" | HOME="$tmp" USERPROFILE="$tmp" bash "$0" prompt > /dev/null 2>&1; done
-  now; t1=$OUT
-  case "$tmp" in */si-speed.*) rm -rf "$tmp" 2>/dev/null ;; esac
-  echo "prompt hook speed: $(( (t1 - t0) / n )) ms per call"
+  calls() { for ((i = 0; i < n; i++)); do printf '%s' "$json" | HOME="$tmp" USERPROFILE="$tmp" bash "$0" prompt; done; }
+  t="$(TIMEFORMAT=%3R; { time calls > /dev/null 2>&1; } 2>&1)"; t="${t//[!0-9]/}"      # in ms. EPOCHREALTIME is not there before bash 5, and a Mac has 3.2
+  rm -rf "$tmp" 2>/dev/null
+  echo "prompt hook speed: $(( 10#$t / n )) ms per call"
 }

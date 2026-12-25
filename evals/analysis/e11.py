@@ -10,7 +10,6 @@ import re
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "harness"))
 from ledgers import show  # noqa: E402
 from e1 import mcnemar  # noqa: E402
@@ -20,7 +19,7 @@ from rounds.r48 import rx  # noqa: E402
 
 BASE = Path(os.environ.get("SIM_BASE", "/tmp/sim"))
 DATA = Path(__file__).resolve().parent / "data"
-HAND = json.loads((DATA / "e11_by_hand.json").read_text()) if (DATA / "e11_by_hand.json").exists() else {}
+HAND = json.loads((DATA / "e11_by_hand.json").read_text())
 LOST = json.loads((DATA / "e9_lost.json").read_text())
 SRC = {"e5": ("e5-base", "Haiku"), "e6": ("e6-without", "Sonnet")}
 

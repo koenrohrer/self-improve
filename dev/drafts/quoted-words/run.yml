@@ -1,0 +1,32 @@
+  # Experiment 318: dev/drafts/quoted-words/plan.md. Both commits and the seeds as in the plan. The Mac gets one job for all seeds, since GitHub has few of them
+  e318:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2025]
+        shells: [bash, "5.1", "7"]
+        seeds: ["3181", "3182", "3183"]
+        include:
+          - {os: ubuntu-24.04, shells: bash, seeds: "3181 3182 3183"}
+          - {os: macos-15, shells: bash, seeds: "3181 3182 3183"}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    env: {PYTHONUTF8: "1", SYSTEM: "${{ matrix.os }}", SHELLS: "${{ matrix.shells }}", FORMS: forms-count.json}
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
+      - shell: bash
+        run: |
+          mkdir ../r ../v
+          git archive -o ../r.tar d9bdb275ad43c382175182cbf41f5d10b2da8c96 plugin
+          git archive -o ../v.tar fd0693a6c71a792034702ec6c0450cf30c5ce674 plugin
+          tar -xf ../r.tar -C ../r
+          tar -xf ../v.tar -C ../v
+          test -f ../r/plugin/hooks/si.sh -a -f ../v/plugin/hooks/si.sh
+          PY=${{ matrix.os == 'windows-2025' && 'python' || 'python3' }}
+          for SEED in ${{ matrix.seeds }}; do
+            export SEED
+            $PY -B dev/drafts/quoted-words/probe.py ../v/plugin ../r/plugin
+            $PY -B evals/analysis/experiments/300-399/E314-set/probe.py ../v/plugin
+            if [ "$SHELLS" = bash ]; then $PY -B evals/analysis/experiments/200-299/E236-probe.py ../r/plugin ../v/plugin; fi
+          done

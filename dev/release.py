@@ -35,8 +35,8 @@ def page():
     if not re.search(r"skills/notes-page/scripts/|notes-page\.src|hooks/lib/page", git("diff", "--name-only", "origin/main")) and not find_spec("playwright"): return None, "the notes page did not change, and playwright is missing to test it here"
     rs = [sh(sys.executable, "dev/" + f) for f in ("test_page.py", "test_page_edit.py")]
     if all("playwright is not installed" in r.stdout + r.stderr for r in rs) and not git("status", "--porcelain"):        # then GitHub's run of exactly this commit counts, which has them in three browsers
-        head = git("rev-parse", "HEAD").strip(); r = sh("gh", "run", "list", "--commit", head, "--json", "databaseId,headSha,conclusion", "-q", f'[.[] | select(.headSha == "{head}" and .conclusion == "success") | .databaseId][0]')
-        if r.stdout.strip().isdigit(): return True, "both page tests passed on GitHub on this commit, run " + r.stdout.strip()
+        head = git("rev-parse", "HEAD"); r = sh("gh", "run", "list", "--commit", head, "--json", "databaseId,headSha,conclusion", "-q", f'[.[] | select(.headSha == "{head}" and .conclusion == "success") | .databaseId][0]')
+        if r.stdout.strip().isdigit(): return True, "both page tests passed on GitHub on this commit or on an earlier one with the same code, run " + r.stdout.strip()
     return all(r.returncode == 0 and "passed" in r.stdout for r in rs), "\n     ".join("\n     ".join(re.findall(r"(?m)^ *FAIL .*\n?.*", r.stdout)[:5] or [(r.stdout + r.stderr).strip()[-300:]]) for r in rs)
 
 def check():
@@ -86,6 +86,8 @@ def ship(message, trailer):
     if json.loads(git("show", "origin/main:" + MANIFEST))["version"] == v: stop(f"{v} is already released; run bump")
     if git("log", "-1", "--format=%H", "origin/main") not in git("log", "--first-parent", "--format=%H").split(): stop("main's own line of history does not go through origin/main: merge the branch into main, not main into the branch")
     if git("ls-files", "-o", "--exclude-standard"): stop("files that git does not know: add or remove them first")
+    made = git("log", "-1", "--format=%s").startswith(v + ": ")        # then no commit is made below: what is checked has to be that commit
+    if made and git("status", "--porcelain"): stop("the release commit is made and the tree differs from it: git commit --amend, or restore the files, then ship again")
     with tempfile.TemporaryDirectory(prefix="release-") as d:
         env = {"CLAUDE_CONFIG_DIR": d}; plug = lambda *a: sh("claude", "plugin", *a, env=env)
         with ThreadPoolExecutor(1) as ex:             # the version before, installed the way a user has it, while the checks run
@@ -93,7 +95,7 @@ def ship(message, trailer):
             if not check(): stop("a check failed; nothing was committed")
             if any(r.returncode for r in had.result()): stop("the scratch profile could not install the version before: " + had.result()[-1].stderr[-200:])
         restore_charts()
-        if not git("log", "-1", "--format=%s").startswith(v + ": "):
+        if not made:
             r = sh("git", "commit", "-q", "-a", "-m", message + ("" if TRAILER in message else f"\n\n{TRAILER} {trailer}"))
             if r.returncode: stop("commit: " + r.stderr[-300:])
         a = sh(sys.executable, "dev/release_audit.py")

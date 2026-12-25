@@ -2618,9 +2618,8 @@ labels and headings, **your agent** in prose. Retain accurate host names
 in setup, compatibility, host-specific commands and historical attribution.
 Do not rename stored notes, paths or the legacy found-by marker.
 
-[Product copy](branding/README.md) ace81fa and [preview](branding/preview.py)
-e740692. From dev/portability/branding run
-`python3 -B preview.py /path/to/0.2.111 > proposal.patch`.
+[Product copy](branding/README.md) ace81fa and a preview script e740692,
+which made a patch for 0.2.111 only and has since been removed.
 Verified against disposable copies of the three pinned main blobs.
 Manifest fields other than description were identical. Bash and JS syntax,
 legacy parser checks, forward and reverse application, repeat generation

@@ -4,7 +4,7 @@
     python3 evals/build.py            write charts/*.svg (light and dark) and refresh the tables in README.md
     python3 evals/build.py --png DIR  also write PNG copies to DIR, for looking at the result
 
-Needs matplotlib. Drawn in the look of the plugin's notes page; its two typefaces are used when dev/node_modules
+Needs matplotlib. Drawn in the look that the plugin's notes page had until 0.2.114; its two typefaces are used when dev/node_modules
 holds them (and fontTools and brotli are installed), DejaVu Sans Mono otherwise;
 text is written into the SVG as outlines, so the charts look the same wherever they are shown.
 
@@ -19,7 +19,6 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import tempfile
-from math import cos, radians, sin
 
 from matplotlib import font_manager
 from matplotlib.patches import PathPatch
@@ -30,19 +29,8 @@ DATA = json.loads((HERE / "data" / "results.json").read_text())
 OUT = HERE / "charts"
 W = 480  # every chart is drawn on a canvas this many units wide
 
-# The look of the plugin's notes page (dev/notes-page.src.html, dev/build.py): cream paper, ultramarine ink, one
-# amber accent, square corners, a pixel face for titles and labels and a plain monospace for text. The colours are
-# the page's own, given as OKLCH lightness, chroma and hue.
-def hexof(L, C, h):
-    a = C * cos(radians(h)); b = C * sin(radians(h))
-    l = (L + 0.3963377774 * a + 0.2158037573 * b) ** 3; m = (L - 0.1055613458 * a - 0.0638541728 * b) ** 3; s = (L - 0.0894841775 * a - 1.2914855480 * b) ** 3
-    out = []
-    for x in (4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s, -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
-              -0.0041960863 * l - 0.7034186147 * m + 1.7076147010 * s):
-        x = min(1, max(0, x)); x = 12.92 * x if x <= 0.0031308 else 1.055 * x ** (1 / 2.4) - 0.055
-        out.append(round(min(1, max(0, x)) * 255))
-    return "#%02x%02x%02x" % tuple(out)
-
+# The look that the plugin's notes page had until 0.2.114: cream paper, ultramarine ink, one amber accent, square
+# corners, a pixel face for titles and labels and a plain monospace for text.
 
 def mix(a, b, k):
     """Colour a with a share k of colour b."""
@@ -51,16 +39,15 @@ def mix(a, b, k):
 
 
 def theme(paper, panel, text, ink, mute, amber, on_amber):
-    paper, panel, text, ink, mute, amber, on_amber = (hexof(*c) for c in (paper, panel, text, ink, mute, amber, on_amber))
     return dict(page=paper, card=panel, edge=ink, ink=text, muted=mute, faint=mute, grid=mix(panel, ink, 0.32), outline=text,
                 blue=ink, clay=amber, on_clay=on_amber)
 
 
 THEMES = {
-    "light": theme(paper=(.962, .013, 85), panel=(.985, .008, 85), text=(.27, .12, 268), ink=(.47, .21, 266), mute=(.50, .075, 266),
-                   amber=(.79, .16, 78), on_amber=(.27, .12, 268)),
-    "dark": theme(paper=(.17, .05, 268), panel=(.21, .055, 268), text=(.93, .02, 85), ink=(.74, .13, 264), mute=(.72, .055, 266),
-                  amber=(.80, .16, 78), on_amber=(.17, .05, 268)),
+    "light": theme(paper="#f6f2e9", panel="#fdfaf4", text="#0f1c60", ink="#2348ce", mute="#4f628e",
+                   amber="#f2ab19", on_amber="#0f1c60"),
+    "dark": theme(paper="#070d25", panel="#0d1631", text="#eee7d9", ink="#81a9fd", mute="#94a4c8",
+                  amber="#f5af20", on_amber="#070d25"),
 }
 
 
@@ -124,8 +111,8 @@ class Canvas:
     def shape(self, path, fill="none", stroke="none", lw=0, z=2):
         self.ax.add_patch(PathPatch(path, facecolor=fill, edgecolor=stroke, linewidth=lw * 0.72, joinstyle="miter", zorder=z))
 
-    def rect(self, x, y, w, h, r=0, ends="all", **kw):
-        self.shape(rounded(x, y, w, h, 0, ends), **kw)      # square corners throughout, as on the notes page
+    def rect(self, x, y, w, h, **kw):
+        self.shape(rounded(x, y, w, h, 0), **kw)      # square corners throughout
 
     def line(self, x1, y1, x2, y2, color=None, lw=1):
         # gridlines (no colour given) sit under the marks; ticks and crosses sit on top of them
@@ -135,20 +122,20 @@ class Canvas:
     def dot(self, x, y, r, fill="none", stroke="none", lw=0):
         self.shape(rounded(x - r, y - r, 2 * r, 2 * r, 0), fill=fill, stroke=stroke, lw=lw)      # a small square, not a circle
 
-    def text(self, x, y, s, size=11, color=None, weight="regular", ha="left", va="baseline", pix=False):
+    def text(self, x, y, s, size=11, color=None, weight="regular", ha="left", pix=False):
         end = x + (self.width(s, size) if ha == "left" else self.width(s, size) / 2 if ha == "center" else 0)
         if end > W - 8:
             OVERFLOW.append(f"{s[:40]!r} ends at {end:.0f}")
         family = PIX if pix else MEDIUM if weight == "medium" else MONO      # the medium weight is a face of its own
-        return self.ax.text(x, y, s, fontsize=size * 0.72, color=color or self.t["ink"], ha=ha, va=va, zorder=4, fontfamily=family)
+        return self.ax.text(x, y, s, fontsize=size * 0.72, color=color or self.t["ink"], ha=ha, va="baseline", zorder=4, fontfamily=family)
 
     def width(self, s, size):
         return len(s) * size * 0.6          # both faces are monospaced: every character is 0.6 of the size wide
 
-    def amber(self, x, y, w, h, filled=True, ends="all"):
-        """A mark in the accent colour. On cream, amber alone is too faint to carry a shape, so it gets the
-        outline the notes page gives it."""
-        self.rect(x, y, w, h, ends=ends, fill=self.t["clay"] if filled else "none", stroke=self.t["outline"] if filled else self.t["clay"], lw=1 if filled else 1.6)
+    def amber(self, x, y, w, h, filled=True):
+        """A mark in the accent colour. On cream, amber alone is too faint to carry a shape, so it gets an
+        outline."""
+        self.rect(x, y, w, h, fill=self.t["clay"] if filled else "none", stroke=self.t["outline"] if filled else self.t["clay"], lw=1 if filled else 1.6)
 
     def legend(self, y, items, x=22, size=8.2, gap=18):
         """items: (kind, words). Kinds: met, missed, fixed, cross, empty, outline, line."""
@@ -171,7 +158,7 @@ class Canvas:
             x += 16 + self.width(words, size) + gap
 
     def label(self, x, y, s, size=8.5, color=None, ha="left"):
-        """A small label in capitals in the pixel face, like the labels of the notes page."""
+        """A small label in capitals in the pixel face."""
         return self.text(x, y, s.upper(), size=size, color=color or self.t["muted"], ha=ha, pix=True)
 
     def cross(self, x, y, d, color, lw=1.6):
@@ -179,7 +166,7 @@ class Canvas:
 
     def head(self, title, sub):
         self.text(22, 36, title, size=14.5, color=self.t["edge"], pix=True)
-        for i, s in enumerate(sub if isinstance(sub, list) else [sub]):
+        for i, s in enumerate(sub):
             self.text(22, 56 + i * 15, s, size=9.6, color=self.t["ink"])
 
     def foot(self, lines):
@@ -194,10 +181,6 @@ class Canvas:
             self.fig.savefig(Path(png) / f"{name}-{theme}.png", transparent=False, dpi=220,
                              facecolor=self.t["page"])
         plt.close(self.fig)
-
-
-def frac(pair):
-    return pair[0] / pair[1] if pair[1] else 0
 
 
 # ---------------------------------------------------------------- chart 1: criteria by week
@@ -397,49 +380,29 @@ def table_bars():
     return "\n".join(out)
 
 
-def table_scenarios():
-    out = []
-    for g in DATA["scenario_groups"]:
-        out.append(f"#### {g['title']}\n")
-        out.append(f"{g['model']}, plugin {g['plugin']}. {g['size'][0].upper() + g['size'][1:]}.\n")
-        if g.get("both_models"):
-            out += ["| Scenario | Sonnet | Haiku | What happened |", "|---|---|---|---|"]
-            for it in g["items"]:
-                out.append(f"| {it['name']} | {WORD[it['s']]} | {WORD[it.get('haiku', it['s'])]} | {it['detail']} |")
-        else:
-            out += ["| Scenario | Result | What happened |", "|---|---|---|"]
-            for it in g["items"]:
-                out.append(f"| {it['name']} | {WORD[it['s']]} | {it['detail']} |")
-        out.append("")
-    return "\n".join(out).rstrip()
-
-
-def table_week5():
-    out = ["| What the work asked for | Sonnet | Haiku | What happened |", "|---|---|---|---|"]
-    for it in DATA["week5"]["items"]:
-        out.append(f"| {it['name']} | {WORD[it['s']]} | {WORD[it.get('haiku', it['s'])]} | {it['detail']} |")
+def items_table(first, items, both=False):
+    out = [f"| {first} | {'Sonnet | Haiku' if both else 'Result'} | What happened |", "|---" * (4 if both else 3) + "|"]
+    for it in items:
+        haiku = f" {WORD[it.get('haiku', it['s'])]} |" if both else ""
+        out.append(f"| {it['name']} | {WORD[it['s']]} |{haiku} {it['detail']} |")
     return "\n".join(out)
+
+
+def rows_table(header, rows):
+    return "\n".join([header, "|---" * len(rows[0]) + "|"] + ["| " + " | ".join(row) + " |" for row in rows])
+
+
+def table_scenarios():
+    return "\n\n".join(f"#### {g['title']}\n\n{g['model']}, plugin {g['plugin']}. {g['size'][0].upper() + g['size'][1:]}.\n\n"
+                       + items_table("Scenario", g["items"], g.get("both_models")) for g in DATA["scenario_groups"])
 
 
 def table_steer():
-    out = ["| Over the week | Sonnet 5.5, long rules and a line on every prompt | Sonnet 5.5, short rules and a line only when the hook saw something | Opus 5.5, short rules |", "|---|---|---|---|"]
-    for row in DATA["steer"]["rows"]:
-        out.append("| " + " | ".join(row) + " |")
-    return "\n".join(out)
+    return rows_table("| Over the week | Sonnet 5.5, long rules and a line on every prompt | Sonnet 5.5, short rules and a line only when the hook saw something | Opus 5.5, short rules |", DATA["steer"]["rows"])
 
 
 def table_haiku():
-    out = ["| Week 5 on Claude Haiku 5.5 | Plugin 0.2.32 (round 24) | Plugin 0.2.42 (round 40) |", "|---|---|---|"]
-    for row in DATA["haiku_again"]["rows"]:
-        out.append("| " + " | ".join(row) + " |")
-    return "\n".join(out)
-
-
-def table_week6():
-    out = ["| What the work asked for | Result | What happened |", "|---|---|---|"]
-    for it in DATA["week6"]["items"]:
-        out.append(f"| {it['name']} | {WORD[it['s']]} | {it['detail']} |")
-    return "\n".join(out)
+    return rows_table("| Week 5 on Claude Haiku 5.5 | Plugin 0.2.32 (round 24) | Plugin 0.2.42 (round 40) |", DATA["haiku_again"]["rows"])
 
 
 def table_coverage():
@@ -461,19 +424,17 @@ def bullets_not_tested():
 
 
 BLOCKS = {"criteria": table_criteria, "weeks": table_weeks, "bars": table_bars, "scenarios": table_scenarios,
-          "tests": table_tests, "not-tested": bullets_not_tested, "week5": table_week5, "week6": table_week6, "steer": table_steer, "haiku": table_haiku, "coverage": table_coverage}
+          "tests": table_tests, "not-tested": bullets_not_tested, "week5": lambda: items_table("What the work asked for", DATA["week5"]["items"], both=True),
+          "week6": lambda: items_table("What the work asked for", DATA["week6"]["items"]), "steer": table_steer, "haiku": table_haiku, "coverage": table_coverage}
 
 
 def refresh_readme():
     p = HERE / "README.md"
-    if not p.exists():
-        return
     s = p.read_text()
     for name, fn in BLOCKS.items():
         pat = re.compile(rf"(<!-- generated:{name} -->\n).*?(<!-- /generated:{name} -->)", re.S)
         if not pat.search(s):
-            print(f"README.md has no block for {name}")
-            continue
+            sys.exit(f"README.md has no block for {name}")
         s = pat.sub(lambda m: m.group(1) + fn() + "\n" + m.group(2), s)
     p.write_text(s)
 

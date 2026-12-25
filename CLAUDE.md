@@ -10,6 +10,12 @@ improves it, adds to it and prunes it, without being asked for each step.
 `claude plugin update self-improve`, and check that the installed version is the released one. If the plugin does something
 wrong or annoying in daily work, add it to `dev/IMPROVEMENTS.md` with what happened.
 
+## While the list has work
+
+- Keep independent rows of `dev/IMPROVEMENTS.md` moving in parallel, each agent in its own worktree, without being asked again. After a
+  pause or a usage limit, pick up where it stopped. Stop when every row is done or waits for the owner, and say which.
+- Wait for GitHub's checks with `python3 dev/ci.py` in the background, not with a `gh run` loop of your own.
+
 ## Claude may do alone
 
 - Merge to `main` and push it, never by force.
