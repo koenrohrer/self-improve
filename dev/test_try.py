@@ -146,7 +146,8 @@ def large(*steps, slow=False, many=False, unread=False, ran=RUN, tracked=False, 
         (b.proj / "data/old.bin").unlink(); git(b.proj, "commit", "-qam", "gone")
     e = {"SELF_IMPROVE_TRY_KB": "300"}
     if not clone: shim = b.root / "shim"; shim.mkdir(); (shim / "mount").write_bytes(b"#!/bin/sh\n"); (shim / "mount").chmod(0o755); e["PATH"] = str(shim) + os.pathsep + os.environ["PATH"]
-    if slow: (shim / "tar").write_bytes(b"#!/bin/sh\nsleep 20\n"); (shim / "tar").chmod(0o755); e["SELF_IMPROVE_TRY_SECS"] = "1"
+    if slow and NT: e["SELF_IMPROVE_TRY_SECS"] = "0"      # Git Bash looks for its own tar before the one in PATH
+    elif slow: (shim / "tar").write_bytes(b"#!/bin/sh\nsleep 20\n"); (shim / "tar").chmod(0o755); e["SELF_IMPROVE_TRY_SECS"] = "1"
     if many: (shim / "find").write_bytes(b'#!/bin/sh\n[ $# = 1 ] || exec /usr/bin/find "$@"\nyes | head -n 200001\n'); (shim / "find").chmod(0o755)
     if unread: (b.proj / "data/shut.csv").write_text("1\n"); (b.proj / "data/shut.csv").chmod(0)
     was = b.state(), {f: (f.stat().st_mtime_ns, f.stat().st_size) for f in b.proj.rglob("*") if f.is_file()}; b.draft(list(steps)); b.out = b.run(*W, *more, env=e); b.env = e
@@ -156,8 +157,8 @@ b = large(*GOOD, tracked=True, history=True); ok("one with a long history too, a
 b = large("Look: `git status --short` prints nothing.", "Then `test -z \"$(git status --porcelain)\"`", tracked=True, ran=[*RUN, "test -z \"$(git status --porcelain)\""]); ok("a tracked file that was left out is not taken for deleted", b.out.startswith("Saved:") and "Not tried" not in b.out, b.out + b.err)
 b = large("Read it: `cat data/big.bin | wc -c`", ran=["cat data/big.bin | wc -c"]); ok("a step that only failed for want of a part is not called broken", b.out.startswith("Saved:"), b.out + b.err)
 b = large("Copy it: `cp data/big.bin data/b2.bin`", ran=["cp data/big.bin data/b2.bin"]); there = shutil.which("bwrap"); ok("nor one that needs the file itself, and the skill says so", b.out.startswith("Saved:") and (there or "a part of the project, which is over 500 MB, was not in the copy" in b.out and "was not in the copy" in b.kept()), b.out + b.err)
-b = large(*GOOD, slow=True); ok("a copy that takes too long is given up: the skill is kept, says so, and nothing is left", b.out.startswith("Saved:") and "its copy took over 1 seconds" in b.out and "its copy took over 1 seconds" in b.kept() and not b.left(), b.out + b.err + str(b.left()))
-b = large(*GOOD, many=True); ok("so is one of over 200,000 files", b.out.startswith("Saved:") and "over 200,000 files" in b.out and not b.left(), b.out + b.err + str(b.left()))
+b = large(*GOOD, slow=True); ok("a copy that takes too long is given up: the skill is kept, says so, and nothing is left", b.out.startswith("Saved:") and (late := f"its copy took over {int(not NT)} seconds") in b.out and late in b.kept() and not b.left(), b.out + b.err + str(b.left()))
+if not NT: b = large(*GOOD, many=True); ok("so is one of over 200,000 files", b.out.startswith("Saved:") and "over 200,000 files" in b.out and not b.left(), b.out + b.err + str(b.left()))
 if os.name != "nt" and os.getuid():
     for clone in (False, True): b = large("Read it: `cat data/shut.csv`", unread=True, clone=clone, ran=["cat data/shut.csv"]); ok("a file that could not be copied is a part that is missing" + ", in a clone" * clone, b.out.startswith("Saved:") and "was not in the copy" in b.out, b.out + b.err)
 b = large("Check: `make chekc`"); ok("a command that is not what was run is broken in a large project too", b.out.startswith("Broken: step 1 is not what worked") and not b.kept(), b.out)
@@ -210,7 +211,7 @@ ok("an input stands for no script behind such a name", [inner('try_arg "$1"; ech
 ok("it only reads where the bare name does", inner('for x in "$@"; do try_looks "$x"; printf $?; done', "git.exe log --oneline", "ls -l 'dist/a.exe' | GREP.EXE x", "bin/git.exe log", "git.exe log --output=x", '"/x/git.exe" log') == "00111")
 # tried without a sandbox on a Linux that could have one: said once, with how to get it, and nothing where the user can do nothing
 def linux(bwrap=None, **kernel):      # what is said, with a made-up /proc/sys and a bwrap that works (0), does not (1) or is not there
-    d = Path(tempfile.mkdtemp(dir=b.root)); (d / "bin").mkdir(); [((d / k.replace("__", "/")).parent.mkdir(parents=True, exist_ok=True), (d / k.replace("__", "/")).write_text(f"{v}\n")) for k, v in kernel.items()]
+    d = Path(tempfile.mkdtemp(dir=b.root)); (d / "bin").mkdir(); [((d / k.replace("__", "/")).parent.mkdir(parents=True, exist_ok=True), (d / k.replace("__", "/")).write_bytes(f"{v}\n".encode())) for k, v in kernel.items()]
     if bwrap is not None: (d / "bin/bwrap").write_bytes(f"#!/bin/sh\nexit {bwrap}\n".encode()); (d / "bin/bwrap").chmod(0o755)
     return inner('OSTYPE=linux-gnu; BOX=(); PATH="$2"; try_unboxed "$1"', d.as_posix(), (d / "bin").as_posix())
 UB = {"kernel__apparmor_restrict_unprivileged_userns": 1, "user__max_user_namespaces": 9999}

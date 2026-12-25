@@ -465,7 +465,14 @@ function Invoke-Try {      # try-skill NAME [--with input=value]... [--next] [--
   if (@(Get-ChildItem -LiteralPath $draft -Recurse -Force | Where-Object { $_.LinkType -cin 'Junction', 'SymbolicLink' }).Count) { return 'Not tried: the draft has a link in it. Put the file itself there.' }
   $draft = (Get-Item -LiteralPath $draft -Force).FullName; $sum = Try-Sum $draft; $lines = (Read-Note "$draft/SKILL.md").lines; $d = Try-Steps $lines; $old = $null
   if ([IO.File]::Exists($TRY.state)) { try { $old = [IO.File]::ReadAllText($TRY.state) | ConvertFrom-Json } catch { } }
-  if ($okd -and $old -and $old.at -ceq 'done' -and $old.sum -ceq $sum) { return Try-Keep $draft @($old.notes | Where-Object { $_ }) }      # tried before, shown, and agreed to
+  if ($okd -and $old -and $old.at -ceq 'done' -and $old.sum -ceq $sum) {
+    if ((Setting 'mode' 'auto') -ceq 'ask') {
+      if (-not $sid) { return 'Not saved: run it again with --session and the id of this session.' }
+      if ([string]$old.seen -cnotmatch '\A([A-Za-z0-9_-]+) ([0-9]{1,15})\z' -or $Matches[1] -cne $sid) { return "Not saved: this draft was not shown in this session. Run it again without --ok, show its text, and wait for the user's yes." }
+      if (-not (Ok-Kept $sid ([long]$Matches[2]) $name)) { return "Not saved: $script:WHY" }
+    }
+    return Try-Keep $draft @($old.notes | Where-Object { $_ })      # tried before, shown, and agreed to
+  }
   if ($next) {
     if (-not $old -or $old.at -ceq 'done' -or $old.sum -cne $sum -or $old.dir -cnotmatch '/si-try\.[0-9a-f]{6}$' -or -not [IO.Directory]::Exists("$($old.dir)/copy")) { return 'Not tried: there is no try of this draft to go on with, or the draft was changed since. Start again without --next.' }
     $at = [int]$old.at; $hand = $at; $TRY.dir = $old.dir; $TRY.cwd = $old.cwd; $TRY.gone = @($old.gone | Where-Object { $_ }); $TRY.part = [bool]$old.part; $given = @($old.given | Where-Object { $_ }); $notes = @($old.notes | Where-Object { $_ })
@@ -494,7 +501,9 @@ function Invoke-Try {      # try-skill NAME [--with input=value]... [--next] [--
       Try-Copy $top
     } catch { Try-Clean $TRY.dir; $TRY.dir = ''; $notes = @("none of its steps: $(if ($_.FullyQualifiedErrorId -ceq $_.Exception.Message) { $_.Exception.Message } else { 'the copy could not be made' })"); $at = $d.steps.Count }
   }
-  $save = { param($n) [IO.File]::WriteAllText($TRY.state, (@{ at = "$n"; sum = $sum; dir = $TRY.dir; cwd = $TRY.cwd; gone = @($TRY.gone); part = $TRY.part; given = @($given); notes = @($notes) } | ConvertTo-Json -Depth 3), $UTF8) }
+  $seen = "$sid 0"      # how long the record of the session is when the draft is shown: only what comes behind it is an answer
+  if ($sid -and [IO.Directory]::Exists("$H/.claude/projects")) { foreach ($x in [IO.Directory]::GetDirectories("$H/.claude/projects")) { if ([IO.File]::Exists("$x/$sid.jsonl")) { $seen = "$sid $((New-Object IO.FileInfo("$x/$sid.jsonl")).Length)"; break } } }
+  $save = { param($n) [IO.File]::WriteAllText($TRY.state, (@{ at = "$n"; sum = $sum; dir = $TRY.dir; cwd = $TRY.cwd; gone = @($TRY.gone); part = $TRY.part; given = @($given); notes = @($notes); seen = $seen } | ConvertTo-Json -Depth 3), $UTF8) }
   $changed = $next; $B = '(^|[^A-Za-z])'
   $verb = $B + '([Ss]et|[Ee]dit|[Cc]hange|[Ww]rite|[Aa]dd|[Aa]ppend|[Uu]pdate|[Mm]ove|[Rr]ename|[Cc]opy|[Bb]ump|[Pp]ut|[Rr]eplace|[Rr]emove|[Cc]reate|[Ff]ill|[Ii]nsert|[Rr]aise)([^A-Za-z]|$)'; $tell = '^(Tell|Ask|Check|Confirm|Stop|Look|Before|Report|Say)([^A-Za-z]|$)'; $how = '(:|[Rr]un|[Ww]ith|[Uu]se|[Uu]sing|[Bb]y|[Vv]ia)\s*$'
   try {
@@ -515,7 +524,8 @@ function Invoke-Try {      # try-skill NAME [--with input=value]... [--next] [--
           $miss = Try-Known $all $ran; if ($miss) { $miss = Try-Known (Try-Rows (Try-Mask $k)) $ran }      # as the session ran it, value and all, or with another value
           if ($miss) {
             $first = ($miss -split '\s')[0]; $was = @($ran.rows | Where-Object { $_.text.Length -lt 200 -and $_.text.StartsWith($first, [StringComparison]::OrdinalIgnoreCase) } | ForEach-Object { $_.text })[-1]
-            $bad = "step $($n + 1) is not what worked: in this session `"$($miss.Replace($TRY_IN, '<...>').Replace($TRY_OWN, "~/.claude/skills/$name/"))`" was not run, or it failed, so it was not tried. $(if ($was) { "What worked was `"$was`". " })Write the command as it worked"; break
+            $miss = $miss.Replace($TRY_IN, '<...>').Replace($TRY_OWN, "~/.claude/skills/$name/"); if ($was) { $was = "What worked was `"$was`". " }      # put together first: PowerShell cannot read quotes inside quotes inside quotes
+            $bad = "step $($n + 1) is not what worked: in this session `"$miss`" was not run, or it failed, so it was not tried. ${was}Write the command as it worked"; break
           }
         }
         $r = $null; $no = ''; $said = ''

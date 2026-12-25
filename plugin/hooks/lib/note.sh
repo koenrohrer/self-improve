@@ -230,7 +230,7 @@ mode_note() {
       note_unlock; return 0
     fi
     clean_id "${CLAUDE_CODE_SESSION_ID:-$sid}"; line="$ID"
-    if [ "$mode" = ask ] && [ -n "$replace" ] && ! own_line "${cur[$k]}" && ! { own_talk "$line" && own_wants "${cur[$k]}" "$topic"; }; then      # a line Claude found needs no answer of its own, but the new one is a new fact, unless the user asks for the change
+    if [ "$mode" = ask ] && [ -n "$replace" ] && ! own_line "${cur[$k]}" && ! { own_talk "$line" && own_clear && own_wants "${cur[$k]}" "$topic"; }; then      # a line Claude found needs no answer of its own, but the new one is a new fact, unless the user asks for the change
       local why="" WHY OK_OLD OK_JUST OK_YES OK_N OK_TALK OK_SAID OK_MSG
       [ -z "$line" ] || ok_read "$line"
       for i in "${!facts[@]}"; do ok_given "${facts[$i]}" "$line" || { why="$WHY"; break; }; done

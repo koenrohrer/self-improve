@@ -491,7 +491,7 @@ function Invoke-Prompt {      # the fixed reminder: what the bash script finds o
 }
 
 try {
-  if ($cmd -cin 'note', 'undo', 'own-edit') { . "$PSScriptRoot/own.ps1" }
+  if ($cmd -cin 'note', 'undo', 'own-edit', 'try-skill') { . "$PSScriptRoot/own.ps1" }
   if ($cmd -cin 'note', 'undo', 'session-start', 'page-refresh', 'track', 'checked') { . "$PSScriptRoot/track.ps1" }
   switch -CaseSensitive ($cmd) {
     'rules' { Say ([IO.File]::ReadAllText("$ROOT/context/standing-rules.md")) }

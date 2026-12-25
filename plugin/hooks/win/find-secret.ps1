@@ -164,32 +164,36 @@ function Unwrap([string]$t) {      # the text, and under it once more each gener
 $RNamed = Rx 'pass|pwd|secret|token|key|credential|auth|verifier|salt|nonce|seed|(^|[^a-z])(pw|pat)' -i
 $RBehindSep = Rx '([:=][ \t\n\r\f\v]{0,2}|[ \t\n\r\f\v]is[ \t\n\r\f\v])\z'; $RBehindDash = Rx '[ \t\n\r\f\v]-[ \t\n\r\f\v]\z'; $RBehindName = Rx '(key|token|secret|password|passphrase|pwd)[ \t\n\r\f\v]\z' -i
 $RRound = Rx '^[ \t\n\r\f\v]?["''`]?([^ \t\n\r\f\v"''`,;)]*[0-9][^ \t\n\r\f\v"''`,;)]*)([ \t\n\r\f\v"''`,;)])'; $RHexOnly = Rx '^[0-9a-fA-F-]+\z'; $RBlank = Rx '^[ \t\n\r\f\v]?\z'
+$ROpens = Rx '(?:[:=][ \t\n\r\f\v]{0,2}|[ \t\n\r\f\v](?:is|-)[ \t\n\r\f\v]|(?i:key|token|secret|password|passphrase|pwd)[ \t\n\r\f\v])\((?:[ \t\n\r\f\v]?\()*(?=[ \t\n\r\f\v]?["''`]?([^ \t\n\r\f\v"''`,;()]*[0-9][^ \t\n\r\f\v"''`,;()]*)([ \t\n\r\f\v"''`,;)]))'      # the brackets that can open such a value, found in one go: a long log has very many
 function UnwrapRound([string]$t) {      # the same for a generated value that opens a round bracket behind ":", "=", "is", " - " or the name of a secret, as in the bash script
   if (-not $RNamed.IsMatch($t)) { return $t }
-  $out = New-Object Text.StringBuilder $t
-  $a = $t.Split('('); $c = $a[0]; $from = ''
-  for ($i = 1; $i -lt $a.Length; $i++) {
-    $b = $a[$i - 1]; $p = $a[$i]
-    if ($i -gt 1 -and $RBlank.IsMatch($b)) { }      # a bracket in a bracket stands where the outer one does
-    elseif ($RBehindSep.IsMatch($b)) { $from = 'sep' } elseif ($RBehindDash.IsMatch($b)) { $from = 'dash' } elseif ($RBehindName.IsMatch($b)) { $from = 'name' } else { $from = '' }
-    if ($from -and $p.Contains(')')) {
-      $x = $RRound.Match($p)
-      if ($x.Success) {
-        $v = $x.Groups[1].Value
-        $k = $c.LastIndexOf([char]10); $w = $c.Substring($k + 1); $y = ''      # w: its own line, y: the one before. A name further up says nothing about the value
-        if ($k -ge 0) { $y = $c.Substring(0, $k); $y = $y.Substring($y.LastIndexOf([char]10) + 1) }
-        $o = $w -creplace '[ \t\n\r\f\v]', ''
-        if ($o -cmatch '^(-|[Ii][Ss])?\z') { $w = $y + "`n" + $w } elseif ($o -cmatch '^-?([Ii]t|[Tt]his)is\z' -and $y.EndsWith(':', [StringComparison]::Ordinal)) { $w = $y; $from = 'label' }
-        if ($w.Length -gt 200) { $w = $w.Substring($w.Length - 200) }
-        if ($RNamed.IsMatch($w) -and (($from + $x.Groups[2].Value) -ceq 'sep)' -or -not $RHexOnly.IsMatch($v)) -and (Test-Generated $v '>')) {
-          if ($from -ceq 'dash') { $w = $w.Substring(0, $w.Length - 3) }
-          if ($from -cne 'sep') { $w += $(if ($w.EndsWith(':', [StringComparison]::Ordinal)) { ' ' } else { ': ' }) }
-          [void]$out.Append("`n" + $w + $v)
-        }
-      }
+  $out = New-Object Text.StringBuilder $t; $names = $RNamed.Matches($t); $j = 0; $skip = " `t`n`r`f`v(".ToCharArray()
+  foreach ($m in $ROpens.Matches($t)) {
+    # only a name on its own line or the one before counts, and the nearest one is the first to do so: most brackets of a long log are done with here
+    while ($j + 1 -lt $names.Count -and $names[$j + 1].Index -lt $m.Index + $m.Length) { $j++ }
+    $x = $names[$j]; if ($x.Index -ge $m.Index + $m.Length) { continue }
+    $k = $m.Index - $x.Index - $x.Length; if ($k -gt 600) { continue }
+    if ($k -gt 0) { $o = $t.Substring($x.Index + $x.Length, $k); $k = $o.IndexOf([char]10); if ($k -ge 0 -and $o.Substring($k).Trim($skip).Length -gt 8) { continue } }
+    $v = $m.Groups[1].Value; $at = $m.Index + $m.Length; $e = $t.IndexOfAny([char[]]'()', $at)
+    if ($e -lt 0 -or $t[$e] -ceq '(' -or -not (Test-Generated $v '>')) { continue }
+    $s = $x.Index; if ($s -and $t[$s] -ceq "`n") { $s++ }; if ($s) { $s = $t.LastIndexOf([char]10, $s - 1) + 1 }; $s = [Math]::Max($s, $at - 1000)      # from the line of that name on: only the last 200 letters count
+    $a = $t.Substring($s, $at - 1 - $s).Split('('); $c = $a[0]; $from = ''
+    for ($i = 1; $i -le $a.Length; $i++) {
+      $b = $a[$i - 1]
+      if ($i -gt 1 -and $RBlank.IsMatch($b)) { }      # a bracket in a bracket stands where the outer one does
+      elseif ($RBehindSep.IsMatch($b)) { $from = 'sep' } elseif ($RBehindDash.IsMatch($b)) { $from = 'dash' } elseif ($RBehindName.IsMatch($b)) { $from = 'name' } else { $from = '' }
+      if ($i -lt $a.Length -and (-not $from -or $a[$i].Trim(" `t`n`r`f`v".ToCharArray()) -cne '')) { $c += '(' + $a[$i] }
     }
-    if (-not $from -or $p.Trim(" `t`n`r`f`v".ToCharArray()) -cne '') { $c += '(' + $p }
-    if ($c.Length -gt 400) { $c = $c.Substring($c.Length - 200) }
+    if (-not $from) { continue }
+    $k = $c.LastIndexOf([char]10); $w = $c.Substring($k + 1); $y = ''      # w: its own line, y: the one before. A name further up says nothing about the value
+    if ($k -ge 0) { $y = $c.Substring(0, $k); $y = $y.Substring($y.LastIndexOf([char]10) + 1) }
+    $o = $w -creplace '[ \t\n\r\f\v]', ''
+    if ($o -cmatch '^(-|[Ii][Ss])?\z') { $w = $y + "`n" + $w } elseif ($o -cmatch '^-?([Ii]t|[Tt]his)is\z' -and $y.EndsWith(':', [StringComparison]::Ordinal)) { $w = $y; $from = 'label' }
+    if ($w.Length -gt 200) { $w = $w.Substring($w.Length - 200) }
+    if (-not $RNamed.IsMatch($w) -or (($from + $m.Groups[2].Value) -cne 'sep)' -and $RHexOnly.IsMatch($v))) { continue }
+    if ($from -ceq 'dash') { $w = $w.Substring(0, $w.Length - 3) }
+    if ($from -cne 'sep') { $w += $(if ($w.EndsWith(':', [StringComparison]::Ordinal)) { ' ' } else { ': ' }) }
+    [void]$out.Append("`n" + $w + $v)
   }
   return $out.ToString()
 }

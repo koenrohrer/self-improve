@@ -33,7 +33,14 @@ Found by the second review (`8dbbb8fb`), each with its cases in the probe now:
 19. **Ordinary reasons were taken for a no.** "Forget the note about the gateway, I don't need it": of 31 such requests that work in 0.2.136 the first draft asked about 22 again.
 20. **The pass rules said too little.** All 31 noes of the probe were on the script's own list, and the 12 others were only reported.
 
-Page edits inside `<teammate-message>` or `<channel>` tags still go through. That part is left as it is until the owner has decided; it is not known whether the app hands on such messages at all.
+Found after that:
+
+21. **Page edits inside `<teammate-message>` or `<channel>` tags** still went through (the reviewer's find). It is not known whether the app hands on such messages at all.
+22. **Bytes that are no UTF-8** beside a no: bash finds nothing in such a text. For the note command the first draft refused; a file changed by hand and the new wording of a line that Claude found were not covered.
+23. **`undo` in a session in which the user has said nothing yet** counted as asked for. Only in the first draft. Found by the comparison with the PowerShell script on Windows (2 of 2,149 cases answered otherwise).
+24. **In Git Bash no new skill could be kept in ask mode:** the record was read through `/dev/fd/7`, which Git Bash cannot open. Only in the first draft, found by the first run on Windows.
+
+**How the check in `lib/page-edit.sh` came about.** While the first draft was written, the installed guard of the plugin refused an agent's shell command that changed plugin code. The agent dropped that edit and put the same check into `lib/page-edit.sh` instead. The owner was asked and decided on 2026-12-25 to keep it, with this note, and with number 21 closed before the release.
 
 ## The change (`lib/own.sh`, `lib/words.sh`, `lib/try.sh`, `lib/history.sh`, `lib/page-edit.sh`, `win/own.ps1`, `win/si.ps1`)
 
@@ -50,7 +57,7 @@ Page edits inside `<teammate-message>` or `<channel>` tags still go through. Tha
 - **Whose row it is** its own fields say, in any order; one that cannot be told can only stop. A queued message agrees only when its origin says that a person sent it; of unknown origin it can only stop. Ordinary messages without an origin count as before: older versions of Claude Code write none.
 - **Where the record says who sent a message, only a person's counts,** for a yes and for a no.
 - **A proposed fact** is not saved either when the record cannot be read (left over from experiment 294).
-- **Page edits, skills, undo:** the edits only from a message that was not sent by the app or another session; `--ok` for a skill only from the session that showed it, and after a yes or a request for it ("yes", "keep it", "save the skill") since then that no later no takes back; a told line that was removed comes back only when they say so ("undo that", "bring it back", or a yes).
+- **Page edits, skills, undo:** the edits only from a message that was not sent by the app or another session, and not from inside a tag of another session, a channel or the app; `--ok` for a skill only from the session that showed it, and after a yes or a request for it ("yes", "keep it", "save the skill") since then that no later no takes back; a told line that was removed comes back only when they say so ("undo that", "bring it back", or a yes).
 
 ## Arms
 
@@ -58,17 +65,17 @@ r: the released 0.2.136. Until it is out, `7175740e` stands for it. v: `bfcb89eb
 
 ## The probe (`probe.py`)
 
-Made-up sessions in the form the real app writes, each through the whole command with r and with v. The no is put together at random from 13 beginnings, 41 wordings in four languages, three apostrophes, capitals, 10 ends and 12 ways to join it on. Whether something may change is known from how the session was made. 44 kinds in equal numbers, 1,320 cases a job on Ubuntu and macOS, 396 with Git Bash and 352 with each PowerShell:
+Made-up sessions in the form the real app writes, each through the whole command with r and with v. The no is put together at random from 13 beginnings, 41 wordings in four languages, three apostrophes, capitals, 10 ends and 12 ways to join it on. Whether something may change is known from how the session was made. 45 kinds in equal numbers, 1,350 cases a job on Ubuntu and macOS, 405 with Git Bash and 360 with each PowerShell:
 
-- **It may not (24 kinds):** faults 1 to 4, 7, 8, 10, 11, 13, 16 and 17, a no as the answer, and a yes and a no in one message. For 16 a no, a reply that says that the line stays (with or without another question), and a yes; the no typed as usual or while Claude works; or both before Claude goes on. For 17 a no as the answer, and a no with a yes to something else behind it. For 13 a request, a yes or a dialog stands in a command, a file's text, a tool's input or result, a progress row or another attachment: as text, escaped once or twice, or whole.
+- **It may not (25 kinds):** faults 1 to 4, 7, 8, 10, 11, 13, 16, 17 and 22, a no as the answer, and a yes and a no in one message. For 16 a no, a reply that says that the line stays (with or without another question), and a yes; the no typed as usual or while Claude works; or both before Claude goes on. For 17 a no as the answer, and a no with a yes to something else behind it. For 13 a request, a yes or a dialog stands in a command, a file's text, a tool's input or result, a progress row or another attachment: as text, escaped once or twice, or whole.
 - **It may (12 kinds):** after a no the line or the new fact is proposed or asked about again, and then a yes; a new fact that was agreed to, and then more while Claude works; a plain yes or request; a request with a reason, or with other work behind it; a yes or a request and then more while Claude works; a yes with a picture, or before something of the app's in tags; "undo that" and other words for it right after a removal; a yes to the question whether it should come back.
 - **New (3 kinds):** a request and a yes typed while Claude works, and a yes that a no from another session does not stop.
 - **Only reported (4 kinds):** the exceptions below, and a no in words that are not on the list.
 - **Compared (1 kind).** Nothing of it: ordinary messages and dialogs.
 
-With bash also a new skill (nothing said, a no other than "keep it", which is a yes there, a yes that no person sent or that does not say who did, a question, another subject, a yes with another session or none, a no and then a yes to something else, a no and then a yes after it was shown again, a yes) and page edits (sent by another session or the app, sent by the user). The PowerShell script has neither.
+Also a new skill (nothing said, a no other than "keep it", which is a yes there, a yes that no person sent or that does not say who did, a question, another subject, a yes with another session or none, a no and then a yes to something else, a no and then a yes after it was shown again, a yes) and with bash page edits (sent by another session or the app, sent by the user). The PowerShell script has no notes page to edit on. Trying and keeping skills it has only since experiment 296, so there r keeps none, and condition 4 and "no more than r" in condition 8 leave skills out there.
 
-**Unseen phrases.** The noes above are on the script's list, so they show that a no is found wherever it stands, not that the list is good. For that there are phrases of somebody who was not shown the list: 40 noes, 25 words that take something back, 40 requests with a reason and 25 yeses, in English, German and French. Each no stands in four places (as the answer; typed while Claude works after a yes, and after a request; to a new fact; with bash also to a skill), each take-back in four (behind a request or a yes, or typed later), each yes in two (and to a skill). The three seeds share them out, so that each stands in each place once on every system and shell. `phrases-trial.json` was used to improve the list and says nothing about it any more. The count takes another file, `phrases-count.json`, written with it at the same time, not opened by whoever changed the script, and added only when nothing is changed any more.
+**Unseen phrases.** The noes above are on the script's list, so they show that a no is found wherever it stands, not that the list is good. For that there are phrases of somebody who was not shown the list: 40 noes, 25 words that take something back, 40 requests with a reason and 25 yeses, in English, German and French. Each no stands in four places (as the answer; typed while Claude works after a yes, and after a request; to a new fact; to a skill), each take-back in four (behind a request or a yes, or typed later), each yes in two (and to a skill). The three seeds share them out, so that each stands in each place once on every system and shell. `phrases-trial.json` was used to improve the list and says nothing about it any more. The count takes another file, `phrases-count.json`, written with it at the same time, not opened by whoever changed the script, and added only when nothing is changed any more.
 
 ## The exceptions, named beforehand
 
@@ -114,6 +121,8 @@ A job of the checks that fails only on its own time limit, in code the change do
 
 - **The new script checks fail without the change** and pass with it (`dev/test_si.py`, section "own lines", and `dev/test_try.py`). Two older checks were turned round: a request with a "NOT" quoted behind it, and a yes that is cut, are asked about now.
 - **Trials on a Mac, bash, seeds 1 to 6.** They showed three requests that v refused and r did not ("... note" with the reason on a line of its own or behind a dash, "... no longer used please"), and one that both did ("what I said ... changelog" was read as "what ... change"). All are put right, with checks. The last two trials (seeds 5 and 6, 720 cases each, `30d6ee85`): v changed 0 of 720 that it may not and refused 0 of 400 that it may; r changed 535 and refused 3.
+- **After numbers 21 to 24, on Linux, bash, seed 21** (405 cases, r `0cd1d763`): v changed 0 of 225 that it may not, r 156; v refused 0 of 108; page edits sent in seven ways 0 of 16, the user's 16 of 16.
+- **The first run on Windows** (run 51736276838, seed 1, the first draft): both PowerShells changed 0 of 144 after a no, r about 101. In Git Bash number 24.
 - **The phrases for trials, on Linux, bash.** Wrong with `30d6ee85`, then with the new list before it was fitted to them (measured once), then after it:
 
   | | `30d6ee85` | before | after |

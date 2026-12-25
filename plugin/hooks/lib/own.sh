@@ -75,19 +75,23 @@ b
 }
 s/.*/"refused"/'      # "queued": typed while Claude works, only the words; "unsure": the same, but it does not say that a person sent it. What cannot be told can only stop
 OWN_KIND="${OWN_KIND//F/$OWN_F}"
+own_grep() {  # own_grep FILE [FROM]: the rows of a record that count, from byte FROM on. 1: none. Not "exec 7< <(tail ...)": Git Bash cannot open /dev/fd/7
+  local r IFS=' '; set -- "${2:-}" "$1" -e '"type":"user"' -e '"type":"queued_command"' -e '"role":"assistant".*"type":"text"'
+  [ -n "$1" ] || { grep -ah "${@:3}" -- "$2"; return; }
+  tail -c "+$1" "$2" | grep -ah "${@:3}"; r="${PIPESTATUS[*]}"
+  [ "${r% *}" = 0 ] || return 2; return "${r#* }"
+}
 own_talk() {  # own_talk SESSION [LATE [FROM]]: reads its record, from byte FROM on, and goes through it with own_turns; 1 without a record, 2 when it cannot be read to its end: then what was read so far is no answer
-  local f from
+  local f
   for f in "$D"/projects/*/"$1".jsonl; do [ -f "$f" ] && break; done
-  from="$f"; [ -f "$f" ] || { for f in "$D"/projects "$D"/projects/*/; do [ ! -d "$f" ] || { [ -r "$f" ] && [ -x "$f" ]; } || return 2; done; return 1; }
+  [ -f "$f" ] || { for f in "$D"/projects "$D"/projects/*/; do [ ! -d "$f" ] || { [ -r "$f" ] && [ -x "$f" ]; } || return 2; done; return 1; }
   # api-request-blob: newer records keep copies of earlier messages in between; an old reply would pass for the latest one
   # LC_ALL=C: a row is cut by bytes, and with a language set sed ends at half a letter and =~ finds nothing in a row that has one.
   # The size of the record stands in front and, when every step went well, at the end: grep's 1 only means that nothing was found
   local IFS=$'\n' n; local -x LC_ALL=C; set -f
-  { if [ -n "${3:-}" ]; then exec 7< <(tail -c "+$3" "$f"); from=/dev/fd/7; fi
-    OWN_ROWS=($(wc -c < "$f"
-    grep -ah -e '"type":"user"' -e '"type":"queued_command"' -e '"role":"assistant".*"type":"text"' -- "$from" | sed -E "$OWN_SKIP$OWN_KIND" | sed -e '/"type":"base64"/s/"data":"[A-Za-z0-9+/=]*"/"data":""/g' -e '/^"[a-z]*"/b' -e '/"toolUseResult":.*"toolUseResult":/!{' -e '/"toolUseResult":{"questions"/{s/.*\("toolUseResult":{"questions"\)/\1/;b' -e '}' -e '}' -e "$OWN_SAID" | tail -n 300 | cut -c1-20000
+  { OWN_ROWS=($(wc -c < "$f"
+    own_grep "$f" "${3:-}" | sed -E "$OWN_SKIP$OWN_KIND" | sed -e '/"type":"base64"/s/"data":"[A-Za-z0-9+/=]*"/"data":""/g' -e '/^"[a-z]*"/b' -e '/"toolUseResult":.*"toolUseResult":/!{' -e '/"toolUseResult":{"questions"/{s/.*\("toolUseResult":{"questions"\)/\1/;b' -e '}' -e '}' -e "$OWN_SAID" | tail -n 300 | cut -c1-20000
     [[ ${PIPESTATUS[*]} =~ ^[01](.0)+$ ]] && wc -c < "$f")); } 2>/dev/null      # into an array: from a pipe bash reads one byte at a time
-  [ -z "${3:-}" ] || exec 7<&-
   set +f; IFS=$' \t\n'; n=$((${#OWN_ROWS[@]} - 1))
   [ "$n" -gt 0 ] && [[ ${OWN_ROWS[0]}${OWN_ROWS[n]} != *[!0-9\ ]* ]] && [ "${OWN_ROWS[n]}" -ge "${OWN_ROWS[0]}" ] || return 2
   unset "OWN_ROWS[0]" "OWN_ROWS[n]"
@@ -170,7 +174,7 @@ own_uses() {  # own_uses TEXT N, after own_kw: does TEXT (from own_plain) use N 
 own_names() { local KW=() N; own_kw "$2" "$3"; own_plain "$1"; own_uses "$N" "${4:-1}"; }      # own_names TEXT LINE FILE [N]
 own_request() {  # own_request LINE FILE [undo|back [ID]]: does the user's latest message itself ask for LINE to be changed, removed or taken back? "back": for one that was removed to come back
   local m="${TK_LAST:0:2000}" bare=1 r=1 l id="" last="" page="" rest="" at=+ REST
-  [ -z "$TK_NOTE" ] || return 1      # with a note beside it, it is judged as an answer
+  [ -z "$TK_NOTE" ] && [ -n "$m" ] || return 1      # with a note beside it, it is judged as an answer; without a message there is no request
   local verb='(remove|delete|drop|correct|update|change|replace|reword|fix|forget|undo|revert)' no='(not|never|cannot|without|if|unless|whether|why|how|what|explain|nobody|stop|avoid|(do|does|did|wo|would|should|could|ca|is|was)n[^a-z ]{0,3}t)'
   local ask='^[[:space:]]*((and|but|so|hey|wait)[,[:space:]]+)?(why|when|who|how|what|which|where|did|do|does|have|has|had|was|were|is|are|should|shall)[[:space:]]' S='[[:space:]]+' it back='^$' named='^$'
   if [ "${3:-}" = back ]; then at=-; verb="${verb%)}|restore|bring|put|get|take|give)"; it="(that|it|this|(the|that|this|my)$S(last$S)?(one|change|note|line|removal|deletion|edit))"
@@ -219,6 +223,7 @@ own_tie() {  # own_tie LINE FILE: of a dialog with several questions, TIE = the 
   done
   [ -z "$tie" ] || TIE="${tie//[\[\]]/ }"; [ "$at" = 0 ] || [ -n "$TK_NOTE" ] || TIE_NO="${no//[\[\]]/ }"
 }
+own_clear() { [[ $TK_LAST$TK_PICK$TK_NOTE$TK_LATE =~ ^.*$ ]]; }      # false with bytes that are no letters: =~ would not see a no there
 own_asked() {  # own_asked ANSWER SESSION LINE FILE [undo|back ID] -> true when the user has agreed to a change of LINE; otherwise WHY says what is missing
   local said N w aye='(yes|yep|yeah|yup|ok|okay|sure|ja|oui|si|agreed|go ahead|do it|do that|please (do|change|replace|remove|delete|update))' sid="${CLAUDE_CODE_SESSION_ID:-$2}" ask='End your reply with a Proposed: line that gives the old text and the new one, say what speaks for it, and wait. After their yes run the command again with --answer "<their words>".'
   own_plain "$1"; said="$N"; WHY="They have not been asked. $ask"
@@ -226,7 +231,7 @@ own_asked() {  # own_asked ANSWER SESSION LINE FILE [undo|back ID] -> true when 
   clean_id "$sid"; sid="$ID"
   [ -n "$sid" ] || { WHY="Run it again with --session and the id of this session."; return 1; }
   own_talk "$sid"; w=$?
-  [ "$w" != 2 ] && [[ $TK_LAST$TK_PICK$TK_NOTE$TK_LATE =~ ^.*$ ]] || { WHY="$OWN_UNREAD"; return 1; }      # nor with bytes that are no letters: =~ would not see a no there
+  [ "$w" != 2 ] && own_clear || { WHY="$OWN_UNREAD"; return 1; }
   if [ "$w" = 1 ]; then
     [ -e "$SI/fails/$sid.at" ] || { WHY="No session with the id $sid is known here. Run it again with --session and the id of this session."; return 1; }
     [ -n "${said// /}" ]; return
@@ -562,7 +567,7 @@ mode_own_edit() {  # mode_own_edit SECONDS-GONE, the hook's JSON in INPUT: print
       own_late && return 0
       N="$line"; [ "$q" = 0 ] || own_straight "$line" '"'
       own_has "$text" "$N" && continue
-      [ -n "$no" ] || { no=1; [ -n "$sid" ] && own_talk "$sid" && no=0; }
+      [ -n "$no" ] || { no=1; [ -n "$sid" ] && own_talk "$sid" && own_clear && no=0; }
       [ "$no" = 0 ] && own_wants "$line" "${name%.md}" || { lost="$line"; break 2; }
     done
   done

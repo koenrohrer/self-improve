@@ -63,7 +63,7 @@ function Own-Kind([string]$l) {      # whose row it is, by its own fields, as OW
   if ($l -cmatch "\A\{$O_F`"type`":`"") { return '' }
   if ($l.Contains('"role":"assistant"')) { return 'assistant' }; return 'refused'
 }
-function Own-Talk([string]$sid, [bool]$late = $false) {      # reads the record, and goes through it with Own-Turns; false without one, and with TkBad when it cannot be read to its end: then what was read so far is no answer
+function Own-Talk([string]$sid, [bool]$late = $false, [long]$from = 0) {      # reads the record, from byte FROM on, and goes through it with Own-Turns; false without one, and with TkBad when it cannot be read to its end: then what was read so far is no answer
   $script:TkBad = $true; $script:TkRows = @(); $f = ''
   try { $dirs = @()
   if ([IO.Directory]::Exists("$H/.claude/projects")) {
@@ -71,7 +71,7 @@ function Own-Talk([string]$sid, [bool]$late = $false) {      # reads the record,
     foreach ($d in $dirs) { if ([IO.File]::Exists("$d/$sid.jsonl")) { $f = "$d/$sid.jsonl"; break } }
   }
   if (-not $f) { foreach ($d in $dirs) { [void][IO.Directory]::GetFiles($d, "$sid.jsonl") }; $script:TkBad = $false; return $false }      # a folder that cannot be opened is an error here
-  $rows = New-Object Collections.Generic.Queue[string]; $s = New-Object IO.FileStream($f, 'Open', 'Read', 'ReadWrite, Delete'); $size = $s.Length; $r = New-Object IO.StreamReader($s, (New-Object Text.UTF8Encoding($false)))      # Claude Code may be writing to it
+  $rows = New-Object Collections.Generic.Queue[string]; $s = New-Object IO.FileStream($f, 'Open', 'Read', 'ReadWrite, Delete'); $size = $s.Length; [void]$s.Seek($from, 'Begin'); $r = New-Object IO.StreamReader($s, (New-Object Text.UTF8Encoding($false)))      # Claude Code may be writing to it
   try {
     while ($null -ne ($l = $r.ReadLine())) {
       $u = $l.Contains('"type":"queued_command"'); $k = if ($u -or $l.Contains('"type":"user"')) { 0 } else { $l.IndexOf('"role":"assistant"', [StringComparison]::Ordinal) }
@@ -382,6 +382,29 @@ function Ok-Words { return (Own-No).Replace('|keep|keeping|', '|').Replace('|sta
 function Ok-No([string]$t) {      # does it say no to saving something? "keep it" is a yes here, "drop it" a no
   $n = Own-Plain $t; foreach ($w in ' no problem ', ' no worries ', ' no objection ', ' no objections ', ' why not ') { $k = $n.IndexOf($w, [StringComparison]::Ordinal); if ($k -ge 0) { $n = $n.Substring(0, $k) + ' ' + $n.Substring($k + $w.Length) } }
   return (Own-Regex " ($(Ok-Words)|$(Own-Word 'OWN_BACK')|(drop|discard|delete|remove|trash|bin|throw) (it|that|this|the (skill|draft|note))|keep it (out|as a draft)|(it|that|this) (is|was|does|did)n( t|t)) ").IsMatch($n)
+}
+function Ok-Kept([string]$sid, [long]$size, [string]$name) {      # for a new skill (try.ps1): since the record had SIZE bytes, has the user said yes to it, and no no since? See ok_kept and ok_turn in own.sh. Otherwise WHY
+  $script:WHY = "The user has not agreed to this skill since it was shown. Show its text, end your reply with `"Proposed: new skill $name`", wait, and run this again with --ok after their yes."
+  if (-not (Own-Talk $sid $false $size)) {
+    if ($script:TkBad) { $script:WHY = Shared 'OWN_UNREAD'; return $false }
+    if (-not [IO.File]::Exists("$SI/fails/$sid.at")) { $script:WHY = "No session with the id $sid is known here. Run it again with --session and the id of this session."; return $false }
+    return $true
+  }
+  $yes = $false; $no = $false; $told = ''; $skill = '[Ss]kill|' + [regex]::Escape($name)
+  foreach ($x in $script:TkAll) {
+    $told += " $($x.said)"; $a = $x.last
+    if ($x.q.Count) { $a = ''; for ($i = 0; $i -lt $x.q.Count; $i++) { if ($x.q[$i] -cmatch $skill) { $a += "$($x.a[$i]). " } } }      # picked in a dialog: only the answers to questions about it
+    if (Ok-No "$a $($x.rest)") { $no = $true; $yes = $false; continue }
+    $t = ''; foreach ($m in [regex]::Matches(($a -creplace '\\[nrt]', '. '), '([^.!;?]*)([.!;?]|\z)')) { if ($m.Length -and $m.Groups[2].Value -cne '?') { $t += "$($m.Groups[1].Value) . " } }      # without its questions
+    $r, $of = Own-Offers $x.said 'keep|save|add|install|create|store|want'; $n = Own-Plain $of
+    if (($r -ne 1 -and ($n.Contains('skill') -or $n.Contains(" $name "))) -or ($r -eq 2 -and $n -cmatch ' (it|this) ')) { $r = 0 } elseif ($x.said.Contains('?') -or $x.said.Contains('Proposed:')) { $r = 2 } else { $r = 1 }      # 0: the reply before it asked about the skill, 2: about something else, 1: about nothing
+    $n = Own-Plain $t
+    if ($n -cmatch ' (keep|save|install|add|create) (the|this|that|my) ([a-z0-9-]+ ){0,3}skill ') { $yes = $true; $no = $false; continue }
+    if ($told -cnotmatch $skill -or ($no -and $r -eq 2) -or ($r -eq 2 -and $x.said -cnotmatch $skill)) { continue }      # a yes to what was said before it, and that was not this
+    if ($n -cmatch ' (keep|save|install) (it|that|this) ' -or (-not ($no -and $r -eq 1) -and $n -cmatch '\A (yes|yep|yeah|yup|ok|okay|sure|ja|oui|si|agreed|go ahead|do it|do that|please do|looks good|sounds good) ')) { $yes = $true; $no = $false }
+  }
+  if ($no) { $script:WHY = 'They have said no to something since this skill was shown. Ask about this skill alone, and wait.'; return $false }
+  return $yes
 }
 function Ok-Refused([string]$fact, $o) {      # was the user's latest answer to this fact a no? See ok_said and ok_refused in own.sh
   $no = $false; $latest = $false; $last = ''; $save = '(save|saving|remember|note|noting|store|record)'
