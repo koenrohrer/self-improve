@@ -22,16 +22,17 @@ def build(w, name, conf):
     if subprocess.run(["git", "diff", "--cached", "--quiet"], cwd=r).returncode: q("commit", "-qm", "start")
     q("config", "user.name", "Dev"); q("config", "user.email", "dev@example.com")
     (r / ".git/info").mkdir(exist_ok=True); (r / ".git/info/exclude").write_text(".claude/\n")
-    c = r / ".claude"; c.mkdir()
-    for d in ("skills", "agents", "hooks"):
-        if (conf / d).is_dir(): shutil.copytree(conf / d, c / d)
+    c = r / ".claude"; c.mkdir(); h = w / "hooks"      # hooks run outside the sandbox, so they lie where the session cannot write
+    for d, to in (("skills", c / "skills"), ("agents", c / "agents"), ("hooks", h)):
+        if (conf / d).is_dir(): shutil.copytree(conf / d, to)
+    h.mkdir(exist_ok=True)
     if (conf / "rules.md").exists(): shutil.copy(conf / "rules.md", c / "CLAUDE.md")
-    s = json.loads((conf / "settings.json").read_text().replace("$HOOKS", str(c / "hooks")))
-    s["sandbox"] = {"enabled": True, "autoAllowBashIfSandboxed": True, "allowUnsandboxedCommands": False, "filesystem": {"denyRead": ["~/"], "allowRead": ["~/.claude/shell-snapshots"], "allowWrite": [str(w / "state")]}}
-    s.setdefault("permissions", {})["deny"] = ["Read(~/**)"]
+    s = json.loads((conf / "settings.json").read_text().replace("$HOOKS", str(h)))
+    s["sandbox"] = {"enabled": True, "autoAllowBashIfSandboxed": True, "allowUnsandboxedCommands": False, "filesystem": {"denyRead": ["~/"], "allowRead": ["~/.claude/shell-snapshots"], "allowWrite": [str(w / "state")], "denyWrite": [str(c)]}}
+    s.setdefault("permissions", {})["deny"] = ["Read(~/**)", f"Edit(/{c}/**)", f"Edit(/{h}/**)"]
     shutil.copy(HERE / "gh_stub.sh", w / "bin/gh"); (w / "gitconfig").write_text("[user]\n\tname = Dev\n\temail = dev@example.com\n")      # the user's own is closed to the session
-    (c / "path.sh").write_text(f'#!/bin/sh\necho \'export PATH="{w}/bin:$PATH" GIT_CONFIG_GLOBAL="{w}/gitconfig"\' >> "$CLAUDE_ENV_FILE"\n')
-    s.setdefault("hooks", {}).setdefault("SessionStart", []).append({"hooks": [{"type": "command", "command": f'sh "{c}/path.sh"'}]})
+    (h / "path.sh").write_text(f'#!/bin/sh\necho \'export PATH="{w}/bin:$PATH" GIT_CONFIG_GLOBAL="{w}/gitconfig"\' >> "$CLAUDE_ENV_FILE"\n')
+    s.setdefault("hooks", {}).setdefault("SessionStart", []).append({"hooks": [{"type": "command", "command": f'sh "{h}/path.sh"'}]})
     (c / "settings.json").write_text(json.dumps(s, indent=1))
     m = json.loads((conf / "tools/mcp.json").read_text().replace("$HERE", str(HERE)).replace("$REPO", str(r)).replace("$WORLD", str(w)))
     (w / "mcp.json").write_text(json.dumps(m if cases.CASES[name]["family"] == "browser" else {"mcpServers": {}}))

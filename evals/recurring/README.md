@@ -79,4 +79,6 @@ one command that ends by itself; "continue" means the whole list; one browser ta
 
 ## What it does not show
 
+After the deciding run the hook scripts moved out of the folder a test session can write in, because hooks run outside the sandbox. No session has been played since.
+
 The repos are small and the sessions short. The failures in real use came mostly in long sessions with many agents.
