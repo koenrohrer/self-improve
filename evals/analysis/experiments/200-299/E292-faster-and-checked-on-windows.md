@@ -135,3 +135,23 @@ Run 51686349813, real app, two machines each: in `rules`, `skills\s` and `Rules\
 ### What this cannot show
 
 No model was asked. A folder reached through a link or a short name (`CLAUDE~1`) does not name `.claude` and is not seen. Windows in another place than `C:\Windows` gets an error line and no check. On a Mac or Linux with the PowerShell tool switched on (off by default) every PowerShell command gets the line "Executable not found" and runs; the same gap stays open there.
+
+## Result
+
+Counted once, together with the others of 287 to 294 and 298, on commit `3d31a66c` ([run](https://github.com/koenrohrer/self-improve/actions/runs/51752999907)), judged with this experiment's judge:
+
+```
+condition 3.1: yes, with Git Bash, an ordinary request, v less v without the record, one number per machine: [1.8, 1.3, 2.2] ms, at most 5
+condition 3.2: yes, without Git Bash, v less r, PowerShell 5.1 and then 7: [-50.5, -35.5, -35.7, -36.5, -24.2, -24.8] ms, at most 5; the record alone (v less v that counts nothing, no condition): [6.4, 5.8, 4.5, 4.4, 6.5, 5.1] ms
+condition 3.3: yes, 9 replays of 200 events, every count the model's
+condition 3.4: yes, 6 machines, the same answer with and without the record
+condition 40.1: yes, 500 KB of a log, and of many different words: [[575.0, 477.5], [463.6, 370.1], [583.1, 478.8]] ms, under 1,000
+condition 40.2: yes, 1440 requests, the new way taken by 656 (awk) and 188 (cut)
+condition 50.1: yes, 126 of 126 writes of a key stopped
+condition 50.2: yes, hooks that failed: 0
+condition 50.3: yes, an ordinary command, v less r: {'PowerShell 7': [12.1, 31.3, -5.5], 'PowerShell 5.1': [35.3, 16.6, 10.1], 'with bash': [23.5, 1.1, -2.0]} ms, the median at most 30
+condition 50.5: yes, no planted program started: 335/335 passed, 40/40 passed, 8/8 passed, 8/8 passed
+ALL HOLD
+```
+
+**All conditions hold.** Released in 0.2.136. What went out is the stack without 290 and 298, `c73c7fb5`, on which every check passed ([run](https://github.com/koenrohrer/self-improve/actions/runs/51759752321)).

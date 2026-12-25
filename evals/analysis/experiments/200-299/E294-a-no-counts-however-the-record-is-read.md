@@ -101,3 +101,20 @@ Two places in `lib/own.sh` that an automatic security review named on 2026-12-25
 
 - Where a row is cut at 20,000 bytes, everything behind the last opening byte of a letter goes. With a stray byte right at the cut, a no in plain letters in front of it would go too.
 - A change of a notes file by hand is not checked for such bytes; a change by the plugin's command is.
+
+## Result
+
+Counted once, together with the others of 287 to 294 and 298, on commit `3d31a66c` ([run](https://github.com/koenrohrer/self-improve/actions/runs/51752999907)), judged with this experiment's judge:
+
+```
+condition 1: yes, of 6252 not agreed to, changed by r 1198, by v 0
+condition 2: yes, of 1500 records that could not be read, v said so for 1500, and for 0 that could
+condition 3: yes, of 3456 agreed to, refused by r 591, by v 0
+condition 4: yes, changed by r after a no: a no behind a message cut inside a letter: ubuntu-26.04 bash UTF-8 0 of 105, ubuntu-26.04 bash C 0 of 105, macos-15 bash UTF-8 105 of 105, macos-15 bash C 0 of 105, windows-2025 bash UTF-8 0 of 33, windows-2025 bash C 0 of 33, windows-2025 pwsh UTF-8 0 of 27, windows-2025 pwsh C 0 of 27, windows-2025 powershell UTF-8 0 of 27, windows-2025 powershell C 0 of 27; a no behind a reply cut inside a letter: ubuntu-26.04 bash UTF-8 0 of 105, ubuntu-26.04 bash C 0 of 105, macos-15 bash UTF-8 105 of 105, macos-15 bash C 0 of 105, windows-2025 bash UTF-8 0 of 33, windows-2025 bash C 0 of 33, windows-2025 pwsh UTF-8 0 of 27, windows-2025 pwsh C 0 of 27, windows-2025 powershell UTF-8 0 of 27, windows-2025 powershell C 0 of 27; a no in the message that is cut: ubuntu-26.04 bash UTF-8 105 of 105, ubuntu-26.04 bash C 0 of 105, macos-15 bash UTF-8 105 of 105, ma
+condition 5: yes, 594 ordinary cases, 438 of them changed by r, 0 answered otherwise by v
+condition 6: yes, v less r, from -14.76 to 40.96 ms
+condition 7: yes, 50 of 50 jobs
+ALL HOLD
+```
+
+**All conditions hold.** Released in 0.2.136. What went out is the stack without 290 and 298, `c73c7fb5`, on which every check passed ([run](https://github.com/koenrohrer/self-improve/actions/runs/51759752321)).

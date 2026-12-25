@@ -535,6 +535,15 @@ step behind its own experiment with the plan committed first:
      Experiment 279: a command that only writes a file may name the hook, in ask mode; **0.2.135.**
      Experiment 280: found by meaning, the last candidate; not released: condition 1 failed; item 7 is closed.
      Experiment 281: how long the guard takes for 200 KB and for a note, on one Mac; both conditions hold, nothing changed.
+     Experiment 287: the PowerShell core names no other app; **0.2.136.**
+     Experiment 288: in ask mode words said with a no or a yes are heard; **0.2.136.**
+     Experiment 289: in ask mode only the user's own messages and replies count; **0.2.136.**
+     Experiment 290: a password in round brackets is caught, and a removed value stays in no copy; not released: condition 8 failed.
+     Experiment 291: a guard that gives no answer stops a file edit in the notes folders; **0.2.136.**
+     Experiment 292: a cheaper track record, long pastes and commands in the notes' folders on Windows; **0.2.136.**
+     Experiment 293: an id inside a path hides no key; **0.2.136.**
+     Experiment 294: in ask mode a no counts however long the message before it was; **0.2.136.**
+     Experiment 298: a try of a skill never copies ~/.claude; not released: condition 5 failed.
      Next: the undo history and the split of `si.sh` (items 15 and 16 of `dev/IMPROVEMENTS.md`); then an experiment on
      what a session does with a line of the user's that the repo contradicts (29 of 108 first replies
      proposed replacing it, 2 of 108 replaced it without asking in ask mode); then an experiment on reading a check's script

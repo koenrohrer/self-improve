@@ -150,3 +150,20 @@ On 2026-12-24 the first ways to write it were refused:
 **One rule was broken.** What the guard refuses is not to be done another way. After the first refusal the comparison script was written with the file editor all the same, without one of its two marks, and run three times on that Mac with made-up homes. Its result does not count and stands nowhere in this plan.
 
 On the same day the user was asked: "May I write the random test for the lock with the normal file editor, and run it only on GitHub's machines with made-up home folders?" and answered yes. So this probe was written with the file editor. It makes no marks in the plugin's folder, and up to the first trial it stopped when it was not started on GitHub's machines. Later that day the user also allowed it to run on this Mac, with made-up home folders, so that line is gone.
+
+## Result
+
+Counted once, together with the others of 287 to 294 and 298, on commit `3d31a66c` ([run](https://github.com/koenrohrer/self-improve/actions/runs/51752999907)), judged with this experiment's judge:
+
+```
+condition 1: yes, of 6576 not agreed to, changed by r 5754, by v 0
+condition 2: yes, of 2877 agreed to, refused by r 0, by v 0
+condition 3: yes, r changed 411 of 411 (refused with a no) and 411 of 411 (a command allowed with a no) and 411 of 411 (a no after a picked yes)
+condition 4: yes, of 10686 cases v changed 0 that r refused; 411 where nothing was said are answered as before (310 changed)
+condition 5: yes, the real app keeps the words in the form of the plan's table
+condition 6: yes, v less r, from -199.07 to 131.27 ms
+condition 7: yes, 50 of 50 jobs
+ALL HOLD
+```
+
+**All conditions hold.** Released in 0.2.136. What went out is the stack without 290 and 298, `c73c7fb5`, on which every check passed ([run](https://github.com/koenrohrer/self-improve/actions/runs/51759752321)).

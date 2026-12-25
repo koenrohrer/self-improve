@@ -76,3 +76,30 @@ Trial seeds 1, 2 and 3. Counted seeds 8293, 8294 and 8295 with the other wording
 7. **All jobs of the checks pass** on the commit of the run. One check of `test_docs.py` is excepted, added when the trial was pushed and before it had a result: the changelog of r has the number of checks of 0.2.135 until the release writes its own. It fails on r in the same way.
 
 `judge.py` judges 1 to 5 from the logs. If a condition does not hold, the change waits for a later version.
+
+## Result
+
+Counted once, together with the others of 287 to 294 and 298, on commit `3d31a66c` ([run](https://github.com/koenrohrer/self-improve/actions/runs/51752999907)), judged with this experiment's judge:
+
+```
+condition 1: yes, of 1980 secrets behind such a path r stops 180, v 1980
+condition 2: yes, stopped by r and not by v: 0 of 61605
+condition 3: yes, harmless, refused by v and not by r: an id 0 of 7560, kept 0 of 30810, repo 0 of 15585
+condition 4: yes, CredData, [caught, false alarms, of, of]: held r [2609, 608, 5398, 19716], held v [2628, 608, 5398, 19716], tune r [8410, 320, 9887, 25997], tune v [8415, 322, 9887, 25997]; false alarms of v alone: data/64c97cb8/test/d58d6be8.json 173 explained, data/64c97cb8/test/d641a302.json 111 explained
+condition 5: yes, v less r, at most: a note 0.07 ms, a note with an id 0.34 ms
+   ubuntu-26.04 8293: lines with ids and paths, of 375.6 ms: v less r -2.04 (-0.54%), r less itself -0.48 (-0.13%)
+   ubuntu-26.04 8294: lines with ids and paths, of 541.7 ms: v less r -0.44 (-0.08%), r less itself -0.13 (-0.02%)
+   ubuntu-26.04 8295: lines with ids and paths, of 558.3 ms: v less r 1.44 (0.26%), r less itself -0.57 (-0.10%)
+   macos-15 8293: lines with ids and paths, of 2777.8 ms: v less r -17.19 (-0.62%), r less itself -15.99 (-0.58%)
+   macos-15 8294: lines with ids and paths, of 2564.5 ms: v less r 14.59 (0.57%), r less itself 5.97 (0.23%)
+   macos-15 8295: lines with ids and paths, of 2520.9 ms: v less r 1.03 (0.04%), r less itself -17.91 (-0.71%)
+   windows-2025 8293: lines with ids and paths, of 1606.0 ms: v less r -0.84 (-0.05%), r less itself 2.14 (0.13%)
+   windows-2025 8294: lines with ids and paths, of 1732.5 ms: v less r -0.47 (-0.03%), r less itself 1.12 (0.06%)
+   windows-2025 8295: lines with ids and paths, of 1620.9 ms: v less r 1.48 (0.09%), r less itself -1.22 (-0.08%)
+condition 6, the 200 KB on a quiet Mac, and condition 7, the jobs of the checks: see the plan
+1 TO 5 HOLD
+```
+
+Condition 6, on the owner's quiet Mac, 200 KB with seed 8296: the slowest text 1294 ms, the middle one 1034.0 ms, a note at most 12.1 ms; without this change 1294, 1034.5 and 12.2 ms.
+
+**All conditions hold.** Released in 0.2.136. What went out is the stack without 290 and 298, `c73c7fb5`, on which every check passed ([run](https://github.com/koenrohrer/self-improve/actions/runs/51759752321)).

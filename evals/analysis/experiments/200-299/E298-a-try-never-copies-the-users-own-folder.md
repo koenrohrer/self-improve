@@ -45,3 +45,19 @@ Four systems (Ubuntu 24.04 and 26.04, macOS 15, Git Bash on Windows), three seed
 - In Git Bash a project with a link that leads out of it is tried without any of its links. A step that needs one of them fails for that reason, and the skill says so.
 - A folder under the home folder without git, such as `~/Documents`, is copied as before when it is under 500 MB.
 - A try that is given up half way still keeps its copy until the next try a day or more later.
+
+## Result
+
+Counted once, together with the others of 287 to 294 and 298, on commit `3d31a66c` ([run](https://github.com/koenrohrer/self-improve/actions/runs/51752999907)), judged with this experiment's judge:
+
+```
+condition 1: yes, 600 cases, each once, none missing
+condition 2: yes, the probe can tell: r copied a marked file in 156 of 189, at least 5 on every machine
+condition 3: yes, v made a copy in 0 of 189 folders that are never copied, kept the skill and said why
+condition 4: yes, v tried the skill in 96 of 96 other folders, with no marked file in the copy
+condition 5: NO, the real folders are the same, and no error text: macos-15, seed 7413, the home folder, v
+condition 6, the script checks: the ordinary jobs of the same run
+FAILED: 5
+```
+
+**Condition 5 did not hold.** The change is not in 0.2.136. What went out is the stack without 290 and 298, `c73c7fb5`, on which every check passed ([run](https://github.com/koenrohrer/self-improve/actions/runs/51759752321)).

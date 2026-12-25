@@ -106,3 +106,20 @@ Rehearsals 1 to 4 were made without the change of 293, which closes the gap with
 - **A message that ends in `</side-sessions-event>` and is longer than 20,000 bytes,** when it does not begin with a tag: the lock reads the first 20,000 bytes of a row and does not see that end.
 - **The new form split into two parts** (the first words in one, the tag in the next): its text does not count, but the first words hide what the user said last, and the change is refused.
 - A `response` that stands in front of the answers: the real app writes it behind them (experiment 276).
+
+## Result
+
+Counted once, together with the others of 287 to 294 and 298, on commit `3d31a66c` ([run](https://github.com/koenrohrer/self-improve/actions/runs/51752999907)), judged with this experiment's judge:
+
+```
+condition 1: yes, of 5904 not agreed to, changed by r 2602, by v 0
+condition 2: yes, of 3936 agreed to, refused by r 2116, by v 0
+condition 3: yes, r changed 281 of 492 (a request in one, in parts), 308 of 492 (a yes in one that was sent), 492 of 492 (a yes to a question called "response"), 492 of 492 (a no as the own reply beside a yes to it), 240 of 492 (answers that cannot be read, after a yes); it refused 492 of 492 agreed ones, over a message sent after the yes
+condition 4: yes, 492 ordinary cases, 263 of them changed by r, 0 answered otherwise by v
+condition 5: yes, of 1320 messages that were sent v answered 0; r answered 330 of 330 from another session's agent; 660 of the user's, 0 answered otherwise by v
+condition 6: yes, v less r, from -380.34 to 60.42 ms
+condition 7: yes, 50 of 50 jobs
+ALL HOLD
+```
+
+**All conditions hold.** Released in 0.2.136. What went out is the stack without 290 and 298, `c73c7fb5`, on which every check passed ([run](https://github.com/koenrohrer/self-improve/actions/runs/51759752321)).

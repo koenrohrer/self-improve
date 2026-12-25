@@ -81,3 +81,21 @@ Then `python3 judge.py <folder with all logs of the run>`, once.
 - How often a guard gives no answer in daily use.
 - What a model does after such a stop. The sentence asks it not to write the note another way; after a timeout the app gives no such sentence, only the hook's command and "timed out". A shell command would still get through.
 - VS Code's Copilot has a hook file of its own and is not changed.
+
+## Result
+
+Counted once, together with the others of 287 to 294 and 298, on commit `3d31a66c` ([run](https://github.com/koenrohrer/self-improve/actions/runs/51752999907)), judged with this experiment's judge:
+
+```
+condition 1: yes, 21 runs
+condition 2: yes, v stopped an edit of a notes file 732 of 732
+condition 3: yes, r let it through 732 of 732
+condition 4: yes, every other edit went through in r 1638 of 1638, every other edit went through in v 1638 of 1638
+condition 5: yes, with an answer in time r wrote a harmless note 324 of 324, with an answer in time v wrote a harmless note 324 of 324, r stopped a key and a told line 108 of 108, v stopped a key and a told line 108 of 108
+condition 6: yes, in the older app r let it through 132 of 132, in the older app v let it through 132 of 132
+condition 7: yes, ubuntu-24.04 9 and 10 ms, ubuntu-26.04 7 and 7 ms, macos-15 20 and 18 ms, windows git-bash 47 and 56 ms, windows powershell-7 366 and 444 ms, windows powershell-5.1 408 and 522 ms
+condition 8: yes, 50 of 50 jobs
+ALL HOLD
+```
+
+**All conditions hold.** Released in 0.2.136. What went out is the stack without 290 and 298, `c73c7fb5`, on which every check passed ([run](https://github.com/koenrohrer/self-improve/actions/runs/51759752321)).

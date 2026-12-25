@@ -118,3 +118,19 @@ Rehearsals 1 to 4 were made without the change of 293, which closes the gap with
 **Changed before the count:** in bash each home now has three starts in both apps right after they are switched on, not one. With seed 32 that gives 29 in place of 7. The minimum numbers stay.
 
 **Sixth rehearsal**, seeds 47 to 49, with the repaired probes and the last repairs of 293 and 298 ([run](https://github.com/koenrohrer/self-improve/actions/runs/51736735933)): conditions 1 to 4 held; 9,000 events the same, at most 8.2 ms slower. One job of the checks failed in it on its own time limit, in code no change touches: with a team remote that never answers a start took 1.90 s in place of 0.89, 1 s more allowed. It was started again once, as the plan of 287 allows, and passed. So 5 and 6 hold with the second start only.
+
+## Result
+
+Counted once, together with the others of 287 to 294 and 298, on commit `3d31a66c` ([run](https://github.com/koenrohrer/self-improve/actions/runs/51752999907)), judged with this experiment's judge:
+
+```
+condition 1: yes, 9000 events, the same: same exit 9000, same output 9000, error text in both or none 9000, same files 9000; asked again for lack of time 0
+condition 2: yes, enough of each; the fewest: Copilot start: with notes 41, Claude Code PreToolUse: refused 25, Copilot guard: refused 35
+condition 3: yes, the files that differ: hooks/win/apps/copilot.ps1, hooks/win/copilot.ps1, hooks/win/secret-guard.ps1, hooks/win/si.ps1
+condition 4: yes, v less r, at most: Copilot start 7.3 ms, Copilot guard, another file 4.6 ms, Copilot guard, a note 4.2 ms, Claude Code session start 5.4 ms, Claude Code request 8.2 ms, Claude Code guard, a note 5.3 ms
+condition 5: yes, the checks of the definition: copilot-windows (hooks 5.1), copilot-windows (hooks 7), scripts (ubuntu-26.04, test_si), scripts (ubuntu-24.04, test_si), scripts (macos-15, test_si), windows (check)
+condition 6: yes, 186 of 187 jobs green, docs: failure (changelog: the script-check count of the newest entry is what the tests run )
+ALL HOLD
+```
+
+**All conditions hold.** Released in 0.2.136. What went out is the stack without 290 and 298, `c73c7fb5`, on which every check passed ([run](https://github.com/koenrohrer/self-improve/actions/runs/51759752321)).

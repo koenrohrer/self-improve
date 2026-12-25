@@ -84,3 +84,53 @@ Trial seeds 1 to 9 with the trial's wordings. Counted seeds 8290, 8291 and 8292 
 9. **Nothing gets through that 0.2.135 stops (added on 2026-12-25, before the fifth rehearsal):** of the 2,160 texts of `lines.py` in each run none is stopped by r and not by v, on every system, in Git Bash and both PowerShells too, and r stops some of them.
 
 `judge.py` judges 1 to 5, 8 and 9 from the logs, `dev/drafts/joint-136/judge.py` the jobs of the checks, and `timing.py` prints its own answer for 6. A missing or broken line is a NO. If a condition does not hold, the change it belongs to is not released.
+
+## Result
+
+Counted once, together with the others of 287 to 294 and 298, on commit `3d31a66c` ([run](https://github.com/koenrohrer/self-improve/actions/runs/51752999907)), judged with this experiment's judge:
+
+```
+condition 1: yes, of 102 lines with a value in round brackets r stops at most 0, v at least 98, its scan names at least 98
+condition 2: yes, harmless texts that v refuses: remarks 0 of 1584; that v refuses and r does not: kept texts 0 of 18486, lines of this repo 0 of 19494
+condition 3: yes, of the 40 planted v finds at least 40, with round brackets at least 40
+condition 4: yes, 360 values taken out of a note, from the end of that turn on in no copy but those the scan names
+condition 5: yes, v less r, at most: a note 0.34 ms, a note with a remark 0.76 ms, 30 KB of notes 5.01 ms, 30 KB of code with brackets 115.47 ms, nothing changed 17.1 ms, a note changed by hand 636.7 ms
+condition 8: NO, a build log of 130 KB, v at most ubuntu-26.04 bash 1.97 times, macos-15 bash 2.01 times, windows-2025 bash 1.34 times, windows-2025 powershell 1.4 times, windows-2025 pwsh 1.32 times as long as r; 1 wrong: macos-15 8291 bash, token on each 20th line: 1.97 times as long, v said ['allowed', 'late'], r ['allowed']
+   ubuntu-26.04 8290 bash, no name: r 0.35 s, v 0.6 s, slowest 0.6; r said allowed, v allowed
+   ubuntu-26.04 8290 bash, token on each 20th line: r 0.99 s, v 1.93 s, slowest 1.93; r said allowed, v allowed
+   ubuntu-26.04 8291 bash, no name: r 0.43 s, v 0.72 s, slowest 0.73; r said allowed, v allowed
+   ubuntu-26.04 8291 bash, token on each 20th line: r 1.38 s, v 2.68 s, slowest 2.7; r said allowed, v allowed
+   ubuntu-26.04 8292 bash, no name: r 0.63 s, v 1.06 s, slowest 1.13; r said allowed, v allowed
+   ubuntu-26.04 8292 bash, token on each 20th line: r 1.81 s, v 3.57 s, slowest 3.58; r said allowed, v allowed
+   macos-15 8290 bash, no name: r 0.81 s, v 1.47 s, slowest 1.62; r said allowed, v allowed
+   macos-15 8290 bash, token on each 20th line: r 2.21 s, v 4.31 s, slowest 4.68; r said allowed, v allowed
+   macos-15 8291 bash, no name: r 0.96 s, v 1.8 s, slowest 2.54; r said allowed, v allowed
+   macos-15 8291 bash, token on each 20th line: r 2.77 s, v 5.38 s, slowest 6.39; r said allowed, v allowed/late
+   macos-15 8292 bash, no name: r 1.0 s, v 1.67 s, slowest 1.9; r said allowed, v allowed
+   macos-15 8292 bash, token on each 20th line: r 2.41 s, v 4.68 s, slowest 5.17; r said allowed, v allowed
+   windows-2025 8290 bash, no name: r 2.27 s, v 3.0 s, slowest 3.22; r said allowed, v allowed
+   windows-2025 8290 bash, token on each 20th line: r 6.52 s, v 6.99 s, slowest 7.01; r said allowed/late, v late
+   windows-2025 8290 powershell, no name: r 0.69 s, v 0.76 s, slowest 2.82; r said allowed, v allowed
+   windows-2025 8290 powershell, token on each 20th line: r 0.84 s, v 1.18 s, slowest 1.19; r said allowed, v allowed
+   windows-2025 8290 pwsh, no name: r 0.69 s, v 0.75 s, slowest 0.88; r said allowed, v allowed
+   windows-2025 8290 pwsh, token on each 20th line: r 0.75 s, v 0.99 s, slowest 1.02; r said allowed, v allowed
+   windows-2025 8291 bash, no name: r 1.95 s, v 2.62 s, slowest 2.65; r said allowed, v allowed
+   windows-2025 8291 bash, token on each 20th line: r 6.45 s, v 6.95 s, slowest 7.28; r said allowed/late, v late
+   windows-2025 8291 powershell, no name: r 0.67 s, v 0.73 s, slowest 2.86; r said allowed, v allowed
+   windows-2025 8291 powershell, token on each 20th line: r 0.84 s, v 1.18 s, slowest 1.19; r said allowed, v allowed
+   windows-2025 8291 pwsh, no name: r 0.67 s, v 0.75 s, slowest 0.86; r said allowed, v allowed
+   windows-2025 8291 pwsh, token on each 20th line: r 0.74 s, v 0.94 s, slowest 1.01; r said allowed, v allowed
+   windows-2025 8292 bash, no name: r 2.78 s, v 3.56 s, slowest 4.06; r said allowed, v allowed
+   windows-2025 8292 bash, token on each 20th line: r 7.05 s, v 6.96 s, slowest 7.29; r said late, v late
+   windows-2025 8292 powershell, no name: r 0.89 s, v 0.96 s, slowest 3.24; r said allowed, v allowed
+   windows-2025 8292 powershell, token on each 20th line: r 1.04 s, v 1.35 s, slowest 1.37; r said allowed, v allowed
+   windows-2025 8292 pwsh, no name: r 0.8 s, v 0.92 s, slowest 1.04; r said allowed, v allowed
+   windows-2025 8292 pwsh, token on each 20th line: r 0.89 s, v 1.16 s, slowest 1.19; r said allowed, v allowed
+condition 9: yes, of 32400 texts r stops 6106 and v 8418; stopped by r and not by v: 0
+condition 6, the 200 KB on a quiet Mac, and condition 7, the jobs of the checks: see the plan
+FAILED: 8
+```
+
+Condition 6, on the owner's quiet Mac, 200 KB with seed 8296: the slowest text 1294 ms, the middle one 1034.0 ms, a note at most 12.1 ms.
+
+**Condition 8 did not hold.** The change is not in 0.2.136. What went out is the stack without 290 and 298, `c73c7fb5`, on which every check passed ([run](https://github.com/koenrohrer/self-improve/actions/runs/51759752321)).
