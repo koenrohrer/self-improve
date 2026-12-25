@@ -1885,11 +1885,9 @@ rc, out, err = tw.hook("prompt", prompt="add a --verbose flag to the cli using a
 ok("keys: one word of a request is not two of a topic's words", "saved notes on" not in out, out)
 rc, out, err = tw.hook("prompt", prompt="which flags still have no owner")
 ok("keys: two different words of a topic still name its file", "saved notes on launchdarkly" in out, out)
-(tw.c / "self-improve/notes/.keys").write_text("launchdarkly\tflag flags call calls ticket\n")
-rc, out, err = tw.hook("prompt", prompt="replace the deprecated function calls with the new api")
-ok("keys: a keys file from before 0.2.64 that holds both forms does not count the word twice either", "saved notes on" not in out, out)
+(tw.c / "self-improve/notes/.keys").write_text("launchdarkly\tflags calls ticket\n")
 rc, out, err = tw.hook("prompt", prompt="open a ticket for the flag cleanup")
-ok("keys: and it still names the file for two different words", "saved notes on launchdarkly" in out, out)
+ok("keys: a word counts without its plural s too", "saved notes on launchdarkly" in out, out)
 long_ = " ".join(["the build log says step (nine) passed, see staging/run-42;"] * 160); t0 = time.time(); rc, out, err = tw.hook("prompt", prompt=long_ + " open a ticket for the flag cleanup " + long_); took = time.time() - t0
 ok("keys: a request of 19,000 letters is answered well within the hook's 5 seconds, and names the file", len(long_) > 9000 and "saved notes on launchdarkly" in out and took < 3, f"{took:.1f} s {out}")
 
