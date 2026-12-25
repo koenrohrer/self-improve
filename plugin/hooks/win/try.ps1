@@ -367,7 +367,7 @@ function Try-Clean([string]$dir) { if ($dir -cmatch '[\\/]si-try\.[0-9a-f]{6}$' 
 # ---------- a step ----------
 function Try-Run($row) {      # runs it in the copy, with a clean environment and nothing on stdin -> @{ rc; out; all }, rc is 'late' when it had to be stopped
   $dir = $TRY.dir; $c = Try-Own $row.run "`$HOME/.claude/skills/$($TRY.name)/"; $at = "$dir/tmp/si-cwd"; if ([IO.File]::Exists($at)) { [IO.File]::Delete($at) }
-  $last = $row.cells[-1].name; $how = '$siOk = $?; $siRc = $LASTEXITCODE'      # did the last command work
+  $last = @(Try-Short $row.cells)[-1].name; $how = '$siOk = $?; $siRc = $LASTEXITCODE'      # did the last command work
   $rc = if ($last -and $last -notmatch '\.ps1$' -and $last -cnotin ($TRY_READ + $TRY_WRITE)) { 'if ($null -eq $siRc) { [int](-not $siOk) } else { $siRc }' } else { 'if ($siOk) { 0 } elseif ($siRc) { $siRc } else { 1 }' }      # a program: its number alone, for PowerShell 5.1 takes a word on stderr for a failure
   $text = "try { [Console]::OutputEncoding = New-Object Text.UTF8Encoding(`$false) } catch { }`n`$ProgressPreference = 'SilentlyContinue'`n`$global:LASTEXITCODE = `$null`n$c`n$how`n[IO.File]::WriteAllText((Join-Path `$env:TEMP 'si-cwd'), `$PWD.ProviderPath)`nexit `$($rc)`n"
   [IO.File]::WriteAllText("$dir/step.ps1", $text, (New-Object Text.UTF8Encoding($true)))      # with a mark in front, or PowerShell 5.1 reads it in an old code page
@@ -407,9 +407,9 @@ function Try-Spans([string]$t) {      # the `code` in a step's text that is a co
   foreach ($m in [regex]::Matches($t, '([^`]*)`([^`]*)`')) {
     $before += $m.Groups[1].Value; $span = $m.Groups[2].Value; $say = $before; $before = ' x'
     $run = $say -match '(^|[\s(])(run|execute|start|call|use|with|then|via|by|and|or)\s*$|:\s*$|^\s*$'
-    $w = ($span.TrimStart('&', ' ') -split '\s')[0].Trim('"', "'")
+    $w = (($span -replace '^\s*[&.]\s+|^\s*&', '').TrimStart() -split '\s')[0].Trim('"', "'")
     if ($w -cnotmatch '^(\.[\\/]|~[\\/]|\$HOME|\$env:|[A-Za-z]|<[a-z])[\w./\\~<>:$-]*$') { if ($run -and $span -match '[][><;|&(){}"''$]') { $found += $span }; continue }      # it says to run it, and it has signs of a shell in it
-    if ($span -ceq $w) { if (-not $run -or ($w -match '[\\/]' -and $w -notmatch '\.(ps1|cmd|bat|exe)$') -or ($w -notmatch '[\\/]' -and -not (Try-There $w))) { continue } }      # one word: a command only where the text says to run it, and no file that is only read
+    if ($span.Trim() -ceq $w) { if (-not $run -or ($w -match '[\\/]' -and $w -notmatch '\.(ps1|cmd|bat|exe)$') -or ($w -notmatch '[\\/]' -and -not (Try-There $w))) { continue } }      # one word: a command only where the text says to run it, and no file that is only read
     elseif (-not $run -and -not (Try-There $w)) { continue }
     $found += $span
   }

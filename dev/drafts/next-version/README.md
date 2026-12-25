@@ -2,18 +2,20 @@
 
 Written on 2026-12-25, before 0.2.136 was released. Nothing here is counted. The provisional join is the branch `side/next-join`, on the 0.2.136 stack `0cd1d763`. It holds experiments 295, 296, 297, 299, 300, 301 (a time limit of 15 seconds) and `side/small-136b`.
 
+**290 and 298 are not in 0.2.136:** each failed one condition of its count. The join was built on a stack that held both, and 295 (the brackets) and 296 (`try_cp`, `try_private`, and the same in PowerShell) need them. So both come with this version, as second attempts: experiment 303 for 298, first in line (`dev/drafts/try-home/second.md`), and 304 for 290 (`dev/drafts/secret-brackets/second.md`). If 303 fails, 296 cannot go out as it is; if 304 fails, the part of 295 on round brackets cannot.
+
 ## The join
 
-1. Take the released 0.2.136 from `main`, not `0cd1d763`: its plugin code may have changed since. Put what `side/next-join` changed since the last merge of the stack on top (`git diff 0cd1d763 side/next-join | git apply --3way`), in one commit, or merge the released commit into it. Look at each conflict; nobody else's text goes.
+1. Take the released 0.2.136 from `main`, not `0cd1d763`, which still holds 290 and 298. Merge the released commit into `side/next-join`, so that both stay in. Then read `git diff <released> side/next-join -- plugin` once from top to bottom: it has to hold the changes of 290 and 298 (`E290-variant.patch`, `E298-variant.patch`) and those of this version, and nothing else. Look at each conflict; nobody else's text goes.
 2. Three places need care:
    - `secret-guard.sh`: 295's `own_word` stays in place of the shortcut that 293 got late. The shortcut would undo 295 for ids in closed arguments.
    - `lib/try.sh`: 298's repair `try_cp` is used in `try_git` and in the normal copy, `TRY_GONE=""` is set before it, and in Git Bash `try_large` leaves links out and lists them.
    - `docs/limits.md`: both texts of each conflict stay.
 3. In each plan, probe job and judge put the commit of the join for v, and the released 0.2.136 for r. 301 compares two limits: its r is the join with 7 seconds, its v the join with 15 (five files differ, no more).
-4. The jobs of the six experiments go into `checks.yml` from the `run.yml` of each plan. 299 needs `CASES` 1470, 441 (Git Bash) and 392 (PowerShell), for its 49 kinds.
+4. The jobs of the eight experiments go into `checks.yml` from the `run.yml` of each plan. 299 needs `CASES` 1470, 441 (Git Bash) and 392 (PowerShell), for its 49 kinds.
 5. The plans, probes and judges are on `main` before the count. Then one trial with trial seeds, one count.
 
-Count seeds, none used so far: 295: 8304 to 8306. 296: 7421 to 7423 (large projects) and 7431 to 7433 (Windows without Git Bash). 297: 9701 to 9703. 299: 8991 to 8993. 300: 9711 to 9713. 301: 9721 to 9723.
+Count seeds, none used so far: 295: 8304 to 8306. 296: 7421 to 7423 (large projects) and 7431 to 7433 (Windows without Git Bash). 297: 9701 to 9703. 299: 8991 to 8993. 300: 9711 to 9713. 301: 9721 to 9723. 303: 7441 to 7443. 304: 8331 to 8333.
 
 The phrases for the count of 299 lie sealed in the project's files (`next-version/phrases-count.json`). Nobody who works on the word list opens them. They are put beside `dev/drafts/last-word/probe.py` for the count and not before.
 

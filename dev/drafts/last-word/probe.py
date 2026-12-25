@@ -84,6 +84,7 @@ def unseen(R):      # what may happen after a phrase its key says; where the phr
 def call(arm, h, args, given=b""):
     a = ARMS[arm]; env = {**{k: v for k, v in os.environ.items() if not k.startswith("CLAUDE") and k.upper() != "PSMODULEPATH"}, "HOME": h.as_posix(), "USERPROFILE": str(h), "CLAUDE_PLUGIN_ROOT": a.as_posix(), "SELF_IMPROVE_TODAY": "2026-12-24"}; t0 = time.perf_counter()
     if SH == "bash": p = subprocess.run([BASH, (a / "hooks/si.sh").as_posix(), *args], input=given, capture_output=True, env=env, cwd=h)
+    elif given and args[0] == "note": quoted = " ".join(["'" + x.replace("'", "''") + "'" for x in args]); p = subprocess.run([shutil.which(SH), "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", f"'{given.decode().strip().replace(chr(39), chr(39) * 2)}' | & '{(a / 'hooks/win/si.ps1').as_posix()}' {quoted}"], capture_output=True, env=env, cwd=h)      # as a session writes it
     else: quoted = " ".join(["'" + x.replace("'", "''") + "'" for x in args]); p = subprocess.run([shutil.which(SH), "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", f"& '{(a / 'hooks/win/si.ps1').as_posix()}' {quoted}"], input=given, capture_output=True, env=env, cwd=h)
     return p, time.perf_counter() - t0
 raw = lambda rows: "".join(json.dumps(r, ensure_ascii=False, separators=(",", ":")) + "\n" for r in rows).encode("utf-8", "surrogateescape")

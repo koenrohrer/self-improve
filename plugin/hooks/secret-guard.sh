@@ -510,16 +510,19 @@ find_secret() { # find_secret <text>: sets KIND to the kind of secret found, or 
   shopt -s nocasematch; [[ $t =~ $KW ]]; named=$?; shopt -u nocasematch
   if [ "$named" = 0 ]; then
     local IFS=$'\n'; set -f; lines=($t); set +f; IFS=$' \t\n'     # split into lines in memory: reading 250 KB line by line is slow
-    for ln in "${lines[@]}"; do
-      shopt -s nocasematch; [[ $ln =~ $KW ]]; named=$?; shopt -u nocasematch
-      [ "$named" = 0 ] || continue
+    shopt -s nocasematch
+    for ln in "${lines[@]}"; do      # set and unset only around a line that counts: in a build log of thousands the two cost more than the look
+      [[ $ln =~ $KW ]] || continue
+      shopt -u nocasematch
       while [ -n "$ln" ]; do
         piece=${ln:0:3000}
         case $piece in *[:=\(]*) line_secret "$piece" ;; esac       # each of its rules needs one of the three; asking first saves most of the time
         [ -n "$KIND" ] && return
         [ "${#ln}" -gt 3000 ] && ln=${ln:2700} || ln=""
       done
+      shopt -s nocasematch
     done
+    shopt -u nocasematch
   fi
 
   # "<name of a secret> : <value>", "<name> = <value>", "<name> is <value>", and "key is <value>".

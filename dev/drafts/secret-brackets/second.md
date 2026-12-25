@@ -1,0 +1,20 @@
+# Experiment 304, planned: a password in round brackets is caught, second attempt
+
+Written on 2026-12-25, before its trial. Nothing here is counted.
+
+**Why again.** Experiment 290 was counted once, in run 51752999907, and is a NO: it stopped the values, but on one slow Mac (seed 8291) it refused a build log of 130 KB with "token" on every twentieth line as too long to be checked, in at least one of seven tries (condition 8). The slowest took 6.39 s, and the check gives up after 7. So its change stayed out of 0.2.136.
+
+**What is different now.**
+- `unwrap_round` first leaves out every line but those with the name of a secret and the one behind each: no other bracket can count. Compared on 24,000 made-up texts of brackets, names and breaks: nothing is missed, and two texts with a bracket that never closes are read more strictly.
+- The loop over the lines in `find_secret` no longer sets and unsets an option of bash for each line.
+- In Claude Code the check has 15 seconds instead of 7 (experiment 301).
+
+**What that gave,** on Linux, processor time against the version without brackets: the log without the name of a secret 1.4 times (1.6 before), the one with "token" 1.84 and 1.88 times (2.0 before). The second is mostly the rules themselves, which have to read each value that stands behind a name. A shortcut that skipped values whose name stands before an earlier ":" was tried and taken back: it let 11 of 552 made-up passwords through, such as "pwd is (...)" behind another ":".
+
+**So it depends on 301.** Without the longer limit a slow Mac may refuse such a log again. If 301 does not hold, condition 8 is judged on the join with 7 seconds.
+
+**Arms.** r: the released 0.2.136. v: the join, its commit named here before the count. It holds experiment 295 as well, which reads names behind paths: that costs time too and is part of what is judged.
+
+**Conditions:** 1 to 9 of `plan.md`, unchanged, judged by `judge.py`; in 8 and 9 "0.2.135" is now r. The wordings of the count were seen in the first count. No rule was changed because of them.
+
+**Seeds.** Trials 51 to 53; the count 8331, 8332 and 8333, which nobody has used.

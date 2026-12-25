@@ -210,7 +210,7 @@ function Own-Nay([string]$t, [string]$l, [bool]$change = $false) {      # does T
   $no = "(\A|[^a-z])($($all.Replace(' ', '[^a-z]{1,4}'))|[a-z]+n${ap}t|(is|are|was|were|does|did|has|have|had)nt|$O_DOWN)([^a-z]|\z)"
   if ($change) { return Has $t (Own-Blanks "(\A|[.,;:!?])[^a-z]*((actually|oh|hm+|sorry|and|but|or|ok|okay|please)[^a-z]+)*(((no|nope|nah|wait|stop|cancel|never *mind|don${ap}t|do not)( please| thanks)? *([.,;!]|\z))|((keep|leave|don${ap}t (change|touch|do)) (it|that|this|the note)([^a-z]|\z)))|second thought|chang(ed|ing) my mind|hold on|forget it|take (it|that) back") }
   if (-not (Has $t $no)) { return $false }
-  $t = Own-Reasons $t; if ($null -eq $t) { return $true }
+  $x = Own-Reasons $t; if ($null -eq $x) { return $true }; $t = $x      # not straight into $t: a parameter with a type makes an empty text of $null
   $k = $t.IndexOfAny('.,;:!?'.ToCharArray()); $a = if ($k -ge 0) { $t.Substring(0, $k) } else { $t }      # up to the first stop those that the line has as well are none
   if (Has $t.Substring($a.Length) $no) { return $true }
   $re = New-Object Text.RegularExpressions.Regex($no, 'IgnoreCase, CultureInvariant, Singleline', [TimeSpan]::FromSeconds(3))
