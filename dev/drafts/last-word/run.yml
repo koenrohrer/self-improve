@@ -8,7 +8,7 @@
         exclude: [{os: ubuntu-26.04, shell: pwsh}, {os: ubuntu-26.04, shell: powershell}, {os: macos-15, shell: pwsh}, {os: macos-15, shell: powershell}]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45
-    env: {PYTHONUTF8: "1", SEED: "${{ matrix.seed }}", SHELL_: "${{ matrix.shell }}", CASES: "${{ matrix.os != 'windows-2025' && '1200' || matrix.shell == 'bash' && '360' || '240' }}"}
+    env: {PYTHONUTF8: "1", SEED: "${{ matrix.seed }}", SHELL_: "${{ matrix.shell }}", CASES: "${{ matrix.os != 'windows-2025' && '1224' || matrix.shell == 'bash' && '360' || '288' }}"}
     steps:
       - uses: actions/checkout@v5
         with: {fetch-depth: 0}
