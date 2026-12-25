@@ -307,8 +307,12 @@ lower_head() { # bash 3.2 replaces with an eye on capitals even under nocasematc
 own_word() { # own_word TEXT WORDS: is one of the WORDS there by itself, and not a piece of a path, a file name, an option, a longer name or an argument
   # that is closed? In "Set-Content '/x/ab3_id_9.md' 'token: x'" the id says nothing about x. The caller has set nocasematch
   local t=$1 closed="^.*[\"'][[:space:]<]+(-[A-Za-z]+[[:space:]]+)*[\"']([^\"']*)\$" before='(^|[[:space:]])([^[:space:]/\\-][^[:space:]/\\]*[^A-Za-z[:space:]/\\]|[^A-Za-z[:space:]/\\-])?'
-  [[ $t =~ $closed ]] && t=${BASH_REMATCH[2]}
-  [[ $t =~ $before($2)([^A-Za-z0-9_./\\-]|$) ]]
+  case $t in *[\"\']*) [[ $t =~ $closed ]] && t=${BASH_REMATCH[2]} ;; esac
+  [[ $t =~ $before($2)([^A-Za-z0-9_./\\-]|$) ]] && return 0
+  # In a sentence, with no quote opened behind it, also "id/uuid" (two such words and nothing else), "ticket-list", and an option with a
+  # word of the sentence behind it: "--workspace-id to scope ...". "config/build", "build.log" and "--build 5" stay what they are.
+  local start="(^|[[:space:]][\"'\`(*]*)" end="([^\"'\`]|[^[:space:]][\"'\`])*\$" two="($OTHER|branch|(e-?)?mail)s?" word="([A-Za-z]+-)*"
+  [[ $t =~ $start($two/($2)|($2)/$two|$word($2)(-[A-Za-z]+)+)([^A-Za-z0-9_./\\-]$end|$) || $t =~ $start--?$word($2)[[:space:]]+(to|is|of|for|that|which|used|when)[[:space:]]$end ]]
 }
 modifier_of_other() { # modifier_of_other <text before the name of a secret> <from the name on>: true when that name only says what something else is for
   # "Azure tenant id for the platform team's credentials: <id>", "Ticket tracking the rotation of the webhook credentials: <id>":
@@ -380,20 +384,29 @@ unwrap() { # unwrap TEXT: OUT = the text, and under it once more each generated 
     first=0; c+=$p; [ "${#c}" -le 200 ] || c=${c:${#c}-200}
   done
 }
-unwrap_round() { # unwrap_round TEXT: adds to OUT the same for a generated value in round brackets that stands right behind ":", "=" or "is", "password: (Qw7h...)".
-  # Elsewhere they hold a remark or the arguments of a call. Judged like a short value in <...>: "(none)", "(see 1Password)" and "(OPS-1234)" are no values.
-  local p v c="" b="(" a named NAMED='pass|pwd|secret|token|key|credential|auth|verifier|salt|nonce|seed|(^|[^a-z])(pw|pat)'
+unwrap_round() { # unwrap_round TEXT: adds to OUT the same for a generated value that opens a round bracket right behind ":", "=", "is", " - " or the name of a secret,
+  # "password: (Qw7h...)", "password (Qw7h..., for prod)". Elsewhere they hold a remark or the arguments of a call. Judged like a short value in <...>: "(none)",
+  # "(see 1Password)" and "(OPS-1234)" are no values, and a hex string is one only when it stands alone behind ":", "=" or "is": "the token rule (56e33f97)" names a commit.
+  local p v c="" b="(" a named from="" tail k NAMED='pass|pwd|secret|token|key|credential|auth|verifier|salt|nonce|seed|(^|[^a-z])(pw|pat)'
   shopt -s nocasematch; [[ $1 =~ $NAMED ]]; named=$?; shopt -u nocasematch; [ "$named" = 0 ] || return      # no name of a secret: no rule would look at the values, and in a long text each costs time
-  local IFS='('      # b: the text between the last bracket and this one, c: what stands before this one, 200 to 400 signs of it
+  local IFS='('      # b: the text between the last bracket and this one, c: what stands before this one, 200 to 400 signs of it, from: what the bracket stands behind
   set -f; a=($1.); set +f; IFS=$' \t\n'
   for p in "${a[@]}"; do
-    case $b in *[:=]|*[:=][[:space:]]|*[[:space:]]is[[:space:]])
-      v=${p%%)*}
-      [ "$v" = "$p" ] || case $v in *[[:space:]\"\']*) ;; *[0-9]*)
-        shopt -s nocasematch; [[ $c =~ $NAMED ]]; named=$?; shopt -u nocasematch
-        [ "$named" = 0 ] && generated "$v" ">" && { [ "${#c}" -le 200 ] || c=${c:${#c}-200}; OUT+=$'\n'$c$v; } ;; esac ;;
+    case $b in
+      ""|[[:space:]]) ;;                                           # a bracket in a bracket stands where the outer one does
+      *[:=]|*[:=][[:space:]]|*[:=][[:space:]][[:space:]]|*[[:space:]]is[[:space:]]) from=sep ;;
+      *[[:space:]]-[[:space:]]) from=dash ;;
+      *[Kk][Ee][Yy][[:space:]]|*[Tt][Oo][Kk][Ee][Nn][[:space:]]|*[Ss][Ee][Cc][Rr][Ee][Tt][[:space:]]|*[Pp][Aa][Ss][Ss][Ww][Oo][Rr][Dd][[:space:]]|*[Pp][Aa][Ss][Ss][Pp][Hh][Rr][Aa][Ss][Ee][[:space:]]|*[Pp][Ww][Dd][[:space:]]) from=name ;;
+      *) from="" ;;
     esac
-    [ "$b" = "(" ] && [ -z "$c" ] && c=$p || c+="($p"
+    case $from:$p in :*) ;; *\)*)
+      v=${p#[[:space:]]}; v=${v#[\"\'\`]}; tail=$v; v=${v%%[[:space:]\"\'\`,\;)]*}; tail=${tail:${#v}:1}
+      case $v in *[0-9]*)
+        shopt -s nocasematch; [[ $c =~ $NAMED ]]; named=$?; shopt -u nocasematch
+        [ "$named" = 0 ] && { [ "$from$tail" = "sep)" ] || [[ ! $v =~ ^[0-9a-fA-F-]+$ ]]; } && generated "$v" ">" && {
+          k=$c; [ "${#k}" -le 200 ] || k=${k:${#k}-200}; [ $from = dash ] && k=${k%???}; [ $from = sep ] || k+=": "; OUT+=$'\n'$k$v; } ;; esac ;;
+    esac
+    if [ "$b" = "(" ]; then c=$p; elif [ -z "$from" ] || [[ $p == *[![:space:]]* ]]; then c+="($p"; fi
     [ "${#c}" -le 400 ] || c=${c:${#c}-200}
     b=$p
   done
@@ -422,7 +435,7 @@ find_secret() { # find_secret <text>: sets KIND to the kind of secret found, or 
   case $t in *client-key-data:*)          re='client-key-data:[[:space:]]*[A-Za-z0-9+/=]{40,}';                   [[ $t =~ $re ]] && { KIND="a private key"; return; } ;; esac
 
   case $t in *[\<\{]*) case $t in *[\>\}]*) unwrap "$t"; t=$OUT ;; esac ;; esac
-  re='[:=][[:space:]]?\(|[[:space:]]is[[:space:]]\('; [[ $t =~ $re ]] && { OUT=$t; unwrap_round "$t"; t=$OUT; }
+  case $t in *\(*) OUT=$t; unwrap_round "$t"; t=$OUT ;; esac
 
   rest=$t; re='(^|[^A-Za-z0-9])(sk|pk|rk)-([A-Za-z0-9_-]{12,})'
   while [[ $rest =~ $re ]]; do

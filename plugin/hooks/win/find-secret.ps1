@@ -101,6 +101,8 @@ $OTHER = 'id|kid|uuid|guid|arn|ticket|issue|incident|case|commit|hash|sha(-?[0-9
 $RIdLine = Rx '^(.*[^A-Za-z])?(ids?|uuid|guid)([^A-Za-z]|\z)' -i
 $RClosed = Rx '^.*["''][ \t\n\r\f\v<]+(-[A-Za-z]+[ \t\n\r\f\v]+)*["'']([^"'']*)\z'
 $OWN = '(^|[ \t\n\r\f\v])([^ \t\n\r\f\v/\\-][^ \t\n\r\f\v/\\]*[^A-Za-z \t\n\r\f\v/\\]|[^A-Za-z \t\n\r\f\v/\\-])?({0})([^A-Za-z0-9_./\\-]|\z)'
+$START = '(^|[ \t\n\r\f\v]["''`(*]*)'; $END = '([^"''`]|[^ \t\n\r\f\v]["''`])*\z'; $TWO = "($OTHER|branch|(e-?)?mail)s?"      # in a sentence also "id/uuid", "ticket-list" and "--workspace-id to scope", as in the bash script
+$OWN = $OWN + "|$START($TWO/({0})|({0})/$TWO|([A-Za-z]+-)*({0})(-[A-Za-z]+)+)([^A-Za-z0-9_./\\-]$END|\z)|$START--?([A-Za-z]+-)*({0})[ \t\n\r\f\v]+(to|is|of|for|that|which|used|when)[ \t\n\r\f\v]$END"
 $ROwnId = Rx $OWN.Replace('{0}', 'ids?|uuid|guid') -i
 $RSecretWord = Rx 'key|secret|token|passw|passphrase|pwd|credential' -i
 $RVerb = Rx "$WS(uses|use|using|has|have|holds|needs|takes|requires|with|via)$WS+($NW+$WS+){0,4}\z" -i
@@ -158,12 +160,30 @@ function Unwrap([string]$t) {      # the text, and under it once more each gener
   return $out.ToString()
 }
 
-$RRound = Rx '(?<=[:=]|[:=][ \t\n\r\f\v]|[ \t\n\r\f\v]is[ \t\n\r\f\v])\(([^ \t\n\r\f\v"''()]*[0-9][^ \t\n\r\f\v"''()]*)\)'
-function UnwrapRound([string]$t) {      # the same for a generated value in round brackets right behind ":", "=" or "is"; elsewhere they hold a remark or the arguments of a call
+$RNamed = Rx 'pass|pwd|secret|token|key|credential|auth|verifier|salt|nonce|seed|(^|[^a-z])(pw|pat)' -i
+$RBehindSep = Rx '([:=][ \t\n\r\f\v]{0,2}|[ \t\n\r\f\v]is[ \t\n\r\f\v])\z'; $RBehindDash = Rx '[ \t\n\r\f\v]-[ \t\n\r\f\v]\z'; $RBehindName = Rx '(key|token|secret|password|passphrase|pwd)[ \t\n\r\f\v]\z' -i
+$RRound = Rx '^[ \t\n\r\f\v]?["''`]?([^ \t\n\r\f\v"''`,;)]*[0-9][^ \t\n\r\f\v"''`,;)]*)([ \t\n\r\f\v"''`,;)])'; $RHexOnly = Rx '^[0-9a-fA-F-]+\z'; $RBlank = Rx '^[ \t\n\r\f\v]?\z'
+function UnwrapRound([string]$t) {      # the same for a generated value that opens a round bracket behind ":", "=", "is", " - " or the name of a secret, as in the bash script
+  if (-not $RNamed.IsMatch($t)) { return $t }
   $out = New-Object Text.StringBuilder $t
-  foreach ($x in $RRound.Matches($t)) {
-    $v = $x.Groups[1].Value; $from = [Math]::Max(0, $x.Index - 200)
-    if (Test-Generated $v '>') { [void]$out.Append("`n" + $t.Substring($from, $x.Index - $from) + $v) }
+  $a = $t.Split('('); $c = $a[0]; $from = ''
+  for ($i = 1; $i -lt $a.Length; $i++) {
+    $b = $a[$i - 1]; $p = $a[$i]
+    if ($i -gt 1 -and $RBlank.IsMatch($b)) { }      # a bracket in a bracket stands where the outer one does
+    elseif ($RBehindSep.IsMatch($b)) { $from = 'sep' } elseif ($RBehindDash.IsMatch($b)) { $from = 'dash' } elseif ($RBehindName.IsMatch($b)) { $from = 'name' } else { $from = '' }
+    if ($from -and $p.Contains(')')) {
+      $x = $RRound.Match($p)
+      if ($x.Success -and $RNamed.IsMatch($c)) {
+        $v = $x.Groups[1].Value
+        if ((($from + $x.Groups[2].Value) -ceq 'sep)' -or -not $RHexOnly.IsMatch($v)) -and (Test-Generated $v '>')) {
+          $k = if ($c.Length -gt 200) { $c.Substring($c.Length - 200) } else { $c }
+          if ($from -ceq 'dash') { $k = $k.Substring(0, $k.Length - 3) }; if ($from -cne 'sep') { $k += ': ' }
+          [void]$out.Append("`n" + $k + $v)
+        }
+      }
+    }
+    if (-not $from -or $p.Trim(" `t`n`r`f`v".ToCharArray()) -cne '') { $c += '(' + $p }
+    if ($c.Length -gt 400) { $c = $c.Substring($c.Length - 200) }
   }
   return $out.ToString()
 }

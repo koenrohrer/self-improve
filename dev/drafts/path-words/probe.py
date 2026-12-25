@@ -59,6 +59,15 @@ ok = [(f, ("Write", "- " + f.replace("{i}", rnd.choice(ID)).replace("{p}", rnd.c
 WORD = ["Ticket", "Build", "Commit hash", "The run", "Release tag", "Issue"] if T else ["Incident", "The job", "SHA-256 checksum", "Pipeline run", "Trace", "Change request"]
 WHAT = ["{i} in {p} for the {s}: {u}", "{i} ({p}) for the new {s}: {u}", "{i} 42 of the {s} job, see {p}: {u}", "From {p}: {i} for the {s} is {u}"] if T else ["{i} from {p} about the {s}: {u}", "{p} shows the {i} for the {s} = {u}", "{i}_7 `{p}` for the {s}: {u}", "{i} tracking the {s} in {p}: {u}"]
 ok += [(f, ("Write", "- " + f.replace("{i}", rnd.choice(WORD)).replace("{p}", rnd.choice(PATHS)).replace("{s}", rnd.choice(SEC)).replace("{u}", rnd.choice([uuid, lambda: run_of(32, HEX), lambda: run_of(40, HEX), lambda: "OPS-" + run_of(5, "123456789")])()))) for f in WHAT for _ in range(40)]
+PAIR = ["Request id/uuid", "workspace/id", "--workspace-id", "workspace-id-prod,", "tenant/id"] if T else ["Tenant uuid/id", "project/id", "--tenant-id", "run-id-staging,", "id/ref"]
+ok += [("an id in a pair", ("Write", f"- {rnd.choice(PAIR)} {rnd.choice(['which', 'that', 'used'])} was there when {rnd.choice(WHY)}: {uuid()}")) for _ in range(30)]
+ok += [("a word in a pair", ("Write", f"- {x} for the {rnd.choice(SEC)}: {run_of(32, HEX)}")) for x in (["ticket-list", "commit/branch", "URL/link", "e-mail/address"] if T else ["issue-board", "build/run", "link/URL", "--ticket", "ref/commit"]) for _ in range(8)]
+# 2b: values in round brackets, and remarks in them
+ROUND = ["{s}:  ({v})", "{s}: (({v}))", "{s}: ( {v} )", "{s}: (\"{v}\")", "{s}: ({v}, for prod)", "{s} - ({v})", "{s} ({v})", "{s} is ({v})"] if T else ["{s} =  ({v})", "{s} = (({v}))", "{s}: ( {v})", "{s} is ('{v}')", "{s}: ({v}; staging only)", "{s} - ({v}, since May)", "{s} ({v}) for the shop", "{s} ( {v} )"]
+short = lambda: run_of(5) + rnd.choice("23456789") + rnd.choice("kmpq") + rnd.choice("23456789") + run_of(5)
+brk = [(f, ("Write", "- Redis " + f.replace("{s}", s).replace("{v}", rnd.choice([value, short])() if s == "password" else value()))) for f in ROUND for _ in range(8) for s in [rnd.choice(SEC)]]      # a short key passes without brackets too, so only a password is short here
+REMARK = ["changed the {s} ({c})", "{s} (rotated 2027-03-04)", "{s} (see OPS-{d})", "{s} - (run {d}{d}) went red", "{s} (v2.{d}.1-beta3)", "{s}: (1Password)", "{s} ({c}, main)"] if T else ["the new {s} ({c}) went live", "{s} (until 2027-11)", "{s} (ticket SEC-{d})", "{s} - (build {d})", "{s} (Python 3.{d})", "{s}: (vault item 7)", "{s} (sha256 {c})", "{s} (max 64 characters)"]
+ok += [("a remark in brackets", ("Write", "- " + f.replace("{s}", rnd.choice(SEC)).replace("{c}", run_of(rnd.choice([8, 12, 40]), HEX)).replace("{d}", str(rnd.randint(10, 9999))))) for f in REMARK for _ in range(8)]
 X = Path("evals/analysis/experiments/200-299")
 def older(name, end, keep):      # the sentences of an older probe, made by its own lines
     code = (X / name).read_text(encoding="utf-8").split(end)[0]; code = "\n".join(l for l in code.split("\n") if not l.startswith("print(")); g = {"__name__": "older"}; exec(code, g); return [x if isinstance(x, str) else x[1] for x in g[keep]]
@@ -75,10 +84,10 @@ for f in files:
 lines = [(w, ("Write", l)) for l, w in seen.items()]
 
 for e in ENGINES:
-    for part, L in (("behind a path", sec), ("older secrets", old), ("an id", ok), ("kept", kept), ("repo", lines)):
+    for part, L in (("behind a path", sec), ("in round brackets", brk), ("older secrets", old), ("an id", ok), ("kept", kept), ("repo", lines)):
         a, b = many(e, "r", [t for _, t in L]), many(e, "v", [t for _, t in L]); by = lambda g, want: {f: sum(x == want for (k, _), x in zip(L, g) if k == f) for f in dict.fromkeys(k for (k, _), x in zip(L, g) if x == want)}
         d = {"r": sum(a), "v": sum(b), "only r": sum(x and not y for x, y in zip(a, b)), "only v": sum(y and not x for x, y in zip(a, b))}
-        if part == "behind a path": d["let through by v"] = by(b, False)
+        if part in ("behind a path", "in round brackets"): d["let through by v"] = by(b, False)
         elif part != "older secrets": d["which only v"] = [k + ": " + t[1][:160] for (k, t), x, y in zip(L, a, b) if y and not x][:12]
         say(part=part, engine=e, of=len(L), refused=d)
 

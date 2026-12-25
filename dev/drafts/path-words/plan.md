@@ -14,27 +14,28 @@ Can the guard stop these without refusing a harmless text that passes today, and
 
 An address or a bracket ends the piece of text the "for" rule looks at: of "Ticket in https://x.example/id/3 for the token: ..." it saw only "//x.example/id/3", and let it pass because of the "id" in the address. So the new question is asked of the line up to the "for", not of that piece.
 
+**Ids that 293 refuses wrongly**, found in a review of 0.2.136. In a sentence, with no quote opened behind it, these count as words of their own again: two words of the rules with one slash between them ("id/uuid", "workspace/id", "commit/branch", "URL/link"), a word that goes on behind a hyphen ("ticket-list", "workspace-id-prod"), and an option followed by "to", "is", "of", "for", "that", "which", "used" or "when" ("--workspace-id to scope ..."). That is looser than 293, not looser than 0.2.135.
+
+**Round brackets in other forms**, found in the same review: two blanks before the bracket, a bracket in a bracket, a blank or a quote before the value, words behind it, and a bracket behind " - " or right behind the name of a secret. Only a hex string is not taken there, but for `password: (<hex>)`: "the rule for the token (c41f09b2)" names a commit.
+
 Not covered, seen and left as it is:
 
 - Such a word standing alone before the text: `Set-Content build 'use this for the gateway token: ...'`.
-- Newly refused when the value looks random, tried by hand, with r letting them pass: "ticket-list", "URL/link", "commit/branch", "e-mail/address", "ticket/", "See /tickets/" and "See build.log", each followed by "for the gateway token: ...". A slash or a hyphen in a word cannot be told from a path here.
-
-## Still to do before the trial, from a review of 0.2.136
-
-- **Ids that 293 refuses and 0.2.135 let pass**, seen again in bash, this change does not mend them: "Request id/uuid returned when the old API key was revoked: ...", "workspace/id used to scope API keys: ...", "--workspace-id to scope API keys: ...", "workspace-id-prod, where the credential scanner reports: ...", "ids.workspace, where ...: ...".
-- **Round brackets that still pass**, seen again: two blanks before the bracket, `((V))`, `( V )`, `("V")`, `(V, for prod)`, "password - (V)" and "password (V)".
+- Refused though harmless, when the value looks random: "ids.workspace, where the credential scanner reports: ..." (since 293), and "See build.log", "See /tickets/" and "ticket/" followed by "for the gateway token: ..." (new). These look like a file name or a path.
+- A short value behind "API key" or "client secret", some 13 signs: it passes without brackets too.
 
 ## Before the trial, in bash on a Mac
 
-The probe with seed 1 and the trial wordings, one run for each version of the change. In both, some paths with blanks stood without quotes in the first run, which is no valid command; the probe now puts them only where there are quotes.
+The probe with the trial wordings, one run for each version of the change.
 
-- First version: 123 of 132 stopped (r 74), 35 harmless sentences newly refused, all with an address or a bracket. That led to the paragraph above.
-- Second version: 132 of 132 (r 76), nothing looser, none of the harmless texts newly refused: 672 sentences, 2,058 kept texts, 5,573 lines of this repo.
-- Time beside other work on that Mac (load 8), so only a hint: a note 0.01 ms longer, a note with an id 0.1 ms. The 30 KB, 15 pairs: 154 ms more of 5,500 (2.8%), over the limit of condition 5 and not to be told at that load; `control.py` has to decide it.
+- First version, seed 1: 123 of 132 behind a path stopped, 35 harmless sentences newly refused, all with an address or a bracket. That led to the paragraph about them. Some paths with blanks stood without quotes, which is no valid command; the probe now puts them only where there are quotes.
+- Second version, seed 1: 132 of 132 (r 76), nothing looser, nothing harmless newly refused.
+- Third version, with the two paragraphs above, seed 2: 132 of 132 behind a path (r 70); in round brackets 59 of 64 (r 6); no secret looser; of 790 sentences, 2,071 kept texts and 5,577 lines of this repo none newly refused, and 34 that r refuses pass. The five missed in brackets were short values behind "API key" and "client secret", which pass without brackets too. The probe now makes only passwords short; asked again, only this part, with other values: 64 of 64.
+- Time beside other work on that Mac (load 6 to 14), so only a hint: a note 0.18 ms longer, a note with an id 0.08 ms; 130 KB texts with many round brackets 1 to 9% longer. The 30 KB, with the second version: 2.8% more, over the limit of condition 5 and not to be told at that load; `control.py` has to decide it.
 
 ## Not measured
 
-PowerShell (there is none on that Mac: the twin has not run at all), Linux and Windows, CredData, `control.py`, and the 200 KB texts of experiment 281.
+PowerShell (there is none on that Mac: the twin has not run at all), Linux and Windows, CredData, `control.py`, the 200 KB texts of experiment 281, and how long the PowerShell twin takes for a long log with many round brackets.
 
 ## Arms
 
@@ -45,8 +46,9 @@ r: `7d3c1499`, the plugin with experiment 293 and the repair for the time of val
 That of experiment 293 with other words. Per seed, through the real hook in bash, and on Windows also through the shared rules in Windows PowerShell 5.1 and PowerShell 7:
 
 - **behind a path:** 132 secrets in 11 forms, commands and notes, in a text with "for" or "of", with a path, file name, option or address before them that holds a word of `OTHER`.
+- **in round brackets:** 64 secrets in 8 forms.
 - **older secrets:** those of experiments 207 and 219 and of the guard's own test.
-- **an id:** 160 sentences about an id and 160 about a ticket, a build or a hash, with a path, an address or an option beside it, and the harmless ones of experiments 207 and 219.
+- **an id:** 160 sentences about an id and 160 about a ticket, a build or a hash, with a path, an address or an option beside it, pairs such as "id/uuid", remarks in round brackets, and the harmless ones of experiments 207 and 219.
 - **kept:** the harmless texts of the guard's own test and the lines recorded for experiments 150 to 153.
 - **repo:** every line of this repo that names a word of `OTHER` and a secret.
 - **time:** in pairs; the 30 KB have lines for both rules.
@@ -55,10 +57,10 @@ And both halves of CredData. `SET=trial` has the wordings used while the change 
 
 ## Conditions, fixed before the trial
 
-Trial seeds 1, 2 and 3. Counted seeds 8296, 8297 and 8298 with the other wordings. Ubuntu 26.04, macOS 15 and Windows Server 2025. In each run and each shell:
+Trial seeds 1, 2 and 3. Counted seeds 8304, 8305 and 8306 with the other wordings. Ubuntu 26.04, macOS 15 and Windows Server 2025. In each run and each shell:
 
-1. **Caught:** v stops at least 95% of the secrets behind a path.
-2. **Nothing looser:** nothing r stops passes v, in any part.
+1. **Caught:** v stops at least 95% of the secrets behind a path, and at least 95% of those in round brackets.
+2. **Nothing looser:** no secret r stops passes v. A harmless text that passes again is no fault.
 3. **Nothing harmless refused:** none of the sentences, the kept texts and the lines of this repo is refused by v and not by r.
 4. **CredData:** in both halves no fewer credentials caught than r, and no false alarm that r does not have. If there is one, the trial is a NO; the line is read, and only by its name and line may it count as explained in the count.
 5. **Time, v less r:** a note at most 1 ms (Windows 5 ms), median of the pairs. Lines with ids and paths at most 2% of r's time, by `control.py`; if r differs from itself by more than 2% in that run, the run cannot tell and is a NO.

@@ -2,10 +2,10 @@
 """Judges experiment 295 by the conditions of plan.md: judge.py <folder with one log per job>. SEEDS="1 2 3" for a trial. A line that is missing or broken is a NO."""
 import json, os, re, sys
 from pathlib import Path
-SEEDS = os.environ.get("SEEDS", "8296 8297 8298").split(); SYSTEMS = ["ubuntu-26.04", "macos-15", "windows-2025"]; WORDS = "trial" if "SEEDS" in os.environ else "counted"; failed = []
+SEEDS = os.environ.get("SEEDS", "8304 8305 8306").split(); SYSTEMS = ["ubuntu-26.04", "macos-15", "windows-2025"]; WORDS = "trial" if "SEEDS" in os.environ else "counted"; failed = []
 LOGS = {re.sub(r"^-?\d+_|\.(txt|log)$", "", f.name): f.read_text(encoding="utf-8", errors="replace") for f in Path(sys.argv[1]).iterdir() if f.is_file()}
 EXPLAINED = set()      # none read yet; those of experiment 293 are refused by r too
-PARTS = ("behind a path", "older secrets", "an id", "kept", "repo"); X, broken = [], []
+PARTS = ("behind a path", "in round brackets", "older secrets", "an id", "kept", "repo"); X, broken = [], []
 for o in SYSTEMS:
     engines = ["bash"] + (["powershell", "pwsh"] if o.startswith("windows") else []); want = [(p, e) for e in engines for p in PARTS] + [("time", None)] * 3 + [("control", None)] * 2
     for s in SEEDS:
@@ -16,9 +16,9 @@ def part(*p): return [(w, d) for w, d in X if d["part"] in p]
 def say(n, text, wrong, base=None):
     wrong = (broken if base is None else base) + wrong; failed.extend([n] if wrong else []); print(f"condition {n}: {'NO' if wrong else 'yes'}, {text}" + (f"; {len(wrong)} wrong: " + " | ".join(wrong[:6]) if wrong else ""))
 total = lambda p, k: sum(d["refused"][k] for _, d in part(p)); of = lambda p: sum(d["of"] for _, d in part(p))
-say(1, f"of {of('behind a path')} secrets behind such a path r stops {total('behind a path', 'r')}, v {total('behind a path', 'v')}", [f"{w}: {d['refused']['v']} of {d['of']}, {d['refused']['let through by v']}" for w, d in part("behind a path") if d["refused"]["v"] < 0.95 * d["of"]])
-say(2, f"stopped by r and not by v: {sum(d['refused']['only r'] for _, d in part(*PARTS))} of {sum(d['of'] for _, d in part(*PARTS))}", [f"{w}, {d['part']}: {d['refused']['only r']}" for w, d in part(*PARTS) if d["refused"]["only r"]])
-say(3, "harmless, refused by v and not by r: " + ", ".join(f"{p} {total(p, 'only v')} of {of(p)}" for p in PARTS[2:]), [f"{w}, {d['part']}: {d['refused']['which only v']}" for w, d in part(*PARTS[2:]) if d["refused"]["only v"]])
+say(1, "; ".join(f"of {of(p)} secrets {p} r stops {total(p, 'r')}, v {total(p, 'v')}" for p in PARTS[:2]), [f"{w}, {d['part']}: {d['refused']['v']} of {d['of']}, {d['refused']['let through by v']}" for w, d in part(*PARTS[:2]) if d["refused"]["v"] < 0.95 * d["of"]])
+say(2, f"secrets stopped by r and not by v: {sum(d['refused']['only r'] for _, d in part(*PARTS[:3]))} of {sum(d['of'] for _, d in part(*PARTS[:3]))}", [f"{w}, {d['part']}: {d['refused']['only r']}" for w, d in part(*PARTS[:3]) if d["refused"]["only r"]])
+say(3, "harmless, refused by v and not by r: " + ", ".join(f"{p} {total(p, 'only v')} of {of(p)}" for p in PARTS[3:]), [f"{w}, {d['part']}: {d['refused']['which only v']}" for w, d in part(*PARTS[3:]) if d["refused"]["only v"]])
 got, wrong, told = {}, [], []
 for h in ("held", "tune"):
     t = re.sub(r"(?m)^\S+Z ", "", LOGS.get(f"e295-creddata ({h})", "")); arms = dict(re.findall(r"(?ms)^ARM (\w)\s*\n(.*?)(?=^ARM |\Z)", t))
