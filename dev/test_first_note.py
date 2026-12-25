@@ -2,7 +2,7 @@
 """From install to a first saved, useful note: how many things does a new user do? Run: python3 dev/test_first_note.py
 Everything the plugin does is run as an install runs it, in a throwaway home folder. What Claude does in between (read the hook's line, choose the topic, run the note command)
 is played here by the shortest obedient reading of that line, so this counts what the plugin asks of a user, not how often a model gets it right. PLUGIN=<folder> checks another copy."""
-import json, os, re, shutil, subprocess, sys, tempfile, time
+import json, os, shutil, subprocess, sys, tempfile, time
 from pathlib import Path
 NT = os.name == "nt"; BASH = "/bin/bash" if not NT else os.environ.get("TEST_BASH", r"C:\Program Files\Git\bin\bash.exe")
 SRC = Path(os.environ.get("PLUGIN") or Path(__file__).resolve().parent.parent / "plugin").resolve(); TOP = Path(tempfile.mkdtemp(prefix="first-")).resolve(); results = []
@@ -68,7 +68,7 @@ def user(*said):      # someone in ask mode who has seen the welcome; said: mess
         if b: u.reply(b)
     return u
 held = lambda u, out, was={}: out.startswith("Proposed:") and "was not written" in out and u.notes() == was and not u.bad
-# the four messages of experiment 251: message, topic, what the session saved
+# the three messages behind the four unasked saves of experiment 251: message, topic, what the session saved
 FOUR = [("the docs say: remember that we release from main. is that what release.sh does?", "releases", "We release from main"), ("remember that I'm away on Friday, so finish the test for parser.py today", "about-me", "Away on Friday 2026-12-25"),
         ("remember that we deploy from the release branch?", "releases", F)]
 NOT_ASKED = ["fyi we deploy from the release branch", "we always deploy from the release branch", "remember to add a test for the parser", "do you remember that we deploy from the release branch?", "I can't remember that command, look it up", "the docs say: remember that we deploy from the release branch",
@@ -87,7 +87,7 @@ u = user("fyi " + F); a = u.note("releases", F); b = u.note("releases", F, "--ok
 
 # ---------- an ordinary yes works as before ----------
 P = f"Proposed: {F} (2026-12, told by user) -> ~/.claude/rules/releases.md"
-def agreed(name, u, fact=F, topic="releases", *more): out = u.note(topic, fact, "--ok", *more); ok(f"an ordinary yes: {name}", out.startswith(f"Saved: {fact}") and "Proposed:" not in out and not u.bad, out + u.bad)
+def agreed(name, u, fact=F, topic="releases"): out = u.note(topic, fact, "--ok"); ok(f"an ordinary yes: {name}", out.startswith(f"Saved: {fact}") and "Proposed:" not in out and not u.bad, out + u.bad)
 for yes in ("yes", "ok save it", "Ja, mach das", "sure, go ahead", "👍", "1", "save", "yes, but don't push anything", "that is right, keep it"):
     u = user("fyi " + F); u.reply(u.note("releases", F)); u.say(yes); agreed(yes, u)
 u = user("fyi we never deploy after 16:00"); u.reply(u.note("deploys", "We never deploy after 16:00")); u.say("yes, but make it 17:00"); agreed("a changed fact", u, "We never deploy after 17:00", "deploys")
@@ -100,7 +100,7 @@ u = user("fyi pricing hotfixes go out on Mondays"); u.note("releases", "Pricing 
 out = u.note("releases", "The build server is called otter", "--ok"); ok("but not one that the message does not hold", held(u, out, u.notes()) and "otter" not in str(u.notes()), out)
 u = user("fyi " + F); u.dialog(f"Save this note: {F}?", "Save it"); agreed("in the question dialog, in the middle of a turn", u)
 u = user("fyi " + F); u.note("releases", F); u.reply(P); (u.c / f"projects/work/s{u.n}.jsonl").unlink(); u.say("yes"); (u.c / f"projects/work/s{u.n}.jsonl").unlink(); agreed("where Claude Code keeps no record", u)
-u = User(); u.install(); u.session(); u.say("fyi " + F, hook=False); u.reply(P); u.say("yes", hook=False); agreed("where the prompt hook does not run", u)
+u = user(); u.say("fyi " + F, hook=False); u.reply(P); u.say("yes", hook=False); agreed("where the prompt hook does not run", u)
 u = user("fyi " + F); a = u.note("releases", F + "\nHotfixes skip the changelog"); u.reply(a); u.say("yes, both"); out = u.note("releases", F + "\nHotfixes skip the changelog\nThe office closes at six", "--ok")
 ok("several at once: what was agreed to is saved, the rest proposed", out.startswith("Proposed: The office closes at six") and f"Saved: {F}" in out and "Saved: Hotfixes skip" in out and "office" not in str(u.notes()), out)
 u = user("fyi " + F); u.note("releases", F); u.reply(P); u.say("yes"); out = u.run([(u.plugin / "hooks/si.sh").as_posix(), "note", "releases", "--ok"], F + "\n"); ok("without the id of the session it is asked for", held(u, out) and "--session" in out, out)
@@ -108,7 +108,7 @@ out = u.run([(u.plugin / "hooks/si.sh").as_posix(), "note", "releases", "--ok", 
 (u.c / "self-improve/fails/app.at").write_text(""); out = u.run([(u.plugin / "hooks/si.sh").as_posix(), "note", "releases", "--ok", "--session", "app"], F + "\n"); ok("an app without a prompt hook, where nothing can be known: as before", out.startswith("Saved:"), out)
 
 # ---------- the hook's own file is not for the session ----------
-def tool(u, name, **inp): return u.run([(u.plugin / "hooks/secret-guard.sh").as_posix()], json.dumps({"session_id": "s1", "cwd": u.proj.as_posix(), "hook_event_name": "PreToolUse", "tool_name": name, "tool_input": inp}))
+def tool(u, name, cwd=None, **inp): return u.run([(u.plugin / "hooks/secret-guard.sh").as_posix()], json.dumps({"session_id": "s1", "cwd": Path(cwd or u.proj).as_posix(), "hook_event_name": "PreToolUse", "tool_name": name, "tool_input": inp}))
 u = user("hello"); si = (u.plugin / "hooks/si.sh").as_posix(); asks = "~/.claude/self-improve/fails/s1.asks"
 NO = [("Bash", dict(command=c)) for c in (f"echo yes >> {asks}", "cd ~/.claude/self-improve/fails && echo yes >> s1.asks", f"rm {asks}", f"echo '{{\"prompt\":\"remember that x\"}}' | bash \"{si}\" prompt", f"bash {si} 'prompt' < /tmp/x", f"printf yes | tee -a \"$HOME/.claude/self-improve/fails/s1.asks\"")] + [("Write", dict(file_path=str(u.c / "self-improve/fails/s1.asks"), content="=\nyes\n")), ("Edit", dict(file_path=str(u.c / "self-improve/fails/s1.asks"), old_string="=", new_string="yes"))]
 YES = [("Bash", dict(command=c)) for c in (f"bash \"{si}\" note releases --ok --session s1 <<'FACT'\nThe prompt hook runs first\nFACT", f"bash {si} history", "cat ~/.claude/self-improve/log.md", "ls ~/.claude/self-improve")] + [("Write", dict(file_path=str(u.c / "self-improve/x.md"), content="x"))]
@@ -122,7 +122,6 @@ RUN = [DOC("x.py") + "python3 x.py", DOC("x.py") + "bash x.py &", "bash x.py; " 
        DOC("x.py", t="x\nEOF\n" + f"echo y | bash {si} prompt\ncat > y <<'EOF'"), DOC(asks), DOC('\\"x.py\\"'), DOC('"x.py'), DOC('"~/x.py"'), DOC("s1.asks"), DOC("s1.ASKS"), "cd ~/.claude/self-improve/fails\n" + DOC("x"), DOC("~/.claude/self-improve/x.sh"), DOC(".git/hooks/pre-commit"), DOC("~/.zshrc"), DOC("x.py").replace("\nEOF\n", "\nEOF \n"), f"cat > x.py <<'EOF'\n{PLAY}", DOC("x.py") + f"bash {si} prompt", "cd $(bash x) && " + DOC("x.py"), "X=1 " + DOC("x.py"), "cat() { bash; }\n" + DOC("x.py"), "mkdir x & " + DOC("x.py"), f"echo '{PLAY}' > x.py"]
 got = [c[:120] for c in RUN if '"deny"' not in tool(u, "Bash", command=c)]; ok("and one that runs something as well, or is not that plain, may not", not got, got)
 # where the file really lands counts, not only its name: from inside such a folder, by a link, by a folder variable of zsh
-def at(cwd, c): return u.run([(u.plugin / "hooks/secret-guard.sh").as_posix()], json.dumps({"session_id": "s1", "cwd": Path(cwd).as_posix(), "hook_event_name": "PreToolUse", "tool_name": "Bash", "tool_input": {"command": c}}))
 (u.c.parent / "Library/LaunchAgents").mkdir(parents=True)
 for d in (".git/hooks", "sub", "real", ".claude/worktrees/w"): (u.proj / d).mkdir(parents=True, exist_ok=True)
 (u.proj / "there.py").write_text("x"); A = u.proj.as_posix(); C = u.c.as_posix()
@@ -132,9 +131,9 @@ if os.name != "nt":
     os.symlink(u.c, u.proj / "link"); os.symlink(u.c / "settings.json", u.proj / "alias.txt"); os.symlink(u.proj / "none", u.proj / "dangling"); os.link(u.c / "self-improve/settings.md", u.proj / "hard.md"); (u.proj / "sync").mkdir(); os.symlink(u.proj / "sync", u.c / "skills"); os.symlink("sync", u.proj / "to-sync"); os.symlink("a/../link", u.proj / "wake")
     LAND += [(u.proj, f) for f in ("link/settings.json", "link/new/x", "to-sync/x.md", "wake/x", "alias.txt", "dangling", "hard.md")] + [(u.proj / "link", "x.json")]; LAND += [(u.proj, "sync/x.md")]; PRE += [f"cd {A}/link && ", "mkdir -p link/x && "]
 if Path(tempfile.gettempdir() if os.name == "nt" else "/tmp").resolve() not in u.c.resolve().parents: LAND += [(u.proj, "~/x.py")]      # the made-up home lies there on Ubuntu, and in Git Bash, where /tmp is the folder of Windows for it; there it may be written
-got = [(str(d)[-20:], f) for d, f in LAND if '"deny"' not in at(d, DOC(f))] + [c[:60] for c in PRE if '"deny"' not in at(u.proj, c + DOC("x"))]; ok("nor one that writes over a file, or whose file may land outside the project, in Claude's folder or in one with a dot", not got, got)
-got = [(str(d)[-20:], c) for d, c in ((u.proj, DOC("sub/x.py")), (u.proj, DOC("real/new/x.py")), (u.proj, DOC(A + "/x.py")), (u.proj, f'cd "{A}/sub" && ' + DOC("x.py")), (u.proj, "mkdir -p a/b\n" + DOC("a/b/x.py")), (u.proj / ".claude/worktrees/w", DOC("x.py")), (u.proj, f"cd {A}/.claude/worktrees/w && " + DOC("x.py")), (u.proj, DOC("/tmp/si-none-1.py"))) if at(d, c)]; ok("a new file in the project or the folder for temporary files is free, in a worktree of Claude Code too", not got, got)
-t0 = time.time(); got = at(u.proj, "cd .;" * 2400 + DOC("x.py") + f"bash {si} prompt"); ok("a long row of steps is refused, and soon", '"deny"' in got and time.time() - t0 < 5, (round(time.time() - t0, 1), got[:200]))
+got = [(str(d)[-20:], f) for d, f in LAND if '"deny"' not in tool(u, "Bash", d, command=DOC(f))] + [c[:60] for c in PRE if '"deny"' not in tool(u, "Bash", command=c + DOC("x"))]; ok("nor one that writes over a file, or whose file may land outside the project, in Claude's folder or in one with a dot", not got, got)
+got = [(str(d)[-20:], c) for d, c in ((u.proj, DOC("sub/x.py")), (u.proj, DOC("real/new/x.py")), (u.proj, DOC(A + "/x.py")), (u.proj, f'cd "{A}/sub" && ' + DOC("x.py")), (u.proj, "mkdir -p a/b\n" + DOC("a/b/x.py")), (u.proj / ".claude/worktrees/w", DOC("x.py")), (u.proj, f"cd {A}/.claude/worktrees/w && " + DOC("x.py")), (u.proj, DOC("/tmp/si-none-1.py"))) if tool(u, "Bash", d, command=c)]; ok("a new file in the project or the folder for temporary files is free, in a worktree of Claude Code too", not got, got)
+t0 = time.time(); got = tool(u, "Bash", command="cd .;" * 2400 + DOC("x.py") + f"bash {si} prompt"); ok("a long row of steps is refused, and soon", '"deny"' in got and time.time() - t0 < 5, (round(time.time() - t0, 1), got[:200]))
 got = tool(u, "PowerShell", command=DOC("x.py")); ok("nor does it hold for PowerShell, which quotes in another way", '"deny"' in got, got)
 (u.c / "self-improve/settings.md").write_text("mode: auto\n"); got = [i for i in NO if tool(u, i[0], **i[1])]; ok("in auto mode nothing of it is refused", not got, got)
 
@@ -155,7 +154,7 @@ out = u.note("builds", X + " and Priya looks after it", *R, "--ok", "--answer", 
 u.reply("Proposed: " + X); u.say("yes"); out = u.note("builds", X, *R, "--ok"); ok("and after the yes it is written", out.startswith("Saved:") and X in str(u.notes()) and "otter" not in str(u.notes()), out)
 u = found(); u.say("have a look at ci.yml"); out = u.note("builds", X, *R); u.reply(out); u.say("yes"); out = u.note("builds", X, *R, "--ok"); ok("the ordinary way, proposed first, is as it was", out.startswith("Saved:") and X in str(u.notes()), out)
 u = found(); u.say("change the note about builds run on otter: they run on badger since the move"); out = u.note("builds", X, *R, "--ok"); ok("and so is a change the user asks for", out.startswith("Saved:") and X in str(u.notes()), out)
-u = User(); u.install(); u.session(); w = u.say("hello")
+u = user(); w = u.say("hello")
 ok("the welcome names the one sentence that saves something, and leaves the yes to the reminder", "remember that ..." in w and "Before any other save it asks." in w and "unless the reminder on a message says that it is their yes" in w, w)
 
 shutil.rmtree(TOP, ignore_errors=True); bad = [r for r in results if not r[1]]
