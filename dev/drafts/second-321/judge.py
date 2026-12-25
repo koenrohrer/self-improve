@@ -2,7 +2,7 @@
 The jobs of checks.yml are judged too, so their logs belong in the same folder. For a trial with other seeds and the other phrases: SEEDS="1 2 3" PHRASES=phrases-trial.json."""
 import itertools, json, os, re, sys
 from pathlib import Path
-SEEDS = [int(s) for s in os.environ.get("SEEDS", "8991 8992 8993").split()]; failed = []; SYSTEMS = ["ubuntu-26.04", "macos-15", "windows-2025"]; RUNS = [("ubuntu-26.04", "bash"), ("macos-15", "bash"), *(("windows-2025", x) for x in ("bash", "pwsh", "powershell"))]
+SEEDS = [int(s) for s in os.environ.get("SEEDS", "9211 9212 9213").split()]; failed = []; SYSTEMS = ["ubuntu-26.04", "macos-15", "windows-2025"]; RUNS = [("ubuntu-26.04", "bash"), ("macos-15", "bash"), *(("windows-2025", x) for x in ("bash", "pwsh", "powershell"))]
 LOGS = {re.sub(r"^-?\d+_|\.(txt|log)$", "", f.name): f.read_text(encoding="utf-8", errors="replace") for f in Path(sys.argv[1]).iterdir() if f.is_file()}
 def condition(n, f):
     """F gives what was counted, and a list of what is wrong. Anything missing ends in an error, and that is a NO."""
