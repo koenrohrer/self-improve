@@ -98,33 +98,56 @@ function After([string]$t, [string]$m) { $k = $t.IndexOf($m, [StringComparison]:
 function Half([string]$m) { return $m.Substring(0, [Math]::Max(1, [Math]::Floor($m.Length / 2))) }
 
 # ---------- a name of a secret that only says what something else is for ----------
-$OTHER = 'id|kid|uuid|guid|arn|ticket|issue|incident|case|commit|hash|sha|checksum|digest|fingerprint|thumbprint|trace|span|build|run|job|link|url|uri|address|email|path|file|folder|version|revision|release|name|alias|number|serial|reference|ref|tag|label|tenant|subscription|workspace|project|region|vault|bucket|group|image|session|record|audit|owner|contact|channel|thread|message|request|order|invoice|date|policy|pipeline|certificate|cert'
+$OTHER = 'id|kid|uuid|guid|arn|ticket|issue|incident|case|commit|hash|sha(-?[0-9]+(sum)?)?|checksum|digest|fingerprint|thumbprint|trace|span|build|run|job|link|url|uri|address|email|path|file|folder|version|revision|release|name|alias|number|serial|reference|ref|tag|label|tenant|subscription|workspace|project|region|vault|bucket|group|image|session|record|audit|owner|contact|channel|thread|message|request|order|invoice|date|policy|pipeline|certificate|cert'
 $RIdLine = Rx '^(.*[^A-Za-z])?(ids?|uuid|guid)([^A-Za-z]|\z)' -i
-$ROwnId = Rx '(^|[ \t\n\r\f\v])([^ \t\n\r\f\v/\\-][^ \t\n\r\f\v/\\]*[^A-Za-z \t\n\r\f\v/\\]|[^A-Za-z \t\n\r\f\v/\\-])?(ids?|uuid|guid)([^A-Za-z0-9_./\\-]|\z)' -i      # one that is no piece of a path, a file name, an option or a longer name
+$RClosed = Rx '^.*(["''][ \t\n\r\f\v<]+(-[A-Za-z]+[ \t\n\r\f\v]+)*|[ \t\n\r\f\v](--?[A-Za-z][A-Za-z-]*[ \t\n\r\f\v=]+|[A-Za-z_]+=))["'']([^"'']*)\z'
+$RQuoted = Rx '(^|[ \t\n\r\f\v(<=])("[^"]*"|''[^'']*''|`[^`]*`)'
+$OWN = '(^|[ \t\n\r\f\v])([^ \t\n\r\f\v/\\-][^ \t\n\r\f\v/\\]*[^A-Za-z \t\n\r\f\v/\\]|[^A-Za-z \t\n\r\f\v/\\-])?({0})([^A-Za-z0-9_./\\-]|\z)'
+$START = '(^|[ \t\n\r\f\v]["''`(*]*)'; $END = '([^"''`]|[^ \t\n\r\f\v]["''`])*\z'; $TWO = "($OTHER|branch|[pm]r|(e-?)?mail)s?"      # in a sentence also "id/uuid", "ticket-list" and "--workspace-id to scope", as in the bash script
+$OWN = $OWN + "|$START($TWO/({0})|({0})/$TWO|([A-Za-z]+-)*({0})(-[A-Za-z]+)+)([^A-Za-z0-9_./\\-]$END|\z)|$START([A-Za-z]+/({0})|({0})/[A-Za-z]+)([ \t\n\r\f\v]+(of|for)[ \t\n\r\f\v]$END|\z)|$START--?([A-Za-z]+-)*({0})([ \t\n\r\f\v]+(to|is|of|for|that|which|used|when)[ \t\n\r\f\v]$END|\z)"
+$ROwnId = Rx $OWN.Replace('{0}', 'ids?|uuid|guid') -i
 $RSecretWord = Rx 'key|secret|token|passw|passphrase|pwd|credential' -i
 $RVerb = Rx "$WS(uses|use|using|has|have|holds|needs|takes|requires|with|via)$WS+($NW+$WS+){0,4}\z" -i
 $RThatVerb = Rx "$WS(that|which|who)$WS+(uses|use|has|have|holds|needs|takes|requires)$WS+($NW+$WS+){0,4}\z" -i
+$RStatement = Rx "^(.*)$WS(uses?|has|have|holds|needs?|takes?|requires|contains|wants|expects|enter|get)$WS+(.*$NW$WS+(for|of)$WS.*)\z" -i
+$RThat = Rx "(^|$WS)(that|which|who)\z" -i
 $RFor = Rx "^(.*[A-Za-z]$NW*)$WS+(for|of|about|tracking|regarding|holding|containing|storing)$WS" -i
 $RFiller = Rx '^(so|and|but|also|then|now|or|as|note|fyi|btw|ok|okay|well|yes|please|just|hi|hey)\z|[^A-Za-z](so|and|but|also|then|now)\z' -i
 $RCredName = Rx '^[^A-Za-z]*([A-Za-z]+[_-])*credential' -i
-$ROther = Rx "(^|[^A-Za-z])($OTHER)s?([^A-Za-z]|\z)" -i
+$RAnyOther = Rx "(^|[^A-Za-z])($OTHER)s?([^A-Za-z]|\z)" -i
+$ROther = Rx $OWN.Replace('{0}', "($OTHER)s?([-_#]?[0-9]+)?") -i
+function Test-Own([string]$t, $r) {      # is such a word there by itself, and not a piece of a path, a file name, an option, a longer name or an argument that is closed?
+  if ($t.IndexOfAny('/\'.ToCharArray()) -ge 0 -and $t.IndexOfAny('"''`'.ToCharArray()) -ge 0) {      # a quoted path with a blank in it is left out first: "/srv/my build 3/x" has no word of its own either
+    $c = ''
+    while (($x = $RQuoted.Match($t)).Success) {
+      $q = $x.Groups[2].Value; $c += $t.Substring(0, $x.Groups[2].Index); $t = $t.Substring($x.Groups[2].Index + $q.Length)
+      if ($q -cmatch '[/\\]' -and $q -cmatch '[ \t\n\r\f\v]') { $q = $q.Substring(0, 1) + 'x' + $q.Substring(0, 1) }
+      $c += $q
+    }
+    $t = $c + $t
+  }
+  $x = $RClosed.Match($t); if ($x.Success) { $t = $x.Groups[4].Value }; return $r.IsMatch($t)
+}
 function Test-Modifier([string]$before, [string]$m) {
   $dot = '^.*\. '      # the bash script cuts at the last ". "
   $line = ($before -creplace '(?s)^.*\n', '') -creplace $dot, ''
   $seg = ($before -creplace '(?s)^.*[,;:!?(\n]', '') -creplace $dot, ''
+  $line = $line -replace 'for the record', ''; $seg = $seg -replace 'for the record', ''
   $x = $RIdLine.Match($line)
   if ($x.Success) {
     $head = $x.Groups[1].Value.ToLowerInvariant()
     foreach ($w in 'key vault', 'key id', 'token id', 'credential id', 'secret version', 'secret name', 'key version', 'key name', 'token name') { $head = $head.Replace($w, '') }
-    if (-not $RSecretWord.IsMatch($head + ' ' + $x.Groups[2].Value) -and $ROwnId.IsMatch($line)) { return $true }
+    if (-not $RSecretWord.IsMatch($head + ' ' + $x.Groups[2].Value) -and (Test-Own $line $ROwnId)) { return $true }
   }
   if ($RVerb.IsMatch($seg) -and -not $RThatVerb.IsMatch($seg)) { return $false }
+  $x = $RStatement.Match($seg)      # "The file x/y has the new value for the deploy token": of a longer statement behind a verb, too, only the words behind it count
+  if ($x.Success -and -not $RThat.IsMatch($x.Groups[1].Value)) { $seg = $x.Groups[3].Value; $line = $seg }
   $x = $RFor.Match($seg)
   if (-not $x.Success) { return $false }
   $whole = $x.Groups[1].Value; $head = $whole.ToLowerInvariant()
   foreach ($w in 'key vault', 'keyvault', 'password manager', 'secret manager', 'secrets manager', 'key id', 'token id') { $head = $head.Replace($w, '') }
   if ($RSecretWord.IsMatch($head) -or $RFiller.IsMatch($head)) { return $false }
-  return $RCredName.IsMatch($m) -or $ROther.IsMatch($whole)
+  return $RCredName.IsMatch($m) -or ($RAnyOther.IsMatch($whole) -and (Test-Own $line.Substring(0, $line.Length - $seg.Length + $whole.Length) $ROther))
 }
 
 # ---------- values in brackets ----------
@@ -153,14 +176,51 @@ function Unwrap([string]$t) {      # the text, and under it once more each gener
   return $out.ToString()
 }
 
-$RRound = Rx '(?<=[:=]|[:=][ \t\n\r\f\v]|[ \t\n\r\f\v]is[ \t\n\r\f\v])\(([^ \t\n\r\f\v"''()]*[0-9][^ \t\n\r\f\v"''()]*)\)'
-$RRoundName = Rx 'pass|pwd|secret|token|key|credential|auth|verifier|salt|nonce|seed|(^|[^a-z])(pw|pat)' -i      # without the name of a secret before it no rule would look at the value
-function UnwrapRound([string]$t) {      # the same for a generated value in round brackets right behind ":", "=" or "is"; elsewhere they hold a remark or the arguments of a call
-  $out = New-Object Text.StringBuilder $t
-  foreach ($x in $RRound.Matches($t)) {
-    $v = $x.Groups[1].Value; $from = [Math]::Max(0, $x.Index - 200); $w = $t.Substring($from, $x.Index - $from)
-    $k = $w.LastIndexOf([char]10); if ($k -gt 0 -and $w.Substring($k).Trim() -in '', 'is') { $k = $w.LastIndexOf([char]10, $k - 1) }; $w = $w.Substring($k + 1)      # its own line, and the one before when it opens the line: a name further up says nothing about the value
-    if ($RRoundName.IsMatch($w) -and (Test-Generated $v '>')) { [void]$out.Append("`n" + $w + $v) }
+$RWords = Rx 'pass|pwd|secret|token|key|credential|auth|verifier|salt|nonce|seed|(^|[^a-z])(pw|pat)' -i
+$RBehindSep = Rx '([:=]|[ \t\n\r\f\v]is[ \t\n\r\f\v])\z'; $RBehindDash = Rx '([ \t\n\r\f\v]-|--|[-=]>)[ \t\n\r\f\v]\z'; $RBehindName = Rx '((key|token|secret|password|passphrase|pwd)[ \t\n\r\f\v]|[^A-Za-z_.-](key|token|secret|password))\z' -i; $RMarked = Rx '[*_"''`, ]*[*_"''`,] ?\z'
+$RRound = Rx '^[ \t\n\r\f\v]?["''`]?([^ \t\n\r\f\v"''`,;)]*[0-9][^ \t\n\r\f\v"''`,;)]*)([ \t\n\r\f\v"''`,;)])'; $RHexOnly = Rx '^[0-9a-fA-F-]+\z'; $RGap = Rx '(?<=((^|[^A-Za-z])(key|token|secret|password|passphrase|pwd)["''`*_]*|[:=])[ \t\r]*)\n[ \t\r]*\n' -i; $RBlank = Rx '^[ \t\n\r\f\v]?\z'
+$ROpens = Rx '(?:[:=]|[ \t\n\r\f\v](?:is|-)[ \t\n\r\f\v]|--[ \t\n\r\f\v]|[-=]>[ \t\n\r\f\v]|(?i:key|token|secret|password|passphrase|pwd))(?:[*_"''`,]{0,4}[ \t\n\r\f\v]{0,40})\((?:[ \t\n\r\f\v]?\()*(?=[ \t\n\r\f\v]?["''`]?([^ \t\n\r\f\v"''`,;()]*[0-9][^ \t\n\r\f\v"''`,;()]*)([ \t\n\r\f\v"''`,;)]))'      # the brackets that can open such a value, found in one go: a long log has very many
+function UnwrapRound([string]$t) {      # the same for a generated value that opens a round bracket behind ":", "=", "is", " - " or the name of a secret, as in the bash script
+  if (-not $RWords.IsMatch($t)) { return $t }
+  $out = New-Object Text.StringBuilder $t; $names = $RWords.Matches($t); $j = 0; $skip = " `t`n`r`f`v(".ToCharArray(); $blank = " `t`n`r`f`v".ToCharArray()
+  $all = $ROpens.Matches($t); $next = 0; $far = $false
+  while ($true) {
+    if ($far) {      # too far behind this name, and so is each bracket before the next name: the first one behind that is looked up by halves, for a step costs time and a long log has very many
+      $far = $false; if ($j + 1 -ge $names.Count) { break }
+      $stop = $names[$j + 1].Index; $hi = $all.Count
+      while ($next -lt $hi) { $k = ($next + $hi) -shr 1; $m = $all[$k]; if ($m.Index + $m.Length -gt $stop) { $hi = $k } else { $next = $k + 1 } }
+    }
+    if ($next -ge $all.Count) { break }
+    $m = $all[$next]; $next++
+    # only a name on its own line or the one before counts, and the nearest one is the first to do so: most brackets of a long log are done with here
+    while ($j + 1 -lt $names.Count -and $names[$j + 1].Index -lt $m.Index + $m.Length) { $j++ }
+    $x = $names[$j]; if ($x.Index -ge $m.Index + $m.Length) { continue }
+    $k = $m.Index - $x.Index - $x.Length; if ($k -gt 600) { $far = $true; continue }
+    if ($k -gt 0) { $o = $t.Substring($x.Index + $x.Length, $k); $k = $o.IndexOf([char]10); if ($k -ge 0 -and $o.Substring($k).Trim($skip).Length -gt 8) { $far = $true; continue } }
+    $v = $m.Groups[1].Value; $at = $m.Index + $m.Length; $e = $t.IndexOfAny([char[]]'()', $at)
+    if ($e -lt 0 -or $t[$e] -ceq '(' -or -not (Test-Generated $v '>')) { continue }
+    $s = $x.Index; if ($s -and $t[$s] -ceq "`n") { $s++ }; if ($s) { $s = $t.LastIndexOf([char]10, $s - 1) + 1 }; $s = [Math]::Max($s, $at - 1000)      # from the line of that name on: only the last 200 letters count
+    $a = $t.Substring($s, $at - 1 - $s).Split('('); $c = $a[0]; $from = ''
+    for ($i = 1; $i -le $a.Length; $i++) {
+      $b = $a[$i - 1]
+      $o = $b.TrimEnd($blank); if ($o -and $o.Length -lt $b.Length) { $b = $o + ' ' }      # the bracket stands on a line of its own
+      $o = $RMarked.Replace($b, ''); if ($o -and $o.Length -lt $b.Length) { $b = $o + ' ' }      # "**token** (Qw7h...)"
+      if ($b.EndsWith(': ', [StringComparison]::Ordinal) -or $b.EndsWith('= ', [StringComparison]::Ordinal)) { $b = $b.TrimEnd() }
+      if ($i -gt 1 -and $RBlank.IsMatch($b)) { }      # a bracket in a bracket stands where the outer one does
+      elseif ($RBehindSep.IsMatch($b)) { $from = 'sep' } elseif ($RBehindDash.IsMatch($b)) { $from = 'dash' } elseif ($RBehindName.IsMatch($b)) { $from = 'name' } else { $from = '' }
+      if ($i -lt $a.Length -and (-not $from -or $a[$i].Trim(" `t`n`r`f`v".ToCharArray()) -cne '')) { $c += '(' + $a[$i] }
+    }
+    if (-not $from) { continue }
+    $c = $RGap.Replace($c, "`n")      # "Password:", a blank line, and the value
+    $k = $c.LastIndexOf([char]10); $w = $c.Substring($k + 1); $y = ''      # w: its own line, y: the one before. A name further up says nothing about the value
+    if ($k -ge 0) { $y = $c.Substring(0, $k); $y = $y.Substring($y.LastIndexOf([char]10) + 1) }
+    $o = $w -creplace '[ \t\n\r\f\v]', ''
+    if ($o -cmatch '^(-|[Ii][Ss])?\z') { $w = $y + ' ' + $w } elseif ($o -cmatch '^-?([Ii]t|[Tt]his)is\z' -and $y.EndsWith(':', [StringComparison]::Ordinal)) { $w = $y; $from = 'label' }
+    if ($w.Length -gt 200) { $w = $w.Substring($w.Length - 200) }
+    if (-not $RWords.IsMatch($w) -or (($from + $m.Groups[2].Value) -cne 'sep)' -and $RHexOnly.IsMatch($v))) { continue }
+    if ($from -ceq 'dash') { $w = $w.TrimEnd("-=> `t`n`r`f`v".ToCharArray()) } elseif ($RMarked.IsMatch($w)) { $w = $RMarked.Replace($w, ''); if ($from -cne 'name') { $w += ' ' } }
+    if ($from -cne 'sep') { $w += $(if ($w.EndsWith(':', [StringComparison]::Ordinal)) { ' ' } else { ': ' }) }
+    [void]$out.Append("`n" + $w + $v)
   }
   return $out.ToString()
 }
@@ -230,11 +290,11 @@ $RIdValue = Rx "$WS(ids?|uuid|guid)$BL*([:=]|${BL}is$BL)$WS*$QU*$NW*\z" -i
 $RNkey = Rx ($NA + 'S[ACNOPUX][A-Z2-7]{56}([^A-Za-z0-9]|\z)'); $RNtlm = Rx '(^|[^A-Za-z0-9+/])TlRMTVNTUAA[A-Za-z0-9+/=]{20,}'
 $RLineWord = Rx 'pass|pwd|secret|token|key|credential|auth|verifier|salt|nonce|seed|(^|[^a-z])pw' -i
 $GAP = "($BL+(\([^)]{1,60}\)[,]?|[^ \t\n\r\f\v:=]{0,39}[^ \t\n\r\f\v:=.;!?])){0,12}"
-$SEPS = "(:|=|${BL}is$BL|$BL(--|->|-|=>|equals|holds|set$BL+to|stored$BL+as|saved$BL+as)$BL)"
+$SEPS = "(:|=|${BL}is$BL|$BL(--|->|-|=>|equals|holds|(should|must)$BL+be|set$BL+to|stored$BL+as|saved$BL+as)$BL)"
 $KEYS = '(api|access|account|secret|private|auth|license|signing|encryption)[ _-]?'
 $NAMES = "(${KEYS}key|secret|token|passw(or)?d|passphrase|pwd|credentials?|$WS(key|pat))"
-$RNamed = @((Rx "$NAMES[,)]?$QU*$GAP$BL*$SEPS$WS*$QU*$VA" -i), (Rx "$NAMES$QU*($BL+\([^)]{1,60}\))?$BL+$QU*$VA" -i))
-$RLast = Rx "^.*(:|=|${WS}is$WS|$WS(--|->|-|=>|equals|holds|set$WS+to|stored$WS+as|saved$WS+as)$WS|$WS|$QU)($VA)\z"
+$RNamed = @((Rx "$NAMES[,)]?$QU*$GAP$BL*$SEPS$WS*$QU*$VA" -i), (Rx "$NAMES$QU*($BL+\([^)]{1,60}\))?,?($BL+(\||is|was|has|been|got|\(?now|\(?currently|still|today|namely|set|reset|changed|rotated|updated|to|as)){0,5}$BL+$QU*$VA" -i))
+$RLast = Rx "^.*(:|=|${WS}is$WS|$WS(--|->|-|=>|equals|holds|(should|must)$WS+be|set$WS+to|stored$WS+as|saved$WS+as)$WS|$WS|$QU)($VA)\z"
 $RAttr = Rx "^$WS*(($KEYS)?(key|token|credential)s?$BL+ids?|($KEYS)?(key|secret|token|passw(or)?d|passphrase|pwd|credential)s?$BL+(names?|types?|versions?|fingerprints?|thumbprints?|hash|length|policy|algorithm|provider|expiry|rotation|records?|owner))([^A-Za-z]|\z)" -i
 $RHolder = Rx "^$WS*($KEYS)?(key|secret|token|passw(or)?d|passphrase|pwd|credential)s?$BL+(vault|store|manager)([^A-Za-z]|\z)" -i
 $IDEND = "($BL*(:|=|${BL}is$BL)$WS*$QU*$NW*\z|$BL+(for|of|on|in|used|holding)$BL)"
@@ -282,10 +342,17 @@ function Find-Secret([string]$t) {      # the kind of secret found, or ''
       $m = $x.Value; $lead = $m.Substring(0, 5); $pre = Before $rest $m
       if ($RBareKey.IsMatch($m) -or $RPrint.IsMatch($m) -or ($REndsId.IsMatch($m) -and -not $RSecretId.IsMatch($m))) { $rest = After $rest $m; continue }
       $open = $pre -creplace '(?s)^.*\)', ''      # a name inside an open bracket is a remark, but not inside an open quote: that is the text of a call
-      if ($open.Contains('(') -and ($open -creplace '(?s)^.*\(', '') -cnotmatch '(^|[^A-Za-z0-9])[bfruBFRU]?["''`][^"''`]*\z') { $rest = After $rest $lead; continue }
+      if ($open.Contains('(') -and $m.Contains(')') -and ($open -creplace '(?s)^.*\(', '') -cnotmatch '(^|[^A-Za-z0-9])[bfruBFRU]?["''`][^"''`]*\z') { $rest = After $rest $lead; continue }
       if ($RHolder.IsMatch($m) -or $RAttr.IsMatch($m) -or ($m -match "^${WS}key" -and $RPublic.IsMatch($pre))) { $rest = After $rest $lead; continue }
-      $v = $m; $y = $RLast.Match($m); if ($y.Success) { $v = $y.Groups[3].Value }
-      if ((Test-Random $v) -and -not (Test-Placeholder $v) -and -not (Test-Modifier (Before $t $m) $m)) { return 'a key, token or password value' }
+      for ($n = 0; $n -lt 3; $n++) {      # "the token is x, more at https://...": the match ends in the address, and the value stands before it
+        $v = $m; $y = $RLast.Match($m); if ($y.Success) { $v = $y.Groups[4].Value }
+        if ((Test-Random $v) -and -not (Test-Placeholder $v) -and -not (Test-Modifier (Before $t $m) $m)) { return 'a key, token or password value' }
+        $o = Before $m $v; if ($o -cnotmatch "(?s)[0-9].*$WS") { break }
+        $y = $re.Match($o); if (-not $y.Success -or $y.Length -ge $m.Length) { break }
+        $m = $y.Value
+        if ($RPrint.IsMatch($m) -or $RHolder.IsMatch($m) -or $RAttr.IsMatch($m) -or ($REndsId.IsMatch($m) -and -not $RSecretId.IsMatch($m))) { break }
+      }
+      $m = $x.Value
       $rest = After $rest $m
     }
   }
@@ -294,9 +361,9 @@ function Find-Secret([string]$t) {      # the kind of secret found, or ''
 
 function Find-InParts([string]$t) {      # part after part, so that the time grows with the length and not with its square; the same parts as in the bash script
   $n = $t.Length; $at = 0
-  if ($n -gt 30000) {      # the one that reads all of a long text is built once more as a program: some milliseconds, and each reading takes half the time or less
-    $o = $RLineWord.Options -bor [Text.RegularExpressions.RegexOptions]::Compiled
-    $RLineWord = New-Object Text.RegularExpressions.Regex($RLineWord.ToString(), $o, $RLineWord.MatchTimeout)
+  if ($n -gt 30000) {      # the two that read all of a long text are built once more as programs: some milliseconds, and each reading takes half the time or less
+    $o = $RWords.Options -bor [Text.RegularExpressions.RegexOptions]::Compiled
+    $RWords = New-Object Text.RegularExpressions.Regex($RWords.ToString(), $o, $RWords.MatchTimeout); $RLineWord = New-Object Text.RegularExpressions.Regex($RLineWord.ToString(), $o, $RLineWord.MatchTimeout)
   }
   while ($true) {
     $part = $t.Substring($at, [Math]::Min(6000, $n - $at)); $next = $n
