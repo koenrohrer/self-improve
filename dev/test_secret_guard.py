@@ -140,6 +140,8 @@ FAKE = {
     "a password in round brackets behind is": "The wiki password is (Hd9sKv" "!3nPxQ7), ask Dana first",
     "a password in round brackets, no blank before them": "SFTP password=(Hd9s" "Kv3nPxQ7)",
     "a key in round brackets": "API key of the shop: (" + V32 + ")",
+    "a password in round brackets on a line of its own": "Wiki password:\n(Hd9sKv" "3nPxQ7)",
+    "a password in round brackets behind others": "Wiki password (prod) (since May): (Hd9sKv" "3nPxQ7)",
     **UNSEEN,
 }
 
