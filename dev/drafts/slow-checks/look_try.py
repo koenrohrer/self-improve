@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Row 75: the check that once got no answer, again and again beside a busy machine, with the exit code. Usage: look_try.py MINUTES WORKERS [ROOT [TEST...]]: of the copy ROOT, with those test files of it running beside it all the time"""
+"""Row 75: the check that once got no answer, again and again beside a busy machine, with the exit code. Usage: look_try.py MINUTES WORKERS [ROOT [TEST...]]: of the copy ROOT, with those test files of it running beside it all the time.
+It needs a dev/test_try.py from before its checks ran in sections (up to 0.2.136): a newer one runs all its checks in place of this."""
 import collections, json, os, subprocess, sys, threading, time
 from pathlib import Path
 ROOT = Path(sys.argv[3] if len(sys.argv) > 3 else Path(__file__).resolve().parents[3]).resolve()

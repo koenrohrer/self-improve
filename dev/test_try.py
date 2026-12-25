@@ -33,7 +33,7 @@ class Box:
     def run(self, *a, name="release", sid=SID, env={}, si=SI):
         e = {k: v for k, v in os.environ.items() if not k.startswith("CLAUDE")} if NT else {"PATH": os.environ["PATH"]}
         p = subprocess.run([BASH, si.as_posix(), "try-skill", name, *a, *(["--session", sid] if sid else [])], capture_output=True, cwd=self.proj, env={**e, "HOME": str(self.home), "USERPROFILE": str(self.home), "TMPDIR": self.tmp.as_posix(), "CLAUDE_PLUGIN_ROOT": SI.parent.parent.as_posix(), "SELF_IMPROVE_TODAY": "2026-12-08", **env}, stdin=subprocess.DEVNULL)
-        self.err = p.stderr.decode("utf-8", "replace"); return p.stdout.decode("utf-8", "replace")
+        self.err = p.stderr.decode("utf-8", "replace") + (f" (no output, exit code {p.returncode})" if not p.stdout else ""); return p.stdout.decode("utf-8", "replace")
     def kept(self, name="release"): f = self.c / f"skills/{name}/SKILL.md"; return f.read_text(encoding="utf-8") if f.exists() else ""
     def state(self): return subprocess.run(["git", "-C", str(self.proj), "status", "--porcelain"], capture_output=True, text=True).stdout + subprocess.run(["git", "-C", str(self.proj), "log", "--all", "--oneline", "--decorate"], capture_output=True, text=True).stdout
     def left(self): return [x.name for x in self.tmp.iterdir()]
