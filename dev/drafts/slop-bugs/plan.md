@@ -18,7 +18,7 @@ All passwords and keys here and in the probe are made up.
 ## The count
 
 `probe.py` on Windows (Git Bash, PowerShell 7 and 5.1), macOS and Linux, `d9bdb275` (r) against the change (v), through the hook as the app calls it. For each shell and seed: 14 settings files, 60 random
-passwords with a typed pair and the same 60 with a `\q`, 240 harmless lines (Windows paths and code), 32 shell commands. Seeds 8401 to 8403, which nobody has used. The script checks run beside it.
+passwords with a typed pair and the same 60 with a `\q`, 240 harmless lines (Windows paths and code), 32 shell commands. Seeds 31901 to 31903, which nobody has used. The script checks run beside it.
 
 ## What follows, fixed beforehand
 

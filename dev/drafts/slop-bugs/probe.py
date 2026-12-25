@@ -76,7 +76,7 @@ for sh in SHELLS:      # by turns, one at a time, with the machine at rest
             q = subprocess.run([SHELLS[sh][0], (ARMS[a] / "hooks/si.sh").as_posix(), w], input=json.dumps({"session_id": "s", "cwd": str(h / "w"), "prompt": "fix the failing test in the parser and run it again"}).encode(), capture_output=True, env=env, cwd=h / "w", timeout=90)
             if q.returncode or q.stderr: wrong.append(f"{w}: an error in {a}")
             return (time.perf_counter() - t) * 1000
-        for i in range(31):
+        for i in range(61):
             for w in ("session-start", "prompt", "page-refresh"):
                 for a in ("rv" if i % 2 else "vr"): took[a, w].append(hook(a, w))
         m = {k: statistics.median(x[1:]) for k, x in took.items()}
