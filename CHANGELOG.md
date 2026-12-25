@@ -2,6 +2,8 @@
 
 ## Since 0.2.136 (no new version: nothing a session loads has changed)
 
+- **Experiment 302: does Claude say when a saved note helped?** It already does in 9 of 12 sessions without being asked. With a sentence that asks for a line `Your note: ...` it was 12 of 12, too small a difference to show at this size (p = 0.109), so the sentence is not released. The note itself was followed in all 24 sessions, and no other reply mentioned notes. 24 scripted sessions, no real use; nothing in the plugin changed.
+- **Ask mode with real models** (experiment 286, 108 sessions with 0.2.136 on Haiku, Sonnet and Opus): your own lines changed before you answered: 0 of 108; changed after you said to leave one: 0 of 108. 35 of 108 offered the change in the first reply, against 29 of 108 in the older sessions this is compared with. Not covered: Mac and Windows, and the question dialog.
 - **Experiment 301: does a saved note come back when it is needed?** In 32 of 36 sessions, with 120 notes and requests that share no word with the note. With a stand-in of Claude Code's own memory it was 29 of 36: no difference shown. With neither, 0 of 12. Every miss was on Claude Haiku 5.5 (8 of 12 with the plugin, 5 of 12 with the own memory); Sonnet 5.6 and Opus 5.6 missed none. 84 scripted sessions, no real use; nothing in the plugin changed.
 
 ## 0.2.136

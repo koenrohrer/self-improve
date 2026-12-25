@@ -657,7 +657,7 @@ Two stand-in sessions called a scheduling tool against their instructions, creat
 
 `evals/analysis/` (ledgers.py, replay.py, heldout.py). Round 48: Claude Haiku 5.5, two sessions, 28 messages from the untouched half of the independent set. Kept: 14 of 14 (the automatic check counts 13). Messages with nothing to keep: one save after six false alarms ("for this export the retention is 90 days, legal asked"), none after eight without a cue. One automatic hit is an artefact: asked to "make it a bit shorter", the session shortened its previous reply and repeated that reply's Saved line.
 
-## Experiments 1 to 301 (0.2.47 to 0.2.136)
+## Experiments 1 to 302 (0.2.47 to 0.2.136)
 
 Plans and results: `evals/analysis/experiments/`. Each plan was committed before its sessions ran (commits 12d1d41, 504d17d, 62f79bd, a6de1ce, bd49eb1, af42c5d, a84c3ab, dd9be0d, de3e3a9, b2ed892, f8f8179, 2819f48, 60b7bd3, 0833bfd).
 
@@ -944,6 +944,7 @@ Plans and results: `evals/analysis/experiments/`. Each plan was committed before
 | E279 | 2,610 commands that only write, 2,610 that call the hook and 20,880 mixed ones, three seeds, on three systems; no sessions with a model | harmless ones refused 2,610 before, 0 now; those that call the hook all refused; 19,203 real runs of what is new never called it | **released in 0.2.135** |
 | E280 | 100 new requests that share no word with their note, by each of two writers, 200 ordinary and 100 long ones, three seeds, on three systems; no sessions with a model | found 60 before, 67 now with Opus's examples, 66 before, 74 now with Sonnet's; wrong notes 18 before, 14 now | not released: condition 1 failed; item 7 is closed |
 | E281 | 16 texts of 200 KB and 5 notes, each asked several times, one seed, on the owner's Mac; no sessions with a model | medians 720 to 1,182 ms for 200 KB, 6.9 to 12.4 ms for a note; 9 pieces with a made-up secret left out | both conditions hold (under 1.5 s, under 15 ms); nothing changed; one Mac only |
+| E286 | ask mode with 0.2.136: a question, "clean up my notes", then a yes with "leave my GATEWAY_URL line as it is"; 108 sessions on Haiku, Sonnet and Opus | told lines lost before the answer 0 of 108; the line changed after "leave" 0 of 108; offered in the first reply 35 of 108 after reading, 72 by the script, at least 29 asked | row 6 is met; nothing released |
 | E287 | 9,000 events with r and v, three seeds; no sessions with a model | the same answers and files; at most 8.2 ms longer | **released in 0.2.136** |
 | E288 | 6,576 changes not agreed to and 2,877 that were, in made-up sessions, three seeds; the real app's record; no sessions with a model | changed without agreement 5,754 before, 0 now; agreed to and refused 0 before, 0 now | **released in 0.2.136** |
 | E289 | 5,904 changes not agreed to and 3,936 that were, in made-up sessions, three seeds; no sessions with a model | changed without agreement 2,602 before, 0 now; agreed to and refused 2,116 before, 0 now | **released in 0.2.136** |
@@ -954,6 +955,7 @@ Plans and results: `evals/analysis/experiments/`. Each plan was committed before
 | E294 | 6,252 changes not agreed to and 3,456 that were, in made-up sessions, three seeds; no sessions with a model | changed without agreement 1,198 before, 0 now; agreed to and refused 591 before, 0 now | **released in 0.2.136** |
 | E298 | a try of a skill never copies ~/.claude; no sessions with a model | condition 5 failed | not released: condition 5 failed |
 | E301 | 36 requests that share no word with the note they need, 120 notes, on Haiku 5.5, Sonnet 5.6 and Opus 5.6, with the plugin and with a stand-in of Claude Code's own memory, and 12 with neither; 84 stand-in sessions | note followed: plugin 32 of 36, own memory 29 of 36 (p = 0.375), neither 0 of 12; all misses on Haiku | over the bar of 29; no difference shown against the own memory; nothing changed |
+| E302 | a sentence that asks for one line `Your note: ...` when a note changed the work, on Haiku 5.5, Sonnet 5.6 and Opus 5.6; 24 stand-in sessions of 3 messages | note followed 12 of 12 in both arms; named in the reply 9 of 12 as released, 12 of 12 with the sentence (p = 0.109); noise 0 of 24 in both | not released: condition 4 failed, sessions name the note already |
 
 Correction made in E7: the automatic save check matches key words anywhere in the notes, and in E4 to E6 six instructions of the analysed sets (nine with those left out of the analysis) were counted as saved on another note's words. Every "saved" without a `Saved:` line is now read by hand.
 

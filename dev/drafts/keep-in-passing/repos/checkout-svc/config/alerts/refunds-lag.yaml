@@ -1,0 +1,4 @@
+name: refunds-lag
+worker: refunds
+when: queue_age_seconds > 600
+severity: ticket

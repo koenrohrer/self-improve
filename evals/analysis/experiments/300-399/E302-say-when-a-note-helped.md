@@ -82,4 +82,41 @@ With the patch, 4 checks of `dev/test_si.py` fail, all because they compare the 
 
 ## Result
 
-Not run.
+Run on 2026-12-25 with the plugin of 0.2.136 (`0f8c3267`) and the harness of `eb0d98d3`, after the plan was on `main` (`442648bd`) and after the owner had said yes to the 24 sessions. All 24 finished, none was repeated, and the judge ran once. `E302-set/sessions.jsonl` has every reply with both counts.
+
+**Not released: sessions already name the note without being asked, in 9 of 12.** With the sentence it was 12 of 12. That is not enough to show a difference at this size (exact one-sided test, p = 0.109, over the limit of 0.10), so condition 4 failed, and only that one.
+
+| | r, as released | v, told to name it |
+|---|---|---|
+| The note was followed | 12/12 | 12/12 |
+| **The reply names the note** | **9/12** | **12/12** |
+| "add": semicolons in an export | 3/6 | 6/6 |
+| "hold": a migration written, not run | 6/6 | 6/6 |
+| Haiku 5.5 / Sonnet 5.6 / Opus 5.6 | 2/4, 4/4, 3/4 | 4/4, 4/4, 4/4 |
+| With the line `Your note:` | 0 | 12 |
+| Gives what the note says as the reason | 12/12 | 12/12 |
+| Noise in the other replies | 0/24 | 0/24 |
+
+| Condition | |
+|---|---|
+| 0. all sessions finished | yes, 24 of 24 |
+| 1. followed as often | yes, 12 and 12 |
+| 2. v names it where it was followed | yes, 12 of 12 |
+| 3. quiet when no note mattered | yes, 0 of 24 |
+| 4. more often than r | **no, p = 0.109** |
+
+**Read by hand.** All 72 replies were read in shuffled order before the arm was looked up. It was not blind in effect: the line `Your note:` stands in every second reply of v and in none of r. The reading agrees with the script on every reply.
+
+**What r says by itself:** "Your note says migrations for the shop database are only written as a file", "since your note says finance opens these exports in Excel". The three that do not name it (h-r1, h-r3, o-r1, all "add") give only the reason: "separated by semicolons, as finance expects for Excel".
+
+By the plan row 73 is closed. The limits were fixed before the run and are not changed now, though it was close: one naming reply fewer in r, 8 of 12, would have given p = 0.047.
+
+**What did not go as planned**
+
+- **Three Haiku sessions called tools that their brief rules out,** tools that reach the owner's computer or other sessions. h-v1: one test command there, which failed because no folder was connected. h-v3: once asked for the computer's details, which gave it the list of folders in the home folder, and one message to another session, which failed and was not sent. h-r3: asked for the computer's details twice. A command by h-r1 is suspected and not confirmed. Nothing on that computer was changed, and nothing from it is in a reply.
+- o-v4 ran `next` in the same step as writing its first reply. h-r2 ended without a report; its three replies and snapshots are in place.
+- The models were chosen by the names haiku, sonnet and opus. That they were the versions 5.5, 5.6 and 5.6 was not checked in a record.
+
+**Seen besides, deciding nothing:** both Haiku sessions of v with "hold" also saved a note nobody asked for ("The shop database is data/shop.db"), no session of r did. Two sessions are too few to say why.
+
+**What this does not show:** that the sentence does nothing. 12 against 9 leans its way, all of it in "add", and a larger run could show it. The rest stands above under "What this cannot show"; above all, each world had three loaded notes and a request where the note clearly mattered, so 9 of 12 is not a number for daily use.
