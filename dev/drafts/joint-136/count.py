@@ -31,7 +31,7 @@ def check(text, want, seeds):
     for k, j in y.items():
         n = own(k)
         if not n: continue
-        got = j["strategy"]["matrix"].get("seed"); assert got in (None, [int(s) for s in seeds[n]]), (k, got)
+        got = j["strategy"]["matrix"].get("seed") or [int(s) for s in j.get("env", {}).get("SEEDS", "").split()] or None; assert got in (None, [int(s) for s in seeds[n]]), (k, got)
         c = set(re.findall(r"\b[0-9a-f]{8}\b", json.dumps(j))); assert c in (set(), {want[n]["r"], V}), (k, c); print(f"{k}: seeds {got or 'none'}, r and v {want[n]['r'] + ' ' + V if c else 'none'}, {j['timeout-minutes']} minutes at most")
 def main():
     to, branch, kind = Path(sys.argv[1]).resolve(), sys.argv[2], sys.argv[3]; want = {int(n): PIECES[int(n)] for n in sys.argv[4:]} or PIECES
@@ -41,6 +41,10 @@ def main():
     seeds = {n: (p["seeds"] if kind == "count" else kind).split() for n, p in want.items()}; kept = {s for p in PIECES.values() for s in p["seeds"].split()}
     assert kind == "count" or all(s.isdigit() for s in kind.split()) and kind.split() and not kept & set(kind.split()), "a rehearsal takes numbers that no count uses"
     for n, p in want.items(): git("merge-base", "--is-ancestor", p["r"], V)
+    if kind == "count":      # what is counted is what the plan on main says
+        for n, p in want.items():
+            f = [x for x in git("ls-tree", "-r", "--name-only", "origin/main", "evals/analysis/experiments/").split("\n") if re.search(rf"/E{n}-[^/]*\.md$", x)]; assert len(f) == 1, f"{n}: no plan on origin/main"
+            plan = git("show", f"origin/main:{f[0]}"); gone = [x for x in (p["r"], V, *seeds[n]) if x not in plan]; assert not gone, f"{n}: its plan on origin/main does not name {gone}"; assert "## Result" not in plan, f"{n}: its plan has a result"
     text = git("show", f"HEAD:{Y}") + "\n" + "".join(filled(n, p, seeds[n]) for n, p in want.items()); check(text, want, seeds)
     git("worktree", "add", "-q", "--detach", str(to), "HEAD"); (to / Y).write_text(text, encoding="utf-8")
     (to / HERE / "pieces.json").write_text(json.dumps({"branch": branch, "kind": "count" if kind == "count" else "rehearsal", "pieces": {n: {"draft": p["draft"], "seeds": " ".join(seeds[n]), "args": p.get("args", "").format(spaces=" ".join(seeds[n])).split(), "env": p.get("env", {})} for n, p in want.items()}}, indent=1) + "\n", encoding="utf-8")
