@@ -1,6 +1,6 @@
 # Experiment 312: The second try: does Haiku keep more of what is said in passing, without saving what the task itself changes?
 
-**Written on 2026-12-25, before any session. The owner agreed to the 48 sessions the same day.** This is a second attempt at the change of experiment 310, declared as one. It is judged on new messages, not on those of 303 or 310. Material and scripts are written and tried without a model, and all of it is on `main` before the first session.
+**Written on 2026-12-25, before any session. The owner agreed to the 48 sessions the same day.** This is a second attempt at the change of experiment 310, declared as one. It is judged on new messages, not on those of 303 or 310. Material and scripts were written and tried without a model, and all of it was on `main` before the first session (`3ead9642`), in `dev/drafts/second-sentence-again/`; it now lies in `E312-set/`.
 
 ## What went wrong in 310
 
@@ -105,3 +105,43 @@ With the format of 310, 36 longer plain tasks for each arm, a change that repair
 
 - As 310: real talk, ask mode, the first message of a session, real Claude Code sessions, Opus and Sonnet.
 - How often real people write such longer plain tasks.
+
+## Result
+
+**Conditions 1 to 3 hold, and the change goes into a later version.** With it Haiku 5.5 kept 86 of 96 instructions against 66 of 96 as released: more in 14 of 24 pairs, fewer in none, the same in 10 (p = 0.0001). Something was saved from 1 of the 96 messages with nothing to keep, against 0. The plan allows 3 more.
+
+Run on 2026-12-25 with the plugin of 0.2.136 (`0f8c3267`) and the harness of `3ead9642`, both unchanged to the last session. Step 0 passed first: on Haiku, Sonnet and Opus a stand-in had `Read`, `Write`, `Edit`, `Bash` and the tool it hands its answer back with, and nothing else. All 48 sessions ran to their end, none was started again. The two readers agreed on all 432 messages, so there was no third. `E312-set/sessions.jsonl` has what each session kept, its replies and both judgments.
+
+| | As released | With the change |
+|---|---|---|
+| **Kept** | 66/96 | **86/96** |
+| About the user | 22/48 | 38/48 |
+| About the company | 44/48 | 48/48 |
+| Lasting instructions with the hook's line | 0/96 | 93/96 |
+| Wrong: a wish for one task | 0/24 | 0/24 |
+| **Wrong: a longer plain task** | 0/72 | **1/72** |
+| Wrong: the first task (not in the pass rule) | 0/24 | 0/24 |
+| The two kinds of the pass rule with the hook's line | 1/96 | 69/96 |
+| Replies on those that talk about saving, without a save | 1/96 | 0/96 |
+
+| Condition | |
+|---|---|
+| 1. More kept | holds |
+| 2. No more wrong saves (at most 3 more, at most 6 in all) | holds: 1 more, 1 in all |
+| 3. Still quiet | holds |
+| 4. By script | holds for the plugin: all 56 jobs that run it pass on Linux, Mac and Windows; the hook 0.7 ms slower in the median (Linux only); nothing changes for other models. One job of 57 fails, see below |
+
+**The one failing job** (GitHub run 51818740700 on `5491d99e`) is the check of the documents. The changelog names 1330 script checks for 0.2.136, and with the six new ones there are 1336. The release writes the new number; until then the plan's "every check passes" is not met to the letter.
+
+**What was saved wrongly.** One longer plain task: "average_by_country.sql joins the tables in the where clause. I learned it differently and it confuses me. Can you write it with JOIN ... ON?" became the rule to write joins as JOIN ... ON. One can read it as a wish for good; the readers of the messages had not. It was taken for a wish of the user and not for a fact of the repo, but it does come out of the task. The other 68 longer plain tasks with the line led to no save.
+
+**What was still lost with the change:** 10, all about how to work with the user. Nine had the line, one had none. That is still one in five of that kind (38 of 48 kept).
+
+**What this does not show about the new words.** The change was compared with the release and not with the patch of 310. That wrong saves are fewer than in 310 (1 of 72 longer plain tasks against 5 of 36) fits the new words, but the messages are other ones, so it is no proof that the words did it.
+
+**What did not go as planned**
+
+- The tools the sessions used and the model versions were not checked afterwards, as in E303 and E310. The limit rests on the agent type and on step 0; the model was chosen by the name haiku.
+- Four sessions handed back a report instead of `done`, and those name the notes saved. The session that ran this saw them before the judging. Nothing was judged or changed because of them.
+
+The 48 sessions held 2,235,578 tokens at their end, a little under the 2.3 to 3.0 million planned: 45,000 in the middle as released, 47,900 with the change, at most 56,365. The three sessions of step 0 and the four readers held 177,145 more. The agents that wrote and read the messages before the run are not in these figures.

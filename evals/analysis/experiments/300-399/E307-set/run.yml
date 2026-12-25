@@ -1,0 +1,19 @@
+  e298:      # which folder a try of a new skill copies. dev/drafts/try-home/plan.md
+    strategy:
+      fail-fast: false
+      matrix: {os: [ubuntu-24.04, ubuntu-26.04, macos-15, windows-2025], seed: [SEEDS]}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    env: {PYTHONUTF8: "1", SEED: "${{ matrix.seed }}", SYSTEM: "${{ matrix.os }}"}
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
+      - shell: bash
+        run: |
+          mkdir ../r ../v      # a file and a line for each step: in a chain of && the shell goes on without a word when one that is not the last fails
+          git archive -o ../r.tar R_COMMIT plugin
+          git archive -o ../v.tar V_COMMIT plugin
+          tar -xf ../r.tar -C ../r
+          tar -xf ../v.tar -C ../v
+          test -f ../r/plugin/hooks/si.sh -a -f ../v/plugin/hooks/si.sh
+          ${{ matrix.os == 'windows-2025' && 'python' || 'python3' }} -B dev/drafts/try-home/probe.py ../r/plugin ../v/plugin

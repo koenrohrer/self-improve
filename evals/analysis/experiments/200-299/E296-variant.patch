@@ -1,0 +1,1053 @@
+diff --git a/plugin/hooks/lib/try.sh b/plugin/hooks/lib/try.sh
+index 389c0a53..d9f62d2b 100644
+--- a/plugin/hooks/lib/try.sh
++++ b/plugin/hooks/lib/try.sh
+@@ -16,7 +16,9 @@ TRY_LOOK='^(git (status|log|diff|show|describe|rev-parse|ls-files)|ls|cat|head|t
+ TRY_LONG='^--((oneline|short|branch|stat|shortstat|numstat|name-only|name-status|cached|staged|porcelain|tags|all|graph|decorate|abbrev|abbrev-ref|abbrev-commit|format|pretty|date|max-count|since|until|after|before|author|grep|reverse|first-parent|no-merges|merges|exit-code|quiet|show-toplevel|verify|is-inside-work-tree|always|dirty|long|match|others|exclude-standard|modified|follow|patch|no-patch|no-color|word-diff|unified|ignored)(=.*)?)?$'      # git's switches that only choose what is shown; it takes shortened ones too
+ TRY_RUNS='(^|[[:space:];&|(])([^'"$SP"';&|(]*/)?(bash|sh|zsh|dash|source|\.|python[0-9.]*|node|ruby|perl|php|deno|bun|make|just|npm|pnpm|yarn|npx|env|exec|xargs|eval|command|nohup|time)(['"$SP"']+(run|exec|-[^'"$SP"']+))*['"$SP"']+'      # what stands behind these is the program
+ TRY_AWAY='(^|[]["=>< :(,'"'"'])(/[A-Za-z]|~|\$HOME|\$\{HOME|[A-Za-z]:[\\/])|(^|[^.])\.\.(/|[[:space:]]|$)'
++TRY_EXE='(^|[^A-Za-z0-9_.+-])([A-Za-z0-9_.+-]*[A-Za-z0-9_+-])\.([eE][xX][eE]|[cC][mM][dD]|[bB][aA][tT])(["'"'"']?)([^]A-Za-z0-9_."'"'"'-]|$)'      # a program as Windows names it
+ TRY_SECS="${SELF_IMPROVE_TRY_SECS:-60}"
++TRY_KB="${SELF_IMPROVE_TRY_KB:-500000}"      # what a copy may take; 60 seconds and 200,000 files for a project over that
+ 
+ try_parts() {  # try_parts COMMAND -> PART: its commands one by one, cut at && || ; and line ends outside of quotes; whole when it is more than a plain row of them
+   local c="$1" cur="" k
+@@ -32,6 +34,15 @@ try_parts() {  # try_parts COMMAND -> PART: its commands one by one, cut at && |
+   done
+   PART+=("$cur")
+ }
++try_bare() {  # try_bare TEXT -> BARE: curl.exe, "C:/x y/CURL.EXE" and npm.cmd by the names the lists have, curl and npm. To be compared only, never to be run
++  local m n q
++  BARE="$1"; [[ $1 == *.[eE][xX][eE]* || $1 == *.[cC][mM][dD]* || $1 == *.[bB][aA][tT]* ]] || return 0
++  while [[ $BARE =~ $TRY_EXE ]]; do
++    m="${BASH_REMATCH[0]}"; n="${BASH_REMATCH[2]}"; q="${BASH_REMATCH[4]:+ }${BASH_REMATCH[5]}"; set -- "${BASH_REMATCH[1]}"
++    if (( BASH_VERSINFO[0] >= 4 )); then n="${n,,}"; else n="$(printf '%s' "$n" | tr '[:upper:]' '[:lower:]')"; fi
++    BARE="${BARE%%"$m"*}$1$n$q${BARE#*"$m"}"
++  done
++}
+ try_plain() {  # try_plain COMMAND -> N: one space between words, and without what only shortens its output
+   local re='^(.*'"$INK"')[[:space:]]*(2>&1|\|[[:space:]]*(tail|head)([[:space:]]+-n?[[:space:]]*[0-9]+)?)$'
+   N="${1//$'\t'/ }"; while [[ $N == *"  "* ]]; do N="${N//  / }"; done; N="${N# }"; N="${N% }"
+@@ -58,14 +69,14 @@ try_record() {  # try_record SESSION -> RAN: every shell command that this sessi
+   return 0
+ }
+ try_arg() {  # try_arg TEXT: is what stands next, behind TEXT, surely an argument of a program, and not the program, a script it runs or a setting? In doubt it is not
+-  local c="$1" z="" k s w dup='[0-9]*>&([0-9]+|-)([[:space:];&|]|$)' nl=$'\n' on=$'\\\n' runs='^(bash|sh|zsh|dash|ksh|fish|python[0-9.]*|node|tsx|ts-node|ruby|perl|php|lua|Rscript|java|deno|bun|just|npm|pnpm|yarn|npx|make)$'
++  local c="$1" z="" k s w BARE dup='[0-9]*>&([0-9]+|-)([[:space:];&|]|$)' nl=$'\n' on=$'\\\n' runs='^(bash|sh|zsh|dash|ksh|fish|python[0-9.]*|node|tsx|ts-node|ruby|perl|php|lua|Rscript|java|deno|bun|just|npm|pnpm|yarn|npx|make)$'
+   local wraps='^(env|exec|command|builtin|nohup|time|nice|ionice|xargs|eval|timeout|setsid|stdbuf|chroot|find|parallel|watch|flock|script|strace|arch|caffeinate|unshare|busybox|trap|source|\.|for|case|select|function|coproc|if|while|until)$'
+   while [[ $c == *"$on"* ]]; do c="${c%%"$on"*}${c#*"$on"}"; done      # a line that goes on
+   [[ $c != *\`* && $c != *'$('* && $c != *'<('* && $c != *'>('* ]] || return 1
+   while [ -n "$c" ]; do                                    # z = the text with Q for what is quoted, up to a quote that is still open
+     case "$c" in
+       \\*) return 1 ;;
+-      [\"\']*) [[ $c =~ ^(\"([^\"\\]|\\.)*\"|\'[^\']*\') ]] || break; z+=Q; c="${c:${#BASH_REMATCH[0]}}" ;;
++      [\"\']*) [[ $c =~ ^(\"([^\"\\]|\\.)*\"|\'[^\']*\') ]] || break; k="${BASH_REMATCH[0]}"; c="${c:${#k}}"; try_bare "$k"; if [ "$BARE" = "$k" ]; then z+=Q; else BARE="${BARE% }"; z+="${BARE##*[!A-Za-z0-9_.+-]}"; fi ;;      # a quoted program that is named with its .exe is that program
+       *) k="${c%%[\"\'\\]*}"; z+="$k"; c="${c:${#k}}" ;;
+     esac
+   done
+@@ -74,7 +85,7 @@ try_arg() {  # try_arg TEXT: is what stands next, behind TEXT, surely an argumen
+   while [[ $z == *"$nl"* ]]; do z="${z%%"$nl"*};${z#*"$nl"}"; done; s="${z##*[;&|(]}"; [[ $s != *[\<\>]* ]] || return 1
+   while [[ $s =~ ^[[:space:]]*(do|then|else|!|[A-Za-z_][A-Za-z0-9_]*=[^$SP]*)[$SP]+ ]]; do s="${s#"${BASH_REMATCH[0]}"}"; done
+   [[ $s =~ ^[[:space:]]*(\[|[A-Za-z0-9_./-]+)[[:space:]]+(.*)$ ]] || return 1
+-  w="${BASH_REMATCH[1]##*/}"; s="${BASH_REMATCH[2]}"
++  w="${BASH_REMATCH[1]##*/}"; s="${BASH_REMATCH[2]}"; try_bare "$w"; w="$BARE"
+   [[ ! $w =~ $wraps && ! $w =~ ^[0-9]+$ && ! "$w $s" =~ ^git\ +-c && ! $s =~ (^|[$SP])(run|run-script|exec|x|dlx)([$SP]+-[^$SP]+)*[$SP]+[^$SP]*$ ]] || return 1
+   [[ $w =~ $runs ]] || return 0
+   [ "$w" = make ] && [[ $s =~ (^|[[:space:]])[A-Z_]*(VERSION|TAG|NAME|TARGET|ENV)=$ ]] && return 0
+@@ -97,14 +108,14 @@ try_same() {  # try_same STEP COMMAND: is STEP that very command, but for the va
+   [ "$c" = "$s" ]
+ }
+ try_looks() {  # does COMMAND only read? Each part of it, and each command of a pipe
+-  local PART p q k N ws c="$1" re='<[a-z][A-Za-z0-9 _-]*>'
++  local PART p q k N ws BARE c="$1" re='<[a-z][A-Za-z0-9 _-]*>'
+   [[ $c != *'$('* && $c != *\`* ]] || return 1
+   while [[ $c =~ $re ]]; do c="${c%%"${BASH_REMATCH[0]}"*}x${c#*"${BASH_REMATCH[0]}"}"; done
+   try_parts "$c"
+   for p in "${PART[@]}"; do
+     try_plain "$p"; q="$N"; [ -n "$q" ] || continue
+     while :; do
+-      N="${q%%|*}"; N="${N% }"; N="${N# }"
++      N="${q%%|*}"; N="${N% }"; N="${N# }"; k="${N%% *}"; try_bare "$k"; N="$BARE${N#"$k"}"
+       [[ $N =~ $TRY_LOOK && ! $N =~ (^|\ )(-o|-O|-c|--output|--ext-diff|--textconv|--open|--compress|--files0|-C) ]] || return 1
+       N="${N//[\"\']/}"; [[ $N =~ (^|[^@])\{ ]] && return 1
+       if [[ $N == git\ * ]]; then IFS=' ' read -r -a ws <<< "$N"; for k in "${ws[@]}"; do [[ $k == --* && ! $k =~ $TRY_LONG ]] && return 1; done; fi
+@@ -135,8 +146,8 @@ try_known() {  # try_known COMMAND (inputs still as <name>): has the session run
+ }
+ try_words() { local x; for x in $(set -f; printf '%s ' ${1//[;&|()<>=,:@+\"\'\`\{\}\[\]]/ }); do printf '%s\n' "$x"; done; }
+ try_tools() {  # try_tools LINE: it calls make, just or npm: their files are looked at too, and CALLED holds the names that may be started there
+-  local w d words=()
+-  [[ $1 =~ (^|[^A-Za-z0-9_-])(make|just|npm|pnpm|yarn|MAKE)([^A-Za-z0-9_-]|$) ]] || return 0
++  local w d BARE words=()
++  try_bare "$1"; [[ $BARE =~ (^|[^A-Za-z0-9_-])(make|just|npm|pnpm|yarn|MAKE)([^A-Za-z0-9_-]|$) ]] || return 0
+   while IFS= read -r w; do words+=("$w"); [[ $CALLED == *" $w "* ]] || CALLED+="$w "; done < <(try_words "$1")
+   for d in . "${words[@]}"; do [ -d "$TRY_CWD/$d" ] && todo+=("$d/Makefile" "$d/makefile" "$d/GNUmakefile" "$d/justfile" "$d/package.json"); done
+ }
+@@ -163,14 +174,15 @@ try_rules() {  # try_rules FILE -> text: only what the names in CALLED start the
+   done
+ }
+ try_code() {  # try_code LINE: the files that are run in it, for CODE
+-  local c="$1" w PART
+-  while [[ $c =~ $TRY_RUNS[\"\']?([^$SP\;\&\|\"\']+) ]]; do w="${BASH_REMATCH[6]}"; c="${c#*"${BASH_REMATCH[0]}"}"; CODE+="${w#./} "; done
++  local c w PART BARE
++  try_bare "$1"
++  for c in "$1" "$BARE"; do while [[ $c =~ $TRY_RUNS[\"\']?([^$SP\;\&\|\"\']+) ]]; do w="${BASH_REMATCH[6]}"; c="${c#*"${BASH_REMATCH[0]}"}"; CODE+="${w#./} "; done; done
+   try_parts "$1"; for c in "${PART[@]}"; do try_plain "$c"; w="${N%% *}"; [[ $w == */* ]] && CODE+="${w#./} "; done
+ }
+ try_out() {  # try_out COMMAND: does it reach out of the copy, itself or through a script it starts? WHY says how
+-  local c="$1" w f x todo=() seen=$'\n' text="$1" n=0 own="~/.claude/skills/$NAME/" CALLED=" " CODE=" " N cut
++  local c="$1" w f x todo=() seen=$'\n' text="$1" n=0 own="~/.claude/skills/$NAME/" CALLED=" " CODE=" " N cut BARE
+   WHY="it reaches out of the folder"
+-  [[ $c =~ $TRY_OUT || $c =~ $TRY_WORD ]] && return 0
++  try_bare "$c"; [[ $c =~ $TRY_OUT || $c =~ $TRY_WORD || $BARE =~ $TRY_OUT || $BARE =~ $TRY_WORD ]] && return 0
+   while [[ $text == *"$own"* ]]; do text="${text%%"$own"*}${text#*"$own"}"; done; text="${text//\/dev\/null/}"
+   [[ $text =~ $TRY_AWAY ]] && { WHY="it names a folder outside of the project"; return 0; }
+   while IFS= read -r w; do todo+=("$w"); done < <(try_words "$c"); try_tools "$c"; try_code "$c"
+@@ -194,7 +206,7 @@ try_out() {  # try_out COMMAND: does it reach out of the copy, itself or through
+     fi
+     while IFS= read -r w; do
+       [[ $w =~ ^[[:space:]]*(#|//) ]] && continue
+-      [[ $w =~ $TRY_OUT || ( ${#BOX[@]} = 0 && $w =~ $TRY_RM ) ]] && { WHY="${f##*/} has a command in it that may reach out of the folder"; return 0; }
++      try_bare "$w"; [[ $w =~ $TRY_OUT || $BARE =~ $TRY_OUT || ( ${#BOX[@]} = 0 && ( $w =~ $TRY_RM || $BARE =~ $TRY_RM ) ) ]] && { WHY="${f##*/} has a command in it that may reach out of the folder"; return 0; }
+       try_tools "$w"; [[ $w == */* ]] && try_code "$w"
+       if [[ $f == *.py && $w =~ ^[[:space:]]*(from|import)[[:space:]]+([A-Za-z0-9_.]+) ]]; then x="${BASH_REMATCH[2]}"; x="${x//./$'/'}.py"; todo+=("$x"); [[ $f == "$TRY_CWD/"*/* ]] && { x="${f%/*}/$x"; todo+=("$x"); }; fi
+       [[ $w == *[/.]* ]] || continue
+@@ -203,26 +215,104 @@ try_out() {  # try_out COMMAND: does it reach out of the copy, itself or through
+   done
+   return 1
+ }
++try_private() {  # try_private DIR: is DIR the home folder, .claude or the folder CLAUDE_CONFIG_DIR names, does it hold one of them, or lie in one of the last two? Asked of the disk, so that a link, a short name or other capitals change nothing
++  local d p t c
++  WHY="this folder is your home folder, holds it, or belongs to ~/.claude, and those are never copied"
++  for d in "$H" "$D" "${CLAUDE_CONFIG_DIR:-}"; do
++    [ -n "$d" ] && [ -d "$d" ] || continue
++    p="$(cd -P "$d" 2>/dev/null && pwd)" || return 0
++    t=""                                                  # is it found under DIR, by the last parts of its path? A link in DIR does not count: the copy takes it away
++    while :; do
++      c="${1%/}/$t"; c="${c%/}"; [ "$c/" -ef "$d" ] && { [ -z "$t" ] || [ ! -L "$c" ]; } && return 0
++      [ -n "$p" ] || break; t="${p##*/}${t:+/$t}"; p="${p%/*}"
++    done
++  done
++  p="$(cd -P "$1" 2>/dev/null && pwd)" || return 0
++  while [ -n "$p" ]; do
++    for d in "$D" "${CLAUDE_CONFIG_DIR:-}"; do [ -n "$d" ] && [ "$p" -ef "$d" ] && return 0; done
++    p="${p%/*}"
++  done
++  return 1
++}
++try_cp() {  # try_cp FROM TO: a copy with the links as links. In Git Bash cp puts what lies behind a link in its place, ~/.claude too: when a link leads out of FROM there, every link is left out
++  local from r t out=0 l=()
++  from="$(cd -P "$1" 2>/dev/null && pwd)" && [ -n "$from" ] || return 1      # FROM can be a link itself, and find does not look into one
++  case "${OSTYPE:-}" in msys*|cygwin*)
++    r="$(readlink -f "$from")"; [ -n "$r" ] || out=1; while IFS= read -r t; do [[ $t/ == "$r/"* ]] || out=1; done < <(find "$from" -type l -exec readlink -f {} + 2>/dev/null) ;;
++  esac
++  [ "$out" = 1 ] || { cp -R "$from/." "$2/" 2>/dev/null; return 0; }
++  while IFS= read -r t; do l+=("--exclude=$t"); TRY_GONE+=" ${t##*/}"; done < <(cd "$from" && find . -type l 2>/dev/null)
++  (cd "$from" && tar --anchored --no-wildcards ${l[@]+"${l[@]}"} -cf - . 2>/dev/null) | tar -xf - -C "$2" 2>/dev/null; return 0
++}
++try_clones() {  # does this disk clone a folder: at once, with no room taken, and writing to it does not reach the real files? A Mac's does, for a folder on the same one
++  [[ $OSTYPE == darwin* ]] || return 1
++  local at; at="$(df -P "$1" | awk 'NR == 2 { print $1 }')"
++  [ "$at" = "$(df -P "$TRY_DIR" | awk 'NR == 2 { print $1 }')" ] && mount | grep -q "^$at on .* (apfs[,)]"
++}
++try_git() {  # try_git DIR KB: the git folder DIR as that of the copy. One of over KB with its last 50 commits and without their large files, read by git itself. Objects borrowed from the real one would get a new time when a step writes the same, unless a sandbox keeps the step out
++  local size x u="file://$R"; [[ $R == /* ]] || u="file:///$R"
++  size="$(du -sk "$1" 2>/dev/null)"; size="${size%%[!0-9]*}"
++  if [ "${size:-0}" -le "$2" ]; then mkdir "$TRY_DIR/copy/.git" && try_cp "$1" "$TRY_DIR/copy/.git"; return; fi
++  if try_clones "$1"; then cp -Rc "$1" "$TRY_DIR/copy/.git"; return; fi
++  # behind bwrap nothing can write to the real folder, so there the objects can be borrowed, and none is missing
++  try_box; x="$(du -sk "$1/objects" 2>/dev/null)"; x="${x%%[!0-9]*}"
++  if [ "${BOX[0]:-}" = bwrap ] && [ $((size - ${x:-0})) -le "$2" ]; then
++    mkdir -p "$TRY_DIR/copy/.git/objects/info" && printf '%s\n' "$1/objects" > "$TRY_DIR/copy/.git/objects/info/alternates" || return 1
++    for x in "$1"/* "$1"/.[!.]*; do [ "${x##*/}" = objects ] || [ ! -e "$x" ] || cp -R "$x" "$TRY_DIR/copy/.git/" 2>/dev/null || return 1; done
++    return 0
++  fi
++  : > "$TRY_DIR/partial"; git clone -q --bare --template= --depth 50 --filter=blob:limit=100k --upload-pack "git -c uploadpack.allowFilter=true upload-pack" "$u" "$TRY_DIR/copy/.git" 2>/dev/null || return 1
++  size="$(du -sk "$TRY_DIR/copy/.git")"; [ "${size%%[!0-9]*}" -le "$2" ]
++}
++try_large() {  # the copy of a project over the limit, in the background. $TRY_DIR/why says why not, rest lists the files left out, and partial is there when a part of the project is missing
++  local to="$TRY_DIR/copy" st=(stat -c '%s %n') at left="$TRY_KB" types=(\( -type f -o -type l \))
++  [ "$(find "$R" 2>/dev/null | head -n 200001 | wc -l)" -le 200000 ] || { echo "the project has over 200,000 files" > "$TRY_DIR/why"; return 1; }
++  if try_clones "$R"; then cp -Rc "$R/." "$to/" 2>/dev/null || : > "$TRY_DIR/partial"; return 0; fi
++  [[ $OSTYPE != darwin* ]] || st=(stat -f '%z %N')
++  if [ -d "$R/.git" ]; then try_git "$R/.git" $((TRY_KB / 2)) || { echo "its git folder could not be copied" > "$TRY_DIR/why"; return 1; }; at="$(du -sk "$to")"; left=$((left - ${at%%[!0-9]*})); fi
++  # the smallest files first, so that what is left out is little in number and seldom a program
++  cd "$R" && set -o pipefail || return 1
++  case "$OSTYPE" in msys*|cygwin*) types=(-type f); find . -path ./.git -prune -o -type l -print > "$TRY_DIR/rest" ;; esac      # a link would be unpacked there as a copy of what lies behind it
++  { find . -path ./.git -prune -o -type d -print0
++    find . -path ./.git -prune -o "${types[@]}" -print0 | xargs -0 "${st[@]}" 2>/dev/null | LC_ALL=C sort -n |
++      LC_ALL=C awk -v max="$left" -v rest="$TRY_DIR/rest" '{ kb += int($1 / 1024) + 4; sub(/^[0-9]+ /, ""); if (kb <= max) print; else print >> rest }' | tr '\n' '\0'
++  } | tar --no-recursion --null -T - -cf - 2>/dev/null | tar -xf - -C "$to" 2>/dev/null || : > "$TRY_DIR/partial"
++  return 0
++}
++try_wait() {  # try_wait PID SECONDS -> RC, late when it had to be stopped
++  local i=0
++  while kill -0 "$1" 2>/dev/null && [ "$i" -lt $(($2 * 5)) ]; do sleep 0.2; i=$((i + 1)); done
++  if kill -0 "$1" 2>/dev/null; then win_stop "$1" || { kill -TERM -- "-$1" 2>/dev/null; sleep 0.3; kill -KILL -- "-$1" 2>/dev/null; }; wait "$1" 2>/dev/null; RC=late
++  else wait "$1"; RC=$?; fi
++}
+ try_copy() {  # makes TRY_DIR/copy, the project as it stands, and TRY_DIR/home with the draft as the skill it will be
+   local g common l t size r
+   while IFS= read -r l; do try_clean "$l"; done < <(find "${TMPDIR:-/tmp}/" -maxdepth 1 -type d -name 'si-try.??????' -mmin +1440 2>/dev/null)      # a try that was given up yesterday
+   TRY_DIR="$(mktemp -d "${TMPDIR:-/tmp}/si-try.XXXXXX")" && TRY_DIR="$(cd -P "$TRY_DIR" && pwd)" || return 1
+   mkdir -p "$TRY_DIR/copy" "$TRY_DIR/home/.claude/skills" "$TRY_DIR/tmp"
+   size="$(du -sk "$R" 2>/dev/null)"; size="${size%%[!0-9]*}"
+-  [ "${size:-0}" -le 500000 ] || { WHY="the project is over 500 MB"; return 1; }
+-  cp -R "$R/." "$TRY_DIR/copy/" 2>/dev/null
++  TRY_GONE=""
++  if [ "${size:-0}" -le "$TRY_KB" ]; then try_cp "$R" "$TRY_DIR/copy" || return 1
++  else
++    { set -m; try_large < /dev/null > /dev/null 2>&1 & set +m; } 2>/dev/null      # the bash of a Mac sometimes says that a job has its group already
++    try_wait $! "$TRY_SECS"; [ "$RC" != late ] || { WHY="the project is over 500 MB, and its copy took over $TRY_SECS seconds"; return 1; }
++    [ "$RC" = 0 ] || { WHY="the copy could not be made"; read -r WHY < "$TRY_DIR/why"; return 1; } 2>/dev/null
++  fi
+   if [ -f "$R/.git" ]; then                               # a worktree: its .git only points at the real repository, where a tag or commit must not land
+     g="$(git -C "$R" rev-parse --absolute-git-dir 2>/dev/null)"; common="$(cd "$R" && cd "$(git rev-parse --git-common-dir 2>/dev/null)" && pwd)"
+     [ -n "$g" ] && [ -d "$common" ] || { WHY="its git folder was not found"; return 1; }
+-    rm "$TRY_DIR/copy/.git" && cp -R "$common" "$TRY_DIR/copy/.git" && cp "$g/HEAD" "$g/index" "$TRY_DIR/copy/.git/" 2>/dev/null
++    try_private "$common" && return 1
++    rm -f "$TRY_DIR/copy/.git" && try_git "$common" "$TRY_KB" && [ ! -f "$TRY_DIR/copy/.git/shallow" ] && cp "$g/HEAD" "$g/index" "$TRY_DIR/copy/.git/" 2>/dev/null
+     [ -d "$TRY_DIR/copy/.git/worktrees" ] && rm -r "$TRY_DIR/copy/.git/worktrees" < /dev/null 2>/dev/null
+   fi
+   if [ -d "$TRY_DIR/copy/.git" ]; then
+     git --git-dir="$TRY_DIR/copy/.git" config --unset-all core.worktree 2>/dev/null; git --git-dir="$TRY_DIR/copy/.git" config core.hooksPath /dev/null; git --git-dir="$TRY_DIR/copy/.git" config core.bare false
+     [ "$(cd "$TRY_DIR/copy" && git rev-parse --absolute-git-dir 2>/dev/null)" -ef "$TRY_DIR/copy/.git" ] || { WHY="its git folder could not be copied"; return 1; }
++    [ -f "$TRY_DIR/copy/.git/index" ] || git -C "$TRY_DIR/copy" reset -q --mixed 2>/dev/null
++    [ ! -s "$TRY_DIR/rest" ] || git -C "$TRY_DIR/copy" ls-files -z -d 2>/dev/null | git -C "$TRY_DIR/copy" update-index -z --skip-worktree --stdin 2>/dev/null      # what was left out is not deleted
+     while IFS= read -r r; do [ -z "$r" ] || { git --git-dir="$TRY_DIR/copy/.git" config --replace-all "remote.$r.url" none:; git --git-dir="$TRY_DIR/copy/.git" config --unset-all "remote.$r.pushurl"; }; done < <(git --git-dir="$TRY_DIR/copy/.git" remote 2>/dev/null)
+   fi
+-  TRY_GONE=""                                             # a link that leads out of the copy is taken away: writing through it would reach the real file
++  # a link that leads out of the copy is taken away: writing through it would reach the real file
+   while IFS= read -r l; do
+     t="$(readlink "$l")"; case "$t" in /*|[A-Za-z]:*) ;; *) t="$(cd "${l%/*}" 2>/dev/null && cd "$(dirname "$t")" 2>/dev/null && pwd -P)"; [[ $t/ == "$TRY_DIR/copy/"* ]] && continue ;; esac
+     rm "$l" 2>/dev/null; TRY_GONE+=" ${l##*/}"
+@@ -234,11 +324,28 @@ try_box() {  # BOX = what keeps a step from the network and from every folder bu
+   if [ -x /usr/bin/sandbox-exec ]; then BOX=(/usr/bin/sandbox-exec -p "(version 1)(allow default)(deny network*)(deny file-write*)(allow file-write* (subpath \"$TRY_DIR/copy\") (subpath \"$TRY_DIR/home\") (subpath \"$TRY_DIR/tmp\") (subpath \"/dev\"))")
+   elif command -v bwrap > /dev/null 2>&1; then BOX=(bwrap --ro-bind / / --dev /dev --proc /proc --bind "$TRY_DIR/copy" "$TRY_DIR/copy" --bind "$TRY_DIR/home" "$TRY_DIR/home" --bind "$TRY_DIR/tmp" "$TRY_DIR/tmp" --unshare-net --die-with-parent); fi
+   [ "${#BOX[@]}" = 0 ] || "${BOX[@]}" true > /dev/null 2>&1 || BOX=()
++  [ -s "$TRY_DIR/rest" ] || return 0
++  # bwrap shows the files that were left out in their place, where nothing can write to them. Without it, or with many of them, a part of the project is missing
++  local L=() f with=(); read_lines "$TRY_DIR/rest"
++  if [ "${BOX[0]:-}" = bwrap ] && [ "${#L[@]}" -le 200 ]; then
++    for f in "${L[@]}"; do with+=(--ro-bind "$R/${f#./}" "$TRY_DIR/copy/${f#./}"); done
++    "${BOX[@]}" "${with[@]}" true > /dev/null 2>&1 && { BOX+=("${with[@]}"); return 0; }
++  fi
++  : > "$TRY_DIR/partial"
++}
++try_unboxed() {  # try_unboxed /proc/sys: the steps ran with no sandbox around them. On a Linux that can have one: a sentence for the user, and how to get it
++  local v how="" say="docs/limits.md of the plugin says how"
++  [[ ${OSTYPE:-} == linux* && ! -e /.dockerenv && ! -e /run/.containerenv ]] || return 0
++  for v in user/max_user_namespaces kernel/unprivileged_userns_clone; do [ -f "$1/$v" ] && read -r v < "$1/$v" && [ "$v" = 0 ] && return 0; done      # the kernel lets nobody make one
++  command -v bwrap > /dev/null 2>&1 || how="install the package bubblewrap"
++  v=0; [ -f "$1/kernel/apparmor_restrict_unprivileged_userns" ] && read -r v < "$1/kernel/apparmor_restrict_unprivileged_userns"
++  [ "$v" != 1 ] || how+="${how:+, and }load an AppArmor profile for bwrap"
++  [ -z "$how" ] || echo "Tell the user in one short sentence: the steps were tried without a sandbox; to have one, $how ($say)."
+ }
+ try_sum() { find "$DRAFT" -type f | LC_ALL=C sort | while IFS= read -r f; do printf '%s ' "${f#"$DRAFT"}"; git hash-object --no-filters "$f"; done | git hash-object --stdin; }      # one sum for every file of the draft and its name
+ try_clean() { case "$1" in */si-try.??????) [ -d "$1" ] && rm -r "$1" < /dev/null 2>/dev/null ;; esac; return 0; }
+ try_run() {  # try_run COMMAND -> RC, OUT (the last lines): in the copy, with a clean environment, nothing on stdin and TRY_SECS to finish
+-  local e=() v pid i=0 p="$TRY_DIR/step" at="$TRY_DIR/tmp/.si-cwd"      # step.* lie where a boxed step cannot write; only the folder it ends in comes from inside
++  local e=() v p="$TRY_DIR/step" at="$TRY_DIR/tmp/.si-cwd"      # step.* lie where a boxed step cannot write; only the folder it ends in comes from inside
+   for v in PATH LANG LC_ALL SYSTEMROOT SystemRoot WINDIR COMSPEC PATHEXT MSYSTEM PROGRAMFILES JAVA_HOME; do [ -n "${!v:-}" ] && e+=("$v=${!v}"); done
+   # tools that live in the real home folder are found there
+   for v in PYENV_ROOT:.pyenv NVM_DIR:.nvm CARGO_HOME:.cargo RUSTUP_HOME:.rustup GOPATH:go ASDF_DATA_DIR:.asdf VOLTA_HOME:.volta RBENV_ROOT:.rbenv; do [ -d "$H/${v#*:}" ] && e+=("${v%%:*}=$H/${v#*:}"); done
+@@ -246,12 +353,9 @@ try_run() {  # try_run COMMAND -> RC, OUT (the last lines): in the copy, with a
+       GIT_AUTHOR_NAME=try GIT_AUTHOR_EMAIL=try@example.com GIT_COMMITTER_NAME=try GIT_COMMITTER_EMAIL=try@example.com http_proxy=http://127.0.0.1:9 https_proxy=http://127.0.0.1:9 HTTP_PROXY=http://127.0.0.1:9 HTTPS_PROXY=http://127.0.0.1:9 ALL_PROXY=http://127.0.0.1:9)
+   rm -f "$p.sh" "$p.out" "$at" 2>/dev/null                # a step may have put a link there
+   printf '%s\n' "$1" "si_rc=\$?; pwd > '$at'; exit \$si_rc" > "$p.sh"
+-  set -m
++  { set -m
+   ( cd "$TRY_CWD" && exec env -i "${e[@]}" "${BOX[@]+"${BOX[@]}"}" bash "$p.sh" ) > "$p.out" 2>&1 < /dev/null &
+-  pid=$!; set +m
+-  while kill -0 "$pid" 2>/dev/null && [ "$i" -lt $((TRY_SECS * 5)) ]; do sleep 0.2; i=$((i + 1)); done
+-  if kill -0 "$pid" 2>/dev/null; then win_stop "$pid" || { kill -TERM -- "-$pid" 2>/dev/null; sleep 0.3; kill -KILL -- "-$pid" 2>/dev/null; }; wait "$pid" 2>/dev/null; RC=late
+-  else wait "$pid"; RC=$?; fi
++  set +m; } 2>/dev/null; try_wait $! "$TRY_SECS"
+   OUT="$(grep -v xcrun "$p.out" 2>/dev/null | tail -n 4 | cut -c1-300)"
+   if [ -f "$at" ] && [ ! -L "$at" ]; then IFS= read -r v < "$at"; [[ $v/ == "$TRY_DIR/copy/"* && -d $v ]] && TRY_CWD="$v"; fi
+ }
+@@ -303,7 +407,7 @@ try_spans() {  # try_spans N TEXT: the `code` in a step's text that is a command
+   done
+ }
+ mode_try_skill() {  # try-skill NAME [--with input=value]... [--next] [--ok] [--session ID]
+-  local NAME="${1:-}" sid="" next=0 okd=0 asked=0 WAS="" given=() new=() a V N R DRAFT L=() ST=() SC=() RAN=() INPUTS="" HEAD_OK n c k v bad="" MISS WHY OUT RC state notes=() todo=() at=0 hand=-1 TRY_DIR="" TRY_CWD="" TRY_GONE="" mode sum rec=1 changed=0 BOX=()
++  local NAME="${1:-}" sid="" next=0 okd=0 asked=0 WAS="" given=() new=() a V N R DRAFT L=() ST=() SC=() RAN=() INPUTS="" HEAD_OK n c k v bad="" MISS WHY OUT RC state notes=() todo=() at=0 hand=-1 TRY_DIR="" TRY_CWD="" TRY_GONE="" mode sum rec=1 changed=0 ranit=0 BOX=() seen=0      # seen: the session, and how long its record was when the draft was shown
+   [ $# -gt 0 ] && shift
+   while [ $# -gt 0 ]; do case "$1" in --with) given+=("${2:-}"); shift ;; --next) next=1 ;; --ok) okd=1 ;; --asked) asked=1 ;; --session) clean_id "${2:-}"; sid="$ID"; shift ;; *) echo "Use: si.sh try-skill <name> [--with <input>=<value>]... [--next] [--ok] [--asked] [--session ID]"; return 2 ;; esac; shift; done
+   [ -z "${CLAUDE_CODE_SESSION_ID:-}" ] || { clean_id "$CLAUDE_CODE_SESSION_ID"; sid="$ID"; }
+@@ -317,7 +421,14 @@ mode_try_skill() {  # try-skill NAME [--with input=value]... [--next] [--ok] [--
+   sum="$(try_sum)"
+   read_lines "$DRAFT/SKILL.md"; try_steps
+   if [ "$okd" = 1 ] && [ -f "$state" ]; then              # tried before, shown, and agreed to
+-    try_read; [ "$at" = done ] && [ "$v" = "$sum" ] && { try_keep; return; }
++    try_read; if [ "$at" = done ] && [ "$v" = "$sum" ]; then
++      if [ "$mode" = ask ]; then
++        [ -n "$sid" ] || { echo "Not saved: run it again with --session and the id of this session."; return 1; }
++        [ "${seen% *}" = "$sid" ] || { echo "Not saved: this draft was not shown in this session. Run it again without --ok, show its text, and wait for the user's yes."; return 1; }
++        ok_kept "$sid" "${seen##* }" "$NAME" || { echo "Not saved: $WHY"; return 1; }
++      fi
++      try_keep; return
++    fi
+     at=0; notes=()
+   fi
+   okd=0                                                   # an OK is for the draft as it was shown, and for no other
+@@ -353,11 +464,13 @@ mode_try_skill() {  # try-skill NAME [--with input=value]... [--next] [--ok] [--
+   try_record "$sid" || rec=0
+   if [ "$next" = 0 ]; then
+     WHY="this is no project folder"
+-    if [ "$R" = "$H" ] || [ "$R" = / ] || [ -z "$R" ] || ! { WHY="the copy could not be made"; try_copy; }; then
++    if [ -z "$R" ] || try_private "$R" || ! { WHY="the copy could not be made"; try_copy; }; then
+       try_clean "$TRY_DIR"; TRY_DIR=""; notes=("none of its steps: $WHY"); at="${#ST[@]}"
+     fi
+   fi
+   try_box; [ "$next" = 1 ] && changed=1
++  # said once, and again only after a sandbox was there and is gone
++  local bare="" once="$SI/drafts/.unboxed"; if [ "${#BOX[@]}" -gt 0 ]; then [ ! -f "$once" ] || rm "$once"; elif [ ! -f "$once" ]; then bare="$(try_unboxed /proc/sys)"; fi
+   local verb='(^|[^A-Za-z])([Ss]et|[Ee]dit|[Cc]hange|[Ww]rite|[Aa]dd|[Aa]ppend|[Uu]pdate|[Mm]ove|[Rr]ename|[Cc]opy|[Bb]ump|[Pp]ut|[Rr]eplace|[Rr]emove|[Cc]reate|[Ff]ill|[Ii]nsert|[Rr]aise)([^A-Za-z]|$)' say='^(Tell|Ask|Check|Confirm|Stop|Look|Before|Report|Say)([^A-Za-z]|$)' how='(:|[Rr]un|[Ww]ith|[Uu]se|[Uu]sing|[Bb]y|[Vv]ia)[[:space:]]*$'
+   for (( n = at; n < ${#ST[@]}; n++ )); do
+     k="${ST[$n]%%\`*}"
+@@ -377,31 +490,34 @@ mode_try_skill() {  # try-skill NAME [--with input=value]... [--next] [--ok] [--
+         bad="step $((n + 1)) is not what worked: in this session \"$MISS\" was not run, or it failed, so it was not tried. ${WAS:+What worked was \"$WAS\". }Write the command as it worked"; break 2
+       fi
+       if [[ $a =~ \$\{?([A-Z][A-Z0-9_]{2,}) ]] && [[ $a != *"${BASH_REMATCH[1]}="* && ${BASH_REMATCH[1]} != HOME && ${BASH_REMATCH[1]} != PWD ]]; then notes+=("step $((n + 1)), \`${k%%$'\n'*}\`: it needs the variable ${BASH_REMATCH[1]}"); continue; fi
+-      try_run "$a"
++      try_run "$a"; ranit=1
+       case "$RC" in
+         0) try_looks "$k" || changed=1 ;;
+         late) notes+=("step $((n + 1)), \`${k%%$'\n'*}\`: it was stopped after $TRY_SECS seconds") ;;
+         *) if [ "$RC" = 1 ] && [ -z "$OUT" ] && [ "$changed" = 0 ] && try_looks "$k"; then :      # a look beforehand that found nothing
+            elif [ "${#notes[@]}" -gt 0 ]; then notes+=("step $((n + 1)), \`${k%%$'\n'*}\`: it failed, and a step before it was not tried")
+-           elif try_excused; then notes+=("step $((n + 1)), \`${k%%$'\n'*}\`: $WHY")
++           elif try_excused || { [ -e "$TRY_DIR/partial" ] && WHY="it failed, and a part of the project, which is over 500 MB, was not in the copy"; }; then notes+=("step $((n + 1)), \`${k%%$'\n'*}\`: $WHY")
+            else unproven "$OUT" && OUT="(its output looked like it held a secret, or could not be checked, and is left out)"; bad="step $((n + 1)), \`$a\`, ended with $RC in a fresh copy: ${OUT//$'\n'/ / }"; break 2; fi ;;
+       esac
+     done
+   done
+   while [[ $bad == *"$TRY_DIR/"* ]]; do bad="${bad%%"$TRY_DIR/"*}${bad#*"$TRY_DIR/"}"; done
+-  try_clean "$TRY_DIR"; TRY_DIR=""
++  try_clean "$TRY_DIR"; TRY_DIR=""; [ "$ranit" = 1 ] || bare=""
+   if [ -n "$bad" ]; then [ -f "$state" ] && rm "$state"; echo "Broken: $bad. Correct the draft and try again. If it cannot be put right, do not keep it, and tell the user in one line."; return 1; fi
++  seen="$sid 0"; for a in "$D"/projects/*/"$sid".jsonl; do [ -f "$a" ] && { seen="$(wc -c < "$a")"; seen="$sid ${seen//[!0-9]/}"; break; }; done
+   try_save done
+   if [ "$mode" = ask ]; then
+     echo "Tried: no step that was tried failed. Proposed: new skill $NAME. Show its text and wait; after the user agrees run this again with --ok."
+-    for a in "${notes[@]+"${notes[@]}"}"; do echo "Not tried: $a"; done; return 0
++    for a in "${notes[@]+"${notes[@]}"}"; do echo "Not tried: $a"; done
++    try_say_bare; return 0
+   fi
+-  try_keep
++  try_keep && try_say_bare
+ }
+-try_save() { { printf '%s\n' "$1" "$sum" "$TRY_DIR" "$TRY_CWD" "$TRY_GONE"; for a in "${given[@]+"${given[@]}"}"; do printf 'with %s\n' "$a"; done; for a in "${notes[@]+"${notes[@]}"}"; do printf 'note %s\n' "$a"; done; } > "$state"; }
++try_say_bare() { [ -z "$bare" ] || { echo "$bare"; : > "$once"; }; return 0; }
++try_save() { { printf '%s\n' "$1" "$sum" "$TRY_DIR" "$TRY_CWD" "$TRY_GONE" "seen $seen"; for a in "${given[@]+"${given[@]}"}"; do printf 'with %s\n' "$a"; done; for a in "${notes[@]+"${notes[@]}"}"; do printf 'note %s\n' "$a"; done; } > "$state"; }
+ try_read() {  # sets at, v (the draft's sum then), the copy, given and notes
+-  local L=() l; read_lines "$state"; at="${L[0]:-0}"; v="${L[1]:-}"; TRY_DIR="${L[2]:-}"; TRY_CWD="${L[3]:-}"; TRY_GONE="${L[4]:-}"; notes=(); given=()
+-  for l in "${L[@]:5}"; do case "$l" in "with "*) given+=("${l#with }") ;; "note "*) notes+=("${l#note }") ;; esac; done
++  local L=() l; read_lines "$state"; at="${L[0]:-0}"; v="${L[1]:-}"; TRY_DIR="${L[2]:-}"; TRY_CWD="${L[3]:-}"; TRY_GONE="${L[4]:-}"; notes=(); given=(); seen=0
++  for l in "${L[@]:5}"; do case "$l" in "seen "*) [[ $l =~ ^seen\ [A-Za-z0-9_-]+\ [0-9]{1,15}$ ]] && seen="${l#seen }" ;; "with "*) given+=("${l#with }") ;; "note "*) notes+=("${l#note }") ;; esac; done
+   [[ $at =~ ^[0-9]+$ || $at = done ]]
+ }
+ try_clear() {  # try_clear NAME: does $joined of try_keep hold no secret? Says why not; nothing is saved unchecked
+diff --git a/plugin/hooks/si.sh b/plugin/hooks/si.sh
+index 985818d2..1f1186c5 100644
+--- a/plugin/hooks/si.sh
++++ b/plugin/hooks/si.sh
+@@ -116,7 +116,9 @@ norm() {  # norm PATH -> sets N: lower case, forward slashes, /c/ drive form, no
+ }
+ newer() {  # newer A B -> true when file A was written after file B
+   # bash before 4 compares whole seconds only: there a tie counts as newer, so that a change in the same second is not missed.
+-  [ "$1" -nt "$2" ] || { (( BASH_VERSINFO[0] < 4 )) && [ -e "$1" ] && [ -e "$2" ] && ! [ "$1" -ot "$2" ]; }
++  # Most files are older: there that is asked first, and one look is enough.
++  (( BASH_VERSINFO[0] > 3 )) || { [ "$1" -ot "$2" ] && return 1; [ -e "$1" ] && [ -e "$2" ] && return 0; }
++  [ "$1" -nt "$2" ]
+ }
+ read_lines() {  # read_lines FILE -> fills array L (CR stripped, a byte-order mark in front dropped); empty when the file is missing
+   L=()
+@@ -513,32 +515,32 @@ case "${1:-}" in
+   tool-failed)                     load turn ;;
+   pre-compact)                     load turn ;;
+   page)                            load page note memory ;;
+-  page-edit)                       load page-edit page memory note history layers related switches track own ;;
++  page-edit)                       load page-edit page memory note history layers related switches track own words ;;
+   status)                          load status memory ;;
+   pause|resume)                    load switches note ;;
+-  try-skill)                       load try stop note switches ;;
++  try-skill)                       load try stop note switches own words ;;
+   repo-off|repo-on|repo-notes)     load switches ;;
+   own-memory)                      load memory ;;
+   told)                            load told note ;;
+   team-update)                     load team stop ;;
+   team-news)                       load team note ;;
+-  note)                            load note history layers related switches track own ;;
++  note)                            load note history layers related switches track own words ;;
+   related)                         load related note ;;
+   track|checked)                   load track note ;;
+   stale)                           load track stale ;;
+   history)                         load history note ;;
+-  undo)                            load history note layers related track own ;;
++  undo)                            load history note layers related track own words ;;
+   sync)                            load sync sync-git stop note history layers related agents track team ;;
+   sessions)                        load sessions note ;;
+-  import)                          load import note history layers related switches track own ;;
++  import)                          load import note history layers related switches track own words ;;
+   agents|agent-start)              load agents ;;
+-  agent-save)                      load agents note history layers related switches track own ;;
+-  own-edit)                        load own note ;;
++  agent-save)                      load agents note history layers related switches track own words ;;
++  own-edit)                        load own words note ;;
+   --self-test|--speed)             load checks ;;
+ esac || { return 3 2>/dev/null || exit 3; }
+ case "${1:-}" in
+   prompt)        read_input
+-                 [[ ${INPUT:0:4000} == *"$EDITS_HEAD"* ]] && load page-edit page memory note history layers related switches track own && mode_page_paste && exit 0
++                 [[ ${INPUT:0:4000} == *"$EDITS_HEAD"* ]] && load page-edit page memory note history layers related switches track own words && mode_page_paste && exit 0
+                  mode_prompt; exit 0 ;;
+   session-start) mode_session_start; sync_kick start; exit 0 ;;
+   rules)         mode_rules; exit $? ;;
+diff --git a/plugin/hooks/win/si.ps1 b/plugin/hooks/win/si.ps1
+index 51f23c7d..ca535495 100644
+--- a/plugin/hooks/win/si.ps1
++++ b/plugin/hooks/win/si.ps1
+@@ -290,7 +290,7 @@ function Invoke-Note {
+       if ($mode -ceq 'ask' -and (Own-Line $n.lines[$k]) -and -not (Own-Asked $o.answer $sid $n.lines[$k] $(if (-not $t.repo) { $topic }))) {
+         return "Not changed: the user told you this line, and in ask mode it changes only after their answer: `"$(Own-Shown $n.lines[$k])`" ($($t.shown)). $($script:WHY)"
+       }
+-      if ($mode -ceq 'ask' -and $o.replace -and -not (Own-Line $n.lines[$k]) -and -not ($me -and (Own-Talk $me) -and (Own-Request $n.lines[$k] $(if (-not $t.repo) { $topic })))) {      # a line Claude found needs no answer of its own, but the new one is a new fact, unless the user asks for the change
++      if ($mode -ceq 'ask' -and $o.replace -and -not (Own-Line $n.lines[$k]) -and -not ($me -and (Own-Talk $me) -and (Own-Wants $n.lines[$k] $(if (-not $t.repo) { $topic })))) {      # a line Claude found needs no answer of its own, but the new one is a new fact, unless the user asks for the change
+         $told = if ($me) { Ok-Read $me } else { @{ sid = '' } }; $why = ''
+         foreach ($f in $facts) { if (-not (Ok-Given $f $told)) { $why = $script:WHY; break } }
+         if ($why) {
+@@ -365,13 +365,30 @@ function Invoke-Undo {
+     foreach ($i in $ids) {      # all of the command or nothing
+       $e = $all[$i]
+       if (($e.old + $e.new).Contains('(not repeated:')) { return "Not undone: the old line of change $want was not kept, because it looked like it held a secret or could not be checked for one." }
+-      if ($e.op -ceq 'remove') { continue }
+       $t = Where-Is $e.where
++      if ($ask -and -not (Own-Line $e.new) -and (Own-Line $e.old) -and -not (Own-Asked $o.answer $o.session $e.old ($t.name -creplace '\.md\z', '') 'back' ([string]$rest[0]))) {
++        return "Not undone: the user told you this line, it was taken out since, and in ask mode it comes back only when they say so: `"$(Own-Shown $e.old)`" ($($t.shown)). $($script:WHY)"
++      }
++      if ($e.op -ceq 'remove') { continue }
+       if ((Read-Note $t.file).lines -cnotcontains $e.new) { return "Not undone: `"$(Fact $e.new)`" is not in $($t.shown) any more as it was saved. It was changed or removed since; history shows what came after change $want." }
+-      if ($ask -and (Own-Line $e.new) -and -not (Own-Asked $o.answer $o.session $e.new ($t.name -creplace '\.md\z', '') $true ([string]$rest[0]))) {
++      if ($ask -and (Own-Line $e.new) -and -not (Own-Asked $o.answer $o.session $e.new ($t.name -creplace '\.md\z', '') 'undo' ([string]$rest[0]))) {
+         return "Not undone: the user told you this line, and in ask mode it goes only when they say so: `"$(Own-Shown $e.new)`" ($($t.shown)). $($script:WHY)"
+       }
+     }
++    foreach ($i in $ids) {      # what comes back is checked like a new fact, and so is what else was in a file that is gone
++      $e = $all[$i]; $t = Where-Is $e.where; $back = @($e.old); $what = 'the line that would come back'
++      if (-not $e.old -or $(try { Test-GuardOff } catch { (Setting 'secret_guard' 'on') -ceq 'off' })) { continue }
++      if ($e.op -ceq 'remove' -and -not $t.repo -and -not [IO.File]::Exists($t.file)) {
++        $x = $null; for ($j = $i; $j -lt $all.Count; $j++) { if ($all[$j].rest.Count -and (Test-Counts $all[$j] $e $want)) { $x = $all[$j] } }
++        if ($x) { $back += ($x.rest -join "`n") }
++      }
++      foreach ($l in $back) {
++        $kind = Test-Secret $l
++        if ($kind -ceq '?') { return 'Not undone: the check for secrets did not answer, and nothing is saved unchecked. Tell the user in one line; /self-improve:doctor finds the cause.' }
++        if ($kind) { return "Not undone: $what looks like it contains $kind. A secret value is never saved. Tell the user in one line." }
++        $what = 'the note itself did not come back either, because another line of its file'
++      }
++    }
+     $script:MAX++; $here = $PWD.ProviderPath.Replace('\', '/'); $ops = @(); Track-Write $here
+     foreach ($i in $ids) {
+       $e = $all[$i]; $t = Where-Is $e.where; $pos = $e.line      # where the line stands now: later changes to the same file have moved it
+@@ -445,7 +462,7 @@ self-improve: this computer has no Git Bash. Where one of its skills says ``bash
+ @'
+ <the fact>
+ '@ | & "$me" note <topic> --session <session id>
+-Only note, history, undo, pause, resume, track and checked are there. For another command do what the skill says for a computer without bash; if it says nothing, tell the user in one line that this needs Git for Windows (https://git-scm.com/downloads/win). Otherwise do not mention any of this.
++Only note, history, undo, pause, resume, track, checked and try-skill are there (the steps of a skill are then PowerShell commands, as you ran them). For another command do what the skill says for a computer without bash; if it says nothing, tell the user in one line that this needs Git for Windows (https://git-scm.com/downloads/win). Otherwise do not mention any of this.
+ "@
+   if ([IO.Directory]::Exists("$SI/fails")) { foreach ($f in [IO.Directory]::GetFiles("$SI/fails")) { if (([DateTime]::UtcNow - [IO.File]::GetLastWriteTimeUtc($f)).TotalDays -ge 8) { try { [IO.File]::Delete($f) } catch { } } } }      # marks of old sessions, as the bash script does
+   $w = Get-Welcome 'This computer has no Git Bash: saving, undo and the check for secrets work, the weekly digest and some other parts need Git for Windows.'
+@@ -474,7 +491,7 @@ function Invoke-Prompt {      # the fixed reminder: what the bash script finds o
+ }
+ 
+ try {
+-  if ($cmd -cin 'note', 'undo', 'own-edit') { . "$PSScriptRoot/own.ps1" }
++  if ($cmd -cin 'note', 'undo', 'own-edit', 'try-skill') { . "$PSScriptRoot/own.ps1" }
+   if ($cmd -cin 'note', 'undo', 'session-start', 'page-refresh', 'track', 'checked') { . "$PSScriptRoot/track.ps1" }
+   switch -CaseSensitive ($cmd) {
+     'rules' { Say ([IO.File]::ReadAllText("$ROOT/context/standing-rules.md")) }
+@@ -488,12 +505,12 @@ try {
+     'pause' { Invoke-Pause 'paused' }
+     'resume' { Invoke-Pause 'resumed' }
+     'own-edit' { $script:OwnSince = $args[2]; Own-Edit ([string]$args[1]) }      # called by secret-guard.ps1 in ask mode: why the call has to be refused, or ''
+-    'try-skill' { "The steps cannot be tried here: that needs Git for Windows. In ask mode show the draft and wait for the user's OK. Then move its folder from ~/.claude/self-improve/drafts/ to ~/.claude/skills/ yourself, and tell the user that no step was tried." }
++    'try-skill' { . "$PSScriptRoot/try.ps1"; Invoke-Try }
+     'track' { Invoke-Track }
+     'checked' { Invoke-Checked }
+     'sync' { 'Notes are not kept in step with other computers here: that needs Git for Windows (https://git-scm.com/downloads/win). Nothing was sent or fetched; what is saved here stays here.'; exit 64 }
+     'stale' { 'No list is made here: that needs Git for Windows. Read the notes yourself: which ran out, name a file or command this repo no longer has, or are contradicted by a newer one?' }
+-    default { "This part of the plugin needs Git for Windows (https://git-scm.com/downloads/win). Here: note, history, undo, pause, resume, track, checked."; exit 64 }
++    default { "This part of the plugin needs Git for Windows (https://git-scm.com/downloads/win). Here: note, history, undo, pause, resume, track, checked, try-skill."; exit 64 }
+   }
+ } catch {
+   if ($cmd -cin 'note', 'undo') { $(if ($script:WROTE) { 'The notes were changed, but the save did not finish, so undo may not know this change. Look at the file before you try again, and tell the user in one line: ' } else { 'Nothing changed: ' }) + $_.Exception.Message; exit 1 }
+diff --git a/plugin/hooks/win/try.ps1 b/plugin/hooks/win/try.ps1
+new file mode 100644
+index 00000000..f6d02709
+--- /dev/null
++++ b/plugin/hooks/win/try.ps1
+@@ -0,0 +1,562 @@
++# self-improve helper on Windows without Git Bash: ../lib/try.sh for PowerShell. A new skill's steps are run once in a throwaway copy before it is kept.
++# si.ps1 loads this file. Same order, files and answers as there, but Windows has no sandbox to hold a step, so less is run:
++#   - A step is read by PowerShell's own parser, and only plain commands with fixed words are run: no variable, no script block, no .NET.
++#   - Of PowerShell's own commands only those in TRY_READ and TRY_WRITE, with paths inside the copy. Programs go through the lists of lib/try.sh.
++#   - A script that a step starts is looked through; one that cannot be is not started.
++# What is not run is told, and stands in the kept skill. This file is plain ASCII, see find-secret.ps1.
++$TRY = @{ name = ''; dir = ''; cwd = ''; gone = @(); part = $false; why = ''; seconds = $(if ($env:SELF_IMPROVE_TRY_SECS) { [int]$env:SELF_IMPROVE_TRY_SECS } else { 60 }); kb = $(if ($env:SELF_IMPROVE_TRY_KB) { [long]$env:SELF_IMPROVE_TRY_KB } else { 500000 }) }
++$TRY_READ = 'get-content get-childitem get-item get-location get-filehash get-date test-path select-string select-object sort-object measure-object group-object compare-object format-table format-list out-string out-host out-null write-output write-host join-path split-path resolve-path convertfrom-json convertto-json convertfrom-csv convertto-csv import-csv'.Split(' ')
++$TRY_WRITE = 'set-content add-content clear-content out-file tee-object export-csv new-item copy-item move-item rename-item set-location push-location pop-location'.Split(' ')
++$TRY_INSIDE = 'remove-item foreach-object where-object start-sleep write-error write-warning write-verbose write-progress set-strictmode get-command'.Split(' ')      # in a script too
++$TRY_ALIAS = @{ cat = 'get-content'; gc = 'get-content'; type = 'get-content'; ls = 'get-childitem'; dir = 'get-childitem'; gci = 'get-childitem'; gi = 'get-item'; pwd = 'get-location'; gl = 'get-location'; sls = 'select-string'; select = 'select-object'; sort = 'sort-object'; measure = 'measure-object'; group = 'group-object'; compare = 'compare-object'; diff = 'compare-object'; ft = 'format-table'; fl = 'format-list'; echo = 'write-output'; write = 'write-output'
++  ac = 'add-content'; clc = 'clear-content'; tee = 'tee-object'; ni = 'new-item'; cp = 'copy-item'; copy = 'copy-item'; cpi = 'copy-item'; mv = 'move-item'; move = 'move-item'; mi = 'move-item'; ren = 'rename-item'; rni = 'rename-item'; cd = 'set-location'; chdir = 'set-location'; sl = 'set-location'; pushd = 'push-location'; popd = 'pop-location'
++  rm = 'remove-item'; del = 'remove-item'; erase = 'remove-item'; rd = 'remove-item'; ri = 'remove-item'; rmdir = 'remove-item'; foreach = 'foreach-object'; '%' = 'foreach-object'; where = 'where-object'; '?' = 'where-object' }
++$TRY_PROG = '^(git|python[\d.]*|py|pytest|ruff|black|mypy|poetry|node|npm|pnpm|yarn|bun|tsc|eslint|prettier|jest|vitest|vite|ruby|rake|rspec|perl|php|cargo|rustc|go|gofmt|cmake|ctest|ninja|gcc|clang|jq|rg|sqlite3|pandoc|findstr|fc|where|hostname|whoami|powershell|pwsh)$'      # the programs that are started at all. Left out are those that find the real home folder without its variable (java, dotnet, deno, uv), and all that nobody has looked at
++$TRY_NET = '(^|[^\w])(smtplib|ftplib|telnetlib|paramiko|asyncssh|aiohttp|httpx|websockets?|boto3|pymysql|psycopg2?|pymongo|redis|axios|nodemailer|webbrowser|winreg|ctypes|WebSocket|XMLHttpRequest)([^\w]|$)|(require|import|from)\W+(node:)?(net|tls|dgram|dns|https?|http2)["'']'      # in Python and JavaScript, beside TRY_OUT: what sends without asking the proxy, or reaches the computer
++$TRY_CALLS = 'Trim TrimStart TrimEnd Replace Split ToLower ToUpper ToString Substring Contains ContainsKey StartsWith EndsWith IndexOf PadLeft PadRight Insert Add'.Split(' ')      # what may be called on a value in a script
++$TRY_TYPES = 'string string[] int int[] int32 int64 long double decimal bool boolean switch char char[] array object object[] hashtable ordered pscustomobject datetime timespan version regex xml void'.Split(' ')      # a cast to another type can open a file: [IO.StreamWriter]$path
++$TRY_CODE = '\.(ps1|psm1|py|js|mjs|cjs|ts|rb|pl|php|sh)$'
++$TRY_GONE_RE = '(^|[^\w.-])(rm|rmdir|rmtree|rd|del|erase|mv|move|cp|copy|unlinkSync|rmSync|removedirs)[^;&|]*([\s(]["'']?([/\\~$%]|[A-Za-z]:)|\.\.)'      # TRY_RM of lib/try.sh, with Windows' names and paths
++$TRY_IN = 'siInputX'; $TRY_OWN = 'siOwnX/'      # stand for an input and for the skill's own folder while a command is read
++
++function Try-List([string]$name) {      # a pattern of lib/try.sh. Without it nothing may be run
++  if ($TRY[$name]) { return $TRY[$name] }
++  $v = [regex]::Match([IO.File]::ReadAllText("$ROOT/hooks/lib/try.sh"), "(?m)^$name='([^'\n]*)'").Groups[1].Value
++  if (-not $v) { throw "the pattern $name was not found in lib/try.sh" }
++  $TRY[$name] = $v.Replace('[[:space:]]', '\s').Replace('[:space:]', '\s'); return $TRY[$name]
++}
++function Try-Own([string]$c, [string]$to) { return [regex]::Replace($c, '(~|\$HOME|\$\{HOME\}|\$env:USERPROFILE|\$\{env:USERPROFILE\})[\\/]\.claude[\\/]skills[\\/]' + [regex]::Escape($TRY.name) + '[\\/]', $to.Replace('$', '$$'), 'IgnoreCase') }
++
++# ---------- reading a command ----------
++function Try-Word($x) {      # the fixed text of one word, or $null when it is worked out only when it runs
++  switch -CaseSensitive ($x.GetType().Name) {
++    'StringConstantExpressionAst' { return [string]$x.Value }
++    'ConstantExpressionAst' { return $x.Extent.Text }
++    'CommandParameterAst' {
++      if (-not $x.Argument) { return "-$($x.ParameterName)" }      # not as it is written: PowerShell takes a long dash for a short one
++      $v = Try-Word $x.Argument; if ($null -eq $v) { return $null }; return "-$($x.ParameterName):$v"
++    }
++    'ArrayLiteralAst' {
++      $all = @(); foreach ($p in $x.Elements) { $v = Try-Word $p; if ($null -eq $v) { return $null }; $all += $v }
++      return $all -join ','
++    }
++  }
++  return $null
++}
++function Try-Name([string]$n) {      # the name of a command as the lists have it; one with a / in it is a file
++  $n = $n.Replace('\', '/'); if ($n.Contains('/')) { return $n -creplace '^(\./)+(?=.*/)', '' }
++  $n = $n.ToLowerInvariant() -creplace '\.(exe|com|cmd|bat)$', ''
++  if ($TRY_ALIAS.ContainsKey($n)) { return $TRY_ALIAS[$n] }
++  return $n
++}
++function Try-Row($st) {      # one pipeline: its cells (name and words) and the files it writes to
++  $row = @{ op = ''; plain = $false; cells = @(); to = @(); text = $st.Extent.Text }
++  if ($st.GetType().Name -cne 'PipelineAst' -or $st.Background) { return $row }
++  foreach ($el in $st.PipelineElements) {
++    if ($el.GetType().Name -ceq 'CommandExpressionAst') {
++      $v = Try-Word $el.Expression; if ($null -eq $v) { return $row }
++      $row.cells += @{ name = ''; words = @($v) }
++    } elseif ($el.GetType().Name -ceq 'CommandAst' -and [string]$el.InvocationOperator -cin 'Unknown', 'Ampersand') {
++      $w = @(); foreach ($x in $el.CommandElements) { $v = Try-Word $x; if ($null -eq $v -or $v -ceq '--%') { return $row }; $w += $v }
++      if (-not $w[0]) { return $row }
++      $row.cells += @{ name = (Try-Name $w[0]); words = @($w | Select-Object -Skip 1) }
++    } else { return $row }
++    foreach ($r in $el.Redirections) {
++      if ($r.GetType().Name -ceq 'MergingRedirectionAst' -or $r.Location.Extent.Text -eq '$null') { continue }
++      $v = Try-Word $r.Location; if ($null -eq $v) { return $row }
++      $row.to += $v
++    }
++  }
++  $row.plain = $true; return $row
++}
++function Try-Rows([string]$text) {      # a command -> its pipelines one by one; ok is false when PowerShell cannot read it
++  $all = @{ ok = $false; rows = @() }; $tok = $null; $bad = $null
++  $ast = [Management.Automation.Language.Parser]::ParseInput($text, [ref]$tok, [ref]$bad)
++  if ($bad.Count -or -not $ast.EndBlock -or $ast.ParamBlock -or $ast.BeginBlock -or $ast.ProcessBlock) { return $all }
++  $todo = New-Object Collections.Stack; $st = @($ast.EndBlock.Statements); for ($i = $st.Count - 1; $i -ge 0; $i--) { $todo.Push(@($st[$i], '')) }
++  while ($todo.Count) {
++    $x, $op = $todo.Pop()
++    if ($x.GetType().Name -ceq 'PipelineChainAst' -and -not $x.Background) { $todo.Push(@($x.RhsPipeline, [string]$x.Operator)); $todo.Push(@($x.LhsPipelineChain, $op)) }      # a && b, in PowerShell 7
++    else { $r = Try-Row $x; $r.op = $op; $all.rows += $r }
++  }
++  $all.ok = $all.rows.Count -gt 0; return $all
++}
++function Try-Mask([string]$c) { return Try-Own ([regex]::Replace($c, '<[a-z][A-Za-z0-9 _-]*>', $TRY_IN)) $TRY_OWN }
++
++# ---------- what this session has run ----------
++function Try-Record([string]$sid) {      # the pipelines that this session has run and that worked; $null when there is no record
++  if (-not $sid -or -not [IO.Directory]::Exists("$H/.claude/projects")) { return $null }
++  $f = @([IO.Directory]::GetDirectories("$H/.claude/projects") | ForEach-Object { "$_/$sid.jsonl" } | Where-Object { [IO.File]::Exists($_) })[0]
++  if (-not $f) { return $null }
++  $good = @{}; $ran = New-Object Collections.ArrayList; $calls = @()
++  foreach ($l in (Lines $f)) {
++    if ($l.Length -gt 1000000 -or $l.Contains('"isSidechain":true') -or $l.Contains('"type":"api-request-blob"') -or -not ($l.Contains('"type":"tool_use"') -or $l.Contains('"type":"tool_result"'))) { continue }
++    try { $parts = @(($l | ConvertFrom-Json).message.content) } catch { continue }
++    foreach ($p in $parts) {
++      if ($p.type -ceq 'tool_result' -and $p.is_error -ne $true) { $good[[string]$p.tool_use_id] = $true }
++      elseif ($p.type -ceq 'tool_use' -and $p.name -ceq 'PowerShell' -and $p.input.command) { $calls += @{ id = [string]$p.id; run = [string]$p.input.command } }
++    }
++  }
++  foreach ($c in ($calls | Select-Object -Last 400)) { if ($good[$c.id] -and $c.run.Length -le 12000) { foreach ($r in (Try-Rows $c.run).rows) { if ($r.plain) { [void]$ran.Add($r) } } } }
++  return @{ rows = $ran }
++}
++function Try-Short($cells) {      # without what only shortens the output
++  $n = $cells.Count; while ($n -gt 1 -and $cells[$n - 1].name -cin 'select-object', 'out-string', 'out-host' -and -not @($cells[$n - 1].words | Where-Object { $_ -notmatch '^(-(first|last|stream|width)|\d+)$' }).Count) { $n-- }
++  return , @($cells | Select-Object -First $n)
++}
++function Try-Free($cell) {      # from which word on an input may stand: never for the program, a script it runs or a switch. -1: nowhere
++  if ($cell.name -notmatch '^(python[\d.]*|py|node|ruby|perl|php|lua|java|deno|bun|npm|pnpm|yarn|powershell|pwsh|dotnet|cargo|go|uv|poetry)$') { return 0 }
++  $w = $cell.words
++  if ($cell.name -cin 'powershell', 'pwsh') { for ($i = 0; $i -lt $w.Count; $i++) { if ($w[$i] -eq '-File') { return $i + 2 } }; return -1 }
++  if (-not $w.Count -or $w[0].StartsWith('-', [StringComparison]::Ordinal)) { return -1 }
++  if ($w[0] -cin 'run', 'run-script', 'exec', 'x', 'tool', 'dlx') { return 2 }
++  return 1
++}
++function Try-SameWord([string]$a, [string]$b) {      # A from the step, B as it was run
++  if ($a.StartsWith($TRY_OWN, [StringComparison]::Ordinal)) { $x = '/' + $a.Substring($TRY_OWN.Length); return -not $a.Contains($TRY_IN) -and ('/' + $b.Replace('\', '/')).EndsWith($x.Replace('\', '/'), [StringComparison]::OrdinalIgnoreCase) }      # a script of the skill's own was run from another folder: only its name counts
++  if (-not $a.Contains($TRY_IN)) { return $a -ceq $b }
++  return [regex]::IsMatch($b, '\A' + [regex]::Escape($a).Replace($TRY_IN, '[A-Za-z0-9][A-Za-z0-9._/@:+-]*') + '\z')
++}
++function Try-Same($a, $b) {      # is pipeline A the very one that B was, but for the values of its inputs?
++  $x = Try-Short $a.cells; $y = Try-Short $b.cells
++  if ($x.Count -ne $y.Count -or $a.to.Count -ne $b.to.Count) { return $false }
++  for ($i = 0; $i -lt $a.to.Count; $i++) { if (-not (Try-SameWord $a.to[$i] $b.to[$i])) { return $false } }
++  for ($i = 0; $i -lt $x.Count; $i++) {
++    $p = $x[$i]; $q = $y[$i]; if ($p.words.Count -ne $q.words.Count -or $p.name.Contains($TRY_IN)) { return $false }
++    if ($p.name -cne $q.name -and -not ($p.name.Contains('/') -and (Try-SameWord $p.name $q.name))) { return $false }
++    $free = Try-Free $p
++    for ($k = 0; $k -lt $p.words.Count; $k++) {
++      $w = $p.words[$k]
++      if ($w.Contains($TRY_IN) -and ($free -lt 0 -or $k -lt $free -or $w -cmatch "^-[^=:]*$TRY_IN" -or ($p.name -ceq 'git' -and $k -and $p.words[$k - 1] -ceq '-c' -and ($k -eq 1 -or $p.words[$k - 2] -cnotin 'switch', 'commit')))) { return $false }
++      if (-not (Try-SameWord $w $q.words[$k])) { return $false }
++    }
++  }
++  return $true
++}
++function Try-Looks($row) {      # does it only read?
++  if (-not $row.plain -or $row.to.Count) { return $false }
++  foreach ($c in $row.cells) {
++    if ($c.name -ceq '' -or $c.name -cin $TRY_READ) { continue }
++    if ($c.name -cne 'git' -or -not $c.words.Count -or $c.words[0] -cnotmatch '^(status|log|diff|show|describe|rev-parse|ls-files)$') { return $false }
++    foreach ($w in $c.words) { if ($w -cmatch '^(-o|-O|-c|-C)' -or ($w.StartsWith('--', [StringComparison]::Ordinal) -and $w -cnotmatch (Try-List 'TRY_LONG'))) { return $false } }
++  }
++  return $true
++}
++function Try-Known($all, $ran) {      # '' when the session has run each part of it and it worked, or it only reads; otherwise the part that was not
++  if (-not $all.ok) { return 'this command' }
++  foreach ($r in $all.rows) {
++    if (Try-Looks $r) { continue }
++    if (-not $r.plain) { return $r.text }
++    $there = $false; foreach ($o in $ran.rows) { if (Try-Same $r $o) { $there = $true; break } }
++    if (-not $there) { return $r.text }
++  }
++  return ''
++}
++
++# ---------- what may be run ----------
++function Try-Away([string]$w) { return $w -match '^\s*[\\/~]|[A-Za-z]:[\\/]|^\s*[A-Za-z?*]:|::|^(alias|cert|env|function|hkcu|hklm|registry|variable|wsman|temp):|(^|[\\/,\[\]])\s*\.\.|,\s*([\\/~]|[A-Za-z]:)|\[\.' }      # a path for one of PowerShell's own commands
++function Try-Cell($c, [bool]$inside) {      # why one command may not be run, or ''. INSIDE: it stands in a script
++  $n = $c.name; $w = @($c.words | ForEach-Object { ([string]$_).Replace($TRY_OWN, '') })
++  if ($n -ceq '') { return '' }
++  if ($n -cin $TRY_READ -or $n -cin $TRY_WRITE -or ($inside -and $n -cin $TRY_INSIDE)) {
++    foreach ($x in $w) { if (Try-Away ($x -creplace '^-\w+:', '')) { return 'it names a folder outside of the project' } }
++    if ($n -ceq 'new-item') { for ($i = 0; $i -lt $w.Count; $i++) { if ($w[$i] -match '^-[it]' -and $(if ($w[$i].Contains(':')) { $w[$i].Split(':')[1] } else { [string]$w[$i + 1] }) -notin 'File', 'Directory') { return 'it makes something else than a file or a folder' } } }      # a link: "-ItemType sym" is one too
++    return ''
++  }
++  $say = ("$n " + ($w -join ' ')).Trim() -replace '\.(exe|com|cmd|bat)(?=\s|$)', ''
++  if ($say -match (Try-List 'TRY_OUT') -or (-not $inside -and $say -match (Try-List 'TRY_WORD'))) { return 'it reaches out of the folder' }
++  if ($say -match $TRY_NET) { return 'it reaches out of the folder' }
++  if ($say -match '(^|[]["=>< :(,''])([/\\][A-Za-z\\]|~|[A-Za-z]:\S)|[A-Za-z]:[\\/]|(^|\s)-\w[/\\]|(^|[^.])\.\.([/\\]|\s|$)') { return 'it names a folder outside of the project' }
++  if ($n.Contains('/')) { if ($n -match '\.ps1$') { return '' }; return "$($n.Split('/')[-1]) cannot be looked through" }
++  if ($n -cin 'powershell', 'pwsh') { if (($w -join ' ') -match '^(-(NoProfile|NonInteractive|NoLogo) |-(ExecutionPolicy|ep) \w+ )*-File \S+\.ps1( |$)') { return '' }; return 'it starts a PowerShell that is not only one script' }
++  if ($n -match '[*?[\]]') { return 'it works out the name of a program' }
++  if ($n -ceq 'git' -and $w.Count -and ($w[0] -cmatch '^(-|(bisect|rebase|filter-branch|difftool|mergetool|daemon|gui|citool|instaweb|send-pack|http-push|credential.*|lfs|svn|p4|maintenance|config|init-db)$)' -or @($w | Where-Object { $_ -cmatch '^--(exec|extcmd|system)' }).Count)) { return 'git may start another program with it, or change more than the copy' }
++  $k = Get-Command -Name $n -ErrorAction SilentlyContinue | Select-Object -First 1
++  if ($k -and ([string]$k.CommandType -cnotin 'Application', 'ExternalScript' -or $n -cnotmatch $TRY_PROG)) { return "$n is not on the list of commands that are tried without a sandbox" }
++  return ''
++}
++function Try-File([string]$w, [string]$beside) {      # the files in the copy that a word may name; those in the folder BESIDE first
++  if (-not $w -or $w.Length -gt 250 -or $w -match '[<>|"*?\x00-\x1f]') { return }
++  if ($w.StartsWith($TRY_OWN, [StringComparison]::Ordinal)) { $from = @("$($TRY.dir)/home/.claude/skills/$($TRY.name)"); $w = $w.Substring($TRY_OWN.Length) } else { $from = @($beside, $TRY.cwd, "$($TRY.dir)/copy") }
++  if (-not $w -or $w.Contains(':')) { return }
++  foreach ($d in $from) {
++    if (-not $d) { continue }
++    $f = [IO.Path]::GetFullPath("$d/$($w.TrimStart('/', '\'))").Replace('\', '/')
++    if ($f.StartsWith($TRY.dir + '/', [StringComparison]::OrdinalIgnoreCase) -and [IO.File]::Exists($f)) { $f }
++  }
++}
++function Try-Script([string]$f, [string]$text, $todo) {      # why a PowerShell script may not be started, or ''
++  $tok = $null; $bad = $null; $leaf = $f.Split('/')[-1]; $dir = $f.Substring(0, $f.LastIndexOf('/'))
++  $ast = [Management.Automation.Language.Parser]::ParseInput($text, [ref]$tok, [ref]$bad)
++  if ($bad.Count -or $ast.UsingStatements.Count -or $text -match '\$\{?(ExecutionContext|PSCmdlet|PSDefaultParameterValues|PROFILE|PSHOME|Host)\b|\$\{?env:(?!(TEMP|TMP|HOME|USERPROFILE|APPDATA|LOCALAPPDATA)\b)') { return "$leaf cannot be looked through to its end" }
++  $no = "$leaf has a command in it that may reach out of the folder"
++  $own = @($ast.FindAll({ param($x) $x.GetType().Name -ceq 'FunctionDefinitionAst' }, $true) | ForEach-Object { $_.Name })
++  if (@($own | Where-Object { $_ -match '-|^(prompt|cd|ls)$' -and (Get-Command -Name $_ -ErrorAction SilentlyContinue) }).Count) { return $no }      # a name that means something else already
++  if (@($ast.FindAll({ param($x) $k = $x.GetType().Name
++        ($k -ceq 'InvokeMemberExpressionAst' -and ($x.Static -or $x.Member.GetType().Name -cne 'StringConstantExpressionAst' -or $TRY_CALLS -notcontains $x.Member.Value)) -or
++        ($k -cin 'TypeExpressionAst', 'TypeConstraintAst' -and $TRY_TYPES -notcontains $x.TypeName.FullName) -or ($k -ceq 'BinaryExpressionAst' -and [string]$x.Operator -ceq 'As') }, $true)).Count) { return $no }
++  $deep = $dir.Substring($TRY.dir.Length).Trim('/').Split('/').Count - 1      # how often a script may ask for the folder above before it is out of the copy
++  if ([regex]::Matches($text, 'Split-Path|\.Parent\b|\.Directory', 'IgnoreCase').Count -gt $deep) { return $no }
++  foreach ($c in $ast.FindAll({ param($x) $x.GetType().Name -ceq 'CommandAst' }, $true)) {
++    $name = Try-Word $c.CommandElements[0]
++    if (-not $name) { return "$leaf starts something whose name it works out" }
++    if ($own -contains $name) { continue }
++    $w = @(); $open = $false; foreach ($x in ($c.CommandElements | Select-Object -Skip 1)) { $v = Try-Word $x; if ($null -eq $v) { $open = $true } else { $w += $v; $todo.Enqueue(@($v, $false, $dir)) } }
++    $n = Try-Name $name; if ($n.Contains('/')) { $todo.Enqueue(@($n, $true, $dir)) }
++    if ((Try-Cell @{ name = $n; words = $w } $true) -or ($n -ceq 'foreach-object' -and $w.Count) -or ($open -and $n -cin 'remove-item', 'move-item', 'copy-item', 'rename-item', 'powershell', 'pwsh')) { return $no }
++  }
++  foreach ($r in $ast.FindAll({ param($x) $x.GetType().Name -ceq 'FileRedirectionAst' }, $true)) { $v = Try-Word $r.Location; if ($v -and (Try-Away $v)) { return $no } }
++  return ''
++}
++function Try-Line([string]$l) {      # does a line of a script reach out? Also as words apart: spawn('curl', ['x']), run(["git", "push"])
++  $a = $l -replace '\.(exe|cmd|bat)(?=["''\s,;)]|$)', ''; $b2 = $a -replace '["'',[\]]', ' '; $out = Try-List 'TRY_OUT'
++  return $a -match $out -or $b2 -match $out -or $a -match $TRY_GONE_RE -or $b2 -match $TRY_GONE_RE -or $l -match $TRY_NET -or $l -match '(^|[^A-Za-z])[A-Za-z]:[\\/]'
++}
++function Try-Above([string]$x, [string]$dir) {      # does a path with .. in it leave the copy, seen from the script's folder or from where it is started?
++  if ($x -match '^\$(?!PSScriptRoot[\\/]).*\.\.') { return $true }      # seen from a folder that is worked out
++  $x = $x -replace '^\$PSScriptRoot[\\/]', ''; if ($x -notmatch '\.\.' -or $x -match '[<>|"*?:\x00-\x1f]') { return $false }
++  $a = [IO.Path]::GetFullPath("$dir/$x").Replace('\', '/'); $b2 = [IO.Path]::GetFullPath("$($TRY.cwd)/$x").Replace('\', '/')
++  return -not ("$a/").StartsWith("$($TRY.dir)/", [StringComparison]::OrdinalIgnoreCase) -or -not ("$b2/").StartsWith("$($TRY.dir)/", [StringComparison]::OrdinalIgnoreCase)
++}
++function Try-Npm($words, $todo, [string]$base) {      # why the script of package.json that these words start may not be run, or ''
++  $w = @($words | Where-Object { $_ -cnotin 'run', 'run-script' }); if (-not $w.Count) { return '' }
++  foreach ($x in $w) { if ($x -ceq '--') { break }; if ($x.StartsWith('-', [StringComparison]::Ordinal)) { return 'it has a switch that may start something else' } }      # --workspace, --prefix: another package.json
++  $f = @(Try-File 'package.json' $base)[0]; if (-not $f) { return '' }
++  try { $s = ([IO.File]::ReadAllText($f) | ConvertFrom-Json).scripts } catch { return 'package.json cannot be looked through to its end' }
++  $names = New-Object Collections.Queue; $names.Enqueue($w[0]); $seen = @{}
++  while ($names.Count) {
++    $x = [string]$names.Dequeue(); if ($seen[$x]) { continue }; $seen[$x] = $true
++    foreach ($k in "pre$x", $x, "post$x") {
++      $l = [string]$(if ($s) { $s.$k }); if (-not $l) { continue }
++      if ((Try-Line $l) -or $l -match '(^|[\s&|"])(npx|start|cmd|powershell|pwsh|bash|sh|reg|net|sc|setx)(\.exe)?(\s|$)|\.(cmd|bat|exe)(\s|"|$)') { return 'package.json has a command in it that may reach out of the folder' }
++      foreach ($m in [regex]::Matches($l, '(?:npm|pnpm|yarn)\s+(?:run\s+)?([\w:.-]+)')) { $names.Enqueue($m.Groups[1].Value) }
++      foreach ($p in ($l -split '[\s"&|;=]+')) { $todo.Enqueue(@($p, $false, $base)) }
++    }
++  }
++  return ''
++}
++function Try-Out($all) {      # why a command reaches out of the copy, itself or through a script it starts, or ''
++  if (-not $all.ok -or @($all.rows | Where-Object { -not $_.plain }).Count) { return 'it is more than plain commands with fixed words, which is all that is tried without a sandbox' }
++  $todo = New-Object Collections.Queue; $seen = @{}; $n = 0; $base = ''
++  foreach ($r in $all.rows) {
++    foreach ($t in $r.to) { if (Try-Away $t) { return 'it names a folder outside of the project' } }
++    foreach ($c in $r.cells) {
++      $no = Try-Cell $c $false; if ($no) { return $no }
++      if ($c.name -cin 'npm', 'pnpm', 'yarn', 'bun') { $no = Try-Npm $c.words $todo $base; if ($no) { return $no } }
++      if ($c.name.Contains('/')) { $todo.Enqueue(@($c.name, $true, $base)) }
++      if ($c.name -cin 'powershell', 'pwsh') { $todo.Enqueue(@($c.words[1 + [Array]::IndexOf([string[]]@($c.words | ForEach-Object { $_.ToLowerInvariant() }), '-file')], $true, $base)) }
++      if ($c.name -cin 'set-location', 'push-location') { $w = @($c.words | Where-Object { $_ -notmatch '^-' })[0]; if ($w) { $base = "$(if ($base) { $base } else { $TRY.cwd })/$w" } }
++      if ($c.name -cnotin $TRY_READ -and $c.name -cnotin $TRY_WRITE -and $c.name -cne 'git') { foreach ($w in $c.words) { $todo.Enqueue(@($w, $false, $base)) } }
++    }
++  }
++  while ($todo.Count) {
++    $w, $run, $beside = $todo.Dequeue(); $there = @(Try-File $w $beside)
++    if ($run -and -not $there.Count) { return "$($w.Split('/')[-1]) was not found, so it could not be looked through" }
++    foreach ($f in $there) {
++      if ($seen[$f] -or $f -notmatch $TRY_CODE) { continue }
++      $seen[$f] = $true; $n++; if ($n -gt 40) { return 'it starts more files than could be looked through' }
++      $leaf = $f.Split('/')[-1]; $text = [IO.File]::ReadAllText($f, [Text.Encoding]::Default)      # as PowerShell itself reads it: 5.1 takes a file without a mark for an old code page, where other bytes are quotes
++      if ($text.Length -gt 200000 -or $text.Contains([string][char]0)) { return "$leaf cannot be looked through to its end" }
++      $dir = $f.Substring(0, $f.LastIndexOf('/'))
++      if ($f -match '\.psm?1$') { $no = Try-Script $f $text $todo; if ($no) { return $no } }
++      foreach ($l in $text.Split([char]10)) {
++        if ($l -match '^\s*(#|//)') { continue }
++        if (Try-Line $l) { return "$leaf has a command in it that may reach out of the folder" }
++        if ($f -match '\.py$' -and $l -match '^\s*(from|import)\s+([A-Za-z0-9_.]+)') { $todo.Enqueue(@(($Matches[2].Replace('.', '/') + '.py'), $false, $dir)) }
++        if ($l -match '[/.\\]') { foreach ($x in [regex]::Split($l, '[\s;&|()<>=,:@+"''`{}[\]]+')) { if ($x -match '[/.\\]') { if (Try-Above $x $dir) { return "$leaf names a folder outside of the project" }; foreach ($z in $x, "$x.js", "$x.ts") { $todo.Enqueue(@(($z -replace '^\$PSScriptRoot[\\/]', ''), $false, $dir)) } } } }
++      }
++    }
++  }
++  return ''
++}
++
++# ---------- the copy ----------
++function Try-Private([string]$dir) {      # is DIR the home folder, .claude or the folder CLAUDE_CONFIG_DIR names, does it hold one of them, or lie in one of the last two? By name with links followed, and by the time the folder was made, which a short name or another drive letter does not change
++  $keep = @("$H/.claude", $env:CLAUDE_CONFIG_DIR | Where-Object { $_ -and [IO.Directory]::Exists($_) })
++  $TRY.keep = @($keep | ForEach-Object { [IO.Directory]::GetCreationTimeUtc($_).Ticks })
++  $here = (Norm (Real $dir)) + '/'
++  foreach ($d in @($H) + $keep) { if (((Norm (Real $d)) + '/').StartsWith($here, [StringComparison]::Ordinal)) { return $true } }
++  foreach ($d in $keep) { if ($here.StartsWith((Norm (Real $d)) + '/', [StringComparison]::Ordinal)) { return $true } }
++  if ([IO.Directory]::GetCreationTimeUtc($dir).Ticks -eq [IO.Directory]::GetCreationTimeUtc($H).Ticks) { return $true }
++  $p = [IO.Path]::GetFullPath($dir); while ($p) { if ($TRY.keep -contains [IO.Directory]::GetCreationTimeUtc($p).Ticks) { return $true }; $p = [IO.Path]::GetDirectoryName($p) }
++  return $false
++}
++function Try-Walk([string]$from) {      # every folder and file under FROM, links left out. Throws, with the reason, when it is too much, too slow or holds .claude
++  $all = @{ dirs = New-Object Collections.ArrayList; files = New-Object Collections.ArrayList; bytes = [long]0 }; $todo = New-Object Collections.Stack; $todo.Push(''); $clock = [Diagnostics.Stopwatch]::StartNew()
++  while ($todo.Count) {
++    $rel = $todo.Pop()
++    try { $list = (New-Object IO.DirectoryInfo("$from$rel")).GetFileSystemInfos() } catch { $TRY.part = $true; continue }      # not ours to read, or its path is too long
++    foreach ($i in $list) {
++      $r = "$rel/$($i.Name)"; $a = [int]$i.Attributes
++      if (($a -band 0x400) -and (Get-Item -LiteralPath $i.FullName -Force -ErrorAction SilentlyContinue).LinkType -cin 'Junction', 'SymbolicLink') { $TRY.gone += $i.Name; continue }
++      if ($a -band 0x10) {
++        if ($TRY.keep -contains $i.CreationTimeUtc.Ticks) { throw 'this folder holds ~/.claude, and that is never copied' }
++        [void]$all.dirs.Add($r); $todo.Push($r)
++      } elseif ($a -band 0x401000) { $TRY.part = $true }      # a file that lies in the cloud only: reading it would fetch it
++      else { [void]$all.files.Add(@($r, $i.Length)); $all.bytes += $i.Length }
++    }
++    if ($all.files.Count + $all.dirs.Count -gt 200000) { throw 'the project has over 200,000 files' }
++    if ($clock.Elapsed.TotalSeconds -gt $TRY.seconds) { throw "the project has so many files that its copy took over $($TRY.seconds) seconds" }
++  }
++  $all.clock = $clock; return $all
++}
++function Try-Put([string]$from, $all, [string]$to) {      # copies what Try-Walk found
++  foreach ($d in $all.dirs) { [void][IO.Directory]::CreateDirectory("$to$d") }
++  foreach ($f in $all.files) {
++    if ($all.clock.Elapsed.TotalSeconds -gt $TRY.seconds) { throw "the copy of the project took over $($TRY.seconds) seconds" }
++    try { [IO.File]::Copy("$from$($f[0])", "$to$($f[0])", $true) } catch { $TRY.part = $true }
++  }
++}
++function Try-Git {
++  $ErrorActionPreference = 'Continue'; $was = [Console]::OutputEncoding; try { [Console]::OutputEncoding = New-Object Text.UTF8Encoding($false) } catch { }
++  try { return (@(& git @args 2>$null) -join "`n") } finally { try { [Console]::OutputEncoding = $was } catch { } }
++}      # git writes to stderr, which PowerShell 5.1 would take for an error
++function Try-Copy([string]$top) {      # makes the copy, and a home folder with the draft as the skill it will be. Throws with the reason
++  $tmp = [IO.Path]::GetFullPath([IO.Path]::GetTempPath()).Replace('\', '/').TrimEnd('/')      # PowerShell 5.1 writes a short name out here, and would again in Try-File: so both are the same
++  foreach ($d in [IO.Directory]::GetDirectories($tmp, 'si-try.??????')) { if (([DateTime]::UtcNow - [IO.Directory]::GetLastWriteTimeUtc($d)).TotalDays -ge 1) { Try-Clean $d } }      # a try that was given up yesterday
++  $TRY.dir = "$tmp/si-try." + [Guid]::NewGuid().ToString('N').Substring(0, 6); $copy = "$($TRY.dir)/copy"
++  if ([IO.Directory]::Exists($TRY.dir)) { $TRY.dir = ''; throw 'the copy could not be made' }
++  foreach ($d in $copy, "$($TRY.dir)/tmp", "$($TRY.dir)/home/.claude/skills/$($TRY.name)", "$($TRY.dir)/home/AppData/Roaming", "$($TRY.dir)/home/AppData/Local") { [void][IO.Directory]::CreateDirectory($d) }
++  $all = Try-Walk $top; $max = $TRY.kb * 1024; $git = [bool](Get-Command git -CommandType Application -ErrorAction SilentlyContinue)
++  if (-not $git) { $all.files = @($all.files | Where-Object { $_[0] -cnotmatch '^/\.git(/|$)' }); $all.dirs = @($all.dirs | Where-Object { $_ -cnotmatch '^/\.git(/|$)' }) }      # no git here: no step can use it, and its hooks and remotes could not be switched off
++  if ($all.bytes -gt $max) {      # the smallest files first, so that what is left out is little in number and seldom a program
++    $TRY.part = $true; $in = @($all.files | Where-Object { $_[0].StartsWith('/.git/', [StringComparison]::Ordinal) }); $size = [long]0; foreach ($f in $in) { $size += $f[1] }
++    if ($size -gt $max / 2) {      # its last 50 commits without their large files, read by git itself
++      $all.files = @($all.files | Where-Object { -not $_[0].StartsWith('/.git/', [StringComparison]::Ordinal) }); $all.dirs = @($all.dirs | Where-Object { $_ -cne '/.git' -and -not $_.StartsWith('/.git/', [StringComparison]::Ordinal) }); $in = @()
++      if ($git) { [void](Try-Git clone -q --bare --template= --depth 50 --filter=blob:limit=100k --upload-pack 'git -c uploadpack.allowFilter=true upload-pack' "file:///$top" "$copy/.git") }
++      $size = [long]0; if ([IO.Directory]::Exists("$copy/.git")) { foreach ($f in [IO.Directory]::GetFiles("$copy/.git", '*', 'AllDirectories')) { $size += (New-Object IO.FileInfo($f)).Length } }
++      if (-not $size -or $size -gt $max) { throw 'its git folder could not be copied' }
++    }
++    $left = $max - $size; $names = @{}; foreach ($f in $in) { $names[$f[0]] = $true }
++    $all.files = $in + @($all.files | Where-Object { -not $names[$_[0]] } | Sort-Object { $_[1] } | Where-Object { $left -= $_[1] + 4096; $left -ge 0 })
++  }
++  Try-Put $top $all $copy
++  if ([IO.File]::Exists("$copy/.git")) {      # a worktree: its .git only points at the real repository, where a tag or commit must not land
++    $own = (Try-Git -C $top rev-parse --absolute-git-dir); $common = Try-Git -C $top rev-parse --git-common-dir
++    if ($common -and -not [IO.Path]::IsPathRooted($common)) { $common = [IO.Path]::GetFullPath("$top/$common") }
++    if (-not $own -or -not [IO.Directory]::Exists($common)) { throw 'its git folder was not found' }
++    if (Try-Private $common) { throw 'its git folder lies in a folder that is never copied' }
++    $all = Try-Walk $common.Replace('\', '/').TrimEnd('/'); if ($all.bytes -gt $max) { throw 'its git folder is over 500 MB' }
++    [IO.File]::Delete("$copy/.git"); [void][IO.Directory]::CreateDirectory("$copy/.git"); Try-Put $common.Replace('\', '/').TrimEnd('/') $all "$copy/.git"
++    foreach ($f in 'HEAD', 'index') { if ([IO.File]::Exists("$own/$f")) { [IO.File]::Copy("$own/$f", "$copy/.git/$f", $true) } }
++    if ([IO.Directory]::Exists("$copy/.git/worktrees")) { Try-Drop "$copy/.git/worktrees" }
++  }
++  if ([IO.Directory]::Exists("$copy/.git")) {
++    $g = "--git-dir=$copy/.git"; [void](Try-Git $g config --unset-all core.worktree); foreach ($k in ((Try-Git $g config --local --name-only --get-regexp '^(alias|filter|diff|merge|include|includeif|credential|gpg|core\.(fsmonitor|pager|editor|sshcommand|askpass|attributesfile))([.]|$)').Split([char]10) | Select-Object -Unique)) { if ($k) { [void](Try-Git $g config --local --unset-all $k) } }      # each may name a program that git starts
++    [void](Try-Git $g config core.hooksPath /dev/null); [void](Try-Git $g config core.bare false)
++    $is = Try-Git -C $copy rev-parse --show-prefix --absolute-git-dir      # the first line is empty at the top of a repository, and only there
++    if (-not $is.StartsWith("`n", [StringComparison]::Ordinal) -or -not $is.Trim().Replace('\', '/').EndsWith('/copy/.git', [StringComparison]::OrdinalIgnoreCase)) { throw 'its git folder could not be copied' }
++    if (-not [IO.File]::Exists("$copy/.git/index")) { [void](Try-Git -C $copy reset -q --mixed) }
++    if ($TRY.part) { $out = @((Try-Git -C $copy -c core.quotePath=false ls-files -d).Split([char]10) | Where-Object { $_ -and [IO.File]::Exists("$top/$_") }); for ($i = 0; $i -lt $out.Count; $i += 50) { $few = $out[$i..[Math]::Min($i + 49, $out.Count - 1)]; [void](Try-Git -C $copy update-index --skip-worktree @few) } }      # what was left out is not deleted
++    foreach ($r in (Try-Git $g remote).Split([char]10)) { if ($r) { [void](Try-Git $g config --replace-all "remote.$r.url" none:); [void](Try-Git $g config --unset-all "remote.$r.pushurl") } }
++  }
++  $from = "$SI/drafts/$($TRY.name)"; Try-Put $from (Try-Walk $from) "$($TRY.dir)/home/.claude/skills/$($TRY.name)"
++  $TRY.cwd = $copy
++}
++function Try-Drop([string]$dir) {      # deletes a folder of a try. A link in it is taken away, never followed
++  $todo = New-Object Collections.Stack; $todo.Push($dir)
++  while ($todo.Count) {
++    foreach ($i in (New-Object IO.DirectoryInfo($todo.Pop())).GetFileSystemInfos()) {
++      if ([int]$i.Attributes -band 0x400) { $i.Delete() } elseif ([int]$i.Attributes -band 0x10) { $todo.Push($i.FullName) } elseif ([int]$i.Attributes -band 1) { $i.Attributes = 'Normal' }      # git writes its objects read-only
++    }
++  }
++  When-Free { [IO.Directory]::Delete($dir, $true) }
++}
++function Try-Clean([string]$dir) { if ($dir -cmatch '[\\/]si-try\.[0-9a-f]{6}$' -and [IO.Directory]::Exists($dir)) { try { Try-Drop $dir } catch { } } }
++
++# ---------- a step ----------
++function Try-Run($row) {      # runs it in the copy, with a clean environment and nothing on stdin -> @{ rc; out; all }, rc is 'late' when it had to be stopped
++  $dir = $TRY.dir; $c = Try-Own $row.run "`$HOME/.claude/skills/$($TRY.name)/"; $at = "$dir/tmp/si-cwd"; if ([IO.File]::Exists($at)) { [IO.File]::Delete($at) }
++  $last = @(Try-Short $row.cells)[-1].name; $how = '$siOk = $?; $siRc = $LASTEXITCODE'      # did the last command work
++  $rc = if ($last -and $last -notmatch '\.ps1$' -and $last -cnotin ($TRY_READ + $TRY_WRITE)) { 'if ($null -eq $siRc) { [int](-not $siOk) } else { $siRc }' } else { 'if ($siOk) { 0 } elseif ($siRc) { $siRc } else { 1 }' }      # a program: its number alone, for PowerShell 5.1 takes a word on stderr for a failure
++  $own = if ($PSVersionTable.PSVersion.Major -lt 6) { "Import-Module Microsoft.PowerShell.Management, Microsoft.PowerShell.Utility`n" }      # 5.1 looks through every module of the computer for the first Get-Content or Join-Path of a new process, about 22 seconds on a Windows Server
++  $text = "${own}try { [Console]::OutputEncoding = New-Object Text.UTF8Encoding(`$false) } catch { }`n`$ProgressPreference = 'SilentlyContinue'`n`$global:LASTEXITCODE = `$null`n$c`n$how`n[IO.File]::WriteAllText((Join-Path `$env:TEMP 'si-cwd'), `$PWD.ProviderPath)`nexit `$($rc)`n"
++  [IO.File]::WriteAllText("$dir/step.ps1", $text, (New-Object Text.UTF8Encoding($true)))      # with a mark in front, or PowerShell 5.1 reads it in an old code page
++  $p = New-Object Diagnostics.ProcessStartInfo; $p.FileName = [Diagnostics.Process]::GetCurrentProcess().MainModule.FileName
++  $p.Arguments = "-NoLogo -NoProfile -NonInteractive -ExecutionPolicy $(Get-ExecutionPolicy) -File `"$dir/step.ps1`""      # as strict as it is here, and no less
++  $p.WorkingDirectory = $TRY.cwd; $p.UseShellExecute = $false; $p.CreateNoWindow = $true; $p.RedirectStandardInput = $true; $p.RedirectStandardOutput = $true; $p.RedirectStandardError = $true; $p.StandardOutputEncoding = $p.StandardErrorEncoding = New-Object Text.UTF8Encoding($false)
++  $was = @{}; foreach ($k in 'PATH', 'PATHEXT', 'SystemRoot', 'windir', 'ComSpec', 'SystemDrive', 'ProgramData', 'ProgramFiles', 'ProgramFiles(x86)', 'ProgramW6432', 'CommonProgramFiles', 'NUMBER_OF_PROCESSORS', 'PROCESSOR_ARCHITECTURE', 'OS', 'JAVA_HOME', 'LANG') { $v = [Environment]::GetEnvironmentVariable($k); if ($v) { $was[$k] = $v } }
++  foreach ($k in @(@('PYENV_ROOT', '.pyenv'), @('RUSTUP_HOME', '.rustup'))) { if ([IO.Directory]::Exists("$H/$($k[1])")) { $was[$k[0]] = "$H/$($k[1])" } }      # tools that live in the real home folder are found there. Not those that would write there: cargo, go, volta
++  if ($was.PATH) { $was.PATH = @($was.PATH.Split(';') | Where-Object { $_ -match '^"?[A-Za-z]:[\\/]' }) -join ';' }      # a folder without its drive would be one in the copy
++  $hm = "$dir/home".Replace('/', '\'); $tm = "$dir/tmp".Replace('/', '\')
++  $was += @{ HOME = $hm; USERPROFILE = $hm; HOMEDRIVE = $hm.Substring(0, 2); HOMEPATH = $hm.Substring(2); APPDATA = "$hm\AppData\Roaming"; LOCALAPPDATA = "$hm\AppData\Local"; TEMP = $tm; TMP = $tm; PSModuleAnalysisCachePath = "$tm\modules"; PSModulePath = "$PSHOME\Modules"; PYTHONDONTWRITEBYTECODE = '1'; TERM = 'dumb'; NO_COLOR = '1'; GIT_TERMINAL_PROMPT = '0'; GIT_ALLOW_PROTOCOL = 'none'; GIT_PAGER = 'cat'; PAGER = 'cat'; GIT_EDITOR = 'true'; EDITOR = 'true'
++    GIT_AUTHOR_NAME = 'try'; GIT_AUTHOR_EMAIL = 'try@example.com'; GIT_COMMITTER_NAME = 'try'; GIT_COMMITTER_EMAIL = 'try@example.com'; http_proxy = 'http://127.0.0.1:9'; https_proxy = 'http://127.0.0.1:9'; ALL_PROXY = 'http://127.0.0.1:9' }      # Windows knows a variable by its letters whatever their case
++  $p.EnvironmentVariables.Clear(); foreach ($k in $was.Keys) { $p.EnvironmentVariables[$k] = [string]$was[$k] }
++  $run = [Diagnostics.Process]::Start($p); $run.StandardInput.Close(); $o = $run.StandardOutput.ReadToEndAsync(); $r = $run.StandardError.ReadToEndAsync(); $code = 'late'
++  if ($run.WaitForExit($TRY.seconds * 1000)) { $code = $run.ExitCode }
++  else { $k = New-Object Diagnostics.ProcessStartInfo("$env:SystemRoot\System32\taskkill.exe", "/T /F /PID $($run.Id)"); $k.UseShellExecute = $false; $k.CreateNoWindow = $true; $k.RedirectStandardOutput = $true; $k.RedirectStandardError = $true; [void][Diagnostics.Process]::Start($k).WaitForExit(10000); [void]$run.WaitForExit(5000) }      # and all that it started
++  $said = ''; foreach ($x in $o, $r) { if ($x.Wait(2000)) { $said += $x.Result + "`n" } }      # something left running may hold them open
++  $l = @($said.Split([char]10) | ForEach-Object { $_.TrimEnd() } | Where-Object { $_ }); $few = @($l | Select-Object -Last 4 | ForEach-Object { $_.Substring(0, [Math]::Min(300, $_.Length)) }) -join ' / '
++  if ([IO.File]::Exists($at)) { $v = [IO.File]::ReadAllText($at).Replace('\', '/').TrimEnd('/'); if (("$v/").StartsWith("$dir/copy/", [StringComparison]::OrdinalIgnoreCase) -and [IO.Directory]::Exists($v)) { $TRY.cwd = $v } }
++  return @{ rc = $code; out = $few; all = $said }
++}
++function Try-Excused([string]$said) {      # after a step failed: was it only for want of what the copy does not have? The reason, or ''
++  if ($said -match "could not (be )?resolve|No such host|Unable to connect|ENOTFOUND|ECONNREFUSED|Connection refused|actively refused|127\.0\.0\.1:9|transport 'none' not allowed") { return 'it wanted something outside of the copy' }
++  foreach ($x in $TRY.gone) { if ($said.Contains($x)) { return "it needs $x, a link to another folder" } }
++  foreach ($x in [Environment]::GetEnvironmentVariables().Keys) { if ($x.Length -gt 3 -and $x -cmatch '^[A-Z][A-Z0-9_]+$' -and $x -cnotin 'PATH', 'HOME', 'TEMP', 'PATHEXT', 'USERNAME', 'USERPROFILE' -and $said -cmatch "(^|[^A-Za-z0-9_])$x([^A-Za-z0-9_]|`$)") { return "it needs the variable $x, which the copy is not given" } }
++  if ($TRY.part) { return 'it failed, and a part of the project was not in the copy' }
++  return ''
++}
++
++# ---------- the draft ----------
++function Try-There([string]$w) {      # is there such a command? Get-Command alone would look through every module of the computer for a word that is none, which can take a minute
++  $n = Try-Name $w; if ($n -cin ($TRY_READ + $TRY_WRITE + $TRY_INSIDE) -or (Test-Path -LiteralPath "alias:$w") -or $w -cmatch '^[A-Z][a-z]+-[A-Z][A-Za-z]+$') { return $true }
++  return [bool](Get-Command -Name $w -CommandType Application -ErrorAction SilentlyContinue)
++}
++function Try-Spans([string]$t) {      # the `code` in a step's text that is a command
++  $found = @(); $before = ''
++  foreach ($m in [regex]::Matches($t, '([^`]*)`([^`]*)`')) {
++    $before += $m.Groups[1].Value; $span = $m.Groups[2].Value; $say = $before; $before = ' x'
++    $run = $say -match '(^|[\s(])(run|execute|start|call|use|with|then|via|by|and|or)\s*$|:\s*$|^\s*$'
++    $w = (($span -replace '^\s*[&.]\s+|^\s*&', '').TrimStart() -split '\s')[0].Trim('"', "'")
++    if ($w -cnotmatch '^(\.[\\/]|~[\\/]|\$HOME|\$env:|[A-Za-z]|<[a-z])[\w./\\~<>:$-]*$') { if ($run -and $span -match '[][><;|&(){}"''$]') { $found += $span }; continue }      # it says to run it, and it has signs of a shell in it
++    if ($span.Trim() -ceq $w) { if (-not $run -or ($w -match '[\\/]' -and $w -notmatch '\.(ps1|cmd|bat|exe)$') -or ($w -notmatch '[\\/]' -and -not (Try-There $w))) { continue } }      # one word: a command only where the text says to run it, and no file that is only read
++    elseif (-not $run -and -not (Try-There $w)) { continue }
++    $found += $span
++  }
++  return $found
++}
++function Try-Steps($lines) {      # -> @{ steps = @(@{ text; does }); inputs; head }
++  $d = @{ steps = @(); inputs = ''; head = $false }; $front = $false; $names = $false; $says = $false; $fence = ''; $block = @(); $in = 0; $i = 0
++  foreach ($l in $lines) {
++    $i++
++    if ($i -eq 1 -and $l -ceq '---') { $front = $true; continue }
++    if ($front) { if ($l -ceq '---') { $front = $false } elseif ($l -ceq "name: $($TRY.name)") { $names = $true } elseif ($l -cmatch '^description: .') { $says = $true }; continue }
++    if ($fence) {
++      if ($l -cmatch '^\s*```') { if ($d.steps.Count -and $fence -ceq 'ps') { $d.steps[-1].does += ($block -join "`n") }; $fence = '' } else { $block += $l.TrimStart() }
++      continue
++    }
++    if ($l -match '^\s*```\s*([a-z0-9]*)') { $fence = if ($Matches[1] -in '', 'powershell', 'pwsh', 'ps1', 'ps', 'console', 'shell') { 'ps' } else { 'no' }; $block = @(); continue }
++    if ($l -cmatch '^Inputs?:(.*)') { $d.inputs = $Matches[1]; $in = 1; continue }
++    if ($l -cmatch '^[0-9]+[.)]\s+(.*)') { $x = $Matches[1]; $d.steps += @{ text = $x; does = @(Try-Spans $x) }; $in = 0; continue }
++    if ($l -ceq '') { $in = 0 } elseif ($l -cmatch '^(Not settled:|#)') { $in = 2 }
++    if ($in -eq 1) { $d.inputs += " $l" }
++    if ($in -eq 0 -and $d.steps.Count -and $l) { $d.steps[-1].text += " $l"; $d.steps[-1].does += @(Try-Spans $l) }
++  }
++  $d.head = $names -and $says; return $d
++}
++function Try-Sum([string]$dir) {      # one sum for every file of the draft and its name
++  $sha = [Security.Cryptography.SHA256]::Create(); $t = @(foreach ($f in (Get-ChildItem -LiteralPath $dir -Recurse -File -Force | Sort-Object FullName)) { $f.FullName.Substring($dir.Length) + ' ' + [BitConverter]::ToString($sha.ComputeHash([IO.File]::ReadAllBytes($f.FullName))) }) -join "`n"
++  return [BitConverter]::ToString($sha.ComputeHash($UTF8.GetBytes($t))).Replace('-', '')
++}
++function Try-Keep([string]$draft, $notes) {      # the draft becomes the skill, with a line for each step that was not tried
++  $n = Read-Note "$draft/SKILL.md"; $end = @(); if ($notes.Count) { $end = @('', 'Not tried when this skill was made:') + @($notes | ForEach-Object { "- $_" }) }
++  foreach ($f in @(Get-ChildItem -LiteralPath $draft -Recurse -File -Force) + '') {      # every file that goes with it, and the text as it will be
++    if ($f) { $what = $f.FullName.Substring($draft.Length + 1); $t = [IO.File]::ReadAllText($f.FullName) } else { $what = 'the skill'; $t = ($n.lines + $end) -join "`n" }
++    if ($t.Length -gt 200000 -or $t.Contains([string][char]0)) { return "Not saved: $what is too large, or no plain text, so it cannot be checked for secrets." }
++    $kind = Test-Secret $t
++    if ($kind -ceq '?') { return 'Not saved: the check for secrets did not answer, and nothing is saved unchecked. Tell the user in one line; /self-improve:doctor finds the cause.' }
++    if ($kind) { return "Not saved: $what looks like it contains $kind. Name where the value lives instead." }
++  }
++  Write-Note "$draft/SKILL.md" ($n.lines + $end) $n; [void][IO.Directory]::CreateDirectory("$H/.claude/skills")
++  When-Free { [IO.Directory]::Move($draft, "$H/.claude/skills/$($TRY.name)") }
++  if ([IO.File]::Exists($TRY.state)) { [IO.File]::Delete($TRY.state) }; Add-Log "- $TODAY new skill $($TRY.name): tried in a copy, $($notes.Count) commands not tried"
++  "Saved: new skill $($TRY.name) -> ~/.claude/skills/$($TRY.name)/SKILL.md"
++  foreach ($x in $notes) { "Not tried: $x" }
++  if ($notes.Count) { 'Tell the user in one line which steps were not tried.' }
++}
++
++function Invoke-Try {      # try-skill NAME [--with input=value]... [--next] [--ok] [--session ID]
++  $name = [string]$rest[0]; $sid = ''; $next = $false; $okd = $false; $asked = $false; $given = @(); $notes = @(); $at = 0; $hand = -1; $bad = ''
++  for ($i = 1; $i -lt $rest.Count; $i++) {
++    switch -CaseSensitive ($rest[$i]) { '--with' { $given += [string]$rest[++$i] } '--next' { $next = $true } '--ok' { $okd = $true } '--asked' { $asked = $true } '--session' { $sid = Clean-Id ([string]$rest[++$i]) } default { return 'Use: si.ps1 try-skill <name> [--with "<input>=<value>"]... [--next] [--ok] [--asked] [--session ID]' } }
++  }
++  if ($env:CLAUDE_CODE_SESSION_ID) { $sid = Clean-Id $env:CLAUDE_CODE_SESSION_ID }
++  if ($name -cnotmatch '\A[a-z0-9][a-z0-9-]*\z') { return "Not tried: a skill's name has small letters, digits and hyphens only." }
++  $TRY.name = $name; $draft = "$SI/drafts/$name"; $TRY.state = "$SI/drafts/.$name.try"; $here = $PWD.ProviderPath.Replace('\', '/').TrimEnd('/')
++  if (-not [IO.File]::Exists("$draft/SKILL.md")) { return "Not tried: write the draft to ~/.claude/self-improve/drafts/$name/SKILL.md first." }
++  if (Test-Path -LiteralPath "$H/.claude/skills/$name") { return "Not tried: there is a skill $name already. Fix that one, or choose another name." }
++  $off = Test-Off $sid $here; if ($off -and -not $asked) { return "Not saved: $($off[0]). If the user asked in so many words for this one thing to be remembered, run the command again with --asked." }
++  if (@(Get-ChildItem -LiteralPath $draft -Recurse -Force | Where-Object { $_.LinkType -cin 'Junction', 'SymbolicLink' }).Count) { return 'Not tried: the draft has a link in it. Put the file itself there.' }
++  $draft = (Get-Item -LiteralPath $draft -Force).FullName; $sum = Try-Sum $draft; $lines = (Read-Note "$draft/SKILL.md").lines; $d = Try-Steps $lines; $old = $null
++  if ([IO.File]::Exists($TRY.state)) { try { $old = [IO.File]::ReadAllText($TRY.state) | ConvertFrom-Json } catch { } }
++  if ($okd -and $old -and $old.at -ceq 'done' -and $old.sum -ceq $sum) {
++    if ((Setting 'mode' 'auto') -ceq 'ask') {
++      if (-not $sid) { return 'Not saved: run it again with --session and the id of this session.' }
++      if ([string]$old.seen -cnotmatch '\A([A-Za-z0-9_-]+) ([0-9]{1,15})\z' -or $Matches[1] -cne $sid) { return "Not saved: this draft was not shown in this session. Run it again without --ok, show its text, and wait for the user's yes." }
++      if (-not (Ok-Kept $sid ([long]$Matches[2]) $name)) { return "Not saved: $script:WHY" }
++    }
++    return Try-Keep $draft @($old.notes | Where-Object { $_ })      # tried before, shown, and agreed to
++  }
++  if ($next) {
++    if (-not $old -or $old.at -ceq 'done' -or $old.sum -cne $sum -or $old.dir -cnotmatch '/si-try\.[0-9a-f]{6}$' -or -not [IO.Directory]::Exists("$($old.dir)/copy")) { return 'Not tried: there is no try of this draft to go on with, or the draft was changed since. Start again without --next.' }
++    $at = [int]$old.at; $hand = $at; $TRY.dir = $old.dir; $TRY.cwd = $old.cwd; $TRY.gone = @($old.gone | Where-Object { $_ }); $TRY.part = [bool]$old.part; $given = @($old.given | Where-Object { $_ }); $notes = @($old.notes | Where-Object { $_ })
++  } elseif ($old) { Try-Clean ([string]$old.dir); [IO.File]::Delete($TRY.state) }
++
++  # what can be seen without running anything
++  $top = $here; $p = $here; while ($p) { if (Test-Path -LiteralPath "$p/.git") { $top = $p.Replace('\', '/').TrimEnd('/'); break }; $p = [IO.Path]::GetDirectoryName($p) }
++  if (-not $d.head) { $bad = "its head needs `"name: $name`" and a description" } elseif (-not $d.steps.Count) { $bad = 'it has no numbered steps' }
++  foreach ($x in $top, (Real $top), $H) { if (-not $bad -and $x.Length -gt 3 -and @($lines | Where-Object { $_.Replace('\', '/').IndexOf($x, [StringComparison]::OrdinalIgnoreCase) -ge 0 }).Count) { $bad = "it names a folder of today, $x; make it an input, or a path inside the project" } }
++  $want = @(); $known = ' ' + ($d.inputs -creplace '[-_]', ' ') + ' '
++  for ($n = 0; $n -lt $d.steps.Count -and -not $bad; $n++) {
++    $s = $d.steps[$n]; $c = $s.does -join "`n"
++    foreach ($m in [regex]::Matches($c, '<([a-z][A-Za-z0-9 _-]*)>')) {
++      $k = $m.Groups[1].Value; if (-not $known.Contains(($k -creplace '[-_]', ' '))) { $bad = "step $($n + 1) needs <$k>, which the line `"Inputs:`" does not name"; break }
++      $w = "--with `"$k=...`""; if (-not @($given | Where-Object { $_.StartsWith("$k=", [StringComparison]::Ordinal) }).Count -and $want -cnotcontains $w) { $want += $w }
++    }
++    foreach ($m in [regex]::Matches((Try-Own "$c $($s.text)" $TRY_OWN), "$TRY_OWN([A-Za-z0-9_./\\-]*)")) { $k = $m.Groups[1].Value.TrimEnd('.'); if (-not $bad -and -not (Test-Path -LiteralPath "$draft/$k")) { $bad = "step $($n + 1) needs its own file $k, which is not in the draft" } }
++  }
++  if ($bad) { Try-Clean $TRY.dir; return "Broken: $bad. Correct the draft and try again." }
++  if ($want.Count) { return "Give a value for each input, one the next run could have, not today's: $($want -join ' ')" }
++  foreach ($g in $given) { $v = $g.Substring($g.IndexOf('=') + 1); if ($v -cnotmatch '\A[A-Za-z0-9][A-Za-z0-9._/@:+ -]*\z' -or $v.Contains('..') -or $v.Contains(' -')) { return "Not tried: the value of $($g.Split('=')[0]) may have letters, digits, spaces and . _ / @ : + - only, and no switch." } }
++  $ran = Try-Record $sid
++  if (-not $next) {
++    try {
++      if (Try-Private $top) { throw 'this folder is your home folder, holds it, or belongs to ~/.claude, and those are never copied' }
++      Try-Copy $top
++    } catch { Try-Clean $TRY.dir; $TRY.dir = ''; $notes = @("none of its steps: $(if ($_.FullyQualifiedErrorId -ceq $_.Exception.Message) { $_.Exception.Message } else { 'the copy could not be made' })"); $at = $d.steps.Count }
++  }
++  $seen = "$sid 0"      # how long the record of the session is when the draft is shown: only what comes behind it is an answer
++  if ($sid -and [IO.Directory]::Exists("$H/.claude/projects")) { foreach ($x in [IO.Directory]::GetDirectories("$H/.claude/projects")) { if ([IO.File]::Exists("$x/$sid.jsonl")) { $seen = "$sid $((New-Object IO.FileInfo("$x/$sid.jsonl")).Length)"; break } } }
++  $save = { param($n) [IO.File]::WriteAllText($TRY.state, (@{ at = "$n"; sum = $sum; dir = $TRY.dir; cwd = $TRY.cwd; gone = @($TRY.gone); part = $TRY.part; given = @($given); notes = @($notes); seen = $seen } | ConvertTo-Json -Depth 3), $UTF8) }
++  $changed = $next; $B = '(^|[^A-Za-z])'
++  $verb = $B + '([Ss]et|[Ee]dit|[Cc]hange|[Ww]rite|[Aa]dd|[Aa]ppend|[Uu]pdate|[Mm]ove|[Rr]ename|[Cc]opy|[Bb]ump|[Pp]ut|[Rr]eplace|[Rr]emove|[Cc]reate|[Ff]ill|[Ii]nsert|[Rr]aise)([^A-Za-z]|$)'; $tell = '^(Tell|Ask|Check|Confirm|Stop|Look|Before|Report|Say)([^A-Za-z]|$)'; $how = '(:|[Rr]un|[Ww]ith|[Uu]se|[Uu]sing|[Bb]y|[Vv]ia)\s*$'
++  try {
++    for ($n = $at; $n -lt $d.steps.Count -and -not $bad; $n++) {
++      $s = $d.steps[$n]; $front = $s.text.Split('`')[0]
++      if ($hand -ne $n -and $front -cmatch $verb -and $front -cnotmatch $tell -and (-not $s.does.Count -or $front -cnotmatch $how)) {
++        & $save $n; $held = $true
++        "Step $($n + 1) is yours: `"$($s.text.Substring(0, [Math]::Min(300, $s.text.Length)))`""
++        "Do what it changes in files, in this copy only: $($TRY.dir)/copy   (nothing, if it changes no file). Then run the same command again with --next."
++        return
++      }
++      foreach ($k in $s.does) {
++        $a = $k; foreach ($g in $given) { $i = $g.IndexOf('='); $a = $a.Replace('<' + $g.Substring(0, $i) + '>', $g.Substring($i + 1)) }
++        $say = "step $($n + 1), ``$($k.Split([char]10)[0])``"; $all = Try-Rows (Try-Own $a $TRY_OWN); $real = Try-Rows $a; for ($i = 0; $i -lt $all.rows.Count; $i++) { $all.rows[$i].run = [string]$real.rows[$i].text } $no = if ($k -match "$TRY_IN|$TRY_OWN") { 'it has a word in it that the script needs itself' } elseif ($real.rows.Count -ne $all.rows.Count) { 'it could not be taken apart' } else { Try-Out $all }
++        if ($no -and ($no -cnotmatch ' was not found, so ' -or -not $ran)) { $notes += "${say}: $no"; continue }      # a file that is not there may be a slip of the pen: what the session ran says so
++        if (-not $ran) { if (@($all.rows | Where-Object { -not (Try-Looks $_) }).Count) { $notes += "${say}: there is no record of what this session ran"; continue } }
++        else {
++          $miss = Try-Known $all $ran; if ($miss) { $miss = Try-Known (Try-Rows (Try-Mask $k)) $ran }      # as the session ran it, value and all, or with another value
++          if ($miss) {
++            $first = ($miss -split '\s')[0]; $was = @($ran.rows | Where-Object { $_.text.Length -lt 200 -and $_.text.StartsWith($first, [StringComparison]::OrdinalIgnoreCase) } | ForEach-Object { $_.text })[-1]
++            $miss = $miss.Replace($TRY_IN, '<...>').Replace($TRY_OWN, "~/.claude/skills/$name/"); if ($was) { $was = "What worked was `"$was`". " }      # put together first: PowerShell cannot read quotes inside quotes inside quotes
++            $bad = "step $($n + 1) is not what worked: in this session `"$miss`" was not run, or it failed, so it was not tried. ${was}Write the command as it worked"; break
++          }
++        }
++        if ($no) { $notes += "${say}: $no"; continue }
++        $r = $null; $said = ''
++        foreach ($x in $all.rows) {      # one after the other, and each looked through again just before: the one in front may have written the script that comes next
++          if ($r -and (($x.op -ceq 'AndAnd' -and $r.rc -cne 0) -or ($x.op -ceq 'OrOr' -and $r.rc -ceq 0))) { continue }
++          $no = Try-Out @{ ok = $true; rows = @($x) }; if ($no) { break }
++          $r = Try-Run $x; $said += $r.all; if ($r.rc -ceq 'late') { break }
++        }
++        if ($no) { $notes += "${say}: $no"; $changed = $true; continue }
++        $r.all = $said
++        if ($r.rc -ceq 0) { if (@($all.rows | Where-Object { -not (Try-Looks $_) }).Count) { $changed = $true }; continue }
++        if ($r.rc -ceq 'late') { $notes += "${say}: it was stopped after $($TRY.seconds) seconds"; continue }
++        if ($r.rc -eq 1 -and -not $r.out -and -not $changed -and -not @($all.rows | Where-Object { -not (Try-Looks $_) }).Count) { continue }      # a look beforehand that found nothing
++        if ($notes.Count) { $notes += "${say}: it failed, and a step before it was not tried"; continue }
++        $no = Try-Excused $r.all; if ($no) { $notes += "${say}: $no"; continue }
++        $o = $r.out; if ($o -and (Test-Secret $o)) { $o = '(its output looked like it held a secret, or could not be checked, and is left out)' }
++        $bad = "step $($n + 1), ``$a``, ended with $($r.rc) in a fresh copy: $($o.Replace('\', '/').Replace("$($TRY.dir)/", ''))"; break
++      }
++    }
++  } finally { if (-not $held) { Try-Clean $TRY.dir; $TRY.dir = '' } }
++  if ($bad) { if ([IO.File]::Exists($TRY.state)) { [IO.File]::Delete($TRY.state) }; return "Broken: $bad. Correct the draft and try again. If it cannot be put right, do not keep it, and tell the user in one line." }
++  if ((Setting 'mode' 'auto') -ceq 'ask') {
++    & $save 'done'
++    "Tried: no step that was tried failed. Proposed: new skill $name. Show its text and wait; after the user agrees run this again with --ok."
++    foreach ($x in $notes) { "Not tried: $x" }; return
++  }
++  Try-Keep $draft $notes
++}

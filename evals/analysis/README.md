@@ -1569,7 +1569,9 @@ Experiment 310 (`experiments/300-399/E310-second-sentence.md`): With the hook's 
 
 Experiment 311 (`experiments/300-399/E311-is-a-repeat-still-a-skill.md`): With the trial of new skills a repeated release became a skill in 9 of 18 sessions (8 after reading), without it in 16 of 18 (p = 0.014, one-sided). In six of the nine losses the draft was right and the script refused it, because it compares commands word for word: the session's commit had Claude's co-author lines, a `-q`, or stood in one call with a longer text. Nothing changed yet.
 
-Experiment 315 (`experiments/300-399/E315-many-topics.md`): With more topics the hook names the right one a little less often: 1,004 of 1,600 with thirty, 953 with sixty, 866 with 180, by script. Where it names nothing with sixty, the right one is among the three nearest in 438 of 560.
+Experiment 312 (`experiments/300-399/E312-second-sentence-again.md`): The second try of experiment 310, with a part in the line against saving what the task itself changes in the repo: Haiku 5.5 keeps 86 instead of 66 of 96 instructions that the hook does not notice today, and saves something from 1 instead of 0 of 96 messages with nothing to keep; passed, for a later version. It was compared with the release and not with the patch of 310, so what the new part does by itself is not shown.
+
+Experiment 315 (`experiments/300-399/E315-many-topics.md`): The hook names the right topic for 1,004 of 1,600 lookups with thirty topics, 953 with sixty and 866 with 180, by script. For sixty that is a smaller drop than the plan asked for before calling it one; for 180 no limit was set. Where it names nothing with sixty, the right one is among the three nearest in 438 of 560.
 
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as

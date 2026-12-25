@@ -551,7 +551,7 @@ step behind its own experiment with the plan committed first:
      Experiment 309: is what was said in one repo followed in the next; 29 of 32, 17 of 32 with a stand-in of the own memory (more); a correction back in the first repo 16 and 15 of 16, no difference shown; nothing changed.
      Experiment 310: the hook's line on every task with a second sentence, on Haiku; 138 instead of 115 of 144 kept, but 5 instead of 1 of 72 saved wrongly, one more than allowed; not released.
      Experiment 311: does a repeated request still become a skill; 9 of 18 with the trial of new skills, 16 of 18 without it (fewer with it); nothing changed; next: a trial that does not refuse right skills.
-     Experiment 315: is the right note still named with many topics; by script 1,004 of 1,600 with thirty, 953 with sixty; nothing changed; next: the three nearest topics where the hook names nothing (316).
+     Experiment 312: the second try of 310, with a sentence against saving what the task itself changes; 86 instead of 66 of 96 kept, 1 instead of 0 of 96 saved wrongly; passed, for a later version.
      Next: the undo history and the split of `si.sh` (items 15 and 16 of `dev/IMPROVEMENTS.md`); then an experiment on
      what a session does with a line of the user's that the repo contradicts (29 of 108 first replies
      proposed replacing it, 2 of 108 replaced it without asking in ask mode); then an experiment on reading a check's script
@@ -559,6 +559,7 @@ step behind its own experiment with the plan committed first:
      subagents; offering a note of one's own to the team (a draft for a pull request, never a write). Also from the post, not yet run: what the user told against what
      Claude found; how much of what is saved a colleague would need too; how much is learned from
      watching work.
+     Experiment 315: is the right note still named with many topics; by script 1,004 of 1,600 with thirty, 953 with sixty; nothing changed; next: the three nearest topics where the hook names nothing (316).
 4. **Transport.** Likely a separate team repo: a read-only copy on each laptop, refreshed with the digest; sharing
    by pull request, so review is the curation; confirmations and contradictions visible to all. Fallback on the
    same mechanism: export to a file and import by hand, or a synced folder, where a mistake found on one laptop
