@@ -107,10 +107,7 @@ $START = '(^|[ \t\n\r\f\v]["''`(*]*)'; $END = '([^"''`]|[^ \t\n\r\f\v]["''`])*\z
 $OWN = $OWN + "|$START($TWO/({0})|({0})/$TWO|([A-Za-z]+-)*({0})(-[A-Za-z]+)+)([^A-Za-z0-9_./\\-]$END|\z)|$START([A-Za-z]+/({0})|({0})/[A-Za-z]+)([ \t\n\r\f\v]+(of|for)[ \t\n\r\f\v]$END|\z)|$START--?([A-Za-z]+-)*({0})([ \t\n\r\f\v]+(to|is|of|for|that|which|used|when)[ \t\n\r\f\v]$END|\z)"
 $ROwnId = Rx $OWN.Replace('{0}', 'ids?|uuid|guid') -i
 $RSecretWord = Rx 'key|secret|token|passw|passphrase|pwd|credential' -i
-$RVerb = Rx "$WS(uses|use|using|has|have|holds|needs|takes|requires|with|via)$WS+($NW+$WS+){0,4}\z" -i
-$RThatVerb = Rx "$WS(that|which|who)$WS+(uses|use|has|have|holds|needs|takes|requires)$WS+($NW+$WS+){0,4}\z" -i
-$RStatement = Rx "^(.*)$WS(uses?|has|have|holds|needs?|takes?|requires|contains|wants|expects|enter|get)$WS+(.*$NW$WS+(for|of)$WS.*)\z" -i
-$RThat = Rx "(^|$WS)(that|which|who)\z" -i
+$RStatement = Rx "^(.*)$WS(uses?|using|has|have|holds|needs?|takes?|requires|contains|wants|expects|enter|get|with|via)$WS+(.*)\z" -i; $RShort = Rx "^($NW+$WS+){0,4}\z"
 $RFor = Rx "^(.*[A-Za-z]$NW*)$WS+(for|of|about|tracking|regarding|holding|containing|storing)$WS" -i
 $RFiller = Rx '^(so|and|but|also|then|now|or|as|note|fyi|btw|ok|okay|well|yes|please|just|hi|hey)\z|[^A-Za-z](so|and|but|also|then|now)\z' -i
 $RCredName = Rx '^[^A-Za-z]*([A-Za-z]+[_-])*credential' -i
@@ -139,9 +136,12 @@ function Test-Modifier([string]$before, [string]$m) {
     foreach ($w in 'key vault', 'key id', 'token id', 'credential id', 'secret version', 'secret name', 'key version', 'key name', 'token name') { $head = $head.Replace($w, '') }
     if (-not $RSecretWord.IsMatch($head + ' ' + $x.Groups[2].Value) -and (Test-Own $line $ROwnId)) { return $true }
   }
-  if ($RVerb.IsMatch($seg) -and -not $RThatVerb.IsMatch($seg)) { return $false }
-  $x = $RStatement.Match($seg)      # "The file x/y has the new value for the deploy token": of a longer statement behind a verb, too, only the words behind it count
-  if ($x.Success -and -not $RThat.IsMatch($x.Groups[1].Value)) { $seg = $x.Groups[3].Value; $line = $seg }
+  $x = $RStatement.Match($seg)      # what follows a verb is its own statement again; of a longer one, "The file x/y has the new value for the deploy token", only the words behind the verb count
+  if ($x.Success -and " $($x.Groups[1].Value)" -notmatch "$WS(that|which|who)\z") {
+    $verb = $x.Groups[2].Value; $rest = $x.Groups[3].Value
+    if ($verb -notmatch '^(need|take|contains|wants|expects|enter|get)\z' -and $RShort.IsMatch($rest)) { return $false }
+    if ($verb -notmatch '^(using|with|via)\z' -and $rest -match "$NW$WS(for|of)$WS") { $seg = $rest; $line = $rest }
+  }
   $x = $RFor.Match($seg)
   if (-not $x.Success) { return $false }
   $whole = $x.Groups[1].Value; $head = $whole.ToLowerInvariant()
@@ -290,11 +290,11 @@ $RIdValue = Rx "$WS(ids?|uuid|guid)$BL*([:=]|${BL}is$BL)$WS*$QU*$NW*\z" -i
 $RNkey = Rx ($NA + 'S[ACNOPUX][A-Z2-7]{56}([^A-Za-z0-9]|\z)'); $RNtlm = Rx '(^|[^A-Za-z0-9+/])TlRMTVNTUAA[A-Za-z0-9+/=]{20,}'
 $RLineWord = Rx 'pass|pwd|secret|token|key|credential|auth|verifier|salt|nonce|seed|(^|[^a-z])pw' -i
 $GAP = "($BL+(\([^)]{1,60}\)[,]?|[^ \t\n\r\f\v:=]{0,39}[^ \t\n\r\f\v:=.;!?])){0,12}"
-$SEPS = "(:|=|${BL}is$BL|$BL(--|->|-|=>|equals|holds|(should|must)$BL+be|set$BL+to|stored$BL+as|saved$BL+as)$BL)"
+$SEPS = "(:|=|${BL}is$BL|$BL(--|->|-|=>|equals|holds|set$BL+to|stored$BL+as|saved$BL+as)$BL)"
 $KEYS = '(api|access|account|secret|private|auth|license|signing|encryption)[ _-]?'
 $NAMES = "(${KEYS}key|secret|token|passw(or)?d|passphrase|pwd|credentials?|$WS(key|pat))"
-$RNamed = @((Rx "$NAMES[,)]?$QU*$GAP$BL*$SEPS$WS*$QU*$VA" -i), (Rx "$NAMES$QU*($BL+\([^)]{1,60}\))?,?($BL+(\||is|was|has|been|got|\(?now|\(?currently|still|today|namely|set|reset|changed|rotated|updated|to|as)){0,5}$BL+$QU*$VA" -i))
-$RLast = Rx "^.*(:|=|${WS}is$WS|$WS(--|->|-|=>|equals|holds|(should|must)$WS+be|set$WS+to|stored$WS+as|saved$WS+as)$WS|$WS|$QU)($VA)\z"
+$RNamed = @((Rx "$NAMES[,)]?$QU*$GAP$BL*$SEPS$WS*$QU*$VA" -i), (Rx "$NAMES,?$QU*($BL+\([^)]{1,60}\))?($BL+(\||is|was|has|been|got|\(?now|\(?currently|still|namely|set|reset|changed|rotated|updated|should|must|be|to|as)){0,5}$BL+$QU*$VA" -i))
+$RLast = Rx "^.*(:|=|${WS}is$WS|$WS(--|->|-|=>|equals|holds|set$WS+to|stored$WS+as|saved$WS+as)$WS|$WS|$QU)($VA)\z"
 $RAttr = Rx "^$WS*(($KEYS)?(key|token|credential)s?$BL+ids?|($KEYS)?(key|secret|token|passw(or)?d|passphrase|pwd|credential)s?$BL+(names?|types?|versions?|fingerprints?|thumbprints?|hash|length|policy|algorithm|provider|expiry|rotation|records?|owner))([^A-Za-z]|\z)" -i
 $RHolder = Rx "^$WS*($KEYS)?(key|secret|token|passw(or)?d|passphrase|pwd|credential)s?$BL+(vault|store|manager)([^A-Za-z]|\z)" -i
 $IDEND = "($BL*(:|=|${BL}is$BL)$WS*$QU*$NW*\z|$BL+(for|of|on|in|used|holding)$BL)"
@@ -345,9 +345,9 @@ function Find-Secret([string]$t) {      # the kind of secret found, or ''
       if ($open.Contains('(') -and $m.Contains(')') -and ($open -creplace '(?s)^.*\(', '') -cnotmatch '(^|[^A-Za-z0-9])[bfruBFRU]?["''`][^"''`]*\z') { $rest = After $rest $lead; continue }
       if ($RHolder.IsMatch($m) -or $RAttr.IsMatch($m) -or ($m -match "^${WS}key" -and $RPublic.IsMatch($pre))) { $rest = After $rest $lead; continue }
       for ($n = 0; $n -lt 3; $n++) {      # "the token is x, more at https://...": the match ends in the address, and the value stands before it
-        $v = $m; $y = $RLast.Match($m); if ($y.Success) { $v = $y.Groups[4].Value }
+        $v = $m; $y = $RLast.Match($m); if ($y.Success) { $v = $y.Groups[3].Value }
         if ((Test-Random $v) -and -not (Test-Placeholder $v) -and -not (Test-Modifier (Before $t $m) $m)) { return 'a key, token or password value' }
-        $o = Before $m $v; if ($o -cnotmatch "(?s)[0-9].*$WS") { break }
+        $o = Before $m $v; if ($o -cnotmatch "(?s)$NW{16}.*$WS") { break }
         $y = $re.Match($o); if (-not $y.Success -or $y.Length -ge $m.Length) { break }
         $m = $y.Value
         if ($RPrint.IsMatch($m) -or $RHolder.IsMatch($m) -or $RAttr.IsMatch($m) -or ($REndsId.IsMatch($m) -and -not $RSecretId.IsMatch($m))) { break }

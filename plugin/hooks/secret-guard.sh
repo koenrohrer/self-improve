@@ -322,7 +322,9 @@ own_word() { # own_word TEXT WORDS: is one of the WORDS there by itself, and not
   # In a sentence, with no quote opened behind it, also "id/uuid" (two such words and nothing else), "ticket-list", and an option with a
   # word of the sentence behind it: "--workspace-id to scope ...". "config/build", "build.log" and "--build 5" stay what they are.
   local start="(^|[[:space:]][\"'\`(*]*)" end="([^\"'\`]|[^[:space:]][\"'\`])*\$" two="($OTHER|branch|[pm]r|(e-?)?mail)s?" word="([A-Za-z]+-)*"
-  [[ $t =~ $start($two/($2)|($2)/$two|$word($2)(-[A-Za-z]+)+)([^A-Za-z0-9_./\\-]$end|$) || $t =~ $start([A-Za-z]+/($2)|($2)/[A-Za-z]+)([[:space:]]+(of|for)[[:space:]]$end|$) || $t =~ $start--?$word($2)([[:space:]]+(to|is|of|for|that|which|used|when)[[:space:]]$end|$) ]]
+  case $t in *[/-]*) ;; *) return 1 ;; esac
+  [[ $t =~ $start($two/($2)|($2)/$two|$word($2)(-[A-Za-z]+)+)([^A-Za-z0-9_./\\-]$end|$) || ( $t == */* && $t =~ $start([A-Za-z]+/($2)|($2)/[A-Za-z]+)([[:space:]]+(of|for)[[:space:]]$end|$) ) ||
+     ( $t == *-* && $t =~ $start--?$word($2)([[:space:]]+(to|is|of|for|that|which|used|when)[[:space:]]$end|$) ) ]]
 }
 modifier_of_other() { # modifier_of_other <text before the name of a secret> <from the name on>: true when that name only says what something else is for
   # "Azure tenant id for the platform team's credentials: <id>", "Ticket tracking the rotation of the webhook credentials: <id>":
@@ -331,7 +333,7 @@ modifier_of_other() { # modifier_of_other <text before the name of a secret> <fr
   # ("Passphrase for the SSH key: x").
   local seg=${1##*[,;:!?($'\n']} rc=1 line=${1##*$'\n'} head two whole rest
   local OTHER='id|kid|uuid|guid|arn|ticket|issue|incident|case|commit|hash|sha(-?[0-9]+(sum)?)?|checksum|digest|fingerprint|thumbprint|trace|span|build|run|job|link|url|uri|address|email|path|file|folder|version|revision|release|name|alias|number|serial|reference|ref|tag|label|tenant|subscription|workspace|project|region|vault|bucket|group|image|session|record|audit|owner|contact|channel|thread|message|request|order|invoice|date|policy|pipeline|certificate|cert'
-  seg=${seg##*". "}; line=${line##*". "}; seg=${seg//for the record/}; line=${line//for the record/}
+  seg=${seg##*". "}; line=${line##*". "}; case $line in *"for the record"*) seg=${seg//for the record/}; line=${line//for the record/} ;; esac
   shopt -s nocasematch
   # A line that opens with an id is about that id, wherever the name of a secret comes later:
   # "Request id returned when the old API key was revoked: ...", "Workspace id the credential scanner reports into: ...".
@@ -347,13 +349,13 @@ modifier_of_other() { # modifier_of_other <text before the name of a secret> <fr
     esac
   fi
   # "n8n login for the admin account uses the password x": what follows a verb is its own statement again
-  if [[ $seg =~ [[:space:]](uses|use|using|has|have|holds|needs|takes|requires|with|via)[[:space:]]+([^[:space:]]+[[:space:]]+){0,4}$ ]] && [[ ! $seg =~ [[:space:]](that|which|who)[[:space:]]+(uses|use|has|have|holds|needs|takes|requires)[[:space:]]+([^[:space:]]+[[:space:]]+){0,4}$ ]]; then
-    shopt -u nocasematch; return 1
-  fi
-  # "The file x/y has the new value for the deploy token": of a longer statement behind a verb, too, only the words behind it count
-  if [[ $seg =~ ^(.*)[[:space:]](uses?|has|have|holds|needs?|takes?|requires|contains|wants|expects|enter|get)[[:space:]]+(.*[^[:space:]][[:space:]]+(for|of)[[:space:]].*)$ ]]; then
-    head=${BASH_REMATCH[1]}; rest=${BASH_REMATCH[3]}
-    [[ $head =~ (^|[[:space:]])(that|which|who)$ ]] || { seg=$rest; line=$rest; }
+  # "The file x/y has the new value for the deploy token": of a longer statement, too, only the words behind the verb count
+  if [[ $seg =~ ^(.*)[[:space:]](uses?|using|has|have|holds|needs?|takes?|requires|contains|wants|expects|enter|get|with|via)[[:space:]]+(.*)$ ]]; then
+    head=${BASH_REMATCH[1]}; two=${BASH_REMATCH[2]}; rest=${BASH_REMATCH[3]}
+    case " $head" in *[[:space:]]that|*[[:space:]]which|*[[:space:]]who) ;; *)
+      case $two in need|take|contains|wants|expects|enter|get) ;; *) [[ $rest =~ ^([^[:space:]]+[[:space:]]+){0,4}$ ]] && { shopt -u nocasematch; return 1; } ;; esac
+      case $two:$rest in using:*|with:*|via:*) ;; *:*[![:space:]][[:space:]]for[[:space:]]*|*:*[![:space:]][[:space:]]of[[:space:]]*) seg=$rest; line=$rest ;; esac ;;
+    esac
   fi
   if [[ $seg =~ ^(.*[A-Za-z][^[:space:]]*)[[:space:]]+(for|of|about|tracking|regarding|holding|containing|storing)[[:space:]] ]]; then
     head=${BASH_REMATCH[1]}; whole=$head; rest=${seg#"$whole"}; lower_head      # an address or a bracket cuts seg short: "Ticket in https://x/id/3 for ..."
@@ -566,9 +568,9 @@ find_secret() { # find_secret <text>: sets KIND to the kind of secret found, or 
   # The separator may also be a dash, an arrow or "equals"; and the value may follow the name directly, or
   # after one bracket ("Datadog API key x", "Redis password (cache cluster, prod) x").
   # The value is what follows the last separator in the match, as before.
-  local GAP="([[:blank:]]+(\\([^)]{1,60}\\)[,]?|[^[:space:]:=]{0,39}[^[:space:]:=.;!?])){0,12}" SEPS="(:|=|[[:blank:]]is[[:blank:]]|[[:blank:]](-|--|->|=>|equals|holds|(should|must)[[:blank:]]+be|set[[:blank:]]+to|stored[[:blank:]]+as|saved[[:blank:]]+as)[[:blank:]])"
+  local GAP="([[:blank:]]+(\\([^)]{1,60}\\)[,]?|[^[:space:]:=]{0,39}[^[:space:]:=.;!?])){0,12}" SEPS="(:|=|[[:blank:]]is[[:blank:]]|[[:blank:]](-|--|->|=>|equals|holds|set[[:blank:]]+to|stored[[:blank:]]+as|saved[[:blank:]]+as)[[:blank:]])"
   local NAMES="((api|access|account|secret|private|auth|license|signing|encryption)[ _-]?key|secret|token|passw(or)?d|passphrase|pwd|credentials?|[[:space:]](key|pat))"
-  local last="^.*(:|=|[[:space:]]is[[:space:]]|[[:space:]](-|--|->|=>|equals|holds|(should|must)[[:space:]]+be|set[[:space:]]+to|stored[[:space:]]+as|saved[[:space:]]+as)[[:space:]]|[[:space:]]|[\"'\`*])($VAL)\$"
+  local last="^.*(:|=|[[:space:]]is[[:space:]]|[[:space:]](-|--|->|=>|equals|holds|set[[:space:]]+to|stored[[:space:]]+as|saved[[:space:]]+as)[[:space:]]|[[:space:]]|[\"'\`*])($VAL)\$"
   # A word right behind the name that says the line is about something the secret has, not the secret:
   # "key id", "token id", "password manager", "secret name", "Key Vault". And a value behind "SHA256:" is a fingerprint.
   local ATTR="^[[:space:]]*(((api|access|account|secret|private|auth|license|signing|encryption)[ _-]?)?(key|token|credential)s?[[:blank:]]+ids?|((api|access|account|secret|private|auth|license|signing|encryption)[ _-]?)?(key|secret|token|passw(or)?d|passphrase|pwd|credential)s?[[:blank:]]+(names?|types?|versions?|fingerprints?|thumbprints?|hash|length|policy|algorithm|provider|expiry|rotation|records?|owner))([^A-Za-z]|\$)"
@@ -579,8 +581,11 @@ find_secret() { # find_secret <text>: sets KIND to the kind of secret found, or 
   local PRINT="((sha[0-9]+|md5)[[:blank:]]*:[[:blank:]]*|(ssh-(rsa|dss|ed25519)|ecdsa-sha2-[a-z0-9-]+)[[:blank:]]+|[[:space:]:=]age1)$Q*[^[:space:]]*\$"
   # ... and a public key is not a secret: "public key", an age recipient (age1...), an SSH key line. ("public API key" is one.)
   local PUBLIC="(public|pub)[[:space:]]*\$" CALL="(^|[^A-Za-z0-9])[bfruBFRU]?[\"'\`][^\"'\`]*\$"
+  # Words between the name and the value, "sets the token to x", "the token (now x)", "| token | x |": asked only where one of them stands, for the pattern costs time
+  local words=""; case $near in *" to "*|*"now "*|*"urrently "*|*" be "*|*" | "*)
+    words="$NAMES,?$Q*([[:blank:]]+(\\||is|was|has|been|got|\\(?now|\\(?currently|still|namely|set|reset|changed|rotated|updated|should|must|be|to|as)){1,5}[[:blank:]]+$Q*$VAL" ;; esac
   for re in "$NAMES[,)]?$Q*$GAP[[:blank:]]*$SEPS[[:space:]]*$Q*$VAL" \
-            "$NAMES$Q*([[:blank:]]+\\([^)]{1,60}\\))?,?([[:blank:]]+(\\||is|was|has|been|got|\\(?now|\\(?currently|still|today|namely|set|reset|changed|rotated|updated|to|as)){0,5}[[:blank:]]+$Q*$VAL"; do
+            "$NAMES,?$Q*([[:blank:]]+\\([^)]{1,60}\\))?[[:blank:]]+$Q*$VAL" ${words:+"$words"}; do
     rest=$t
     while [ "$hasname" = 1 ]; do      # first a look at the few lines of near: Git Bash needs some 25 ms for a whole part
       shopt -s nocasematch; [[ $near =~ $re && $rest =~ $re ]]; local hit=$?; shopt -u nocasematch
@@ -601,9 +606,9 @@ find_secret() { # find_secret <text>: sets KIND to the kind of secret found, or 
       if [ "$hit" = 0 ]; then rest=${rest#*"${m:0:5}"}; continue; fi
       # The match is the longest there is: "the token is x, more at https://..." ends in the address, and the value stands before it
       for hit in 1 2 3; do
-        v=$m; [[ $m =~ $last ]] && v=${BASH_REMATCH[4]}
+        v=$m; [[ $m =~ $last ]] && v=${BASH_REMATCH[3]}
         if random_looking "$v" && ! placeholder "$v" && ! modifier_of_other "${t%%"$m"*}" "$m"; then KIND="a key, token or password value"; return; fi
-        case ${m%"$v"*} in *[0-9]*[[:space:]]*) ;; *) break ;; esac
+        [[ ${m%"$v"*} =~ [^[:space:]]{16}.*[[:space:]] ]] || break
         shopt -s nocasematch; [[ ${m%"$v"*} =~ $re ]]; named=$?; shopt -u nocasematch
         [ "$named" = 0 ] && [ "${#BASH_REMATCH[0]}" -lt "${#m}" ] || break
         v=${BASH_REMATCH[0]}; [ "$v" != "$m" ] || break
