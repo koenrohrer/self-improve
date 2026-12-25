@@ -91,6 +91,7 @@ if ($Mode -ceq '--self-test') {
 }
 
 $script:Since = [Diagnostics.Process]::GetCurrentProcess().StartTime      # hooks.json gives the guard 30 seconds, the start of PowerShell included; past them the call goes through unchecked
+if (-not $App) { $script:LateAt = 15 }      # another app waits 10 seconds and keeps the 7 of find-secret.ps1. The same number: ../secret-guard.sh, ../lib/own.sh, own.ps1
 if ($App) { . "$PSScriptRoot/apps/$App.ps1"; $json = ConvertFrom-App $json } else { $json = Read-Input }
 $why = if ($json -and -not (Test-GuardOff)) { Get-Refusal $json }
 if (-not $why -and $json -and -not $Mode -and (Test-Ask) -and $json.Contains('"session_id"') -and ($RScope.IsMatch($json) -or ($RDotClaude.IsMatch($json) -and $RVarScope.IsMatch($json)) -or $json -match 'si\.(sh|ps1).*(note|undo|agent-save|prompt)|agent-notes\.sh' -or ($json -match '(?s)"tool_input".*?\.jsonl' -and $json -match '(?s)"tool_input"(?>.*?\.claude).*?projects'))) {      # lines the user told, in ask mode: own.ps1. Not in another app: what the user answered is not known there, so every change would be refused

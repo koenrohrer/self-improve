@@ -297,6 +297,9 @@ def main():
             (share / "bbbbbbbbbbbb.txt").unlink()
             gone = root / "noguard"; shutil.copytree(PLUGIN, gone); (gone / "hooks/secret-guard.sh").unlink(); a.quiet(False); a.note("portkey", "a new fact"); was = {f.name: f.read_bytes() for f in share.iterdir()}; a.quiet(True); a.plugin = gone; o = a.sync()
             ok("a guard that does not answer: nothing leaves", "guard did not answer" in o and {f.name: f.read_bytes() for f in share.iterdir()} == was and "a new fact" in str(a.files()), o)
+            guard = (PLUGIN / "hooks/secret-guard.sh").read_bytes()
+            for how, text in (("empty", b""), ("cut in the middle", guard[:len(guard) // 2]), ("cut before its last lines", b"".join(guard.splitlines(True)[:-28]))):
+                (gone / "hooks/secret-guard.sh").write_bytes(text); o = a.sync(); ok(f"a guard that is {how}: nothing leaves", "guard did not answer" in o and {f.name: f.read_bytes() for f in share.iterdir()} == was and "a new fact" in str(a.files()), o)
             odd = root / "oddguard"; shutil.copytree(PLUGIN, odd); (odd / "hooks/secret-guard.sh").write_bytes(b'echo "$2:1 to 40: something"; echo "$2:41 to 80: something"; echo "secret guard scan: 2 places that look like a secret, in 1 files."\n'); a.plugin = odd; o = a.sync()
             ok("a finding over several lines counts too", "2 of the new notes here stay" in o and {f.name: f.read_bytes() for f in share.iterdir()} == was, o)
             (odd / "hooks/secret-guard.sh").write_bytes(b'echo "secret guard scan: 3 places that look like a secret, in 1 files."\n'); o = a.sync(); ok("an answer that is not understood is no answer", "guard did not answer" in o, o)

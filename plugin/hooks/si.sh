@@ -116,7 +116,9 @@ norm() {  # norm PATH -> sets N: lower case, forward slashes, /c/ drive form, no
 }
 newer() {  # newer A B -> true when file A was written after file B
   # bash before 4 compares whole seconds only: there a tie counts as newer, so that a change in the same second is not missed.
-  [ "$1" -nt "$2" ] || { (( BASH_VERSINFO[0] < 4 )) && [ -e "$1" ] && [ -e "$2" ] && ! [ "$1" -ot "$2" ]; }
+  # Most files are older: there that is asked first, and one look is enough.
+  (( BASH_VERSINFO[0] > 3 )) || { [ "$1" -ot "$2" ] && return 1; [ -e "$1" ] && [ -e "$2" ] && return 0; }
+  [ "$1" -nt "$2" ]
 }
 read_lines() {  # read_lines FILE -> fills array L (CR stripped, a byte-order mark in front dropped); empty when the file is missing
   L=()
