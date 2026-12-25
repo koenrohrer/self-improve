@@ -11,5 +11,5 @@ machines, a trial had ended without a word; the cause was not found."
 
 **dev/IMPROVEMENTS.md.** Row 74: **done**, with the times. Row 75: stays **open**, because its cause is not known; it says what is repaired.
 
-**Exit codes of `si.sh try-skill`.** The trial itself may end with 0, 1 or 2 and no other: `si.sh` adds 40 to it inside and takes everything else for a trial
+**Exit codes of `si.sh try-skill`.** The trial itself may end with 0, 1 or 2 and no other: `mode_try_whole` in `lib/try.sh` adds 40 to it inside and takes everything else for a trial
 that was cut off. A new code has to be added to the pattern `4[0-2]` there.

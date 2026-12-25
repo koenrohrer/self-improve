@@ -1,7 +1,7 @@
 # Experiment 308, draft plan: the guard on text full of quotes, and a trial that ends without a word (rows 74 and 75)
 
 It goes to `main` before the deciding run, which is judged once. The looks below are not that run. The change is `variant.patch` in this folder,
-against the plugin of `side/next-join` (a63a89c1; it fits 2686f013 too).
+against the plugin of `side/next-join` (634eb6cb).
 
 ## What was seen before
 
@@ -15,7 +15,7 @@ against the plugin of `side/next-join` (a63a89c1; it fits 2686f013 too).
 ## The change
 
 1. `secret-guard.sh`, `parse`: an escaped quote is asked for first, in one step. `unescape_old` (bash 3.2 only) walks the text once in place of twice.
-2. `si.sh try-skill`: the trial runs in a shell of its own, and a trial that does not come to its end is named, with its code. The skill says
+2. `si.sh try-skill` (`mode_try_whole` in `lib/try.sh`): the trial runs in a shell of its own, and a trial that does not come to its end is named, with its code. The skill says
    what to do then, also when nothing came back at all.
 
 ## Before the deciding run

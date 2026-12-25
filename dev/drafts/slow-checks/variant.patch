@@ -1,5 +1,21 @@
+diff --git a/plugin/hooks/lib/try.sh b/plugin/hooks/lib/try.sh
+index d9f62d2b..85e91ac7 100644
+--- a/plugin/hooks/lib/try.sh
++++ b/plugin/hooks/lib/try.sh
+@@ -406,6 +406,11 @@ try_spans() {  # try_spans N TEXT: the `code` in a step's text that is a command
+     SC[$1]+="${SC[$1]:+$'\x02'}$span"
+   done
+ }
++mode_try_whole() {  # a trial in a shell of its own, so that one that is cut off is named. 40 and more: it came to its end. Anything else, a quiet one too, did not
++  local rc; ( mode_try_skill "$@"; exit $(($? + 40)) ); rc=$?
++  case $rc in 4[0-2]) return $((rc - 40)) ;; esac
++  echo "Not finished: the trial was cut off (code $rc), which says nothing about the skill. Run the same command once more, without --next. If it is cut off again, do not keep the skill, and tell the user in one line."; return 1
++}
+ mode_try_skill() {  # try-skill NAME [--with input=value]... [--next] [--ok] [--session ID]
+   local NAME="${1:-}" sid="" next=0 okd=0 asked=0 WAS="" given=() new=() a V N R DRAFT L=() ST=() SC=() RAN=() INPUTS="" HEAD_OK n c k v bad="" MISS WHY OUT RC state notes=() todo=() at=0 hand=-1 TRY_DIR="" TRY_CWD="" TRY_GONE="" mode sum rec=1 changed=0 ranit=0 BOX=() seen=0      # seen: the session, and how long its record was when the draft was shown
+   [ $# -gt 0 ] && shift
 diff --git a/plugin/hooks/secret-guard.sh b/plugin/hooks/secret-guard.sh
-index 8a4564b3..9dbd3076 100755
+index 5f221c51..86e35636 100755
 --- a/plugin/hooks/secret-guard.sh
 +++ b/plugin/hooks/secret-guard.sh
 @@ -55,18 +55,22 @@ parse() { # parse: one pass over $INPUT. Sets TOOL, TARGET (the file path), CMD,
@@ -46,7 +62,7 @@ index 8a4564b3..9dbd3076 100755
      str=$p; mode=out
    done
  }
-@@ -661,38 +664,31 @@ plain_signs() { # plain_signs TEXT, in the C locale: OUT = the text with "-" for
+@@ -663,38 +666,31 @@ plain_signs() { # plain_signs TEXT, in the C locale: OUT = the text with "-" for
    case $OSTYPE in msys*|cygwin*) case $OUT in *$'\xa0'*) OUT=${OUT//$'\xa0'/$'\xa1'} ;; esac ;; esac
  }
  unescape_old() { # the same text as unescape gives, for macOS's bash 3.2, where one replacement in a 100 KB text takes over a minute:
@@ -105,17 +121,15 @@ index 8a4564b3..9dbd3076 100755
    OUT=$t
  }
 diff --git a/plugin/hooks/si.sh b/plugin/hooks/si.sh
-index 1f1186c5..321f6dea 100644
+index 1f1186c5..48868d94 100644
 --- a/plugin/hooks/si.sh
 +++ b/plugin/hooks/si.sh
-@@ -553,7 +553,9 @@ case "${1:-}" in
+@@ -553,7 +553,7 @@ case "${1:-}" in
    status)        mode_status "${2:-}" "${3:-}" ;;
    pause)         mode_pause paused "${2:-}" ;;
    resume)        mode_pause resumed "${2:-}" ;;
 -  try-skill)     shift; mode_try_skill "$@"; exit $? ;;
-+  try-skill)     shift; ( mode_try_skill "$@"; exit $(($? + 40)) ); RC=$?      # 40 and more: it came to its end. Anything else, a quiet one too, is a trial that was cut off
-+                 case $RC in 4[0-2]) exit $((RC - 40)) ;; esac
-+                 echo "Not finished: the trial was cut off (code $RC), which says nothing about the skill. Run the same command once more, without --next. If it is cut off again, do not keep the skill, and tell the user in one line."; exit 1 ;;
++  try-skill)     shift; mode_try_whole "$@"; exit $? ;;
    repo-off)      mode_repo off "${2:-}" ;;
    repo-on)       mode_repo on "${2:-}" ;;
    repo-notes)    mode_repo_notes "${2:-}" ;;

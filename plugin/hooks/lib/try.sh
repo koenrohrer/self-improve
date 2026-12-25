@@ -406,6 +406,11 @@ try_spans() {  # try_spans N TEXT: the `code` in a step's text that is a command
     SC[$1]+="${SC[$1]:+$'\x02'}$span"
   done
 }
+mode_try_whole() {  # a trial in a shell of its own, so that one that is cut off is named. 40 and more: it came to its end. Anything else, a quiet one too, did not
+  local rc; ( mode_try_skill "$@"; exit $(($? + 40)) ); rc=$?
+  case $rc in 4[0-2]) return $((rc - 40)) ;; esac
+  echo "Not finished: the trial was cut off (code $rc), which says nothing about the skill. Run the same command once more, without --next. If it is cut off again, do not keep the skill, and tell the user in one line."; return 1
+}
 mode_try_skill() {  # try-skill NAME [--with input=value]... [--next] [--ok] [--session ID]
   local NAME="${1:-}" sid="" next=0 okd=0 asked=0 WAS="" given=() new=() a V N R DRAFT L=() ST=() SC=() RAN=() INPUTS="" HEAD_OK n c k v bad="" MISS WHY OUT RC state notes=() todo=() at=0 hand=-1 TRY_DIR="" TRY_CWD="" TRY_GONE="" mode sum rec=1 changed=0 ranit=0 BOX=() seen=0      # seen: the session, and how long its record was when the draft was shown
   [ $# -gt 0 ] && shift
