@@ -14709,6 +14709,27 @@
    ],
    "sessions": 0,
    "turns": 0
+  },
+  "E281": {
+   "question": "how long does the secret guard take for 200 KB of ordinary text, and for a note, on one Mac",
+   "long_texts": 16,
+   "long_text_ms": {
+    "fastest_median": 720,
+    "slowest_median": 1182,
+    "middle": 956.5
+   },
+   "notes": 5,
+   "note_ms": {
+    "fastest_median": 6.9,
+    "slowest_median": 12.4
+   },
+   "refused_and_left_out": 9,
+   "seed": 8791,
+   "failed_conditions": [],
+   "decision": "both conditions hold; nothing changed",
+   "plugin": "0.2.135",
+   "sessions": 0,
+   "turns": 0
   }
  }
 }

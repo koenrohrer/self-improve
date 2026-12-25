@@ -47,3 +47,25 @@ On the quiet Mac, from the top of a checkout, with `out` for an empty folder. It
 mkdir out && git archive aa0d79cc plugin | tar -x -C out
 HOME="$PWD/out" SEED=8791 python3 -I dev/drafts/long-notes-time/timing.py out/plugin .
 ```
+
+## Result
+
+Run once on 2026-12-24 with seed 8791, on the owner's Mac (macOS 26.6.2, arm64, 10 cores, bash 3.2.57), with the plugin of `aa0d79cc`. That is byte for byte the plugin of the released 0.2.135 (`2f6c770c`). The script and all it printed lie in `E281-set/` (`timing.py`, `result-8791.jsonl`); before, the script lay in `dev/drafts/long-notes-time/`.
+
+```
+condition 1: yes, 200 KB under 1.5 s for each of 16 texts
+condition 2: yes, a note under 15 ms for each of 5
+ALL HOLD
+```
+
+| | texts | median of each, from | to |
+|---|---|---|---|
+| 200 KB of the repo's documents | 12 | 720 ms | 1,182 ms |
+| 200 KB made up as in experiment 194 | 4 | 821 ms | 828 ms |
+| a note | 5 | 6.9 ms | 12.4 ms |
+
+The middle over the 16 long texts is 956.5 ms. The slowest single answer took 1,193 ms. All were let through in every turn. 9 pieces with a made-up secret were refused and left out, as planned.
+
+The load of the last minute was 1.05 at the start and went up to 1.67 while it ran. The plan asks for a quiet Mac at the start only; the run was not repeated.
+
+**Both conditions hold,** so row 18 of `dev/IMPROVEMENTS.md` is done, on one Mac only. Nothing in the plugin changed. The 2.2 s that one piece took before experiment 194's plan was not seen again; these are other pieces, asked one at a time, and why that one was slower was not looked into.
