@@ -10,7 +10,6 @@ import tempfile
 from collections import defaultdict
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
 from ledgers import show  # noqa: E402
 from replay import fire  # noqa: E402
 

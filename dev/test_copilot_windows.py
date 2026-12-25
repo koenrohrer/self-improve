@@ -8,9 +8,10 @@ import ctypes, json, os, re, shutil, subprocess, sys, tempfile, time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+if os.environ.get("PLUGIN"): os.environ.setdefault("SI_PLUGIN", os.environ["PLUGIN"])      # test_windows gives the guard to compare with: it has to be the same copy
 import test_secret_guard as tg, test_windows as tw
-from test_windows import HEAD, SHELLS, V32, ok, q, tool
-REPO = Path(__file__).resolve().parent.parent; PLUGIN = Path(os.environ.get("PLUGIN", REPO / "plugin")).resolve(); MONTH = "(2026-12, told by user)"
+from test_windows import HEAD, SHELLS, V32, ok, tool
+REPO = Path(__file__).resolve().parent.parent; PLUGIN = tw.PLUGIN.resolve(); MONTH = "(2026-12, told by user)"
 HOOKS = json.loads((PLUGIN / "com.github.copilot/hooks/hooks.json").read_text(encoding="utf-8"))["hooks"]
 START, GUARD = HOOKS["sessionStart"][0], HOOKS["preToolUse"][0]
 KEY = "- key " + tg.FAKE["github token"]
@@ -25,7 +26,7 @@ def hook(sh, h, data, env, policy=None, mode=""):      # as the app does: no pol
     r = subprocess.run([SHELLS[sh], "-nop", "-nol", *(["-ExecutionPolicy", policy] if policy else []), "-c", c], input=raw, capture_output=True, env=env, cwd=env["PLUGIN_ROOT"], timeout=60)
     return r.returncode, r.stdout.decode("utf-8", "replace").replace("\r\n", "\n"), r.stderr.decode("utf-8", "replace"), time.time() - t0
 def base(proj): return {"sessionId": "5f0c-1", "timestamp": 1797910429666, "cwd": str(proj)}
-def begin(sh, env, proj, **f): return hook(sh, START, {**base(proj), "source": "new", "initialPrompt": "hello", **f.pop("data", {})}, env, **f)
+def begin(sh, env, proj, **f): return hook(sh, START, {**base(proj), "source": "new", "initialPrompt": "hello"}, env, **f)
 LATE = "too long to be checked for secrets in time"; late = []      # the guard's answer on a machine that is too busy: a refusal to be safe, no judgement of the text. Ask again
 def calm(f, *a):
     for _ in range(4):

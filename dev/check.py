@@ -2,7 +2,7 @@
 """Run dev/test_si.py's sections side by side. Same file, same checks: every top-level statement belongs to one section and runs there once.
 
   python3 dev/check.py              every section, several at a time. Before every commit that touches the plugin
-  python3 dev/check.py --changed    while working: only the sections that a change since the last commit can reach (see touched())
+  python3 dev/check.py --changed    while working: only the sections that a change since the last commit can reach (see touched()), then every test file in OTHERS
   python3 dev/check.py agents lock  only the sections whose title or text has one of these words
   python3 dev/check.py --map        note which functions of the scripts each section runs, for --changed
   ... --times                       also print how long each section took
@@ -19,6 +19,7 @@ HERE = Path(__file__).resolve().parent
 TEST = Path(os.environ.get("CHECK_TEST") or HERE / "test_si.py")
 MEMORY = HERE / ".check.json"                           # not in git: which functions each section runs, and how long it took
 SCRIPTS = tuple(f.relative_to(HERE.parent).as_posix() for f in sorted((HERE.parent / "plugin/hooks").rglob("*.sh")))
+OTHERS = "test_import.py", "test_team.py", "test_track.py", "test_stale.py", "test_try.py", "test_meaning.py", "test_first_note.py"      # parts with a test file of their own
 FUNC = re.compile(r"^([a-z_]+)\(\) \{", re.M)
 
 def flow(node):
@@ -57,9 +58,8 @@ def flow(node):
     go(node, set())
     if isinstance(node, (ast.If, ast.Try, ast.While)): makes = set()      # may not have run
     return needs, makes
-def names(node, ctx): return {x.id for x in ast.walk(node) if isinstance(x, ast.Name) and isinstance(x.ctx, ctx)}
 def stores(n):
-    s = names(n, (ast.Store, ast.Del))
+    s = {x.id for x in ast.walk(n) if isinstance(x, ast.Name) and isinstance(x.ctx, (ast.Store, ast.Del))}
     if isinstance(n, (ast.FunctionDef, ast.ClassDef)): s.add(n.name)
     if isinstance(n, (ast.Import, ast.ImportFrom)): s |= {(a.asname or a.name).split(".")[0] for a in n.names}
     return s
@@ -121,7 +121,7 @@ def code(text): return re.sub(r"^\s*#.*$\n?", "", text, flags=re.M)
 def touched(p):
     """Sections a change since the last commit can reach -> (sections, why). None = all of them."""
     root = HERE.parent; git = lambda *a: subprocess.run(["git", *a], capture_output=True, text=True, cwd=root).stdout
-    files = [l for l in git("diff", "--name-only", "HEAD").split("\n") + git("ls-files", "-o", "--exclude-standard").split("\n") if l.startswith("plugin/") or l == "dev/test_si.py"]
+    files = [l for l in git("diff", "--name-only", "HEAD").split("\n") + git("ls-files", "-o", "--exclude-standard").split("\n") if l.startswith(("plugin/", "dev/planted", "dev/meaning/")) or l in ["dev/" + x for x in ("test_si.py", *OTHERS)]]
     runs, hit, why = memory()["runs"], set(), []
     if not runs: return None, ["no map yet: run dev/check.py --map once"]
     for f in files:
@@ -134,6 +134,7 @@ def touched(p):
             was = set(old.split("\n")); ch = {k for k in p.own if any(l not in was for l in p.text(k).split("\n"))}
             if 0 in ch: return None, ["dev/test_si.py: its first lines changed"]
             hit |= ch; why.append(f"{f}: {len(ch)} sections")
+        elif not f.startswith("plugin/"): why.append(f)          # no section reads it; main() runs OTHERS
         else:
             word = f.split("/")[2] if f.startswith("plugin/skills/") else f.split("/")[-1]
             hit |= {k for k in p.own if word in p.text(k) or "PLUGIN.rglob" in p.text(k) or '"skills"' in p.text(k)}; why.append(f)
@@ -161,8 +162,8 @@ def main(words, times=False, save=None, changed=False, si=False, shard="1/1"):
     todo = [k for k in p.own if not words or any(w.lower() in (p.title[k] + "\n" + p.text(k)).lower() for w in words)]
     if changed:
         some, why = touched(p); todo = list(p.own) if some is None else some
-        print("because of", "; ".join(why) or "nothing: no change since the last commit")
-        if not todo: return 0
+        print("because of", "; ".join(why) or "nothing: no change since the last commit to the plugin or to what is run here")
+        if not why: return 0
     i, n = map(int, shard.split("/")); todo = todo[i - 1::n]
     todo.sort(key=lambda k: -m["seconds"].get(p.title[k], 1))          # the longest first
     out = run(todo, max(2, (os.cpu_count() or 4) - 2)); again = []
@@ -177,8 +178,8 @@ def main(words, times=False, save=None, changed=False, si=False, shard="1/1"):
     print(f"{len(res) - len(bad)}/{len(res)} passed in {len(todo)} of {len(p.own)} sections, {time.time() - t0:.0f} s", flush=True)
     if save: Path(save).write_text(json.dumps(res))
     if words or si: return bool(bad) or not todo
-    with ThreadPoolExecutor(5) as ex: other = max(ex.map(lambda f: subprocess.run([sys.executable, "-B", str(HERE / f)]).returncode, ("test_import.py", "test_team.py", "test_track.py", "test_stale.py", "test_try.py", "test_meaning.py", "test_first_note.py")))      # parts with a test file of their own
-    return bool(bad) or not todo or bool(other)
+    with ThreadPoolExecutor(5) as ex: other = max(ex.map(lambda f: subprocess.run([sys.executable, "-B", str(HERE / f)]).returncode, OTHERS))
+    return bool(bad) or not (todo or changed) or bool(other)
 
 if __name__ == "__main__":
     a = sys.argv[1:]

@@ -10,13 +10,12 @@ import os
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "harness"))
 import sim  # noqa: E402
 
 BASE = Path(os.environ.get("SIM_BASE", "/tmp/sim"))
 DATA = Path(__file__).resolve().parent / "data"
-HAND = json.loads((DATA / "e10_by_hand.json").read_text()) if (DATA / "e10_by_hand.json").exists() else {}
+HAND = json.loads((DATA / "e10_by_hand.json").read_text())
 LOST = json.loads((DATA / "e9_lost.json").read_text())
 WORLDS = [f"e10-{s}-{k}" for s in ("e4", "e5", "e6") for k in "1234"] + ["e10-e5-1c", "e10-e5-4c", "e10-e6-1c", "e10-e6-4c"]
 

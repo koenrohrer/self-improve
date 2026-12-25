@@ -8,7 +8,7 @@ strokes meet their wires merge, and where a stroke ends it is cut clean and show
 wires, for file names), strand-title (five wires, only the letters of the page's title) and strand-wordmark (five
 wires, for the README's first picture; not in the page). The shapes are this
 project's own; nothing is taken from another typeface. Needs numpy, fontTools and brotli."""
-from math import cos, sin, radians, atan2, degrees, hypot
+from math import cos, sin, radians, hypot
 from pathlib import Path
 import numpy as np
 from fontTools.fontBuilder import FontBuilder
@@ -31,6 +31,7 @@ def dot(x, y): return [("p", x, y)]
 ARCH = A(M, M, R, 0, 180) + L((X, M), (X, 0))
 TAIL = L((X, XT), (X, 15)) + A(M, 15, R, 215, 360)
 CUP = L((B, XT), (B, M)) + A(M, M, R, 180, 360)
+OVAL = A(M, X, R, 0, 180) + L((B, X), (B, M)) + A(M, M, R, 180, 360) + L((X, M), (X, X))      # 0, O, Q
 S2 = C - 150, B + 150                   # the two rounds of 3, 8, B
 G = {                                   # letter: (strokes, advance to the last centre line, lowest y, highest y)
     "a": (O() + L((X, 0), (X, XT)), X), "b": (O() + L((B, 0), (B, CT)), X), "c": (A(M, M, R, 48, 312), 405), "d": (O() + L((X, 0), (X, CT)), X),
@@ -44,7 +45,7 @@ G = {                                   # letter: (strokes, advance to the last 
     "t": (L((150, 690), (150, 190)) + A(275, 190, 125, 180, 270) + L((275, B), (350, B)) + L((10, X), (345, X)), 278), "u": (CUP + L((X, 0), (X, XT)), X),
     "v": (L((30, 620), (245, 55), (460, 620)), 425, 0, XT), "w": (L((35, 620), (200, 55), (365, 500), (530, 55), (695, 620)), 660, 0, XT),
     "x": (L((20, -60), (470, 590)) + L((20, 590), (470, -60)), 425, 0, XT), "y": (CUP + TAIL, X), "z": (L((60, X), (400, X), (75, B), (420, B)), 380),
-    "0": (A(M, X, R, 0, 180) + L((B, X), (B, M)) + A(M, M, R, 180, 360) + L((X, M), (X, X)), X), "1": (L((40, 560), (215, C), (215, 0)), 230),
+    "0": (OVAL, X), "1": (L((40, 560), (215, C), (215, 0)), 230),
     "2": (A(M, X, R, -42, 170) + L((M + R * cos(radians(42)), X - R * sin(radians(42))), (90, B), (480, B)), 450),
     "3": (A(220, S2[0], 150, -90, 150) + A(220, S2[1], 150, -150, 90) + L((220, 365), (150, 365)), 370), "4": (L((330, 800), (75, 200), (500, 200)) + L((365, 0), (365, 400)), 440, 0, CT),
     "5": (L((420, C), (105, C), (105, 435), (235, 435)) + A(235, 250, 185, -145, 90), 420), "6": (O() + L((B, M), (B, X)) + A(M, X, R, 45, 180), X),
@@ -56,8 +57,8 @@ G = {                                   # letter: (strokes, advance to the last 
     "G": (A(M, X, R, 35, 180) + L((B, X), (B, M)) + A(M, M, R, 180, 360) + L((X, M), (X, 330), (290, 330)), X), "H": (L((B, 0), (B, CT)) + L((480, 0), (480, CT)) + L((B, 365), (480, 365)), 480),
     "I": (L((B, 0), (B, CT)), B), "J": (L((380, CT), (380, 225)) + A(220, 225, 160, 200, 360), 380), "K": (L((B, 0), (B, CT)) + L((40, 230), (560, 810)) + L((215, 420), (530, -60)), 470, 0, CT),
     "L": (L((B, CT), (B, B), (400, B)), 355), "M": (L((B, 0), (B, C), (330, 250), (595, C), (595, 0)), 595), "N": (L((B, 0), (B, C), (480, B), (480, CT)), 480),
-    "O": (A(M, X, R, 0, 180) + L((B, X), (B, M)) + A(M, M, R, 180, 360) + L((X, M), (X, X)), X), "P": (L((B, 0), (B, C), (255, C)) + A(255, 485, 180, -90, 90) + L((255, 305), (B, 305)), 420),
-    "Q": (A(M, X, R, 0, 180) + L((B, X), (B, M)) + A(M, M, R, 180, 360) + L((X, M), (X, X)) + L((320, 220), (520, -20)), X, 0, None), "R": (L((B, 0), (B, C), (255, C)) + A(255, 485, 180, -90, 90) + L((255, 305), (B, 305)) + L((260, 305), (480, -60)), 440, 0, None),
+    "O": (OVAL, X), "P": (L((B, 0), (B, C), (255, C)) + A(255, 485, 180, -90, 90) + L((255, 305), (B, 305)), 420),
+    "Q": (OVAL + L((320, 220), (520, -20)), X, 0, None), "R": (L((B, 0), (B, C), (255, C)) + A(255, 485, 180, -90, 90) + L((255, 305), (B, 305)) + L((260, 305), (480, -60)), 440, 0, None),
     "S": (L((400, C), (210, C)) + A(210, 520, 145, 90, 270) + L((210, 375), (270, 375)) + A(270, 220, 155, -90, 90) + L((270, B), (65, B)), 425), "T": (L((10, C), (490, C)) + L((250, C), (250, 0)), 430),
     "U": (L((B, CT), (B, M)) + A(M, M, R, 180, 360) + L((X, M), (X, CT)), X), "V": (L((25, 790), (265, 55), (505, 790)), 465, 0, CT),
     "W": (L((25, 810), (190, 55), (380, 640), (570, 55), (735, 810)), 700, 0, CT), "X": (L((15, -60), (495, 790)) + L((15, 790), (495, -60)), 450, 0, CT), "Y": (L((15, 800), (250, 350), (485, 800)) + L((250, 350), (250, 0)), 435, 0, CT),
@@ -112,7 +113,7 @@ def fit(p, i, j, ti, tj, pen, tol=1.3):
     det = ti[0] * tj[1] - ti[1] * tj[0]
     if abs(det) > .02:
         s = (ch[0] * tj[1] - ch[1] * tj[0]) / det; u = (ch[0] * ti[1] - ch[1] * ti[0]) / det
-        if s > 0 and u < 0 or s > 0 and u > 0 and False or (s > 0 and -u > 0):
+        if s > 0 and u < 0:
             c = a + ti * s; t = np.linspace(0, 1, 40)[:, None]; cur = (1 - t) ** 2 * a + 2 * t * (1 - t) * c + t * t * b
             if max(np.hypot(*(cur - w).T).min() for w in q[:: max(1, len(q) // 24)]) < tol: pen.qCurveTo(tuple(c), tuple(b)); return
     if j - i < 6: pen.lineTo(tuple(b)); return
@@ -138,7 +139,7 @@ def outline(ring, pen):
 
 
 def glyph(spec, wires, thick):
-    strokes, last, lo, hi, clips = (list(spec) + [None, None, []][len(spec) - 2:]) if len(spec) < 5 else spec
+    strokes, last, lo, hi, clips = list(spec) + [None, None, []][len(spec) - 2:]
     pen = TTGlyphPen(None)
     if strokes:
         x, y, d = field(strokes, lo, hi, clips); step = (2 * H - thick) / (wires - 1)

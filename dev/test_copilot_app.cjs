@@ -7,10 +7,10 @@ const ROOT = 'ahp-root://', FORMAT = 'code.visualstudio.com/byok-endpoints@1', P
 
 // ---------- the stand-in for the model: one answer per request, tool calls first, then a closing word ----------
 function model() {
-    const m = {plan: [], seen: [], other: []};
+    const m = {plan: [], seen: []};
     m.server = http.createServer(async (req, res) => {
         let raw = ''; req.setEncoding('utf8'); for await (const c of req) raw += c;
-        if (req.method !== 'POST' || !req.url.endsWith('/chat/completions')) { m.other.push(req.method + ' ' + req.url); return res.writeHead(404).end(); }
+        if (req.method !== 'POST' || !req.url.endsWith('/chat/completions')) return res.writeHead(404).end();
         const body = JSON.parse(raw), tools = (body.tools || []).map(t => t.function.name), k = body.messages.filter(x => x.role === 'tool').length, n = k - (m.before ??= k);
         m.seen.push({messages: body.messages, tools}); if (m.silent) return;      // a model that never answers
         const use = tools.length && m.plan[n], base = {id: 'chatcmpl-x', created: 1700000000, model: body.model, object: 'chat.completion.chunk'};
@@ -24,14 +24,14 @@ function model() {
 }
 
 // ---------- VS Code with a profile and a home folder of its own ----------
-async function editor({code, lab, plugin, settings = {}, env: extra = {}}) {
+async function editor({code, lab, plugin}) {
     const WebSocket = require('ws'), home = path.join(lab, 'Zoë Ü'), data = path.join(lab, 'data'), cli = path.join(code, 'bin', 'code.cmd'), project = path.join(lab, 'my pröj');
     for (const d of [home, project, path.join(data, 'User'), path.join(lab, 'tmp')]) fs.mkdirSync(d, {recursive: true});
     fs.writeFileSync(path.join(data, 'User/settings.json'), JSON.stringify({'telemetry.telemetryLevel': 'off', 'git.enabled': false, 'extensions.autoUpdate': false, 'update.mode': 'none',
-        'security.workspace.trust.startupPrompt': 'never', ...settings}));
+        'security.workspace.trust.startupPrompt': 'never'}));
     const env = {...Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^(GITHUB_|RUNNER_|ACTIONS_|HOME$|PSMODULEPATH$|CLAUDE|COPILOT)/i.test(k))),
         USERPROFILE: home, APPDATA: path.join(home, 'AppData/Roaming'), LOCALAPPDATA: path.join(home, 'AppData/Local'), TEMP: path.join(lab, 'tmp'), TMP: path.join(lab, 'tmp'),
-        COPILOT_OFFLINE: 'true', COPILOT_AUTO_UPDATE: 'false', VSCODE_SKIP_SHELL_ENV: '1', ...extra};
+        COPILOT_OFFLINE: 'true', COPILOT_AUTO_UPDATE: 'false', VSCODE_SKIP_SHELL_ENV: '1'};
     for (const d of [env.APPDATA, env.LOCALAPPDATA]) fs.mkdirSync(d, {recursive: true});
     const args = ['--user-data-dir', data, '--extensions-dir', path.join(lab, 'extensions')];
     const proc = spawn(path.join(code, 'Code.exe'), [...args, '--new-window', '--disable-extension', 'vscode.github-authentication', '--use-inmemory-secretstorage', '--disable-telemetry', '--disable-updates',
@@ -46,7 +46,7 @@ async function editor({code, lab, plugin, settings = {}, env: extra = {}}) {
         ws = new WebSocket('ws+unix:' + e.endpoint.path + ':/?tkn=' + encodeURIComponent(e.connectionToken)); ws.on('error', () => {}); await once(ws, 'open');
     }
     if (!ws) throw Error('VS Code opened no endpoint');
-    let id = 0, seq = 0; const heard = []; ws.on('message', r => { const m = JSON.parse(r); if (m.method) heard.push(r.toString()); });
+    let id = 0, seq = 0;
     const request = (method, params) => new Promise((yes, no) => {
         const mine = ++id, t = setTimeout(() => no(Error('no answer to ' + method)), 30000), on = r => { const m = JSON.parse(r); if (m.id !== mine) return; ws.off('message', on); clearTimeout(t); yes(m); };
         ws.on('message', on); ws.send(JSON.stringify({jsonrpc: '2.0', id: mine, method, params}));
@@ -69,7 +69,7 @@ async function editor({code, lab, plugin, settings = {}, env: extra = {}}) {
     if (!chosen) throw Error('the stand-in was not taken as a model source: ' + JSON.stringify((await state(ROOT)).modelSources || []).slice(0, 800));
     // one session: each entry of turns is [text, plan]; gives back what the model was sent and what the chat shows
     async function session(turns, {again, keep, wait = 180000} = {}) {      // again: the address of a session that was left open, to go on with it
-        const channel = again || 'ahp-session:/' + crypto.randomUUID(); m.seen = []; const from = heard.length;
+        const channel = again || 'ahp-session:/' + crypto.randomUUID(); m.seen = [];
         if (!again) { const made = await request('createSession', {channel, provider: PROVIDER, config: {isolation: 'folder'}, workingDirectories: [pathToFileURL(project).href]}); if (made.error) throw Error('createSession: ' + JSON.stringify(made.error)); }
         const chat = (await state(channel)).defaultChat, out = [], had = (await state(chat)).turns || []; m.before = again ? null : 0;
         for (const [j, [text, plan]] of turns.entries()) {
@@ -89,13 +89,13 @@ async function editor({code, lab, plugin, settings = {}, env: extra = {}}) {
             }
             if (!turn) throw Error('the turn did not end; asked the model ' + m.seen.length + ' times; ' + JSON.stringify((await state(chat)).activeTurn?.responseParts).slice(0, 4000));
             const last = m.seen.at(-1)?.messages || [], results = last.filter(x => x.role === 'tool').slice(m.before).map(x => typeof x.content === 'string' ? x.content : JSON.stringify(x.content));
-            m.before += results.length; out.push({state: turn.state, results, asked: answered.size, took, ms: Date.now() - t0, parts: JSON.stringify(turn)});
+            m.before += results.length; out.push({results, took, ms: Date.now() - t0, parts: JSON.stringify(turn)});
         }
-        const s = await state(channel), first = m.seen[0]; if (!keep) await request('disposeSession', {channel});
-        return {channel, turns: out, first: first ? JSON.stringify(first.messages) : '', tools: first?.tools || [], messages: first?.messages || [], customizations: s.customizations || [], heard: heard.slice(from)};
+        const first = m.seen[0]; if (!keep) await request('disposeSession', {channel});
+        return {channel, turns: out, first: first ? JSON.stringify(first.messages) : '', tools: first?.tools || [], messages: first?.messages || []};
     }
     async function close() { ws.terminate(); m.server.close(); m.server.closeAllConnections(); if (proc.exitCode === null) { try { execFileSync('taskkill', ['/pid', String(proc.pid), '/t', '/f'], {stdio: 'ignore'}); } catch {} } await delay(1500); }
-    return {session, close, home, project, data, installed, model: m, version: () => execFileSync(q(cli), ['--version'], {env, shell: true}).toString().split(/\r?\n/)[0]};
+    return {session, close, home, project, installed, model: m, version: () => execFileSync(q(cli), ['--version'], {env, shell: true}).toString().split(/\r?\n/)[0]};
 }
 
 // ---------- the plugin in the app: node test_copilot_app.cjs <VS Code> <plugin> [count | hang]. count: no failure for the arm without this part. hang: the model is silent after VS Code was closed, and this has to fail ----------
@@ -142,26 +142,4 @@ async function main(code, from, only) {
     } finally { await ed.close(); }
     console.log(JSON.stringify({part: 'app', failed: bad, of: n, ...counts})); return only === 'count' ? 0 : bad;
 }
-// only the closing and the opening again, TIMES over: node test_copilot_app.cjs <VS Code> <plugin or none> reopen <TIMES>
-async function reopen(code, from, _, times, forced) {
-    const lab = fs.mkdtempSync(path.join(os.tmpdir(), 'si ')), claude = path.join(lab, 'Zoë Ü', '.claude'); let plugin;
-    if (from !== 'none') { plugin = path.join(lab, 'plug'); fs.cpSync(from, plugin, {recursive: true}); }
-    for (const d of ['self-improve', 'rules']) fs.mkdirSync(path.join(claude, d), {recursive: true}); fs.writeFileSync(claude + '/self-improve/settings.md', 'mode: auto\n'); fs.writeFileSync(claude + '/rules/a.md', '<!-- managed by self-improve -->\n# T\n- MARKER (2026-12, told by user)\n');
-    let ed = await editor({code, lab, plugin}), went = 0; const stuck = [], taken = [], wrong = [];
-    const locks = () => { const out = [], walk = d => { for (const x of fs.existsSync(d) ? fs.readdirSync(d, {withFileTypes: true}) : []) { const f = path.join(d, x.name); if (x.isDirectory()) walk(f); else if (/^inuse\./.test(x.name)) { const pid = (x.name.match(/\d+/) || [])[0]; let who = ''; try { who = pid ? execFileSync('tasklist', ['/fi', 'PID eq ' + pid, '/fo', 'csv', '/nh']).toString().trim() : ''; } catch {} let t = '(held)'; try { t = fs.readFileSync(f, 'utf8').slice(0, 200); } catch {} out.push([f, t, pid, who]); } } }; walk(path.join(lab, 'Zoë Ü', '.copilot')); return out; };
-    try {
-        console.log('VS Code', ed.version());
-        for (let i = 0; i < times; i++) {
-            const {channel} = await ed.session([['Hello', [['powershell', {command: 'echo ok', description: 'x'}]]]], {keep: true}); await ed.close(); const l = locks();
-            if (forced) for (const [f, , pid] of l) if (f.endsWith('.lock')) fs.writeFileSync(f.replace('inuse.' + pid, 'inuse.' + process.pid), fs.readFileSync(f, 'utf8').replaceAll(pid, process.pid));      // as if Windows had given the number to a new process
-            ed = await editor({code, lab}); if (!i) console.log('LOCKS', JSON.stringify(l));
-            try {
-                const r = await ed.session([['Still there?', []]], {again: channel, wait: 60000}), last = JSON.stringify(ed.model.seen.at(-1).messages), k = last.split('MARKER').length - 1; went++; if (k !== (from.endsWith('none') || from.includes('probe-r') ? 0 : 1)) wrong.push([i, k]);
-                if (r.turns[0].took) { taken.push(i); console.log('TAKEN', i, 'notes', k, r.turns[0].ms, 'ms; the locks that were left', JSON.stringify(l.map(([f, t, , who]) => [path.basename(f), t, who])), 'and who has the numbers now', JSON.stringify(locks().map(([f, , , who]) => [path.basename(f), who]))); }
-            } catch (e) { stuck.push(i); console.log('STUCK', i, e.message); }
-        }
-    } finally { await ed.close(); }
-    console.log(JSON.stringify({part: 'reopen', of: +times, went, stuck, taken, wrong})); return 0;
-}
-module.exports = {editor};
-if (require.main === module) (process.argv[4] === 'reopen' ? reopen : main)(...process.argv.slice(2)).then(b => process.exit(b ? 1 : 0), e => { console.error('FAILED', e.stack); process.exit(1); });
+main(...process.argv.slice(2)).then(b => process.exit(b ? 1 : 0), e => { console.error('FAILED', e.stack); process.exit(1); });
