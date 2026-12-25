@@ -13,7 +13,7 @@ Written on 2026-12-25, before its trial. Nothing here is counted.
 
 **So it depends on 305.** Without the longer limit a slow Mac may refuse such a log again. If 305 does not hold, condition 8 is judged on the join with 7 seconds.
 
-**Arms.** r: the released 0.2.136. v: the join without experiment 295, `1da845b9`. In the first trial v was the join with 295, so what 295 changes was judged along; changed since, before the count (table in `dev/drafts/next-version/README.md`). What 295 costs on top is judged in its own plan.
+**Arms.** r: the released 0.2.136. v: the join without experiment 295, `9390b7d4`. In the first trial v was the join with 295, so what 295 changes was judged along; changed since, before the count (table in `dev/drafts/next-version/README.md`). What 295 costs on top is judged in its own plan.
 
 **Conditions:** 1 to 9 of `plan.md`, unchanged, judged by `judge.py`; in 8 and 9 "0.2.135" is now r. The wordings of the count were seen in the first count. No rule was changed because of them.
 
