@@ -94,11 +94,11 @@
 
 [298]
 ### Trying a new skill never copies your `~/.claude` folder
-- **What was wrong (0.2.132 to 0.2.135).** Before a new skill is kept, the plugin tries its steps in a copy of the project. When the session ran in a folder that holds your home folder, `/Users` or `/home`, or in `~/.claude` itself, that copy held your `~/.claude` folder too, with everything in it. Only folders of at most 500 MB were copied.
+- **What was wrong (0.2.132 to 0.2.135).** Before a new skill is kept, the plugin tries its steps in a copy of the project. When the session ran in a folder that holds your home folder, `/Users` or `/home`, or in `~/.claude` itself, that copy held your `~/.claude` folder too, with everything in it. In Git Bash on Windows so did the copy of a project that has a link to that folder in it. Only folders of at most 500 MB were copied.
 - **How far it went.** The copy lay in the folder for temporary files, readable by you only, and was deleted after the try. One that was left half done stayed until a later try cleared it, a day later at the earliest.
-- **Now** nothing is copied in such a session. The skill is kept without a try, and you and the skill are told so: "Not tried: none of its steps: this folder is your home folder, holds it, or belongs to ~/.claude, and those are never copied".
-- **What you can do.** If you made a skill in such a folder, look for folders named `si-try.` and six more signs in your folder for temporary files, and delete them.
-- **The evidence.** Experiment 298, by script on four systems with made-up home folders: 0.2.135 copied a planted file out of the home folder in {{298 copied r}} of {{298 never}} cases, this version in none. In all {{298 may}} cases with an ordinary folder the skill was still tried.
+- **Now** nothing is copied in such a session. The skill is kept without a try, and you and the skill are told so: "Not tried: none of its steps: this folder is your home folder, holds it, or belongs to ~/.claude, and those are never copied". In Git Bash a project with a link that leads out of it is copied without any of its links.
+- **What you can do.** If you made a skill in such a folder or project, look for folders named `si-try.` and six more signs in your folder for temporary files, and delete them.
+- **The evidence.** Experiment 298, by script on four systems with made-up home folders: 0.2.135 copied a planted file out of the home folder in {{298 copied r}} of {{298 never}} cases, this version in none. In all {{298 may}} cases with an ordinary folder the skill was still tried, and nothing of the home folder was in the copy.
 - **Not covered.** A copy of your settings that lies somewhere else, a clone of a dotfiles repo for instance, is a project like any other and is copied. So is a folder like `~/Documents`. A try that is broken off still leaves its copy until a later one, a day later at the earliest.
 [end]
 
@@ -135,7 +135,7 @@
   - 287, two trials. The first stopped at two faults of the test.
 [end]
 [293]
-  - 293, three trials, and none held.
+  - 293, three trials, and none held. In the rehearsal of all nine it was 2.7 and 3.2% slower on Ubuntu, 2% allowed; the rule was made faster, with the same answers.
 [end]
 [294]
   - 294: {{294 trials}}
