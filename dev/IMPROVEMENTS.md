@@ -87,10 +87,10 @@ States: **open**, **working** (being built or tested), **waiting** (needs someth
 
 | # | Improvement | Today | Done when | State |
 |---|---|---|---|---|
-| 20 | Real Claude Code sessions | stand-ins | the core script (tell, new session, follow, correct, undo) in at least 30 real sessions, plan first | waiting: whether real sessions may run, and on which account |
+| 20 | Real Claude Code sessions | stand-ins | the core script (tell, new session, follow, correct, undo) in at least 30 real sessions, plan first | **dropped** 2026-12-24: such sessions need a login in a made-up home, so that they never touch the owner's own notes, and the owner decided against a separate login. The core script stays tested with stand-ins only |
 | 21 | Real people, real weeks | nobody but the owner | five people, two weeks, counted from their own logs, with their consent; what they dropped is written down | waiting: the people |
 | 22 | Real Copilot and Codex | documentation only | item 1's script by hand in each app, with the versions noted | waiting: access to both |
-| 23 | Against Claude Code's own memory | never compared | the same script with the plugin, with the built-in memory and with both; at least 30 sessions each; published whatever it shows | **part done**, 2026-12-22 (experiment 224): no difference shown for rules used in one repo, 48 of 48 in all three arms, 40 stand-in sessions each. **Not met:** the built-in memory itself. It was played from its documentation, because its own wording is not public. The real comparison needs real Claude Code sessions, row 20 |
+| 23 | Against Claude Code's own memory | never compared | the same script with the plugin, with the built-in memory and with both; at least 30 sessions each; published whatever it shows | **part done**, 2026-12-22 (experiment 224): no difference shown for rules used in one repo, 48 of 48 in all three arms, 40 stand-in sessions each. **Not met:** the built-in memory itself. It was played from its documentation, because its own wording is not public. The real comparison needs real Claude Code sessions, which are dropped (row 20), so this part stays open |
 
 ## How people find and use it
 
