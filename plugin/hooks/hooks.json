@@ -247,7 +247,7 @@
           {
             "type": "command",
             "command": "C:\\Windows\\not a shell command\\..\\System32\\cmd.exe",
-            "args": ["/d", "/v:on", "/c", "for", "%p", "in", "(rules", "skills", "self-improve", "projects)", "do", "@set", "d=!CD:.claude\\%p=!&if", "not", "!d!==!CD!", "powershell.exe", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", ".", "$env:CLAUDE_PLUGIN_ROOT/hooks/win/secret-guard.ps1"],
+            "args": ["/d", "/v:on", "/c", "for", "%p", "in", "(rules", "skills", "self-improve", "projects)", "do", "@set", "d=!CD:.claude\\%p=!&if", "not", "!d!==!CD!", "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", ".", "$env:CLAUDE_PLUGIN_ROOT/hooks/win/secret-guard.ps1"],
             "timeout": 30,
             "onFailure": "continue"
           }
