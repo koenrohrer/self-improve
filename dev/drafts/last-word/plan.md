@@ -141,6 +141,7 @@ A job of the checks that fails only on its own time limit, in code the change do
 - **After numbers 21 to 24, on Linux, bash, seed 21** (405 cases, r `0cd1d763`): v changed 0 of 225 that it may not, r 156; v refused 0 of 108; page edits sent in seven ways 0 of 16, the user's 16 of 16.
 - **After numbers 25 to 30, on Linux, bash, seeds 31 and 32** (490 cases each, r `0cd1d763`): v changed 0 of 580 that it may not, r 440; v refused 0 of 240. Skills and page edits: 0 of 176 done that may not, 0 of 64 refused.
 - **The first run on Windows** (run 51736276838, seed 1, the first draft): both PowerShells changed 0 of 144 after a no, r about 101. In Git Bash number 24.
+- **The second and third run on Windows** (51755429737 and 51758901632, seeds 3 and 4, on the 0.2.136 stack). Git Bash: v changed 0 of 232 and refused 0 of 96. PowerShell 7 and 5.1: v changed 7 and 6 of 232, all of one kind ("a request, then that it is nowhere else": the text was handed on through a parameter that turns "nothing" into an empty text). 16 of the 96 it refused there were the probe's fault, which did not hand a new fact on in PowerShell. Both are repaired, with a check; the repair has not run on Windows before the trial below. A call takes 60 to 80 ms longer in PowerShell.
 - **The phrases for trials, on Linux, bash.** Wrong with `30d6ee85`, then with the new list before it was fitted to them (measured once), then after it:
 
   | | `30d6ee85` | before | after |
@@ -176,8 +177,4 @@ A job of the checks that fails only on its own time limit, in code the change do
 
 ## To build the trial
 
-On a new branch from the commit of v, with the job of `run.yml` in `checks.yml` and the two commits, the seeds and the file of phrases filled in (for a trial `phrases-trial.json` and other seeds):
-
-    sed -e 's/R_COMMIT/<the released 0.2.136>/; s/V_COMMIT/<the join>/; s/SEEDS/8991, 8992, 8993/; s/PHRASES_FILE/phrases-count.json/' dev/drafts/last-word/run.yml >> .github/workflows/checks.yml
-
-r is the released 0.2.136 once it is out; `7175740e` stands for it until then.
+`dev/drafts/next-version/jobs.py` puts this job and those of the other plans together. r is the released 0.2.136, `0f8c3267`.
