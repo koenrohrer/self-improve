@@ -1,5 +1,5 @@
 diff --git a/dev/test_team.py b/dev/test_team.py
-index e7bc3dfc..f25561ea 100644
+index e7bc3dfc..3630ae0d 100644
 --- a/dev/test_team.py
 +++ b/dev/test_team.py
 @@ -164,14 +164,30 @@ if NT:      # Git Bash hands a signal on to programs that are not ours (lib/stop
@@ -31,7 +31,7 @@ index e7bc3dfc..f25561ea 100644
 +""" + ps.rsplit("exit 0", 1)[0] + """
 +$there = @([Diagnostics.Process]::GetProcesses() | ForEach-Object { $_.Id }); [Threading.Thread]::Sleep(300)
 +$held = @($ids | Where-Object { $h = [K]::OpenProcess(0x1000, $false, $_); $h -ne [IntPtr]::Zero; if ($h -ne [IntPtr]::Zero) { [void][K]::CloseHandle($h) } } | Where-Object { $_ })
-+"ended $(@($ids | Where-Object { $there -notcontains $_ }).Count) held $($held.Count) times $(@($dead.Values | Where-Object { $_.Ended -gt $_.Began -and $_.Ended -le [datetime]::Now }).Count)"
++"ended $(@($ids | Where-Object { $there -notcontains $_ }).Count) held $($held.Count) times $(@($ids | Where-Object { $d = $dead[[string]$_]; $d -and $d.Ended -gt $d.Began -and $d.Ended -le [datetime]::Now }).Count)"
 +"""
 +    put(w.d / "real.ps1", real); r = subprocess.run(["powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(w.d / "real.ps1")], capture_output=True, text=True); ok("ten real programs are ended, and Windows gives none of their numbers out again before the script is through", r.stdout.split() == "ended 10 held 10 times 10".split(), (r.stdout, r.stderr))
      r = play([], f"{at}500000 10"); ok("when Windows names no programs, that is not taken for done", r[0] == 1, r)
