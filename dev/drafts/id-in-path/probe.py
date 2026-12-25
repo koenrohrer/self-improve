@@ -77,7 +77,8 @@ for e in ENGINES:
 
 # 4: time, r and v in turn, the difference inside each pair. Processor time, which does not count what else the machine does; Windows does not give it for a program that was started, so there it is the clock
 def cost(plugin, text):
-    a = os.times(); ms = ask(plugin, "Write", text)[1]; b = os.times(); return ms if NT else 1000 * (b.children_user + b.children_system - a.children_user - a.children_system)
+    if NT: return ask(plugin, "Write", text)[1]
+    import resource; used = lambda: sum(resource.getrusage(resource.RUSAGE_CHILDREN)[:2]); a = used(); ask(plugin, "Write", text); return 1000 * (used() - a)
 ID30 = "\n".join(f"- {rnd.choice(ID)} {i} from /srv/id_{i}/log when the token expired: {uuid()}" for i in range(280))      # every line reaches the rule
 for what, text, n in (("a note", "- Alerts go to the channel ops-alerts (owner: Dana) (2027-04, told by user)\n", 101), ("a note with an id", f"- Request id from /srv/id_3/log when the token expired: {uuid()}\n", 101), ("30 KB with ids and paths", ID30, 15)):
     ms = {"r": [], "v": []}
