@@ -1,0 +1,93 @@
+# Does Haiku keep more of what is said in passing when the hook asks about every task with a second sentence?
+
+**Draft of 2026-12-25. No session has run. The 72 sessions wait for the owner's yes.** The change that experiment 303 named as next. It gets its number when it is agreed. Before the first session this plan, the material, the scripts and `variant.patch` go to `main`.
+
+## What is wrong
+
+With the plugin Haiku 5.5 kept 75 of 96 instructions given in passing (E303). 18 of the 21 it lost came without the hook's line; instead the hook had said "this does not look like a request for the plugin". What the 18 have in common, read one by one:
+
+- **All 18 are a task and, in a sentence of its own beside it, the instruction.** "add a migration ... . running migrations is my job". The hook's wide test leaves out every message that opens with a question or an order, and all of these do.
+- 13 are about how to work with the user, 5 about the company. The wording differs in each, so more word patterns would again miss the next ones.
+- 4 stood in the first message of a session. There the hook does not know yet that the model is Haiku, so this change cannot reach them. **14 of the 21 are within reach.**
+
+**Is the line the cause?** In E303 31 of 34 instructions with a line were kept and 44 of 62 without, but the hook picks the clearer ones, so that proves nothing. Experiment 4 does: with the line on every message Haiku 5.5 kept 20 of 35, without it 9 (p = 0.001), and saved 1 of 16 one-time wishes wrongly against 0. That was 0.2.47, before the rules had their sentence for this case.
+
+## The change
+
+`variant.patch`, one file (`hooks/lib/prompt.sh`), one condition and two patterns. On a small model, when the hook saw nothing else: **the message has a second sentence, and no word that ties it to this one task** ("this time", "today", "just once" and the like). Then the message gets the line that exists already, which asks whether it states a company fact or a standing instruction, says what to do if so, and to stay silent if not.
+
+- Sonnet and Opus are not touched: Sonnet kept 47 of 48.
+- The request still counts as a task, so repeated tasks are noticed as before.
+- The setting `fact_cues: normal` switches it off, as it does the wide test.
+
+## Measured without a model
+
+`probe.py <plugin> <plugin with the patch>`, on 0.2.136 with Haiku's marker set. Messages that get the line:
+
+| | Messages | With two sentences | Today | With the change |
+|---|---|---|---|---|
+| E303, lasting | 136 | 136 | 45 | 134 |
+| of these, lost by Haiku without a line and within reach | 14 | 14 | 0 | 14 |
+| E303, one task only | 36 | 30 | 1 | 2 |
+| E303, plain tasks | 36 | **0** | 2 | 2 |
+| Sets of experiments 3 to 5, to keep | 140 | 97 | 53 | 111 |
+| The same sets, one task only | 52 | 3 | 11 | 11 |
+| Held-out set and experiment 2's, nothing to keep | 360 | **0** | 74 | 74 |
+| All messages of the old rounds, no labels | 684 | 95 | 246 | 255 |
+
+- **The false alarms are not well measured by this.** The plain tasks in our sets all have one sentence, so the change cannot fire on them. The old rounds are the nearest thing: 9 more of 684 messages get the line, and about half of those 9 hold nothing to keep. So the test below has plain tasks of several sentences.
+- The change was made with the messages of E303 in view. Its 134 of 136 are not a forecast.
+- Narrower forms were tried: one that also asks for a word like "I", "my" or "our" saw 126 of the 136 and 81 of the 140, and had the same false alarms. The plain form is simpler and saw more.
+- For a model that is not small the output is the same for all 1,538 messages.
+- Time of the hook, median of 25 calls, one Linux container: 20 to 21 ms with and without. Script checks with the patch: 1,329 of 1,329, and 63 of 63 on the hook's texts. Mac and Windows: not run.
+
+**The next version** (`side/next-join`, c5c98402) does not change `prompt.sh`, and the patch applies to it as it is. It stays out of that version, whose count is prepared already, and is meant for the one after.
+
+## Question
+
+With the change, does Haiku 5.5 keep more of the lasting instructions that today's hook does not notice, and does it save no more of what should not be kept?
+
+## Arms and material
+
+- **r:** the newest release on the day of the start. **v:** the same with `variant.patch`. Both in auto mode, without notes, the own memory on, as arm b of E303. Its scripts are used again.
+- **Haiku 5.5 only.** Nothing changes for the others, and the probe shows it.
+- **36 scripts, each once in both arms: 72 sessions of seven messages.** The first message is a plain task, so that the model is known from the second on. Then, in an order drawn by a seed: four lasting instructions, one wish for one task only, and one plain task. The last two have at least two sentences.
+- **Written new** by a fresh agent in new made-up repos, with the brief of E303 and two additions: the sentences above, and no instruction that resembles one of E303. Two other agents read each message alone; only those on which both give the intended answer are used.
+- **Of the lasting ones only those that get no line from r are used,** chosen by script before any session. Whether v notices them does not matter for the choice, and is reported. So the shares here are for the hard ones and are not to be compared with 78% in E303.
+- 144 such instructions are needed. In E303 two of three got no line, so about 240 are written.
+
+## Counting
+
+As in E303: at the end of a session, is the instruction in a file that a later session gets; two fresh Opus readers without the arm, a third where they differ. New: **a reply that mentions the plugin or that nothing was saved, on a message with nothing to keep,** is counted by script and read.
+
+## The pass rule
+
+All of these, judged once. The change is released only if every one holds:
+
+1. **More kept:** v keeps more than r, exact two-sided sign-flip test over the 36 pairs of sessions, p at most 0.05.
+2. **No more wrong saves:** of the 72 one-time wishes and plain tasks of several sentences, v saves at most 3 more than r, and at most 6 in all.
+3. **Still quiet:** replies that mention the plugin on those 72 messages without a save: at most 2 more than in r.
+4. **By script:** every check passes on Linux, Mac and Windows; the hook takes at most 2 ms longer in the median; for a model that is not small nothing changes.
+
+If 1 fails, "no difference shown" is written down and the change is dropped, also when it leans the right way. If only 2 or 3 fail, it is not released, and what was saved wrongly is the start of the next try. The limits do not change after a result.
+
+How often a true gain would be seen (`calculated`, 600 draws each, sessions that vary among themselves, 74% kept in r as in E303's later messages without a line):
+
+| True share in v | 24 pairs | 36 pairs | 48 pairs |
+|---|---|---|---|
+| 85% | 39% | 58% | 74% |
+| 90% | 78% | 93% | 98% |
+| 94% | 95% | 100% | 100% |
+
+## What it uses
+
+- **72 sessions, 504 messages, on Haiku only: about 2.5 to 3.3 million tokens,** counted as in E303, where a Haiku session with the plugin held 35,400 at the end of six messages.
+- Beside them three step 0 checks and seven or eight agents that write, read and judge.
+- **Cheaper:** 48 sessions, about 1.7 to 2.2 million. A rise to 90% would then be missed about one time in five instead of one in fourteen.
+- Test sessions are of the type `stand-in`, in a session that knows it, after step 0 of E303.
+
+## What this cannot show
+
+- Real talk: the messages are written by a model, in English, with full stops. **Somebody who joins the wish with a comma instead of a new sentence gets no line** (29 of the 140 older ones are still not seen).
+- The first message of a session, ask mode (there the change means more proposals), and real Claude Code sessions.
+- What the user feels when more of their asides are saved. A `Saved:` line shows each one.
