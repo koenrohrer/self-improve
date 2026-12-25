@@ -8,7 +8,8 @@
 #   CLAUDE.local.md and Claude Code's own memory, <home>/.claude/projects/<project>/memory/.
 # It denies by printing a JSON decision and always exits 0, so nothing that goes
 # wrong inside the guard (a bad copy of this file, a missing program) can stop real
-# work: the call just goes through. It never prints the secret.
+# work: the call just goes through. One exception, in hooks.json: a file edit in <home>/.claude/rules/ or self-improve/notes/
+# is stopped when this script does not start, ends with an error or takes over 30 seconds. It never prints the secret.
 #
 # Speed matters: this runs before every file write and shell command. Starting a
 # program is slow on Windows (Git Bash), and so is reading a pipe with bash's own
@@ -314,14 +315,17 @@ modifier_of_other() { # modifier_of_other <text before the name of a secret> <fr
   shopt -s nocasematch
   # A line that opens with an id is about that id, wherever the name of a secret comes later:
   # "Request id returned when the old API key was revoked: ...", "Workspace id the credential scanner reports into: ...".
-  # Not when a secret is named before the id ("private key ID and secret: x"; "key id" and "token id" name ids).
+  # Not when a secret is named before the id ("private key ID and secret: x"; "key id" and "token id" name ids), nor when every
+  # id there is a piece of a path, a file name, an option or a longer name ("Set-Content '/x/ab3_id_9.md' 'token: x'").
+  local OWNID='(^|[[:space:]])([^[:space:]/\\-][^[:space:]/\\]*[^A-Za-z[:space:]/\\]|[^A-Za-z[:space:]/\\-])?(ids?|uuid|guid)([^A-Za-z0-9_./\\-]|$)'
   if [[ $line =~ ^(.*[^A-Za-z])?(ids?|uuid|guid)([^A-Za-z]|$) ]]; then
     head=${BASH_REMATCH[1]}; two=${BASH_REMATCH[2]}; lower_head
     head=${head//key vault/}; head=${head//key id/}; head=${head//token id/}; head=${head//credential id/}
     head=${head//secret version/}; head=${head//secret name/}; head=${head//key version/}; head=${head//key name/}; head=${head//token name/}
     case "$head $two" in
       *key*|*secret*|*token*|*passw*|*passphrase*|*pwd*|*credential*) ;;
-      *) shopt -u nocasematch; return 0 ;;
+      *) case " $line " in *[[:space:]]id[[:space:]]*|*[[:space:]]ids[[:space:]]*|*[[:space:]]uuid[[:space:]]*|*[[:space:]]guid[[:space:]]*) shopt -u nocasematch; return 0 ;; esac      # what OWNID finds too, without its price
+         [[ $line =~ $OWNID ]] && { shopt -u nocasematch; return 0; } ;;
     esac
   fi
   # "n8n login for the admin account uses the password x": what follows a verb is its own statement again

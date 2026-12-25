@@ -10,6 +10,15 @@ This list is built by `evals/experiments_page.py`.
 
 | | What was asked | Released |
 |---|---|---|
+| [298](200-299/E298-a-try-never-copies-the-users-own-folder.md) | A try of a new skill never copies ~/.claude | no |
+| [294](200-299/E294-a-no-counts-however-the-record-is-read.md) | A no counts, however the record of the session is read | 0.2.136 |
+| [293](200-299/E293-an-id-inside-a-path.md) | An id inside a path says nothing about the key behind it | 0.2.136 |
+| [292](200-299/E292-faster-and-checked-on-windows.md) | Windows: a cheaper track record, long pastes read as far as before, and commands in the notes' folders checked | 0.2.136 |
+| [291](200-299/E291-a-guard-that-gives-no-answer.md) | A guard that gives no answer stops a file edit in the notes folders | 0.2.136 |
+| [290](200-299/E290-a-password-in-round-brackets.md) | A password in round brackets is caught, and a removed value stays in no copy | no |
+| [289](200-299/E289-only-the-users-own-messages-count.md) | In ask mode only the user's own messages and replies count | 0.2.136 |
+| [288](200-299/E288-words-said-with-a-no-or-a-yes.md) | In ask mode, words said with a no or a yes to a tool are heard | 0.2.136 |
+| [287](200-299/E287-the-powershell-core-names-no-other-app.md) | The PowerShell core names no other app (item 17 of `dev/IMPROVEMENTS.md`) | 0.2.136 |
 | [281](200-299/E281-long-texts-timed.md) | How long the guard takes for 200 KB of ordinary text, and for a note | no |
 | [280](200-299/E280-found-by-meaning-last.md) | A note is found by meaning, the last candidate: the new weighing with the eight requests that notes already have | no |
 | [279](200-299/E279-a-command-that-only-writes.md) | In ask mode a command that only writes texts into new files of the project may name the prompt hook | 0.2.135 |
