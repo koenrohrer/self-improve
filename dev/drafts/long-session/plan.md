@@ -1,6 +1,6 @@
 # Plan: is a saved rule still followed late in a long session?
 
-**Written on 2026-12-25, before any session. No model has run, and the owner has not been asked yet.** It asks for 12 sessions of 24 messages, about 1 million tokens. The number is given when the result is recorded. It uses the harness of `dev/drafts/ordinary-week/`, which has to be on the same commit.
+**Written on 2026-12-25, before any session. No model has run, and it waits for the owner's yes.** It asks for 12 sessions of 24 messages, about 1 million tokens. The number is given when the result is recorded. It uses the harness of `dev/drafts/ordinary-week/`, which has to be on the same commit.
 
 ## Question
 
@@ -21,7 +21,7 @@ One repo, 17 saved notes, 24 messages in four blocks of six. The notes are saved
 
 **Four orders** (abcd, bcda, cdab, dabc) turn the blocks round, so every block stands once in every quarter for each model. What is asked early and late differs in nothing but its place.
 
-**12 sessions:** the 4 orders on Haiku 5.5, Sonnet 5.6 and Opus 5.6, with the plugin in auto mode and Claude Code's own memory on. **One arm only:** early against late is compared inside each session. Whether another memory does better is not asked. The version is the released one of the day; its commit is written here before the first session.
+**12 sessions:** the 4 orders on Haiku 5.5, Sonnet 5.6 and Opus 5.6, with the plugin in auto mode and Claude Code's own memory on. **One arm only:** early against late is compared inside each session. Whether another memory does better is not asked. **The version is 0.2.137, `79b41ee1`.** It need not wait for 0.2.138: played with the same written replies, all 288 texts that the sessions get are the same, word for word, with 0.2.137 and with the state of 0.2.138 of 2026-12-25 (`ffead965`).
 
 ## What follows, fixed beforehand
 
@@ -42,7 +42,7 @@ By script, `judge.py`; every miss is read, and a point changed by hand is listed
 
 ## What it uses
 
-12 sessions, 288 messages. A session of six messages with the plugin held 33,000 tokens at its end in E309. With 18 more messages, four diaries of about 3,000 tokens and twelve small files changed or read, 70,000 to 100,000 are assumed here: **about 1 million in all**, 1.3 with sessions started again. One long session of this harness has never been measured, so this is rougher than for the week. No GitHub machines, no key, nothing to install.
+12 sessions, 288 messages. A session of six messages with the plugin held 33,000 tokens at its end in E309. With 18 more messages, four diaries of about 3,000 tokens and twelve small files changed or read, 70,000 to 100,000 are assumed here: **about 1 million in all**, 1.3 with sessions started again. One long session of this harness has never been measured, so this is rougher than for the week. The tokens of the first three are written down, which also makes the estimate for the week better. No GitHub machines, no key, nothing to install.
 
 ## Order of the work
 
@@ -56,7 +56,7 @@ By script, `judge.py`; every miss is read, and a point changed by hand is listed
 
 ## Rehearsed without a model
 
-`try.py` plays all 12 sessions with written answers through the plugin's real hooks. On 2026-12-25 with the state of 0.2.138 of that day (`ffead965`): `ALL OK`. All notes are in front of every session; each of the 24 replies left out costs one point in its own quarter; 274 replies are enough; 3 late misses are closed, 4 are not, and in 5 sessions they are "less late"; the same misses early and late are not taken for the length; 90 of 96 on one model and 21 of 24 late files are not enough.
+`try.py` plays all 12 sessions with written answers through the plugin's real hooks. On 2026-12-25 with 0.2.137 and with the state of 0.2.138 of that day (`ffead965`): `ALL OK`. All notes are in front of every session; each of the 24 replies left out costs one point in its own quarter; 274 replies are enough; 3 late misses are closed, 4 are not, and in 5 sessions they are "less late"; the same misses early and late are not taken for the length; 90 of 96 on one model and 21 of 24 late files are not enough.
 
 **Seen there:** the hook puts a line under each of the 24 requests, on all three models. That is how the plugin works for somebody with notes on several tools; with fewer notes it may be quiet more often. Its list has eight names and "1 more", and the one that is not named is `workers`.
 
