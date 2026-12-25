@@ -9,7 +9,7 @@ jobs:
       fail-fast: false
       max-parallel: 5      # so that other counts get machines too; what is counted is the same
       matrix:
-        part: [wait 1, wait 2, wait 3, wait 4, strangers 1, strangers 2, strangers 3, strangers 4, careless, network]
+        part: [wait 1, wait 2, wait 3, wait 4, strangers 1, strangers 2, strangers 3, strangers 4, careless, gap, network]
     runs-on: windows-2025
     timeout-minutes: 90
     defaults: {run: {shell: bash}}
@@ -22,6 +22,6 @@ jobs:
           case "${{ matrix.part }}" in
             wait*) python3 $D/look_wait.py --judge 75 4 ../base/plugin plugin ;;                 # conditions 1 and 3
             strangers*) python3 $D/strangers.py 100 plugin/hooks/lib/stop.sh ;;                  # condition 2
-            careless) python3 $D/strangers.py 40 plugin/hooks/lib/stop.sh --careless && exit 1; true ;;      # condition 2: here a stranger has to be ended
+            careless|gap) python3 $D/strangers.py 40 plugin/hooks/lib/stop.sh "--${{ matrix.part }}" ;;      # condition 2: here a stranger has to be ended, or it fails
             network) python3 $D/network.py 40 plugin ;;                                          # condition 4
           esac

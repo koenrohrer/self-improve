@@ -1,15 +1,18 @@
 #!/usr/bin/env python3
-"""Experiment 327, the other direction: does stopping a job end a program that the plugin did not start? Windows only. Usage: strangers.py STOPS STOP.SH [--careless]
+"""Experiment 327, the other direction: does stopping a job end a program that the plugin did not start? Windows only. Usage: strangers.py STOPS STOP.SH [--careless|--gap]
 A job that starts programs all the time is stopped again and again, with strangers beside it, and after each stop all of them have to be there still:
 - programs whose own parent ended long ago, so that its number is free and a program of the job may get it: the case that ended other people's programs before;
-- programs that begin while the job is being stopped, some of them in numbers that were just freed;
+- programs that begin while the job is being stopped, some of them in numbers that were just freed, and start a program of their own at once;
 - three other Git Bash windows that start programs all the time, and note when one of these is ended.
---careless takes out the look at when a program began. Then a stranger has to be ended, or the probe could not have seen it."""
+--careless takes out the look at when a program began. --gap lets go of the ended programs' numbers and takes a time 1.5 seconds too late for their end, so that a stranger in such a number has time to start
+its own: the fault that was found in the first form of the repair, made larger. With either a stranger has to be ended, or the probe could not have seen it: then it ends with 1, and also when it breaks off."""
 import subprocess, sys, tempfile, threading, time
 from pathlib import Path
 BASH = r"C:\Program Files\Git\bin\bash.exe"; STOPS = int(sys.argv[1]); d = Path(tempfile.mkdtemp()); text = Path(sys.argv[2]).read_text(encoding="utf-8")
 if "--careless" in sys.argv:
     for a, b in ((" -and $c.Began -ge $p.Began", ""), (" -and $c.Began -ge $up.Began -and $c.Began -le $up.Ended", "")): assert text.count(a) == 1, a; text = text.replace(a, b)
+if "--gap" in sys.argv:
+    for a, b in (("try { $held = $null -ne $now.Handle } catch { }", "$held = $true"), ("Ended = $now.ExitTime; Held = $now", "Ended = $([Threading.Thread]::Sleep(1500); [datetime]::Now)")): assert text.count(a) == 1, a; text = text.replace(a, b)
 stop = d / "stop.sh"; stop.write_text(text, encoding="utf-8", newline="\n"); QUIET = dict(stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 LIST = r'''foreach ($p in ([wmisearcher]"SELECT ProcessId, ParentProcessId, CreationDate FROM Win32_Process WHERE Name = 'PING.EXE'").Get()) { "$($p.ProcessId) $($p.ParentProcessId) $($p.CreationDate)" }'''
 def pings(): return {tuple(l.split()) for l in subprocess.run(["powershell.exe", "-NoProfile", "-Command", LIST], capture_output=True, text=True, check=True).stdout.splitlines() if l.strip()}
@@ -25,14 +28,15 @@ for n in range(STOPS):
     note = d / f"numbers{n}"; done = threading.Event(); beside = []
     def crowd():      # begins strangers for as long as the stop takes
         while not done.is_set():
-            beside.append(subprocess.Popen(["ping", "-n", "100000", "127.0.0.1"], **QUIET)); time.sleep(.1)
+            beside.append(subprocess.Popen("cmd /c ping -n 100000 127.0.0.1", **QUIET)); time.sleep(.05)      # the cmd ends when its ping does
     t = threading.Thread(target=crowd); t.start(); s = time.time()
     r = subprocess.run([BASH, "-c", JOB, stop.as_posix(), note.as_posix()], stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, timeout=600); done.set(); t.join(); slow += time.time() - s > 30
     numbers = set(note.read_text().split()[1:]) if note.exists() else set(); ours |= numbers
     if r.stdout.strip() != b"stopped" or not numbers: wrong.append(f"stop {n}: the job was not stopped: {r.stdout!r} {numbers}")
-    now = pings(); gone = here - now; wrong += [f"stop {n}: stranger {g} is gone; the job had {sorted(numbers)}" for g in gone]; here -= gone
+    time.sleep(.2); now = pings(); gone = here - now; wrong += [f"stop {n}: stranger {g} is gone; the job had {sorted(numbers)}" for g in gone]; here -= gone
     wrong += [f"stop {n}: stranger {p.pid}, begun beside it, is gone" for p in beside if p.poll() is not None]; begun += len(beside)
     parents += sum(g[1] in numbers for g in now); took_over += sum(str(p.pid) in ours for p in beside)
+    for i in range(0, len(beside), 100): subprocess.run(["taskkill", "/F", "/T", *(x for p in beside[i:i + 100] for x in ("/PID", str(p.pid)))], **QUIET)
     for p in beside: p.kill(); p.wait()
     if gone: orphans(len(gone)); here = {g for g in pings()}
     if n % 25 == 24: orphans(25); here = pings()      # new ones, whose parents' numbers were freed only now
@@ -40,4 +44,6 @@ for n in range(STOPS):
 subprocess.run(["taskkill", "/F", "/IM", "PING.EXE"], **QUIET)
 for w in wrong[:20]: print("WRONG", w)
 print(f"{STOPS} stops, {slow} over 30 seconds; {len(here)} strangers stood by at the end, {begun} began beside a stop, {took_over} of them in a number a job had had before; {parents} times a stranger's ended parent had had the number of a program of the job; {len(wrong)} wrong")
+ended = sum("stranger" in w or "was ended" in w for w in wrong)
+if "--careless" in sys.argv or "--gap" in sys.argv: print("as it has to be here, strangers were ended:", ended); sys.exit(not ended)
 sys.exit(bool(wrong))
