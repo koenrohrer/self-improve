@@ -217,6 +217,8 @@ ok("no bwrap: said, with the package", "without a sandbox" in linux() and "insta
 ok("no bwrap on Ubuntu: the profile is named too", "install the package bubblewrap" in linux(**UB) and "AppArmor profile for bwrap" in linux(**UB), linux(**UB))
 ok("bwrap is there and Ubuntu does not let it: only the profile is named", "AppArmor profile for bwrap" in linux(1, **UB) and "install" not in linux(1, **UB), linux(1, **UB))
 ok("nothing where the user can do nothing: bwrap fails for another reason, or the kernel lets nobody", [linux(1), linux(user__max_user_namespaces=0), linux(kernel__unprivileged_userns_clone=0)] == ["", "", ""], [linux(1), linux(user__max_user_namespaces=0)])
+CLEAN = 'n=0; rm() { n=$((n + 1)); [ "$n" -ge %s ] && command rm "$@"; }; d="$(mktemp -d "${TMPDIR:-/tmp}/si-try.XXXXXX")"; echo x > "$d/f"; try_clean "$d"; [ -d "$d" ] && echo "left after $n" || echo "gone after $n"; command rm -rf "$d"'
+ok("a throwaway folder that something still has open is asked for again, and not for ever", [inner(CLEAN % k) for k in (1, 3, 99)] == ["gone after 1", "gone after 3", "left after 11"], [inner(CLEAN % k) for k in (1, 3, 99)])
 ok("nor on another system", inner('OSTYPE=msys; BOX=(); PATH=/none; try_unboxed /none; OSTYPE=darwin; try_unboxed /none; echo end') == "end")
 if not NT and not Path("/.dockerenv").exists():      # the whole way, on a Mac with its own sandbox out of reach
     for mode in ("auto", "ask"):

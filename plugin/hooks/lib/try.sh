@@ -343,7 +343,11 @@ try_unboxed() {  # try_unboxed /proc/sys: the steps ran with no sandbox around t
   [ -z "$how" ] || echo "Tell the user in one short sentence: the steps were tried without a sandbox; to have one, $how ($say)."
 }
 try_sum() { find "$DRAFT" -type f | LC_ALL=C sort | while IFS= read -r f; do printf '%s ' "${f#"$DRAFT"}"; git hash-object --no-filters "$f"; done | git hash-object --stdin; }      # one sum for every file of the draft and its name
-try_clean() { case "$1" in */si-try.??????) [ -d "$1" ] && rm -r "$1" < /dev/null 2>/dev/null ;; esac; return 0; }
+try_clean() {  # try_clean DIR: takes a throwaway folder away. On Windows a program that began while the job was being stopped can still have a file in it open: asked again for up to two seconds
+  local i=0
+  case "$1" in */si-try.??????) while [ -d "$1" ] && ! rm -r "$1" < /dev/null 2>/dev/null && [ "$i" -lt 10 ]; do sleep 0.2; i=$((i + 1)); done ;; esac
+  return 0
+}
 try_run() {  # try_run COMMAND -> RC, OUT (the last lines): in the copy, with a clean environment, nothing on stdin and TRY_SECS to finish
   local e=() v p="$TRY_DIR/step" at="$TRY_DIR/tmp/.si-cwd"      # step.* lie where a boxed step cannot write; only the folder it ends in comes from inside
   for v in PATH LANG LC_ALL SYSTEMROOT SystemRoot WINDIR COMSPEC PATHEXT MSYSTEM PROGRAMFILES JAVA_HOME; do [ -n "${!v:-}" ] && e+=("$v=${!v}"); done

@@ -34,3 +34,10 @@ and only this run is judged. Nothing of the first is counted with it.
 4. **Does not hold.** The three trials ended by force said so and kept nothing, on every system. But another check failed on Windows: "a copy that takes too long is given up: the skill is
    kept, says so, and nothing is left". The reply was right; the throwaway folder `si-try.…` was still there. The same check passed on the same commit in the script checks that ran beside it
    (run 51845505374), and in run 51842274233.
+
+**Why, looked at afterwards** (`look_left.py`, run 51847304605, four Windows machines, by turns; not counted): the fault is older than this change. The plugin of ac72c5bb, which is that of 0.2.137,
+left the folder in 9 of 132 copies that were given up, and the one with this change in 2 of 130. A second later the folder could be removed in all but one of the 11 (there Python was refused a
+read-only file of git, which says nothing about the plugin). The likely cause: a program that starts while the job is being stopped is not in the list of what to stop, and still has a file open when the
+folder is taken away, which was tried once. The folder holds a part of the project; the next trial that makes a copy removes it once it is a day old.
+
+It stays a failed run: the limit said that no check of a trial may fail, and the run is judged once.
