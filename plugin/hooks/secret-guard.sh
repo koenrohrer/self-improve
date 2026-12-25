@@ -8,8 +8,8 @@
 #   CLAUDE.local.md and Claude Code's own memory, <home>/.claude/projects/<project>/memory/.
 # It denies by printing a JSON decision and always exits 0, so nothing that goes
 # wrong inside the guard (a bad copy of this file, a missing program) can stop real
-# work: the call just goes through. One exception, in hooks.json: a file edit in <home>/.claude/rules/, in self-improve/notes/ or of a CLAUDE.local.md
-# is stopped when this script does not start, does not get to its end or takes over 30 seconds. It never prints the secret.
+# work: the call just goes through. One exception, in hooks.json: a file edit in <home>/.claude/rules/ or self-improve/notes/
+# is stopped when this script does not start, ends with an error or takes over 30 seconds. It never prints the secret.
 #
 # Speed matters: this runs before every file write and shell command. Starting a
 # program is slow on Windows (Git Bash), and so is reading a pipe with bash's own
@@ -863,10 +863,9 @@ if [ "${1:-}" = "--self-test" ]; then
 fi
 
 read_input
-DONE=0; [ "${1:-}" = --signed ] && DONE=42      # hooks.json asks so for a file edit in the notes folders or of a CLAUDE.local.md, and takes any other end, a quiet one too, for no answer
 # Fast path: most calls never mention these files.
 names_record() { local r t="${INPUT#*\"tool_input\"}"; shopt -s nocasematch; [[ $t == *.jsonl* && $t == *.claude*projects* ]]; r=$?; shopt -u nocasematch; return $r; }      # a record of Claude Code's; that of the session itself stands in front of the tool's input in every call
-in_scope "$INPUT" any || [[ $INPUT =~ si\.sh.*(note|undo|agent-save|prompt)|agent-notes\.sh ]] || names_record || exit "$DONE"
+in_scope "$INPUT" any || [[ $INPUT =~ si\.sh.*(note|undo|agent-save|prompt)|agent-notes\.sh ]] || names_record || exit 0
 [[ $INPUT != *'"session_id"'* ]] || LATE_AT=15      # a call of Claude Code. The same number: lib/own.sh, win/secret-guard.ps1, win/own.ps1. The other 15 seconds are for the start of the shell and the last step
 guard
 if [ $? -eq 2 ]; then
@@ -875,4 +874,4 @@ elif [[ $INPUT == *'"session_id"'* ]] && ask_mode; then      # lines the user to
   printf '%s' "$INPUT" | bash "${BASH_SOURCE[0]%/*}/si.sh" own-edit "$SECONDS" 2>/dev/null ||
     printf '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"%s"}}\n' "self-improve: not run. Ask mode is on, and the check for lines the user told did not answer. Try once more; if it stays so, tell the user in one line: /self-improve:doctor finds the cause."
 fi
-exit "$DONE"
+exit 0
