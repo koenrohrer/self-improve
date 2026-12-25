@@ -50,7 +50,9 @@ Known limits: words and a number, "(Summer2026)", are taken for a remark, as in 
 
 Rehearsals 1 to 4 were made without the change of 293, which closes the gap with `id`, without that of 298, and without the later repairs of 290 and 292.
 
-@@FIFTH290@@
+- Fifth rehearsal, seeds 31 to 33, the stack with 293 and 298 ([run](https://github.com/koenrohrer/self-improve/actions/runs/51730574656)): **condition 5 did not hold.** On one of three Macs a note with a remark took 1.23 ms longer, 1 allowed; 0.22 and 0.23 on the other two. The others held, 8 and 9 for the first time: at most 2.07 times as long, and 0 of 32,400 texts stopped by r alone.
+- **Changed before the count:** `round.py` takes processor time, but for Windows, as the probe of 293 does. The clock counts what else a shared machine does. The limits stay.
+- Sixth rehearsal, seeds 47 to 49 ([run](https://github.com/koenrohrer/self-improve/actions/runs/51736735933)): conditions 1 to 5, 8 and 9 held; a note with a remark at most 0.78 ms longer, a long log at most 2.05 times as long. One job of the checks failed in it on its own time limit, in code no change touches: with a team remote that never answers a start took 1.90 s in place of 0.89, 1 s more allowed. It was started again once, as the plan of 287 allows, and passed.
 
 ## Arms
 

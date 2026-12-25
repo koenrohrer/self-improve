@@ -113,4 +113,8 @@ One check job failed there, for a reason outside this change: the real app witho
 
 Rehearsals 1 to 4 were made without the change of 293, which closes the gap with `id`, without that of 298, and without the later repairs of 290 and 292.
 
-@@FIFTH287@@
+**Fifth rehearsal**, seeds 31 to 33, the stack with 293 and 298 ([run](https://github.com/koenrohrer/self-improve/actions/runs/51730574656)): **condition 2 did not hold.** With seed 32 the bash part had 7 starts in Copilot with notes on Ubuntu and macOS, 8 are asked for: chance, as Copilot was mostly drawn switched off. Condition 6 did not either, because of the probe of 298. All 9,000 events were the same.
+
+**Changed before the count:** in bash each home now has three starts in both apps right after they are switched on, not one. With seed 32 that gives 29 in place of 7. The minimum numbers stay.
+
+**Sixth rehearsal**, seeds 47 to 49, with the repaired probes and the last repairs of 293 and 298 ([run](https://github.com/koenrohrer/self-improve/actions/runs/51736735933)): conditions 1 to 4 held; 9,000 events the same, at most 8.2 ms slower. One job of the checks failed in it on its own time limit, in code no change touches: with a team remote that never answers a start took 1.90 s in place of 0.89, 1 s more allowed. It was started again once, as the plan of 287 allows, and passed. So 5 and 6 hold with the second start only.

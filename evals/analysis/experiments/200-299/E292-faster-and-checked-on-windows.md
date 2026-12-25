@@ -29,7 +29,9 @@ Rehearsal of the complete stack, seeds 21 to 23 ([run](https://github.com/koenro
 
 Rehearsals 1 to 4 were made without the change of 293, which closes the gap with `id`, without that of 298, and without the later repairs of 290 and 292.
 
-@@FIFTH292@@
+**Fifth rehearsal**, seeds 31 to 33, the stack with 293 and 298 ([run](https://github.com/koenrohrer/self-improve/actions/runs/51730574656)): every condition held but **50.5, by a fault of the judge.** It looked for the name of a check in the log of `test_windows.py planted`, and that script names a check only when it fails. All 335 had passed. The judge now asks there that the script was called and all its checks passed.
+
+**Sixth rehearsal**, seeds 47 to 49, with that judge ([run](https://github.com/koenrohrer/self-improve/actions/runs/51736735933)): all conditions held. One job of the checks failed in it on its own time limit, in code no change touches: with a team remote that never answers a start took 1.90 s in place of 0.89, 1 s more allowed. It was started again once, as the plan of 287 allows, and passed.
 
 ## Row 3: the track record costs a request at most 5 ms on Windows, and is kept without Git Bash
 

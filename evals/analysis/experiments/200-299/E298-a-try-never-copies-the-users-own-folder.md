@@ -23,7 +23,7 @@ A made-up file in `~/.claude` was in the copy when the session ran in the folder
 - **What the repaired probe found.** Seeds 34 to 36 ([run](https://github.com/koenrohrer/self-improve/actions/runs/51735119218)): conditions 1, 2, 3 and 5 held, **condition 4 did not.** On Windows the copy of a project with a link to `~/.claude` had the files of that folder in it, with r and with v, in all three runs. A separate look on such a machine showed why: `cp -R` in Git Bash writes a real folder where the link was.
 - **The repair** is `try_cp`, see above. A security review of its first form (`432c3f6e`) found that a project without git that is opened through a link was not searched for links. The second form (`36e7cc19`) resolves the folder first, and `dev/test_try.py` has a check for it. The probe has no such case.
 
-@@TRIAL298@@
+Trial of the second form, seeds 44 to 46 ([run](https://github.com/koenrohrer/self-improve/actions/runs/51736162812)): conditions 1 to 5 held, v copied 0 of 189 and tried the skill in 96 of 96. Seeds 37 to 39 ran with the first form.
 
 ## What follows, fixed beforehand
 
@@ -37,7 +37,7 @@ Four systems (Ubuntu 24.04 and 26.04, macOS 15, Git Bash on Windows), three seed
 5. the real folders are the same before and after, and nothing is written to the error output;
 6. the script checks pass on all systems.
 
-@@FIFTH298@@
+**Sixth rehearsal**, seeds 47 to 49 ([run](https://github.com/koenrohrer/self-improve/actions/runs/51736735933)): conditions 1 to 5 held, v copied 0 of 189 and tried the skill in 96 of 96 others. One job of the checks failed in it on its own time limit, in code no change touches: with a team remote that never answers a start took 1.90 s in place of 0.89, 1 s more allowed. It was started again once, as the plan of 287 allows, and passed.
 
 ## What this cannot show
 

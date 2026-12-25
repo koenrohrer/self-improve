@@ -42,7 +42,13 @@ r: `ecfe208d`, the stack without this change: 0.2.135 with those of 287 to 292, 
 
 Experiments 287 to 294 and 298 are counted in one run, on one commit that holds all their changes. `dev/drafts/joint-136/` puts it together and judges it. If one does not hold, its change is taken out and all release checks run again on what is left.
 
-@@FIFTH293@@
+## The rehearsals of the joint run
+
+**Fifth**, seeds 31 to 33, the first with this change ([run](https://github.com/koenrohrer/self-improve/actions/runs/51730574656)): conditions 1 to 4 held, **condition 5 did not.** On Ubuntu the lines with ids took 2.69, 3.17 and 0.96% longer, 2 allowed, while r differed from itself by at most 0.03%. So that was the change and not the machine.
+
+**Made faster before the count** (`8f4f0cad`): an id with blanks around it is found by a plain comparison first, and the costly expression is asked only when there is none. In bash only; the PowerShell rule is as it was. On 32,000 drawn lines the old and the new function gave the same answer. No limit was changed.
+
+**Sixth**, seeds 47 to 49 ([run](https://github.com/koenrohrer/self-improve/actions/runs/51736735933)): conditions 1 to 5 held; -0.19, 0.52 and 0.27% on Ubuntu, at most 0.54% anywhere. One job of the checks failed in it on its own time limit, in code no change touches: with a team remote that never answers a start took 1.90 s in place of 0.89, 1 s more allowed. It was started again once, as the plan of 287 allows, and passed.
 
 ## The probe (`probe.py`)
 
