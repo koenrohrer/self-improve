@@ -1675,6 +1675,8 @@ ok("skills: team-notes is there, refuses instructions, saves nothing before the 
    and "(from <name>) sum <number>" in tn and "cksum < <the file>" in tn, str(names))
 rc, out, err = sx.hook("prompt", prompt="look back over this week")
 ok("prompt: a request to look back is addressed to the plugin", out.startswith("self-improve: this request is addressed to the plugin"), out)
+sw = Box(); transcript(sw, "-work-win", "s1.jsonl", [uline("put it in D:\\new\\reports\\team\nand say \"done\"\tthere", "2026-12-08T10:00:00.000Z")])
+rc, out, err = sw.run("sessions", env={"SELF_IMPROVE_TODAY": "2026-12-10"}); ok("sessions: a Windows path keeps its folders that begin with n, r and t", '- put it in D:\\new\\reports\\team and say "done" there' in out, out)
 # ---- Claude Code's own memory on the notes page (0.2.42)
 pg = Box(); pg.own_memory = True; (pg.proj / ".git").mkdir(); note(pg, "portkey", "All calls go through the gateway")
 pmem = pg.c / "projects" / project_name(pg.proj) / "memory"; pmem.mkdir(parents=True)
@@ -2038,6 +2040,10 @@ rc, out, err = lz.hook("prompt", prompt="add a dynatrace alert for the checkout 
 ok("loaded topics: a request that names a moved-out topic is pointed to that file only", "saved notes on dynatrace that are not loaded" in out and "in your rules. If this task touches" not in out, out)
 LEARN = (PLUGIN / "skills/learn-repo/SKILL.md").read_text()
 ok("learn-repo: it writes the convention and not the instance", "Write the convention, not the instance." in LEARN and "This repo's own value never stands as the rule itself" in LEARN and "(seen in orders-api)" in LEARN and "Skip anything that only describes this one repo's internals." not in LEARN, LEARN[:300])
+ln = Box(); ln.steer_auto = True
+for t in ("working-style", "conventions", "about-me"): ln.write(f"rules/{t}.md", "# rules I wrote myself\n"); note(ln, t, f"{t}: show the diff first")
+rc, out, err = ln.hook("prompt", prompt="refactor the parser module in src")
+ok("loaded topics: nor are the notes beside a working-style, conventions or about-me file of the user's own", (ln.c / "rules/working-style-notes.md").exists() and (ln.c / "rules/about-me-notes.md").exists() and out == "", out)
 
 # ---------- a learning session leaves the .env file alone (0.2.89, experiment 116) ----------
 ok("learn-repo: .env is opened by no command, and the skill says how to search without it", "A `.env` file is never opened, by any command" in LEARN and "Search with `git grep`, which leaves git-ignored files such as `.env` alone" in LEARN and "take them from there" in LEARN and "Do not open `.env` files or copy any key" not in LEARN, LEARN[1500:2100])
@@ -2046,10 +2052,6 @@ ok("learn-repo: .env is opened by no command, and the skill says how to search w
 SETTINGS_SKILL = (PLUGIN / "skills/settings/SKILL.md").read_text()
 ok("settings skill: the light level is described with the sentence that names the loaded topics", "on a prompt in which the hook saw nothing only one sentence that names the topics of the loaded notes (no line at all when there are none)" in SETTINGS_SKILL and "and no line on a prompt in which the hook saw nothing" not in SETTINGS_SKILL, SETTINGS_SKILL[SETTINGS_SKILL.find("`steer`"):][:300])
 
-ln = Box(); ln.steer_auto = True
-for t in ("working-style", "conventions", "about-me"): ln.write(f"rules/{t}.md", "# rules I wrote myself\n"); note(ln, t, f"{t}: show the diff first")
-rc, out, err = ln.hook("prompt", prompt="refactor the parser module in src")
-ok("loaded topics: nor are the notes beside a working-style, conventions or about-me file of the user's own", (ln.c / "rules/working-style-notes.md").exists() and (ln.c / "rules/about-me-notes.md").exists() and out == "", out)
 # ---------- a new skill starts with a look before anything is changed (0.2.91, experiment 121) ----------
 UPKEEP = (PLUGIN / "skills/skill-upkeep/SKILL.md").read_text()
 ok("skill-upkeep: the first step of a new skill is a look, with the command and a stop", "Make the first step of the skill a look, not a change." in UPKEEP and "with the command that shows it, and that the run stops and tells the user when it is not there" in UPKEEP
