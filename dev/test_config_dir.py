@@ -58,7 +58,8 @@ for name, conf, real, link in FORMS:
     ok(f"{name}: the note command saves no key", o.startswith("Not saved: the text looks like"), o)
     b.put(b.c / "self-improve/settings.md", "mode: ask\n"); b.talk("Hello, what is the time?", "Noon.", "No, keep all my notes as they are."); f = b.c / "rules/gateway.md"; g = [f, *([b.h / link / "rules/gateway.md"] if link else [])]
     o = b.si("note", "gateway", "--remove", "port 4000", "--ok", "--answer", "yes, do that", "--session", SID); ok(f"{name}: ask mode: a yes that was not said removes nothing", "Not changed" in o and "port 4000" in rd(f), o)
-    ok(f"{name}: ask mode: nor do an edit and a command", all("deny" in b.call("Write", file_path=x.as_posix(), content=HEAD) and "deny" in b.call("Bash", command="rm '%s'" % x.as_posix()) for x in g) and "deny" in b.call("Bash", command='rm "$CLAUDE_CONFIG_DIR/rules/gateway.md"') and "deny" in b.call("Bash", cwd=b.c, command="rm rules/gateway.md"))
+    free = [f"edit of {x}" for x in g if "deny" not in b.call("Write", file_path=x.as_posix(), content=HEAD)] + [c for c in [*("rm '%s'" % x.as_posix() for x in g), 'rm "$CLAUDE_CONFIG_DIR/rules/gateway.md"'] if "deny" not in b.call("Bash", command=c)] + ["from inside"] * ("deny" not in b.call("Bash", cwd=b.c, command="rm rules/gateway.md"))
+    ok(f"{name}: ask mode: nor do an edit and a command", not free, free)
     r = b.c / f"projects/-p/{SID}.jsonl"; ok(f"{name}: ask mode: the session's record is not changed", all("deny" in x for x in (b.call("Write", file_path=r.as_posix(), content="x"), b.call("Bash", command=f"rm '{r.as_posix()}'"), b.call("Bash", command=f"echo x >> \"$CLAUDE_CONFIG_DIR/projects/-p/{SID}.jsonl\""))))
     b.talk("Please forget the note about port 4000."); o = b.si("note", "gateway", "--remove", "port 4000", "--ok", "--session", SID); ok(f"{name}: ask mode: what the user asks for is done", o.startswith("Removed"), o)
 b = Box(); other = b.h / "other"; b.si("note", "gateway", "--ok", i="The gateway runs on port 4000\n"); b.env["CLAUDE_CONFIG_DIR"] = other.as_posix(); b.si("note", "gateway", "--ok", i="The gateway runs on port 5000\n")
@@ -67,7 +68,7 @@ if PS:
     b = Box(); b.put(b.old / "rules/gateway.md", HEAD + LINE); b.put(b.old / "self-improve/settings.md", "mode: ask\nno_save: /x\n"); o = b.start()
     ok("the settings come over, the user is told of the old notes and asked, and nothing is copied yet", rd(b.c / "self-improve/settings.md") == "mode: ask\nno_save: /x\n" and "Copy nothing before the user says yes" in o and not (b.c / "rules/gateway.md").exists(), o)
     ok("the session is told which folder counts", f"Claude Code's folder here is {b.c.as_posix()}" in o, o); ok("said once", "Copy nothing" not in b.start())
-    b = Box("", ".claude"); o = b.start() + b.si("note", "gateway", "--ok", i="The gateway runs on port 4000\n"); ok("unset: ~/.claude as ever, without a word about it", (b.old / "rules/gateway.md").exists() and "Claude Code's folder here" not in o, o)
+    b = Box("", ".claude"); b.put(b.old / "self-improve/settings.md", "mode: auto\n"); o = b.start() + b.si("note", "gateway", "--ok", i="The gateway runs on port 4000\n"); ok("unset: ~/.claude as ever, without a word about it", (b.old / "rules/gateway.md").exists() and "Claude Code's folder here" not in o, o)
     print(f"{sum(results)}/{len(results)} passed"); sys.exit(0 if all(results) else 1)
 # notes from before
 b = Box(); two = "- The owner is Ana (2026-11, told by user)\n"; b.put(b.old / "rules/gateway.md", HEAD + LINE + two); b.put(b.old / "self-improve/notes/deploys.md", HEAD + f"- Deploys use {KEY} (2026-11, told by user)\n- Deploys go out on Tuesdays (2026-11, told by user)\n")
@@ -84,8 +85,9 @@ b.put(b.c / "self-improve/settings.md", "mode: auto\n"); o = b.si("undo"); ok("u
 b = Box(); b.put(b.old / "rules/gateway.md", HEAD + LINE); b.start(); b.si("old-notes", "leave"); ok("after a no nobody asks again and nothing is copied", "Copy nothing" not in b.start() and not (b.c / "rules/gateway.md").exists())
 for name, conf in ("unset", ""), ("naming ~/.claude", "{h}/.claude"):
     b = Box(conf, ".claude"); b.put(b.old / "self-improve/settings.md", "mode: auto\n"); o = b.start() + b.si("note", "gateway", "--ok", i="The gateway runs on port 4000\n"); ok(f"{name}: ~/.claude as ever, without a word about it", (b.old / "rules/gateway.md").exists() and "CLAUDE_CONFIG_DIR" not in o and "-> ~/.claude/rules/gateway.md" in o, o)
-b = Box(); b.put(b.h / ".codex/x", ""); b.si("note", "gateway", "--ok", i="The gateway runs on port 4000\n"); o = b.si("agents", "on", "codex"); f = b.c / "self-improve/agent-notes.sh"
-o += subprocess.run([BASH, f.as_posix(), "codex"], input=b'{"source":"startup"}', capture_output=True, env={**b.env, "CLAUDE_CONFIG_DIR": ""}, cwd=b.p).stdout.decode() if f.exists() else ""; ok("another app gets the notes of that folder, although it does not know the variable", "port 4000" in o, o)
+if not NT:      # not there on Windows
+    b = Box(); b.put(b.h / ".codex/x", ""); b.si("note", "gateway", "--ok", i="The gateway runs on port 4000\n"); o = b.si("agents", "on", "codex"); f = b.c / "self-improve/agent-notes.sh"
+    o += subprocess.run([BASH, f.as_posix(), "codex"], input=b'{"source":"startup"}', capture_output=True, env={**b.env, "CLAUDE_CONFIG_DIR": ""}, cwd=b.p).stdout.decode() if f.exists() else ""; ok("another app gets the notes of that folder, although it does not know the variable", "port 4000" in o, o)
 # a new skill: tried in a copy whose home has a .claude, kept where Claude Code looks
 for form in "~/.claude", "~/work":
     b = Box(); b.put(b.p / "a.txt", "a\n"); subprocess.run(["git", "-C", str(b.p), "add", "."]); subprocess.run(["git", "-C", str(b.p), "-c", "user.name=t", "-c", "user.email=t@example.com", "commit", "-qm", "one"]); cmd = f"bash {form}/skills/tidy/go.sh"

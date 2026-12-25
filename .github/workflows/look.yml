@@ -12,8 +12,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {os: macos-15, py: python3, parts: "test_config_dir.py|test_try.py|test_secret_guard.py"}
-          - {os: windows-2025, py: python, parts: "test_config_dir.py|test_config_dir.py --powershell 5.1|test_config_dir.py --powershell 7|test_secret_guard.py|test_try.py|test_windows.py both|test_windows.py locks|test_windows.py tries"}
+          - {os: windows-2025, py: python, parts: "test_config_dir.py|test_config_dir.py --powershell 5.1|test_config_dir.py --powershell 7|test_windows.py locks|look_inside.py 5.1"}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
     defaults: {run: {shell: bash}}

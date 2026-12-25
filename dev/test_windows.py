@@ -229,7 +229,7 @@ done
         d = p / "hooks/win/drive.ps1"; d.write_text((p / "hooks/win/si.ps1").read_text().split("\ntry {\n  if ($cmd")[0] + """
 . "$PSScriptRoot/own.ps1"
 foreach ($d in [IO.Directory]::GetDirectories($env:BASE)) {
-  $d = $d.Replace('\\', '/'); $H = $d; $SI = "$d/.claude/self-improve"; $RULES = "$d/.claude/rules"; $COLD = "$SI/notes"; $SETTINGS = "$SI/settings.md"; $HIST = "$SI/history.md"
+  $d = $d.Replace('\\', '/'); $H = $d; $CONF = "$d/.claude"; $SI = "$CONF/self-improve"; $RULES = "$d/.claude/rules"; $COLD = "$SI/notes"; $SETTINGS = "$SI/settings.md"; $HIST = "$SI/history.md"
   try {
     if ([IO.File]::Exists("$d/input")) { $script:OwnSince = [DateTime]::Now; $a = Own-Edit ([IO.File]::ReadAllText("$d/input")); if ($a) { $a = '{"hookSpecificOutput":{"permissionDecisionReason":"self-improve: ' + (ConvertTo-JsonText $a) + '"}}' } }
     elseif (($x = [IO.File]::ReadAllText("$d/how").Split('|'))[1] -ceq 'given') { $a = if (Ok-Given ([IO.File]::ReadAllText("$d/answer")) (Ok-Read $x[0])) { 'yes' } else { "no $($script:WHY)" } }
