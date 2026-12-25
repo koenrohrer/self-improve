@@ -1,6 +1,42 @@
 # self-improve helper, one part: the reminder on a request, only when the request calls for one. si.sh loads it and says for which commands.
 
 # ---------- UserPromptSubmit ----------
+# What a request may say, in any capitals: one pattern per line, asked for by its name (says)
+SAYS_page='^[[:space:]]*(remove[[:space:]]this[[:space:]]note[[:space:]]from|change[[:space:]]this[[:space:]]note[[:space:]]in)[[:space:]]'
+SAYS_pause='^[[:space:]]*(pause|unpause|resume)[[:space:].!]*$|(pause|unpause|resume)[[:space:]]+(saving|self-improve|the[[:space:]]plugin|learning|remembering)|paus.{0,24}(sav|self-improve|plugin|session|repo)|save[[:space:]]in[[:space:]]this[[:space:]]repo|(start|turn|switch)[[:space:]].{0,16}saving|off[[:space:]]the[[:space:]]record|((don.?t|do[[:space:]]not|stop|no|nothing|without|never)[[:space:]].{0,24}(sav|remember|record|learn|note))'
+SAYS_plugin='^[[:space:]]*/|self-improve|skill|undo|save[[:space:]]automatically|keep[[:space:]]asking|(auto|ask)[[:space:]]mode|resume[[:space:]]saving|my[[:space:]]notes|notes[[:space:]]page|have[[:space:]]you[[:space:]]saved|did[[:space:]]you[[:space:]]learn|learn[[:space:]]from[[:space:]](our|my|the|these)[[:space:]](code[[:space:]])?(reviews?|prs?|pull[[:space:]-]requests?|review[[:space:]]comments)|learn[[:space:]](this|the)[[:space:]]repo|reviewers[[:space:]]keep|you[[:space:]]learned|weekly[[:space:]]digest|secret[[:space:]]guard|(remove|delete|forget|drop|correct|update|change)[[:space:]]+(the|that|this|my|your)[[:space:]]+(saved[[:space:]]+)?(note|notes|rule)([^a-z]|$)|forget[[:space:]]+that|look[[:space:]]back[[:space:]](over|at|on)|what[[:space:]](did|have)[[:space:]]you[[:space:]](miss|missed)'
+SAYS_undo='^[[:space:]]*((please|pls|ok|okay|no|actually)[,[:space:]]+)*undo([[:space:]]+(that|it|this|the[[:space:]]last[[:space:]](one|change|thing)))?[[:space:].!]*$'
+SAYS_wrong='^[[:space:]]*(no|nope|incorrect|wrong)[,.![:space:]]|use[[:space:]].{1,30}[[:space:]]not[[:space:]]|^[[:space:]]*[^[:space:]]+[[:space:]]not[[:space:]]|[[:space:]]not[[:space:]]+-'
+SAYS_rule='(^|[^a-z])(fyi|heads[[:space:]-]?up|remember|note[[:space:]]that|so[[:space:]]you[[:space:]]know|for[[:space:]]the[[:space:]]record|for[[:space:]]reference|keep[[:space:]]in[[:space:]]mind|one[[:space:]]more[[:space:]]thing|by[[:space:]]the[[:space:]]way|btw|from[[:space:]]now[[:space:]]on|going[[:space:]]forward|in[[:space:]]future|for[[:space:]]the[[:space:]]future|next[[:space:]]time|by[[:space:]]convention|the[[:space:]]convention|our[[:space:]](team|company|org|convention|standard|policy|process|rule)|company[[:space:]](policy|standard)|save[[:space:]](that|this|it)|we[[:space:]](always|never|usually|normally|only|use|don.?t|do[[:space:]]not|prefer|tag|name|call|keep|store|route|deploy|ship|have[[:space:]]to|must)|always[[:space:]]use|never[[:space:]]use|(is|are)[[:space:]](named|called|kept|stored)|go(es)?[[:space:]]through|that.?s[[:space:]](wrong|not[[:space:]]right|incorrect)|actually,?[[:space:]]+(we|it.?s|that.?s|no|use)[[:space:]]|i[[:space:]]prefer|i.?d[[:space:]]rather|i[[:space:]]want[[:space:]]you[[:space:]]to|tell[[:space:]]me[[:space:]]when|are[[:space:]]now[[:space:]]|is[[:space:]]now[[:space:]](named|called|kept|stored|in|at|on)|no[[:space:]]longer|that.?s[[:space:]]our|ha(s|ve)[[:space:]]to[[:space:]]be|(names?|naming)[[:space:]](are|is|follow|use|must|should|convention)|in[[:space:]](kebab|snake|camel|pascal)[[:space:]-]?case|(every|each|all|any)[[:space:]]+([a-z0-9_-]+[[:space:]]+){1,3}(needs?|must|gets?|has[[:space:]]to|have[[:space:]]to|should|requires?)[[:space:]]|(every|each)[[:space:]]+[a-z_-]+[[:space:]]+[a-z]{2,}s[[:space:]]|should[[:space:]]be[[:space:]].{1,60}[[:space:]]not[[:space:]]|now,?[[:space:]]not[[:space:]]|,[[:space:]]not[[:space:]](a|an|the|in|on|at|by)[[:space:]])|^[[:space:]]*(every|each)[[:space:]]|(^|[^a-z])no[[:space:]]+[a-z-]+([[:space:]]+[a-z-]+)?,[[:space:]]+no[[:space:]]+[a-z]|^[[:space:]]*for[[:space:]]+(the|our|all|every)[[:space:]]+[^:?]{1,40}:[[:space:]]'
+SAYS_mine='(^|[^a-z])i(.m|[[:space:]]+am)?[[:space:]]+((really|strongly|absolutely|firmly|generally|usually|normally|mostly|always|strictly|personally|just|also|much|definitely|have|do)[[:space:]]+)*(prefer|dislike|hate|loathe|detest|avoid|refuse|like|love|use|work|keep|read|write|review|can.?t[[:space:]]stand|cannot[[:space:]]stand|(not|don.?t|never|only|always)[[:space:]]+(like|enjoy|eat|drink|use|wear|watch|buy|read|play)|not[[:space:]]+(a[[:space:]]+fan|interested|comfortable)|allergic|vegan|vegetarian|([a-z-]+[[:space:]]+)?colou?r.?blind|dyslexic|(an?|no)[[:space:]]+([a-z]+[[:space:]]+)?(aversion|allergy|intolerance|phobia|fear|preference|interest|sensitivity|objection)|follow[[:space:]]+an?[[:space:]])([^a-z]|$)'
+SAYS_once='(^|[^a-z])(this[[:space:]]+(one|time|once|pr|report|file|change)|for[[:space:]]+(now|today|this[[:space:]]+(one|time|pr|report|task|ticket|file|change))|just[[:space:]]+(this[[:space:]]+)?once|today|right[[:space:]]+now|here)([^a-z]|$)'
+SAYS_it='(prefer|dislike|hate|like|love|enjoy|use|stand|avoid|read|write|review)[[:space:]]+(this|that|these|those|it|them)([^a-z]|$)'
+SAYS_seeing='(^|[^a-z])i[[:space:]]+keep[[:space:]]+(getting|seeing|hitting|having|running|it|this|them)([^a-z]|$)'
+SAYS_asks='\?[[:space:]]*$'
+SAYS_how='^[[:space:]]*(please[[:space:]]+)?(if|when|whenever|before|after|every[[:space:]]+time|each[[:space:]]+time)[[:space:]]+(you|you.re|any|every|each|i[[:space:]]+ask)[[:space:]]|(^|[^a-z])(keep|make)[[:space:]]+(your[[:space:]]+|the[[:space:]]+)?(answers|replies|responses|explanations|summaries|commit[[:space:]]+messages|pr[[:space:]]+descriptions|comments|tables|diffs|messages|reports)([^a-z]|$)|don.?t[[:space:]].{1,60}[[:space:]]without[[:space:]]+(asking|checking|telling|my[[:space:]])|[[:space:]]in[[:space:]]+((all|every|my|our)[[:space:]]+)?(docs|reports|commits|commit[[:space:]]+messages|prs|pull[[:space:]]+requests|comments|answers|replies|summaries|tickets)([[:space:]]+and[[:space:]]+[a-z]+)?([[:space:]]+please)?[[:space:].!]*$|that.?s[[:space:]]+how[[:space:]]+(i|we)[[:space:]]|(give|show|tell)[[:space:]]+me[[:space:]].{1,40}[[:space:]]first[[:space:],]'
+SAYS_now='(^|[^a-z])(this[[:space:]]+(one|time|once)|for[[:space:]]+(now|today)|just[[:space:]]+(this[[:space:]]+)?once|today|right[[:space:]]+now)([^a-z]|$)'
+SAYS_fyi='(^|[^a-z])(fyi|remember|note[[:space:]]that|from[[:space:]]now[[:space:]]on|going[[:space:]]forward|btw|by[[:space:]]the[[:space:]]way|for[[:space:]]the[[:space:]]record)([^a-z]|$)'
+SAYS_moment='(^|[^a-z])(again|today|tonight|tomorrow|yesterday|currently|right[[:space:]]+now|at[[:space:]]+the[[:space:]]+moment|just[[:space:]]+now|this[[:space:]]+(morning|afternoon|evening|week|sprint)|brb|about[[:space:]]+to|(is|are|am|i.m|it.s|that.s|there.s|we.re|they.re|you.re)[[:space:]]+(still[[:space:]]+)?[a-z]+ing)([^a-z]|$)'
+SAYS_state='(^|[^a-z])(is|are|was|were|isn.?t|aren.?t|has|have|moved|goes|go|means?|expires?|owns?|belongs?|lives?|starts?|ends?|needs?|requires?|gets?|happens?|must|never|always|only)[[:space:]]'
+SAYS_we='(^|[^a-z])we[[:space:]]+[a-z-]+[[:space:]]'
+SAYS_weplan='(^|[^a-z])we[[:space:]]+(need[[:space:]]+to|should|could|can|can.?t|will|won.?t|are|were|was|had|just|got|still|might|may|did|didn.?t|have|haven.?t|also|then|now)[[:space:]]'
+SAYS_again='(^|[^a-z])(again|same[[:space:]](as|for|thing|way)|as[[:space:]]before|like[[:space:]](last|before)|once[[:space:]]more|another[[:space:]]one|as[[:space:]]well|also[[:space:]]for|ditto|likewise)([^a-z]|$)|[[:space:]]too[[:space:].!]*$'
+says() {  # says NAME: does the request (prompt) say it
+  local re="SAYS_$1"
+  if [ -n "$SAID" ]; then [[ $SAID == *" $1 "* ]]; else [[ $prompt =~ ${!re} ]]; fi
+}
+each_once() {  # each_once TEXT -> OUT: its words in small letters, each once, a blank around each. For a long request in Git Bash: looking for hundreds of words in all of it takes a second there
+  local w; local -A had
+  set -f; for w in ${1,,}; do had[$w]=1; done; set +f
+  OUT=" ${!had[*]} "
+}
+look_once() {  # for a long request in Git Bash, whose patterns take 30 to 400 ms each on 32,000 characters: awk tries all of them at once -> SAID, the names of those that fit. Empty when awk gives no answer: then bash tries each one
+  local k all=""
+  for k in ${!SAYS_@}; do all+="${k#SAYS_} ${!k}"$'\n'; done
+  SAID="$(LC_ALL=C awk 'have { t = tolower($0); for (i = 1; i <= n; i++) if (t ~ re[i]) out = out " " name[i]; print "said" out " ."; exit }
+    $0 == "" { have = 1; next } { name[++n] = $1; re[n] = substr($0, length($1) + 2) }' <<< "$all"$'\n'"$prompt" 2>/dev/null)"
+  [[ $SAID == said*" ." ]] || SAID=""
+}
 flat_words() {  # flat2 = the request as plain words between blanks. Word by word on a Mac: replacing in the whole text takes its old bash 11 s at 6 KB
   local w IFS=$' \t\n'
   [ "${BASH_VERSINFO[0]}" -gt 3 ] && { flat2=" ${prompt//[^A-Za-z0-9_-]/ } "; return; }
@@ -35,8 +71,8 @@ mode_prompt() {
   local LC_ALL=C      # bytes, not characters: for 40,000 letters the patterns below take 0.1 s instead of 4 on Linux, 1 instead of 4 in Git Bash
   # A long paste: only its start and its end are looked at, each up to a space, so that no escape is cut in two. Git Bash
   # takes ten seconds for 500 KB, and the hook is stopped after five. Session and folder come from the whole input, above.
-  # Its patterns need 30 to 50 ms each for 32,000 characters, so there it looks at less.
-  local part=16000; [[ $OSTYPE == msys* || $OSTYPE == cygwin* ]] && part=6000
+  local part=16000 slow=0; SAID=""
+  case "${SELF_IMPROVE_OS:-$OSTYPE}" in msys*|cygwin*) [ "${BASH_VERSINFO[0]}" -lt 4 ] || slow=1 ;; esac
   long_prompt || { jfield prompt; prompt="$V"; }
   if [ "${#prompt}" -gt 40000 ]; then
     local head="${prompt:0:$part}" tail="${prompt:$((${#prompt} - part))}"
@@ -47,6 +83,7 @@ mode_prompt() {
   if [[ $prompt == *'\n'* || $prompt == *’* ]]; then
     V="$(printf '%s' "$prompt" | sed 's/\\n/\\n /g; s/’/'"'"'/g' 2>/dev/null)"; [ -n "$V" ] && prompt="$V"
   fi
+  [ "$slow" = 0 ] || [ "${#prompt}" -le 4000 ] || look_once
   today
   load_settings
   [ -n "$sid" ] && [ -f "$SI/sessions/$sid.team-new" ] && ! paused "$sid" && bash "$SRC" team-news "$sid"      # the team's notes changed while this session was open (lib/team.sh)
@@ -54,7 +91,7 @@ mode_prompt() {
   shopt -s nocasematch
   # A request copied from the notes page. It is the user's own instruction about one saved line, so it
   # holds in either mode and also while saving is paused; it is not a fact to save and not a routine.
-  if [[ $prompt =~ ^[[:space:]]*(Remove[[:space:]]this[[:space:]]note[[:space:]]from|Change[[:space:]]this[[:space:]]note[[:space:]]in)[[:space:]] ]]; then
+  if says page; then
     local what='the user wants one saved note removed. If the file named is a notes file (its first line says "managed by self-improve") or a CLAUDE.local.md, delete exactly that line and nothing else, add a line to the change log (~/.claude/self-improve/log.md) with the removed text, and reply in one line that starts with "Saved: removed"'
     [[ $prompt =~ ^[[:space:]]*Change ]] && what='the user wants one saved note reworded. If the file named is a notes file (its first line says "managed by self-improve") or a CLAUDE.local.md, replace exactly that line with the wording after "to:", ending in "('"${T:0:7}"', told by user)", add a line to the change log (~/.claude/self-improve/log.md) with the old and the new text, and reply in one line that starts with "Saved: changed". If nothing follows "to:", ask for the new wording and change nothing yet'
     shopt -u nocasematch
@@ -62,11 +99,11 @@ mode_prompt() {
     return 0
   fi
   local idnote="" pausenote="" direct=0 plug=""
-  if [ -n "$sid" ] && [[ $prompt =~ ^[[:space:]]*(pause|unpause|resume)[[:space:].!]*$ || $prompt =~ (pause|unpause|resume)[[:space:]]+(saving|self-improve|the[[:space:]]plugin|learning|remembering) || $prompt =~ paus.{0,24}(sav|self-improve|plugin|session|repo) || $prompt =~ save[[:space:]]in[[:space:]]this[[:space:]]repo|(start|turn|switch)[[:space:]].{0,16}saving|off[[:space:]]the[[:space:]]record|((don.?t|do[[:space:]]not|stop|no|nothing|without|never)[[:space:]].{0,24}(sav|remember|record|learn|note)) ]]; then
+  if [ -n "$sid" ] && says pause; then
     pausenote="use the pause skill so that it is recorded and holds for the whole session; a reply alone does not record it. Session id for the pause skill: $sid."
     idnote=" If this request asks to stop or resume saving, $pausenote"
   fi
-  [[ $prompt =~ ^[[:space:]]*/ || $prompt =~ self-improve|skill|undo|save[[:space:]]automatically|keep[[:space:]]asking|(auto|ask)[[:space:]]mode|resume[[:space:]]saving|my[[:space:]]notes|notes[[:space:]]page|have[[:space:]]you[[:space:]]saved|did[[:space:]]you[[:space:]]learn|learn[[:space:]]from[[:space:]](our|my|the|these)[[:space:]](code[[:space:]])?(reviews?|prs?|pull[[:space:]-]requests?|review[[:space:]]comments)|learn[[:space:]](this|the)[[:space:]]repo|reviewers[[:space:]]keep|you[[:space:]]learned|weekly[[:space:]]digest|secret[[:space:]]guard|(remove|delete|forget|drop|correct|update|change)[[:space:]]+(the|that|this|my|your)[[:space:]]+(saved[[:space:]]+)?(note|notes|rule)([^a-z]|$)|forget[[:space:]]+that|look[[:space:]]back[[:space:]](over|at|on)|what[[:space:]](did|have)[[:space:]]you[[:space:]](miss|missed) ]] && direct=1   # a skill runs, or the plugin is addressed
+  says plugin && direct=1   # a skill runs, or the plugin is addressed
   [ "$direct" = 1 ] && [ -z "$idnote" ] && plug=" This request is addressed to the plugin or runs a skill: handle it as asked; only saving on its own is off."
   if paused "$sid"; then
     shopt -u nocasematch
@@ -84,7 +121,7 @@ mode_prompt() {
   if [ "$second" = 1 ]; then setting found_nudge on; [ "$V" = off ] || extra+=" $SECOND_NOTE"; fi
   [ "$acked" = 1 ] && extra+=" $ACK_NOTE"
   if [ -n "$sid" ] && [ -f "$SI/sessions/$sid.compacted" ]; then rm -f "$SI/sessions/$sid.compacted" 2>/dev/null; extra+=" $COMPACT_NOTE"; fi
-  if [ "$savedlast" = 0 ] && [[ $prompt =~ ^[[:space:]]*((please|pls|ok|okay|no|actually)[,[:space:]]+)*undo([[:space:]]+(that|it|this|the[[:space:]]last[[:space:]](one|change|thing)))?[[:space:].!]*$ ]]; then
+  if [ "$savedlast" = 0 ] && says undo; then
     extra+=" Nothing was saved during your previous turn, so \"undo\" most likely means the work you just did (the files you changed), not a note. Do not remove or revert an older note for it. If the user could mean a note, ask which one."
   fi
 
@@ -95,11 +132,10 @@ mode_prompt() {
   shopt -u nocasematch
   [[ $prompt =~ (^|[^A-Za-z0-9_])[A-Z][A-Z0-9]+_[A-Z0-9_]+ ]] && fact=1        # an ENV_STYLE name: often a fact about the setup
   shopt -s nocasematch
-  [[ $prompt =~ ^[[:space:]]*(no|nope|incorrect|wrong)[,.![:space:]] || $prompt =~ use[[:space:]].{1,30}[[:space:]]not[[:space:]] || $prompt =~ ^[[:space:]]*[^[:space:]]+[[:space:]]not[[:space:]] || $prompt =~ [[:space:]]not[[:space:]]+- ]] && fact=1   # a correction
+  says wrong && fact=1   # a correction
   [[ $INPUT == *'"prompt"'* ]] || unread=1                                 # could not read the request: play safe
   # the user states a fact, a convention or a correction
-  if [[ $prompt =~ (^|[^a-z])(fyi|heads[[:space:]-]?up|remember|note[[:space:]]that|so[[:space:]]you[[:space:]]know|for[[:space:]]the[[:space:]]record|for[[:space:]]reference|keep[[:space:]]in[[:space:]]mind|one[[:space:]]more[[:space:]]thing|by[[:space:]]the[[:space:]]way|btw|from[[:space:]]now[[:space:]]on|going[[:space:]]forward|in[[:space:]]future|for[[:space:]]the[[:space:]]future|next[[:space:]]time|by[[:space:]]convention|the[[:space:]]convention|our[[:space:]](team|company|org|convention|standard|policy|process|rule)|company[[:space:]](policy|standard)|save[[:space:]](that|this|it)|we[[:space:]](always|never|usually|normally|only|use|don.?t|do[[:space:]]not|prefer|tag|name|call|keep|store|route|deploy|ship|have[[:space:]]to|must)|always[[:space:]]use|never[[:space:]]use|(is|are)[[:space:]](named|called|kept|stored)|go(es)?[[:space:]]through|that.?s[[:space:]](wrong|not[[:space:]]right|incorrect)|actually,?[[:space:]]+(we|it.?s|that.?s|no|use)[[:space:]]|i[[:space:]]prefer|i.?d[[:space:]]rather|i[[:space:]]want[[:space:]]you[[:space:]]to|tell[[:space:]]me[[:space:]]when|are[[:space:]]now[[:space:]]|is[[:space:]]now[[:space:]](named|called|kept|stored|in|at|on)|no[[:space:]]longer|that.?s[[:space:]]our|ha(s|ve)[[:space:]]to[[:space:]]be|(names?|naming)[[:space:]](are|is|follow|use|must|should|convention)|in[[:space:]](kebab|snake|camel|pascal)[[:space:]-]?case|(every|each|all|any)[[:space:]]+([a-z0-9_-]+[[:space:]]+){1,3}(needs?|must|gets?|has[[:space:]]to|have[[:space:]]to|should|requires?)[[:space:]]|(every|each)[[:space:]]+[a-z_-]+[[:space:]]+[a-z]{2,}s[[:space:]]|should[[:space:]]be[[:space:]].{1,60}[[:space:]]not[[:space:]]|now,?[[:space:]]not[[:space:]]|,[[:space:]]not[[:space:]](a|an|the|in|on|at|by)[[:space:]]) || $prompt =~ \<[a-z][a-z0-9_-]*\>[^[:space:]]*\<[a-z][a-z0-9_-]*\> \
-     || $prompt =~ ^[[:space:]]*(every|each)[[:space:]] || $prompt =~ (^|[^a-z])no[[:space:]]+[a-z-]+([[:space:]]+[a-z-]+)?,[[:space:]]+no[[:space:]]+[a-z] || $prompt =~ ^[[:space:]]*for[[:space:]]+(the|our|all|every)[[:space:]]+[^:?]{1,40}:[[:space:]] ]]; then
+  if says rule || [[ $prompt =~ \<[a-z][a-z0-9_-]*\>[^[:space:]]*\<[a-z][a-z0-9_-]*\> ]]; then
     # the last three: a rule that opens with "every ..." or "each ...", a list of the form "no file names, no ticket
     # numbers", and a format given as "for the weekly numbers: ..."
     fact=1; stated=1
@@ -107,11 +143,11 @@ mode_prompt() {
   # The user says what they themselves prefer, dislike, avoid or cannot have ("I prefer written material over
   # videos", "I'm allergic to peanuts", "I never use the mouse"). Words that tie it to the task at hand ("this
   # one", "for now", "today", "I don't like that name") switch the cue off: that is a wish about one task.
-  if [[ $prompt =~ (^|[^a-z])i(.m|[[:space:]]+am)?[[:space:]]+((really|strongly|absolutely|firmly|generally|usually|normally|mostly|always|strictly|personally|just|also|much|definitely|have|do)[[:space:]]+)*(prefer|dislike|hate|loathe|detest|avoid|refuse|like|love|use|work|keep|read|write|review|can.?t[[:space:]]stand|cannot[[:space:]]stand|(not|don.?t|never|only|always)[[:space:]]+(like|enjoy|eat|drink|use|wear|watch|buy|read|play)|not[[:space:]]+(a[[:space:]]+fan|interested|comfortable)|allergic|vegan|vegetarian|([a-z-]+[[:space:]]+)?colou?r.?blind|dyslexic|(an?|no)[[:space:]]+([a-z]+[[:space:]]+)?(aversion|allergy|intolerance|phobia|fear|preference|interest|sensitivity|objection)|follow[[:space:]]+an?[[:space:]])([^a-z]|$) ]] \
-     && [[ ! $prompt =~ (^|[^a-z])(this[[:space:]]+(one|time|once|pr|report|file|change)|for[[:space:]]+(now|today|this[[:space:]]+(one|time|pr|report|task|ticket|file|change))|just[[:space:]]+(this[[:space:]]+)?once|today|right[[:space:]]+now|here)([^a-z]|$) ]] \
-     && [[ ! $prompt =~ (prefer|dislike|hate|like|love|enjoy|use|stand|avoid|read|write|review)[[:space:]]+(this|that|these|those|it|them)([^a-z]|$) ]] \
-     && [[ ! $prompt =~ (^|[^a-z])i[[:space:]]+keep[[:space:]]+(getting|seeing|hitting|having|running|it|this|them)([^a-z]|$) ]] \
-     && [[ ! $prompt =~ \?[[:space:]]*$ ]]; then
+  if says mine \
+     && ! says once \
+     && ! says it \
+     && ! says seeing \
+     && ! says asks; then
     own=1; stated=1
   fi
   # A standing instruction about how to work with the user: it opens with its condition ("if you're unsure ask
@@ -119,18 +155,13 @@ mode_prompt() {
   # it ("keep answers short", "use british spelling in docs and reports"), or it says what never to do unasked
   # ("don't touch files outside the repo without checking with me"). Measured on messages the patterns were not
   # written on, these were the statements the hook saw least often.
-  if [ "$own" = 0 ] && [[ ! $prompt =~ \?[[:space:]]*$ ]] \
-     && [[ $prompt =~ ^[[:space:]]*(please[[:space:]]+)?(if|when|whenever|before|after|every[[:space:]]+time|each[[:space:]]+time)[[:space:]]+(you|you.re|any|every|each|i[[:space:]]+ask)[[:space:]] \
-          || $prompt =~ (^|[^a-z])(keep|make)[[:space:]]+(your[[:space:]]+|the[[:space:]]+)?(answers|replies|responses|explanations|summaries|commit[[:space:]]+messages|pr[[:space:]]+descriptions|comments|tables|diffs|messages|reports)([^a-z]|$) \
-          || $prompt =~ don.?t[[:space:]].{1,60}[[:space:]]without[[:space:]]+(asking|checking|telling|my[[:space:]]) \
-          || $prompt =~ [[:space:]]in[[:space:]]+((all|every|my|our)[[:space:]]+)?(docs|reports|commits|commit[[:space:]]+messages|prs|pull[[:space:]]+requests|comments|answers|replies|summaries|tickets)([[:space:]]+and[[:space:]]+[a-z]+)?([[:space:]]+please)?[[:space:].!]*$ \
-          || $prompt =~ that.?s[[:space:]]+how[[:space:]]+(i|we)[[:space:]] \
-          || $prompt =~ (give|show|tell)[[:space:]]+me[[:space:]].{1,40}[[:space:]]first[[:space:],] ]] \
-     && [[ ! $prompt =~ (^|[^a-z])(this[[:space:]]+(one|time|once)|for[[:space:]]+(now|today)|just[[:space:]]+(this[[:space:]]+)?once|today|right[[:space:]]+now)([^a-z]|$) ]]; then
+  if [ "$own" = 0 ] && ! says asks \
+     && says how \
+     && ! says now; then
     own=2; stated=1
   fi
-  if [ "$stated" = 1 ] && [[ $prompt =~ \?[[:space:]]*$ ]] && [[ $prompt =~ ^[[:space:]]*(what|which|who|whose|where|when|why|how|is|are|was|were|does|do|did|should|can|could|would|will|have|has)[[:space:]] ]] \
-     && [[ ! $prompt =~ (^|[^a-z])(fyi|remember|note[[:space:]]that|from[[:space:]]now[[:space:]]on|going[[:space:]]forward|btw|by[[:space:]]the[[:space:]]way|for[[:space:]]the[[:space:]]record)([^a-z]|$) ]]; then
+  if [ "$stated" = 1 ] && says asks && [[ $prompt =~ ^[[:space:]]*(what|which|who|whose|where|when|why|how|is|are|was|were|does|do|did|should|can|could|would|will|have|has)[[:space:]] ]] \
+     && ! says fyi; then
     fact=0; stated=0; own=0
   fi
   # For experiments: the line for a standing instruction on every prompt, whatever its words.
@@ -146,23 +177,23 @@ mode_prompt() {
       # "the build is red again", "the db is under maintenance this afternoon", "dynatrace is showing a spike":
       # true now, not next week. Words that tie a statement to the moment switch the wide test off.
       local moment=0
-      [[ $prompt =~ (^|[^a-z])(again|today|tonight|tomorrow|yesterday|currently|right[[:space:]]+now|at[[:space:]]+the[[:space:]]+moment|just[[:space:]]+now|this[[:space:]]+(morning|afternoon|evening|week|sprint)|brb|about[[:space:]]+to|(is|are|am|i.m|it.s|that.s|there.s|we.re|they.re|you.re)[[:space:]]+(still[[:space:]]+)?[a-z]+ing)([^a-z]|$) ]] && moment=1
+      says moment && moment=1
       # "release notes are for customers", "test fixtures are kept in tests/data": the first word could be an
       # instruction, but a noun phrase followed by is/are/has is a statement
-      if [ "$moment" = 0 ] && [[ ! $prompt =~ \?[[:space:]]*$ ]] && [[ $prompt =~ ${lead}[a-z0-9-]+[[:space:]]+[a-z0-9-]+([[:space:]]+[a-z0-9-]+)?[[:space:]]+(is|are|was|were|has|have|isn.?t|aren.?t|starts?|ends?|needs?|goes|runs|happens?|gets?|means?|owns?|must)[[:space:]] ]] \
+      if [ "$moment" = 0 ] && ! says asks && [[ $prompt =~ ${lead}[a-z0-9-]+[[:space:]]+[a-z0-9-]+([[:space:]]+[a-z0-9-]+)?[[:space:]]+(is|are|was|were|has|have|isn.?t|aren.?t|starts?|ends?|needs?|goes|runs|happens?|gets?|means?|owns?|must)[[:space:]] ]] \
          && [[ ! $prompt =~ ${lead}(what|which|who|whose|where|when|why|how|is|are|was|were|does|do|did|should|can|could|would|will|have|has)[[:space:]] ]] \
          && [[ ! $prompt =~ ${lead}[a-z-]+[[:space:]]+(the|a|an|that|if|whether|it|this|these|those|my|our|your|all|every|each|for|to|in|on|up|out|me|us|them|what|which|how|why|where|when)[[:space:]] ]]; then
         fact=1; stated=1
       fi
-      if [ "$stated" = 0 ] && [ "$moment" = 0 ] && [[ ! $prompt =~ \?[[:space:]]*$ ]] \
+      if [ "$stated" = 0 ] && [ "$moment" = 0 ] && ! says asks \
          && [[ ! $prompt =~ ^[[:space:]]*((and|so|ok|okay|now|then|also|but|please|pls|just|hey|hi|thanks|great|good|nice|yes|no|sure)[,.![:space:]]+)*(what|which|who|whose|where|when|why|how|is|are|was|were|does|do|did|should|can|could|would|will|have|has|show|list|explain|tell|describe|read|print|summari[sz]e|find|search|look|compare|count|see|open|add|run|rerun|fix|write|rewrite|create|make|update|change|remove|delete|review|prepare|upgrade|check|scale|roll|deploy|leave|take|put|set|get|give|let|lets|let.s|format|rename|move|clean|test|build|install|bump|backfill|undo|forget|stop|pause|resume|save|start|use|try|help|go|close|commit|push|pull|merge|generate|convert|refactor|implement|debug|document|draft|translate|plan|estimate|sort|filter|group|calculate|compute|plot|export|import|load|migrate|rotate|renew|restart|kill|enable|disable|turn|switch|keep|drop|skip|ignore|revert|restore|apply|send|post|call|query|select|insert|ship|release|publish|hotfix|provision|onboard|verify|validate|lint|analy[sz]e|investigate|figure|work|continue|do|finish|redo|retry|wrap|split|extract|inline|replace|swap|bring|pick|choose|answer|reply|respond|i[[:space:]]+(need|want|would)|i.d[[:space:]]+like|we[[:space:]]+need[[:space:]]+to)([^a-z]|$) ]] \
-         && [[ $prompt =~ (^|[^a-z])(is|are|was|were|isn.?t|aren.?t|has|have|moved|goes|go|means?|expires?|owns?|belongs?|lives?|starts?|ends?|needs?|requires?|gets?|happens?|must|never|always|only)[[:space:]] ]]; then
+         && says state; then
         fact=1; stated=1
       fi
       # "we track p95 for latency", "we squash-merge every pull request": what the team does, said in the present
       # tense. "we need to ship", "we should", "we are behind" are about the moment or a plan.
-      if [ "$stated" = 0 ] && [ "$moment" = 0 ] && [[ ! $prompt =~ \?[[:space:]]*$ ]] && [[ $prompt =~ (^|[^a-z])we[[:space:]]+[a-z-]+[[:space:]] ]] \
-         && [[ ! $prompt =~ (^|[^a-z])we[[:space:]]+(need[[:space:]]+to|should|could|can|can.?t|will|won.?t|are|were|was|had|just|got|still|might|may|did|didn.?t|have|haven.?t|also|then|now)[[:space:]] ]]; then
+      if [ "$stated" = 0 ] && [ "$moment" = 0 ] && ! says asks && says we \
+         && ! says weplan; then
         fact=1; stated=1
       fi
     fi
@@ -171,7 +202,7 @@ mode_prompt() {
   # staging"). The hook notes it itself, so Claude has nothing to do the first time; a second
   # request then finds the line and becomes a skill. Questions and statements are not noted.
   local words=() stem="" line2 f covered=0 known=0 flat
-  read -r -a words <<< "$prompt"
+  set -f; words=($prompt); set +f
   if [ "${#words[@]}" -le 10 ] && [[ ! $prompt =~ \?[[:space:]]*$ && ! $prompt =~ (^|[[:space:]])(so|because|notes?|skills?)([[:space:]:,.!]|$) && ! $prompt =~ (^|[[:space:]])--[a-z] ]] && [[ ! $prompt =~ [[:space:]](it|this|that|them)[[:space:].!?]*$ ]] && [[ $prompt =~ ^[[:space:]]*((please|pls|now|ok|okay|then|and|just|go|lets|let.?s|run|do|start|cut|make|create|prepare|a|an|the|new|another)[[:space:]]+){0,3}(release|deploy|deployment|ship|publish|roll[[:space:]-]?back|roll[[:space:]-]?out|hotfix|migrate|migration|bump|backport|cherry.?pick|rotate|provision|onboard|upgrade|promote|backfill|fail.?over|cut.?over|restore|back[[:space:]-]?up|renew|revoke|decommission|retire|archive|offboard|drain|scale|resync|reindex|rebuild|restart|redeploy|snapshot|purge|tear[[:space:]-]?down|spin[[:space:]-]?up|replay|reprocess|rebalance|cordon|uncordon)([[:space:]]|$) ]]; then
     proc=1
     stem="${BASH_REMATCH[3]}"; stem="${stem//[ -]/}"; stem="${stem:0:6}"
@@ -321,7 +352,7 @@ mode_prompt() {
     fi
   fi
   [ "$known" = 1 ] && again=1               # the same kind of procedure is already on the done-once list
-  [[ $prompt =~ (^|[^a-z])(again|same[[:space:]](as|for|thing|way)|as[[:space:]]before|like[[:space:]](last|before)|once[[:space:]]more|another[[:space:]]one|as[[:space:]]well|also[[:space:]]for|ditto|likewise)([^a-z]|$) || $prompt =~ [[:space:]]too[[:space:].!]*$ ]] && again=1
+  says again && again=1
   shopt -u nocasematch
 
   # Due dates: the hook moves them, Claude only writes the text.
@@ -518,68 +549,6 @@ mode_prompt() {
   return 0
 }
 
-told_touch() {  # told_touch PROMPT DIR -> TT: the told line that shares most words with the request (two at least), TTN: how many other lines do
-  # Runs on every request until it has spoken once in a session, so it must cost next to nothing: no git, no
-  # search of the repo, and the words of the told lines are kept in a small file (told.cache) that is rebuilt only
-  # when a notes file is newer than it or the set of notes files changed. The repo's own notes come first.
-  local prompt="$1" dir="$2" f line k n best=0 i sig="" cache="$SI/told.cache" fresh=1 first="" files=() raw=() low=()
-  TT=""; TTN=0
-  [ -n "$prompt" ] || return 0
-  local top="${dir%/}" up
-  up="$top"
-  while [ -n "$up" ] && [ ! -e "$up/.git" ]; do [[ $up == */* ]] || { up=""; break; }; up="${up%/*}"; done
-  [ -n "$up" ] && top="$up"
-  for f in "$top/CLAUDE.local.md" "$RULES"/*.md "$COLD"/*.md; do
-    [ -f "$f" ] || continue
-    case "${f##*/}" in self-improve-index.md|self-improve-state.md) continue ;; esac
-    files+=("$f"); sig+="$f|"
-  done
-  [ ${#files[@]} -gt 0 ] || return 0
-  if [ -f "$cache" ]; then
-    IFS= read -r first < "$cache" || true
-    [ "$first" = "$sig" ] || fresh=0
-    if [ $fresh = 1 ]; then for f in "${files[@]}"; do newer "$f" "$cache" && { fresh=0; break; }; done; fi
-  else fresh=0; fi
-  if [ $fresh = 0 ]; then
-    for f in "${files[@]}"; do
-      [ ${#raw[@]} -ge 120 ] && break
-      read_lines "$f"
-      [ ${#L[@]} -gt 0 ] || continue
-      [[ ${f##*/} == CLAUDE.local.md || ${L[0]} == *"$MARK"* ]] || continue
-      for line in "${L[@]}"; do
-        [[ $line =~ ^-\ (.*)\ \([0-9]{4}-[0-9]{2},\ told\ by\ user[^\)]*\)[[:space:]]*$ ]] || continue
-        [ ${#raw[@]} -ge 120 ] && break
-        raw+=("${BASH_REMATCH[1]}")
-      done
-    done
-    if [ ${#raw[@]} -gt 0 ]; then
-      if (( BASH_VERSINFO[0] >= 4 )); then for line in "${raw[@]}"; do low+=("${line,,}"); done
-      else while IFS= read -r line; do low+=("$line"); done < <(printf '%s\n' "${raw[@]}" | tr '[:upper:]' '[:lower:]'); fi
-    fi
-    W=("$sig")
-    for (( i = 0; i < ${#raw[@]}; i++ )); do
-      told_words "${low[$i]:-}" lc
-      [ ${#KW[@]} -ge 2 ] && W+=("${KW[*]}|${raw[$i]}")
-    done
-    mkdir -p "$SI" 2>/dev/null
-    write_file "$cache" 2>/dev/null || true
-  fi
-  [ -f "$cache" ] || return 0
-  shopt -s nocasematch
-  first=1
-  while IFS= read -r line || [ -n "$line" ]; do
-    if [ $first = 1 ]; then first=0; continue; fi
-    [[ $line == *"|"* ]] || continue
-    n=0
-    for k in ${line%%|*}; do [[ " $prompt" =~ [^[:alnum:]]$k ]] && n=$((n + 1)); done
-    [ $n -ge 2 ] || continue
-    TTN=$((TTN + 1))
-    [ $n -gt $best ] && { best=$n; TT="${line#*|}"; }
-  done < "$cache"
-  shopt -u nocasematch
-  [ -n "$TT" ] && TTN=$((TTN - 1))
-  return 0
-}
 # What Claude works out by itself is saved about half the time: once the task is done, the thing that cost a
 # failed attempt no longer looks like news. Three reminders, none of which the user sees unless a note results:
 #  1. at the first failed command of a turn, while Claude is still working (most gotchas cost exactly one);
