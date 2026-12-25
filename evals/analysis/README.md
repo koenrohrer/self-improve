@@ -1571,6 +1571,8 @@ Experiment 311 (`experiments/300-399/E311-is-a-repeat-still-a-skill.md`): With t
 
 Experiment 312 (`experiments/300-399/E312-second-sentence-again.md`): The second try of experiment 310, with a part in the line against saving what the task itself changes in the repo: Haiku 5.5 keeps 86 instead of 66 of 96 instructions that the hook does not notice today, and saves something from 1 instead of 0 of 96 messages with nothing to keep; passed, for a later version. It was compared with the release and not with the patch of 310, so what the new part does by itself is not shown.
 
+Experiment 315 (`experiments/300-399/E315-many-topics.md`): With more topics the hook names the right one a little less often: 1,004 of 1,600 with thirty, 953 with sixty, 866 with 180, by script. Where it names nothing with sixty, the right one is among the three nearest in 438 of 560.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

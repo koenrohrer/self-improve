@@ -15216,6 +15216,38 @@
    "readers_differ": 0,
    "started_again": 0,
    "decision": "passed; for a later version"
+  },
+  "E315": {
+   "question": "is the right note still named with many topics, and where is it lost",
+   "lookups_each": 1600,
+   "named_right": {
+    "30": 1004,
+    "60": 953,
+    "120": 884,
+    "180": 866
+   },
+   "named_nothing": {
+    "30": 555,
+    "60": 560,
+    "120": 564,
+    "180": 552
+   },
+   "of_those_among_three_nearest": {
+    "30": 473,
+    "60": 438,
+    "120": 388,
+    "180": 346
+   },
+   "ordinary_with_a_topic": {
+    "30": 85,
+    "60": 134,
+    "120": 228,
+    "180": 308
+   },
+   "decision": "nothing changed; naming the three nearest topics is put to the owner as experiment 316",
+   "plugin": "0.2.136",
+   "sessions": 0,
+   "turns": 0
   }
  }
 }
