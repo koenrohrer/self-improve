@@ -1301,6 +1301,12 @@ rc, out, err = tp.hook("session-start", transcript_path=str(odd / "abc.jsonl"));
 ok("own memory: with no folder under the repo's name, the one next to the transcript is used", AM in out, out)
 conds = [h.get("if") for g in HOOKS["PreToolUse"] for h in g["hooks"]]
 ok("hook config: the guard also watches Claude Code's own memory for Edit and Write", all(f"{x}(//**/.claude/projects/*/memory/**)" in conds for x in ("Edit", "Write")), str(conds))
+am = Box(); am.own_memory = True; (am.proj / ".claude").mkdir()
+for user, project, local, want in (("false", "true", None, "on"), ("true", "false", None, "off"), ("false", "true", "false", "off"), ("true", None, None, "on")):
+    for f, v in ((am.c / "settings.json", user), (am.proj / ".claude/settings.json", project), (am.proj / ".claude/settings.local.json", local)):
+        f.parent.mkdir(exist_ok=True); f.write_text(json.dumps({"autoMemoryEnabled": v == "true"} if v else {}))
+    rc, out, err = am.run("own-memory", str(am.proj)); ok(f"own memory: the settings file that is read last decides (user {user}, project {project}, local {local})", f"state: {want}\n" in out, out)
+rc, out, err = am.run("own-memory", str(am.proj), env={"CLAUDE_CODE_DISABLE_AUTO_MEMORY": "1"}); ok("own memory: the environment variable holds over a settings file that says true", "state: off\n" in out, out)
 # ---- two levels of steering (0.2.38)
 st = Box(); st.steer_auto = True; st.hook("session-start"); st.hook("prompt", prompt="hello")
 rc, out, err = st.hook("prompt", prompt="add a verbose flag to the cli")
@@ -1310,12 +1316,6 @@ ok("steer: a request that may state a fact still gets its line", out.startswith(
 rc, out, err = st.hook("prompt", prompt="/self-improve:home")
 ok("steer: a request to the plugin still gets its line", out.startswith("self-improve: this request is addressed to the plugin"), out)
 st.write("self-improve/settings.md", "mode: auto\nsteer: full\n")
-am = Box(); am.own_memory = True; (am.proj / ".claude").mkdir()
-for user, project, local, want in (("false", "true", None, "on"), ("true", "false", None, "off"), ("false", "true", "false", "off"), ("true", None, None, "on")):
-    for f, v in ((am.c / "settings.json", user), (am.proj / ".claude/settings.json", project), (am.proj / ".claude/settings.local.json", local)):
-        f.parent.mkdir(exist_ok=True); f.write_text(json.dumps({"autoMemoryEnabled": v == "true"} if v else {}))
-    rc, out, err = am.run("own-memory", str(am.proj)); ok(f"own memory: the settings file that is read last decides (user {user}, project {project}, local {local})", f"state: {want}\n" in out, out)
-rc, out, err = am.run("own-memory", str(am.proj), env={"CLAUDE_CODE_DISABLE_AUTO_MEMORY": "1"}); ok("own memory: the environment variable holds over a settings file that says true", "state: off\n" in out, out)
 rc, out, err = st.hook("prompt", prompt="why is the build slow today")
 ok("steer: full brings the line back on every prompt", out.startswith(QUIET) and "fuller rules" not in out, out)
 st.write("self-improve/settings.md", "mode: auto\nsteer: banana\n")
@@ -1982,6 +1982,12 @@ ok("repo on with a real folder: that folder is on again", rc == 0 and out.starts
 rs.write("self-improve/settings.md", "mode: auto\nno_save: e02\n")
 rc, out, err = rs.hook("prompt", prompt="fyi we use pnpm here")
 ok("a line an older version wrote with a session id switches nothing off", out.startswith(MAYBE), out)
+rs.write("self-improve/settings.md", f"mode: auto\nno_save: {rs.root}\nno_save: {rs.proj}\n")
+for how in ("the repo's own line goes and", "nothing changes and"):
+    rc, out, err = rs.run("repo-on", str(rs.proj)); ok(f"repo on below a folder that is switched off: {how} it says that saving is still off, and where", rc == 0 and out.startswith(f"Saving is still off in this repo ({rs.proj}): it is switched off for {rs.root},") and rs.read("self-improve/settings.md") == f"mode: auto\nno_save: {rs.root}\n", out)
+rc, out, err = rs.run("status", "sess-1", str(rs.proj)); ok("and the status view says the same", "saving: off in this repo" in out, out)
+rc, out, err = rs.run("repo-on", str(rs.root)); ok("the folder it names can be switched on again", out.startswith("Saving is back on") and "no_save" not in rs.read("self-improve/settings.md"), out)
+rc, out, err = rs.run("repo-on", str(rs.proj)); ok("repo on where nothing is off still says so", out == f"Saving was not off in this repo ({rs.proj}).\n", out)
 
 # ---------- a message of several sentences that may state a fact (0.2.85, experiments 104 and 105) ----------
 CLAUSE = "; the message has several sentences, so go through them one by one and save every part that will still hold next time (an order, a format, a place, a name), not only the first, and no part that only describes what you were handed for this one task (the time zone or units of these notes, how this file is laid out, who this piece is for)"
