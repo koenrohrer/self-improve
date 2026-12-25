@@ -44,6 +44,9 @@ b = Box().ran(*RUN).draft(GOOD); o = b.run(); ok("it asks for the inputs' values
 b = Box(worktree=True).ran(*RUN).draft(GOOD); was = b.state(); o = b.run(*W); ok("from a worktree the tag and the commit stay in the copy", o.startswith("Saved:") and b.state() == was and "v1.2.0" not in was, o + b.err + b.state())
 def broken(name, steps, *words, **k):
     ran = k.pop("ran", RUN); b = Box().ran(*ran).draft(steps, **k); was = b.state(); o = b.run(*W); ok("broken: " + name, o.startswith("Broken:") and all(w in o for w in words) and not b.kept() and b.state() == was and not b.left(), o + b.err)
+for how, end in (("ended by the system", "kill -9 $BASHPID"), ("ended without a word", "exit 0"), ("ended by a fault of its own", "exit 1")):      # row 75: once nothing at all came back on Windows
+    b = Box().ran(*RUN).draft(GOOD); plug = b.root / "plug"; shutil.copytree(SI.parent.parent, plug); f = plug / "hooks/lib/try.sh"; f.write_bytes(f.read_bytes().replace(b"\ntry_run() {", b"\ntry_run() { " + end.encode() + b"; ", 1))
+    o = b.run(*W, si=plug / "hooks/si.sh", env={"CLAUDE_PLUGIN_ROOT": plug.as_posix()}); ok("a trial that is " + how + " says that it was cut off", o.startswith("Not finished: the trial was cut off") and not b.kept(), o + b.err)
 broken("a misspelt target is not what was run", GOOD[:4] + ["Check: `make chekc`"], "step 5 is not what worked", 'What worked was "make check"')
 broken("a step that fails in a fresh copy", [GOOD[1], "Then run `cat dist/app-1.1.0.txt`"], "step 2", "ended with 1")
 broken("steps in the wrong order", ["Then run `cat dist/app-<version>.txt`", GOOD[1]], "step 1")

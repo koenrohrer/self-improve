@@ -553,7 +553,9 @@ case "${1:-}" in
   status)        mode_status "${2:-}" "${3:-}" ;;
   pause)         mode_pause paused "${2:-}" ;;
   resume)        mode_pause resumed "${2:-}" ;;
-  try-skill)     shift; mode_try_skill "$@"; exit $? ;;
+  try-skill)     shift; ( mode_try_skill "$@"; exit $(($? + 40)) ); RC=$?      # 40 and more: it came to its end. Anything else, a quiet one too, is a trial that was cut off
+                 case $RC in 4[0-2]) exit $((RC - 40)) ;; esac
+                 echo "Not finished: the trial was cut off (code $RC), which says nothing about the skill. Run the same command once more, without --next. If it is cut off again, do not keep the skill, and tell the user in one line."; exit 1 ;;
   repo-off)      mode_repo off "${2:-}" ;;
   repo-on)       mode_repo on "${2:-}" ;;
   repo-notes)    mode_repo_notes "${2:-}" ;;

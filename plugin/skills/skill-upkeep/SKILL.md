@@ -77,6 +77,7 @@ Do not add, reword or mention these lines. If the user asks you to note a workfl
    It runs the commands in a throwaway copy of the project and moves the draft to `~/.claude/skills/<name>/` when they work. It runs only what worked in this session, and nothing that reaches out of the copy (network, deploy, push, delete); the skill then says which steps were not tried. Do what it answers:
    - `Step N is yours`: make that step's change in the copy it names and nowhere else, then run the same command with `--next`.
    - `Broken`: correct the draft by what worked in this session and run it again. After the third time stop, and tell the user in one line that the skill was not kept and why. Never put a skill in place by hand instead.
+   - `Not finished`, or no answer at all: the trial was cut off, which says nothing about the skill. Run the same command once more, without `--next`. If it happens again, the skill is not kept; tell the user in one line.
    - `Proposed` (ask mode): show the full text and wait. After the user's OK run the same command with `--ok`.
 7. Remove the workflow's line from the done-once list. That is bookkeeping: do not mention the list or the line in the reply.
 8. End the reply with the `Saved: new skill <name> -> <path>` line the script printed, and one line on the steps it did not try, if any. The log is written already. If you add a reason, say "you have asked for this before"; the first time may have been in another session.
