@@ -61,3 +61,13 @@ try_alike() {  # try_alike STEP: has the session run STEP in another form, as FO
   for r in "${FORMS[@]+"${FORMS[@]}"}"; do [[ $r =~ ^$p$ ]] && return 0; done
   return 1
 }
+
+# A word in a commit's message is no program: git commit -m "oncall: open W50" starts no "open". But a later command can read a message back and
+# run it (git log -1 --format=%s | sh). So the copy never gets such a message: the commit is run with one of the script's own, and only when the
+# list of what reaches out finds nothing in the very command that is run then.
+try_calm() {  # try_calm COMMAND -> CALM: the command with "a-message" in place of each message that is a plain text; fails when it has none
+  local TEXTS c k text='("[^"$`\\]*"|'"'[^']*'"')' to='git +commit [^;&|"'"'"'`$[:cntrl:]]*(-[aqs]*m|--message)[[:space:]=]*'
+  try_texts "$1"; c="$TEXTS"; CALM=""
+  while [[ $c =~ $to$text ]]; do k="${BASH_REMATCH[0]%"${BASH_REMATCH[2]}"}"; c="${c%%"${BASH_REMATCH[0]}"*}${k}a-message${c#*"${BASH_REMATCH[0]}"}"; CALM="$c"; done
+  [ -n "$CALM" ]
+}
