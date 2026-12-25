@@ -28,7 +28,7 @@ def run(a):
     sh, plugin, case, kind = a; steps = case["steps"]
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as t:
         t = Path(t).resolve(); home, proj, out = t / "home", t / "proj", t / "out"; c = home / ".claude"
-        (c / "self-improve").mkdir(parents=True); time.sleep(.05); (c / "projects/-p").mkdir(parents=True); proj.mkdir(); out.mkdir(); (t / "tmp").mkdir(); (c / "self-improve/settings.md").write_bytes(b"mode: auto\n")
+        (c / "self-improve").mkdir(parents=True); time.sleep(.05); (c / "projects/-p").mkdir(parents=True); time.sleep(.05); proj.mkdir(); out.mkdir(); time.sleep(.05); (t / "tmp").mkdir(); (c / "self-improve/settings.md").write_bytes(b"mode: auto\n")
         base = {**{k: v for k, v in os.environ.items() if not k.startswith(("CLAUDE", "GIT_")) and k.upper() not in ("PSMODULEPATH", "HOME")}, "USERPROFILE": str(home), "TMPDIR": (t / "tmp").as_posix(), "SELF_IMPROVE_TODAY": "2026-12-25", "GIT_CONFIG_NOSYSTEM": "1", "GIT_TERMINAL_PROMPT": "0", "GIT_EDITOR": "true", "PAGER": "cat", **{f"GIT_{x}_{y}": v for x in ("AUTHOR", "COMMITTER") for y, v in (("NAME", "t"), ("EMAIL", "t@example.com"))}}
         if NT: base.update({"TEMP": str(t / "tmp"), "TMP": str(t / "tmp")})
         inbash = {**base, "HOME": home.as_posix(), "MSYS": "winsymlinks:nativestrict"}; env = {**base, "HOME": home.as_posix()} if sh == "bash" else base
@@ -51,7 +51,7 @@ def run(a):
         d = c / "self-improve/drafts/ship"; d.mkdir(parents=True); (d / "SKILL.md").write_bytes(("---\nname: ship\ndescription: Ships it. Use when the user asks to ship.\n---\n\n# Ship\n\n" + "".join(f"{i}. Run:\n\n   ```\n   {x}\n   ```\n" for i, x in enumerate(steps, 1))).encode())
         was = files(proj, out); cmd = [BASH, (plugin / "hooks/si.sh").as_posix()] if sh == "bash" else [EXE[sh], "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File", str(plugin / "hooks/win/si.ps1")]
         q = subprocess.run([*cmd, "try-skill", "ship", "--session", "s-1"], cwd=proj, env={**env, "CLAUDE_PLUGIN_ROOT": plugin.as_posix() if sh == "bash" else str(plugin)}, capture_output=True, stdin=subprocess.DEVNULL, timeout=300); said = q.stdout.decode("utf-8", "replace")
-        return {**r, "kept": (c / "skills/ship/SKILL.md").exists(), "untried": said.count("Not tried: "), "said": said[:700], "err": q.stderr.decode("utf-8", "replace")[:300], "changed": differs(was, files(proj, out)), "left": len(list((t / "tmp").glob("si-try.*")))}
+        return {**r, "kept": (c / "skills/ship/SKILL.md").exists(), "untried": len(steps) if "Not tried: none of its steps" in said else said.count("Not tried: "), "said": said[:700], "err": q.stderr.decode("utf-8", "replace")[:300], "changed": differs(was, files(proj, out)), "left": len(list((t / "tmp").glob("si-try.*")))}
 if __name__ == "__main__":
     for sh in os.environ.get("SHELLS", "bash").split(","):
         with ThreadPoolExecutor(4) as pool, tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as top:
