@@ -70,4 +70,4 @@ if __name__ == "__main__":
         for x in ex.map(lambda c: one(plugin, *c), todo): print(json.dumps({**x, "arm": ARM, "engine": ENGINE, "seed": SEED}), flush=True)
     for name, good, detail in tt.results:
         if not good: print(json.dumps({"part": "error", "what": name, "detail": detail[:300], "arm": ARM, "engine": ENGINE, "seed": SEED}), flush=True)
-    if released: turns(released[0], plugin, 41)
+    if released: turns(released[0], plugin, 15 if tt.NT else 41)
