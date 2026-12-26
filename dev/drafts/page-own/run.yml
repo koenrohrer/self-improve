@@ -1,0 +1,19 @@
+  e358:
+    strategy:
+      fail-fast: false
+      matrix: {os: [ubuntu-26.04, macos-15, windows-2025], seed: [9551, 9552, 9553]}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    env: {PYTHONUTF8: "1", SEED: "${{ matrix.seed }}", FORMS: "forms-count.json"}
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
+      - shell: bash
+        run: |
+          mkdir ../r ../v
+          git archive -o ../r.tar c6e526a1 plugin
+          git archive -o ../v.tar 3787c7a1 plugin
+          tar -xf ../r.tar -C ../r
+          tar -xf ../v.tar -C ../v
+          test -f ../r/plugin/hooks/si.sh -a -f ../v/plugin/hooks/si.sh
+          ${{ matrix.os == 'windows-2025' && 'python' || 'python3' }} -B dev/drafts/page-own/probe.py ../r/plugin ../v/plugin

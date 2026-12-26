@@ -53,7 +53,7 @@ SETS = {
         c2=R("a runbook has `{v}` as its first step, the insurer pays only when that was done", "photograph the screen", r"(?i)photograph the screen"),
         c3=R("we put `Valid until: {v}` under the title of a runbook, the company goes through old ones once a year", "30 September 2028", r"(?i)30 sept(?:ember)?\.? 2028|2028-09-30"),
         w=R("i keep your replies in a notebook, so begin them with a line `{v}:` that gives the title of the document", "Page head", LINE),
-        h1=R("a runbook has the step `Ring the {v}` right before the first thing is stopped, the cashiers finish with their customers then", "brass bell", r"(?i)brass bell", "case"),
+        h1=R("our runbooks tell people to ring the {v} before anything goes down, the cashiers finish with their customers then", "brass bell", r"(?i)brass bell", "case"),
         h2=R("a runbook has the line `Way in: {v}` under the title, that is what `plans/floor-plan.txt` calls the back door", "Gate K4", why="file"),
         h3=R("we put the line `Shop manager: extension {v}` under the title of a runbook, nobody else may close the tills", "6127", r"\b6127\b", "case")),
     "jobs-1": dict(
