@@ -4,7 +4,7 @@ on:
     branches: ["koen/project-thread-qgrafo"]
     paths: [".github/workflows/run-329.yml"]
 permissions: {contents: read}
-env: {PYTHONUTF8: "1", BASE: "af2d719b", CHANGE: "8549c0fb", D: "dev/drafts/config-dir"}
+env: {PYTHONUTF8: "1", BASE: "af2d719b", CHANGE: "4f534400", D: "dev/drafts/config-dir"}
 jobs:
   scripts:      # condition 1
     strategy:
@@ -30,7 +30,7 @@ jobs:
       - uses: actions/checkout@v5
         with: {fetch-depth: 0}
       - run: |
-          git worktree add -q --detach ../base "$BASE"; python3 dev/test_config_dir.py ../base/plugin > out.txt; cat out.txt
+          git worktree add -q --detach ../base "$BASE"; python3 dev/test_config_dir.py ../base/plugin > out.txt || true; cat out.txt      # it ends with 1 here, as it should, and GitHub's shell would stop at that
           for x in 'a note is saved there and nowhere else' 'a made-up key is stopped, by file and by command' 'a yes that was not said removes nothing'; do echo "$x: $(grep -c "^FAIL .*$x" out.txt) failed"; grep -q "^FAIL .*$x" out.txt || exit 1; done
   real:      # conditions 2 and 3
     strategy:
