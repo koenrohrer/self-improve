@@ -288,7 +288,6 @@ function Own-Edit([string]$json) {      # the reason to refuse the call in the h
     if ($dir) {
       $files += "$dir/CLAUDE.local.md"; $top = $dir.TrimEnd('/'); while ($top -and -not (Test-Path -LiteralPath "$top/.git")) { $k = $top.LastIndexOf('/'); $top = if ($k -gt 0) { $top.Substring(0, $k) } }
       if ($top -and $top -ne $dir.TrimEnd('/')) { $files += "$top/CLAUDE.local.md" }
-      if ($top -and [IO.File]::Exists("$top/.git") -and [IO.File]::ReadAllText("$top/.git").Replace('\', '/') -match '^gitdir: (.+?)/\.git/worktrees/') { $files += "$($Matches[1])/CLAUDE.local.md" }      # a worktree's repo notes lie in the main folder: Get-RepoFile
     }
   } else {
     $files = @((& $at $json 'file_path').Replace('\\', '/'))
