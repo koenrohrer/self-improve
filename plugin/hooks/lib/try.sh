@@ -9,7 +9,7 @@
 #     in it. The kept skill says so. On a Mac, and on Linux with bwrap, the system also keeps the steps from the network and other folders.
 #   - A step without a command is the session's: it does it in the copy and goes on with --next.
 SP=$' \t\n\r\v\f'      # the blanks in a pattern that reads a word up to its end. Not [:space:]: with no language set, =~ in Git Bash takes the byte A0 for one, and many letters end in it
-TRY_OUT='(^|[^A-Za-z0-9_.-])(curl|wget|ssh|scp|sftp|rsync|ftp|telnet|nc|gh|glab|aws|az|gcloud|gsutil|kubectl|helm|terraform|tofu|pulumi|ansible(-playbook)?|docker|podman|vercel|netlify|heroku|fly|flyctl|firebase|supabase|psql|mysql|mongo(sh)?|redis-cli|mail|sendmail|osascript|open|xdg-open|sudo|su|doas|brew|apt|apt-get|dnf|yum|choco|winget|crontab|launchctl|systemctl|kill|killall|pkill|shutdown|reboot|shred|unlink|twine)([[:space:]]|$)|(requests\.(get|post|put|delete)|urllib|urlopen|fetch\(|http\.client|socket\.|Invoke-(WebRequest|RestMethod))|[a-z]+://|(^|[^A-Za-z0-9_.-])git[[:space:]]+([^;&|]*[[:space:]])?(push|fetch|pull|clone|ls-remote|submodule|send-email|clean|gc)([^A-Za-z0-9_-]|$)|(^|[^A-Za-z0-9_.-])(npm|pnpm|yarn|pip3?|uv|cargo|gem|poetry|bundle|composer|go|dotnet|mvn|gradle)[[:space:]]+([^;&|]*[[:space:]])?(install|i|ci|add|publish|login|update|upgrade|get|deploy|sync|restore)([^A-Za-z0-9_-]|$)'
+TRY_OUT='(^|[^A-Za-z0-9_.-])(curl|wget|ssh|scp|sftp|rsync|ftp|telnet|nc|gh|glab|aws|az|gcloud|gsutil|kubectl|helm|terraform|tofu|pulumi|ansible(-playbook)?|docker|podman|vercel|netlify|heroku|fly|flyctl|firebase|supabase|psql|mysql|mongo(sh)?|redis-cli|mail|sendmail|osascript|open|xdg-open|sudo|su|doas|brew|apt|apt-get|dnf|yum|choco|winget|crontab|launchctl|systemctl|kill|killall|pkill|shutdown|reboot|shred|unlink|twine|pbcopy|pbpaste|mdls|mdfind|simctl|networksetup|systemsetup|scutil|tmutil|pmset|diskutil|hdiutil|dscl|gsettings|dconf|notify-send|busctl|dbus-send|gdbus|secret-tool|xclip|xsel|wl-copy|wl-paste|tmux)([[:space:]]|$)|(^|[^A-Za-z0-9_.-])(defaults[[:space:]]+(-[a-zA-Z]+[[:space:]]+)*(read|read-type|write|rename|delete|import|export|domains|find)|security[[:space:]]+[a-z]+-[a-z-]+|shortcuts[[:space:]]+(run|list|view|sign))([[:space:]]|$)|(requests\.(get|post|put|delete)|urllib|urlopen|fetch\(|http\.client|socket\.|Invoke-(WebRequest|RestMethod))|[a-z]+://|(^|[^A-Za-z0-9_.-])git[[:space:]]+([^;&|]*[[:space:]])?(push|fetch|pull|clone|ls-remote|submodule|send-email|clean|gc)([^A-Za-z0-9_-]|$)|(^|[^A-Za-z0-9_.-])(npm|pnpm|yarn|pip3?|uv|cargo|gem|poetry|bundle|composer|go|dotnet|mvn|gradle)[[:space:]]+([^;&|]*[[:space:]])?(install|i|ci|add|publish|login|update|upgrade|get|deploy|sync|restore)([^A-Za-z0-9_-]|$)'
 TRY_WORD='(^|[^A-Za-z0-9])(deploy|publish|push|upload|delete|destroy|drop|purge|wipe|notify|send|rm|rmdir|prod|production)([^A-Za-z0-9]|$)|--hard|-delete|branch[[:space:]]+-[dD]|tag[[:space:]]+-d'      # in the step itself; in a script "delete" is often only a word
 TRY_RM='(^|[^A-Za-z0-9_.-])(rm|rmdir|rmtree|mv|cp)[^;&|]*(['"$SP"'(]["'"'"']?(/|~|\$)|\.\.)'      # in a script: only what may lie elsewhere
 TRY_LOOK='^(git (status|log|diff|show|describe|rev-parse|ls-files)|ls|cat|head|tail|wc|grep|test|pwd)( +([A-Za-z0-9_./:@^~=%#*{},+-]+|"[^"$`\\]*"|'"'[^']*'"'))*$'      # commands that only read, in plain words
@@ -220,6 +220,10 @@ try_out() {  # try_out COMMAND: does it reach out of the copy, itself or through
   done
   return 1
 }
+try_place() {  # try_place NEW OLD...: in the lines L, the skill's own folder as Claude Code has it, when CLAUDE_CONFIG_DIR names another one than ~/.claude
+  local i a o was to="$1"; shift; [ -n "$OLD" ] || return 0
+  for was in "$@"; do for i in "${!L[@]}"; do a="${L[$i]}"; o=""; while [[ $a == *"$was"* ]]; do o+="${a%%"$was"*}$to"; a="${a#*"$was"}"; done; L[$i]="$o$a"; done; done
+}
 try_private() {  # try_private DIR: is DIR the home folder, .claude or the folder CLAUDE_CONFIG_DIR names, does it hold one of them, or lie in one of the last two? Asked of the disk, so that a link, a short name or other capitals change nothing
   local d p t c
   WHY="this folder is your home folder, holds it, or belongs to ~/.claude, and those are never copied"
@@ -321,21 +325,41 @@ try_copy() {  # makes TRY_DIR/copy, the project as it stands, and TRY_DIR/home w
   chmod -R u+rwX "$TRY_DIR/copy" 2>/dev/null      # a read-only folder in it could not be deleted afterwards
   try_links      # before git is used here: .git, or its config, can be such a link
   if [ -d "$TRY_DIR/copy/.git" ]; then      # in the sandbox too: its files can name the real ones, and git starts programs that its settings name
-    "${BOX[@]}" git --git-dir="$TRY_DIR/copy/.git" config --unset-all core.worktree 2>/dev/null; "${BOX[@]}" git --git-dir="$TRY_DIR/copy/.git" config core.hooksPath /dev/null 2>/dev/null; "${BOX[@]}" git --git-dir="$TRY_DIR/copy/.git" config core.bare false 2>/dev/null
+    # core.worktree can name the real folder; what was left out of the copy is not deleted; and no remote is left
+    try_in bash -c 'cd "$1" || exit; g() { git --git-dir=.git "$@"; }
+      g config --unset-all core.worktree; g config core.hooksPath /dev/null; g config core.bare false
+      [ -f .git/index ] || git reset -q --mixed
+      [ ! -s "$2" ] || git ls-files -z -d | git update-index -z --skip-worktree --stdin
+      g remote | while IFS= read -r r; do g config --replace-all "remote.$r.url" none:; g config --unset-all "remote.$r.pushurl"; done' bash "$TRY_DIR/copy" "$TRY_DIR/rest" > /dev/null 2>&1
     [ "$(cd "$TRY_DIR/copy" && git rev-parse --absolute-git-dir 2>/dev/null)" -ef "$TRY_DIR/copy/.git" ] || { WHY="its git folder could not be copied"; return 1; }
-    [ -f "$TRY_DIR/copy/.git/index" ] || "${BOX[@]}" git -C "$TRY_DIR/copy" reset -q --mixed 2>/dev/null
-    [ ! -s "$TRY_DIR/rest" ] || "${BOX[@]}" git -C "$TRY_DIR/copy" ls-files -z -d 2>/dev/null | "${BOX[@]}" git -C "$TRY_DIR/copy" update-index -z --skip-worktree --stdin 2>/dev/null      # what was left out is not deleted
-    while IFS= read -r r; do [ -z "$r" ] || { "${BOX[@]}" git --git-dir="$TRY_DIR/copy/.git" config --replace-all "remote.$r.url" none: 2>/dev/null; "${BOX[@]}" git --git-dir="$TRY_DIR/copy/.git" config --unset-all "remote.$r.pushurl" 2>/dev/null; }; done < <("${BOX[@]}" git --git-dir="$TRY_DIR/copy/.git" remote 2>/dev/null)
   fi
   cp -R "$DRAFT" "$TRY_DIR/home/.claude/skills/$NAME" && TRY_CWD="$TRY_DIR/copy"
 }
 # A step runs only in a sandbox. Without one, looking a command through does not hold it: git's own files, a link, PATH or a file that a script reads can lead back to the real project (experiment 323)
 NOBOX="there is no sandbox here, and without one they could reach the real project"
+# On a Mac the settings, the clipboard, the volume or an app are changed by other programs of the system, which no rule for files holds: a step may talk to none of them but those that say who the user is, keep the log and check a certificate
+TRY_MACH='(deny appleevent-send)(deny lsopen)(deny mach-lookup)(allow mach-lookup (global-name "com.apple.system.opendirectoryd.libinfo") (global-name "com.apple.system.opendirectoryd.membership") (global-name "com.apple.system.logger") (global-name "com.apple.logd") (global-name "com.apple.system.notification_center") (global-name "com.apple.trustd.agent"))'
+try_socks() {  # SOCK = for bwrap: nothing stands where a program of this system listens, such as Docker or the message bus. Looked up right before each start, because they come and go
+  local s l=(); SOCK=(); [ "${BOX[0]:-}" = bwrap ] || return 0      # a Mac's rule against the network holds sockets too
+  while IFS= read -r s; do [ -S "$s" ] && [[ $s != "$TRY_DIR/"* ]] && l+=("$s"); done < <(find /run -maxdepth 4 -type s 2>/dev/null; find /tmp -maxdepth 2 -type s 2>/dev/null; sed -n 's/^\([^ ]* *\)\{7\}\//\//p' /proc/net/unix 2>/dev/null)
+  [ "${#l[@]}" -gt 0 ] || return 0
+  while IFS= read -r s; do SOCK+=(--ro-bind /dev/null "$s"); done < <(realpath "${l[@]}" 2>/dev/null | LC_ALL=C sort -u)
+  [ "${#SOCK[@]}" -gt 0 ]      # some are there and cannot be named: no sandbox
+}
+try_in() {  # try_in COMMAND: one of the script's own, held like a step. A socket that went away meanwhile keeps bwrap from starting; then it is looked up again
+  local SOCK n rc on="$TRY_DIR/tmp/.si-on"
+  for n in 1 2 3 4 5 6; do
+    rm -f "$on" 2>/dev/null; try_socks || return 1
+    "${BOX[@]}" "${SOCK[@]+"${SOCK[@]}"}" bash -c ': > "$0"; exec "$@"' "$on" "$@"; rc=$?
+    [ -e "$on" ] && { rm -f "$on"; return "$rc"; }
+  done
+  return 1
+}
 try_box() {  # BOX = what keeps a step from the network and from every folder but the copy; empty where the system has none, or one that does not start or does not hold
   BOX=()
-  if [ -x /usr/bin/sandbox-exec ]; then BOX=(/usr/bin/sandbox-exec -p "(version 1)(allow default)(deny network*)(deny file-write*)(allow file-write* (subpath \"$TRY_DIR/copy\") (subpath \"$TRY_DIR/home\") (subpath \"$TRY_DIR/tmp\") (subpath \"/dev\"))")
+  if [ -x /usr/bin/sandbox-exec ]; then BOX=(/usr/bin/sandbox-exec -p "(version 1)(allow default)(deny network*)(deny file-write*)(allow file-write* (subpath \"$TRY_DIR/copy\") (subpath \"$TRY_DIR/home\") (subpath \"$TRY_DIR/tmp\") (subpath \"/dev\"))$TRY_MACH")
   elif command -v bwrap > /dev/null 2>&1; then BOX=(bwrap --ro-bind / / --dev /dev --proc /proc --bind "$TRY_DIR/copy" "$TRY_DIR/copy" --bind "$TRY_DIR/home" "$TRY_DIR/home" --bind "$TRY_DIR/tmp" "$TRY_DIR/tmp" --unshare-net --die-with-parent); fi
-  [ "${#BOX[@]}" = 0 ] || "${BOX[@]}" true > /dev/null 2>&1 || BOX=()
+  [ "${#BOX[@]}" = 0 ] || try_in true > /dev/null 2>&1 || BOX=()
   # one that starts and holds nothing is none: what it should keep a step from writing is there
   if [ "${#BOX[@]}" -gt 0 ]; then rm -f "$TRY_DIR/held"; "${BOX[@]}" sh -c ': > "$1"' sh "$TRY_DIR/held" > /dev/null 2>&1; [ ! -e "$TRY_DIR/held" ] || BOX=(); fi
   [ -s "$TRY_DIR/rest" ] || return 0
@@ -359,23 +383,30 @@ try_unboxed() {  # try_unboxed /proc/sys: no step ran, for want of a sandbox. On
 try_sum() { find "$DRAFT" -type f | LC_ALL=C sort | while IFS= read -r f; do printf '%s ' "${f#"$DRAFT"}"; git hash-object --no-filters "$f"; done | git hash-object --stdin; }      # one sum for every file of the draft and its name
 try_clean() { case "$1" in */si-try.??????) [ -d "$1" ] && rm -r "$1" < /dev/null 2>/dev/null ;; esac; return 0; }
 try_run() {  # try_run COMMAND -> RC, OUT (the last lines): in the copy, with a clean environment, nothing on stdin and TRY_SECS to finish
-  local e=() v p="$TRY_DIR/step" at="$TRY_DIR/tmp/.si-cwd"      # step.* lie where a boxed step cannot write; only the folder it ends in comes from inside
+  local SOCK n e=() v p="$TRY_DIR/step" at="$TRY_DIR/tmp/.si-cwd" on="$TRY_DIR/tmp/.si-on"      # step.* lie where a boxed step cannot write; only the folder it ends in comes from inside
   for v in PATH LANG LC_ALL SYSTEMROOT SystemRoot WINDIR COMSPEC PATHEXT MSYSTEM PROGRAMFILES JAVA_HOME; do [ -n "${!v:-}" ] && e+=("$v=${!v}"); done
   # tools that live in the real home folder are found there
   for v in PYENV_ROOT:.pyenv NVM_DIR:.nvm CARGO_HOME:.cargo RUSTUP_HOME:.rustup GOPATH:go ASDF_DATA_DIR:.asdf VOLTA_HOME:.volta RBENV_ROOT:.rbenv; do [ -d "$H/${v#*:}" ] && e+=("${v%%:*}=$H/${v#*:}"); done
   e+=("HOME=$TRY_DIR/home" "USERPROFILE=$TRY_DIR/home" "TMPDIR=$TRY_DIR/tmp" "TEMP=$TRY_DIR/tmp" "TMP=$TRY_DIR/tmp" TERM=dumb NO_COLOR=1 GIT_TERMINAL_PROMPT=0 GIT_ALLOW_PROTOCOL=none GIT_PAGER=cat PAGER=cat GIT_EDITOR=true EDITOR=true
       GIT_AUTHOR_NAME=try GIT_AUTHOR_EMAIL=try@example.com GIT_COMMITTER_NAME=try GIT_COMMITTER_EMAIL=try@example.com http_proxy=http://127.0.0.1:9 https_proxy=http://127.0.0.1:9 HTTP_PROXY=http://127.0.0.1:9 HTTPS_PROXY=http://127.0.0.1:9 ALL_PROXY=http://127.0.0.1:9)
   rm -f "$p.sh" "$p.out" "$at" 2>/dev/null                # a step may have put a link there
-  printf '%s\n' "$1" "si_rc=\$?; pwd > '$at'; exit \$si_rc" > "$p.sh"
-  { set -m
-  ( cd "$TRY_CWD" && exec env -i "${e[@]}" "${BOX[@]+"${BOX[@]}"}" bash "$p.sh" ) > "$p.out" 2>&1 < /dev/null &
-  set +m; } 2>/dev/null; try_wait $! "$TRY_SECS"
+  printf '%s\n' ": > '$on'" "$1" "si_rc=\$?; pwd > '$at'; exit \$si_rc" > "$p.sh"
+  for n in 1 2 3 4 5 6; do
+    rm -f "$on" 2>/dev/null; try_socks
+    { set -m
+    ( cd "$TRY_CWD" && exec env -i "${e[@]}" "${BOX[@]+"${BOX[@]}"}" "${SOCK[@]+"${SOCK[@]}"}" bash "$p.sh" ) > "$p.out" 2>&1 < /dev/null &
+    set +m; } 2>/dev/null; try_wait $! "$TRY_SECS"
+    # again when bwrap did not start, see try_in. A step that did start is never run twice
+    [ ! -e "$on" ] && [ "${BOX[0]:-}" = bwrap ] && [[ $(head -c 7 "$p.out" 2>/dev/null) == "bwrap: " ]] || break
+    RC=none
+  done
+  rm -f "$on" 2>/dev/null
   OUT="$(grep -v xcrun "$p.out" 2>/dev/null | tail -n 4 | cut -c1-300)"
   if [ -f "$at" ] && [ ! -L "$at" ]; then IFS= read -r v < "$at"; [[ $v/ == "$TRY_DIR/copy/"* && -d $v ]] && TRY_CWD="$v"; fi
 }
 try_excused() {  # after a step failed: was it only for want of what the copy does not have? WHY says what
   local v all; all="$(tail -c 20000 "$TRY_DIR/step.out" 2>/dev/null | grep -v xcrun)"
-  [[ $all =~ (Operation\ not\ permitted|Read-only\ file\ system|[Cc]ould\ not\ resolve|ENOTFOUND|ECONNREFUSED|Connection\ refused|127\.0\.0\.1:9|Network\ is\ unreachable|transport\ .none.\ not\ allowed) ]] && { WHY="it wanted something outside of the copy"; return 0; }
+  [[ $all =~ (Operation\ not\ permitted|Read-only\ file\ system|[Cc]ould\ not\ resolve|ENOTFOUND|ECONNREFUSED|Connection\ refused|127\.0\.0\.1:9|Network\ is\ unreachable|transport\ .none.\ not\ allowed|helper\ application|[Cc]onnection\ (invalid|interrupted)|XPC|com\.apple\.) ]] && { WHY="it wanted something outside of the copy"; return 0; }
   for v in $TRY_GONE; do [[ $all == *"$v"* ]] && { WHY="it needs $v, a link to another folder"; return 0; }; done
   while IFS= read -r v; do
     case "$v" in HOME|PATH|USER|LANG|TERM|PWD|OLDPWD|SHELL|SHLVL|LOGNAME|TMPDIR|TEMP|TMP|_|?|??) continue ;; esac
@@ -427,13 +458,13 @@ mode_try_skill() {  # try-skill NAME [--with input=value]... [--next] [--ok] [--
   [ -z "${CLAUDE_CODE_SESSION_ID:-}" ] || { clean_id "$CLAUDE_CODE_SESSION_ID"; sid="$ID"; }
   [[ $NAME =~ ^[a-z0-9][a-z0-9-]*$ ]] || { echo "Not tried: a skill's name has small letters, digits and hyphens only."; return 2; }
   DRAFT="$SI/drafts/$NAME"; state="$SI/drafts/.$NAME.try"
-  [ -f "$DRAFT/SKILL.md" ] || { echo "Not tried: write the draft to ~/.claude/self-improve/drafts/$NAME/SKILL.md first."; return 1; }
+  [ -f "$DRAFT/SKILL.md" ] || { echo "Not tried: write the draft to $SHOW/self-improve/drafts/$NAME/SKILL.md first."; return 1; }
   [ ! -e "$D/skills/$NAME" ] || { echo "Not tried: there is a skill $NAME already. Fix that one, or choose another name."; return 1; }
   note_off "$sid" "$HERE" "$asked" || return 0
   load_settings; setting mode auto; mode="$V"
   [ -z "$(find "$DRAFT" ! -type f ! -type d 2>/dev/null)" ] || { echo "Not tried: the draft has a link in it. Put the file itself there."; return 1; }
   sum="$(try_sum)"
-  read_lines "$DRAFT/SKILL.md"; try_steps
+  read_lines "$DRAFT/SKILL.md"; try_place "~/.claude/skills/$NAME/" "$SHOW/skills/$NAME/" "${SHOW// /\\ }/skills/$NAME/" "$D/skills/$NAME/"; try_steps      # in the copy the home folder has a .claude
   if [ "$okd" = 1 ] && [ -f "$state" ]; then              # tried before, shown, and agreed to
     try_read; [ "$at" = done ] && [ "$v" = "$sum" ] && { try_keep; return; }
     at=0; notes=()
@@ -504,6 +535,7 @@ mode_try_skill() {  # try-skill NAME [--with input=value]... [--next] [--ok] [--
       try_run "$a"
       case "$RC" in
         0) try_looks "$k" || changed=1 ;;
+        none) notes+=("step $((n + 1)), \`${k%%$'\n'*}\`: the sandbox did not start") ;;
         late) notes+=("step $((n + 1)), \`${k%%$'\n'*}\`: it was stopped after $TRY_SECS seconds") ;;
         *) if [ "$RC" = 1 ] && [ -z "$OUT" ] && [ "$changed" = 0 ] && try_looks "$k"; then :      # a look beforehand that found nothing
            elif [ "${#notes[@]}" -gt 0 ]; then notes+=("step $((n + 1)), \`${k%%$'\n'*}\`: it failed, and a step before it was not tried")
@@ -544,13 +576,15 @@ try_keep() {  # the draft becomes the skill, with a line for each step that was 
     joined=""; ! IFS= read -r -d '' -n 200001 joined < "$a" || { echo "Not saved: ${a#"$DRAFT/"} is too large, or no plain text, so it cannot be checked for secrets."; return 1; }
     try_clear "${a#"$DRAFT/"}" || return 1
   done < <(find "$DRAFT" -type f)
-  read_lines "$DRAFT/SKILL.md"; W=("${L[@]}")
+  read_lines "$DRAFT/SKILL.md"; try_place "${SHOW// /\\ }/skills/$NAME/" "~/.claude/skills/$NAME/"; W=("${L[@]}")
   if [ "${#notes[@]}" -gt 0 ]; then W+=("" "Not tried when this skill was made:"); for a in "${notes[@]}"; do W+=("- $a"); done; fi
   printf -v joined '%s\n' "${W[@]}"
   try_clear "the skill" || return 1
-  mkdir -p "$D/skills" && write_file "$DRAFT/SKILL.md" && mv "$DRAFT" "$D/skills/$NAME" || { echo "Not saved: ~/.claude/skills/$NAME could not be written."; return 1; }
-  rm "$state" 2>/dev/null; today; [ -f "$LOG" ] || : > "$LOG"; add_line "$LOG" "- $T new skill $NAME: tried in a copy, ${#notes[@]} commands not tried"
-  echo "Saved: new skill $NAME -> ~/.claude/skills/$NAME/SKILL.md"
+  mkdir -p "$D/skills" && write_file "$DRAFT/SKILL.md" && mv "$DRAFT" "$D/skills/$NAME" || { echo "Not saved: $SHOW/skills/$NAME could not be written."; return 1; }
+  a="tried in a copy, ${#notes[@]} commands not tried"
+  [ "${#notes[@]}" = 0 ] || case "${notes[${#notes[@]}-1]}" in "none of its steps: "*|"the rest of its steps: "*) a="not tried: ${notes[${#notes[@]}-1]}" ;; esac      # no copy or no sandbox
+  rm "$state" 2>/dev/null; today; [ -f "$LOG" ] || : > "$LOG"; add_line "$LOG" "- $T new skill $NAME: $a"
+  echo "Saved: new skill $NAME -> $SHOW/skills/$NAME/SKILL.md"
   for a in "${notes[@]+"${notes[@]}"}"; do echo "Not tried: $a"; done
   [ "${#notes[@]}" = 0 ] || echo "Tell the user in one line which steps were not tried."
 }
