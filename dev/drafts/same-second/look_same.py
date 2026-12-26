@@ -64,7 +64,7 @@ def one(n):
     if aligned:      # on purpose: the file, git's look at it and the swap all fall into the first part of one second
         time.sleep(1.02 - time.time() % 1); s.write_bytes(b"c\n"); git(b.proj, "commit", "-qam", "two")
     if aligned == 2: git(b.proj, "config", "core.trustctime", "false"); hold = {"LOOK_HOLD": str(int(s.stat().st_mtime))}      # Python cannot set when a file was made
-    s.write_bytes(b"b\n"); t = time.time(); o = b.run("--with", "what=new names", env=hold); look = b.tmp / "LOOK_TIMES"
+    s.write_bytes(os.environ.get("SWAP", "b").encode() + b"\n"); t = time.time(); o = b.run("--with", "what=new names", env=hold); look = b.tmp / "LOOK_TIMES"
     return aligned, o.startswith("Saved:") and "Not tried" not in o, time.time() - t, o, look.read_text(errors="replace") if look.exists() else "no times"
 if __name__ == "__main__":
     patch(); N = int(sys.argv[1]); seen = {}; hits = {}

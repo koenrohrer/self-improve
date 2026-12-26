@@ -7,7 +7,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include: [{os: windows-2025, workers: 1, n: 1}, {os: windows-2025, workers: 1, n: 2}, {os: windows-2025, workers: 2, n: 1}, {os: macos-15, workers: 3, n: 1}]
+        include: [{os: windows-2025, workers: 1, n: 1}, {os: windows-2025, workers: 1, n: 2}]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45
     defaults: {run: {shell: bash}}
@@ -15,15 +15,4 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with: {fetch-depth: 0}
-      - run: git config --global core.autocrlf false; git worktree add -q --detach ../base 218f595b && REPO="$(cd ../base && (pwd -W 2>/dev/null || pwd))" python3 dev/drafts/same-second/look_same.py 300 ${{ matrix.workers }}
-  compare:      # does compare_guard.py run in Git Bash? With the guard of 0.2.138 and the one of 326; not counted
-    runs-on: windows-2025
-    timeout-minutes: 45
-    defaults: {run: {shell: bash}}
-    env: {PYTHONUTF8: "1"}
-    steps:
-      - uses: actions/checkout@v5
-        with: {fetch-depth: 0}
-      - run: |
-          git config --global core.autocrlf false; git worktree add -q --detach ../new 10c27c38; git show 10c27c38:plugin/hooks/secret-guard.sh > old.sh; git show HEAD:dev/drafts/slow-checks/third.patch | git -C ../new apply -
-          time python3 dev/drafts/slow-checks/compare_guard.py old.sh ../new/plugin/hooks/secret-guard.sh 1000 4000
+      - run: git config --global core.autocrlf false; git worktree add -q --detach ../base 218f595b && SWAP=changed REPO="$(cd ../base && (pwd -W 2>/dev/null || pwd))" python3 dev/drafts/same-second/look_same.py 150 ${{ matrix.workers }}
