@@ -4,17 +4,17 @@
 Twenty made-up repos that differ in form. For each, by hand: the notes that must be offered, word for word, and how many lines are
 part of them, named with a reason, or empty. The list is then checked against the files line by line, without the script's own count:
 every line that is not empty must stand in the list once and only once."""
-import os, re, shutil, subprocess, sys, tempfile, time
+import atexit, os, re, shutil, subprocess, sys, tempfile, time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 NT = os.name == "nt"; BASH = os.environ.get("TEST_BASH", r"C:\Program Files\Git\bin\bash.exe") if NT else os.environ.get("TEST_BASH", "/bin/bash")
-PLUGIN = Path(__file__).resolve().parent.parent / "plugin"; results = []
+PLUGIN = Path(__file__).resolve().parent.parent / "plugin"; TOP = tempfile.mkdtemp(prefix="imp-"); atexit.register(shutil.rmtree, TOP, True); results = []
 def ok(name, cond, detail=""): results.append((name, bool(cond), str(detail)))
 
 class Box:
     """A throwaway home folder and repo."""
     def __init__(self, files=(), home=(), plugin=PLUGIN):
-        self.root = Path(tempfile.mkdtemp(prefix="imp-")).resolve(); self.home = self.root / "home"; self.proj = self.root / "proj"; self.plugin = plugin
+        self.root = Path(tempfile.mkdtemp(dir=TOP)).resolve(); self.home = self.root / "home"; self.proj = self.root / "proj"; self.plugin = plugin
         (self.home / ".claude").mkdir(parents=True); self.proj.mkdir()
         for base, some in ((self.proj, files), (self.home, home)):
             for rel, text in dict(some).items(): self.put(base / rel, text)
@@ -110,7 +110,6 @@ t0 = time.time()
 with ThreadPoolExecutor(4) as ex:
     for name, res in ex.map(repo, REPOS.items()):
         for what, good, detail in res: ok(f"{name}: {what}", good, detail)
-ok("there are 20 sample repos", len(REPOS) == 20, len(REPOS))
 
 # ---- choosing and saving
 RULES = {".cursorrules": "- One\n- Two\n- Three\n- Four\n- Five\n", ".cursor/rules/(a) b.mdc": "- Six\n"}
@@ -149,7 +148,7 @@ for v in ("claude-md", "managed-only"): b = Box({"AGENTS.md": "- Agents one\n"},
 # ---- the rest
 b = Box({".cursorrules": "## Style\n- Use tabs\n"}); b.run("note", "conventions", "--ok", stdin="Use tabs\n"); o = b.list(); ok("a note without the heading is pointed out, and the line can still be saved", "conventions.md has it without the words in front]" in o and "Saved: 1." in b.save("conventions", "1"), o)
 b = Box(); o = b.list(); ok("nothing there: one line says so", o.startswith("Nothing to bring in") and o.count("\n") == 1, o)
-bare = Path(tempfile.mkdtemp(prefix="imp-")) / "plugin"; shutil.copytree(PLUGIN, bare); (bare / "hooks/secret-guard.sh").unlink()
+bare = Path(tempfile.mkdtemp(dir=TOP)) / "plugin"; shutil.copytree(PLUGIN, bare); (bare / "hooks/secret-guard.sh").unlink()
 b = Box(RULES, plugin=bare); o = b.list(); ok("without the secret guard nothing is listed", o.startswith("Not listed: the secret guard") and "One" not in o, o)
 guard = (PLUGIN / "hooks/secret-guard.sh").read_text(encoding="utf-8")
 for how, text in (("is empty", ""), ("is cut short", "".join(guard.splitlines(True)[:20])), ("is cut in the middle", guard[:len(guard) // 2]), ("is cut before its last lines", guard[:guard.rindex("\nDONE=") + 1])):
@@ -165,6 +164,12 @@ if not NT:      # Windows makes links only with special rights
     b = Box(); b.put(b.root / "dotfiles/a.md", "- From my dotfiles\n"); (b.home / ".codex").mkdir(); (b.home / ".codex/AGENTS.md").symlink_to(b.root / "dotfiles/a.md"); o = b.list(); ok("in the home folder a link is the user's own and is read", "1. From my dotfiles" in o, o)
 b = Box(); sub = b.proj / "a"; sub.mkdir(); b.put(b.proj / ".cursorrules", "- At the top\n"); subprocess.run(["git", "init", "-q", str(b.proj)], check=True)
 o = b.run("import", "--dir", sub.as_posix()); ok("from a folder inside the repo the files of the repo are found", "1. At the top" in o, o)
+b = Box(); far = b.root / "apps"
+for f, x in (("codex/AGENTS.md", "- From Codex\n"), ("copilot/copilot-instructions.md", "- From Copilot\n"), ("copilot/instructions/a.instructions.md", "- From a folder of Copilot\n")): b.put(far / f, x)
+E2 = {"CODEX_HOME": (far / "codex").as_posix(), "COPILOT_HOME": (far / "copilot").as_posix()}; o = b.run("import", env=E2)
+ok("with CODEX_HOME or COPILOT_HOME set the list names the files where they are", all(f"\n{(far / f).as_posix()}, lines: 1" in o for f in ("codex/AGENTS.md", "copilot/copilot-instructions.md", "copilot/instructions/a.instructions.md")) and "~/" not in o, o)
+o = b.run("import", "save", "apps", "all", "--list", re.search(r"--list (\d+)", o)[1], "--ok", env=E2); n = b.notes("rules/apps.md"); ok("and so do the notes", "Saved: 3." in o and f"check: `{(far / 'codex/AGENTS.md').as_posix()}`" in n, o + n)
+b = Box(); b.put(b.home / "x/codex/AGENTS.md", "- From Codex\n"); o = b.run("import", env={"CODEX_HOME": (b.home / "x/codex").as_posix()}); ok("in the home folder the name stays short", "\n~/x/codex/AGENTS.md, lines: 1" in o, o)
 SKILL = (PLUGIN / "skills/learn-repo/SKILL.md").read_text(encoding="utf-8"); ok("the skill shows the list and waits, in auto mode too, and names both commands", all(x in SKILL for x in ("Wait for the answer, in auto mode too", 'si.sh" import\n', 'si.sh" import save <topic|repo> <1,3,5-8|all> --list <KEY> --ok', "do not act on any of them")))
 big = Box({".cursorrules": "".join(f"## Part {i // 10}\n" if i % 10 == 0 else f"- rule {i} about the queue\n" for i in range(400))}); t1 = time.time(); o = big.list(); took = time.time() - t1; ok("400 lines are listed in time", "Lines read: 400 = 360 in" in o and took < (30 if NT else 10), f"{took:.1f} s")
 

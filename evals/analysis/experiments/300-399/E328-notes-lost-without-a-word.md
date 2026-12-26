@@ -1,6 +1,8 @@
-# Experiment 328: notes that were lost or changed without a word (rows 88 to 94)
+# Experiment 328: Notes that were lost or changed without a word
 
-The faults, how to see each one and the repairs stand in [README.md](README.md). The change is `variant.patch`, against `ffead965`, the joined 0.2.138. No model takes part; homes, repos, notes and keys are made up.
+**Released in 0.2.138 without its part for worktrees; the six other repairs were counted again by themselves, see the end.** The plan came to `main` as `dabefb4c`, before the count, then in `dev/drafts/lost-notes/plan.md`. Its scripts and the patch are still in `dev/drafts/lost-notes/`, because a later experiment uses them.
+
+The faults, how to see each one and the repairs stand in [README.md](../../../../dev/drafts/lost-notes/README.md). The change is `variant.patch`, against `ffead965`, the joined 0.2.138. No model takes part; homes, repos, notes and keys are made up.
 Its aim is that no note is lost. So that nobody pays for that, nothing that worked may be refused, come out differently or take longer.
 
 ## What changes
@@ -88,8 +90,10 @@ Run 51873370456 on commit `fe16e54d`, seeds 32801 to 32803, nine jobs, 15 pairs 
   would lose something, not how many notes a person loses.
 - In PowerShell r loses mostly the notes of a removed worktree. In Git Bash and PowerShell the sixth condition shows no fault in r, as said above.
 - The seventh fault, the team's notes, was tested by one script check on each system only.
-- A real Claude Code session in a worktree was not run. What stays open is in [README.md](README.md).
+- A real Claude Code session in a worktree was not run. What stays open is in [README.md](../../../../dev/drafts/lost-notes/README.md).
 
 **What follows:** the change meets the plan for going into 0.2.138, the ask mode part together with the one for worktrees.
 
 **Added after the result, on 2026-12-26:** the part for worktrees, and with it the ask mode part, does not go out as counted. With it more repo notes land in the main folder, and there they hide an `AGENTS.md` from a session in a subfolder or worktree (row 102). A first condition against that, drafted as experiment 332, did harm in the real Claude Code before its count. 332 gets a simpler rule and a new plan, for the version after 0.2.138. The other repairs are not touched by this.
+
+**The second count, on the six repairs alone, 2026-12-26: passed.** Run 51886415946, seeds 32811 to 32813, nine jobs: no line lost in 330 series with 10,928 commands, 10,262 of 10,262 lines taken out on purpose found, nothing that worked refused, a command at the median 0.989 to 1.013 of the time before, and after a lost first line the notes kept in 72 of 72 pairs, in none before. The version without the repairs lost something in 40 of 40 series in bash and 10 of 10 in Git Bash, but in only 1 to 6 of 10 in PowerShell; there it shows that the repairs do no harm, and only in a few cases that they help. Plan, conditions, lines and result: `dev/drafts/lost-notes/without-worktrees.md`.

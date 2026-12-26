@@ -35,6 +35,7 @@ function Read-Note([string]$f) {      # the lines of a note file, and its form: 
   $r.lines = @($l | ForEach-Object { if ($_.EndsWith("`r", [StringComparison]::Ordinal)) { $_.Substring(0, $_.Length - 1) } else { $_ } })
   return $r
 }
+function Is-Link([string]$f) { try { return [IO.File]::GetAttributes($f).HasFlag([IO.FileAttributes]::ReparsePoint) -and (Get-Item -LiteralPath $f -Force).LinkType -eq 'SymbolicLink' } catch { return $false } }      # a file in OneDrive has the same attribute. A save through a link keeps it as it is (seen in 5.1 and 7, experiment 328)
 function Write-Note([string]$f, $lines, $form = @{}) {      # through a file beside the notes, so that nobody reads half of one
   $nl = if ($form.crlf) { "`r`n" } else { "`n" }
   $t = @($lines) -join $nl; if (@($lines).Count) { if (-not $form.open) { $t += $nl }; if ($form.bom) { $t = [string][char]0xFEFF + $t } }
@@ -64,7 +65,7 @@ function Lock-Notes {      # the bash script's lock: a file that only one can cr
   do {
     try { [IO.File]::Open("$SI/note.lock", 'CreateNew').Close(); return $true } catch { }
     $at = [IO.File]::GetLastWriteTimeUtc("$SI/note.lock")      # the year 1601 when it has just been given back: then it is not an old one
-    if ($at.Year -gt 1601 -and ([DateTime]::UtcNow - $at).TotalSeconds -gt 60) { [IO.File]::Delete("$SI/note.lock"); continue }
+    if ($at.Year -gt 1601 -and ([DateTime]::UtcNow - $at).TotalSeconds -gt 60) { if ([IO.Directory]::Exists("$SI/note.lock")) { [IO.Directory]::Delete("$SI/note.lock") } else { [IO.File]::Delete("$SI/note.lock") }; continue }      # a folder: the lock of 0.2.112 and before
     [Threading.Thread]::Sleep(25)
   } while ($w.ElapsedMilliseconds -lt 7500)
   Next-Turn; return $false
@@ -207,8 +208,8 @@ function Old-Line([string]$l) {      # a line that goes, for the log and the ans
   }
   return $say
 }
-function Put-Note($t, $n) {      # write the lines, or take a topic file away that holds no note any more: then its other lines are given back
-  if (-not $t.repo -and -not @($n.lines | Where-Object { Test-Fact $_ }).Count) { When-Free { [IO.File]::Delete($t.file) }; $script:WROTE = $true; return $n }
+function Put-Note($t, $n) {      # write the lines, or take a topic file away that holds nothing but its title any more: then that is given back. Words of the user's own keep it
+  if (-not $t.repo -and -not (Is-Link $t.file) -and -not @($n.lines | Where-Object { (Test-Fact $_) -or ($_.Trim($BLANKS) -and -not $_.StartsWith('# ', [StringComparison]::Ordinal) -and -not $_.Contains($MARK)) }).Count) { When-Free { [IO.File]::Delete($t.file) }; $script:WROTE = $true; return $n }
   Write-Note $t.file $n.lines $n
 }
 
@@ -299,12 +300,16 @@ function Invoke-Note {
         }
       }
     }
+    $twin = ''      # as in lib/note.sh: --replace with words that another line of the file has already; that line stays and the old one goes
+    if ($o.replace -and $o.from -cne 'the notes page') {
+      for ($i = 0; $i -lt $n.lines.Count; $i++) { if ($i -ne $k -and (Test-Fact $n.lines[$i]) -and [string]::Equals((Fact $n.lines[$i]), $facts[0], [StringComparison]::OrdinalIgnoreCase) -and ((Own-Line $n.lines[$i]) -or -not (Own-Line $n.lines[$k]))) { $twin = Fact $n.lines[$i] } }
+    }
     Read-History; $script:MAX++
-    if ($o.remove) {
+    if ($o.remove -or $twin) {
       $gone = $n.lines[$k]; $n.lines = @(for ($i = 0; $i -lt $n.lines.Count; $i++) { if ($i -ne $k) { $n.lines[$i] } })
       $left = Put-Note $t $n; $old = Old-Line $gone
       Add-History 'remove' $k 0 $topic $old '' $left; Save-History; Add-Log "- $TODAY $($t.name): removed `"$old`""; Track-Write $dir -Tidy
-      return "Removed: $(Fact $old) -> $($t.shown)" + $(if ($left) { ' (the file held nothing else and is gone)' })
+      return "Removed: $(Fact $old) -> $($t.shown)" + $(if ($left) { ' (the file held nothing else and is gone)' }) + $(if ($twin) { " (this one stays: $twin)" })
     }
     if (-not [IO.File]::Exists($t.file) -and -not $t.repo) { $n.lines = Heading $t.name }
     $ag = if ($t.repo -and -not (Test-Path -LiteralPath $t.file)) { Get-AgentsMd ($t.file -creplace '/[^/]*\z', '') } else { @{ lines = @(); above = '' } }

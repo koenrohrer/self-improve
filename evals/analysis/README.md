@@ -1569,13 +1569,13 @@ Experiment 310 (`experiments/300-399/E310-second-sentence.md`): With the hook's 
 
 Experiment 311 (`experiments/300-399/E311-is-a-repeat-still-a-skill.md`): With the trial of new skills a repeated release became a skill in 9 of 18 sessions (8 after reading), without it in 16 of 18 (p = 0.014, one-sided). In six of the nine losses the draft was right and the script refused it, because it compares commands word for word: the session's commit had Claude's co-author lines, a `-q`, or stood in one call with a longer text. Nothing changed yet.
 
-Experiment 312 (`experiments/300-399/E312-second-sentence-again.md`): The second try of experiment 310, with a part in the line against saving what the task itself changes in the repo: Haiku 5.5 keeps 86 instead of 66 of 96 instructions that the hook does not notice today, and saves something from 1 instead of 0 of 96 messages with nothing to keep; passed, for a later version. It was compared with the release and not with the patch of 310, so what the new part does by itself is not shown.
+Experiment 312 (`experiments/300-399/E312-second-sentence-again.md`): The second try of experiment 310, with a part in the line against saving what the task itself changes in the repo: Haiku 5.5 keeps 86 instead of 66 of 96 instructions that the hook does not notice today, and saves something from 1 instead of 0 of 96 messages with nothing to keep; released in 0.2.138. It was compared with the release and not with the patch of 310, so what the new part does by itself is not shown.
 
 Experiment 314 (`experiments/300-399/E314-the-session-s-own-commit.md`): A repair for the trial of new skills, which takes two commits as the same when their switches and first lines are. Of made-up skills 300 of 300 right ones were kept (0 without it) and 300 of 300 broken ones caught, but of 12 real skills from experiment 311 none was kept, with 9 needed; not released. All 12 fell at their first step, for rules that the sessions which wrote them had not been told, so this check could not judge the repair either way.
 
 Experiment 315 (`experiments/300-399/E315-many-topics.md`): The hook names the right topic for 1,004 of 1,600 lookups with thirty topics, 953 with sixty and 866 with 180, by script. For sixty that is a smaller drop than the plan asked for before calling it one; for 180 no limit was set. Where it names nothing with sixty, the right one is among the three nearest in 438 of 560.
 
-Experiment 317 (`experiments/300-399/E317-a-repeat-becomes-a-skill-again.md`): With the repair of experiment 314 a repeated routine became a skill in 11 of 12 sessions on Haiku 5.5 and Sonnet 5.6; passed, for a later version. In six of the 12 the script never tried the commit, because it took the word "open" in the message for a program, so the repair was put to the test in the other six only and decided three of them. No arm without the repair was run.
+Experiment 317 (`experiments/300-399/E317-a-repeat-becomes-a-skill-again.md`): With the repair of experiment 314 a repeated routine became a skill in 11 of 12 sessions on Haiku 5.5 and Sonnet 5.6; released in 0.2.138. In six of the 12 the script never tried the commit, because it took the word "open" in the message for a program, so the repair was put to the test in the other six only and decided three of them. No arm without the repair was run.
 
 Experiment 295 (`experiments/200-299/E295-a-path-says-nothing-about-the-key.md`): A path, an option or an earlier argument says nothing about the key behind it: 1,800 of 1,980 such secrets stopped (900 before) and 1,080 of 1,200 in round brackets, 95% needed, and 65 of 11,970 harmless ids newly refused; not released.
 
@@ -1591,9 +1591,27 @@ Experiment 304 (`experiments/300-399/E304-a-password-in-round-brackets-again.md`
 
 Experiment 305 (`experiments/300-399/E305-the-guard-looks-for-15-seconds.md`): The secret guard looks for up to 15 seconds, not 7: on busy machines 10 of 108 harmless texts refused as too long, 65 before; no key let through, the slowest answer 21.01 s; released in 0.2.137.
 
+Experiment 306 (`experiments/300-399/E306-a-removed-value-leaves-the-track-record.md`): A value taken out of a note by hand leaves the track record; 0 of 1,530 left, 1,035 before, but too slow in PowerShell 7; not released: condition 3 failed; next: 313.
+
 Experiment 307 (`experiments/300-399/E307-a-try-never-copies-the-users-own-folder-again.md`): A try of a skill never copies ~/.claude, second try: 0 of 189 (156 before), and still tried in 96 of 96 other folders; released in 0.2.137.
 
+Experiment 313 (`experiments/300-399/E313-a-removed-value-leaves-the-track-record-again.md`): The second try of 306; 0 of 1,530 values left, and faster in PowerShell than before; released in 0.2.138.
+
 Experiment 316 (`experiments/300-399/E316-three-names.md`): Naming the three nearest topics where the hook names nothing did not show a gain: with sixty topics the note was followed in 20 of 24 sessions with the names and 19 of 24 without. The right topic was among the names in 20 of 24, but sessions opened the right file without them in 22 of 24. The misses are mostly on Haiku, which opened no file in three sessions with the right name in front of it.
+
+Experiment 319 (`experiments/300-399/E319-two-gaps-in-the-secret-guard.md`): Two gaps in the secret guard closed, a commented-out "off" and a password with a typed `\n`; 180 of 180 such passwords refused instead of 125, 0 of 720 harmless lines newly refused; released in 0.2.138.
+
+Experiment 323 (`experiments/300-399/E323-a-trial-does-not-reach-the-real-project.md`): The trial of a new skill runs steps only in a sandbox; the real project changed in 0 of 240 trials, 36 before; released in 0.2.138.
+
+Experiment 327 (`experiments/300-399/E327-no-wait-of-five-minutes-on-windows.md`): The plugin no longer waits five minutes for a program it stopped on Windows; 0 of 300 trials over 30 seconds, 28 before; released in 0.2.138.
+
+Experiment 328 (`experiments/300-399/E328-notes-lost-without-a-word.md`): Notes are no longer lost without a word; 0 lines in 330 random series, counted twice; released in 0.2.138, without the part for worktrees; next for that: 332.
+
+Experiment 330 (`experiments/300-399/E330-finding-a-note-on-the-page.md`): The search on the notes page looks for each word by itself; 157 instead of 33 of 167 notes found, but one phrase showed 49 notes; not released: condition 4 failed; next: 340.
+
+Experiment 331 (`experiments/300-399/E331-a-line-replaced-right-after-a-save.md`): An outdated line goes when it is replaced right after a save; by script 720 of 720, 0 before; when a rule is said again Claude ends with one line in 23 of 24 sessions without help; released in 0.2.138.
+
+Experiment 340 (`experiments/300-399/E340-finding-a-note-on-the-page-again.md`): The second try of 330, with other notes; 105 instead of 15 of 110 found; released in 0.2.138.
 
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as

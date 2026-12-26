@@ -1,6 +1,6 @@
 # Experiment 341: on the notes page, the nearest notes when no note has every word
 
-**Written on 2026-12-26, before the count. By script, no session with a model. The searcher is a script, not a person.** It builds on [experiment 340](../notes-page-find/second.md), whose change finds a note by its words in any order and waits for a release.
+**Written on 2026-12-26, before the count. By script, no session with a model. The searcher is a script, not a person.** It builds on [experiment 340](../../../evals/analysis/experiments/300-399/E340-finding-a-note-on-the-page-again.md), whose change finds a note by its words in any order and waits for a release.
 
 ## Why
 

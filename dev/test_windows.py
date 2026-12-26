@@ -86,7 +86,7 @@ def sequences(shell, seeds):
             if k < .25: a = ("undo",) if rnd.random() < .6 else ("undo", str(rnd.randint(1, step + 1)))
             elif k < .3: a = ("history", str(rnd.randint(1, 20)))
             elif have and k < .5: a = ("note", topic, "--remove", part())
-            elif have and k < .65: a = ("note", topic, "--replace", part()); facts = new()
+            elif have and k < .65: a = ("note", topic, "--replace", part()); facts = new() if rnd.random() < .7 else part()      # also with words that a line of the file has already
             elif k < .7: a = ("note", topic); facts = f"the {topic} password: {V32}"
             elif k < .78: a = ("note", topic, "--found", "grep -n \"x\" a.py", "--from", "a talk, today"); facts = new()
             else: a = ("note", topic); facts = "\n".join(["- " + new(j) + " " if j else new(j) for j in range(rnd.randint(1, 3))] + ([re.sub("[a-z]+", lambda m: m[0].upper(), part())] if have and rnd.random() < .3 else []))
@@ -126,8 +126,7 @@ def known():
     src = (REPO / "dev/test_si.py").read_text(encoding="utf-8"); words = []; env = {"SI": "/p/hooks/si.sh", "H9": f"/h/.claude/projects/-proj/{ID9}.jsonl", "R9": f"~/.claude/projects/-proj/{ID9}.jsonl", "P9": "~/.claude/projects/-proj", "ID9": ID9}
     for n in ast.walk(ast.parse(src)):
         if isinstance(n, ast.For) and isinstance(n.target, (ast.Name, ast.Tuple)) and "words" in ast.unparse(n.target) and "own lines" in ast.unparse(n):
-            try: words += [(w, None) if isinstance(w, str) else (w[0], w[1] if isinstance(w[1], str) else w[0]) for w in ast.literal_eval(n.iter)]
-            except ValueError: pass
+            words += [(w, None) if isinstance(w, str) else (w[0], w[1] if isinstance(w[1], str) else w[0]) for w in ast.literal_eval(n.iter)]
     for l in src.split("\n"):
         if re.match(r"(SHELL|RECORD)_(NO|YES) |G = ", l): exec(l if l.rstrip().endswith("]") or l.startswith("G = ") else src[src.index(l):].split("]\n")[0] + "]", env)
     return words, env["SHELL_NO"] + env["SHELL_YES"], env["RECORD_NO"], env["RECORD_YES"]
@@ -302,8 +301,7 @@ def verdicts(what, lines, tmp, turns=False):
         s = tmp / "b.sh"; src = tg.GUARD.read_bytes().split(b"\nself_test() {")[0]
         if turns: src = src.replace(b"//[0-9]/d}", b"//[0-9]/0}").replace(b"//ld/", b"//l0/").replace(b"//dl/", b"//0l/").replace(b"//Ud/", b"//U0/").replace(b"//dU/", b"//0U/").replace(b'[ "${#p}" -ge 16 ] && return 1; continue; fi', b'[ "${#p}" -ge 16 ] && return 1; fi')      # see both()
         s.write_bytes(src + b"""
-while IFS= read -r line; do SECONDS=0; unescape "$line"; find_in_parts "$OUT"
-  if [ -z "$KIND" ]; then case $line in *\\\\u003[cCeE]*) LT="<"; GT=">"; unescape "$line"; LT=""; GT=""; find_in_parts "$OUT" ;; esac; fi
+while IFS= read -r line; do SECONDS=0; find_in_escaped "$line"
   printf '%s\\n' "$KIND"; done < "$1" > "$2"
 """)
         r = subprocess.run([tg.BASH, s.as_posix(), f.as_posix(), o.as_posix()], capture_output=True)
@@ -313,6 +311,7 @@ while IFS= read -r line; do SECONDS=0; unescape "$line"; find_in_parts "$OUT"
     if r.stderr: print(what, r.stderr.decode("utf-8", "replace")[:1500])
     return o.read_text(encoding="utf-8").split("\n")[:-1]
 def both():
+    kept()
     every = cases(); empty = Path(tempfile.mkdtemp()); benv = {"HOME": str(empty)}
     with ThreadPoolExecutor(6) as pool:
         base = list(pool.map(lambda c: tg.run(None, raw=c[2], home=empty), every))
@@ -344,6 +343,22 @@ def both():
     for sh in SHELLS:
         with ThreadPoolExecutor(4) as pool: c = sum(pool.map(lambda s: sequences(sh, [s]), range(seed * 100, seed * 100 + int(os.environ.get("SEQ", "12")))), collections.Counter())
         print(f"notes, PowerShell {sh}: {dict(c)}: the same answers and the same bytes in every file as bash, also when the two take turns" if not c["different"] else f"notes, PowerShell {sh}: {dict(c)}", flush=True); COUNT[f"notes, PowerShell {sh}"] = {k: c[k] for k in ("steps", "add", "replace", "remove", "found", "secret", "undo", "history", "not without the user", "AGENTS.md kept or named", "different")}; ok("sequences ran", c["steps"] > 50, c)
+
+def kept():      # notes that were lost up to 0.2.137 (experiment 328). Beside bash, because git is needed
+    for sh in SHELLS:
+        P = f"PowerShell {sh}: "; plug = PLUGIN; t = Path(tempfile.mkdtemp(prefix="kept-")).resolve()
+        # words of the user's own keep the file when its last note goes
+        h = t / "words"; f = h / ".claude/rules/ci.md"; f.parent.mkdir(parents=True); (h / ".claude/self-improve").mkdir(); (h / ".claude/self-improve/settings.md").write_bytes(b"mode: auto\n"); e = env_for(h, plug); f.write_bytes((HEAD + "# CI\n- only (2026-10, told by user)\n- a rule typed by hand\n").encode())
+        rc, out, err = si(sh, plug, e, h, "note", "ci", "--remove", "only"); ok(P + "removing the last note leaves the user's own lines", f.exists() and f.read_bytes().replace(b"\r\n", b"\n") == (HEAD + "# CI\n- a rule typed by hand\n").encode() and "held nothing else" not in out and not err, (out, err))
+        # a notes file that is a link into the user's own dotfiles stays one, and one that cannot be read is not replaced
+        real = h / "dotfiles/vpn.md"; real.parent.mkdir(); real.write_bytes((HEAD + "# VPN\n- one (2026-10, told by user)\n").encode()); lk = h / ".claude/rules/vpn.md"; lk.symlink_to(Path("../../dotfiles/vpn.md"))
+        rc, out, err = si(sh, plug, e, h, "note", "vpn", facts="two"); ok(P + "a linked notes file: a save goes into the file the link leads to", lk.is_symlink() and b"- two (" in real.read_bytes() and b"- one (" in real.read_bytes() and not err, (out, err))
+        si(sh, plug, e, h, "note", "vpn", "--remove", "one"); rc, out, err = si(sh, plug, e, h, "note", "vpn", "--remove", "two"); ok(P + "a linked notes file: the removal of its last note is written into it", lk.is_symlink() and b"told by user" not in real.read_bytes() and "is gone" not in out and not err, (out, err))
+        shut = h / ".claude/rules/shut.md"; body = (HEAD + "# Shut\n- kept (2026-10, told by user)\n").encode(); shut.write_bytes(body); me = os.environ["USERNAME"]; subprocess.run(["icacls", str(shut), "/deny", me + ":(RD)"], check=True, capture_output=True)
+        try: shut.read_bytes(); denied = False
+        except PermissionError: denied = True
+        rc, out, err = si(sh, plug, e, h, "note", "shut", facts="another"); subprocess.run(["icacls", str(shut), "/remove:d", me], check=True, capture_output=True); ok(P + "a notes file that cannot be read is not replaced", denied and shut.read_bytes() == body and "Saved:" not in out, (denied, out, err))
+        shutil.rmtree(t, ignore_errors=True)
 
 # ---------- without Git Bash ----------
 def alone():
@@ -418,6 +433,8 @@ def alone():
         for name, turns, answer, good in (("on the first turn", ["tidy up"], "tidy up", 0), ("without the answer named", [Q, "yes, do that"], None, 0), ("with words the user did not write", [Q, "yes, do that"], "sure", 0), ("after a no", [Q, "no, keep it"], "keep it", 0), ("after their yes", [Q, "Yes, do that!"], "yes, do that", 1), ("when they ask for it themselves", ["forget the note about the port of Z\u00fcrich"], None, 1)):
             lock(*turns); rc, out, err = change(*(["--answer", answer] if answer else [])); tries.append((good, F.read_bytes() != base)); ok(P + f"ask mode, a told line {name}: {'changed' if good else 'not changed'}", out.startswith("Saved: the port is 2" if good else "Not changed: the user told you this line") and (F.read_bytes() != base) == bool(good) and not err, out + err)
         lock(Q, "yes, do that"); rc, out, err = change("--answer", "yes, do that", sid="s-9"); say("UserPromptSubmit", prompt="x", session_id="s-9"); at = (C / "self-improve/fails/s-9.at").exists(); rc, out2, err = change("--answer", "yes, do that", sid="s-9"); ok(P + "ask mode, no such session: refused; one without a record: the answer is taken as given", "No session with the id s-9" in out and at and out2.startswith("Saved:"), (out, at, out2, err))
+        lock(Q, "no, keep it"); inside = lambda cwd_, c: hook(sh, GUARD, {"session_id": "s-1", "cwd": str(cwd_), "hook_event_name": "PreToolUse", "tool_name": "PowerShell", "tool_input": {"command": c}}, env)
+        x = [(d.name, c, r) for d, c, no in ((C, "rm rules/asked.md", 1), (proj, f"cd '{C}'; rm rules/asked.md", 1), (proj, "cd ~/.claude; rm ./rules/asked.md", 1), (C, "Set-Content .\\rules\\asked.md x", 1), (C / "rules", "Get-Content asked.md", 0), (C, "Get-Content rules/asked.md", 0), (proj, "rm rules/asked.md", 0)) if ("the user told you this line" in (r := inside(d, c))[1]) != bool(no)]; ok(P + "ask mode: a command that runs in ~/.claude, or goes there first, and names only rules/... is looked at too (row 101)", not x, x)
         import ctypes; k32 = ctypes.WinDLL("kernel32"); k32.CreateFileW.restype = ctypes.c_void_p; lock(Q, "yes, do that"); held = k32.CreateFileW(str(C / "projects/-p/s-1.jsonl"), 0x80000000, 0, None, 3, 0, None); rc, out, err = change("--answer", "yes, do that"); kept = F.read_bytes() == base; rc, out2, err2 = note("note", "asked", "--ok", "--session", "s-1", facts="the port is 2"); k32.CloseHandle(ctypes.c_void_p(held)); rc, out3, err3 = change("--answer", "yes, do that")
         ok(P + "ask mode, a record that cannot be read is not the same as none: refused, and changed once it can", "could not be read" in out and kept and "could not be read" in out2 and "Saved:" not in out2 and out3.startswith("Saved: the port is 2") and not err + err2 + err3, (out, kept, out2, out3, err, err2, err3))
         lock("x"); (C / "self-improve/fails/s-1.asks").write_bytes(b"+new one\n=\n"); note("note", "asked", "--ok", "--session", "s-1", facts="new one"); rc, out, err = note("undo", "--session", "s-1"); there = b"new one" in F.read_bytes(); held = F.read_bytes(); lock("undo that"); F.write_bytes(held); rc, out2, err = note("undo", "--session", "s-1"); ok(P + "ask mode, undo: only when they say so", out.startswith("Not undone: the user told you this line") and there and out2.startswith("Undone:"), out + out2 + err)
@@ -469,6 +486,8 @@ def alone():
                                 "function Age-Of($f) { if (-not $script:first) { return [IO.File]::GetLastWriteTimeUtc($f) }; $script:first = $false; [IO.File]::Delete($f); $a = [IO.File]::GetLastWriteTimeUtc($f); [IO.File]::WriteAllText($f, 'the third'); $a }; "
                                 "Lock-Notes; [IO.File]::ReadAllText(\"$SI/note.lock\"); [IO.File]::SetLastWriteTimeUtc(\"$SI/note.lock\", [DateTime]::UtcNow.AddMinutes(-2)); Lock-Notes; Unlock-Notes", env, proj)
         ok(P + "a lock that has just been given back is not an old one, and an old one is taken over", out.split() == ["False", "the", "third", "True"] and not err, (out, err))
+        rc, out, err = tool(sh, lock_ % "" + "[void][IO.Directory]::CreateDirectory(\"$SI/note.lock\"); [IO.Directory]::SetLastWriteTimeUtc(\"$SI/note.lock\", [DateTime]::UtcNow.AddMinutes(-2)); Lock-Notes; [IO.File]::Exists(\"$SI/note.lock\"); Unlock-Notes", env, proj)
+        ok(P + "an old lock that is a folder, as 0.2.112 and before made it, is taken over", out.split() == ["True", "True"] and not err, (out, err))
         # one session waits, and the one that has the lock gives it back and wants it again at once, five times over: the one that waited is next
         rc, out, err = tool(sh, lock_ % "" + "$said = [Collections.ArrayList]::Synchronized((New-Object Collections.ArrayList)); $other = \"param(`$said, `$SI) `$RULES = `$SI`n\" + ((Get-Item function:When-Free, function:Lock-Notes, function:Next-Turn, function:Unlock-Notes | ForEach-Object { \"function $($_.Name) { $($_.Definition) }\" }) -join \"`n\") + \"`nif (Lock-Notes) { [void]`$said.Add('waited'); Unlock-Notes }\"; "
                                 "foreach ($i in 1..5) { [void](Lock-Notes); $p = [PowerShell]::Create().AddScript($other).AddArgument($said).AddArgument($SI); $a = $p.BeginInvoke(); [Threading.Thread]::Sleep(700); Unlock-Notes; if (Lock-Notes) { [void]$said.Add('again') }; Unlock-Notes; [void]$p.EndInvoke($a) }; $said -join ' '", env, proj)
@@ -478,7 +497,7 @@ def alone():
         ok(P + "a session that was stopped in its turn does not stop the others", out.split() == ["True"] * 3 and not err, (out, err))
         # what else was in a file that a removal emptied comes back with the note, or neither does; it may stand in a later change
         for i, (notes_, bad_) in enumerate(((("only",), False), (("only",), True), (("first", "second"), False), (("first", "second"), True))):
-            h = t / f"emptied {i}"; f = h / ".claude/rules/ci.md"; f.parent.mkdir(parents=True); (h / ".claude/self-improve").mkdir(); (h / ".claude/self-improve/settings.md").write_bytes(b"mode: auto\n"); e = env_for(h, plug); body = HEAD + "# CI\nset up by hand\n" + "".join(f"- {x} (2026-10, told by user)\n" for x in notes_); f.write_bytes(body.encode())
+            h = t / f"emptied {i}"; f = h / ".claude/rules/ci.md"; f.parent.mkdir(parents=True); (h / ".claude/self-improve").mkdir(); (h / ".claude/self-improve/settings.md").write_bytes(b"mode: auto\n"); e = env_for(h, plug); body = HEAD + "# CI\n# set up by hand\n" + "".join(f"- {x} (2026-10, told by user)\n" for x in notes_); f.write_bytes(body.encode())
             for x in notes_: si(sh, plug, e, h, "note", "ci", "--remove", x)
             hist = h / ".claude/self-improve/history.md"; went = not f.exists(); x = hist.read_bytes(); once = x.count(b" set up by hand") == 1
             if bad_: hist.write_bytes(x.replace(b" set up by hand", b" password: " + V32.encode()))
@@ -518,9 +537,12 @@ def alone():
         t0 = time.time(); code, rc, out, err = guard(sh, W_(tg.RULES, "password: <a1b2> " * 120000), env); slow["a text too long to check"] = round(time.time() - t0, 1); ok(P + "guard, a text that takes too long is refused in time", code == 2 and "too long to be checked" in out and time.time() - t0 < 25, (out[:200], err, slow))
         (C / "self-improve/settings.md").write_bytes(b"- secret_guard: off\r\n"); code, rc, out, err = guard(sh, W_(tg.RULES, key), env); ok(P + "guard, the user's off switch", code == 0 and rc == 0 and not out, out + err); 
         (C / "self-improve/settings.md").write_bytes("secret_guard:\u00a0off\n".encode()); code, rc, out, err = guard(sh, W_(tg.RULES, key), env); ok(P + "guard, an off switch that bash would not take", code == 2, out + err)
+        for name, body, want in tg.SWITCH: (C / "self-improve/settings.md").write_bytes(body); code, rc, out, err = guard(sh, W_(tg.RULES, key), env); ok(P + f"guard, the off switch, {name}: wanted {want}, got {code}", code == want and rc == 0, out + err)
         with open(C / "self-improve/settings.md", "wb") as held:
             import msvcrt; held.write(b"secret_guard: off\n" * 9); held.flush(); held.seek(0); msvcrt.locking(held.fileno(), msvcrt.LK_NBLCK, 99); code, rc, out, err = guard(sh, W_(tg.RULES, key), env); ok(P + "guard, settings that cannot be read leave it on", code == 2 and rc == 0, out + err); held.seek(0); msvcrt.locking(held.fileno(), msvcrt.LK_UNLCK, 99)
         (C / "self-improve/settings.md").write_bytes(b"mode: auto\n")
+        for text, want in ((tg.TYPED["password, a typed \\n"], False), (tg.UNTYPED["a path in the home folder"].lstrip("- "), True)): rc, out, err = si(sh, plug, env, proj, "note", "typed", facts=text); ok(P + f"note, a typed backslash and n: wanted saved {want}", out.startswith("Saved") == want and ("looks like it contains" in out) != want and not err, out + err)
+        (C / "rules/typed.md").unlink(missing_ok=True)
         rc, out, err = tool(sh, "& " + q(str(plug / "hooks/win/secret-guard.ps1")) + " --self-test", env); ok(P + "guard, its self-test", re.fullmatch(r"secret guard self-test: ok \(1\d cases\)", out.strip()), out + err)
         ts = sorted((lambda t0: (guard(sh, W_(tg.RULES, "- a plain fact"), env), time.time() - t0)[1])(time.time()) for _ in range(5)); tp = sorted((lambda t0: (say("UserPromptSubmit", prompt="x"), time.time() - t0)[1])(time.time()) for _ in range(5))
         COUNT[P + "ms"] = {"guard": round(ts[2] * 1000), "prompt": round(tp[2] * 1000), "longest text": max(slow.values())}
@@ -539,10 +561,14 @@ def alone():
         for what, k, there in (("where scripts are blocked", {"policy": "Restricted"}, plug), ("with the guard gone", {}, t / "nowhere"), ("with an empty guard", {}, quiet / "empty"), ("with a guard that lost its last part", {}, quiet / "cut")):
             got = {(h["onFailure"], hook(sh, h["command"], {"tool_name": "Write"}, {**env, "CLAUDE_PLUGIN_ROOT": str(there)}, proj, **k)[0]) for g in HOOKS["PreToolUse"] for h in g["hooks"]}; ok(P + what + " an edit in the notes folders or of a CLAUDE.local.md is stopped, and nothing else", {w for w, _ in got} == {"block", "continue"} and all(rc != (0 if w == "block" else 2) for w, rc in got), got)
             got = {h["if"]: hook(sh, h["command"], W_(proj.as_posix() + "/CLAUDE.local.md", "- a plain fact"), {**env, "CLAUDE_PLUGIN_ROOT": str(there)}, proj, **k)[0] for g in HOOKS["PreToolUse"] for h in g["hooks"] if h.get("if") in ("Edit(//**/CLAUDE.local.md)", "Write(//**/CLAUDE.local.md)")}; ok(P + what + " the two entries for a CLAUDE.local.md stop the edit", len(got) == 2 and all(rc not in (0, 2) for rc in got.values()), got)
+        # the notes page: a topic that is not always loaded is on it too, and the limit is read as every other script reads it
+        (C / "self-improve/notes").mkdir(exist_ok=True); (C / "self-improve/notes/depot.md").write_bytes(b"<!-- managed by self-improve -->\n# Depot\n- the depot closes early (2026-12, told by user)\n"); (C / "self-improve/settings.md").write_bytes(b"mode: ask\n- cap: 40\n")
+        rc, out, err = tool(sh, "& " + q(str(plug / "skills/notes-page/scripts/notes-page.ps1")) + " -Quiet", env, proj); page = (read("self-improve/notes.html") or b"").decode()
+        ok(P + "the notes page shows a topic from self-improve/notes", rc == 0 and not err and page.count('"name":"depot"') == 1 and "- the depot closes early (" in page, (rc, out, err)); ok(P + "the notes page takes a limit written as a list item", '"cap":40,' in page, re.findall(r'"cap":\d+', page))
         shutil.rmtree(t, ignore_errors=True)
         rc, out, err = tool(sh, "Set-StrictMode -Version Latest; . " + q(str(PLUGIN / "hooks/win/find-secret.ps1")) + "; 'all there'", env_for(Path.home(), PLUGIN)); ok(P + "no pattern is built from a name that does not exist", out.strip() == "all there" and not err, out + err)
     src = "".join(f.read_text(encoding="utf-8") for f in (PLUGIN / "hooks").rglob("*") if f.is_file()); ok("nothing changes the execution policy", "Set-ExecutionPolicy" not in src)
-    ok("the PowerShell scripts are plain ASCII", all(f.read_bytes().isascii() for f in (PLUGIN / "hooks/win").glob("*.ps1")))
+    ok("the PowerShell scripts are plain ASCII", all(f.read_bytes().isascii() for f in (PLUGIN / "hooks/win").rglob("*.ps1")))
 
 # ---- a program that somebody put into a repo under the name of one that the plugin starts. cmd.exe, and Windows' own search, look into the current folder first
 NAMES = "powershell pwsh cmd bash sh git explorer taskkill cygpath conhost awk sed grep cat find sort head tail tr cut mkdir mktemp mv cp rm date stat touch uname sleep xargs wmic".split()
@@ -568,7 +594,7 @@ def planted():
     for d in dirs if look else ():
         at = "~/.claude/rules" if d == C / "rules" else d.relative_to(repo).as_posix() if d != repo else "the repo itself"
         r = subprocess.run([look["command"], *look["args"]], input=json.dumps({**tg.payload("PowerShell", command=f"'{key}' > a.md"), "cwd": str(d)}).encode(), capture_output=True, env=env, cwd=d); got = started(d)
-        ok(f"the look at the folder starts no planted program in {at}", not got, got); ok(f"and the guard answers in {at}", d == repo or b'"permissionDecision":"deny"' in r.stdout, (r.stdout, r.stderr))
+        ok(f"the look at the folder starts no planted program in {at}", not got, got); ok(f"and the guard {'is not started' if d == repo else 'answers'} in {at}", (b'"permissionDecision":"deny"' in r.stdout) == (d != repo), (r.stdout, r.stderr))
     data = lambda ev, d: json.dumps({"session_id": "s-1", "cwd": str(d), "hook_event_name": ev.split()[0], "prompt": "remember that we squash", "source": "startup", **tg.payload("Write", file_path=str(C / "rules/z.md"), content=f"token {key}")})
     for d in (dirs[0], repo):
         at = "the repo itself" if d == repo else ".claude/rules"
@@ -616,12 +642,25 @@ class Try:
     @property
     def left(self): return [f.name for f in (self.t / "tmp").glob("si-try.*")]
 def tries():
+    global PLUGIN; real = PLUGIN; there = Path(tempfile.mkdtemp(prefix="on ")) / "plugin"; shutil.copytree(real, there); f = there / "hooks/win/try.ps1"; t = f.read_bytes(); assert t.count(b"$TRY_RUN = $false") == 1; f.write_bytes(t.replace(b"$TRY_RUN = $false", b"$TRY_RUN = $true"))
+    for sh in SHELLS:      # as it is: Windows has no sandbox, so nothing is run (experiment 323)
+        x = Try(sh); subprocess.run(["git", "worktree", "add", "-q", "-b", "side", "wt"], cwd=x.proj, env=x.env, check=True); (x.C / "projects/-p/s-1.jsonl").write_bytes(Try(sh, ran=["cd wt; git commit --allow-empty -m 'x'"]).C.joinpath("projects/-p/s-1.jsonl").read_bytes()); heads = lambda: subprocess.run(["git", "log", "--all", "--oneline"], cwd=x.proj, env=x.env, capture_output=True).stdout; was = heads()
+        x.draft("Do it: `cd wt; git commit --allow-empty -m 'x'`").go(); ok(f"PowerShell {sh}: no step is run, the skill is kept and says so", x.out.startswith("Saved: new skill ship") and "Not tried: none of its steps: there is no sandbox here" in x.out and "Not tried when this skill was made" in x.text and heads() == was and x.same and not x.left and not x.err, (x.out, x.err[:300], x.left))
+        x = Try(sh).draft("Do it: `git status`", head="---\nname: ship\n---\n").go(); ok(f"PowerShell {sh}: what needs no run is still looked at", x.out.startswith("Broken: its head"), x.out)
+        PLUGIN = there; x = Try(sh).draft("Set the version in `VERSION` to `<version>`.", "Look: `Get-Content VERSION`").go(); y = x.out; PLUGIN = real; x.go("--next"); ok(f"PowerShell {sh}: nor after --next", y.startswith("Step 1 is yours") and "Not tried: the rest of its steps: there is no sandbox here" in x.out and not x.left, (y, x.out, x.err[:300]))
+    PLUGIN = there      # the rest with the steps turned on
     B, T_ = "Build it: `./build.ps1 <version>`", "Tag it: `git tag v<version>`"
     for sh in SHELLS:
         P = f"PowerShell {sh}: "; seen = lambda x: (x.rc, x.out, x.err[:300], x.left, x.same); fine = lambda x: x.out.startswith("Saved: new skill ship") and x.text and x.same and not x.left and not x.err
         x = Try(sh).draft("Look first: `git status --short` prints nothing.", B, T_, "Tell the user.").go(); ok(P + "a good skill is tried and kept, and the project is the same", fine(x) and "Not tried" not in x.out and not (x.C / "self-improve/drafts/ship").exists(), seen(x))
         x = Try(sh, git_=False).draft(B, "Check: `Get-Content dist/out.txt`").go(); ok(P + "a folder without git too", fine(x) and "Not tried" not in x.out, seen(x))
         x = Try(sh).draft(B, "Commit: `git add -A; git commit -m 'release <version>'`").go(); ok(P + "two commands in one step", fine(x) and "Not tried" not in x.out, seen(x))
+        by = "Co-Authored-By: Claude <noreply@anthropic.com>"; step = "Commit: `git add -A; git commit -m 'release <version>'`"      # the same commit in another form (experiment 314)
+        for name, ran, line in (("a second -m with the co-author", f"git add -A; git commit -m 'release 1.0.0' -m '{by}'", step), ("the co-author under the message", f"git add -A\ngit commit -m @'\nrelease 1.0.0\n\n{by}\n'@", step), ("-q in the session only", "git add -A; git commit -q -m \"release 1.0.0\"", step), ("-am and -a -m", f"git add -A; git commit -am 'release 1.0.0' -m '{by}'", step.replace("commit -m", "commit -a -m"))):
+            x = Try(sh, ran=["./build.ps1 1.0.0", ran]).draft(B, line).go(); ok(P + "the same commit in another form: " + name, fine(x) and "Not tried" not in x.out, seen(x))
+        x = Try(sh, ran=["./build.ps1 1.0.0", f"git add -A; git commit -m 'fix: two old names' -m '{by}'"]).draft(B, "Commit: `git add -A; git commit -m 'fix: <what>'`", inputs="<version>, the new version; <what>, what changed").go(with_=("--with", "version=1.2.0", "--with", "what=new names")); ok(P + "the same commit in another form: a message of words", fine(x) and "Not tried" not in x.out, seen(x))
+        for name, line in (("other words", step.replace("release", "publiziere")), ("a word of the message lost", step.replace("release ", "")), ("-a that the session did not have", step.replace("commit -m", "commit -a -m")), ("a switch the session did not have", step.replace("commit -m", "commit --amend -m")), ("a file named", step.replace("'`", "' VERSION`"))):
+            x = Try(sh, ran=["./build.ps1 1.0.0", f"git add -A; git commit -m 'release 1.0.0' -m '{by}'"]).draft(B, line).go(); ok(P + "but not: " + name, x.out.startswith("Broken: step 2 is not what worked") and not x.text and x.same, seen(x))
         x = Try(sh, ran=["git switch -c b-1.0.0 2>&1"]).draft("Make a branch: `git switch -c b-<version>`").go(); ok(P + "git that writes to stderr has not failed", fine(x) and "Not tried" not in x.out, seen(x))
         x = Try(sh, ran=["git switch -c b-1.0.0 2>&1 | Select-Object -Last 5"]).draft("Make a branch: `git switch -c b-<version> 2>&1 | Select-Object -Last 5`").go(); ok(P + "nor when it is shortened by a pipe", fine(x) and "Not tried" not in x.out, seen(x))
         x = Try(sh, files={"sub/a.ps1": "Set-Content b.txt x\n"}, ran=["cd sub; ./a.ps1"]).draft("Do it: `cd sub; ./a.ps1`", "Check: `Get-Content b.txt`").go(); ok(P + "a folder that is entered holds for the next step", fine(x) and "Not tried" not in x.out, seen(x))

@@ -1,4 +1,6 @@
-# Experiment 319: two gaps in the secret guard, and the other bugs that the audit found in the plugin (row 81)
+# Experiment 319: Two gaps in the secret guard, and the other bugs that the audit found in the plugin
+
+**Released in 0.2.138.** The plan came to `main` as `ce7ebebe`, before the count, then in `dev/drafts/slop-bugs/plan.md`. Its scripts and the patch now lie in `E319-set/`, as they were; where they name a path, it is the old one.
 
 **The plan was on `main` as `ce7ebebe` before the deciding run, which was judged once. It passed; the result is at the end.** The change is `variant.patch` in this folder, against `02f5c775`: the coming 0.2.138. Its plugin differs from `d9bdb275`, on which the trials ran, in the version number only.
 All passwords and keys here and in the probe are made up.
