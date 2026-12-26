@@ -27,6 +27,7 @@ def git(*a):
 def ver(s):
     return tuple(int(x) for x in s.split("."))
 
+if git("rev-parse", "--is-shallow-repository").strip() == "true": sys.exit("This clone holds only a part of the history, so nothing can be said about the releases. First: git fetch --unshallow")
 since = ver(sys.argv[sys.argv.index("--since") + 1]) if "--since" in sys.argv else None
 log = [l.split("\t", 1) for l in git("log", "--first-parent", "--reverse", "--format=%H\t%s").splitlines() if "\t" in l]
 order = {h: i for i, (h, _) in enumerate(log)}
