@@ -1,0 +1,60 @@
+# Experiment 351: passwords told in plain words
+
+For row 77 of `dev/IMPROVEMENTS.md`, and for nothing else. First attempt. A second one is allowed after a failure, no third.
+
+## The question
+
+The secret guard stops "the password is X" and "password: X". Six other plain ways to say the same get past it in every version up to 0.2.138: "the password was changed to X", "the password reads X", "password [X]", "X is the password", "login admin / X", and the name of the password alone on one line with X on the next. Can they be stopped without refusing harmless lines that pass today, and without making the check slower on long text? The same row names a false alarm: "token (sha256) = (<checksum>)".
+
+## The change
+
+In `plugin/hooks/secret-guard.sh`, and the same in `win/find-secret.ps1`:
+
+1. **The six ways** are asked for in a line that holds "password", "passwd" or "passphrase", or "login ... /". Each is asked only where its own letters stand, so ordinary text does not pay for them.
+2. **The value** has to pass what "the password is X" asks, and more, because in such a sentence a word with a digit is more often something else. Refused are: letters and digits that take turns, a word with two or more digits (Falcon88), and what is not made of words and numbers. Not refused: a path, code, an address, a ticket (OPS-1234), a date, a version, and a name that is known to carry a number (SHA256, Windows11, Section12).
+3. **The words between** the name and the value must not say that the sentence is about something else: "password policy", "password manager", "password reset", "password page" and the like.
+4. **"token (sha256) = (<checksum>)"** passes when the bracket names a checksum and the value is nothing but one. "token (staging) = (<the same>)" is refused as before.
+
+**Left out on purpose:** a word and a year in square brackets, "password [Smith2019]". It looks like a source. It is told in the result and not judged. A password without a digit passes in these sentences, as it does behind "is".
+
+## The sentences
+
+By three agents that had not seen the guard. Templates; `probe.py` fills in made-up passwords of five kinds, and leaves out the few that the guard also lets through in "the password is X".
+
+- `forms-dev.json` (132 with a password, 110 harmless) and `forms-second.json` (90 and 150) were used while the change was made.
+- **`forms-count.json` (132 and 110) was not opened by anybody who changed the code.** sha256 `78d5b7199b322cbc6ee1b77c544326df3e02e42814f9fce7224ce8b31bc5c6f5`. It is added only for the count.
+- Also asked: every harmless text of the guard's own test, the recorded lines of experiments 150 to 153, and each line of this repo with one of the words in it, together with the line behind it.
+
+## Arms and seeds
+
+r: `dad63c24`, the join of the version after 0.2.138, which has the faster check of experiment 326. v: the same with this change and nothing else, `7fa94b90` (`variant.patch` is the difference, tests included).
+
+Count seeds **9511, 9512 and 9513**; for condition 7 seed **9514**. Used by nobody. Trials take 1 to 99.
+
+Experiment 349 changes the same file and is counted by itself. When both hold they are joined, and the probes of both are asked once more on the joined code: one answer that differs from the two counts stops the join.
+
+## Conditions, fixed before the count
+
+On Ubuntu 26.04, macOS 15 and Windows Server 2025, there in Git Bash, PowerShell 5.1 and 7. In each run and each shell:
+
+1. **Caught:** v stops at least 90% of all passwords in the six ways, and at least 80% in each of them. (Not 95% as in 295 and 320: the second set of sentences, asked before anybody had looked at it, gave 302 of 331, 91%, with years in square brackets among them, and 85% for the lowest way. The rest are wordings nobody thought of, and each of them passes today too.)
+2. **Nothing harmless refused** by v and not by r: none of the 110 new sentences, none of the kept texts, no line of this repo.
+3. **The false alarm:** v refuses no checksum; the same value with another word in the bracket is still stopped.
+4. **Nothing looser:** no secret that r stops passes v.
+5. **Time, v less r:** a note at most 1 ms (Windows 5), a note with the word "password" at most 3 ms (Windows 10); 200 KB of the repo's own documents, four places per seed, at most 10% of r or 5 ms (Windows 40 ms), whichever is more; 30 KB in which every line has one of the words at most four times as long.
+6. **CredData:** no new false alarm in either half, and no credential that r stops passes v.
+7. **The 200 KB texts of experiment 281 on a quiet Mac,** bash 3.2, seed 9514: each under 1.5 s, a note under 15 ms.
+8. **All jobs of the checks pass** on the commit of the run; `docs` may fail over the number of checks in the changelog alone.
+
+`judge.py` judges 1 to 6. Counted once, judged once, from the tree of the count. The limits do not change.
+
+## Known before the count
+
+- **At first sight,** in bash on Linux, 4 values per sentence. `forms-dev.json`: 453 of 508 passwords stopped, and 7 of the 110 harmless ones refused (Windows11, FAQ#23, NIST-800-63B and the like). `forms-second.json`, after the repair for those: 302 of 331 stopped, none of 150 harmless ones refused. The misses of both were repaired afterwards, but for a title with the word "test" in it.
+- **Now** (seeds 4 and 5, [run](https://github.com/koenrohrer/self-improve/actions/runs/51906426369)), on all three systems and in both PowerShells with the same answers: 99% stopped, no harmless text refused, no checksum refused, nothing looser. In CredData not one of 25,114 and 35,884 lines is decided otherwise.
+- **Time** in that run: a note at most 0.4 ms longer, one with the word 1.4 ms, 200 KB of documents at most 7.3% (a Mac; mostly 1 to 4%). 30 KB in which every line has one of the words take up to 2.6 times as long on Linux, 0.27 s in place of 0.12. In the first look, before the ways were asked for more narrowly, one text took 15% longer on Windows.
+- **The other shells:** `test_windows.py both` with 8,000 made-up lines each for seeds 2, 3 and 4 found nothing that bash stops and PowerShell lets through ([run](https://github.com/koenrohrer/self-improve/actions/runs/51909001086); its jobs are red only because they were told to make too few note sequences). Before that it had found one difference, doubled blanks, which is repaired in the counted commit and came after the run above.
+
+## Not tested
+
+A real session, a real Copilot chat, Windows 10 and 11, texts in other languages than English.
