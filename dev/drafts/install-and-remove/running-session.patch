@@ -1,0 +1,15 @@
+diff --git a/plugin/hooks/lib/prompt.sh b/plugin/hooks/lib/prompt.sh
+index 8d8d38e7..d25388e2 100644
+--- a/plugin/hooks/lib/prompt.sh
++++ b/plugin/hooks/lib/prompt.sh
+@@ -52,6 +52,10 @@ mode_prompt() {
+   local sid cwd prompt extra="" once_clause="" auto='"prompt"[[:space:]]*:[[:space:]]*"'"$SENT"
+   [[ ${INPUT:0:8000} =~ $auto || $INPUT == *"$SENT_END\""* ]] && return 0
+   jfield session_id; clean_id "$V"; sid="$ID"
++  # Installed while this session was open (/reload-plugins starts no session): the first request is then the first run, so it asks first too, and brings the welcome
++  if [ ! -f "$SETTINGS" ] && [ ! -f "$LOG" ]; then
++    mkdir -p "$SI" 2>/dev/null; { printf 'mode: ask\ncap: 30\npage_refresh: on\nsecret_guard: on\n' > "$SETTINGS" && printf 'owed\n' > "$SI/welcome-pending"; } 2>/dev/null
++  fi
+   # Second chance: last turn a command failed and nothing was saved after it, or the reply read like a gotcha.
+   # The count of failed commands is per turn, so it starts again here.
+   local second=0 acked=0 ff="$SI/fails/$sid" sv
