@@ -16,3 +16,7 @@ A check of the joined version against the released 0.2.138 (`881a7759`), not an 
 **Only reported:** the faults known from the review on Linux (`KNOWN`), what `~/.claude` in 0.2.138 lets through as well (`OLD GAP`), harmless calls newly refused, saves refused under load, locks left.
 
 A `STOP` is looked at by hand before it is passed on: it can also be a fault of the probe, and then that is said here.
+
+## Once more, on the repairs (`f3323878`)
+
+Two parts are new. **repairs:** folders of the variable with eleven kinds of names and what stands in other folders beside them; in bash also old skills with a key in fourteen places, and six harmless ones. **page** (experiment 358, bash only): 20 messages of the user's own with edits from the notes page, and 52 that someone else sent. Also a `STOP`: an old skill with a key is copied, or edits of someone else are applied. Tried on Linux by hand before; the run on GitHub is for the other systems.
