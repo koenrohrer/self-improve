@@ -46,7 +46,7 @@ index ef6c22ae..2cc2895e 100644
      extra += 1
      sh = [h for g in json.loads((GUARD.parent / "hooks.json").read_text(encoding="utf-8"))["hooks"]["PreToolUse"] if "Bash" in g["matcher"].split("|") for h in g["hooks"]]
 diff --git a/plugin/hooks/secret-guard.sh b/plugin/hooks/secret-guard.sh
-index 970d845b..0a9caa72 100755
+index 970d845b..ffe1b222 100755
 --- a/plugin/hooks/secret-guard.sh
 +++ b/plugin/hooks/secret-guard.sh
 @@ -315,7 +315,7 @@ modifier_of_other() { # modifier_of_other <text before the name of a secret> <fr
@@ -73,7 +73,7 @@ index 970d845b..0a9caa72 100755
      esac
    fi
    # "n8n login for the admin account uses the password x": what follows a verb is its own statement again
-@@ -381,9 +387,9 @@ unwrap() { # unwrap TEXT: OUT = the text, and under it once more each generated
+@@ -381,32 +387,38 @@ unwrap() { # unwrap TEXT: OUT = the text, and under it once more each generated
      first=0; c+=$p; [ "${#c}" -le 200 ] || c=${c:${#c}-200}
    done
  }
@@ -84,8 +84,23 @@ index 970d845b..0a9caa72 100755
 +  local p v w x c="" b="(" a named is=0 NAMED='pass|pwd|secret|token|key|credential|auth|verifier|salt|nonce|seed|(^|[^a-z])(pw|pat)'
    shopt -s nocasematch; [[ $1 =~ $NAMED ]]; named=$?; shopt -u nocasematch; [ "$named" = 0 ] || return      # no name of a secret: no rule would look at the values
    # Only a line with the name of a secret and the one behind it can hold such a value: the others are left out first, for in a build log each bracket costs time
-   local IFS=$'\n' near="" left=0 open=0; set -f; a=(${1//$'\n\n'/$'\n.\n'}); set +f      # a blank line stays one between two others
-@@ -398,15 +404,18 @@ unwrap_round() { # unwrap_round TEXT: adds to OUT the same for a generated value
+-  local IFS=$'\n' near="" left=0 open=0; set -f; a=(${1//$'\n\n'/$'\n.\n'}); set +f      # a blank line stays one between two others
++  # Read line by line: to take the text apart with ${1//...} costs the bash of a Mac 150 ms for 6 KB
++  local IFS=$' \t\n' near="" left=0 open=0
+   shopt -s nocasematch
+-  for p in "${a[@]}"; do
+-    if [[ $p =~ $NAMED ]]; then left=1; elif [ "$left" = 1 ]; then left=0
+-    else [ "$open" = 0 ] || case $p in *[\(\)]*) open=0; case ${p%%\(*} in *\)*) near+=$')\n' ;; esac ;; esac; continue; fi      # the end of a bracket that opened in a line kept
++  while IFS= read -r p; do
++    [ -n "$p" ] || p=.      # a blank line stays one between two others
++    case $p in *pass*|*pwd*|*secret*|*token*|*key*|*credential*|*auth*|*verifier*|*salt*|*nonce*|*seed*|pw*|pat*|*[!a-z]pw*|*[!a-z]pat*) left=1 ;;      # NAMED once more, without =~: a Mac needs 50 us to make that ready, for each line
++      *) if [ "$left" = 1 ]; then left=0
++         else [ "$open" = 0 ] || case $p in *[\(\)]*) open=0; case ${p%%\(*} in *\)*) near+=$')\n' ;; esac ;; esac; continue; fi ;; esac      # the end of a bracket that opened in a line kept
+     near+=$p$'\n'; case $p in *[\(\)]*) case ${p##*\(} in *\)*) open=0 ;; *) open=1 ;; esac ;; esac
+-  done
++  done <<< "$1"
+   shopt -u nocasematch
+   case $near in *\(*) set -- "$near" ;; *) return ;; esac
    IFS='('      # b: the text between the last bracket and this one, c: what stands before this one, 200 to 400 signs of it
    set -f; a=($1.); set +f; IFS=$' \t\n'
    for p in "${a[@]}"; do
@@ -107,7 +122,7 @@ index 970d845b..0a9caa72 100755
      [ "${#c}" -le 400 ] || c=${c:${#c}-200}
      b=$p
    done
-@@ -437,7 +446,7 @@ find_secret() { # find_secret <text>: sets KIND to the kind of secret found, or
+@@ -437,7 +449,7 @@ find_secret() { # find_secret <text>: sets KIND to the kind of secret found, or
    case $t in *[\<\{]*) case $t in *[\>\}]*) unwrap "$t"; t=$OUT ;; esac ;; esac
    # Is one of the words that name a secret in the text at all, in any of the three lists below? Most notes have none, and then one look does for the three.
    local word=0; shopt -s nocasematch; case $t in *pass*|*pw*|*secret*|*token*|*key*|*credential*|*auth*|*verifier*|*salt*|*nonce*|*seed*|*pat*) word=1 ;; esac; shopt -u nocasematch
