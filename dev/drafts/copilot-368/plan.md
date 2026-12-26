@@ -1,0 +1,39 @@
+# Experiment 368: faults with VS Code's Copilot on Windows
+
+Rows 126 to 128. The look came first and nothing in it was judged: `look.mjs` reads VS Code's files, `probe.py` sends 33 made-up inputs to the hooks in PowerShell 5.1 and 7 (run 52015728321), and `app.cjs` runs VS Code 1.151.1
+itself with a stand-in for the model. Two faults that are small enough to repair came out of it:
+
+1. **Row 126.** While another program holds a notes file open, a new chat gets no rules and no notes, and says that the computer does not let the plugin's scripts run.
+2. **Row 127.** VS Code takes a patch whose `*** Add File:` line has a blank in front. The guard does not see the file's name then, and a key goes into the notes. Seen in the app with three GPT models.
+
+## The count
+
+`python dev/test_copilot_windows.py hooks` for PowerShell 5.1 and 7 on GitHub's Windows Server 2025, without Git Bash and Claude Code: **new**, the branch, and **old**, the same with `copilot.ps1` of f7298718.
+
+## What follows, fixed beforehand
+
+- It passes when in both shells every check passes with **new**, and with **old** exactly two fail: "a notes file that another program holds" and "a patch with a blank before the file's line".
+- If not, the repair that failed is not handed over. A job that GitHub ends for a reason of its own is run again.
+- Not tested by it: a real Copilot chat, a company's laptop, Windows 10 and 11.
+
+## Result, 2026-12-26: passed
+
+Run 52016665017, commit c2a6a855, each job once. With the repairs 486 of 486 checks pass in PowerShell 5.1 and in 7. With the old `copilot.ps1` 484 of 486 pass in each, and the two that fail are the two named above. What was found and not repaired is row 128.
+
+Run 52017662994, commit 66732264: the repaired plugin in VS Code 1.151.1 itself, with and without PowerShell 7, 0 of 14 checks failed in each. `dev/test_docs.py`: only the number of checks in the changelog is off, by the four new ones; whoever joins this writes it. The workflow of the runs is in c2a6a855 and 66732264.
+
+# Second part: the two gaps where a key gets past the guard (row 128, a and b)
+
+Asked for by the coordinator. `short.ps1` looked first: on GitHub's Windows both PowerShells write a short name out with `GetFullPath`, also for a file that is not there yet. The guard already does that, but leaves before it when the input has no `.claude` in it.
+
+- **a, `CLAUDE~1`:** the guard no longer leaves at that name. For the file tools and patches only: a shell command that uses it stays open, because the way out would refuse commands that pass today.
+- **b, a file moved into the notes by a patch:** its lines are looked at too, but for those that the patch takes out; not when it was in the notes already, and not above 200 KB.
+
+**The count:** `python dev/test_copilot_windows.py hooks` in PowerShell 5.1 and 7, **new** (the branch) and **old** (`secret-guard.ps1` and `copilot.ps1` of c29e8a06), and `app.cjs` with gpt-5.5 as the stand-in's name, new and old.
+
+**It passes when** with new every check passes in both shells; with old exactly the five fail that want a refusal (three with a short name, two moves), and none that wants "let through"; and in the app a key gets into the notes by each of the two ways with old, by neither with new, while the two plain patches are taken in both. If a gap does not open in the app, its repair is not handed over.
+
+## Result of the second part, 2026-12-26: passed
+
+New: run 52018208193, commit 6959cb0c. 500 of 500 checks pass in PowerShell 5.1 and in 7; in VS Code 1.151.1 both patches with a key were refused and both plain ones taken. Old: run 52018941014. 495 of 500 pass in each PowerShell, and exactly the five named fail; in VS Code both keys got into the notes. The three old jobs of the first run ended before they tested anything, because the plan's id of the old commit had a wrong last digit; they were run once more with the right one, on the same tests.
+Not tested: a real model, and names Windows makes when four others in the folder begin alike (they no longer read `CLAUDE~`).
