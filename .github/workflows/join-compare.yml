@@ -1,0 +1,26 @@
+name: join 139, the guard      # not for main: the made-up texts of experiment 326 again on the joined plugin, now in Git Bash too, and the guard's own checks
+on:
+  push:
+    branches: ["koen/project-thread-gzlx75"]
+    paths: [".github/workflows/join-compare.yml"]
+permissions: {contents: read}
+env: {PYTHONUTF8: "1", BASE: "881a7759"}
+jobs:
+  run:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2025, macos-15, ubuntu-24.04]
+        part: [guard, compare]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    defaults: {run: {shell: bash}}
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
+      - if: matrix.part == 'guard'
+        run: python3 dev/test_secret_guard.py
+      - if: matrix.part == 'compare'
+        run: |
+          git show "$BASE:plugin/hooks/secret-guard.sh" > join-guard.sh; bad=0
+          for seed in 7 8 9; do python3 dev/drafts/slow-checks/compare_guard.py join-guard.sh plugin/hooks/secret-guard.sh $seed 4000 || bad=1; done; exit $bad
