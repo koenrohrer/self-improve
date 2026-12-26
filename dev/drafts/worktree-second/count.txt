@@ -1,0 +1,939 @@
+== app (macos-15, 34401): success
+2.1.358 (Claude Code) 68 cases
+ok   bash: 1. what a session was given before the save it is given after it: in the main folder, a new worktree and a subfolder of them, and an AGENTS.md of the repo in the worktree itself too | []
+ok   bash: 2. no rule of any kind is missing that is loaded without 328 | []
+ok   bash: 3. the test can see both faults: 328 as it was counted loses rules, and so does an empty CLAUDE.md without the repair | (['AGENTS.md', '.claude/AGENTS.md', 'both AGENTS.md', 'AGENTS.md above the repo', 'AGENTS.md in a subfolder', 'an empty CLAUDE.md and AGENTS.md', 'CLAUDE.md with a comment and AGENTS.md', 'AGENTS.md,
+ok   bash: 4. the note is saved and loaded in the worktree | []
+ok   bash: 5. where the main folder has notes, the note outlives the worktree | ([], 'without 328 it does in', [])
+ok   bash: 6. elsewhere it stays in the worktree, the reply says that it goes with it, and no file in the main folder is made or changed | []
+ok   bash: 7. ask mode and the secret guard watch the file in both places | (44, [])
+ok   bash: 8. reading it and other files are free | [[], []]
+ok   bash: 9. a first note in the main folder itself leaves the rules loaded, beside an empty CLAUDE.md too | []
+passed
+== app (macos-15, 34402): success
+2.1.358 (Claude Code) 68 cases
+ok   bash: 1. what a session was given before the save it is given after it: in the main folder, a new worktree and a subfolder of them, and an AGENTS.md of the repo in the worktree itself too | []
+ok   bash: 2. no rule of any kind is missing that is loaded without 328 | []
+ok   bash: 3. the test can see both faults: 328 as it was counted loses rules, and so does an empty CLAUDE.md without the repair | (['AGENTS.md', '.claude/AGENTS.md', 'both AGENTS.md', 'AGENTS.md above the repo', 'AGENTS.md in a subfolder', 'an empty CLAUDE.md and AGENTS.md', 'CLAUDE.md with a comment and AGENTS.md', 'AGENTS.md,
+ok   bash: 4. the note is saved and loaded in the worktree | []
+ok   bash: 5. where the main folder has notes, the note outlives the worktree | ([], 'without 328 it does in', [])
+ok   bash: 6. elsewhere it stays in the worktree, the reply says that it goes with it, and no file in the main folder is made or changed | []
+ok   bash: 7. ask mode and the secret guard watch the file in both places | (44, [])
+ok   bash: 8. reading it and other files are free | [[], []]
+ok   bash: 9. a first note in the main folder itself leaves the rules loaded, beside an empty CLAUDE.md too | []
+passed
+== app (ubuntu-24.04, 34401): success
+2.1.358 (Claude Code) 68 cases
+ok   bash: 1. what a session was given before the save it is given after it: in the main folder, a new worktree and a subfolder of them, and an AGENTS.md of the repo in the worktree itself too | []
+ok   bash: 2. no rule of any kind is missing that is loaded without 328 | []
+ok   bash: 3. the test can see both faults: 328 as it was counted loses rules, and so does an empty CLAUDE.md without the repair | (['AGENTS.md', '.claude/AGENTS.md', 'both AGENTS.md', 'AGENTS.md above the repo', 'AGENTS.md in a subfolder', 'an empty CLAUDE.md and AGENTS.md', 'CLAUDE.md with a comment and AGENTS.md', 'AGENTS.md,
+ok   bash: 4. the note is saved and loaded in the worktree | []
+ok   bash: 5. where the main folder has notes, the note outlives the worktree | ([], 'without 328 it does in', [])
+ok   bash: 6. elsewhere it stays in the worktree, the reply says that it goes with it, and no file in the main folder is made or changed | []
+ok   bash: 7. ask mode and the secret guard watch the file in both places | (44, [])
+ok   bash: 8. reading it and other files are free | [[], []]
+ok   bash: 9. a first note in the main folder itself leaves the rules loaded, beside an empty CLAUDE.md too | []
+passed
+== app (ubuntu-24.04, 34402): success
+2.1.358 (Claude Code) 68 cases
+ok   bash: 1. what a session was given before the save it is given after it: in the main folder, a new worktree and a subfolder of them, and an AGENTS.md of the repo in the worktree itself too | []
+ok   bash: 2. no rule of any kind is missing that is loaded without 328 | []
+ok   bash: 3. the test can see both faults: 328 as it was counted loses rules, and so does an empty CLAUDE.md without the repair | (['AGENTS.md', '.claude/AGENTS.md', 'both AGENTS.md', 'AGENTS.md above the repo', 'AGENTS.md in a subfolder', 'an empty CLAUDE.md and AGENTS.md', 'CLAUDE.md with a comment and AGENTS.md', 'AGENTS.md,
+ok   bash: 4. the note is saved and loaded in the worktree | []
+ok   bash: 5. where the main folder has notes, the note outlives the worktree | ([], 'without 328 it does in', [])
+ok   bash: 6. elsewhere it stays in the worktree, the reply says that it goes with it, and no file in the main folder is made or changed | []
+ok   bash: 7. ask mode and the secret guard watch the file in both places | (44, [])
+ok   bash: 8. reading it and other files are free | [[], []]
+ok   bash: 9. a first note in the main folder itself leaves the rules loaded, beside an empty CLAUDE.md too | []
+passed
+== app (windows-2025, 34401): success
+2.1.358 (Claude Code) 204 cases
+ok   Git Bash: 1. what a session was given before the save it is given after it: in the main folder, a new worktree and a subfolder of them, and an AGENTS.md of the repo in the worktree itself too | []
+ok   Git Bash: 2. no rule of any kind is missing that is loaded without 328 | []
+ok   Git Bash: 3. the test can see both faults: 328 as it was counted loses rules, and so does an empty CLAUDE.md without the repair | (['AGENTS.md', '.claude/AGENTS.md', 'both AGENTS.md', 'AGENTS.md above the repo', 'AGENTS.md in a subfolder', 'an empty CLAUDE.md and AGENTS.md', 'CLAUDE.md with a comment and AGENTS.md', 'AGENTS
+ok   Git Bash: 4. the note is saved and loaded in the worktree | []
+ok   Git Bash: 5. where the main folder has notes, the note outlives the worktree | ([], 'without 328 it does in', [])
+ok   Git Bash: 6. elsewhere it stays in the worktree, the reply says that it goes with it, and no file in the main folder is made or changed | []
+ok   Git Bash: 7. ask mode and the secret guard watch the file in both places | (44, [])
+ok   Git Bash: 8. reading it and other files are free | [[], []]
+ok   Git Bash: 9. a first note in the main folder itself leaves the rules loaded, beside an empty CLAUDE.md too | []
+ok   5.1: 1. what a session was given before the save it is given after it: in the main folder, a new worktree and a subfolder of them, and an AGENTS.md of the repo in the worktree itself too | []
+ok   5.1: 2. no rule of any kind is missing that is loaded without 328 | []
+ok   5.1: 3. the test can see both faults: 328 as it was counted loses rules, and so does an empty CLAUDE.md without the repair | (['AGENTS.md', '.claude/AGENTS.md', 'both AGENTS.md', 'AGENTS.md above the repo', 'AGENTS.md in a subfolder', 'an empty CLAUDE.md and AGENTS.md', 'CLAUDE.md with a comment and AGENTS.md', 'AGENTS.md, 
+ok   5.1: 4. the note is saved and loaded in the worktree | []
+ok   5.1: 5. where the main folder has notes, the note outlives the worktree | ([], 'without 328 it does in', [])
+ok   5.1: 6. elsewhere it stays in the worktree, the reply says that it goes with it, and no file in the main folder is made or changed | []
+ok   5.1: 7. ask mode and the secret guard watch the file in both places | (44, [])
+ok   5.1: 8. reading it and other files are free | [[], []]
+ok   5.1: 9. a first note in the main folder itself leaves the rules loaded, beside an empty CLAUDE.md too | []
+ok   7: 1. what a session was given before the save it is given after it: in the main folder, a new worktree and a subfolder of them, and an AGENTS.md of the repo in the worktree itself too | []
+ok   7: 2. no rule of any kind is missing that is loaded without 328 | []
+ok   7: 3. the test can see both faults: 328 as it was counted loses rules, and so does an empty CLAUDE.md without the repair | (['AGENTS.md', '.claude/AGENTS.md', 'both AGENTS.md', 'AGENTS.md above the repo', 'AGENTS.md in a subfolder', 'an empty CLAUDE.md and AGENTS.md', 'CLAUDE.md with a comment and AGENTS.md', 'AGENTS.md, a 
+ok   7: 4. the note is saved and loaded in the worktree | []
+ok   7: 5. where the main folder has notes, the note outlives the worktree | ([], 'without 328 it does in', [])
+ok   7: 6. elsewhere it stays in the worktree, the reply says that it goes with it, and no file in the main folder is made or changed | []
+ok   7: 7. ask mode and the secret guard watch the file in both places | (44, [])
+ok   7: 8. reading it and other files are free | [[], []]
+ok   7: 9. a first note in the main folder itself leaves the rules loaded, beside an empty CLAUDE.md too | []
+passed
+== app (windows-2025, 34402): success
+2.1.358 (Claude Code) 204 cases
+ok   Git Bash: 1. what a session was given before the save it is given after it: in the main folder, a new worktree and a subfolder of them, and an AGENTS.md of the repo in the worktree itself too | []
+ok   Git Bash: 2. no rule of any kind is missing that is loaded without 328 | []
+ok   Git Bash: 3. the test can see both faults: 328 as it was counted loses rules, and so does an empty CLAUDE.md without the repair | (['AGENTS.md', '.claude/AGENTS.md', 'both AGENTS.md', 'AGENTS.md above the repo', 'AGENTS.md in a subfolder', 'an empty CLAUDE.md and AGENTS.md', 'CLAUDE.md with a comment and AGENTS.md', 'AGENTS
+ok   Git Bash: 4. the note is saved and loaded in the worktree | []
+ok   Git Bash: 5. where the main folder has notes, the note outlives the worktree | ([], 'without 328 it does in', [])
+ok   Git Bash: 6. elsewhere it stays in the worktree, the reply says that it goes with it, and no file in the main folder is made or changed | []
+ok   Git Bash: 7. ask mode and the secret guard watch the file in both places | (44, [])
+ok   Git Bash: 8. reading it and other files are free | [[], []]
+ok   Git Bash: 9. a first note in the main folder itself leaves the rules loaded, beside an empty CLAUDE.md too | []
+ok   5.1: 1. what a session was given before the save it is given after it: in the main folder, a new worktree and a subfolder of them, and an AGENTS.md of the repo in the worktree itself too | []
+ok   5.1: 2. no rule of any kind is missing that is loaded without 328 | []
+ok   5.1: 3. the test can see both faults: 328 as it was counted loses rules, and so does an empty CLAUDE.md without the repair | (['AGENTS.md', '.claude/AGENTS.md', 'both AGENTS.md', 'AGENTS.md above the repo', 'AGENTS.md in a subfolder', 'an empty CLAUDE.md and AGENTS.md', 'CLAUDE.md with a comment and AGENTS.md', 'AGENTS.md, 
+ok   5.1: 4. the note is saved and loaded in the worktree | []
+ok   5.1: 5. where the main folder has notes, the note outlives the worktree | ([], 'without 328 it does in', [])
+ok   5.1: 6. elsewhere it stays in the worktree, the reply says that it goes with it, and no file in the main folder is made or changed | []
+ok   5.1: 7. ask mode and the secret guard watch the file in both places | (44, [])
+ok   5.1: 8. reading it and other files are free | [[], []]
+ok   5.1: 9. a first note in the main folder itself leaves the rules loaded, beside an empty CLAUDE.md too | []
+ok   7: 1. what a session was given before the save it is given after it: in the main folder, a new worktree and a subfolder of them, and an AGENTS.md of the repo in the worktree itself too | []
+ok   7: 2. no rule of any kind is missing that is loaded without 328 | []
+ok   7: 3. the test can see both faults: 328 as it was counted loses rules, and so does an empty CLAUDE.md without the repair | (['AGENTS.md', '.claude/AGENTS.md', 'both AGENTS.md', 'AGENTS.md above the repo', 'AGENTS.md in a subfolder', 'an empty CLAUDE.md and AGENTS.md', 'CLAUDE.md with a comment and AGENTS.md', 'AGENTS.md, a 
+ok   7: 4. the note is saved and loaded in the worktree | []
+ok   7: 5. where the main folder has notes, the note outlives the worktree | ([], 'without 328 it does in', [])
+ok   7: 6. elsewhere it stays in the worktree, the reply says that it goes with it, and no file in the main folder is made or changed | []
+ok   7: 7. ask mode and the secret guard watch the file in both places | (44, [])
+ok   7: 8. reading it and other files are free | [[], []]
+ok   7: 9. a first note in the main folder itself leaves the rules loaded, beside an empty CLAUDE.md too | []
+passed
+== rest (macos-15, 34411): success
+bash: 40 series, {'typed': 246, 'commands': 1345, 'did': 866, 'r lost': 468, 'r: the link': 404, 'r: a dated note': 436, 'r: typed by hand': 307, 'r: gone with the worktree': 69}, 102 s
+ok   bash: 1. no line is lost or moved to another topic without a word, and no error printed | 0 times []
+ok   bash: 2. the same series find losses in r | in 40 of 40 series
+ok   bash: 3. no save, removal or undo that worked is refused | []
+ok   bash: 4. where r loses nothing, both leave the same bytes | 0 []
+ok   bash: 5. not slower: the median of v's time over r's is at most 1.10 | 0.986, medians 0.087 s and 0.086 s, 1345 pairs
+ok   bash: 6. a notes file that is closed to the user keeps every line, and what is said to be saved is saved | lines lost by r in 3 of 6, by v in 0; (True, True, True, 'Not saved: CLAUDE.local.md could not be written.\n') (True, True, True, 'Saved: F91 is new -> ~/.claude/rules/aa-notes.md\n')
+ok   bash: 7. ask mode, from a worktree: what is refused from the main folder is refused there too, for the main folder's notes | of 18, and 2 not seen from the main folder either: r lets 18 through, v 0 []
+ok   bash: 8. and no other command is refused that r lets through | 0 of 24 []
+ok   sync: 9. every random series of two computers ends as the model says | wrong in r 0, in v 0 of 30 []
+     series 0: r 3.1 3.5, v 3.2 3.1
+     series 1: r 3.8 4.4, v 4.1 3.7
+     series 2: r 5.6 5.1, v 5.6 5.4
+     series 3: r 7.4 8.0, v 7.6 7.8
+     series 4: r 2.9 3.4, v 2.8 3.8
+     series 5: r 3.8 4.2, v 4.6 4.5
+     series 6: r 4.4 5.2, v 4.8 4.5
+     series 7: r 8.1 7.0, v 7.8 8.4
+     series 8: r 16.0 15.7, v 16.5 15.4
+     series 9: r 4.1 3.2, v 4.2 3.7
+     series 10: r 4.5 4.5, v 4.6 4.2
+     series 11: r 2.6 2.9, v 2.5 2.7
+     series 12: r 13.0 14.5, v 13.9 15.0
+     series 13: r 5.1 4.9, v 5.4 4.7
+     series 14: r 6.2 6.6, v 6.7 6.7
+     series 15: r 10.1 9.3, v 9.3 9.4
+     series 16: r 4.1 4.5, v 4.8 4.5
+     series 17: r 4.0 4.1, v 4.1 4.1
+     series 18: r 15.3 16.2, v 15.3 15.6
+     series 19: r 3.6 4.3, v 4.3 4.7
+     series 20: r 5.7 5.6, v 6.4 5.5
+     series 21: r 8.8 8.6, v 8.7 9.3
+     series 22: r 5.3 5.9, v 5.2 5.1
+     series 23: r 4.0 4.8, v 4.2 4.0
+     series 24: r 4.3 4.9, v 4.4 4.3
+     series 25: r 4.0 3.8, v 4.2 3.7
+     series 26: r 3.4 3.2, v 3.2 3.4
+     series 27: r 4.7 5.8, v 4.9 5.7
+     series 28: r 4.2 4.0, v 3.9 3.6
+     series 29: r 3.8 3.7, v 3.7 4.0
+ok   sync: 10. not slower, measured evenly: the median of v's time over r's is at most 1.10 | 1.011, 0.91 to 1.14, 30 series []
+ok   sync: 11. a lost first line on one computer deletes nothing on the other | kept by r in 0 of 10, by v in 10
+passed
+== rest (macos-15, 34412): success
+bash: 40 series, {'commands': 1379, 'did': 922, 'r lost': 434, 'typed': 203, 'r: the link': 344, 'r: typed by hand': 147, 'r: a dated note': 377, 'r: gone with the worktree': 90}, 121 s
+ok   bash: 1. no line is lost or moved to another topic without a word, and no error printed | 0 times []
+ok   bash: 2. the same series find losses in r | in 40 of 40 series
+ok   bash: 3. no save, removal or undo that worked is refused | []
+ok   bash: 4. where r loses nothing, both leave the same bytes | 0 []
+ok   bash: 5. not slower: the median of v's time over r's is at most 1.10 | 0.988, medians 0.098 s and 0.098 s, 1379 pairs
+ok   bash: 6. a notes file that is closed to the user keeps every line, and what is said to be saved is saved | lines lost by r in 3 of 6, by v in 0; (True, True, True, 'Not saved: CLAUDE.local.md could not be written.\n') (True, True, True, 'Saved: F91 is new -> ~/.claude/rules/aa-notes.md\n')
+ok   bash: 7. ask mode, from a worktree: what is refused from the main folder is refused there too, for the main folder's notes | of 18, and 2 not seen from the main folder either: r lets 18 through, v 0 []
+ok   bash: 8. and no other command is refused that r lets through | 0 of 24 []
+ok   sync: 9. every random series of two computers ends as the model says | wrong in r 0, in v 0 of 30 []
+     series 0: r 4.0 4.2, v 4.6 3.6
+     series 1: r 4.8 3.7, v 5.7 4.0
+     series 2: r 3.2 3.1, v 4.3 2.7
+     series 3: r 4.2 4.1, v 4.6 3.7
+     series 4: r 4.4 3.9, v 4.4 4.0
+     series 5: r 5.3 4.5, v 5.5 5.1
+     series 6: r 5.4 4.9, v 5.4 4.7
+     series 7: r 4.3 3.9, v 4.0 4.1
+     series 8: r 3.5 2.3, v 3.1 2.4
+     series 9: r 3.4 3.7, v 3.1 3.3
+     series 10: r 13.5 10.0, v 12.8 8.9
+     series 11: r 4.9 4.1, v 4.4 4.3
+     series 12: r 4.5 3.4, v 3.8 3.6
+     series 13: r 4.1 4.0, v 3.7 4.1
+     series 14: r 4.2 5.1, v 4.4 4.6
+     series 15: r 3.5 3.6, v 3.4 3.4
+     series 16: r 11.6 8.6, v 11.2 8.5
+     series 17: r 10.3 9.4, v 10.2 10.1
+     series 18: r 9.6 10.0, v 10.1 9.1
+     series 19: r 8.1 7.3, v 8.0 7.4
+     series 20: r 6.1 4.9, v 6.0 4.7
+     series 21: r 5.7 4.8, v 5.4 5.0
+     series 22: r 4.0 4.1, v 4.4 3.3
+     series 23: r 4.0 4.1, v 4.8 4.3
+     series 24: r 7.3 7.2, v 8.1 6.5
+     series 25: r 13.0 11.9, v 12.9 13.0
+     series 26: r 17.2 17.2, v 17.2 17.4
+     series 27: r 4.9 4.2, v 4.4 4.2
+     series 28: r 3.0 2.7, v 2.8 2.9
+     series 29: r 3.6 3.5, v 3.2 3.2
+ok   sync: 10. not slower, measured evenly: the median of v's time over r's is at most 1.10 | 0.982, 0.90 to 1.14, 30 series []
+ok   sync: 11. a lost first line on one computer deletes nothing on the other | kept by r in 0 of 10, by v in 10
+passed
+== rest (macos-15, 34413): success
+bash: 40 series, {'commands': 1347, 'did': 839, 'r lost': 436, 'r: the link': 383, 'typed': 236, 'r: typed by hand': 198, 'r: a dated note': 426, 'r: gone with the worktree': 63}, 107 s
+ok   bash: 1. no line is lost or moved to another topic without a word, and no error printed | 0 times []
+ok   bash: 2. the same series find losses in r | in 40 of 40 series
+ok   bash: 3. no save, removal or undo that worked is refused | []
+ok   bash: 4. where r loses nothing, both leave the same bytes | 0 []
+ok   bash: 5. not slower: the median of v's time over r's is at most 1.10 | 1.003, medians 0.089 s and 0.090 s, 1347 pairs
+ok   bash: 6. a notes file that is closed to the user keeps every line, and what is said to be saved is saved | lines lost by r in 3 of 6, by v in 0; (True, True, True, 'Not saved: CLAUDE.local.md could not be written.\n') (True, True, True, 'Saved: F91 is new -> ~/.claude/rules/aa-notes.md\n')
+ok   bash: 7. ask mode, from a worktree: what is refused from the main folder is refused there too, for the main folder's notes | of 18, and 2 not seen from the main folder either: r lets 18 through, v 0 []
+ok   bash: 8. and no other command is refused that r lets through | 0 of 24 []
+ok   sync: 9. every random series of two computers ends as the model says | wrong in r 0, in v 0 of 30 []
+     series 0: r 10.1 9.3, v 9.3 9.5
+     series 1: r 3.9 3.4, v 4.0 3.4
+     series 2: r 5.9 5.0, v 5.5 5.2
+     series 3: r 6.8 6.1, v 6.9 5.5
+     series 4: r 5.0 4.7, v 4.8 4.7
+     series 5: r 12.5 12.8, v 12.3 11.3
+     series 6: r 4.2 4.2, v 4.0 4.1
+     series 7: r 12.4 12.5, v 12.0 12.1
+     series 8: r 5.1 5.6, v 4.9 4.9
+     series 9: r 3.4 3.4, v 4.2 3.8
+     series 10: r 9.3 8.8, v 9.4 9.9
+     series 11: r 12.7 13.1, v 13.0 14.5
+     series 12: r 5.4 5.8, v 5.5 5.4
+     series 13: r 5.9 4.2, v 5.3 4.9
+     series 14: r 11.7 11.3, v 10.9 13.0
+     series 15: r 12.5 12.7, v 13.2 13.3
+     series 16: r 2.6 4.7, v 3.1 3.3
+     series 17: r 8.7 8.7, v 8.6 9.0
+     series 18: r 9.4 9.4, v 9.1 8.7
+     series 19: r 5.9 5.1, v 5.3 4.9
+     series 20: r 2.9 3.7, v 3.1 3.6
+     series 21: r 6.6 6.5, v 6.7 6.5
+     series 22: r 7.8 8.8, v 8.3 8.2
+     series 23: r 8.9 7.7, v 8.6 8.9
+     series 24: r 5.3 5.8, v 6.1 6.0
+     series 25: r 3.9 3.7, v 3.7 4.0
+     series 26: r 13.2 11.9, v 13.0 14.0
+     series 27: r 3.2 3.7, v 3.2 3.0
+     series 28: r 3.6 3.0, v 3.6 2.9
+     series 29: r 3.6 3.6, v 3.8 3.4
+ok   sync: 10. not slower, measured evenly: the median of v's time over r's is at most 1.10 | 0.994, 0.88 to 1.17, 30 series []
+ok   sync: 11. a lost first line on one computer deletes nothing on the other | kept by r in 0 of 10, by v in 10
+passed
+== rest (ubuntu-24.04, 34411): success
+bash: 40 series, {'typed': 246, 'commands': 1345, 'did': 866, 'r lost': 468, 'r: the link': 404, 'r: a dated note': 436, 'r: typed by hand': 307, 'r: gone with the worktree': 69}, 42 s
+ok   bash: 1. no line is lost or moved to another topic without a word, and no error printed | 0 times []
+ok   bash: 2. the same series find losses in r | in 40 of 40 series
+ok   bash: 3. no save, removal or undo that worked is refused | []
+ok   bash: 4. where r loses nothing, both leave the same bytes | 0 []
+ok   bash: 5. not slower: the median of v's time over r's is at most 1.10 | 0.996, medians 0.052 s and 0.052 s, 1345 pairs
+ok   bash: 6. a notes file that is closed to the user keeps every line, and what is said to be saved is saved | lines lost by r in 3 of 6, by v in 0; (True, True, True, 'Not saved: CLAUDE.local.md could not be written.\n') (True, True, True, 'Saved: F91 is new -> ~/.claude/rules/aa-notes.md\n')
+ok   bash: 7. ask mode, from a worktree: what is refused from the main folder is refused there too, for the main folder's notes | of 18, and 2 not seen from the main folder either: r lets 18 through, v 0 []
+ok   bash: 8. and no other command is refused that r lets through | 0 of 24 []
+ok   sync: 9. every random series of two computers ends as the model says | wrong in r 0, in v 0 of 30 []
+     series 0: r 1.5 1.5, v 1.6 1.4
+     series 1: r 2.1 2.0, v 2.0 2.0
+     series 2: r 2.7 2.7, v 2.7 2.7
+     series 3: r 3.4 3.3, v 3.4 3.3
+     series 4: r 1.6 1.6, v 1.7 1.6
+     series 5: r 2.3 2.0, v 2.1 2.0
+     series 6: r 2.2 2.4, v 2.3 2.4
+     series 7: r 3.2 3.2, v 3.2 3.3
+     series 8: r 6.3 6.4, v 6.4 6.5
+     series 9: r 1.8 1.7, v 1.8 1.8
+     series 10: r 2.3 2.3, v 2.2 2.2
+     series 11: r 1.3 1.4, v 1.4 1.5
+     series 12: r 5.6 5.7, v 5.5 5.7
+     series 13: r 2.4 2.4, v 2.4 2.4
+     series 14: r 3.1 3.1, v 3.1 3.4
+     series 15: r 4.0 4.2, v 4.0 4.0
+     series 16: r 2.3 2.3, v 2.3 2.2
+     series 17: r 2.3 2.1, v 2.2 2.2
+     series 18: r 6.5 6.5, v 6.5 6.4
+     series 19: r 2.0 2.0, v 2.1 2.0
+     series 20: r 3.1 2.8, v 2.9 2.8
+     series 21: r 3.9 3.9, v 3.9 4.0
+     series 22: r 3.1 3.1, v 3.1 3.1
+     series 23: r 2.1 2.2, v 2.2 2.0
+     series 24: r 2.5 2.2, v 2.2 2.3
+     series 25: r 1.8 1.8, v 1.9 1.9
+     series 26: r 1.6 1.6, v 1.6 1.8
+     series 27: r 2.9 2.8, v 2.8 2.8
+     series 28: r 2.0 1.9, v 2.0 2.0
+     series 29: r 1.7 1.7, v 1.7 1.8
+ok   sync: 10. not slower, measured evenly: the median of v's time over r's is at most 1.10 | 1.010, 0.95 to 1.06, 30 series []
+ok   sync: 11. a lost first line on one computer deletes nothing on the other | kept by r in 0 of 10, by v in 10
+passed
+== rest (ubuntu-24.04, 34412): success
+bash: 40 series, {'commands': 1379, 'did': 922, 'r lost': 434, 'typed': 203, 'r: the link': 344, 'r: typed by hand': 147, 'r: a dated note': 377, 'r: gone with the worktree': 90}, 49 s
+ok   bash: 1. no line is lost or moved to another topic without a word, and no error printed | 0 times []
+ok   bash: 2. the same series find losses in r | in 40 of 40 series
+ok   bash: 3. no save, removal or undo that worked is refused | []
+ok   bash: 4. where r loses nothing, both leave the same bytes | 0 []
+ok   bash: 5. not slower: the median of v's time over r's is at most 1.10 | 1.004, medians 0.058 s and 0.059 s, 1379 pairs
+ok   bash: 6. a notes file that is closed to the user keeps every line, and what is said to be saved is saved | lines lost by r in 3 of 6, by v in 0; (True, True, True, 'Not saved: CLAUDE.local.md could not be written.\n') (True, True, True, 'Saved: F91 is new -> ~/.claude/rules/aa-notes.md\n')
+ok   bash: 7. ask mode, from a worktree: what is refused from the main folder is refused there too, for the main folder's notes | of 18, and 2 not seen from the main folder either: r lets 18 through, v 0 []
+ok   bash: 8. and no other command is refused that r lets through | 0 of 24 []
+ok   sync: 9. every random series of two computers ends as the model says | wrong in r 0, in v 0 of 30 []
+     series 0: r 2.6 2.6, v 2.6 2.6
+     series 1: r 2.6 2.6, v 2.6 2.5
+     series 2: r 2.0 1.9, v 1.9 1.8
+     series 3: r 2.5 2.5, v 2.6 2.6
+     series 4: r 2.7 2.8, v 2.7 2.7
+     series 5: r 3.4 3.3, v 3.4 3.4
+     series 6: r 3.1 3.1, v 3.2 3.2
+     series 7: r 2.5 2.5, v 2.5 2.5
+     series 8: r 1.5 1.5, v 1.4 1.5
+     series 9: r 2.1 2.1, v 2.0 2.0
+     series 10: r 5.1 5.1, v 5.2 5.1
+     series 11: r 2.7 2.7, v 2.7 2.7
+     series 12: r 2.5 2.5, v 2.6 2.5
+     series 13: r 2.4 2.4, v 2.4 2.4
+     series 14: r 2.6 2.8, v 2.7 2.8
+     series 15: r 2.3 2.3, v 2.2 2.3
+     series 16: r 4.6 4.6, v 4.5 4.5
+     series 17: r 5.0 4.9, v 5.1 5.1
+     series 18: r 4.8 4.8, v 4.9 4.9
+     series 19: r 3.9 3.8, v 3.9 3.8
+     series 20: r 3.1 3.2, v 3.1 3.2
+     series 21: r 3.2 3.4, v 3.4 3.3
+     series 22: r 2.6 2.5, v 2.6 2.5
+     series 23: r 2.5 2.5, v 2.6 2.6
+     series 24: r 3.7 3.7, v 3.8 3.8
+     series 25: r 6.7 6.7, v 6.6 6.7
+     series 26: r 8.9 8.8, v 9.1 9.1
+     series 27: r 2.9 2.9, v 2.9 2.9
+     series 28: r 1.8 1.8, v 1.8 1.8
+     series 29: r 2.3 2.3, v 2.3 2.3
+ok   sync: 10. not slower, measured evenly: the median of v's time over r's is at most 1.10 | 1.004, 0.97 to 1.03, 30 series []
+ok   sync: 11. a lost first line on one computer deletes nothing on the other | kept by r in 0 of 10, by v in 10
+passed
+== rest (ubuntu-24.04, 34413): success
+bash: 40 series, {'commands': 1347, 'did': 839, 'r lost': 436, 'r: the link': 383, 'typed': 236, 'r: typed by hand': 198, 'r: a dated note': 426, 'r: gone with the worktree': 63}, 29 s
+ok   bash: 1. no line is lost or moved to another topic without a word, and no error printed | 0 times []
+ok   bash: 2. the same series find losses in r | in 40 of 40 series
+ok   bash: 3. no save, removal or undo that worked is refused | []
+ok   bash: 4. where r loses nothing, both leave the same bytes | 0 []
+ok   bash: 5. not slower: the median of v's time over r's is at most 1.10 | 1.002, medians 0.038 s and 0.039 s, 1347 pairs
+ok   bash: 6. a notes file that is closed to the user keeps every line, and what is said to be saved is saved | lines lost by r in 3 of 6, by v in 0; (True, True, True, 'Not saved: CLAUDE.local.md could not be written.\n') (True, True, True, 'Saved: F91 is new -> ~/.claude/rules/aa-notes.md\n')
+ok   bash: 7. ask mode, from a worktree: what is refused from the main folder is refused there too, for the main folder's notes | of 18, and 2 not seen from the main folder either: r lets 18 through, v 0 []
+ok   bash: 8. and no other command is refused that r lets through | 0 of 24 []
+ok   sync: 9. every random series of two computers ends as the model says | wrong in r 0, in v 0 of 30 []
+     series 0: r 3.1 3.0, v 3.1 3.1
+     series 1: r 1.4 1.4, v 1.4 1.4
+     series 2: r 2.2 2.1, v 2.1 2.1
+     series 3: r 2.1 2.1, v 2.2 2.1
+     series 4: r 2.0 1.9, v 2.0 1.9
+     series 5: r 4.4 4.4, v 4.3 4.4
+     series 6: r 1.7 1.6, v 1.7 1.6
+     series 7: r 4.2 4.1, v 4.3 4.1
+     series 8: r 1.9 1.9, v 1.9 1.9
+     series 9: r 1.4 1.4, v 1.5 1.4
+     series 10: r 3.0 3.0, v 3.1 3.0
+     series 11: r 4.4 4.6, v 4.4 4.4
+     series 12: r 2.1 2.1, v 2.1 2.2
+     series 13: r 2.0 2.0, v 1.9 1.9
+     series 14: r 3.9 4.0, v 3.9 4.0
+     series 15: r 4.6 4.5, v 4.5 4.5
+     series 16: r 1.2 1.3, v 1.3 1.3
+     series 17: r 3.0 3.0, v 3.1 3.1
+     series 18: r 3.1 3.1, v 3.2 3.1
+     series 19: r 2.0 2.0, v 2.0 1.9
+     series 20: r 1.3 1.4, v 1.3 1.3
+     series 21: r 2.5 2.5, v 2.6 2.5
+     series 22: r 2.8 2.8, v 2.9 2.8
+     series 23: r 2.9 3.0, v 3.0 3.0
+     series 24: r 2.1 2.0, v 2.1 2.1
+     series 25: r 1.4 1.4, v 1.4 1.4
+     series 26: r 4.3 4.3, v 4.3 4.3
+     series 27: r 1.2 1.2, v 1.2 1.2
+     series 28: r 1.3 1.3, v 1.3 1.3
+     series 29: r 1.4 1.4, v 1.4 1.4
+ok   sync: 10. not slower, measured evenly: the median of v's time over r's is at most 1.10 | 1.001, 0.98 to 1.02, 30 series []
+ok   sync: 11. a lost first line on one computer deletes nothing on the other | kept by r in 0 of 10, by v in 10
+passed
+== rest (windows-2025, 34411): success
+Git Bash: 10 series, {'typed': 60, 'commands': 334, 'did': 204, 'r lost': 81, 'r: the link': 62, 'r: gone with the worktree': 18, 'r: a dated note': 44, 'r: typed by hand': 30}, 107 s
+ok   Git Bash: 1. no line is lost or moved to another topic without a word, and no error printed | 0 times []
+ok   Git Bash: 2. the same series find losses in r | in 10 of 10 series
+ok   Git Bash: 3. no save, removal or undo that worked is refused | []
+ok   Git Bash: 4. where r loses nothing, both leave the same bytes | 0 []
+ok   Git Bash: 5. not slower: the median of v's time over r's is at most 1.10 | 0.993, medians 0.444 s and 0.432 s, 334 pairs
+ok   Git Bash: 6. a notes file that is closed to the user keeps every line, and what is said to be saved is saved | lines lost by r in 0 of 6, by v in 0; (True, True, True, 'Saved: F90 is new -> CLAUDE.local.md\nThe other notes in this file. If the new fa') (True, True, True, 'Saved: F91 is new -> ~/.claude/rules/aa.md\nThe othe
+ok   Git Bash: 7. ask mode, from a worktree: what is refused from the main folder is refused there too, for the main folder's notes | of 18, and 2 not seen from the main folder either: r lets 18 through, v 0 []
+ok   Git Bash: 8. and no other command is refused that r lets through | 0 of 24 []
+5.1: 10 series, {'commands': 328, 'did': 243, 'typed': 51, 'r lost': 29, 'r: typed by hand': 2, 'r: gone with the worktree': 26, 'r: the link': 1}, 204 s
+ok   5.1: 1. no line is lost or moved to another topic without a word, and no error printed | 0 times []
+ok   5.1: 2. the same series find losses in r | in 9 of 10 series
+ok   5.1: 3. no save, removal or undo that worked is refused | []
+ok   5.1: 4. where r loses nothing, both leave the same bytes | 0 []
+ok   5.1: 5. not slower: the median of v's time over r's is at most 1.10 | 1.002, medians 0.996 s and 1.009 s, 328 pairs
+ok   5.1: 6. a notes file that is closed to the user keeps every line, and what is said to be saved is saved | lines lost by r in 0 of 6, by v in 0; (True, True, True, 'Nothing changed: Exception calling "ReadAllBytes" with "1" argument(s): "Access ') (True, True, True, 'Nothing changed: Exception calling "ReadAllText" with "1" 
+ok   5.1: 7. ask mode, from a worktree: what is refused from the main folder is refused there too, for the main folder's notes | of 20, and 2 not seen from the main folder either: r lets 20 through, v 0 []
+ok   5.1: 8. and no other command is refused that r lets through | 0 of 24 []
+7: 10 series, {'commands': 317, 'did': 219, 'typed': 57, 'r lost': 16, 'r: the link': 1, 'r: gone with the worktree': 14, 'r: typed by hand': 1}, 252 s
+ok   7: 1. no line is lost or moved to another topic without a word, and no error printed | 0 times []
+ok   7: 2. the same series find losses in r | in 6 of 10 series
+ok   7: 3. no save, removal or undo that worked is refused | []
+ok   7: 4. where r loses nothing, both leave the same bytes | 0 []
+ok   7: 5. not slower: the median of v's time over r's is at most 1.10 | 1.007, medians 1.192 s and 1.209 s, 317 pairs
+ok   7: 6. a notes file that is closed to the user keeps every line, and what is said to be saved is saved | lines lost by r in 0 of 6, by v in 0; (True, True, True, 'Nothing changed: Exception calling "ReadAllBytes" with "1" argument(s): "Access ') (True, True, True, 'Nothing changed: Exception calling "ReadAllText" with "1" ar
+ok   7: 7. ask mode, from a worktree: what is refused from the main folder is refused there too, for the main folder's notes | of 20, and 2 not seen from the main folder either: r lets 20 through, v 0 []
+ok   7: 8. and no other command is refused that r lets through | 0 of 24 []
+ok   sync: 9. every random series of two computers ends as the model says | wrong in r 0, in v 0 of 8 []
+     series 0: r 11.3 11.3, v 11.7 11.1
+     series 1: r 15.2 15.3, v 16.1 15.5
+     series 2: r 21.3 20.2, v 20.6 21.0
+     series 3: r 31.1 31.2, v 32.5 31.0
+     series 4: r 13.0 12.7, v 13.3 12.1
+     series 5: r 16.4 15.7, v 16.1 15.5
+     series 6: r 18.3 18.1, v 18.0 17.9
+     series 7: r 30.3 29.3, v 30.9 29.4
+     series 8: r 58.3 56.2, v 57.6 56.4
+     series 9: r 13.3 12.7, v 13.6 13.0
+     series 10: r 17.5 16.9, v 18.4 17.3
+     series 11: r 10.8 10.6, v 12.3 10.4
+     series 12: r 52.2 49.6, v 50.9 49.9
+     series 13: r 18.4 18.8, v 19.8 18.6
+     series 14: r 22.7 23.9, v 25.3 22.8
+     series 15: r 38.7 37.7, v 39.0 37.5
+     series 16: r 17.8 18.5, v 18.6 19.2
+     series 17: r 17.9 17.8, v 17.2 17.5
+     series 18: r 53.5 57.1, v 57.3 56.3
+     series 19: r 15.6 15.6, v 16.6 17.8
+     series 20: r 20.7 22.3, v 20.9 20.8
+     series 21: r 35.6 36.0, v 35.0 35.0
+     series 22: r 22.9 22.8, v 21.7 22.2
+     series 23: r 15.7 16.9, v 15.1 14.9
+ok   sync: 10. not slower, measured evenly: the median of v's time over r's is at most 1.10 | 1.005, 0.92 to 1.10, 24 series []
+ok   sync: 11. a lost first line on one computer deletes nothing on the other | kept by r in 0 of 4, by v in 4
+passed
+== rest (windows-2025, 34412): success
+Git Bash: 10 series, {'commands': 338, 'did': 197, 'r lost': 101, 'typed': 51, 'r: gone with the worktree': 8, 'r: the link': 91, 'r: a dated note': 90, 'r: typed by hand': 71}, 77 s
+ok   Git Bash: 1. no line is lost or moved to another topic without a word, and no error printed | 0 times []
+ok   Git Bash: 2. the same series find losses in r | in 10 of 10 series
+ok   Git Bash: 3. no save, removal or undo that worked is refused | []
+ok   Git Bash: 4. where r loses nothing, both leave the same bytes | 0 []
+ok   Git Bash: 5. not slower: the median of v's time over r's is at most 1.10 | 0.979, medians 0.321 s and 0.319 s, 338 pairs
+ok   Git Bash: 6. a notes file that is closed to the user keeps every line, and what is said to be saved is saved | lines lost by r in 0 of 6, by v in 0; (True, True, True, 'Saved: F90 is new -> CLAUDE.local.md\nThe other notes in this file. If the new fa') (True, True, True, 'Saved: F91 is new -> ~/.claude/rules/aa.md\nThe othe
+ok   Git Bash: 7. ask mode, from a worktree: what is refused from the main folder is refused there too, for the main folder's notes | of 18, and 2 not seen from the main folder either: r lets 18 through, v 0 []
+ok   Git Bash: 8. and no other command is refused that r lets through | 0 of 24 []
+5.1: 10 series, {'commands': 307, 'did': 201, 'typed': 64, 'r lost': 16, 'r: gone with the worktree': 14, 'r: the link': 2, 'r: typed by hand': 2}, 145 s
+ok   5.1: 1. no line is lost or moved to another topic without a word, and no error printed | 0 times []
+ok   5.1: 2. the same series find losses in r | in 6 of 10 series
+ok   5.1: 3. no save, removal or undo that worked is refused | []
+ok   5.1: 4. where r loses nothing, both leave the same bytes | 0 []
+ok   5.1: 5. not slower: the median of v's time over r's is at most 1.10 | 1.005, medians 0.749 s and 0.754 s, 307 pairs
+ok   5.1: 6. a notes file that is closed to the user keeps every line, and what is said to be saved is saved | lines lost by r in 0 of 6, by v in 0; (True, True, True, 'Nothing changed: Exception calling "ReadAllBytes" with "1" argument(s): "Access ') (True, True, True, 'Nothing changed: Exception calling "ReadAllText" with "1" 
+ok   5.1: 7. ask mode, from a worktree: what is refused from the main folder is refused there too, for the main folder's notes | of 20, and 2 not seen from the main folder either: r lets 20 through, v 0 []
+ok   5.1: 8. and no other command is refused that r lets through | 0 of 24 []
+7: 10 series, {'commands': 303, 'did': 218, 'r lost': 23, 'r: the link': 5, 'typed': 70, 'r: gone with the worktree': 18}, 152 s
+ok   7: 1. no line is lost or moved to another topic without a word, and no error printed | 0 times []
+ok   7: 2. the same series find losses in r | in 7 of 10 series
+ok   7: 3. no save, removal or undo that worked is refused | []
+ok   7: 4. where r loses nothing, both leave the same bytes | 0 []
+ok   7: 5. not slower: the median of v's time over r's is at most 1.10 | 1.008, medians 0.853 s and 0.856 s, 303 pairs
+ok   7: 6. a notes file that is closed to the user keeps every line, and what is said to be saved is saved | lines lost by r in 0 of 6, by v in 0; (True, True, True, 'Nothing changed: Exception calling "ReadAllBytes" with "1" argument(s): "Access ') (True, True, True, 'Nothing changed: Exception calling "ReadAllText" with "1" ar
+ok   7: 7. ask mode, from a worktree: what is refused from the main folder is refused there too, for the main folder's notes | of 20, and 2 not seen from the main folder either: r lets 20 through, v 0 []
+ok   7: 8. and no other command is refused that r lets through | 0 of 24 []
+ok   sync: 9. every random series of two computers ends as the model says | wrong in r 0, in v 0 of 8 []
+     series 0: r 14.6 14.6, v 16.1 14.8
+     series 1: r 19.4 16.5, v 19.1 17.4
+     series 2: r 10.0 10.4, v 10.9 10.3
+     series 3: r 15.2 13.5, v 18.2 13.8
+     series 4: r 14.8 14.9, v 15.7 15.4
+     series 5: r 18.2 18.2, v 18.3 18.9
+     series 6: r 18.5 17.6, v 18.6 17.6
+     series 7: r 19.7 14.2, v 14.1 13.4
+     series 8: r 8.4 7.7, v 8.4 8.9
+     series 9: r 14.5 11.7, v 14.1 10.8
+     series 10: r 35.2 34.9, v 35.1 35.3
+     series 11: r 14.2 14.5, v 14.2 14.7
+     series 12: r 15.4 13.7, v 21.4 14.1
+     series 13: r 13.4 13.2, v 12.0 13.5
+     series 14: r 14.9 15.1, v 14.0 15.6
+     series 15: r 13.0 13.3, v 13.0 13.2
+     series 16: r 29.9 29.7, v 29.2 32.7
+     series 17: r 34.2 34.4, v 34.7 34.0
+     series 18: r 36.4 28.5, v 37.8 35.9
+     series 19: r 33.3 26.2, v 32.3 32.5
+     series 20: r 16.8 16.1, v 18.9 16.9
+     series 21: r 17.6 16.8, v 18.0 18.5
+     series 22: r 17.4 17.9, v 16.7 18.8
+     series 23: r 13.7 13.7, v 13.1 12.7
+ok   sync: 10. not slower, measured evenly: the median of v's time over r's is at most 1.10 | 1.021, 0.81 to 1.22, 24 series []
+ok   sync: 11. a lost first line on one computer deletes nothing on the other | kept by r in 0 of 4, by v in 4
+passed
+== rest (windows-2025, 34413): success
+Git Bash: 10 series, {'commands': 331, 'did': 212, 'r lost': 93, 'typed': 60, 'r: the link': 69, 'r: a dated note': 79, 'r: gone with the worktree': 23, 'r: typed by hand': 9}, 75 s
+ok   Git Bash: 1. no line is lost or moved to another topic without a word, and no error printed | 0 times []
+ok   Git Bash: 2. the same series find losses in r | in 10 of 10 series
+ok   Git Bash: 3. no save, removal or undo that worked is refused | []
+ok   Git Bash: 4. where r loses nothing, both leave the same bytes | 0 []
+ok   Git Bash: 5. not slower: the median of v's time over r's is at most 1.10 | 1.000, medians 0.312 s and 0.316 s, 331 pairs
+ok   Git Bash: 6. a notes file that is closed to the user keeps every line, and what is said to be saved is saved | lines lost by r in 0 of 6, by v in 0; (True, True, True, 'Saved: F90 is new -> CLAUDE.local.md\nThe other notes in this file. If the new fa') (True, True, True, 'Saved: F91 is new -> ~/.claude/rules/aa.md\nThe othe
+ok   Git Bash: 7. ask mode, from a worktree: what is refused from the main folder is refused there too, for the main folder's notes | of 18, and 2 not seen from the main folder either: r lets 18 through, v 0 []
+ok   Git Bash: 8. and no other command is refused that r lets through | 0 of 24 []
+5.1: 10 series, {'typed': 54, 'commands': 318, 'did': 228, 'r lost': 24, 'r: gone with the worktree': 17, 'r: typed by hand': 5, 'r: the link': 4}, 152 s
+ok   5.1: 1. no line is lost or moved to another topic without a word, and no error printed | 0 times []
+ok   5.1: 2. the same series find losses in r | in 10 of 10 series
+ok   5.1: 3. no save, removal or undo that worked is refused | []
+ok   5.1: 4. where r loses nothing, both leave the same bytes | 0 []
+ok   5.1: 5. not slower: the median of v's time over r's is at most 1.10 | 1.011, medians 0.761 s and 0.773 s, 318 pairs
+ok   5.1: 6. a notes file that is closed to the user keeps every line, and what is said to be saved is saved | lines lost by r in 0 of 6, by v in 0; (True, True, True, 'Nothing changed: Exception calling "ReadAllBytes" with "1" argument(s): "Access ') (True, True, True, 'Nothing changed: Exception calling "ReadAllText" with "1" 
+ok   5.1: 7. ask mode, from a worktree: what is refused from the main folder is refused there too, for the main folder's notes | of 20, and 2 not seen from the main folder either: r lets 20 through, v 0 []
+ok   5.1: 8. and no other command is refused that r lets through | 0 of 24 []
+7: 10 series, {'commands': 322, 'did': 225, 'r lost': 23, 'r: the link': 4, 'r: gone with the worktree': 17, 'typed': 52, 'r: typed by hand': 4}, 161 s
+ok   7: 1. no line is lost or moved to another topic without a word, and no error printed | 0 times []
+ok   7: 2. the same series find losses in r | in 10 of 10 series
+ok   7: 3. no save, removal or undo that worked is refused | []
+ok   7: 4. where r loses nothing, both leave the same bytes | 0 []
+ok   7: 5. not slower: the median of v's time over r's is at most 1.10 | 1.006, medians 0.863 s and 0.855 s, 322 pairs
+ok   7: 6. a notes file that is closed to the user keeps every line, and what is said to be saved is saved | lines lost by r in 0 of 6, by v in 0; (True, True, True, 'Nothing changed: Exception calling "ReadAllBytes" with "1" argument(s): "Access ') (True, True, True, 'Nothing changed: Exception calling "ReadAllText" with "1" ar
+ok   7: 7. ask mode, from a worktree: what is refused from the main folder is refused there too, for the main folder's notes | of 20, and 2 not seen from the main folder either: r lets 20 through, v 0 []
+ok   7: 8. and no other command is refused that r lets through | 0 of 24 []
+ok   sync: 9. every random series of two computers ends as the model says | wrong in r 0, in v 0 of 8 []
+     series 0: r 27.3 27.4, v 27.2 28.6
+     series 1: r 11.5 11.5, v 10.9 11.2
+     series 2: r 15.9 14.7, v 16.7 16.2
+     series 3: r 16.6 17.1, v 17.4 16.1
+     series 4: r 15.8 14.5, v 14.8 14.9
+     series 5: r 37.3 36.5, v 38.7 39.0
+     series 6: r 12.9 13.3, v 13.6 13.8
+     series 7: r 41.1 36.2, v 36.5 36.0
+     series 8: r 15.6 14.5, v 15.3 14.7
+     series 9: r 12.9 11.4, v 17.2 11.6
+     series 10: r 27.7 26.2, v 27.7 26.5
+     series 11: r 37.6 37.3, v 43.6 38.3
+     series 12: r 15.7 15.4, v 16.0 15.5
+     series 13: r 14.8 14.5, v 15.2 14.3
+     series 14: r 34.5 34.0, v 33.7 33.3
+     series 15: r 39.0 38.8, v 40.8 38.7
+     series 16: r 9.9 10.0, v 9.6 10.6
+     series 17: r 28.0 28.8, v 27.5 28.0
+     series 18: r 29.0 26.4, v 28.2 27.3
+     series 19: r 15.1 15.5, v 15.5 15.5
+     series 20: r 10.9 10.2, v 10.6 11.3
+     series 21: r 26.3 19.8, v 20.8 20.0
+     series 22: r 26.2 25.7, v 26.2 25.6
+     series 23: r 26.6 27.1, v 25.7 28.0
+ok   sync: 10. not slower, measured evenly: the median of v's time over r's is at most 1.10 | 1.008, 0.89 to 1.19, 24 series []
+ok   sync: 11. a lost first line on one computer deletes nothing on the other | kept by r in 0 of 4, by v in 4
+passed
+== time (macos-15, 34421): success
+     series 0: r 7.1 6.2, v 6.3 6.2
+     series 1: r 6.4 5.2, v 6.6 5.8
+     series 2: r 15.1 12.2, v 11.9 12.3
+     series 3: r 3.6 3.3, v 3.7 3.6
+     series 4: r 11.8 11.5, v 11.1 11.6
+     series 5: r 3.7 3.5, v 4.5 3.3
+     series 6: r 8.0 6.2, v 6.5 6.4
+     series 7: r 6.7 5.2, v 6.1 5.3
+     series 8: r 8.0 6.5, v 7.7 6.5
+     series 9: r 11.4 9.2, v 10.5 10.2
+     series 10: r 5.0 2.9, v 3.3 2.8
+     series 11: r 8.7 8.1, v 8.9 7.9
+     series 12: r 3.4 3.2, v 3.5 3.5
+     series 13: r 11.0 11.3, v 13.1 10.8
+     series 14: r 4.7 4.6, v 4.5 4.6
+     series 15: r 11.4 12.1, v 12.3 11.5
+     series 16: r 10.4 10.8, v 10.4 9.9
+     series 17: r 4.8 5.3, v 5.0 4.8
+     series 18: r 5.6 5.0, v 5.9 5.0
+     series 19: r 3.7 3.5, v 3.5 3.2
+     series 20: r 5.7 5.4, v 5.6 5.0
+     series 21: r 4.6 4.3, v 5.0 4.2
+     series 22: r 4.7 4.3, v 5.6 4.3
+     series 23: r 7.6 8.1, v 7.4 8.0
+v over v median 0.981 of 24 series, 0.77 to 1.11, 224 s
+passed
+== time (macos-15, 34422): success
+     series 0: r 5.3 4.3, v 5.1 4.3
+     series 1: r 5.5 4.9, v 5.9 6.1
+     series 2: r 5.7 5.5, v 5.9 6.2
+     series 3: r 5.5 4.8, v 5.3 4.8
+     series 4: r 4.4 4.1, v 4.1 3.6
+     series 5: r 4.7 3.9, v 4.4 4.0
+     series 6: r 5.2 5.2, v 4.8 4.8
+     series 7: r 8.9 8.2, v 10.8 7.5
+     series 8: r 8.4 11.6, v 8.2 8.2
+     series 9: r 4.8 5.1, v 5.1 4.6
+     series 10: r 3.5 3.7, v 3.7 3.6
+     series 11: r 3.9 3.9, v 3.5 3.1
+     series 12: r 6.4 6.2, v 5.9 6.0
+     series 13: r 10.5 10.0, v 10.7 9.9
+     series 14: r 3.7 3.5, v 7.0 3.7
+     series 15: r 8.7 8.5, v 8.6 9.0
+     series 16: r 5.3 4.5, v 4.8 4.8
+     series 17: r 5.1 5.1, v 5.4 5.2
+     series 18: r 11.4 10.1, v 11.6 11.6
+     series 19: r 6.2 5.3, v 5.6 5.2
+     series 20: r 5.8 5.7, v 5.5 6.0
+     series 21: r 6.1 5.3, v 5.9 5.4
+     series 22: r 10.7 8.9, v 10.5 9.8
+     series 23: r 8.9 9.3, v 10.3 8.2
+v over v median 1.000 of 24 series, 0.82 to 1.49, 209 s
+passed
+== time (macos-15, 34423): success
+     series 0: r 3.6 5.0, v 3.6 5.9
+     series 1: r 5.1 4.9, v 4.5 4.9
+     series 2: r 4.3 3.6, v 3.6 3.5
+     series 3: r 3.7 3.7, v 4.0 4.3
+     series 4: r 5.6 5.9, v 6.3 6.0
+     series 5: r 6.3 6.8, v 6.7 6.1
+     series 6: r 3.8 3.6, v 3.7 3.3
+     series 7: r 8.5 8.4, v 8.2 9.2
+     series 8: r 3.1 2.9, v 3.3 3.3
+     series 9: r 6.5 6.4, v 6.2 6.2
+     series 10: r 14.9 15.2, v 12.0 13.5
+     series 11: r 7.4 7.7, v 8.3 8.3
+     series 12: r 5.5 5.1, v 5.4 5.2
+     series 13: r 10.7 10.9, v 11.2 11.4
+     series 14: r 4.8 4.6, v 4.7 4.7
+     series 15: r 3.8 4.8, v 4.5 4.9
+     series 16: r 3.5 3.5, v 4.4 3.7
+     series 17: r 11.4 11.2, v 11.2 11.8
+     series 18: r 3.6 3.3, v 3.5 3.2
+     series 19: r 3.0 3.2, v 3.4 3.4
+     series 20: r 9.7 9.7, v 9.9 10.3
+     series 21: r 10.1 8.8, v 8.7 9.4
+     series 22: r 14.3 14.4, v 13.9 14.1
+     series 23: r 14.9 14.7, v 14.3 15.0
+v over v median 1.009 of 24 series, 0.85 to 1.16, 236 s
+passed
+== time (ubuntu-24.04, 34421): success
+     series 0: r 3.3 3.2, v 3.4 3.3
+     series 1: r 3.0 3.0, v 3.0 3.0
+     series 2: r 5.7 5.7, v 5.7 5.7
+     series 3: r 2.2 2.3, v 2.2 2.2
+     series 4: r 5.5 5.7, v 5.6 5.5
+     series 5: r 2.1 2.1, v 2.1 2.1
+     series 6: r 3.7 3.5, v 3.7 3.6
+     series 7: r 3.0 2.9, v 3.1 2.9
+     series 8: r 3.7 3.5, v 3.6 3.6
+     series 9: r 5.6 5.4, v 5.7 5.2
+     series 10: r 1.8 1.8, v 1.8 1.8
+     series 11: r 4.2 4.2, v 4.3 4.2
+     series 12: r 2.0 1.9, v 1.9 1.9
+     series 13: r 5.6 5.8, v 5.7 5.6
+     series 14: r 2.6 2.8, v 2.6 2.6
+     series 15: r 6.0 5.7, v 6.0 5.9
+     series 16: r 5.1 4.7, v 5.1 4.8
+     series 17: r 2.8 2.8, v 2.8 2.8
+     series 18: r 3.1 2.9, v 3.1 3.0
+     series 19: r 1.9 2.0, v 1.9 2.1
+     series 20: r 3.2 3.1, v 3.2 3.2
+     series 21: r 2.5 2.4, v 2.5 2.6
+     series 22: r 2.5 2.4, v 2.6 2.5
+     series 23: r 4.1 4.1, v 4.0 4.1
+v over v median 1.006 of 24 series, 0.97 to 1.05, 90 s
+passed
+     series 0: r 3.3 3.3, v 3.8 3.9
+     series 1: r 3.1 3.0, v 3.6 3.5
+     series 2: r 5.8 5.7, v 6.7 6.7
+     series 3: r 2.2 2.2, v 2.5 2.7
+     series 4: r 5.6 5.6, v 6.6 6.5
+     series 5: r 2.1 2.1, v 2.4 2.4
+     series 6: r 3.8 3.6, v 4.2 4.3
+     series 7: r 3.0 2.9, v 3.8 3.4
+     series 8: r 3.7 3.7, v 4.2 4.2
+     series 9: r 5.3 5.3, v 6.6 6.3
+     series 10: r 1.8 1.8, v 2.1 2.1
+     series 11: r 4.3 4.2, v 5.2 5.0
+     series 12: r 1.9 1.8, v 2.7 2.2
+     series 13: r 5.6 5.6, v 6.7 6.6
+     series 14: r 2.6 2.6, v 3.2 3.1
+     series 15: r 6.1 5.9, v 7.0 7.3
+     series 16: r 5.0 4.8, v 5.6 5.6
+     series 17: r 2.9 3.0, v 3.4 3.3
+     series 18: r 3.0 3.0, v 3.8 3.8
+     series 19: r 2.0 2.0, v 2.2 2.3
+     series 20: r 3.2 3.1, v 3.8 3.6
+     series 21: r 2.7 2.6, v 2.9 2.9
+     series 22: r 2.4 2.3, v 2.8 2.7
+     series 23: r 4.2 4.0, v 4.8 4.8
+slow v over v median 1.169 of 24 series, 1.11 to 1.32, 98 s
+passed
+== time (ubuntu-24.04, 34422): success
+     series 0: r 2.3 2.1, v 2.1 2.2
+     series 1: r 2.4 2.5, v 2.5 2.4
+     series 2: r 2.7 2.5, v 2.7 2.6
+     series 3: r 1.9 1.9, v 1.9 2.0
+     series 4: r 1.7 1.7, v 1.8 1.8
+     series 5: r 1.7 1.7, v 1.7 1.7
+     series 6: r 2.2 2.2, v 2.2 2.3
+     series 7: r 3.0 3.1, v 3.0 3.0
+     series 8: r 3.3 3.3, v 3.3 3.3
+     series 9: r 2.2 2.2, v 2.2 2.2
+     series 10: r 1.7 1.6, v 1.7 1.6
+     series 11: r 1.6 1.6, v 1.6 1.6
+     series 12: r 3.0 2.9, v 2.9 2.9
+     series 13: r 3.7 3.7, v 3.7 3.7
+     series 14: r 1.6 1.6, v 1.7 1.6
+     series 15: r 3.4 3.4, v 3.4 3.4
+     series 16: r 2.1 2.2, v 2.1 2.2
+     series 17: r 2.2 2.3, v 2.3 2.2
+     series 18: r 4.2 4.0, v 4.2 4.2
+     series 19: r 2.4 2.4, v 2.4 2.3
+     series 20: r 2.7 2.7, v 2.7 2.6
+     series 21: r 2.4 2.4, v 2.4 2.5
+     series 22: r 3.7 3.7, v 3.6 3.7
+     series 23: r 3.2 3.2, v 3.2 3.2
+v over v median 1.001 of 24 series, 0.98 to 1.02, 65 s
+passed
+     series 0: r 2.2 2.2, v 2.5 2.6
+     series 1: r 2.3 2.4, v 2.8 2.7
+     series 2: r 2.7 2.6, v 3.0 3.1
+     series 3: r 1.9 1.9, v 2.3 2.4
+     series 4: r 1.8 1.8, v 2.1 2.1
+     series 5: r 1.7 1.7, v 2.0 2.0
+     series 6: r 2.3 2.2, v 2.7 2.6
+     series 7: r 2.9 3.0, v 3.5 3.6
+     series 8: r 3.3 3.2, v 3.8 3.8
+     series 9: r 2.2 2.2, v 2.6 2.6
+     series 10: r 1.6 1.5, v 1.9 1.8
+     series 11: r 1.6 1.6, v 1.9 1.9
+     series 12: r 2.9 2.8, v 3.4 3.4
+     series 13: r 3.8 3.7, v 4.3 4.3
+     series 14: r 1.6 1.6, v 1.9 1.8
+     series 15: r 3.4 3.4, v 3.9 3.9
+     series 16: r 2.1 2.1, v 2.5 2.5
+     series 17: r 2.3 2.3, v 2.8 2.6
+     series 18: r 4.1 4.1, v 4.8 4.9
+     series 19: r 2.3 2.3, v 2.8 2.8
+     series 20: r 2.7 2.6, v 3.3 3.0
+     series 21: r 2.4 2.4, v 2.8 2.9
+     series 22: r 3.6 3.6, v 4.2 4.3
+     series 23: r 3.2 3.2, v 3.7 3.7
+slow v over v median 1.173 of 24 series, 1.15 to 1.21, 70 s
+passed
+== time (ubuntu-24.04, 34423): success
+     series 0: r 2.1 2.0, v 2.0 2.0
+     series 1: r 2.4 2.5, v 2.3 2.4
+     series 2: r 2.0 1.9, v 2.0 1.9
+     series 3: r 2.0 1.9, v 2.1 2.0
+     series 4: r 3.2 3.0, v 3.3 3.1
+     series 5: r 3.7 3.4, v 3.5 3.3
+     series 6: r 1.9 1.8, v 2.0 1.9
+     series 7: r 3.7 3.8, v 3.7 3.7
+     series 8: r 1.7 1.7, v 1.7 1.8
+     series 9: r 3.5 3.4, v 3.5 3.3
+     series 10: r 5.8 5.7, v 5.8 5.6
+     series 11: r 3.8 3.7, v 3.9 3.8
+     series 12: r 3.2 3.0, v 3.0 3.0
+     series 13: r 4.6 4.6, v 4.6 4.7
+     series 14: r 2.7 2.6, v 2.7 2.6
+     series 15: r 2.5 2.4, v 2.5 2.5
+     series 16: r 2.0 2.1, v 2.1 2.0
+     series 17: r 5.2 5.2, v 5.0 5.0
+     series 18: r 2.0 1.8, v 1.8 1.8
+     series 19: r 1.6 1.7, v 1.6 1.7
+     series 20: r 4.1 4.1, v 4.1 4.1
+     series 21: r 4.0 4.0, v 4.0 4.1
+     series 22: r 6.5 6.5, v 6.2 6.6
+     series 23: r 6.3 6.4, v 6.3 6.2
+v over v median 0.994 of 24 series, 0.96 to 1.04, 84 s
+passed
+     series 0: r 2.0 1.9, v 2.4 2.3
+     series 1: r 2.4 2.5, v 2.8 2.9
+     series 2: r 2.0 2.0, v 2.3 2.2
+     series 3: r 2.0 1.9, v 2.5 2.3
+     series 4: r 3.1 3.0, v 3.7 3.6
+     series 5: r 3.6 3.4, v 4.1 4.1
+     series 6: r 1.9 1.9, v 2.3 2.2
+     series 7: r 3.7 3.8, v 4.4 4.4
+     series 8: r 1.7 1.8, v 2.0 2.1
+     series 9: r 3.6 3.3, v 4.1 4.0
+     series 10: r 5.8 5.7, v 6.8 6.6
+     series 11: r 3.9 3.8, v 4.5 4.5
+     series 12: r 3.1 3.0, v 3.6 3.6
+     series 13: r 4.6 4.7, v 5.5 5.5
+     series 14: r 2.7 2.6, v 3.1 3.0
+     series 15: r 2.6 2.5, v 2.9 2.9
+     series 16: r 2.0 2.0, v 2.3 2.3
+     series 17: r 5.1 5.1, v 6.1 6.0
+     series 18: r 1.9 1.9, v 2.1 2.1
+     series 19: r 1.6 1.7, v 1.9 1.9
+     series 20: r 4.2 4.1, v 4.9 4.8
+     series 21: r 4.1 4.1, v 4.8 4.8
+     series 22: r 6.3 6.3, v 7.6 7.6
+     series 23: r 6.3 6.4, v 7.5 7.4
+slow v over v median 1.170 of 24 series, 1.13 to 1.23, 93 s
+passed
+== time (windows-2025, 34421): success
+     series 0: r 41.6 40.3, v 42.9 42.4
+     series 1: r 50.7 39.0, v 51.9 38.6
+     series 2: r 67.3 67.2, v 73.1 66.8
+     series 3: r 23.0 21.5, v 21.6 21.3
+     series 4: r 67.2 84.1, v 66.5 67.7
+     series 5: r 20.7 21.6, v 21.2 20.7
+     series 6: r 31.9 32.8, v 30.5 29.3
+     series 7: r 31.1 30.0, v 32.2 28.7
+     series 8: r 43.2 42.4, v 43.0 42.5
+     series 9: r 59.7 60.7, v 60.6 60.3
+     series 10: r 16.6 18.0, v 20.0 16.4
+     series 11: r 50.0 49.0, v 49.5 49.2
+     series 12: r 18.3 18.2, v 18.5 18.7
+     series 13: r 70.7 62.9, v 62.3 84.6
+     series 14: r 23.6 24.3, v 24.2 24.0
+     series 15: r 74.9 68.0, v 66.2 66.5
+     series 16: r 58.4 55.6, v 54.7 55.1
+     series 17: r 34.2 26.7, v 26.2 27.0
+     series 18: r 29.3 28.9, v 29.5 29.0
+     series 19: r 19.8 20.0, v 19.4 19.4
+     series 20: r 37.9 29.2, v 37.8 29.9
+     series 21: r 25.1 34.0, v 24.9 25.2
+     series 22: r 25.0 23.3, v 26.5 23.6
+     series 23: r 48.1 47.9, v 49.0 46.9
+v over v median 0.999 of 24 series, 0.85 to 1.10, 998 s
+passed
+     series 0: r 40.9 47.1, v 48.4 46.4
+     series 1: r 37.9 40.3, v 43.6 44.1
+     series 2: r 65.8 65.1, v 75.5 76.5
+     series 3: r 21.6 21.4, v 25.2 25.2
+     series 4: r 65.7 65.6, v 77.5 79.8
+     series 5: r 20.5 20.9, v 24.6 24.0
+     series 6: r 28.5 28.1, v 33.0 33.5
+     series 7: r 28.9 28.0, v 33.3 32.6
+     series 8: r 48.3 41.1, v 48.1 51.4
+     series 9: r 60.4 60.9, v 68.7 69.4
+     series 10: r 16.4 16.7, v 19.5 19.5
+     series 11: r 47.7 47.9, v 55.9 56.0
+     series 12: r 17.3 18.5, v 21.2 20.3
+     series 13: r 62.3 62.1, v 71.6 71.7
+     series 14: r 30.0 22.9, v 26.4 27.5
+     series 15: r 66.3 66.4, v 82.3 76.6
+     series 16: r 54.4 53.6, v 62.9 61.8
+     series 17: r 25.8 26.3, v 30.7 30.9
+     series 18: r 28.0 28.1, v 32.9 33.3
+     series 19: r 19.7 19.6, v 22.6 22.1
+     series 20: r 28.2 28.3, v 33.7 34.0
+     series 21: r 24.6 24.5, v 29.6 28.4
+     series 22: r 23.1 23.2, v 26.6 26.9
+     series 23: r 46.4 47.1, v 54.7 54.4
+slow v over v median 1.163 of 24 series, 1.02 to 1.20, 1026 s
+passed
+== time (windows-2025, 34422): success
+     series 0: r 27.6 27.8, v 24.2 34.2
+     series 1: r 27.2 27.4, v 30.3 26.9
+     series 2: r 31.8 32.9, v 31.7 33.7
+     series 3: r 28.4 23.4, v 24.5 23.3
+     series 4: r 20.7 20.6, v 20.3 19.8
+     series 5: r 19.4 26.2, v 19.9 25.7
+     series 6: r 33.4 26.5, v 32.9 27.0
+     series 7: r 43.3 47.8, v 42.4 54.0
+     series 8: r 47.9 48.5, v 47.4 50.0
+     series 9: r 28.0 28.7, v 27.1 38.1
+     series 10: r 22.8 19.6, v 22.7 19.7
+     series 11: r 18.4 18.4, v 17.3 17.9
+     series 12: r 32.4 33.6, v 31.5 33.5
+     series 13: r 56.7 52.4, v 51.9 50.8
+     series 14: r 19.5 20.3, v 19.4 18.9
+     series 15: r 47.7 49.5, v 48.2 46.8
+     series 16: r 25.2 24.9, v 24.7 24.5
+     series 17: r 27.5 26.7, v 27.5 27.4
+     series 18: r 55.3 57.9, v 55.1 66.1
+     series 19: r 27.2 27.0, v 27.0 26.7
+     series 20: r 39.8 35.0, v 40.8 32.9
+     series 21: r 30.4 38.7, v 32.4 30.0
+     series 22: r 55.5 52.4, v 51.0 54.8
+     series 23: r 44.1 43.8, v 48.3 44.7
+v over v median 0.996 of 24 series, 0.90 to 1.15, 852 s
+passed
+     series 0: r 23.8 24.5, v 29.5 28.1
+     series 1: r 28.9 27.0, v 32.6 31.9
+     series 2: r 32.2 33.9, v 38.7 39.3
+     series 3: r 24.8 25.0, v 29.7 28.9
+     series 4: r 20.8 21.9, v 26.7 24.2
+     series 5: r 20.4 20.5, v 23.7 23.4
+     series 6: r 27.5 28.0, v 32.9 32.5
+     series 7: r 42.6 44.1, v 49.0 51.5
+     series 8: r 48.3 49.2, v 55.1 57.6
+     series 9: r 27.6 27.3, v 31.6 32.5
+     series 10: r 19.7 18.9, v 22.1 22.4
+     series 11: r 19.1 18.5, v 22.7 21.1
+     series 12: r 32.7 32.6, v 37.0 39.3
+     series 13: r 51.7 52.8, v 62.6 61.2
+     series 14: r 20.0 20.7, v 22.7 23.2
+     series 15: r 48.0 48.6, v 56.4 55.1
+     series 16: r 26.2 26.0, v 30.3 29.0
+     series 17: r 28.4 28.4, v 32.4 32.3
+     series 18: r 57.8 58.9, v 66.5 66.7
+     series 19: r 27.8 27.6, v 32.6 31.8
+     series 20: r 33.3 33.2, v 38.8 38.9
+     series 21: r 31.0 30.4, v 36.4 35.6
+     series 22: r 52.2 52.0, v 62.6 60.8
+     series 23: r 46.1 45.3, v 53.0 50.5
+slow v over v median 1.163 of 24 series, 1.13 to 1.19, 900 s
+passed
+== time (windows-2025, 34423): success
+     series 0: r 19.2 19.0, v 19.5 20.1
+     series 1: r 21.4 22.0, v 23.5 21.1
+     series 2: r 19.4 18.6, v 18.5 18.3
+     series 3: r 19.0 20.2, v 19.7 17.4
+     series 4: r 28.3 28.5, v 29.5 27.5
+     series 5: r 34.9 31.6, v 31.7 30.7
+     series 6: r 18.8 18.0, v 19.9 17.7
+     series 7: r 53.8 42.9, v 52.5 40.8
+     series 8: r 15.5 16.2, v 16.9 16.1
+     series 9: r 32.3 31.8, v 31.8 31.9
+     series 10: r 63.2 62.8, v 62.7 63.7
+     series 11: r 43.1 55.7, v 42.4 54.8
+     series 12: r 30.2 25.6, v 27.6 25.8
+     series 13: r 59.2 66.9, v 61.2 57.5
+     series 14: r 24.9 25.4, v 24.9 26.0
+     series 15: r 22.4 22.2, v 22.0 22.1
+     series 16: r 17.8 17.8, v 18.5 18.2
+     series 17: r 60.0 62.1, v 60.2 64.6
+     series 18: r 18.8 16.8, v 17.5 16.9
+     series 19: r 16.5 17.2, v 16.8 16.2
+     series 20: r 49.7 52.9, v 50.3 51.4
+     series 21: r 53.9 64.7, v 47.6 54.9
+     series 22: r 71.5 70.2, v 78.1 70.1
+     series 23: r 76.3 69.7, v 70.0 83.8
+v over v median 0.993 of 24 series, 0.86 to 1.05, 936 s
+passed
+     series 0: r 19.3 19.2, v 23.4 23.8
+     series 1: r 22.2 21.4, v 24.4 25.5
+     series 2: r 18.8 19.0, v 21.6 21.6
+     series 3: r 17.3 17.6, v 20.2 20.1
+     series 4: r 28.5 29.0, v 33.2 33.3
+     series 5: r 31.3 30.6, v 37.3 36.9
+     series 6: r 18.5 19.5, v 21.6 21.4
+     series 7: r 40.8 39.8, v 47.6 45.4
+     series 8: r 17.1 16.4, v 19.3 20.5
+     series 9: r 31.7 31.4, v 36.0 37.0
+     series 10: r 63.7 63.1, v 73.8 74.0
+     series 11: r 42.8 43.3, v 47.3 49.4
+     series 12: r 26.0 26.3, v 31.6 31.0
+     series 13: r 59.2 60.0, v 68.0 68.1
+     series 14: r 26.0 25.3, v 28.8 29.0
+     series 15: r 22.5 22.1, v 26.1 26.6
+     series 16: r 18.2 18.2, v 20.2 20.8
+     series 17: r 60.7 60.9, v 69.4 70.6
+     series 18: r 17.2 16.4, v 18.8 19.8
+     series 19: r 17.2 17.5, v 19.3 19.1
+     series 20: r 50.5 50.0, v 59.4 59.1
+     series 21: r 48.0 49.0, v 55.3 57.4
+     series 22: r 70.8 71.0, v 83.7 81.6
+     series 23: r 70.7 69.6, v 83.9 82.9
+slow v over v median 1.156 of 24 series, 1.11 to 1.23, 972 s
+passed

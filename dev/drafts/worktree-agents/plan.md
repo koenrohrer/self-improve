@@ -65,6 +65,8 @@ Other versions of Claude Code than 2.1.358, and a user's own Windows computer. R
 Run 51888213961 on commit `078ac9ea`, seeds 33201, 33202 and 33211 to 33213, 15 jobs; its lines are in `count.txt`. 14 jobs passed. In one, the random series with seed 33212 on Windows, condition 10 of 328's probe failed: a series of two
 computers that sync took 1.134 times as long with v as with o, by the median, and the limit is 1.10. **So condition 10 of this plan fails, and nothing of it is released.** The count is not repeated and the limit stays.
 
+Found later: the PowerShell script checks beside this count lacked two things that main's `dev/test_windows.py` has, the check for row 101 and a part of the random series. `checks.patch` in this folder had the same gap and is corrected since. They were run in full with experiment 344 (`../worktree-second/plan.md`). The result here does not change by it: failed.
+
 | Condition | Result |
 |---|---|
 | 1, 2, 4 to 9, the real Claude Code | held in all 10 pairs of shell and seed, 680 cases |
