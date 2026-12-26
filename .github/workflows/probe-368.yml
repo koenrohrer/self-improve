@@ -2,14 +2,6 @@ name: probe-368
 on: {push: {branches: [koen/project-thread-qh8xsb], paths: ['.github/workflows/probe-368.yml', 'dev/drafts/copilot-368/**']}}
 permissions: {contents: read}
 jobs:
-  hooks:
-    strategy: {fail-fast: false, matrix: {sh: ["5.1", "7"]}}
-    runs-on: windows-2025
-    timeout-minutes: 20
-    env: {PYTHONUTF8: "1"}
-    steps:
-      - uses: actions/checkout@v5
-      - {shell: cmd, run: "python dev\\drafts\\copilot-368\\probe.py ${{ matrix.sh }}"}
   app:
     strategy: {fail-fast: false, matrix: {ids: ["fixture", "gpt-5-codex,gpt-5.5", "codex-mini-latest,gpt-5.3-codex", "claude-opus-5,gpt-4.1"]}}
     runs-on: windows-2025

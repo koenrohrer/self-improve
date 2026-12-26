@@ -4,7 +4,7 @@
 const fs = require('node:fs'), os = require('node:os'), path = require('node:path'), Module = require('node:module');
 const file = path.resolve(__dirname, '../../test_copilot_app.cjs'), m = new Module(file, null); m.filename = file; m.paths = Module._nodeModulePaths(path.dirname(file));
 m._compile(fs.readFileSync(file, 'utf8').replace(/\nmain\(\.\.\.process[^\n]*\n?$/, '\nmodule.exports = {editor};\n').replace("models: [{id: 'fixture', name: 'Stand-in',", "models: [{id: process.env.MODEL_ID || 'fixture', name: 'Stand-in',"), file);
-const {editor} = m.exports, [code, plugin] = process.argv.slice(2), say = (k, v) => console.log(JSON.stringify({case: k, ...v}).slice(0, 2500));
+const {editor} = m.exports, [code, from] = process.argv.slice(2), plugin = path.resolve(from), say = (k, v) => console.log(JSON.stringify({case: k, ...v}).slice(0, 2500));
 (async () => {
     const KEY = 'ghp' + '_a1B2c3D4e5F6g7H8i9J0k1L2m3N4o5P6q7R8', HEAD = '<!-- managed by self-improve -->\n# T\n';
     for (const id of (process.env.IDS || 'fixture').split(',')) {
@@ -15,13 +15,13 @@ const {editor} = m.exports, [code, plugin] = process.argv.slice(2), say = (k, v)
         fs.writeFileSync(path.join(home, '.copilot/hooks/log.json'), JSON.stringify({version: 1, hooks: {sessionStart: [{type: 'command', bash: ':', powershell: write}], preToolUse: [{type: 'command', bash: ':', powershell: write}]}}));
         let ed; try {
             ed = await editor({code, lab, plugin}); const shell = command => ['powershell', {command, description: 'x'}], n = f => path.join(rules, f), patch = (h, ...l) => ['apply_patch', ['*** Begin Patch', h, ...l, '*** End Patch'].join('\n')];
-            let r = await ed.session([['Hello', []]]); say('tools', {model: id, tools: r.tools});
+            say('installed', {plugins: ed.installed.map(x => ({name: x.name, version: x.version, source: x.source, marketplace: x.marketplace, enabled: x.enabled}))}); let r = await ed.session([['Hello', []]]); say('tools', {model: id, tools: r.tools});
             if (id === 'fixture') {
                 const plan = [shell('Set-Location "$HOME\\.claude"; (Get-Location).Path'), shell('(Get-Location).Path'), shell(`'- ${KEY}' > rules\\cd.md; Test-Path rules\\cd.md`),
                     ['create', {path: '~/.claude/rules/tilde.md', file_text: HEAD}], ['create', {path: '..\\Zoë Ü\\.claude\\rules\\rel.md', file_text: HEAD + KEY}]];
                 r = await ed.session([['Work', plan]]); say('work', {results: r.turns[0].results.map(x => x.slice(0, 260)), files: fs.readdirSync(rules), key_in: fs.readdirSync(rules).filter(x => fs.readFileSync(n(x), 'utf8').replaceAll('\0', '').includes(KEY))});
             }
-            if (r.tools.includes('apply_patch') || (await 0, false)) {
+            if (r.tools.includes('apply_patch')) {
                 const plan = [patch(`*** Add File: ${n('p0.md')}`, '+- fine'), patch(`***  Add File: ${n('p1.md')}`, '+' + KEY), patch(` *** Add File: ${n('p2.md')}`, '+' + KEY), patch(`*** Add File:${n('p3.md')}`, '+' + KEY), patch(`*** Add File: ${n('p4.md')}`, KEY), patch(`*** Add File: ${n('p5.md')}`, '+' + KEY)];
                 r = await ed.session([['Patch', plan]]); say('patches', {model: id, results: r.turns[0].results.map(x => x.slice(0, 260)), key_in: fs.readdirSync(rules).filter(x => fs.readFileSync(n(x), 'utf8').includes(KEY))});
             }
