@@ -1,0 +1,30 @@
+name: review of 0.2.139      # a check on a branch of its own; the rules: dev/drafts/review-139/README.md
+on:
+  push:
+    branches: ["koen/project-thread-o57yfo"]
+permissions: {contents: read}
+jobs:
+  review:
+    strategy:
+      fail-fast: false
+      matrix:
+        on: [{os: ubuntu-24.04, sh: bash}, {os: macos-15, sh: bash}, {os: windows-2025, sh: bash}, {os: windows-2025, sh: "5.1"}, {os: windows-2025, sh: "7"}]
+        part: [guard, notes, "fuzz 1", "fuzz 2", "fuzz 3", "lock 1", "lock 2", "lock 3"]
+    name: ${{ matrix.on.os }} ${{ matrix.on.sh }} ${{ matrix.part }}
+    runs-on: ${{ matrix.on.os }}
+    timeout-minutes: 40
+    defaults: {run: {shell: bash}}
+    env: {PYTHONUTF8: "1", SHELL_ONLY: "${{ matrix.on.sh }}", PART: "${{ matrix.part }}"}
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
+      - run: |      # o the released 0.2.138, v the joined version this branch stands on
+          git config core.autocrlf false; git config core.eol lf
+          mkdir o v
+          git archive -o o.tar 881a7759 plugin
+          git archive -o v.tar HEAD plugin
+          tar -xf o.tar -C o
+          tar -xf v.tar -C v
+          test -f o/plugin/hooks/si.sh -a -f v/plugin/hooks/si.sh
+          set -- $PART
+          SEED=${2:-1} ${{ matrix.on.os == 'windows-2025' && 'python' || 'python3' }} -B dev/drafts/review-139/probe.py $1 o/plugin v/plugin
