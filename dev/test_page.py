@@ -983,7 +983,7 @@ def _():
     for i in range(30):
         p.other_repo(f"svc-{i:02d}", [you(f"Rule of service {i}")])
     path = p.build(); pg = B.open(path)
-    ok("other-repos: at most 20 other repos are shown", pg.evaluate("Array.from(document.querySelectorAll('.file-tag')).filter(e => /another repo/i.test(e.textContent)).length") == 20, pg.evaluate("Array.from(document.querySelectorAll('.file-tag')).filter(e => /another repo/i.test(e.textContent)).length"))
+    ok("other-repos: every other repo is shown, however many", pg.evaluate("Array.from(document.querySelectorAll('.file-tag')).filter(e => /another repo/i.test(e.textContent)).length") == 32, pg.evaluate("Array.from(document.querySelectorAll('.file-tag')).filter(e => /another repo/i.test(e.textContent)).length"))
     pg.context.close(); p.close()
 
 

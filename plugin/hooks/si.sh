@@ -371,7 +371,7 @@ file_form() {  # file_form FILE -> FORM: what read_lines drops, so that a note f
   return 0
 }
 is_fact() {  # true for a line in the fact format: "- text (2026-12, told by user)" or "... found by Claude ..."; with BARE_NOTES set, for any line that is a note on the notes page
-  [ -n "$BARE_NOTES" ] && [[ $1 == "- "[![:space:]]* ]] && return 0
+  [ -n "$BARE_NOTES" ] && [[ $1 == -[[:space:]]*[![:space:]]* ]] && return 0
   [[ $1 == "- "*"("*20[0-9][0-9]-[0-9][0-9]*", told by user"*")"* || $1 == "- "*"("*20[0-9][0-9]-[0-9][0-9]*", found by Claude"*")"* ]]
 }
 has_notes() {  # true when at least one managed notes file exists

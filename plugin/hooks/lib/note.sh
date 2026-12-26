@@ -8,6 +8,7 @@
 #
 #   si.sh note <topic|repo> [--found "<check>"] [--replace "<part of the old line>"] [--from "<where it came from>"] [--with "<requests that need it>"] [--ok] [--answer "<the user's words>"] [--session ID] [--dir DIR]   (facts on stdin, one per line)
 #   --with: a few requests that need the note, by whose words the prompt hook knows it (related_notes)
+#   --exact: the topic is the name of a file as it is, and the line to replace or remove is given whole; for an edit from the notes page
 #   si.sh note <topic|repo> --remove "<part of the line>" [--ok] [--answer "<the user's words>"] [--session ID] [--dir DIR]
 note_off() {  # note_off SESSION DIR ASKED -> false, with the line for Claude printed, when saving is off and the user did not ask for this one; OTHERWISE is set when it is off and they did
   OTHERWISE=""
@@ -134,7 +135,7 @@ note_target() {  # note_target TOPIC -> NT_FILE, NT_SHOWN (as told to the user),
 }
 
 mode_note() {
-  local where="${1:-}" check="" replace="" remove="" from="" with="" answer="" okd=0 asked=0 otherwise="" sid="" dir="$HERE"
+  local where="${1:-}" check="" replace="" remove="" from="" with="" answer="" okd=0 asked=0 exact=0 otherwise="" sid="" dir="$HERE"
   shift 2>/dev/null || true
   while [ "$#" -gt 0 ]; do
     case "$1" in
@@ -146,6 +147,7 @@ mode_note() {
       --with)    with="${2:-}"; shift ;;
       --ok)      okd=1 ;;
       --asked)   asked=1 ;;
+      --exact)   exact=1 ;;
       --session) clean_id "${2:-}"; sid="$ID"; shift ;;
       --dir)     dir="${2:-}"; shift ;;
       *) echo "Not saved: unknown option $1. Usage: si.sh note <topic|repo> [--found \"<check>\"] [--replace \"<part of the old line>\"] [--remove \"<part of the line>\"] [--from \"<where it came from>\"] [--with \"<requests that need it>\"] [--ok] [--answer \"<the user's words>\"] [--asked], with the fact on stdin."; return 2 ;;
@@ -213,7 +215,7 @@ mode_note() {
     if (( BASH_VERSINFO[0] >= 4 )); then name="${name,,}"; else name="$(printf '%s' "$name" | tr '[:upper:]' '[:lower:]')"; fi
     name="${name//[^a-z0-9]/-}"
     while [[ $name == *--* ]]; do name="${name//--/-}"; done
-    name="${name#-}"; name="${name%-}"
+    name="${name#-}"; name="${name%-}"; [ "$exact" = 0 ] || name="$where"
     case "$name" in ""|self-improve-state|claude) echo "Not saved: name the topic (the tool or activity the fact is about, such as portkey or releases), or repo for a fact that holds only in this repo."; return 2 ;; esac
     topic="$name"
     note_target "$topic"; f="$NT_FILE"; shown="$NT_SHOWN"; name="$NT_NAME"
@@ -263,7 +265,7 @@ mode_note() {
     low="$remove$replace"
     shopt -s nocasematch
     for (( i = 0; i < ${#cur[@]}; i++ )); do
-      is_fact "${cur[$i]}" && [[ ${cur[$i]} == *"$low"* ]] && hits+=("$i")
+      is_fact "${cur[$i]}" && [[ ${cur[$i]} == *"$low"* ]] && { [ "$exact" = 0 ] || [ "${cur[$i]}" = "$low" ]; } && hits+=("$i")
     done
     shopt -u nocasematch
     if [ "${#hits[@]}" != 1 ]; then
