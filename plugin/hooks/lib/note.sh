@@ -72,6 +72,7 @@ has_text() {  # has_text FILE: more in it than front matter, blanks and <!-- com
   [ -n "$in" ] || [ "$front" = 1 ]      # without an end, both are text
 }
 
+text_in() { [ -r "$1" ] && has_text "$1"; }
 agents_md() {  # agents_md DIR, before the first CLAUDE.local.md there: with one, Claude Code no longer loads AGENTS.md by itself. AG = the lines that load it again, ABOVE = one in a folder further up
   local d="$1" s re='"instructionFiles"[[:space:]]*:[[:space:]]*"([^"]*)"'
   AG=(); ABOVE=""
