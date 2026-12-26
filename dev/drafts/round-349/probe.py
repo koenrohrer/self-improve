@@ -76,7 +76,7 @@ while len(prose) < 3:      # 200 KB of the repo's own documents, from three plac
     if not ask("bash", ARMS["r"], "Write", t)[0]: prose.append(t)
 NOTE = "- Alerts go to the channel ops-alerts (owner: Dana) (2027-04, told by user)\n"
 for name, text, n in [("a note", NOTE, 61), ("a note with a remark", "- Wallboard password: (see 1Password, item 4) (2027-04, told by user)\n", 61), ("a note with an id", f"- Workspace id used when the token expired: {uuid()}\n", 61), *((f"200 KB of documents, {i}", t, 41) for i, t in enumerate(prose, 1))]:
-    ms = {"r": [], "v": [], "c": []}; ARMS["c"] = ARMS["r"]
+    ms = {"r": [], "v": [], "c": []}; ARMS["c"] = Path("../c/plugin").resolve()
     for i in range(n):
         for a in ("rvc", "vcr", "crv", "vrc", "rcv", "cvr")[i % 6]: ms[a].append(cost(a, text))
-    say(part="time", engine="bash", what=name, pairs=n, r=round(statistics.median(ms["r"]), 1), v=round(statistics.median(ms["v"]), 1), v_less_r=round(statistics.median(v - r for r, v in zip(ms["r"], ms["v"])), 2), r_again_less_r=round(statistics.median(v - r for r, v in zip(ms["r"], ms["c"])), 2), first9=[round(statistics.median(x[i] - ms["r"][i] for i in range(k, k + 9)), 1) for x in (ms["v"], ms["c"]) for k in (0, 9, 18, 27)], raw={k: [round(x) for x in v] for k, v in ms.items()} if n == 41 else None)
+    say(part="time", engine="bash", what=name, pairs=n, r=round(statistics.median(ms["r"]), 1), v=round(statistics.median(ms["v"]), 1), v_less_r=round(statistics.median(v - r for r, v in zip(ms["r"], ms["v"])), 2), new_less_r=round(statistics.median(v - r for r, v in zip(ms["r"], ms["c"])), 2), first9=[round(statistics.median(x[i] - ms["r"][i] for i in range(k, k + 9)), 1) for x in (ms["v"], ms["c"]) for k in (0, 9, 18, 27)], raw={k: [round(x) for x in v] for k, v in ms.items()} if n == 41 else None)

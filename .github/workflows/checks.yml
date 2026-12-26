@@ -30,5 +30,8 @@ jobs:
           git archive -o ../v.tar 51f50e21 plugin
           tar -xf ../r.tar -C ../r
           tar -xf ../v.tar -C ../v
+          mkdir ../c
+          git archive -o ../c.tar 31408e55 plugin
+          tar -xf ../c.tar -C ../c
           test -f ../r/plugin/hooks/si.sh -a -f ../v/plugin/hooks/si.sh
           ${{ matrix.os == 'windows-2025' && 'python' || 'python3' }} -B dev/drafts/round-349/probe.py ../r/plugin ../v/plugin
