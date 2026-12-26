@@ -144,12 +144,14 @@ def hooks(sh):
     # ---------- the short names Windows gives, and files that a patch moves ----------
     def short(p): b = ctypes.create_unicode_buffer(600); ctypes.windll.kernel32.GetShortPathNameW(str(p), b, 600); return b.value
     other = proj / "claude-code/rules"; other.mkdir(parents=True); sc, so, sl = short(C), short(other), short(proj / "CLAUDE.local.md"); ok(P + "Windows gives short names here", all("CLAUDE~1" in x.upper() for x in (sc, so, sl)), (sc, so, sl))
-    (proj / "k.md").write_text("# K\n" + KEY + "\n- b\n"); (proj / "plain.md").write_text("# K\n- a\n- b\n"); (R / "has.md").write_text("# K\n" + KEY + "\n- b\n")
+    (proj / "k.md").write_text("# K\n" + KEY + "\n- b\n"); (proj / "two.md").write_text("# K\n" + KEY + "\n- b\n" + KEY + "\n"); (proj / "plain.md").write_text("# K\n- a\n- b\n"); (R / "has.md").write_text("# K\n" + KEY + "\n- b\n")
     move = lambda a, b, *l: call("apply_patch", f"*** Begin Patch\n*** Update File: {a}\n*** Move to: {b}\n@@\n" + "\n".join(l or ("-- b", "+- c")) + "\n*** End Patch\n", proj)
     for name, want, d in (
         ("the short name of .claude", 2, call("create", {"path": sc + r"\rules\new.md", "file_text": KEY}, proj)), ("the short name of CLAUDE.local.md", 2, call("edit", {"path": sl, "old_str": "a", "new_str": KEY}, proj)), ("a patch with the short name", 2, call("apply_patch", patch(sc + r"\rules\a.md", "+" + KEY), proj)),
         ("the short name, a plain note", 0, call("create", {"path": sc + r"\rules\new.md", "file_text": "- a fact"}, proj)), ("the same short name of another folder", 0, call("create", {"path": so + r"\x.md", "file_text": KEY}, proj)),
         ("a file with a key moved into the notes", 2, move("k.md", note_)), ("the same, into the repo's notes", 2, move("k.md", "CLAUDE.local.md")), ("moved in, and the patch takes the key out", 0, move("k.md", note_, "-" + KEY, "+- in the vault")),
+        ("moved in, and the key goes out of another file only", 2, call("apply_patch", f"*** Begin Patch\n*** Update File: other.md\n@@\n-{KEY}\n+- x\n*** Update File: k.md\n*** Move to: {note_}\n@@\n-- b\n+- c\n*** Update File: third.md\n@@\n-{KEY}\n+- x\n*** End Patch\n", proj)),
+        ("moved in, and one of two equal keys goes out", 2, move("two.md", note_, "-" + KEY, "+- in the vault")), ("moved in, and both go out", 0, move("two.md", note_, "-" + KEY, "+- in the vault", " - b", "-" + KEY)),
         ("a plain file moved into the notes", 0, move("plain.md", note_)), ("a file with a key moved within the project", 0, move("k.md", "k2.md")), ("a note with an old key moved within the notes", 0, move(R / "has.md", R / "had.md")), ("the same, moved out", 0, move(R / "has.md", "had.md")), ("a file that is not there", 0, move("none.md", note_))):
         r = hook(sh, GUARD, d, env); ok(P + f"guard, {name}: wanted {want}", denied(r) == want and tg.FAKE["github token"] not in r[1], r)
     (R / "has.md").unlink()
