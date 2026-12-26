@@ -1,0 +1,58 @@
+# Experiment 345: the second attempt at 329, the folder CLAUDE_CONFIG_DIR names (row 87)
+
+329 did not pass (`plan.md`): the repair did what it should on every system, but two script checks failed. That result stands. This is a new count of everything, with the same four conditions and the same limits.
+
+**This is the last attempt.** By the owner's rule an idea is dropped after two failed tries. If 345 does not pass, the repair is dropped, the known limit stays in `docs/limits.md`, and only the owner can take it up again.
+
+## What is different from 329
+
+- The plugin's change is the same, moved onto the join for the version after 0.2.138 (dfe7483f), because that is what would be released. Five commits, only to go out together: ee0b8bbd (saving, loading, old notes),
+  2d6f811f (guard, ask mode, hook filters), 4676105e (the trial of a skill), 58e3674e and 4cec9dd5 (tests, and one line of `docs/limits.md`; nothing under `plugin/`). Two files clashed in four lines each: the join's new line for the
+  log (row 107) stays, with the folder's name from this change. If later parts of that version touch the same files, whoever joins them settles it, and every script check runs again on the joined commit.
+- `test_hook_text.py` knows the ten hook texts that are for the folder the variable names. With the variable set to a made-up folder, each has to stop a made-up key written there; with it unset, each has to end without a word.
+  The other texts are held to what they were held to before. This test failed in 329 because it did not know them.
+- `test_sync.py` asks more about a sync that says nothing: see the next part.
+
+## The sync without an answer, and how a crash is judged
+
+In 329 one sync on Windows gave no answer after another had been killed; why, that run did not keep. Such an end is now caught and named: exit code 2147483652 (0x80000004), nothing printed. Windows ends `bash.exe` itself. It happened without this
+change too: under load in 2 of 40 runs of that section without it and in 1 of 40 with it (run 51899200994), and experiment 261 had met the same code. Without that load it was not seen in 24 runs (51893695504). A report with this
+code and Git Bash's handling of signals in its title is open to read at git-for-windows/git, issue 6595; its text could not be fetched. That the one in 329 was the same is likely, not shown.
+
+The rule, fixed before the count, the same with the change and without it, and built into `test_sync.py`:
+
+- It counts as a crash of Git Bash only if a sync in the section "faults" ends on Windows with exactly this code and prints nothing at all. Any other sync there that says nothing now fails; before, it passed when the notes came out right.
+- After a crash no note may be torn. The lock it left is made old, that computer syncs once more, and then both computers have to hold what they hold without a crash.
+- **At most one crash in the count.** Two, or one with a note torn or missing after it, and 345 does not pass. The number is told in the result.
+- Everywhere else a failed check is a failure, whatever ended the program.
+
+What a crash leaves behind was watched and not only read in the code (run 51904369093, five Windows machines, the lock really waited out): in 128 runs of the section Git Bash crashed three times, twice without the change and once with it. Each
+time the notes were whole, the next sync went through once the lock was over five minutes old, and both computers held what they should. Both looks under load together: 4 crashes in 104 runs without the change, 2 in 104 with it.
+
+## Seen before the plan (looks, not counted)
+
+- On Linux: `test_config_dir.py` 100 of 100, `test_si.py` 1,552 of 1,552, `test_try.py` 212 of 212, `test_secret_guard.py` 492 of 492, `test_hook_text.py` 76 of 76, `app.py` ok everywhere, `loads.py` 4 of 4 inside and outside the
+  home folder, `cost.py` 0.0 ms more than an empty shell with the variable unset.
+- Every script check on GitHub's machines (run 51899104325, on 58e3674e's files): 65 of 66 jobs passed, among them all parts of `test_sync.py` and `test_hook_text.py` on Linux, macOS and Windows. The one that failed is the number of
+  checks in the changelog, which is written at the release (it says 1,552, 1,554 ran). The same on the released 0.2.138 (run 51897320997). `test_sync.py` was changed after that: on 4cec9dd5 all seven parts passed on macOS and Windows (run 51911199173), without a crash, and 155 of 155 on Linux.
+
+## The count
+
+`run-345.yml`, on GitHub's machines, once, and `checks.yml` started by hand on the same commit, once. A job that ends by a fault of the machine, before it has measured anything, is run again; nothing else is.
+What runs and where is as in 329. BASE is dfe7483f, the join without the change.
+
+## What follows, fixed beforehand
+
+It goes into the next version when all of these hold, and otherwise is dropped:
+
+1. every check of `test_config_dir.py` passes on all five (Linux, macOS, Windows with Git Bash, PowerShell 5.1 and 7), and without the change at least one fails for each of: the save, the guard, the no in ask mode. If none
+   fails there, the run did not put the repair to the test, and the limit does not hold;
+2. `app.py` says ok in 24 of 24 on Linux and macOS, and `loads.py` says 4 of 4 on both, for a repo inside and outside the home folder;
+3. `cost.py`: with the variable unset the hook takes at most 2 ms longer than an empty shell at the median, on both systems;
+4. every script check passes. Only the number of checks in the changelog may be off: it is written at the release. A crash of Git Bash is judged by the rule above.
+
+## What it cannot show
+
+- **Not tested at all: a real Claude Code on Windows with the variable set**, so whether the new filters in `hooks.json` match a Windows path there is not known.
+- That Git Bash no longer crashes: it does, with the change and without it.
+- Any real user's two setups side by side, and whether a real model asks about the old notes in the words it is given.

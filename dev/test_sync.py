@@ -87,10 +87,20 @@ def remote(h, *args):
     mark = subprocess.run(["git", "hash-object", "--stdin"], input=mine("remote", "get-url", "--push", "origin") + mine("remote", "get-url", "origin"), capture_output=True).stdout.decode().strip()
     f.write_bytes("\n".join([old[0], mark, *old[2:]]).encode())
 def own(h): f = h.c / "self-improve/sync/id"; return f.read_text().split(" ")[0] if f.exists() else "-"
+CRASH, crashes = 0x80000004, []      # Git Bash itself is ended by Windows now and then, with this code and without a word (git-for-windows/git, issue 6595; experiment 261)
+def half(h): return [l for v in h.files().values() for l in v.decode().split("\n") if l.startswith("- ") and not FACT.match(l)]
+def unlock(h, wait=False):
+    """the locks a dead run left behind are taken over after a while: here that while has passed, or with wait it is waited for"""
+    for l in ("note.lock", "sync/lock"):
+        f = h.c / "self-improve" / l
+        if f.exists(): until(lambda: time.time() - f.stat().st_mtime > 370, 400) if wait else os.utime(f, (time.time() - 600,) * 2)
 def settle(a, b, carry):
     """everything reaches everyone -> the last answers of both"""
     a.all = []
-    for h in (a, b, a, b): carry(); o = h.sync(); h.said = o; a.all.append(o + h.err)
+    for h in (a, b, a, b):
+        carry(); o = h.sync()
+        if NT and h.rc == CRASH and not o + h.err: crashes.append(f"{h.name}: {half(h)}" if half(h) else ""); unlock(h, os.environ.get("SI_WAIT_LOCK")); o = h.sync()      # the notes are whole, and the next sync after it ends as if nothing had happened
+        h.said = o; a.all.append(o + h.err or f"no answer, exit code {h.rc}")
     return a.said, b.said
 def key(line): return re.sub(r"\(20\d\d-\d\d, (?=told by user|found by Claude)", "(, ", line)
 def same(a, b): return {k: v.replace(b"\r\n", b"\n") for k, v in a.files().items()} == {k: v.replace(b"\r\n", b"\n") for k, v in b.files().items()}
@@ -349,15 +359,14 @@ def main():
                 for h, old in zip(two, (a, b)): h.__dict__.update(old.__dict__); h.h = r / old.name; h.c = h.h / ".claude"; h.p = h.h / "proj"; h.setting("sync_folder", (r / "share").as_posix()); w = h.c / "self-improve/sync/where"; w.write_bytes(w.read_bytes().replace((root / "share").as_posix().encode(), (r / "share").as_posix().encode()))
                 y, z = two; cnt = r / "n"; z.sync(BASH_ENV=shim.as_posix(), SHIM_N=cnt.as_posix(), SHIM_AT=str(at), SHIM_HOW=when)
                 if not cnt.exists() or int(cnt.read_text()) < at: return None
-                for h in two:
-                    for l in ("note.lock", "sync/lock"):      # a lock that a killed run left behind is taken over after a while: here that while has passed
-                        f = h.c / "self-improve" / l
-                        if f.exists(): os.utime(f, (time.time() - 600,) * 2)
-                half = [l for v in z.files().values() for l in v.decode().split("\n") if l.startswith("- ") and not FACT.match(l)]; settle(y, z, c)
-                return "" if not half and rest(z) == want and same(y, z) and forms(z) == wantc else f"{at} {when}: {half} {z.lines()} {y.all}"
+                for h in two: unlock(h)
+                torn = half(z); settle(y, z, c)
+                return "" if not torn and "no answer" not in str(y.all) and rest(z) == want and same(y, z) and forms(z) == wantc else f"{at} {when}: {torn} {z.lines()} {y.all}"
             with ThreadPoolExecutor(8) as ex: out = [x for x in ex.map(stop, [(at, w) for at in range(1, 25) for w in ("before", "after")]) if x is not None]
             stops, bad = len(out), [x for x in out if x]; ok("there are fewer moves than places tried", stops < 48, stops)
             ok(f"stopped in the middle at {stops} places: both sides whole, and the next sync ends as if nothing had happened", stops > 8 and not bad, f"{len(bad)} of {stops}: {bad[:2]}")
+            if crashes: print(f"Git Bash itself crashed {len(crashes)} times", flush=True)
+            ok("Git Bash itself crashed at most once, and the notes were whole after it", len(crashes) < 2 and not any(crashes), crashes)
         with Box() as root:      # git
             a, b, c = pair(root, "git"); a.note("portkey", "one"); a.quiet(False); b.quiet(False); a.note("portkey", "two"); b.note("portkey", "three"); a.quiet(True); b.quiet(True)
             with ThreadPoolExecutor(2) as ex: o = list(ex.map(lambda h: h.sync(), (a, b)))
