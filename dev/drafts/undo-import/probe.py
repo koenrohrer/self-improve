@@ -16,7 +16,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 ARMS = dict(zip("bv", (Path(x).resolve() for x in sys.argv[1:3]))); SEED = int(os.environ.get("SEED", "1")); NT = os.name == "nt"
 BASH = os.environ.get("TEST_BASH", r"C:\Program Files\Git\bin\bash.exe" if NT else "/bin/bash"); WORKERS = max(2, os.cpu_count() or 2)
-SERIES = int(os.environ.get("SERIES", "4" if NT else "16")); STEPS = int(os.environ.get("STEPS", "14")); RACES = int(os.environ.get("RACES", "6" if NT else "24"))
+SERIES = int(os.environ.get("SERIES", "4" if NT else "16")); STEPS = int(os.environ.get("STEPS", "14")); RACES = int(os.environ.get("RACES", "12" if NT else "24"))
 top = Path(tempfile.mkdtemp(prefix="imp ")).resolve(); wrong = []; HEAD = "<!-- managed by self-improve -->\n"; SAY = re.compile(r"Say so in half a sentence: this import is (\d+) changes, one for each file\. When the user wants it undone, run all of these, one after the other: (undo [^.]*)\. A single undo takes back one file only\.\n"); 
 NAMES = [".cursorrules", ".cursor/rules/a.mdc", ".cursor/rules/(b) c.mdc", ".github/instructions/x.instructions.md", ".github/copilot-instructions.md", "AGENTS.md"]
 def hold(what, good, told=""):
@@ -25,7 +25,7 @@ def hold(what, good, told=""):
 class World:
     def __init__(self, name, r):
         self.t = top / name; self.now = self.t / "now"; self.h = self.now / "home"; self.c = self.h / ".claude"; self.proj = self.now / "proj"; self.r = r; self.n = 0
-        (self.c / "self-improve").mkdir(parents=True); self.proj.mkdir(); (self.c / "self-improve/settings.md").write_bytes(f"mode: {r.choice(['auto', 'auto', 'ask'])}\nloaded_notes: {r.choice([600, 60000])}\n".encode())
+        (self.c / "self-improve").mkdir(parents=True); self.proj.mkdir(); (self.c / "self-improve/settings.md").write_bytes(f"mode: {r.choice(['auto', 'auto', 'ask']) if name[-1] in '13579' else 'auto'}\nloaded_notes: {r.choice([600, 60000])}\n".encode())
         if r.random() < .5: (self.c / "rules").mkdir(); (self.c / "rules/aa.md").write_bytes(f"{HEAD}# Mine\n- H0 by hand (2026-10, told by user)\n\nA sentence of my own.\n".encode())
     def rules(self, files):      # new rule files, some lines in two of them
         for f in NAMES: (self.proj / f).unlink(missing_ok=True)
@@ -110,7 +110,7 @@ def race(seed):
     r = random.Random(f"race {seed}"); w = World(f"r{seed}", r); C = collections.Counter(); bad = []; (w.c / "self-improve/settings.md").unlink(); w.rules(5); key, pick = w.pick(); before = w.notes(); done = threading.Event(); replies = []
     def other():
         i = 0
-        while not done.is_set() and i < 40: i += 1; replies.append(w.si("v", "note", "aa", "--ok", facts=f"O{i} is from another session")); done.wait(r.random() * .6)
+        while not done.is_set() and i < 80: i += 1; replies.append(w.si("v", "note", "aa", "--ok", facts=f"O{i} is from another session")); done.wait(r.random() * .25)
     t = threading.Thread(target=other); t.start(); out = w.si("v", "import", "save", "aa", pick, "--list", key, "--ok"); done.set(); t.join(); C["races"] += 1
     if any("Saved: O" not in x for x in replies) or f"Saved: {len(pick.split(','))}." not in out: return C + collections.Counter(["races with a refused save"]), bad
     H = w.hist(); own = {}      # which change holds what: by the history itself
