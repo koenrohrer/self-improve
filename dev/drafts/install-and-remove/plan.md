@@ -1,0 +1,33 @@
+# Experiment 367: asked first after a move, and nothing for other apps after a removal
+
+Rows 123 and 124 of `dev/IMPROVEMENTS.md`. Written on 2026-12-26, before the count. No session with a model. The base is f7298718 (0.2.139 before its release).
+
+## The question
+
+1. **Row 123.** Someone installs the plugin where notes or its state file are there already, but no settings and no log: notes kept from an earlier install, or brought along with `~/.claude/rules` from another computer. The released plugin takes that for someone who has used it here, shows no welcome and works in automatic mode, because a missing
+   settings file means `auto`. The README says that it asks first. Does the variant ask, and does it leave everybody alone who has settings or a log?
+2. **Row 124.** Someone has the notes in Codex or Copilot, and then removes the plugin in Claude Code or switches it off. Claude Code leaves the plugin's files on the disk for a while, so the other app still gets the notes, which go to the company behind its model, and still saves. Does the variant stop both, and does it stop nothing
+   while the plugin is installed and on?
+
+## The change
+
+`variant.patch`. A first run is one without settings and without a log, whatever notes are there (bash and PowerShell). `agent-start` and `agent-save` look into Claude Code's own list of installed plugins and its user settings first; where they are missing, or the plugin does not run from Claude Code's cache, all is as before.
+`checks.patch` has the script checks. It changes one older check openly: a profile whose notes all lie in the second folder, without settings and log, was said not to be a first run, and now is one.
+
+## The count
+
+`probe.py`, released beside variant on the same made-up homes: Ubuntu 26.04 and macOS 15 in bash, Windows in Git Bash, PowerShell 5.1 and 7; seeds 3671, 3672 and 3673, none of them run before. Its second part also uses the real Claude Code (install, switch off, switch on, uninstall). Beside it run the repo's script checks with both patches.
+
+## What follows, fixed beforehand
+
+It passes when on every system and seed
+
+- the variant is right in every case of `probe.py`, the ones where nothing may change among them, and
+- the released plugin is wrong in at least one case of each kind of fault (the probe checks this itself; else it proves nothing), and
+- every script check passes. A check that fails and passes when the same job is run once more on the same commit counts as passed, and is named.
+
+Then rows 123 and 124 are ready for a release, which the release thread makes. Otherwise the part that failed stays out; the two parts do not need each other. A fault of the test itself is named and repaired openly, with both readings.
+
+## What this cannot show
+
+That Codex or Copilot show nothing after a removal: neither is run here. How long Claude Code keeps the files of a removed plugin. Whether a model shows the welcome. A plugin that is switched off for one project only still gives its notes to the other apps.
