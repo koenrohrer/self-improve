@@ -70,6 +70,13 @@ On Ubuntu 26.04, macOS 15 and Windows Server 2025, there in Git Bash, PowerShell
 - **Trial of the wider probe** (seed 33, `forms-second.json`, [run](https://github.com/koenrohrer/self-improve/actions/runs/51917529125), with the tests of `main`), on the three systems and in both PowerShells: conditions 1 to 5 hold. Nothing that r stops passes v, of 4,590 texts; a note at most 0.43 ms longer, one with the word 1.51. CredData was not asked again.
 - **Found while reading that:** the count runs on a tree with the tests of the change, which hold three checksums as harmless texts. r refuses them and v lets them pass on purpose, so the wider condition 4 would have failed by them in "kept". They are left out there, by their exact text; on a tree with those tests (bash on a Mac, seed 34) nothing is looser in any part. The part of the checksums asks 32 of the kind.
 
+## Conditions 7 and 9, on the owner's Mac, 2026-12-26
+
+Each ran once, with seed 9514, after the plan was on `main`; none was stopped or repeated. macOS 26.6.2, bash 3.2.57, load at the start 1.04 and 1.28. All they printed: `timing-9514.jsonl`, `turns-9514.jsonl`.
+
+- **Condition 7: yes.** Each of the 16 texts was allowed in under 1.5 s, the slowest in 1,129 ms, the middle one in 769. A note took 7.2 to 12.2 ms.
+- **Condition 9: yes.** Processor time of the slowest and the middle text: 0.2.138 1,150 and 915 ms, r 1,144 and 859, v 1,125 and 767, 0.2.138 again 1,153 and 914. So v is 2.2% and 16.2% faster than 0.2.138, with a noise of 0.3% and 0.1%. Told only: against r it is 1.7% and 10.7% faster.
+
 ## Not tested
 
 A real session, a real Copilot chat, Windows 10 and 11, texts in other languages than English.
