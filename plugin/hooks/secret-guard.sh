@@ -538,7 +538,7 @@ find_secret() { # find_secret <text>: sets KIND to the kind of secret found, or 
 
   # The newer rules look at one line at a time, and only at lines that name something secret-like, so a
   # large file costs little. A very long line is looked at in pieces.
-  local ln piece lines named near=$t pend="" alone=0 v KW='pass|pwd|secret|token|key|credential|auth|verifier|salt|nonce|seed|(^|[^a-z])pw'
+  local ln piece lines named near=$t pend="" alone=0 hit v KW='pass|pwd|secret|token|key|credential|auth|verifier|salt|nonce|seed|(^|[^a-z])pw'
   local ONLY="^[[:space:]]*([-*>]+[[:blank:]]+|[0-9]+[.)][[:blank:]]+)?$Q*($NQ{6,})$Q*([[:blank:]]+\\([^)]*\\))?[[:space:]]*\$"
   local ALONE="^[[:space:]]*([-*>#]+[[:blank:]]+)?$Q*(([A-Za-z][A-Za-z0-9'-]*[[:blank:]]+){0,5})([Pp][Aa][Ss][Ss][Ww]([Oo][Rr])?[Dd]|[Pp][Aa][Ss][Ss][Pp][Hh][Rr][Aa][Ss][Ee])$Q*,?(([[:blank:]]+[(]?[A-Za-z][A-Za-z0-9'-]*[),]?){0,6})$Q*:?$Q*[[:space:]]*\$"
   named=1; [ "$word" = 0 ] || { shopt -s nocasematch; case $t in *pass*|*pwd*|*secret*|*token*|*key*|*credential*|*auth*|*verifier*|*salt*|*nonce*|*seed*) named=0 ;; *login*[[:blank:]]/[[:blank:]]*) named=0 ;; *pw*) [[ $t =~ $KW ]]; named=$? ;; esac; shopt -u nocasematch; }
@@ -550,7 +550,8 @@ find_secret() { # find_secret <text>: sets KIND to the kind of secret found, or 
       if [[ $alone = 1 ]]; then case $ln in *[![:space:]\`]*)      # the line before was the name of a password and nothing else: is this one a value and nothing else?
         alone=0; if [[ $ln =~ $ONLY ]]; then v=${BASH_REMATCH[2]}; shopt -u nocasematch; typed_password "$v" year && { KIND="a password"; return; }; shopt -s nocasematch; fi ;;
       esac; fi      # set and unset only around a line that counts: in a build log of thousands the two cost more than the look
-      if [[ $ln =~ $KW ]]; then
+      case $ln in *pass*|*pwd*|*secret*|*token*|*key*|*credential*|*auth*|*verifier*|*salt*|*nonce*|*seed*) hit=0 ;; *pw*) [[ $ln =~ $KW ]]; hit=$? ;; *) hit=1 ;; esac      # the letters first: an expression is built anew for every line
+      if [ "$hit" = 0 ]; then
         if [[ $ln =~ $VAL ]]; then near+=$pend$'\n'$ln; pend=$'\n'; else pend=$'\n'$ln; fi      # pend: what the next line needs in front of it
       else
         case $ln in
