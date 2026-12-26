@@ -36,7 +36,7 @@ New ones, written by an agent that had not seen the plugin or the older phrases.
 
 ## Arms and seeds
 
-r: the released version at the time of the count (0.2.137, `79b41ee1`, in the trials). v: the same with this change and nothing else, `V321` (`variant.patch` is the difference, tests included).
+r: the released version, 0.2.138, `881a7759` (0.2.137, `79b41ee1`, up to the seventh trial). If another version comes out before the count, this plan is changed first. v: the same with this change and nothing else, `08d34880` (`variant.patch` is the difference, tests included).
 
 Count seeds **9211, 9212 and 9213**, used by nobody. Trials take 1 to 99.
 
@@ -61,7 +61,9 @@ Those of 299, numbers 1 to 8, with the same limits. **One limit is new, and part
 - **Trials of the first form of this change,** on GitHub (runs 51850310318, 51855764932, 51863765154 and 51868889428, seeds 11 to 20): in the last one conditions 1 to 7 held. Their phrases were used ones, so condition 8 said little.
 - **Fifth trial** ([run](https://github.com/koenrohrer/self-improve/actions/runs/51883919477), seeds 32 to 34), the first of the new rule. On Ubuntu nothing changed after a no and nothing agreed was refused. On the Mac 224 of 1,080 agreed changes were refused: the bash there, and Git Bash, could not read one new pattern, and what cannot be read is a no. Repaired, and the check that looks for such patterns now reads that list too.
 - **Sixth trial** ([run](https://github.com/koenrohrer/self-improve/actions/runs/51885501552), seeds 35 to 37, v `590fe531`). Conditions 1 to 6 and 8 held on all five, with `phrases-fresh.json`: 2 of 540 noes missed, 41 of the 47 requests done, 93 to 95 of 99 yeses, 48 or 49 of 50 yeses to a skill, nothing changed in the 7,569 cases that were not agreed to. Condition 7 did not: PowerShell asked again after "bien sûr", where bash does it. .NET takes the first word in a list that fits, awk the longest. Repaired in PowerShell alone; of some 8,700 texts at hand four were read differently, all of them yeses.
-- **Seventh trial** ([run](https://github.com/koenrohrer/self-improve/actions/runs/51890060817), seeds 38 to 40), of the commit that is counted: TRIAL7
+- **Seventh trial** ([run](https://github.com/koenrohrer/self-improve/actions/runs/51890060817), seeds 38 to 40), v `13eb55c7`. **Every condition held.** 2 of 540 noes missed on each system and shell (r: 472), 41 of the 47 requests that r does, 95 of 99 yeses, 49 of 50 yeses to a skill, nothing changed in 7,569 cases not agreed to, none of 3,396 agreed ones refused. A plain yes took at most 13 ms more on Linux and Mac (40 allowed); the most on Windows was 214 ms (300 allowed), in a session with 400 messages.
+- **0.2.138 came out after that.** v is now this change on top of it (`08d34880`): two lines of `si.sh` and `try.sh` had to be joined by hand, both lists of names.
+- **Eighth trial** ([run](https://github.com/koenrohrer/self-improve/actions/runs/51894991954), seeds 41 to 43, r `881a7759`), of the commit that is counted: TRIAL8
 
 ## Not tested
 
