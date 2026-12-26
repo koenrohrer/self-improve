@@ -56,8 +56,10 @@ try_record() {  # try_record SESSION -> RAN: every shell command that this sessi
   [ -n "$1" ] && [ -f "$f" ] || return 1
   # api-request-blob: newer records keep a copy of some results, without the word that it failed
   while IFS= read -r id; do good+="$id "; done < <(grep -h '"type":"tool_result"' -- "$f" 2>/dev/null | grep -v -e '"is_error":true' -e '"isSidechain":true' -e '"type":"api-request-blob"' | grep -o '"tool_use_id":"[A-Za-z0-9_-]*"' | cut -d'"' -f4)
-  # "Exit code": it was run. A call that the user or a hook refused is an error too, and nothing of it is ever tried
-  while IFS= read -r id; do fell+="$id "; done < <(grep -h '"type":"tool_result"' -- "$f" 2>/dev/null | grep '"content":"Exit code [0-9]' | grep '"is_error":true' | grep -v -e '"isSidechain":true' -e '"type":"api-request-blob"' | grep -o '"tool_use_id":"[A-Za-z0-9_-]*"' | cut -d'"' -f4)
+  # "Exit code 1" and a line end: it was run and failed. A call that the user or a hook refused is an error too, and nothing of it is ever tried; from 128 on it was interrupted or killed.
+  # A row with two results is left out: which of them the words belong to is not looked through
+  while IFS= read -r id; do fell+="$id "; done < <(grep -h '"type":"tool_result"' -- "$f" 2>/dev/null | grep -E '"content":"Exit code ([1-9][0-9]?|1[01][0-9]|12[0-7])(\\n|")' | grep '"is_error":true' |
+    grep -v -e '"isSidechain":true' -e '"type":"api-request-blob"' -e '"type":"tool_result".*"type":"tool_result"' -e '\[Request interrupted' | grep -o '"tool_use_id":"[A-Za-z0-9_-]*"' | cut -d'"' -f4)
   while IFS= read -r line; do
     while [[ $line == *'"type":"tool_use"'* ]]; do
       line="${line#*\"type\":\"tool_use\"}"; INPUT="$line"
