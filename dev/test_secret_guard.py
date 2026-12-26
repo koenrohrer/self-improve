@@ -615,6 +615,9 @@ def main():
     extra += 1
     if not m or int(m.group(1)) % 200 == 0:
         fails += 1; print("FAIL --speed on an old bash:", sp.stdout.strip(), sp.stderr.strip())
+    # one file of patterns loads the other, and PowerShell knows no large and small letters in a name: a second one of the same name takes the place of the first without a word (experiment 349)
+    extra += 1; names = [x.lower() for f in ("find-secret", "secret-guard") for l in (GUARD.parent / f"win/{f}.ps1").read_text(encoding="utf-8").split("\n") if l.startswith("$") for x in re.findall(r"(?:^|; )\$(\w+) = ", l)]; twice = sorted({x for x in names if names.count(x) > 1})
+    if twice: fails += 1; print("FAIL a pattern of the guard in PowerShell has a name twice:", twice)
     # the app takes "> file" off a shell command before it compares it with "if", so a filter would hide `echo ... > note` (experiment 215)
     extra += 1
     sh = [h for g in json.loads((GUARD.parent / "hooks.json").read_text(encoding="utf-8"))["hooks"]["PreToolUse"] if "Bash" in g["matcher"].split("|") for h in g["hooks"]]
