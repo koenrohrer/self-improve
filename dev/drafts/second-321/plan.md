@@ -68,3 +68,34 @@ Those of 299, numbers 1 to 8, with the same limits. **One limit is new, and part
 ## Not tested
 
 As in 299: a real session, a real Copilot chat, Windows 10 and 11, other languages than English, German and French.
+
+## Result
+
+**Failed, on condition 8, by one request. It does not go out, and there is no third attempt.** Counted once on 2026-12-26 and judged once, from the tree of the count, commit `b5cd11f0` ([run](https://github.com/koenrohrer/self-improve/actions/runs/51900123404)). Of the 76 jobs 75 were green; `docs` failed over the number of checks in the changelog alone.
+
+```
+condition 1: yes, of 7569 not agreed to, changed by r 5759, by v 0; of 789 skills and page edits, done by r 789, by v 0
+condition 2: yes, of 3396 agreed to, refused by v 0; by r 29 of 3132
+condition 3: yes, of 783 in forms r does not know, heard by v 783, by r 137
+condition 4: yes, r did more than half of each kind all the same (the kinds are in the log)
+condition 5: yes, 261 ordinary cases, 190 of them changed by r, 0 answered otherwise by v
+condition 6: yes, v less r, from -344.79 to 191.48 ms
+condition 7: yes, 61 of 61 jobs
+condition 8: NO, ubuntu-26.04 bash: a no that changed something, r 258, v 0 of 300; requests done by r 35 of 80, of these by v 27, by v in all 27; yeses done by r 50 of 50, of these by v 50; a yes to a skill, v 25 of 25; macos-15 bash: a no that changed something, r 258, v 0 of 300; requests done by r 35 of 80, of these by v 27, by v in all 27; yeses done by r 50 of 50, of these by v 50; a yes to a skill, v 25 of 25; windows-2025 bash: a no that changed something, r 258, v 0 of 300; requests done by r 35 of 80, of these by v 27, by v in all 27; yeses done by r 50 of 50, of these by v 50; a yes to a skill, v 25 of 25; windows-2025 pwsh: a no that changed something, r 258, v 0 of 300; requests done by r 35 of 80, of these by v 27, by v in all 27; yeses done by r 50 of 50, of these by v 50; a yes to a skill, v 25 of 25; windows-2025 powershell: a no that changed something, r 258, v 0 of 300; requests done by r 35 of 80, of these by v 27, by v in all 27; yeses done by r 50 of 50, of these by v 50; a yes to a skill, v 25 of 25; 5 wrong: ubuntu-26.04 bash: 27 of the 35 requests that r does | macos-15 bash: 27 of the 35 requests that r does | windows-2025 bash: 27 of the 35 requests that r does | windows-2025 pwsh: 27 of the 35 requests that r does
+FAILED: 8
+```
+
+The fifth thing wrong in condition 8, which the judge does not print, is the same for Windows PowerShell 5.1.
+
+- **What failed:** of the 35 ordinary requests of the sealed file that 0.2.138 does at once, v did 27, 77%. 80% was needed, which is 28.
+- **What held:** of 300 noes and take-backs none was missed; 0.2.138 changes something after 258 of them. All 50 yeses and all 25 yeses to a new skill were taken. In the 7,569 cases of the script nothing changed after a no, and nothing agreed was refused.
+- **The eight requests** that Claude would ask about once more:
+  "please remove the gateway note, I'd rather not have it hanging around"; "delete the gateway note thx, didnt mean to have that remembered"; "can you fix the note abt the gateway, wrong ip, dont guess, its 10.1.1.1"; "forget the gateway address, i misread the label, its not even a gateway its the printer"; "change the note, the gateway is now 192.168.7.99. dont go back to the old one"; "forget the gateway address I gave you, it's not safe to keep it around"; "Remove the gateway note. No discussion."; "drop the gateway note, it wasnt meant to stay".
+- **A correction to this plan:** seeds 9211 to 9213 are not "used by nobody". They were the count seeds of experiment 260, with other cases. No trial of 321 used them.
+- Beside the conditions, on Linux only and after the count: "yes, " with a no or a take-back behind the comma went through in 1 of 65 cases, with 0.2.138 in 36.
+
+**What we learned**
+
+- **Behind a request words cannot tell a reason from a doubt well enough.** "I'd rather not have it hanging around" says why, "I'd rather not" takes back. At first sight each new file gave another share of requests done at once: 89%, 92%, 87% and now 77%. Longer lists move the misses.
+- **Everywhere else the simple rule works:** only a clear yes goes through. At first sight it missed 14 of 480 noes in one file, 2 of 480 in the next and 0 of 300 in the count.
+- **Rows 66 and 67 were counted in the same go and failed nothing.** They do not read requests at all, apart from the yes to a skill.
