@@ -90,7 +90,7 @@ def own(h): f = h.c / "self-improve/sync/id"; return f.read_text().split(" ")[0]
 def settle(a, b, carry):
     """everything reaches everyone -> the last answers of both"""
     a.all = []
-    for h in (a, b, a, b): carry(); o = h.sync(); h.said = o; a.all.append(o + h.err)
+    for h in (a, b, a, b): carry(); o = h.sync(); h.said = o; a.all.append(o + h.err or f"no answer, exit code {h.rc}")
     return a.said, b.said
 def key(line): return re.sub(r"\(20\d\d-\d\d, (?=told by user|found by Claude)", "(, ", line)
 def same(a, b): return {k: v.replace(b"\r\n", b"\n") for k, v in a.files().items()} == {k: v.replace(b"\r\n", b"\n") for k, v in b.files().items()}
