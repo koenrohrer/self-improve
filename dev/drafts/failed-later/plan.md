@@ -1,6 +1,14 @@
 # Experiment 325: a command that worked in a call that failed later
 
-Written on 2026-12-26, before its counted run. Row 80 of `dev/IMPROVEMENTS.md`. It builds on `2380bb70` of [experiment 323](../../../evals/analysis/experiments/300-399/E323-a-trial-does-not-reach-the-real-project.md), where steps run only in a sandbox, and **starts only when the owner has chosen that way**. Without it the same change would run a command that perhaps failed with nothing around it, and needs another plan.
+**Dropped on 2026-12-26, before any count,** after an attack by hand on `9e0aa7f8` (`try/hand-325`, [run](https://github.com/koenrohrer/self-improve/actions/runs/51900480250)), its second form with a fault.
+
+- It ran commands that the session had never run: behind a part that failed, behind `||` or `exit 1`, in a comment, and all of a call that the shell had not even started because of a parse error. On a Mac one of them changed a real setting (row 108).
+- A step with a variable that was set earlier in the call ran with it empty and was kept as tried.
+- **It saves too little.** In the 48 sessions of experiments 311 and 317 this fault cost one skill (h-v4). The stricter rule that would be safe, only the first part of a call and those behind `;` or a line end, would not have saved that one either: its call began with `cd ... &&`.
+
+What follows is the plan as it stood. Row 80 is a known limit.
+
+Written on 2026-12-26, before its counted run. Row 80 of `dev/IMPROVEMENTS.md`. It builds on 0.2.138 and [experiment 323](../../../evals/analysis/experiments/300-399/E323-a-trial-does-not-reach-the-real-project.md), where steps run only in a sandbox, and is meant for the version after it. **It starts only after an attack by hand on v**, which the owner allowed on 2026-12-26 at 04:50 UTC. Without it the same change would run a command that perhaps failed with nothing around it, and needs another plan.
 
 ## The fault
 
@@ -17,7 +25,7 @@ Before a step of a new skill is tried, the script looks whether the session has 
 
 ## Arms
 
-r: `2380bb70bd6649f9c0d69256df9f5b36d7ac11db`. v: `1702344af25e8642513d37f8b8336e7c94a12f64` (`variant.patch`: `plugin/hooks/lib/try.sh` and `dev/test_try.py`).
+r: `881a77596b4beb4b6a87674c566db60ce6acf32c`, which is 0.2.138. v: `9e0aa7f8931a015a311e1136a6d57796f1a95a39`, the same with the change (`variant.patch`: `plugin/hooks/lib/try.sh` and `dev/test_try.py`). `try.sh` in v is the same file as in `1702344a`, and in r the same as in `2380bb70`, with which the trials below ran.
 
 ## Cases
 

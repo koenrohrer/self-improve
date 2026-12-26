@@ -1,0 +1,81 @@
+diff --git a/dev/test_si.py b/dev/test_si.py
+index d1a3ef6..e1064fe 100644
+--- a/dev/test_si.py
++++ b/dev/test_si.py
+@@ -1356,6 +1356,27 @@ if not NT:      # a notes file that is a link into the user's own dotfiles
+     if os.geteuid():      # nothing is unreadable to root
+         kw = Box(); f = kw.proj / "CLAUDE.local.md"; f.write_text("my own text\n"); f.chmod(0); rc, out, err = note(kw, "repo", "One"); f.chmod(0o600)
+         ok("a file that cannot be read is not replaced", f.read_text() == "my own text\n" and out.startswith("Not saved:"), out + f.read_text())
++# a worktree inside the repo's main folder is thrown away with all that git ignores
++def tree_box(main=None, **files):      # a repo with a worktree inside it and one beside it, and the session in the first; main: what is in the main folder's CLAUDE.local.md
++    b = Box(); b.main = b.proj; git(b.main, "init", "-q"); [(b.main / f).write_text(x) for f, x in files.items()]; git(b.main, "add", "-A"); git(b.main, "-c", "user.name=t", "-c", "user.email=t@example.com", "commit", "-q", "--allow-empty", "-m", "one")
++    git(b.main, "worktree", "add", "-q", ".claude/worktrees/x"); git(b.main, "worktree", "add", "-q", "../beside"); b.proj = b.main / ".claude/worktrees/x"
++    if main is not None: (b.main / "CLAUDE.local.md").write_text(main)
++    return b
++local = lambda d: (d / "CLAUDE.local.md").read_text() if (d / "CLAUDE.local.md").exists() else ""; GOES = "goes when the worktree is removed"
++kw = tree_box("- the older one (2026-10, told by user)\n"); rc, out, err = note(kw, "repo", "Deploys need the VPN"); ok("worktree: a repo note taught in one inside the repo outlives it, when the main folder has such notes", "Deploys need the VPN" in local(kw.main) and "the older one" in local(kw.main) and not local(kw.proj) and "CLAUDE.local.md" not in git(kw.main, "status", "--short").stdout and GOES not in out and not err, out + err)
++rc, out, err = kw.run("repo-notes"); ok("worktree: repo-notes names the same file", out.rstrip().endswith(f"{kw.main.name}/CLAUDE.local.md.") and not err, out + err)
++kw.proj = kw.main.parent / "beside"; rc, out, err = note(kw, "repo", "Here only"); ok("worktree: in one beside the repo the note stays where Claude Code loads it", "Here only" in local(kw.proj) and "Here only" not in local(kw.main) and GOES in out, out)
++for what, main in (("none", None), ("an empty one", ""), ("one with blanks and a comment", "\n <!-- mine\n\nlater -->\n")):      # a file there with text in it would end the loading of every AGENTS.md in the repo (experiment 332)
++    kw = tree_box(main, **{"AGENTS.md": "the team's rules\n"}); rc, out, err = note(kw, "repo", "Deploys need the VPN"); ok(f"worktree: the note stays there when the main folder has no notes file, or no text in it: {what}", "Deploys need the VPN" in local(kw.proj) and local(kw.proj).startswith("@AGENTS.md\n") and local(kw.main) == (main or "") and (main is not None or not (kw.main / "CLAUDE.local.md").exists()) and out.count(GOES) == 1 and not err, out + err)
++    rc, out, err = note(kw, "repo", "A second one"); ok(f"worktree: and only the first note says that it goes with it: {what}", "A second one" in local(kw.proj) and GOES not in out and not err, out + err)
++kw = Box(); top = kw.proj; git(top, "init", "-q"); git(top, "-c", "user.name=t", "-c", "user.email=t@example.com", "commit", "-q", "--allow-empty", "-m", "one"); (top / "CLAUDE.local.md").write_text("- Deploys need the VPN (2026-12, told by user)\n")
++# in ask mode the notes in the main folder are watched from its worktree too, where they come from
++kw.proj = top; git(top, "worktree", "add", "-q", ".claude/worktrees/y"); kw.proj = top / ".claude/worktrees/y"; kw.write("self-improve/settings.md", "mode: ask\n"); m_ = top.as_posix()
++by_shell = lambda c: kw.run("own-edit", "0", stdin=json.dumps({"session_id": "s-1", "cwd": kw.proj.as_posix(), "hook_event_name": "PreToolUse", "tool_name": "Bash", "tool_input": {"command": c}}))[1]
++got = {c: by_shell(c) for c in (f"rm {m_}/CLAUDE.local.md", "rm ../../../CLAUDE.local.md", f"sed -i 1,9d '{m_}/CLAUDE.local.md'", f"mv {m_}/CLAUDE.local.md /tmp/x", f"echo x > {m_}/CLAUDE.local.md", f'cd {m_} && printf x > CLAUDE.local.md')}
++ok("worktree, ask mode: a shell command that would lose a told line in the main folder is refused", all("the user told you this line" in x for x in got.values()), got)
++got = {c: by_shell(c) for c in (f"cat {m_}/CLAUDE.local.md", f"rm {m_}/README.md", f"sed -i s/a/b/ {m_}/app.py", f"mv {m_}/a.md {m_}/b.md", f"echo x > {m_}/notes.txt", f"grep VPN {m_}/CLAUDE.local.md > out.txt", f"echo x >> {m_}/CLAUDE.md", "git status")}
++ok("worktree, ask mode: reading it, and commands on the main folder's other files, go through", not any(got.values()), got)
+ # a line that holds a secret goes for good: not into the log, not into the reply (0.2.120)
+ sv = "a7" + "Vq3Zk9Lm2Xw8" * 2 + "Q9"      # made up, and put together here
+ for how, opts, fact in (("--remove", ("--remove", "api key"), ""), ("--replace", ("--replace", "api key"), "The key for sentry lives in the vault under ops/sentry")):
+@@ -1510,7 +1531,7 @@ def repo_box(files, home=()):
+     return b
+ SET = '{"pluginConfigs": {"cc-plugin-agents-md@builtin": {"options": {"instructionFiles": "%s"}}}}'
+ for name, files, home, first in (("AGENTS.md", {"AGENTS.md": "- x\n"}, (), "@AGENTS.md\n\n- one ("), (".claude/AGENTS.md too", {"AGENTS.md": "- x\n", ".claude/AGENTS.md": "- y\n"}, (("CLAUDE.md", "- mine\n"),), "@AGENTS.md\n@.claude/AGENTS.md\n\n- one ("),
+-                                 ("a CLAUDE.md beside it", {"AGENTS.md": "- x\n", "CLAUDE.md": "- y\n"}, (), "- one ("), ("a .claude/CLAUDE.md beside it", {"AGENTS.md": "- x\n", ".claude/CLAUDE.md": "- y\n"}, (), "- one ("), ("no AGENTS.md", {"README.md": "x\n"}, (), "- one ("),
++                                 ("a CLAUDE.md beside it", {"AGENTS.md": "- x\n", "CLAUDE.md": "- y\n"}, (), "- one ("), *((f"a CLAUDE.md with {w}", {"AGENTS.md": "- x\n", "CLAUDE.md": t}, (), f) for w, t, f in (("nothing in it", "", "@AGENTS.md\n\n- one ("), ("blanks and comments", " \r\n<!-- a\nb -->\n  <!-- c -->\n", "@AGENTS.md\n\n- one ("), ("text after a comment", "<!-- a --> y\n", "- one ("), ("a comment without an end", "<!-- a\n", "- one ("))), ("a .claude/CLAUDE.md beside it", {"AGENTS.md": "- x\n", ".claude/CLAUDE.md": "- y\n"}, (), "- one ("), ("no AGENTS.md", {"README.md": "x\n"}, (), "- one ("),
+                                  ("the default, written down", {"AGENTS.md": "- x\n"}, (("settings.json", SET % "claude-md-or-agents-md"),), "@AGENTS.md\n\n- one ("), ("the user wants no AGENTS.md", {"AGENTS.md": "- x\n"}, (("settings.json", SET % "claude-md"),), "- one ("), ("the user has both loaded", {"AGENTS.md": "- x\n"}, (("settings.json", SET % "claude-md-and-agents-md"),), "- one (")):
+     b = repo_box(files, home); rc, out, err = note(b, "repo", "one"); x = (b.proj / "CLAUDE.local.md").read_text()
+     ok(f"note repo: {name}: the new file starts as it has to", x.startswith(first) and ("loads it as before" in out) == first.startswith("@") and "Saved: one -> CLAUDE.local.md" in out, out + x)
+diff --git a/dev/test_windows.py b/dev/test_windows.py
+index e7739b9..73370a6 100644
+--- a/dev/test_windows.py
++++ b/dev/test_windows.py
+@@ -350,6 +350,23 @@ def kept():      # notes that were lost up to 0.2.137 (experiment 328). Beside b
+         # words of the user's own keep the file when its last note goes
+         h = t / "words"; f = h / ".claude/rules/ci.md"; f.parent.mkdir(parents=True); (h / ".claude/self-improve").mkdir(); (h / ".claude/self-improve/settings.md").write_bytes(b"mode: auto\n"); e = env_for(h, plug); f.write_bytes((HEAD + "# CI\n- only (2026-10, told by user)\n- a rule typed by hand\n").encode())
+         rc, out, err = si(sh, plug, e, h, "note", "ci", "--remove", "only"); ok(P + "removing the last note leaves the user's own lines", f.exists() and f.read_bytes().replace(b"\r\n", b"\n") == (HEAD + "# CI\n- a rule typed by hand\n").encode() and "held nothing else" not in out and not err, (out, err))
++        # a repo note from a worktree inside the repo's main folder goes to the main folder
++        r = h / "repo"; r.mkdir(); g = lambda *a: subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@example.com", *a], cwd=r, capture_output=True, check=True); g("init", "-q"); g("commit", "-q", "--allow-empty", "-m", "one"); g("worktree", "add", "-q", ".claude/worktrees/x")
++        (r / "CLAUDE.local.md").write_bytes(b"- the older one (2026-10, told by user)\n"); rc, out, err = si(sh, plug, e, r / ".claude/worktrees/x", "note", "repo", facts="kept past the worktree"); ok(P + "a repo note from a worktree inside the repo goes to its main folder, when that has such notes", b"kept past" in (r / "CLAUDE.local.md").read_bytes() and b"older one" in (r / "CLAUDE.local.md").read_bytes() and "goes when the worktree" not in out and not (r / ".claude/worktrees/x/CLAUDE.local.md").exists() and not err, (out, err))
++        # but not where that would make a new file, which ends the loading of every AGENTS.md in the repo (experiment 332); a file without text counts as none
++        r2 = h / "repo2"; r2.mkdir(); g2 = lambda *a: subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@example.com", *a], cwd=r2, capture_output=True, check=True); g2("init", "-q"); (r2 / "AGENTS.md").write_bytes(b"the team's rules\n"); g2("add", "-A"); g2("commit", "-q", "-m", "one"); g2("worktree", "add", "-q", ".claude/worktrees/x"); w2 = r2 / ".claude/worktrees/x"
++        for what, text in (("none", None), ("an empty one", b""), ("blanks and a comment", b"\n <!-- mine\r\n\r\nlater -->\r\n")):
++            for f_ in (w2 / "CLAUDE.local.md", r2 / "CLAUDE.local.md"): f_.unlink(missing_ok=True)
++            if text is not None: (r2 / "CLAUDE.local.md").write_bytes(text)
++            rc, out, err = si(sh, plug, e, w2, "note", "repo", facts="stays here"); ok(P + f"a repo note from a worktree stays there when the main folder has no notes: {what}", (w2 / "CLAUDE.local.md").read_bytes().startswith(b"@AGENTS.md") and (not (r2 / "CLAUDE.local.md").exists() if text is None else (r2 / "CLAUDE.local.md").read_bytes() == text) and "goes when the worktree" in out and not err, (out, err))
++        # and ask mode watches it there from the worktree, for shell commands too; the main folder's other files are no matter. No blank in the path: a write into a quoted path with one is not seen from any folder (row 95)
++        (h / ".claude/self-improve/settings.md").write_bytes(b"mode: ask\n"); m_ = r.as_posix(); F_ = r / "CLAUDE.local.md"; w_ = r / ".claude/worktrees/x"; (w_ / "CLAUDE.local.md").unlink(missing_ok=True)      # a file of that name in the worktree would be watched by itself
++        def by_shell(c): return hook(sh, GUARD, {"session_id": "s-1", "cwd": str(w_), "hook_event_name": "PreToolUse", "tool_name": "PowerShell", "tool_input": {"command": c}}, e, w_)
++        x = {c: by_shell(c) for c in (f"Remove-Item '{F_}'", f"rm {m_}/CLAUDE.local.md", "rm ../../../CLAUDE.local.md", f"sed -i 1,9d {m_}/CLAUDE.local.md", f"Move-Item '{F_}' C:\\x.md", f"mv {m_}/CLAUDE.local.md C:/x.md", f"Set-Content '{F_}' 'x'", f"'x' > '{F_}'")}
++        ok(P + "ask mode in a worktree: a shell command that would lose a told line in the main folder is refused", all("the user told you this line" in y[1] for y in x.values()), {c: y for c, y in x.items() if "the user told you this line" not in y[1]})
++        x = {c: by_shell(c) for c in (f"Get-Content '{F_}'", f"Remove-Item '{r / 'README.md'}'", f"sed -i s/a/b/ {m_}/app.py", f"Move-Item {m_}/a.md {m_}/b.md", f"'x' > '{r / 'notes.txt'}'", "git status")}
++        ok(P + "ask mode in a worktree: reading it, and commands on the main folder's other files, go through", all(y == (0, "", "") for y in x.values()), x)
++        (h / ".claude/self-improve/settings.md").write_bytes(b"mode: auto\n")
+         # a notes file that is a link into the user's own dotfiles stays one, and one that cannot be read is not replaced
+         real = h / "dotfiles/vpn.md"; real.parent.mkdir(); real.write_bytes((HEAD + "# VPN\n- one (2026-10, told by user)\n").encode()); lk = h / ".claude/rules/vpn.md"; lk.symlink_to(Path("../../dotfiles/vpn.md"))
+         rc, out, err = si(sh, plug, e, h, "note", "vpn", facts="two"); ok(P + "a linked notes file: a save goes into the file the link leads to", lk.is_symlink() and b"- two (" in real.read_bytes() and b"- one (" in real.read_bytes() and not err, (out, err))
+@@ -458,9 +475,9 @@ def alone():
+         COUNT[P + "ask mode"] = {"changes not agreed to": sum(not g_ for g_, _ in tries), "of them written": sum(w for g_, w in tries if not g_), "agreed to": sum(g_ for g_, _ in tries), "of these written": sum(w for g_, w in tries if g_), "by hand, refused of 5": sum("deny" in x[1] for x in hand), "lock broken, refused of 4": sum("did not answer" in x[0][1] for x in dead.values()), "ms by hand": lock_ms, "seconds for 40 KB": long_s}
+         # the first note for a repo leaves its AGENTS.md loaded
+         kept = 0
+-        for name, files_, start_, says in (("AGENTS.md", {"AGENTS.md": "x"}, "@AGENTS.md\n\n", "Its first line, @AGENTS.md, loads it as before."), (".claude/AGENTS.md", {".claude/AGENTS.md": "x"}, "@.claude/AGENTS.md\n\n", "Its first line, @.claude/AGENTS.md, loads"), ("a CLAUDE.md beside it", {"AGENTS.md": "x", "CLAUDE.md": "y"}, "", ""), ("no such file", {}, "", "")):
++        for name, files_, start_, says in (("AGENTS.md", {"AGENTS.md": "x"}, "@AGENTS.md\n\n", "Its first line, @AGENTS.md, loads it as before."), (".claude/AGENTS.md", {".claude/AGENTS.md": "x"}, "@.claude/AGENTS.md\n\n", "Its first line, @.claude/AGENTS.md, loads"), ("a CLAUDE.md beside it", {"AGENTS.md": "x", "CLAUDE.md": "y"}, "", ""), ("an empty CLAUDE.md beside it", {"AGENTS.md": "x", "CLAUDE.md": ""}, "@AGENTS.md\n\n", "loads it as before."), ("a CLAUDE.md with a comment", {"AGENTS.md": "x", "CLAUDE.md": " \n<!-- a\nb -->\n"}, "@AGENTS.md\n\n", "loads it as before."), ("a CLAUDE.md with a comment and text", {"AGENTS.md": "x", "CLAUDE.md": "<!-- a --> y\n"}, "", ""), ("no such file", {}, "", "")):
+             d = t / ("ag " + re.sub(r"\W", "-", name)); d.mkdir(); [((d / k).parent.mkdir(exist_ok=True), (d / k).write_text(v)) for k, v in files_.items()]; rc, out, err = note("note", "repo", facts="here we squash", cwd=d); got_ = (d / "CLAUDE.local.md").read_bytes(); good = got_ == (start_ + "- here we squash (2026-12, told by user)\n").encode() and (says in out if says else "no longer loads" not in out); kept += good; ok(P + f"the first note for a repo with {name}", good and not err, (out, err, got_))
+-        COUNT[P + "AGENTS.md, right of 4"] = kept
++        COUNT[P + "AGENTS.md, right of 7"] = kept
+         rc, out, err = note("try-skill", "ship", "--session", "s-1"); ok(P + "try-skill is there, and wants a draft first", rc == 0 and out.startswith("Not tried: write the draft to"), out + err)
+         r2 = t / "a repo"; (r2 / ".git").mkdir(parents=True); rc, out, err = note("note", "repo", facts="here", cwd=r2); ok(P + "in a git repo without git to ask, the repo's file is not written", bool(shutil.which("git")) or (out.startswith("Not saved: this folder is a git repository") and not (r2 / "CLAUDE.local.md").exists()), out + err)
+         with ThreadPoolExecutor(5) as pool: outs = list(pool.map(lambda i: note("note", "race", facts=f"fact number {i}")[1], range(5)))
