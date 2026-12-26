@@ -4,7 +4,7 @@ With the change of 344 a repo note from a worktree inside the repo outlives it o
 
 ## What changes
 
-`variant.patch`, on top of `../worktree-agents/variant.patch` (344), about ten lines in bash and PowerShell.
+`variant.patch`, and `checks.patch` with its script checks, on top of the two patches of 344 in `../worktree-agents/`, about ten lines in bash and PowerShell.
 
 - **One more condition: the note also goes to the main folder when a `CLAUDE.md` with text lies both there and in the worktree.** With one, Claude Code did not load the repo's `AGENTS.md` before either, so a new `CLAUDE.local.md` takes no
   rules away. In both, because a `CLAUDE.md` in the main folder alone (not in git, or only on its branch) does not count in a worktree: the first draft asked for the main folder's only, and other worktrees lost their `AGENTS.md`.
@@ -19,7 +19,7 @@ Everything else is as in 344. In a repo without a `CLAUDE.md` the first note sti
 - Run 51911542263, commit 50ffe937: `probe.py` with seed 35396 passed on Windows (Git Bash, PowerShell 5.1 and 7), macOS and Ubuntu. `test_windows.py` passed whole in both PowerShells (836, 573 and 11 checks) and `test_si.py` on macOS (1572). With the
   change taken out, exactly the new checks failed: one in "both" and one in "alone" in each PowerShell, two in bash on Linux. `rest.py` with seed 35399 passed on Windows;
   there the time of a sync was 1.008. That job took 33 minutes, so the limit of a job is 60 now.
-- The branch's test files hold every check that main has at 258c17c5; only the lists of repos for a first note got longer.
+- The branch's test files hold every check that main has at 258c17c7; only the lists of repos for a first note got longer.
 
 ## The count
 
