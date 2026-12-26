@@ -16,7 +16,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 ARMS = dict(zip("bv", (Path(x).resolve() for x in sys.argv[1:3]))); SEED = int(os.environ.get("SEED", "1")); NT = os.name == "nt"
 BASH = os.environ.get("TEST_BASH", r"C:\Program Files\Git\bin\bash.exe" if NT else "/bin/bash"); WORKERS = max(2, os.cpu_count() or 2)
-SERIES = int(os.environ.get("SERIES", "4" if NT else "16")); STEPS = int(os.environ.get("STEPS", "14")); RACES = int(os.environ.get("RACES", "12" if NT else "24"))
+SERIES = int(os.environ.get("SERIES", "6" if NT else "16")); STEPS = int(os.environ.get("STEPS", "14")); RACES = int(os.environ.get("RACES", "12" if NT else "24"))
 top = Path(tempfile.mkdtemp(prefix="imp ")).resolve(); wrong = []; HEAD = "<!-- managed by self-improve -->\n"; SAY = re.compile(r"Say so in half a sentence: this import is (\d+) changes, one for each file\. When the user wants it undone, run all of these, one after the other: (undo [^.]*)\. A single undo takes back one file only\.\n"); 
 NAMES = [".cursorrules", ".cursor/rules/a.mdc", ".cursor/rules/(b) c.mdc", ".github/instructions/x.instructions.md", ".github/copilot-instructions.md", "AGENTS.md"]
 def hold(what, good, told=""):

@@ -21,7 +21,7 @@ The sentence is about 20 lines of shell, loses nothing more than today, and name
 ## Seen before the plan
 
 - **On GitHub's machines,** run 51976246397, commit acea58a0, seeds 36091 and 36092, on Windows (Git Bash), macOS and Linux: conditions 1 to 6 held in all six jobs. Without the change 14 to 29 notes per job went from the second computer without a word. A correction took 0.99 to 1.01 times as long. With seed 36092 condition 7 failed on all three systems: no correction with sync off that sync would not share was drawn. The probe now begins each series with one of every kind.
-- **The corrected probe** ran on Linux only: seed 42 whole, seeds 11, 12 and 13 with half the series and four pairs. All conditions held. On Windows and macOS it has not run in this form.
+- **The corrected probe on GitHub's machines,** run 51985290899, seeds 36093 and 36094, on the join `a16e4c12`, whose plugin the release was planned with, without 361: all conditions held in all six jobs, on Windows (Git Bash), macOS and Linux. 13 to 33 notes per job went from the second computer without a word before the change. A correction took 1.00 to 1.02 times as long.
 - **The first form of the change** looked at each new wording for secrets a second time, which made a correction 9% slower. It now does so only when the guard is off.
 - **Script checks,** run 51976246407 on the same commit: 65 of 66 jobs, only the changelog's number is open. Of the ten new checks in `dev/test_sync.py` six fail without the change; that was tried on Linux.
 - That run was on the join before the release, `c6e526a1`, together with the first form of 361. The base is the released commit now, and 361 has a run of its own.
