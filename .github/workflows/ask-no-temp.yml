@@ -4,10 +4,10 @@ on:
     branches: ["side/ask-no-temp"]
     paths: [".github/workflows/ask-no-temp.yml"]
 permissions: {contents: read}
-env: {PYTHONUTF8: "1", BASE: "db3a552d74acb5f07fbf276ad10863feb3363d4e"}
+env: {PYTHONUTF8: "1", BASE: "a16e4c1203eba3195a978309896d4441dd78ac57"}
 jobs:
-  same:      # first run, 51977408294: ubuntu-26.04, ubuntu-24.04 and macos-15 with 400 and windows-2025 with 120, seed 5301. This one is for the one answer that was worded otherwise there on 24.04
-    strategy: {fail-fast: false, matrix: {include: [{os: ubuntu-24.04, n: 400, seed: 5301}, {os: ubuntu-24.04, n: 1200, seed: 5302}]}}
+  same:
+    strategy: {fail-fast: false, matrix: {include: [{os: ubuntu-26.04, n: 400, seed: 5311}, {os: ubuntu-24.04, n: 400, seed: 5301}, {os: macos-15, n: 300, seed: 5312}, {os: windows-2025, n: 120, seed: 5313}]}}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     defaults: {run: {shell: bash}}
@@ -21,7 +21,7 @@ jobs:
           bash --version | head -1
           ${{ matrix.os == 'windows-2025' && 'python' || 'python3' }} -B dev/drafts/ask-no-temp/same.py ../r/plugin plugin ${{ matrix.seed }} ${{ matrix.n }}
   without:      # the new checks have to fail without the repair, on a real bash 3.2 too
-    strategy: {fail-fast: false, matrix: {os: [macos-15]}}
+    strategy: {fail-fast: false, matrix: {os: [ubuntu-26.04, macos-15]}}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     steps:
