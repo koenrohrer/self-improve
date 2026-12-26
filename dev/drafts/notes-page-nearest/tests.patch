@@ -1,0 +1,18 @@
+diff --git a/dev/test_page.py b/dev/test_page.py
+index d0b0cf24..ff1c2eb0 100644
+--- a/dev/test_page.py
++++ b/dev/test_page.py
+@@ -780,7 +780,12 @@ def _():
+     pg.fill("#q", "release-package"); pg.wait_for_timeout(50); ok("filter: finds skills", pg.evaluate(vis) == 1, pg.evaluate(vis))
+     shown = "Array.from(document.querySelectorAll('.row')).filter(d => d.offsetParent).map(d => d.innerText).join('|')"
+     pg.fill("#q", "retry node"); pg.wait_for_timeout(50); ok("filter: words in any order and form find the note", pg.evaluate(vis) == 1 and "Retries are set per node" in pg.evaluate(shown), pg.evaluate(shown))
+-    pg.fill("#q", "retry zebra"); pg.wait_for_timeout(50); ok("filter: a note has to have every word", pg.evaluate(vis) == 0, pg.evaluate(shown))
++    pg.fill("#q", "retry zebra"); pg.wait_for_timeout(50); ok("filter: when no note has every word, the nearest are shown and the page says so", 0 < pg.evaluate(vis) <= 5 and "Retries are set per node" in pg.evaluate(shown) and "Nothing has all of these words" in pg.inner_text("#nomatch") and pg.is_visible("#nomatch"), pg.evaluate(shown))
++    for words in ("zebra trombone", "zebra the", "how do i zebra", "gateway zebra"):
++        pg.fill("#q", words); pg.wait_for_timeout(50); ok(f"filter: '{words}' has no near note: only words that are nowhere, small or in many notes", pg.evaluate(vis) == 0 and pg.is_visible("#nomatch") and "These have some" not in pg.inner_text("#nomatch"), pg.evaluate(shown))
++    pg.fill("#q", "zebra budget percent the"); pg.focus("#q"); pg.wait_for_timeout(50); top = pg.evaluate("Array.from(document.querySelectorAll('.row')).filter(d => d.offsetParent).sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top)[0]?.closest('.file').id")
++    pg.keyboard.press("Enter"); pg.wait_for_timeout(50); got = pg.evaluate("(() => { const d = document.querySelector('.row[open]'); return d ? [d.innerText, d.closest('.file').id] : ['', '']; })()"); ok("filter: Enter opens the nearest note, and its file stands first", "Budget alerts" in got[0] and got[1] == top, [top, got])
++    pg.evaluate("document.querySelectorAll('.row[open]').forEach(d => d.open = false)")
+     pg.fill("#q", "ode per"); pg.wait_for_timeout(50); ok("filter: a short word is not found inside a longer one", pg.evaluate(vis) == 0, pg.evaluate(shown))
+     pg.fill("#q", "tests upl"); pg.wait_for_timeout(50); ok("filter: a short word is found at the start of a longer one", pg.evaluate(vis) >= 1 and "UPL_ENV" in pg.evaluate(shown), pg.evaluate(shown))
+     pg.fill("#q", "ode"); pg.wait_for_timeout(50); ok("filter: a short word alone is found as before", "Retries are set per node" in pg.evaluate(shown), pg.evaluate(shown))

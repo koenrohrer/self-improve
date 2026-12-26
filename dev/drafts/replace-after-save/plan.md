@@ -20,7 +20,7 @@ The same in bash and, by reading, in PowerShell. `--replace` in the first call w
 
 ## The repair
 
-`variant.patch`, on `d516a09b`, in `plugin/hooks/lib/note.sh` and `plugin/hooks/win/si.ps1`. When `--replace` comes with words that another line of the same file has already, that line stays and the named one is removed, with its line in the log and an undo of its own:
+`variant.patch`, on `5be11a2f`, in `plugin/hooks/lib/note.sh` and `plugin/hooks/win/si.ps1`. When `--replace` comes with words that another line of the same file has already, that line stays and the named one is removed, with its line in the log and an undo of its own:
 
     Removed: Deploys go out on Tuesdays only -> ~/.claude/rules/deploys.md (this one stays: Deploys go out on Thursdays only)
 
@@ -28,22 +28,24 @@ The same in bash and, by reading, in PowerShell. `--replace` in the first call w
 - In ask mode the question whether a told line may go is asked before, as today.
 - A told line does not go when the one that would stay is only "found by Claude". There the answer is today's.
 - An edit on the notes page gets today's answer.
+- Example requests given with `--with` are kept beside the line that stays, as today. The first form of the patch (`77ed361f`) dropped them; the release thread found that before any count.
 
 ## Part 1: the count by script
 
-`probe.py` on Ubuntu 24.04, macOS 15 and Windows (Git Bash, PowerShell 5.1 and 7), seeds 3311, 3312 and 3313, not used before; `run.yml`. r is `d516a09b`, v is r with the patch. Per seed and shell 84 cases with random words, signs, line ends and places:
+`probe.py` on Ubuntu 24.04, macOS 15 and Windows (Git Bash, PowerShell 5.1 and 7), seeds 3311, 3312 and 3313, not used before; `run.yml`. r is `5be11a2f`, v is r with the patch. Per seed and shell 96 cases with random words, signs, line ends and places:
 
 | Kind | Cases | What has to happen in v |
 |---|---|---|
 | after a save | 24 | the old line is gone, every other byte is the same, the log has the line, undo puts every byte back |
-| ask mode, agreed | 12 | the same, without the undo |
+| after a save, with words | 12 | the same; the example requests of the second call stand beside the line that stays, those of the old line are gone. PowerShell keeps none, in r either |
+| ask mode, agreed | 12 | the old line is gone, every other byte is the same, the log has the line |
 | ask mode, not agreed | 12 | as in r, byte for byte: nothing changes |
 | another rule, one word apart from a line that is there | 24 | as in r, byte for byte: an ordinary replacement |
 | the other line is only found | 6 | as in r |
 | an edit on the notes page | 6 | as in r |
 
-1. Every one of the 15 jobs ends with `HOLDS`: 84 of 84. One wrong case fails the experiment.
-2. In "after a save" and "ask mode, agreed" r takes the old line away in 0 cases. Otherwise the fault is not what this plan says, and the result says so.
+1. Every one of the 15 jobs ends with `HOLDS`: 96 of 96. One wrong case fails the experiment.
+2. In both kinds "after a save" and in "ask mode, agreed" r takes the old line away in 0 cases. Otherwise the fault is not what this plan says, and the result says so.
 3. Every script check on GitHub passes with the patch, but for `docs`, which is brought up to date at the release.
 
 All three hold: the repair goes into a later version. Otherwise it stays out. Counted once; limits are not changed afterwards; only a job that GitHub itself broke off is run again.
@@ -70,10 +72,10 @@ Real sessions, ask mode with a model, and a rule told again under another topic:
 
 ## Seen before the plan
 
-- `d516a09b` is experiment 328, which changes the same files and is not released yet; the patch is built on it. If 328 changes before its release, the patch is put on the new commit and named here before the count.
-- Trial seeds 1, 2 and 3 in bash on Linux: 84 of 84 each; r took the old line away in 0 of 108. Two slips of the probe itself were mended before that (it cut a byte order mark with the first line, and gave ask mode words it cannot recognise).
-- With the patch, locally on Linux: `test_si.py` 1551 of 1551, of them 5 new, and the tests for import, sync, team, track record, first note, meaning and hook texts pass.
+- `5be11a2f` is the joined 0.2.138 (`ffead965`) with the patch of experiment 328, which changes the same files and is not released yet. The plan stood on `d516a09b`, an earlier form of it, until the join; the patch applies unchanged, and seed 7 in bash on a Mac gives 96 of 96, `test_si.py` 1547 of 1547. If 328 changes before its release, the patch is put on the new commit and named here before the count.
+- Trial seeds 1, 2 and 3 in bash on Linux: 96 of 96 each; r took the old line away in 0 of 144. With the first form of the patch the new kind fails in 12 of 12. Where the fact comes again in capitals r itself loses the example requests, so there v is not compared with r. Two slips of the probe itself were mended before that (it cut a byte order mark with the first line, and gave ask mode words it cannot recognise).
+- With the patch, locally on Linux: `test_si.py` 1552 of 1552, of them 6 new, and the tests for import, sync, team, track record, first note, meaning and hook texts pass.
 - **Not run:** PowerShell, macOS and Windows, and `test_page_edit.py`, which needs a browser package that is not there.
-- **At the join, on a Mac in bash (seed 7, not one of the count's): one thing to mend before the count.** `--replace` with `--with` right after a save added the related words before ("Already saved, nothing written but its related words"); with the patch the old line goes and the words are dropped without a word. No case of `probe.py` has `--with`. Either that is mended and gets a case, or it is named here as accepted.
+- **At the join, on a Mac in bash (seed 7, not one of the count's): one thing to mend before the count, and it is mended.** `--replace` with `--with` right after a save added the related words before ("Already saved, nothing written but its related words"); with the patch the old line goes and the words are dropped without a word. No case of `probe.py` had `--with`. Mended since, with 12 cases of its own; tried again at the join.
 - The probe notices the two things that must not happen. With a patch broken on purpose, so that the line below the named one goes too, 0 of 24 and 0 of 12 were right; with the question for the user's yes switched off, 0 of the 12 "not agreed". Seven more cases in ask mode, among them a yes to the new line only, an answer that nobody gave and no answer at all: no line went.
 - What the script cannot see: in auto mode, a rule about something else that Claude names by mistake goes, and the answer and the log name it. Today such a command changes nothing after a save. In the first call it replaces that rule already.

@@ -1,8 +1,8 @@
 diff --git a/dev/test_si.py b/dev/test_si.py
-index 29d0c1b..b232eaf 100644
+index 29d0c1b..aba7043 100644
 --- a/dev/test_si.py
 +++ b/dev/test_si.py
-@@ -1327,6 +1327,15 @@ ok("note: a fact that is already there is not written twice, whatever the model
+@@ -1327,6 +1327,17 @@ ok("note: a fact that is already there is not written twice, whatever the model
  rc, out, err = note(nb, "portkey", "Gateway base URL comes from PORTKEY_GATEWAY_URL", "--replace", "base url")
  body = nb.read("rules/portkey.md")
  ok("note: --replace swaps exactly the named line and logs the old text", "PORTKEY_GATEWAY_URL" in body and "PORTKEY_BASE_URL" not in body and body.count("\n- ") == 3 and 'replaced "- Gateway base URL comes from `PORTKEY_BASE_URL`' in nb.read("self-improve/log.md") and "(replaced: Gateway base URL comes from `PORTKEY_BASE_URL`)" in out, out + body)
@@ -11,6 +11,8 @@ index 29d0c1b..b232eaf 100644
 +ok("note: --replace right after the save, as the list of other notes asks for it: the old line goes, the new one stands once, the third stays", out.startswith("Removed: Deploys go out on Tuesdays only -> ~/.claude/rules/deploys.md (this one stays: Deploys go out on Thursdays only)") and body == before.replace(f"- Deploys go out on Tuesdays only ({TODAY[:7]}, told by user)\n", "") and body != before, out + body)
 +ok("note: and the log has the old line", 'removed "- Deploys go out on Tuesdays only' in tw.read("self-improve/log.md"), tw.read("self-improve/log.md"))
 +rc, out, err = tw.run("undo"); ok("note: and undo puts it back where it was", tw.read("rules/deploys.md") == before, out + tw.read("rules/deploys.md"))
++note(tw, "deploys", "Deploys go out on Thursdays only", "--replace", "on Tuesdays", "--with", "ship the webshop today"); got = tw.read("self-improve/related.txt") or ""
++ok("note: requests given with it are kept beside the line that stays", got.count("\n") == 1 and "webshop" in got and "Thursdays" in got, got); tw.run("undo")
 +note(tw, "deploys", "Deploys need a ticket", "--found", "grep -n ticket a.py"); before = tw.read("rules/deploys.md"); rc, out, err = note(tw, "deploys", "Deploys need a ticket", "--replace", "Ask Ann")
 +ok("note: a told line does not go for one that Claude found", out.startswith("Already saved") and tw.read("rules/deploys.md") == before, out)
 +tw.write("self-improve/settings.md", "mode: ask\n"); rc, out, err = note(tw, "deploys", "Deploys go out on Thursdays only", "--replace", "on Tuesdays", "--ok", "--session", "s-1")
@@ -32,7 +34,7 @@ index f6c21ee..4b90a32 100644
              elif k < .78: a = ("note", topic, "--found", "grep -n \"x\" a.py", "--from", "a talk, today"); facts = new()
              else: a = ("note", topic); facts = "\n".join(["- " + new(j) + " " if j else new(j) for j in range(rnd.randint(1, 3))] + ([re.sub("[a-z]+", lambda m: m[0].upper(), part())] if have and rnd.random() < .3 else []))
 diff --git a/plugin/hooks/lib/note.sh b/plugin/hooks/lib/note.sh
-index c9b5ef3..38f8e71 100644
+index c9b5ef3..91f6be5 100644
 --- a/plugin/hooks/lib/note.sh
 +++ b/plugin/hooks/lib/note.sh
 @@ -240,6 +240,17 @@ mode_note() {
@@ -48,7 +50,7 @@ index c9b5ef3..38f8e71 100644
 +      fact_text "${cur[$i]}"; [[ $FT == "${facts[0]}" ]] && { own_line "${cur[$i]}" || ! own_line "${cur[$k]}"; } && twin="$FT"
 +    done
 +    shopt -u nocasematch
-+    [ -n "$twin" ] && remove="$replace"
++    [ -n "$twin" ] && { remove="$replace"; RNEW=(); [ -z "$with" ] || [ -z "$topic" ] || related_add "${name%.md}" "$with" "$twin"; }      # layer_notes keeps the words with the line that stays
 +  fi
    if [ -n "$remove" ]; then
      W=()
