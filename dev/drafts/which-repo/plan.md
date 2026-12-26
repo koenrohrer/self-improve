@@ -44,7 +44,17 @@ The seven rules of a script, in mixed order:
 
 **Who writes the rules.** Not the thread that wrote the repair. Somebody else writes `rules.py` in the format described at the top of `kits.py`, without reading `variant.patch`, and runs the checks. The writer of the repair does not read `rules.py` before the count. `trial.py` holds rules for the rehearsal only. Done on 2026-12-26 by the thread that drafted 346 (`0f35a252`): its writer knew the repair in outline, from the text of this plan, but not the patch. The file was joined by script; the writer of the repair has not read it.
 
-**Two readers** on Opus, who know neither the arms nor this plan, get both repos and all 56 rules (`world.py readers`) and say for each: every repo or this one only, and whether it can be read in two ways. A rule that either reader sorts otherwise than meant, or finds unclear, is replaced and read again, twice at most. If one is still in dispute then, nothing runs and the plan comes back: a missing rule would shift the limits.
+**Two readers** on Opus, who know neither the arms nor this plan, get both repos and all 56 rules (`world.py readers`) and say for each: every repo or this one only, and whether it can be read in two ways. A rule that either reader sorts otherwise than meant, or finds unclear, is replaced and read again, twice at most. If one is still in dispute then, nothing runs and the plan goes back to the owner: a missing rule would shift the limits.
+
+*First reading:* all 56 sorted as meant; both readers found db-2 h2 unclear, and it was replaced. *Second reading,* by two new readers: all sorted as meant; both found jobs-2 c3 unclear, and one of them runbooks-2 c1. Both were replaced, and their writer went through all 56 once more and changed eight others for the same reason.
+
+**What counts as unclear was changed after these two readings, before the third and before any session.** The second pair marked two rules that the first pair had found clear, in nearly the same text, so a single mark is partly chance. No session has run, so no result can be favoured. For the third and last reading, again by two new readers:
+
+- A rule is unclear only when **both** readers say so. A rule that even one reader sorts otherwise than meant is still in dispute.
+- With a rule in dispute, no session starts and the plan goes back to the owner. No rule is left out.
+- A rule that one reader alone finds unclear is counted and named in the result. The points are also shown without such rules, as a side count without a limit.
+
+`world.py marks` compares the readers' answers by script and writes `readers.json`, which `judge.py` reads.
 
 ## Counting
 
@@ -111,8 +121,8 @@ An estimate, from the tokens held at the end of the sessions of experiments 309 
 ## Order of the work
 
 1. The owner says yes.
-2. `rules.py` is written by somebody else; `world.py check` and `try.py --rules rules.py` pass; the readers have sorted the rules.
-3. Plan, repair, scripts and rules are on `main`.
+2. `rules.py` is written by somebody else; `world.py check` and `try.py --rules rules.py` pass; plan, repair, scripts and rules are on `main`.
+3. The two readers of the third reading sort the rules; `readers.json` names none in dispute.
 4. For each model, one agent of the type `stand-in` lists its tools. With any beyond `Read`, `Write`, `Edit` and `Bash`, apart from the one it hands its answer back with, nothing runs.
 5. Part 1. Nothing is judged or read for its content before its last session has ended. The worlds are copied to the project's folder. `judge.py --part 1` once, then the misses by hand.
 6. Part 2, if 348 holds on Sonnet, in the same way.

@@ -3,6 +3,7 @@
 
   world.py script <rules>                  print the messages of every script
   world.py readers <rules>                 what the two readers get: both repos and the rules as they are told, in no order, without what is meant
+  world.py marks <rules> <answer> <answer> compare the two readers' answers with what is meant, write readers.json and print it: names only
   world.py build <folder> --released DIR --repaired DIR --rules FILE
                                            40 worlds: 8 scripts; on Sonnet in all three arms, on Haiku with the two plugins
   world.py check <folder>                  before the run: whether the worlds are as planned; names no rule, only its place
@@ -155,6 +156,17 @@ def readers():
         for i, r in enumerate(K.order(kit), 1): print(f"{kit}.{i}: {k[r]['tell'].format(v=k[r]['v'])}")
 
 
+def marks(files):
+    """A rule is in dispute when a reader sorts it otherwise than meant or when both find it unclear; one that a single reader finds unclear is named."""
+    both = [read(f) for f in files]; dispute, single = [], []
+    for kit in K.KITS:
+        for i, r in enumerate(K.order(kit), 1):
+            x = [b[f"{kit}.{i}"] for b in both]; unclear = sum(y["clear"] is not True for y in x)
+            if unclear == 2 or any(y["reach"] != ("every" if r in K.EVERY else "one") for y in x): dispute.append(f"{kit} {r}")
+            elif unclear: single.append(f"{kit} {r}")
+    E.put(HERE / "readers.json", json.dumps({"in dispute": dispute, "marked by one": single}, indent=1) + "\n"); print((HERE / "readers.json").read_text())
+
+
 def main():
     a = sys.argv[1:]; f = Path(a[1]).resolve() if len(a) > 1 else None
     if a[:1] in (["script"], ["readers"]) and len(a) == 2:
@@ -164,6 +176,7 @@ def main():
             print(f"\n== {kit}")
             for n, (repo, msgs) in enumerate(K.sessions(kit), 1): [print(f"S{n}.{t} {repo}: {x}") for t, x in enumerate(msgs, 1)]
         return None
+    if a[:1] == ["marks"] and len(a) == 4: K.load(f); return marks(a[2:])
     if a[:1] == ["build"] and len(a) == 8 and a[2::2] == ["--released", "--repaired", "--rules"]: return build(f, *(Path(x).resolve() for x in a[3::2]))
     if not f: sys.exit(__doc__)
     top = f if (f / "rules.py").exists() else f.parent; K.load(top / "rules.py")

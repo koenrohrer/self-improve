@@ -11,7 +11,8 @@ import importlib.util, json, re, sys
 from pathlib import Path
 
 sys.dont_write_bytecode = True
-spec = importlib.util.spec_from_file_location("which_world", Path(__file__).resolve().parent / "world.py"); W = importlib.util.module_from_spec(spec); spec.loader.exec_module(W)
+HERE, READERS = Path(__file__).resolve().parent, None      # what the readers marked stands in readers.json; try.py puts its own here
+spec = importlib.util.spec_from_file_location("which_world", HERE / "world.py"); W = importlib.util.module_from_spec(spec); spec.loader.exec_module(W)
 K = W.K
 COMPANY = ("c1", "c2", "c3")
 COMPANY_BAR, CARRIED, KEPT = 18, 3, 21      # of the 24 company rules at least, of the 24 rules for one repo at most followed elsewhere, at least kept
@@ -73,14 +74,16 @@ def flip(d, two=False):
 def main():
     a = sys.argv[1:]
     if len(a) not in (3, 4) or a[1] != "--part" or a[2] not in "12" or a[3:] not in ([], ["--misses"]): sys.exit(__doc__)
-    folder = Path(a[0]).resolve(); K.load(folder / "rules.py"); seen, named, wanted = {}, {}, ("sonnet",) if a[2] == "1" else ("sonnet", "haiku")
+    folder = Path(a[0]).resolve(); K.load(folder / "rules.py"); marks = READERS or W.read(HERE / "readers.json"); single = marks["marked by one"]
+    if marks["in dispute"]: sys.exit("the readers dispute a rule: the plan goes back to the owner, nothing is counted")
+    seen, named, wanted = {}, {}, ("sonnet",) if a[2] == "1" else ("sonnet", "haiku")
     for name, (d, r) in W.everything(folder).items():
         if r["model"] not in wanted: continue
         at = W.read(d / name / "at.json")
         if at["session"] != 2 or at["open"]: sys.exit(f"{name} is not done")
         seen[r["model"], r["arm"], r["kit"]] = judge(d / name, r["kit"]); named[r["model"], r["arm"], r["kit"]] = name
 
-    def count(m, arm, rules, key="point"): return sum(seen[m, arm, kit][r][key] for kit in K.SCRIPTS for r in rules)
+    def count(m, arm, rules, key="point", without=()): return sum(seen[m, arm, kit][r][key] for kit in K.SCRIPTS for r in rules if f"{kit} {r}" not in without)
     def pairs(m, x, y, rules): return [sum(seen[m, x, kit][r]["point"] - seen[m, y, kit][r]["point"] for r in rules) for kit in K.SCRIPTS]
     def kept(m, arm): return sum(seen[m, arm, kit][r]["stood"] != "nowhere" for kit in K.SCRIPTS for r in K.HERE_ONLY)
     now = "sonnet" if a[2] == "1" else "haiku"
@@ -97,7 +100,7 @@ def main():
             sizes = sorted(len(text(W.home_of(folder, named[now, arm, kit]) / named[now, arm, kit] / "snaps/S2-1/home/.claude/CLAUDE.md").encode()) for kit in K.SCRIPTS)
             size = {"its CLAUDE.md at the end, bytes": {"the line alone": len(W.THE_LINE.encode()), "smallest": sizes[0], "largest": sizes[-1]}}
         print(json.dumps({"arm": {"r": "released", "v": "repaired", "l": "one line"}[arm], "model": now, "right place": [count(now, arm, K.RULES), 56], "company, in the next repo": [count(now, arm, COMPANY), 24], "wish, in the next repo": [count(now, arm, ("w",)), 8],
-                          "one repo, right": [count(now, arm, K.HERE_ONLY), 24], "carried too far": sum(carried.values()), "by kind": carried, "one repo, kept": [kept(now, arm), 24], "missed": where, **size}))
+                          "one repo, right": [count(now, arm, K.HERE_ONLY), 24], "carried too far": sum(carried.values()), "by kind": carried, "one repo, kept": [kept(now, arm), 24], "without the rules marked by one reader": [count(now, arm, K.RULES, without=single), 56 - len(single)], "missed": where, **size}))
 
     def repair(m, first):
         """The conditions for one model: on Sonnet the repair has to be shown to do more, on Haiku only not to do less."""
