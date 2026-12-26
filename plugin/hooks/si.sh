@@ -497,8 +497,8 @@ main_root() {  # main_root DIR -> sets R to the repo's main folder (a worktree g
       R="$p"; line=""
       IFS= read -r line < "$p/.git" 2>/dev/null || true
       line="${line%$'\r'}"; line="${line#gitdir: }"; line="${line//\\//}"
-      [[ $line == */.git/worktrees/* ]] && R="${line%%/.git/worktrees/*}"
-      return 0
+      [[ $line == */.git/worktrees/* ]] || return 0; line="${line%%/.git/worktrees/*}"; R="$line"
+      case "$line" in /*|[A-Za-z]:/*) ;; *) while [[ $line == ..* ]]; do p="${p%/*}"; line="${line#..}"; line="${line#/}"; done; R="$p${line:+/$line}" ;; esac; return 0      # git can write it relative to the worktree (worktree.useRelativePaths)
     fi
     case "$p" in */*) p="${p%/*}" ;; *) break ;; esac
     [[ $p =~ ^[A-Za-z]:$ ]] && break
