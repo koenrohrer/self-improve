@@ -209,7 +209,7 @@ function Own-Mild([string]$n) {      # without the phrases that have a word of a
 function Own-Unclear([string]$t, [string]$as = '') {      # does the text have a part that is no yes, no reason and no other work? See own_unclear in words.sh; AS is "answer", "save" or nothing
   $sure = Own-Regex " ($(Own-Word 'OWN_SURE')) "; $soft = Own-Regex " ($(Own-Word 'OWN_SOFT')) "; $clear = Own-Regex " ($(Own-Word 'OWN_CLEAR')) "; $go = Own-Regex " ($(Own-Word 'OWN_GO')) "; $old = Own-Regex " ($(Own-Word 'OWN_OLD')) "; $task = Own-Regex " ($(Own-Word 'OWN_TASK')) "; $doubt = Own-Regex " ($(Own-Word 'OWN_DOUBT')|$(Own-Word 'OWN_WAVER')) "
   $t = (Own-Small $t.Replace("`n", ';')) + ';'; if ($as) { $t = $t -creplace '[^,.;!?]*[?]', ';' }      # a question in an answer is looked at elsewhere
-  if ($as -ceq 'save') { $t = $t -creplace 'keep (it|that|this)|thanks|thank you', 'yes' }
+  if ($as -ceq 'save') { $t = $t -creplace 'keep (it|that|this)|thanks|thank you|(that|this|it)( is|[^a-z ]*s) (right|correct|true)', 'yes' }
   $t = $t -creplace $O_DOWN, ' no ' -creplace $O_GLAD, ';yes;' -creplace '\\[nrt]|\u2014|\u2026| - ', ';' -creplace '[\ud800-\udbff][\udc00-\udfff]|\ufe0f|[\u2000-\u203f]|\u00b4|\u02bc', ' '
   $t = $t -creplace '[.!][.!?]*( |\z)|;', ';#' -creplace '[,:()]+( |\z)', ';,' -creplace '[?]+( |\z)|[!?]', ';' -creplace ' (and|then|und|et|dann|puis) ', ';'
   $bad = $false; $yes = $false; $one = $false; $wait = $false      # one: this sentence has a yes in it; wait: a part of it that is not known
