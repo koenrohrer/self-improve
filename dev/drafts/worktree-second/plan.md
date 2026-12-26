@@ -1,0 +1,71 @@
+# Experiment 344: the second attempt at 332 (rows 88, 94 and 103)
+
+**This is a second attempt after a failed one.** 332 failed on 2026-12-26: 1 of 15 jobs, on 1 of 10 conditions. On Windows with one of three seeds a random series of two computers that sync took 1.134 times as long, by the median of 8 pairs, and
+1.10 is allowed. Everything else held. The change is the same, the limit is the same; what is new is how that one time is measured. If this attempt fails, the change is dropped in this form.
+
+## Why the same change may be counted again
+
+- The time was measured directly afterwards, on two Windows machines: over 64 pairs v takes 0.997 of the time of o, 95% range 0.988 to 1.008.
+- The measurement of 332 has a skew that can be named. The last of its 8 series ran while the other cores were idle, so whichever version came second there looked fast: with the same version on both sides one or two of the 8 pairs stood near 1.4 in
+  every round of two of the three seeds.
+- What does not hold: that the same version against itself passed 1.10 there. It did not, in 16 rounds and 8 blocks (at most 1.083), while the change did in 2 of 19 rounds. That can be chance (0.29).
+
+All of this is in `../worktree-agents/plan.md`.
+
+## What changes
+
+`../worktree-agents/variant.patch`, unchanged, against 0.2.138 (`881a77596b4beb4b6a87674c566db60ce6acf32c`). What it does, and its price, stand in the plan of 332. Its script checks are `../worktree-agents/checks.patch`.
+
+## How the time of a sync is measured now
+
+`sync_even.py`. Fixed beforehand:
+
+- 24 series on Windows, 30 on macOS and Linux.
+- **Each series runs in both orders**, once with r first and once with v first: four runs. All these pairs are shuffled by the seed, so neither version has a place of its own.
+- **All cores stay busy until the last measured run ends**, with series that are not measured. So no run has the machine to itself.
+- **One ratio per series:** the two times of v together over the two times of r together. The median of these ratios counts.
+- Every single time is written into the log.
+
+Both versions come first equally often, in the same series, on an equally busy machine: that is why the layout favours neither.
+
+## Seen before the plan
+
+Run 51897636757, seeds that are not used again; four Windows machines and a Mac, 24 series each:
+
+| Compared | Windows | macOS |
+|---|---|---|
+| v against itself | 1.008, 1.019, 0.997, 1.010 | 1.001 |
+| v against o | 1.005, 1.012, 1.011, 1.005 | 1.029 |
+| v, 17% slower on purpose, against v | 1.134, 1.141, 1.139, 1.144 | not run: its bash has no clock for this |
+
+- Drawn again and again from the single ratios, a median of 24 of the same version lies between 0.979 and 1.043 in 99.8% of the draws, and never past 1.10. One of the version
+  that is slower on purpose lies between 1.122 and 1.159, and always past 1.10.
+- The slowdown is made by `slow.py`: at its end every command goes on working for a share of the time it took. As the rest of a series is not slowed, 17% came out as about 1.14, and as 1.15 on Linux here. The count uses 20%, to be between
+  1.15 and 1.20. 20% itself was not tried on Windows.
+- In the same run `rest.py` with seed 34499 and `probe.py` with seed 34301 passed on Windows, in Git Bash and PowerShell 5.1 and 7; there the time of a sync was 0.990.
+
+## The count
+
+`run.yml` in this folder, once, on `koen/project-thread-9hm9ru`, on Windows, macOS and Linux. b is 0.2.138; r is b with the worktree part as 328 counted it; v is b with the change; o is b without the other repairs of 328. The run first checks
+that v is what lies on the branch.
+
+- **app**, seeds 34401 and 34402: `../worktree-agents/probe.py`, as in 332, with the real Claude Code 2.1.358 and a stand-in for the model's server.
+- **rest**, seeds 34411 to 34413: `rest.py`, o against v. That is what 332 ran, but for the time of a sync.
+- **time**, seeds 34421 to 34423: v against itself on all three systems, and v against the version that is slower on purpose on Windows and Linux; 24 series each.
+
+## What follows, fixed beforehand
+
+It passes when all of these hold for every system, shell and seed.
+
+1. to 9. Conditions 1 to 9 of 332, word for word as in `../worktree-agents/plan.md`.
+10. All conditions of 328's probe hold in `rest.py`, with the limits in `evals/analysis/experiments/300-399/E328-notes-lost-without-a-word.md`. The time of a sync is measured as said above, and its limit stays 1.10.
+11. The measurement can be trusted: v against itself is between 1/1.10 and 1.10 in all 9 jobs, and the version that is slower on purpose is past 1.10 in all 6. If not, the count says nothing.
+12. Beside it, on the same commit: `test_si`, `test_sync` and `test_team` on macOS and in Git Bash, and `test_windows.py` "both", "alone" and "locks" in both PowerShells. Each has to pass.
+
+- **If 1, 2, 4 to 10 or 12 fails, the change is dropped in this form.** Rows 88, 94 and 103 stay open, and nobody counts this patch a third time. An empty `CLAUDE.md` (row 103) may then be repaired by itself, as another change with a plan of its own.
+- If 3 or 11 fails and all others hold, the count says nothing: the change is not released by it, and not dropped by it either. What then happens is asked before anything runs again.
+- It is judged once. A job that GitHub ends for a reason of its own is run again with the same seed; nothing else is repeated.
+
+## Not tested
+
+What the plan of 332 names: an interactive session, whether Claude Code removes a clean worktree at exit, what a model makes of the new sentence, other versions of Claude Code, and a user's own Windows computer. Row 102 stays open.
