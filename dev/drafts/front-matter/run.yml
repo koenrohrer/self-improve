@@ -16,6 +16,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with: {fetch-depth: 0}
+      - run: git diff --exit-code 331f4c77 HEAD -- dev/test_sync.py      # the one that prints the code of a crash
       - run: |      # b is BASE, v is BASE with variant.patch and has to be what is on this branch
           git config core.autocrlf false; git config core.eol lf
           for d in b v; do mkdir $d; git archive "$BASE" plugin | tar -x -C $d; done; mkdir here; git archive HEAD plugin | tar -x -C here

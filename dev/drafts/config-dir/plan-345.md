@@ -75,3 +75,9 @@ All four conditions hold. No job was run again.
    that was not needed.
 
 What ran is `plugin/` and `test_sync.py` of 00863014. Beside it, `test_docs.py` and `test_try.py` had two repairs from main (row 105, and the check for the marks of a merge). Still not tested: a real Claude Code on Windows with the variable set.
+
+**Judged a second time** on 2026-12-26 by the session that joins, from the logs of both runs: the same result, passed.
+
+- The counted commit has `plugin/`, `test_sync.py`, `test_config_dir.py` and `test_hook_text.py` of 00863014, and the job and the scripts of the plan. Beside them, `test_docs.py` is main's and `test_try.py` differs from 00863014's by main's repair for row 105 alone.
+- Every number above was found again in the logs. In both runs each job ran once, and only `docs` was not green: 29 of 30, the count in the changelog. No crash of Git Bash was printed anywhere.
+- Against main's test files, no check is missing in the counted tree: the 13 lines of main that are not in it were altered, and ask the same or more.
