@@ -71,6 +71,8 @@ def data(parts, form):
 def rounds(R):
     for r in range(ROUNDS):
         forms = {k: "".join(x for x in "cn" if R.random() < .25) for k in ("tool", "repo")}; parts = {k: draw(R, k == "repo") for k in forms}; parts["tool"].insert(0, (None, [MARK, "# Tool", ""]))
+        for k in forms:      # a file that ends in a blank line without a line end looks like one that has the line end: undo loses that line in b as well
+            if any(p == [""] for _, p in parts[k]): forms[k] = forms[k].replace("n", "")
         files = {k: data(parts[k], forms[k]) for k in forms}; hb, hv = Home(B, files), Home(V, files); pg = hv.page(); hb.page()
         for k in forms:
             want = [whole(p) for kind, p in parts[k] if kind]; seen["crlf"] += "c" in forms[k]

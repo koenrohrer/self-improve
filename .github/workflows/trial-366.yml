@@ -10,7 +10,7 @@ jobs:
       fail-fast: false
       matrix:
         os: [windows-2025, macos-15, ubuntu-24.04]
-        seed: [36694, 36695]
+        seed: [36696, 36697]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
     steps:

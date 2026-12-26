@@ -9,7 +9,7 @@ The notes page shows only the first line. Removed or changed there, or by Claude
 
 ## What changes
 
-`variant.patch` (bash, 17 new lines, most of them one function) and `checks.patch`, on `BASE_47CCCBA`, the repair of row 121. It needs that one first.
+`variant.patch` (bash, 17 new lines, most of them one function) and `checks.patch`, on `47cccba`, the repair of row 121. It needs that one first.
 
 - Indented lines right behind a note belong to it. The page gets such a note as one line with its source at the end, so it shows all of it. The page's own code does not change.
 - When such a note is changed or removed, on the page or by Claude's command, it is made one line first. So all of it goes, and the history has all of it. **Undo is not touched:** it brings the whole note back, on one line.
@@ -18,22 +18,24 @@ The notes page shows only the first line. Removed or changed there, or by Claude
 
 ## Compared with smaller and larger ways
 
-- **The page only says that the note goes on in the file, and refuses to change it there** (`alternative.patch`, 15 lines changed or added). Built and tried: nothing is left behind any more, but the page still hides the words, and the user has to open the file. It is about as long as the repair, so it saves nothing.
+- **The page only says that the note goes on in the file, and refuses to change it there** (`alternative.patch`). Built and tried: nothing is left behind any more, but the page still hides the words, and the user has to open the file. It is about as long as the repair, so it saves nothing.
 - **Join all such notes when the page is built.** Shorter still, but it would rewrite the user's file because somebody looked at it.
 - **Undo gives the lines back as they were.** It needs a new kind of entry in the history and changes in undo, where 364 works. The words are the same; only the line breaks are lost.
 
 ## Fit with 364
 
-364 rewrites undo in `history.sh` and `si.ps1`. This change is in `si.sh`, `note.sh`, `page.sh` and `page-edit.sh`. Both patches go onto `bf901fce` together, and the probe held there with seed 4 on Linux.
+364 rewrites undo in `history.sh` and `si.ps1`. This change is in `note.sh`, `page.sh` and `page-edit.sh`. 47cccba and this patch go onto `bf901fce` without a conflict. On Linux an earlier draw of the probe held conditions 1 to 6 there with seeds 4 and 7.
 
 ## Seen before the plan
 
 On Linux, bash 5.2:
 
-- **The probe:** seeds 2, 3 and 4 held conditions 1 to 6. With 14 rounds, seed 3 drew only two notes without a source, where 3 are asked for, so the probe now runs 20. Without the change the first try left something behind or did nothing in 11 to 15 cases per seed.
-- **A first form** built the page 1.11 times as slowly. It now looks first whether a file has an indented line at all: 1.01 to 1.03 times.
+- **The probe** in the form of this plan, with 14 rounds in place of 20: seeds 36693, 8 and 9 held all conditions. Without the change something was left behind or nothing happened in 11 or 12 cases per seed.
+- **What the probe got wrong first:** it drew too few notes without a source, did not find Git Bash on Windows, and once expected Claude's command to find a note without a source, which it does not do in b either. The last one failed conditions 2 and 3 on all three systems with seed 36693 (run 52018429253). All three are repaired in the probe; the change is the same.
+- **A fault that is there without the change too:** the last note of a file goes, a blank line stands before it, and the file has no line end after its last line. Undo then brings the note back without that blank line, and with a line end (seed 36694, run 52019031555; seen in b by hand). No word is lost. The probe no longer draws such files, and this change leaves it as it is.
+- **A first form** built the page 1.11 times as slowly. It now looks first whether a file has an indented line at all: 1.01 to 1.05 times.
 - **The alternative** with seed 5: it fails conditions 1 to 3, as it has to.
-- **Script checks:** `test_page_edit.py` 201 of 201, `test_page.py` 810 of 810, SCRIPTS. Of the six new checks in `test_page_edit.py` five fail without the change; the sixth asks that the page has no script errors.
+- **Script checks:** `test_page_edit.py` 201 of 201, `test_page.py` 810 of 810, `test_si.py` 1603 of 1603, `test_sync.py` 155 of 155, `test_team.py` 64 of 64, `test_import.py` 235 of 235. The first form made `si.sh` longer than the 600 lines a check allows, so the function stands in `note.sh`. Of the six new checks in `test_page_edit.py` five fail without the change; the sixth asks that the page has no script errors.
 
 TRIAL
 
