@@ -55,11 +55,11 @@ OWN_SKIP='/"tool_use_id"/{
 }
 /"(isSidechain|isMeta|isCompactSummary)":true|"type":"api-request-blob"/d'
 own_past() { REST="${1%%"${BASH_REMATCH[0]}"*}"; REST="${1:${#REST}+${#BASH_REMATCH[0]}}"; }      # own_past TEXT, right after a pattern was found in it -> REST = what follows that place. "${1#*...}" says the same, but takes the bash of a Mac half a second when 18 KB were found
-own_rows() {  # own_rows FILE [FROM]: the rows of a record that count, from byte FROM on; 1: none
-  local r e='"type":"user"' a='"role":"assistant".*"type":"text"' IFS=' '
-  [ "${2:-0}" -gt 0 ] || { grep -ah -e "$e" -e "$a" -- "$1"; return; }
-  tail -c "+$(($2 + 1))" -- "$1" | grep -ah -e "$e" -e "$a"; r="${PIPESTATUS[*]}"
-  [ "${r% *}" = 0 ] && return "${r#* }"; return 2
+own_rows() {  # own_rows FILE [FROM]: the rows of a record that count, from byte FROM on; 1: none, 2: it cannot be read
+  # dd moves on to that byte and grep reads from there: "tail -c +FROM" does it sign by sign on a Mac
+  local r=2
+  { [ "${2:-0}" = 0 ] || dd bs="$2" count=1 of=/dev/null 2>/dev/null || return 2; grep -ah -e '"type":"user"' -e '"role":"assistant".*"type":"text"'; r=$?; } < "$1"
+  return "$r"
 }
 own_talk() {  # own_talk SESSION [FROM: only what stands behind this byte] -> TK_N messages of the user's, TK_LAST the latest, TK_SAID what was replied between the last two; TK_Q and TK_A the questions and answers when it came from the question dialog, TK_ASK what was offered there, TK_PICK what was picked beside a reply of their own, TK_NOTE the notes they added to their answers, and what they said since when they refused or allowed a tool; 1 without a record, 2 when it cannot be read to its end: then what was read so far is no answer
   local f INPUT V said=() last=() a q w o p r n t re='"content"[[:space:]]*:[[:space:]]*"(([^"\\]|\\.)*)"' qa='^,?("([^"\\]|\\.)*"):("([^"\\]|\\.)*"|\[("([^"\\]|\\.)*"(,"([^"\\]|\\.)*")*)?\])' qu='"question":("([^"\\]|\\.)*")' rp=',"response":"(([^"\\]|\\.)*)"' nt='[{,]"notes":"(([^"\\]|\\.)+)"' tx='"text"[[:space:]]*:[[:space:]]*"(([^"\\]|\\.)*)"'
