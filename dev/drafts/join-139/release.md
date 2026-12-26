@@ -39,7 +39,7 @@ Written on 2026-12-26. 326, 341 and 344 have passed; row 107 is a small repair w
 - **Now** the log says "not tried" and why. The same holds when no copy could be made. Old lines in the log stay as they are.
 - **The evidence.** A repair without an experiment of its own. Two script checks in bash and four in PowerShell fail without it. The scripted test week with 0.2.138 found the fault (experiment 343).
 
-Script checks: <1571 expected with 344, by the 1569 here as root; take GitHub's number, with 350 in it>.
+Script checks: <1571 with 344, on GitHub's Ubuntu in run 51910874832; count again with 350>.
 
 ## What else the release commit changes
 
