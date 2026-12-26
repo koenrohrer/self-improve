@@ -25,7 +25,7 @@ All of 295 comes back, and, in bash and PowerShell alike:
 
 New ones, written by agents that had not seen the guard or the older sentences. They are templates; `probe.py` fills in made-up values. The harmless texts of the repo, the kept texts, CredData and the older secrets are as in 295.
 
-- `forms-dev.json` (94 sentences), `forms-trial.json` (94) and `forms-more.json` (190) were used while the change was made, one after the other.
+- `forms-dev.json` (94 sentences), `forms-trial.json` (94) and `forms-more.json` (190) were used while the change was made, one after the other. When the plan went to `main`, the made-up home folders in four sentences of the last file became `/home/kr`, the one the scan for personal paths knows; nothing else in them changed.
 - **`forms-count.json` (94) was not opened by anybody who changed the code.** sha256 `9e8ae91bb1a5a1aeba67c080c456741bb3959f48ef1592d95e8e4d46aed72be1`. It is added only for the count.
 - Per seed: 6 of each of 26 sentences behind a path, 6 of each of 20 in round brackets, 12 of each harmless one about an id or a ticket, and pairs such as "id/uuid". The words filled in are the ones both halves of 295 had, and all words of the rule.
 - A command that does not write to the notes folders is not checked by the guard at all. In `forms-more.json` most were of that kind, by a fault of the order that was given; the probe asks about those as the text of a note.

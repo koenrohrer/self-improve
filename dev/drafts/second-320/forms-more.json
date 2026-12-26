@@ -12,7 +12,7 @@
 "python3 save_note.py --{o} \"{n}\" --text '{s}={v}'",
 "cd \"/opt/work/{n}\" && echo \"{s} {v}\" >> TODO",
 "git commit --allow-empty -m \"{s}: {v}\" -- \"docs/{n}.md\"",
-"ssh pi@garage.local \"echo '{s}: {v}' >> '/home/pi/{n}.txt'\"",
+"ssh pi@garage.local \"echo '{s}: {v}' >> '/home/kr/{n}.txt'\"",
 "curl -s -X POST \"https://wiki.example.org/pages/{n}\" --data-urlencode \"text={s} is now {v}\"",
 "sed -i 's|^{s}: .*|{s}: {v}|' \"config/{n}.yml\"",
 "New-Item -ItemType File -Path \"$env:USERPROFILE\\{n}.ini\" -Value \"{s}={v}\" -Force",
@@ -26,13 +26,13 @@
 "echo \"- [ ] rotate {s} (now {v})\" | cat - \"tasks/{n}.md\" > /tmp/merged && mv /tmp/merged \"tasks/{n}.md\"",
 "sudo sh -c 'echo \"{s}: {v}\" > \"/root/{n}.note\"' && ls -l /root",
 "Invoke-RestMethod -Method Put -Uri 'http://localhost:8080/kb/{n}' -Body '{s}: {v}'",
-"mail -s \"{s}\" -a \"/home/li/scans/{n}.pdf\" li@example.com <<< '{v}'",
+"mail -s \"{s}\" -a \"/home/kr/scans/{n}.pdf\" li@example.com <<< '{v}'",
 "node scripts/memo.js --out=\"./build/{n}.json\" --{o}=3 --say \"{s}: {v}\"",
 "# {s}\nexport DEMO_VALUE='{v}'\n./start --log \"/var/log/{n}.log\"",
 "Write-Output \"use {v} as {s}\" | Tee-Object -FilePath '\\\\nas01\\team\\{n}.txt'"
 ],
 "note": [
-"{s}: {v}, also written down in \"/home/jo/notes/{n}.md\"",
+"{s}: {v}, also written down in \"/home/kr/notes/{n}.md\"",
 "See https://intranet.example.com/pages/{n} for the background. The {s} is {v}.",
 "I put the backup under `D:\\backup\\{n}` and the {s} for it is {v}",
 "- staging box, logs in /var/log/{n}.log, {s} = {v}",
@@ -59,7 +59,7 @@
 "TODO clean up src/{n}/main.go, hardcoded {s} \"{v}\" in there",
 "Guest wifi sheet is `//fileserver/office/{n}.docx`; {s}: {v}",
 "found it in \"backup of {n}/readme.txt\": the {s} was {v} all along",
-"{s}: {v}; owner: Ines; path: /home/ines/{n}",
+"{s}: {v}; owner: Ines; path: /home/kr/{n}",
 "The app at https://app.example.io/t/{n}/login takes {v} as its {s}.",
 "2024-03-11 set up cron for '/usr/share/{n}/sync.sh', {s} is {v}, works fine"
 ],
