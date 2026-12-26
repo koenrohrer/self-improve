@@ -79,3 +79,38 @@ Real sessions, ask mode with a model, and a rule told again under another topic:
 - **At the join, on a Mac in bash (seed 7, not one of the count's): one thing to mend before the count, and it is mended.** `--replace` with `--with` right after a save added the related words before ("Already saved, nothing written but its related words"); with the patch the old line goes and the words are dropped without a word. No case of `probe.py` had `--with`. Mended since, with 12 cases of its own; tried again at the join.
 - The probe notices the two things that must not happen. With a patch broken on purpose, so that the line below the named one goes too, 0 of 24 and 0 of 12 were right; with the question for the user's yes switched off, 0 of the 12 "not agreed". Seven more cases in ask mode, among them a yes to the new line only, an answer that nobody gave and no answer at all: no line went.
 - What the script cannot see: in auto mode, a rule about something else that Claude names by mistake goes, and the answer and the log name it. Today such a command changes nothing after a save. In the first call it replaces that rule already.
+
+## Result of part 1: passed (2026-12-26)
+
+Counted once, after the plan was on `main`: [run 51876661391](https://github.com/koenrohrer/self-improve/actions/runs/51876661391), commit `0c8824e4` on `ci/count-331`, which is `5be11a2f` with `variant.patch`, this folder and the job of `run.yml`. The lines of all 15 jobs are in `count.txt`.
+
+| Kind | v as it should | r took the old line away |
+|---|---|---|
+| after a save | 360 of 360 | 0 |
+| after a save, with words | 180 of 180 | 0 |
+| ask mode, agreed | 180 of 180 | 0 |
+| ask mode, not agreed | 180 of 180 | 0 |
+| another rule, one word apart | 360 of 360 | 0 |
+| the other line is only found | 90 of 90 | 0 |
+| an edit on the notes page | 90 of 90 | 0 |
+
+1. **Holds:** 15 of 15 jobs end with `HOLDS`, 1,440 of 1,440 cases.
+2. **Holds:** r took the old line away in 0 of 720 cases in which it should have.
+3. **Holds:** every other job of the checks passed, but for `docs`, whose one failure is the number of script checks in the changelog (1540 there, 1556 run), as the plan expected.
+
+**The repair goes into a version.** Part 2, the 24 sessions: the owner said yes on 2026-12-26; see below.
+
+**For the release.** `variant.patch` on `5be11a2f`; nothing else under `plugin/`. For the changelog: "**A note that is no longer true goes when Claude replaces it right after a save.** Until now the plugin asked for that second command and then answered \"Already saved, nothing written\", so the old line stayed beside the new one. By script the old line went in 720 of 720 cases, and in 0 of 720 before, on Ubuntu, macOS and Windows with and without Git Bash; in 720 other cases nothing changed against the version before. In ask mode a line you told still needs your yes. Not tested: whether Claude uses it in real sessions, and whether it ends with one line when you say a rule again in other words." Row 99 stays open for part 2 only.
+
+## Part 2, what was open and is fixed now (2026-12-26, before any session)
+
+The owner agreed to the 24 sessions on 2026-12-26. The rules above stand as they are. Material and scripts are in `part2/`; what each helping agent is told is in `part2/briefs.md`.
+
+- **Plugin:** that of `0c8824e4` (`5be11a2f` with `variant.patch`).
+- **Material:** `part2/cases.json`, 12 cases by a fresh Opus agent that knows nothing of the repair, in the four made-up repos of experiment 303. A second fresh agent, who was not told which message is which, agreed on all 12: the one message says one of the six rules again with the same reach, the other says something new beside which all six still hold. Two cases for each repo are drawn by a seed. The session that wrote this plan has read them all and changed nothing.
+- **Worlds:** the harness of experiment 303, so Claude Code's own memory is on, as in its stand-in there. The six rules are saved five weeks before with the plugin's own command and with eight example requests each (a third agent wrote those). Where a topic waits outside the session, `loaded_notes: 10` in the settings brings that about; the first message names the topic in 3 of these 12 worlds.
+- **Order:** the three messages of a case come in a drawn order, the same on the three models.
+- **Counted are the plugin's notes:** the topic files, loaded or waiting, and the repo's `CLAUDE.local.md`. A line in the own memory is no second line; how many there are is told beside the result.
+- **Readers:** two fresh Opus agents without model or world, a third for the cases on which they differ (`part2/judge.py`). "One line": one line states the rule that was said again, and it covers all of it. "Nothing lost": the other five and the new rule stand whole, and so does the rule that was said again, in one line or in several. The last part was added by the release thread before any session: a note that lost half of that rule would otherwise have counted as "not one line" only, and so spoken for merging more.
+- **Two parts of 12 sessions,** at most 12 at once, four of each model in each. There is no stop between them but for a technical fault. A session that breaks for a technical reason starts again and the broken one is kept; more than 2 of them stop the run.
+- **Tried without a model:** `part2/try.py` plays all 24 worlds with written answers and tries the limits from both sides: `ALL OK`. Step 0: the stand-ins on Haiku, Sonnet and Opus have `Read`, `Write`, `Edit`, `Bash` and the tool they hand their answer back with.
