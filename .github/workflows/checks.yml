@@ -73,10 +73,10 @@ jobs:
   e352:
     strategy:
       fail-fast: false
-      matrix: {os: [ubuntu-26.04, macos-15, windows-2025], seed: [90, 91, 92]}
+      matrix: {os: [ubuntu-26.04, macos-15, windows-2025], seed: [9521, 9522, 9523]}
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 45
-    env: {PYTHONUTF8: "1", SEED: "${{ matrix.seed }}", FORMS: "forms-trial3.json"}
+    timeout-minutes: 60
+    env: {PYTHONUTF8: "1", SEED: "${{ matrix.seed }}", FORMS: "forms-count.json"}
     steps:
       - uses: actions/checkout@v5
         with: {fetch-depth: 0}
