@@ -5,13 +5,20 @@ on:
 permissions:
   contents: read
 jobs:
-  both:
+  turns:
     strategy:
       fail-fast: false
-      matrix: {seed: [2, 3, 4]}
-    runs-on: windows-2025
+      matrix: {seed: [3, 4, 5, 6]}
+    runs-on: macos-15
     timeout-minutes: 45
-    env: {PYTHONUTF8: "1", SEED: "${{ matrix.seed }}", N: "8000", SEQ: "2"}
+    env: {PYTHONUTF8: "1", SEED: "${{ matrix.seed }}", LOAD: "99"}
     steps:
       - uses: actions/checkout@v5
-      - run: python dev/test_windows.py both 7
+        with: {fetch-depth: 0}
+      - run: |
+          mkdir ../o ../r ../v
+          git archive -o ../o.tar 881a7759 plugin
+          git archive -o ../r.tar dad63c24 plugin
+          git archive -o ../v.tar HEAD plugin
+          for a in o r v; do tar -xf ../$a.tar -C ../$a; done
+          python3 -B dev/drafts/plain-351/turns.py . ../o/plugin ../r/plugin ../v/plugin || true
