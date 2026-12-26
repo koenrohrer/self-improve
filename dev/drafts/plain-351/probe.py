@@ -50,6 +50,9 @@ kept = [*tg.SAFE.values(), *tg.CALM.values()] + [r["line"] for f in ("e150", "e1
 old = [*tg.FAKE.values(), *tg.LETTERS.values(), *tg.TYPED.values()]
 sums = [f"{n} ({h}){s}{run_of(k, HEX)}" for n in ("token", "deploy key", "API key", "secret") for h, k in (("sha256", 64), ("SHA-256", 64), ("md5", 32), ("checksum", 40)) for s in (" = ", ": ")]
 nosum = [f"{n} ({h}){s}{run_of(32, HEX)}" for n in ("token", "deploy token", "client secret") for h in ("staging", "prod, shared", "new") for s in (" = ", ": ")]
+# v asks each line for the letters of the names first, so the names are asked in every spelling too, with ordinary lines around: a secret that r stops there has to be stopped by v
+NAME = re.compile(r"(?i)passphrase|passw(?:or)?d|pwd|pw|secret|token|key|credentials?|auth|verifier|salt|nonce|seed|login"); mix = lambda s: "".join(c.upper() if i % 2 else c.lower() for i, c in enumerate(s))
+cased = ["# Gateway\n- It listens on 8787\n" + NAME.sub(lambda m: how(m.group()), x) + "\n- Releases go out on Tuesdays" for x in dict.fromkeys(old + [f.replace("{v}", v) for _, f, _, v in sec if rnd.random() < .2] + [f"{n}{s}{run_of(24)}" for n in "password passwd pwd db_pw secret client_secret token api_key credential auth verifier salt nonce seed".split() for s in (": ", " = ", " is ")]) for how in (str.upper, str.lower, str.capitalize, mix)]
 # each line of this repo with one of the words in it, and the line behind it
 files = [f for f in subprocess.run(["git", "-c", "core.fsmonitor=false", "ls-files", "-z"], capture_output=True).stdout.decode().split("\0") if re.search(r"\.(md|py|sh|ps1|js|cjs|json|yml|html)$", f) and "plain-351" not in f and f not in ("dev/test_secret_guard.py", "plugin/hooks/secret-guard.sh", "plugin/hooks/win/find-secret.ps1") and Path(f).is_file() and Path(f).stat().st_size < 400_000]
 seen = {}
@@ -66,9 +69,9 @@ for e in ["bash"] + (["powershell", "pwsh"] if NT else []):
         for i in I:
             if not b[i]: left[sec[i][1]] = left.get(sec[i][1], 0) + 1
         say(part="secret", engine=e, form=k, of=len(I), r=sum(map(bool, (a[i] for i in I))), v=sum(map(bool, (b[i] for i in I))), only_r=sum(bool(a[i]) and not b[i] for i in I), errors=sum(b[i] is None for i in I), left=left, **({"word and year": [sum(map(bool, (b[i] for i in year))), len(year)]} if year else {}))
-    for part, T in (("harmless", F["harmless"]), ("checksum", sums), ("kept", kept), ("repo", repo), ("no checksum", nosum), ("older secrets", old)):
+    for part, T in (("harmless", F["harmless"]), ("checksum", sums), ("kept", kept), ("repo", repo), ("no checksum", nosum), ("older secrets", old), ("other spellings", cased)):
         a, b = many(e, "r", T), many(e, "v", T); new = [t for t, x, y in zip(T, a, b) if y and not x]; gone = [t for t, x, y in zip(T, a, b) if x and not y]
-        say(part=part, engine=e, of=len(T), r=sum(map(bool, a)), v=sum(map(bool, b)), only_v=len(new), only_r=len(gone), errors=a.count(None) + b.count(None), which=[(seen[t] if part == "repo" else t[:160]) for t in new[:12]] if part in ("harmless", "kept", "repo") else [])
+        say(part=part, engine=e, of=len(T), r=sum(map(bool, a)), v=sum(map(bool, b)), only_v=len(new), only_r=len(gone), errors=a.count(None) + b.count(None), which=[(seen[t] if part == "repo" else t[:160]) for t in new[:12]] if part in ("harmless", "kept", "repo") else [], lost=[seen[t] if part == "repo" else i for i, t in enumerate(T) if t in gone][:12])
 
 # time, r and v in turn: what each call used, or on Windows, which does not say that of a program it started, the clock
 def cost(arm, text):

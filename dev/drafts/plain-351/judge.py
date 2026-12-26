@@ -4,7 +4,7 @@ import json, os, re, sys
 from pathlib import Path
 SEEDS = os.environ.get("SEEDS", "9511 9512 9513").split(); FORMS = os.environ.get("FORMS", "forms-count.json"); SYSTEMS = ["ubuntu-26.04", "macos-15", "windows-2025"]; failed = []
 LOGS = {re.sub(r"^-?\d+_|\.(txt|log)$", "", f.name): f.read_text(encoding="utf-8", errors="replace") for f in Path(sys.argv[1]).iterdir() if f.is_file()}
-SIX = ["changed", "reads", "square", "first", "login", "nextline"]; TEXTS = ["harmless", "checksum", "kept", "repo", "no checksum", "older secrets"]; X, broken = [], []
+SIX = ["changed", "reads", "square", "first", "login", "nextline"]; TEXTS = ["harmless", "checksum", "kept", "repo", "no checksum", "older secrets", "other spellings"]; X, broken = [], []
 for o in SYSTEMS:
     engines = ["bash"] + (["powershell", "pwsh"] if o.startswith("windows") else []); want = [("values", None)] + [(p, e) for e in engines for p in ["secret"] * 6 + TEXTS] + [("time", None)] * 7
     for s in SEEDS:
@@ -20,7 +20,8 @@ say(1, "stopped, r and v, of: " + ", ".join(f"{k} {sum(d['r'] for _, d in S if d
 total = lambda p, k: sum(d[k] for _, d in part(p))
 say(2, "harmless, refused by v and not by r: " + ", ".join(f"{p} {total(p, 'only_v')} of {total(p, 'of')}" for p in ("harmless", "kept", "repo")), [f"{w}, {d['part']}: {d['which']}" for w, d in part("harmless", "kept", "repo") if d["only_v"] or d["errors"]])
 say(3, f"checksums refused, r {total('checksum', 'r')} and v {total('checksum', 'v')} of {total('checksum', 'of')}; values with another remark stopped by v {total('no checksum', 'v')} of {total('no checksum', 'of')}", [f"{w}: {d}" for w, d in part("checksum") if d["v"]] + [f"{w}: {d}" for w, d in part("no checksum") if d["v"] != d["of"]])
-say(4, f"secrets stopped by r and not by v: {total('older secrets', 'only_r') + total('secret', 'only_r')} of {total('older secrets', 'of') + total('secret', 'of')}", [f"{w}, {d['part']}: {d['only_r']}" for w, d in part("older secrets", "secret") if d["only_r"] or d["errors"]])
+LOOK = ("secret", "older secrets", "other spellings", "harmless", "kept", "repo")      # every text but the checksums, which v lets pass on purpose
+say(4, f"stopped by r and not by v: {sum(total(p, 'only_r') for p in LOOK)} of {sum(total(p, 'r') for p in LOOK)} that r stops", [f"{w}, {d['part']}: {d['only_r']} {d.get('lost', '')}" for w, d in part(*LOOK) if d["only_r"] or d["errors"]] + [f"{w}: r stops only {d['r']} other spellings, too few to tell" for w, d in part("other spellings") if d["r"] < 500])
 def limit(w, d):
     win = "windows" in w
     if d["what"] == "a note": return 5 if win else 1

@@ -25,6 +25,7 @@ By three agents that had not seen the guard. Templates; `probe.py` fills in made
 - `forms-dev.json` (132 with a password, 110 harmless) and `forms-second.json` (90 and 150) were used while the change was made.
 - **`forms-count.json` (132 and 110) was not opened by anybody who changed the code.** sha256 `78d5b7199b322cbc6ee1b77c544326df3e02e42814f9fce7224ce8b31bc5c6f5`. It is added only for the count.
 - Also asked: every harmless text of the guard's own test, the recorded lines of experiments 150 to 153, and each line of this repo with one of the words in it, together with the line behind it.
+- **Other spellings,** because of part 4: every made-up secret of the guard's own test, a fifth of the sentences above and 42 plain lines ("db_pw = X"), each with its names in capitals, in small letters, with one capital and mixed, and with ordinary lines around it.
 
 ## Arms and seeds
 
@@ -41,7 +42,7 @@ On Ubuntu 26.04, macOS 15 and Windows Server 2025, there in Git Bash, PowerShell
 1. **Caught:** v stops at least 90% of all passwords in the six ways, and at least 80% in each of them. (Not 95% as in 295 and 320: the second set of sentences, asked before anybody had looked at it, gave 302 of 331, 91%, with years in square brackets among them, and 85% for the lowest way. The rest are wordings nobody thought of, and each of them passes today too.)
 2. **Nothing harmless refused** by v and not by r: none of the 110 new sentences, none of the kept texts, no line of this repo.
 3. **The false alarm:** v refuses no checksum; the same value with another word in the bracket is still stopped.
-4. **Nothing looser:** no secret that r stops passes v.
+4. **Nothing looser:** no text that r stops passes v, in any part but the checksums of condition 3: the new sentences, the older secrets, the other spellings (r has to stop at least 500 of them, or the run cannot tell), the harmless and kept texts and the lines of this repo. One is enough to fail.
 5. **Time on GitHub's machines, v less r:** a note at most 1 ms (Windows 5), a note with the word "password" at most 3 ms (Windows 10); 200 KB of the repo's own documents, four places per seed, at most 10% of r or 5 ms (Windows 40 ms), whichever is more; 30 KB in which every line has one of the words at most four times as long. (Looser than the row asked, see below; what counts for a user is condition 9.)
 6. **CredData:** no new false alarm in either half, and no credential that r stops passes v.
 7. **The 200 KB texts of experiment 281 on a quiet Mac,** bash 3.2, seed 9514: each under 1.5 s, a note under 15 ms.
@@ -49,7 +50,7 @@ On Ubuntu 26.04, macOS 15 and Windows Server 2025, there in Git Bash, PowerShell
 9. **No slower than the released version.** On the same quiet Mac, seed 9514, `turns.py`: of the 16 texts of 200 KB the slowest and the middle one take no longer with v than with 0.2.138 (`881a7759`), but for the noise.
    - *Order:* four arms, 0.2.138, r, v and 0.2.138 once more. Each text is asked eight times by each; the arms take turns, and each stands twice in each place.
    - *Compared:* the processor time of the whole call; of each arm the median per text, and of those the slowest and the middle of the 16.
-   - *Noise:* how far 0.2.138 lies from itself in that run, for each of the two numbers. v may lie above by as much and no more. When that is more than 2%, or the load is above 3 at the start, the run is stopped and not judged; it is repeated with the same seed when the Mac is quiet, and every stopped run is told.
+   - *Noise:* how far 0.2.138 lies from itself in that run, for each of the two numbers. v may lie above by as much and no more. When that is more than 2%, or the load is above 1.5 at the start (`LOAD=1.5`), the run is stopped and not judged. **It may be started again twice, with the same seed;** a start that ends at once because of the load is not one of them, for it has measured nothing. When the third run is stopped as well, condition 9 does not hold. Every stopped run is told with its numbers.
    - *Told with it, not judged:* v against r, which is what 351 costs by itself.
 
 **Why the limit of time is another one than in the row.** Row 77 asked for the limits of experiment 295: lines with ids and paths at most 2% longer, and on the quiet Mac the slowest and the middle 200 KB text at most 1% longer than r. Six more ways of telling a password cost some time in the lines that hold the word, so 351 is not asked to cost nothing against r. What it has to keep is what users have: the next version, with 326 and 351 together, must be no slower than 0.2.138. That is condition 9, and the row says so now, with the old limit beside it.
@@ -65,6 +66,8 @@ On Ubuntu 26.04, macOS 15 and Windows Server 2025, there in Git Bash, PowerShell
 
 - **Against 0.2.138.** With the new rules alone, documents took about 2% longer than r, and r took no less time on them than 0.2.138: the gain of 326 is in text full of quotes. So part 4 of the change was added. Since then, on four of GitHub's Macs with `turns.py`, seeds 3 to 6 ([run](https://github.com/koenrohrer/self-improve/actions/runs/51913607641)): the slowest text 2.0 to 4.6% faster than with 0.2.138, the middle one 7.9 to 15.2%; against r 0 to 8.9% and 2.3 to 11.4% faster. In two of the four 0.2.138 differed from itself by more than 6%, so by the rule of condition 9 they would not have been judged.
 - **The counted commit** is `6c833b64`. After part 4 both sets were asked again in bash on Linux, seeds 7 and 8: 1,038 of 1,043 stopped, nothing harmless refused, nothing looser. All jobs of the checks were green on the same plugin and tests ([run](https://github.com/koenrohrer/self-improve/actions/runs/51913607647)). CredData and the Windows part of `probe.py` were not asked again with part 4.
+- **Part 4, looked at by a second reader before the plan went to `main`:** in bash 3.2 on a Mac the old and the new test of a line gave the same answer for 240,000 lines, 60,000 in four spellings, in two languages of the system (82,944 of them name something). The whole guard, seed 31 with `forms-second.json`: of 1,088
+  other spellings r stops 728 and v all of those too; nothing looser in any part. PowerShell has no part 4. The part with the other spellings, the wider condition 4 and the limit of three runs were added then.
 
 ## Not tested
 

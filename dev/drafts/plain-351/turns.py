@@ -6,7 +6,7 @@ by each arm. The arms take turns, and the one that begins changes from round to 
 Of each arm the median per text; then the slowest and the middle of the 16. How far "again" lies from "old" is the noise. Reads the repo and writes nothing."""
 import json, os, platform, random, resource, statistics, subprocess, sys, tempfile, time
 from pathlib import Path
-SEED = int(os.environ.get("SEED", "1")); LOAD = float(os.environ.get("LOAD", "3")); REPO = sys.argv[1]; DOCS = "aa0d79cc"; SIZE, PIECES, MADE, ROUNDS = 200_000, 12, 4, 8
+SEED = int(os.environ.get("SEED", "1")); LOAD = float(os.environ.get("LOAD", "1.5")); REPO = sys.argv[1]; DOCS = "aa0d79cc"; SIZE, PIECES, MADE, ROUNDS = 200_000, 12, 4, 8
 G = {a: Path(p).resolve() / "hooks/secret-guard.sh" for a, p in zip(("old", "r", "v"), sys.argv[2:5])}; HOME = Path(tempfile.mkdtemp(prefix="trn-")).resolve(); G["again"] = G["old"]; ARMS = ["old", "r", "v", "again"]; R = random.Random(SEED)
 git = lambda *a: subprocess.run(["git", "-C", REPO, "-c", "core.fsmonitor=false", *a], capture_output=True, check=True).stdout; say = lambda **k: print(json.dumps(k), flush=True)
 def used(): u = resource.getrusage(resource.RUSAGE_CHILDREN); return u.ru_utime + u.ru_stime
