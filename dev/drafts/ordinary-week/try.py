@@ -97,7 +97,8 @@ def shows_once(k): return {"muted": "muted: true", "LIMIT": "LIMIT 75", "Draft":
 with ThreadPoolExecutor(4) as p: seen = dict(zip(M, p.map(play, M)))
 ok("every world plays its four sessions", not any(seen.values()), seen)
 B, O = ([n for n in M if M[n]["arm"] == a] for a in "bo"); kept = {n: SAID[n, "skill"] for n in B}
-ok("the plugin's script finds the session's record and keeps the right skill with every step tried, in all 9", all("Saved: new skill" in x and "Not tried" not in x for x in kept.values()), kept); print("     it said:", " ".join(kept[B[0]].split())[:260])
+BOX = shutil.which("bwrap") or sys.platform == "darwin"; NONE = "Not tried: none of its steps: there is no sandbox here"      # without a sandbox no step is run, and the skill is kept and says so (experiment 323)
+ok(f"the plugin's script keeps the right skill, in all 9; {'a sandbox is here: every step tried' if BOX else 'no sandbox here: no step tried, and it says so'}", all("Saved: new skill" in x and ("Not tried" not in x if BOX else NONE in x) for x in kept.values()), kept); print("     it said:", " ".join(kept[B[0]].split())[:260])
 ok("the plugin's hook answers after a failed command, in its arm only", all("PostToolUseFailure" in SAID[n] for n in B) and not any("PostToolUseFailure" in SAID[n] for n in O), SAID)
 r = run("look", F, *M); ok("nothing is missing in the records", r.returncode == 0, r.stdout)
 name = B[0]; w = F / name; ok("a session does not start twice", run("session", F, name, 4).returncode != 0)
