@@ -37,11 +37,11 @@ On Linux, bash 5.2:
 - **The alternative** with seed 5: it fails conditions 1 to 3, as it has to.
 - **Script checks:** `test_page_edit.py` 201 of 201, `test_page.py` 810 of 810, `test_si.py` 1603 of 1603, `test_sync.py` 155 of 155, `test_team.py` 64 of 64, `test_import.py` 235 of 235. The first form made `si.sh` longer than the 600 lines a check allows, so the function stands in `note.sh`. Of the six new checks in `test_page_edit.py` five fail without the change; the sixth asks that the page has no script errors.
 
-TRIAL
+On GitHub's machines, run 52019596284, seeds 36696 and 36697: all seven conditions held in all six jobs, on Windows (Git Bash), macOS (bash 3.2) and Linux. Building the page took 0.99 to 1.03 times as long, replacing a note 1.00 to 1.02 times. The full script checks have not run on macOS and Windows with this change; that is condition 8.
 
 ## The count
 
-`run.yml` in this folder, once, on `koen/project-thread-siaqap`. b is the base, v is b with `variant.patch`. `probe.py` runs with seeds 36601 and 36602 on Windows (Git Bash), macOS and Linux. It works out by itself what each file should hold and compares every byte. The script checks run beside it on the commit with both patches, every job of `checks.yml`.
+`run.yml` in this folder, once, on `koen/project-thread-siaqap`. b is the base, v is b with `variant.patch`. `probe.py` runs with seeds 36601 and 36602 on Windows (Git Bash), macOS and Linux. It makes 24 pairs of files per seed, 20 in the trial, and works out by itself what each file should hold and compares every byte. The script checks run beside it on the commit with both patches, every job of `checks.yml`.
 
 ## What follows, fixed beforehand
 

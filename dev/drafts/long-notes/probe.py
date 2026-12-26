@@ -5,7 +5,7 @@ What a file should look like is worked out here in Python from how it was put to
 import json, os, random, re, shutil, statistics, subprocess, sys, tempfile, time
 from pathlib import Path
 
-B, V = (Path(a).resolve() for a in sys.argv[1:3]); ROUNDS = int(sys.argv[3]) if len(sys.argv) > 3 else 20
+B, V = (Path(a).resolve() for a in sys.argv[1:3]); ROUNDS = int(sys.argv[3]) if len(sys.argv) > 3 else 24
 SEED = int(os.environ.get("SEED", "1")); BASH = shutil.which("bash"); MARK = "<!-- managed by self-improve -->"; WIN = os.name == "nt"
 WORDS = "deploys gateway staging friday tokens budget alarm region cluster tags release owner queue ticket nightly mirror".split()
 bad, seen = {n: [] for n in range(1, 7)}, dict.fromkeys(("tail", "wrapped", "list", "bare", "tab", "crlf", "repo", "change", "remove", "undo", "command", "own list"), 0)
