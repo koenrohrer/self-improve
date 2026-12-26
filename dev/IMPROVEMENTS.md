@@ -152,15 +152,15 @@ States: **open**, **working** (being built or tested), **waiting** (needs someth
 
 **The first five**
 
-1. **87**, the folder that `CLAUDE_CONFIG_DIR` names: Claude says "Saved:" and the note never comes back, so for these people the goal fails completely. Experiment 329 did not pass on 2026-12-26; the second attempt is 345 and needs a plan of its own.
-2. **65, 66 and 67** together, the gaps in ask mode: "your no is a no" is not true while some are missed. In work as experiment 321.
-3. **102, 103, 88 and 94** together, repo notes beside `AGENTS.md` and in worktrees: saving one thing can make Claude lose the team's rules, or the note itself. Experiment 332 did not pass, over speed in one run on Windows; a second attempt would be 344, with a plan of its own. 102 has no repair yet.
-4. **77**, six ways to write a password: "your secrets stay out" fails on plain sentences such as "the password was changed to X". Take 68 and 69 along if the same change covers them.
-5. **80**, a command that worked in a call that failed later: it can refuse a right skill, and then "do something often and Claude learns to do it your way" does not happen. 9 of 18 repeated requests became a skill in experiment 311; 0.2.138 repairs a part of that, this row is what was found next. In work as experiment 325.
+1. **105**, a convention said in passing reaches the user's other repos: "say something once, and it is there in the next project" is the heart of the goal, and it is where the test week did worst, 2 of 9 (experiment 343). A repair is being planned as experiment 348. It may not carry over what is meant for one repo.
+2. **87**, the folder that `CLAUDE_CONFIG_DIR` names: Claude says "Saved:" and the note never comes back, so for these people the goal fails completely. Experiment 329 did not pass on 2026-12-26; the second attempt is 345 and needs a plan of its own.
+3. **65, 66 and 67** together, the gaps in ask mode: "your no is a no" is not true while some are missed. In work as experiment 321.
+4. **102, 103, 88 and 94** together, repo notes beside `AGENTS.md` and in worktrees: saving one thing can make Claude lose the team's rules, or the note itself. Experiment 332 did not pass, over the time of a sync with one seed on Windows; a second attempt would be 344, with a plan of its own. 102 has no repair yet.
+5. **77**, six ways to write a password: "your secrets stay out" fails on plain sentences such as "the password was changed to X". Take 68 and 69 along if the same change covers them.
 
-**After them:** 104 (a sync on Windows that once ended without a word; first its check keeps the exit code and the error text, so that the next time shows the cause), 96 and 97 (a note that disappears on the other computer, an import that is only half taken back), 95 (one more way past ask mode's lock), 74 (a faster secret check, experiment 326), 100 (a shorter line for subagents), 79, 75, what is left of 81, and 57 last. 85 needs no work: 0.2.138 settled it.
+**After them:** 80 (a command that worked in a call that failed later, experiment 325; it was fifth before the test week, in which the routine became a skill in 9 of 9 worlds, though without a sandbox, so without a trial), 104 (a sync on Windows that once ended without a word; first its check keeps the exit code and the error text, so that the next time shows the cause), 106 (the log says "tried in a copy" when nothing was tried), 96 and 97 (a note that disappears on the other computer, an import that is only half taken back), 95 (one more way past ask mode's lock), 74 (a faster secret check, experiment 326), 100 (a shorter line for subagents), 79, 75, what is left of 81, and 57 last. 85 needs no work: 0.2.138 settled it.
 
-**Beside them, because they can change this order:** the ordinary week (experiment 343, agreed) names the place where daily use does worst. Experiment 346 (`dev/drafts/one-line/plan.md`, not agreed) asks whether one line in the user's own `CLAUDE.md` does the same as the plugin.
+**Beside them, because it can change this order:** experiment 346 (`dev/drafts/one-line/plan.md`, not agreed) asks whether one line in the user's own `CLAUDE.md` does the same as the plugin. It waits for 348 and shares its cases and its run. The test week (343) is done and gave this list its first row.
 
 **Waiting for the owner:** 1 and 22 (two minutes in Copilot on the work laptop, then Codex), 21 (five people), 26 (the switch for GitHub Pages).
 

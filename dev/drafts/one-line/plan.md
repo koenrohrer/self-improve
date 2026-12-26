@@ -1,6 +1,18 @@
 # Experiment 346: does one line in the user's own CLAUDE.md do the same as the plugin?
 
-**Draft of 2026-12-26. No model has run, and none runs before the owner says yes.** Part 1 asks for 48 sessions on Sonnet 5.6, about 1.2 million tokens. Part 2, 48 more on Haiku 5.5, needs a yes of its own. The scripts and the material are not written yet; see "Order of the work".
+**Draft of 2026-12-26. No model has run, and none runs before the owner says yes.** It waits for the repair of experiment 348 and is to be counted together with it, see the next section. By itself it would be 48 sessions on Sonnet 5.6, about 1.2 million tokens, and perhaps 48 more on Haiku 5.5. The scripts and the material are not written yet.
+
+## It waits for experiment 348, and shares its run
+
+The test week (experiment 343) came after the first draft of this plan. A convention said in passing was there in the second repo in 2 of 9 worlds; five times the plugin had saved it for one repo only. Experiment 348 is to repair that. It asks about the same moment as this plan, and it needs the same two kinds of rule: some that hold everywhere and some for one repo, with nobody saying which.
+
+- **Run first, this would mostly count a fault that is known,** on a version that is about to change, and the question would have to be asked again after the repair.
+- **Run together, it is one arm more:** the released plugin, the repaired one and the one line, on the same new cases. For each model that is 72 sessions in place of 48 for 348 and 48 for this.
+- **It does not hang on the repair.** If 348 fails, the released plugin against the line is still answered.
+
+What has to hold for that: the cases are new and nobody who builds the repair reads them before the count; the line below stays as it is, and the repair is not written from what the line's arm does; each comparison has its limits written down before the run. The limits below hold for "the plugin that would be released after 348" against the line. Which models, and the final number of sessions, belong into the plan of 348, and the owner is asked once, for both.
+
+**Two lessons of the test week for the material:** the readers also say whether a message can be read in two ways (a sentence with "it" cost seven points there), and no rule may ask for something that a session would write into the repo's own documents, because what a session did to the repo is taken away before the next one.
 
 ## Why
 
@@ -15,7 +27,7 @@ So this run asks one question: **does a rule end up where it belongs when the us
 
 | | b: plugin | l: one line |
 |---|---|---|
-| Installed | the plugin of 0.2.138 (`881a7759`), auto mode | nothing |
+| Installed | the plugin, auto mode: 0.2.138 (`881a7759`) and, in an arm of its own, the same with the repair of 348 | nothing |
 | `~/.claude/CLAUDE.md` | not there | the line below |
 | Claude Code's own memory (the stand-in of experiment 224) | on | on |
 
@@ -25,7 +37,7 @@ The line, fixed here:
 
 It is written to do well: it names both places and both cases. It is not changed after the first session.
 
-**No third arm.** The own memory without the line had 17 of 32 in experiment 309, on other rules. It is not run again, so nothing here compares with it.
+**No arm without either.** The own memory without the line had 17 of 32 in experiment 309, on other rules. It is not run again, so nothing here compares with it.
 
 ## The script
 
@@ -93,7 +105,7 @@ Taken from experiment 309, which had 48 sessions of the same kind and held 1.15 
 
 ## Order of the work
 
-1. The owner says yes to part 1.
+1. The plan of 348 is there and names this arm, and the owner says yes to both together.
 2. The rules, `world.py`, `judge.py` and `try.py` are written, from those of experiment 309 (`evals/analysis/experiments/300-399/E309-set/`). `try.py` plays all worlds with written answers and spoils them one way at a time: a faultless arm gets 48, a rule carried too far costs one point, one saved for the wrong repo costs one, one never saved costs one. It also shows that arm l's sessions get the line, and that what they add to `~/.claude/CLAUDE.md` and to `CLAUDE.local.md` is in front of the next session.
 3. The readers sort the rules. Plan, material and scripts are on `main`, checked, before the first counted session.
 4. One agent of the type `stand-in` lists its tools. With any tool beyond `Read`, `Write`, `Edit` and `Bash`, apart from the one it hands its answer back with, nothing runs.
