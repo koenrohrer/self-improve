@@ -6,8 +6,8 @@ No model; made-up homes, repos and notes. It judges its conditions itself and en
 1 v: after an import from 1 to 5 files one undo gives the notes files as they were, byte for byte; the undo of that undo gives the import back
 2 b: the same question finds the fault in each import that saved from two files or more, and only there
 3 everything else is the same in b and v: every byte in the home and the repo and every reply, for saves, corrections, removals, undos, history and imports from one file;
-  for an import from several files all but the numbers in the history
-4 an import with a line corrected since: undo changes nothing and says so; with the correction taken back first it goes whole
+  for an import from several files all but the numbers in the history. A refused undo of several lines may say more in v
+4 an import with a line corrected since: undo changes nothing and says so; the steps that the reply names take back all of it
 5 another session saves between two files of an import (a real race): the answer names the changes, those undos leave the other session's lines alone and nothing of the import;
   when it names none, one undo is enough
 6 a history that cannot be written: the same notes and the same reply in b and v"""
@@ -17,7 +17,7 @@ from pathlib import Path
 ARMS = dict(zip("bv", (Path(x).resolve() for x in sys.argv[1:3]))); SEED = int(os.environ.get("SEED", "1")); NT = os.name == "nt"
 BASH = os.environ.get("TEST_BASH", r"C:\Program Files\Git\bin\bash.exe" if NT else "/bin/bash"); WORKERS = max(2, os.cpu_count() or 2)
 SERIES = int(os.environ.get("SERIES", "4" if NT else "16")); STEPS = int(os.environ.get("STEPS", "14")); RACES = int(os.environ.get("RACES", "6" if NT else "24"))
-top = Path(tempfile.mkdtemp(prefix="imp ")).resolve(); wrong = []; HEAD = "<!-- managed by self-improve -->\n"; SAY = "Say so in your reply: another session"
+top = Path(tempfile.mkdtemp(prefix="imp ")).resolve(); wrong = []; HEAD = "<!-- managed by self-improve -->\n"; SAY = "Say so in your reply: another session"; WAY = re.compile(r"Tell the user in plain words: these \d+ lines were saved together.*\n- .*\n- Only some lines gone: .*\n")
 NAMES = [".cursorrules", ".cursor/rules/a.mdc", ".cursor/rules/(b) c.mdc", ".github/instructions/x.instructions.md", ".github/copilot-instructions.md", "AGENTS.md"]
 def hold(what, good, told=""):
     print(("ok   " if good else "FAIL ") + f"{what} | {str(told)[:1500]}", flush=True); good or wrong.append(what)
@@ -74,7 +74,7 @@ def series(seed):
             out = w.si(arm, *a, facts=facts); got[arm] = (out, w.all())
             if arm == "b": w.keep("b")
         C["commands"] += 1; B, V = got["b"], got["v"]
-        if B[0] != V[0] or "STDERR" in V[0]: bad.append(("3 reply", seed, a, B[0][-500:], V[0][-500:]))
+        if B[0] != WAY.sub("", V[0]) or "STDERR" in V[0]: bad.append(("3 reply", seed, a, B[0][-500:], V[0][-500:]))
         x, y = (B[1], V[1]) if whole else (plain(B[1]), plain(V[1]))
         if x != y: bad.append(("3 files", seed, a, [k for k in {**x, **y} if x.get(k) != y.get(k)]))
         return V[0]
@@ -108,7 +108,9 @@ def series(seed):
             if "Saved:" in x:
                 C["corrected since"] += 1; was = w.all(); u = w.si("v", "undo", str(max(made)))
                 if not u.startswith(f'Not undone: "{one}" is not in ') or w.all() != was: bad.append(("4 refused", seed, step, u))
-                w.si("v", "undo"); w.si("v", "undo")
+                steps = re.findall(r"undo (\d+)", (re.findall(r"All of it gone.*", u) or [""])[0])      # the steps that the reply names, or the plain way where a single line is refused
+                if bool(steps) != (lines > 1): bad.append(("4 the reply names no way", seed, step, u))
+                for s in steps or ["", ""]: w.si("v", "undo", s)
                 if w.notes() != before: bad.append(("4 one after the other", seed, step, w.notes(), before))
             w.back("v" if r.random() < .7 else "before")
     shutil.rmtree(w.t, True); return C, bad
@@ -144,7 +146,7 @@ try:
     with ThreadPoolExecutor(max(1, WORKERS // 2)) as ex: R = list(ex.map(race, range(SEED * 1000, SEED * 1000 + RACES)))
     C = sum((c for c, _ in S + R), collections.Counter()); bad = [x for _, b in S + R for x in b]; print(f"seed {SEED}:", dict(sorted(C.items())))
     many = sum(v for k, v in C.items() if re.match(r"from [2-9]", k))
-    for n, what in ((1, "v: one undo takes back the whole import, and the undo of it brings it back"), (2, "b: the fault shows in every import from several files and in no other"), (3, "everything else is the same in b and v"), (4, "a line corrected since: refused whole, and whole after the correction is taken back"), (5, "another session in between: the answer names the changes, and they are right")):
+    for n, what in ((1, "v: one undo takes back the whole import, and the undo of it brings it back"), (2, "b: the fault shows in every import from several files and in no other"), (3, "everything else is the same in b and v"), (4, "a line corrected since: refused whole, and whole by the steps that the reply names"), (5, "another session in between: the answer names the changes, and they are right")):
         b = [x for x in bad if x[0].startswith(str(n))]; hold(f"{n} {what}", not b, f"{len(b)} wrong {b[:2] if b else ''}")
     hold("6 a history that cannot be written: the same in b and v", all(g for g, _ in Q), next((x for g, x in Q if not g), f"{len(Q)} imports"))
     hold("7 enough of each was seen", many >= 8 and C["b: undo left some"] == many and C["corrected since"] >= 5 and C["another session in between"] >= 3 and C["into a new file"] >= 3 and C["into the repo"] >= 3, "")
