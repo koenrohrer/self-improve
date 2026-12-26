@@ -74,7 +74,7 @@ Written on 2026-12-26. 326, 341, 344, 345, 349, 354, 355 and 356 have passed; ro
 - **Now** the log says "not tried" and why. The same holds when no copy could be made. Old lines in the log stay as they are.
 - **The evidence.** A repair without an experiment of its own. Two script checks in bash and four in PowerShell fail without it. The scripted test week with 0.2.138 found the fault (experiment 343).
 
-Script checks: <1595 with 355, on GitHub's Ubuntu in run 51938935646, the count of 355; count again with 350>.
+Script checks: <1600 with 355, 349 and 356, on GitHub's Ubuntu in run 51952153106; count again if 350 comes in>.
 
 ## What else the release commit changes
 
