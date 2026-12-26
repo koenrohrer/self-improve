@@ -1,17 +1,24 @@
-name: trial of the script checks alone      # the rules: dev/drafts/join-139/first-note.md
+name: first note, variable set      # once, for the join of 0.2.139; it lies in .github/workflows/ for that push alone. The rules: first-note.md
 on:
   push:
     branches: ["koen/project-thread-gzlx75"]
 env: {PYTHONUTF8: "1"}
 defaults: {run: {shell: bash}}
 jobs:
-  scripts:      # only in the trial: the script checks of the folder, on Windows in all three shells
-    strategy: {fail-fast: false, matrix: {args: ["", "--powershell 5.1", "--powershell 7"]}}
-    runs-on: windows-2025
-    timeout-minutes: 30
+  app:      # the real Claude Code, with a stand-in for the model's server; nothing is logged in
+    strategy:
+      fail-fast: false
+      matrix:
+        conf: [set, unset]
+        on: [{os: ubuntu-24.04, sh: bash}, {os: macos-15, sh: bash}, {os: windows-2025, sh: Git Bash}, {os: windows-2025, sh: "5.1"}, {os: windows-2025, sh: "7"}]
+    runs-on: ${{ matrix.on.os }}
+    timeout-minutes: 60
     steps:
-      - run: git config --global core.autocrlf false
       - uses: actions/checkout@v5
         with: {fetch-depth: 0}
-      - run: python3 dev/test_config_dir.py ${{ matrix.args }}
-      - run: mkdir o; git archive 881a7759 plugin | tar -x -C o; python3 dev/test_config_dir.py o/plugin ${{ matrix.args }} | grep "written" || true      # the released 0.2.138: only the lines on the form of the home folder
+      - run: |      # o the released 0.2.138, w the join without the repair, v this branch
+          git config core.autocrlf false; git config core.eol lf
+          for x in o:881a7759 w:500d8262 v:HEAD; do mkdir "${x%%:*}"; git archive "${x#*:}" plugin | tar -x -C "${x%%:*}"; done; diff -rq w v || true
+      - run: npm install -g @anthropic-ai/claude-code@2.1.358 && claude --version
+      - run: python3 dev/drafts/join-139/probe.py o/plugin w/plugin v/plugin
+        env: {SEED: "35701", CONF: "${{ matrix.conf }}", SHELL_ONLY: "${{ matrix.on.sh }}"}
