@@ -25,10 +25,10 @@ class Box:
         git(self.proj, "init", "-q", "-b", "main"); git(self.proj, "add", "."); git(self.proj, "commit", "-qm", "one"); git(self.proj, "tag", "v1.1.0"); git(self.proj, "remote", "add", "origin", str(self.root / "real.git"))
         if worktree: git(self.proj, "worktree", "add", "-q", "-b", "side", str(self.root / "wt")); self.main, self.proj = self.proj, self.root / "wt"
         self.rows = []
-    def ran(self, *cmds, good=True, tool="Bash"):
+    def ran(self, *cmds, good=True, tool="Bash", said="x"):
         for c in cmds:
             i = f"toolu_{len(self.rows)}"; base = {"isSidechain": False, "sessionId": SID}
-            self.rows += [{**base, "type": "assistant", "message": {"role": "assistant", "content": [{"type": "tool_use", "id": i, "name": tool, "input": {"command": c, "description": "x"}}]}}, {**base, "type": "user", "message": {"role": "user", "content": [{"tool_use_id": i, "type": "tool_result", "content": "x", "is_error": not good}]}}]
+            self.rows += [{**base, "type": "assistant", "message": {"role": "assistant", "content": [{"type": "tool_use", "id": i, "name": tool, "input": {"command": c, "description": "x"}}]}}, {**base, "type": "user", "message": {"role": "user", "content": [{"tool_use_id": i, "type": "tool_result", "content": said, "is_error": not good}]}}]
         (self.c / f"projects/-p/{SID}.jsonl").write_bytes("".join(json.dumps(r, separators=(",", ":"), ensure_ascii=False) + "\n" for r in self.rows).encode()); return self
     def draft(self, steps, name="release", head=None, inputs="<version>, the new version", files={}):
         d = self.c / f"self-improve/drafts/{name}"; shutil.rmtree(d, ignore_errors=True); d.mkdir(parents=True)
@@ -57,6 +57,16 @@ broken("a misspelt target is not what was run", GOOD[:4] + ["Check: `make chekc`
 broken("a step that fails in a fresh copy", [GOOD[1], "Then run `cat dist/app-1.1.0.txt`"], "step 2", "ended with 1")
 broken("steps in the wrong order", ["Then run `cat dist/app-<version>.txt`", GOOD[1]], "step 1")
 broken("a tag of today", ["Tag it: `git tag v1.1.0`"], "step 1", "already exists")
+# -- a command that worked in a call that failed later: the record says only that the call failed, so the copy decides
+BOTH = "bin/build 1.1.0 && cat dist/app-1.1.0.txt && bin/env"; FELL = dict(good=False, said="Exit code 1\nenv: DEPLOY_REGION is not set")
+b = Box().ran(BOTH, **FELL).draft([GOOD[1]]); was = b.state(); o = b.run(*W); ok("a command that worked in a call that failed later is tried, and kept when it works", o.startswith("Saved:") and "Not tried" not in o and b.state() == was and not b.left(), o + b.err)
+b = Box().ran(BOTH, **FELL).draft([GOOD[1], "Then `bin/env`"]); o = b.run(*W); ok("the one that failed there is caught", o.startswith("Broken: step 2 is not what worked") and "failed in a fresh copy too" in o and not b.kept(), o + b.err)
+b = Box().ran(BOTH, **FELL).draft(["Then `git push origin main`", GOOD[1], "Then `bin/env`"]); o = b.run(*W); ok("also after a step that was not tried", o.startswith("Broken: step 3 is not what worked") and not b.kept(), o + b.err)
+b = Box().ran(BOTH, **FELL).draft(["Build it: `bin/bulid <version>`"]); o = b.run(*W); ok("a command that is in no call is still not what was run", o.startswith("Broken: step 1 is not what worked") and "was not run, or it failed" in o, o + b.err)
+b = Box().ran("bin/build 1.1.0", **FELL).draft([GOOD[1]]); o = b.run(*W); ok("a call of one command that failed is not in doubt", "was not run, or it failed" in o and not b.kept(), o + b.err)
+for said in ("The user doesn't want to proceed with this tool use. The tool use was rejected", "PreToolUse:Bash hook error: Exit code 2"):
+    b = Box().ran(BOTH, good=False, said=said).draft([GOOD[1]]); o = b.run(*W); ok("nothing of a call that was refused is tried: " + said[:16], "was not run, or it failed" in o and not b.kept(), o + b.err)
+b = Box().ran(BOTH.replace("bin/env", "bin/ship") , **FELL).draft([GOOD[1], "Then `bin/ship`"]); o = b.run(*W); ok("what reaches out is not run either", "Not tried: step 2" in o and b.kept(), o + b.err)
 broken("a command that failed in the session too", ["Run `bin/build`"], "was not run, or it failed", ran=[])
 broken("an input nobody is told about", ["Build it: `bin/build <package>`"], "<package>")
 broken("its own script is missing", ["Run `bash ~/.claude/skills/release/go.sh`"], "go.sh")

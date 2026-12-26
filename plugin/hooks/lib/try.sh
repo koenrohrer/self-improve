@@ -49,19 +49,26 @@ try_plain() {  # try_plain COMMAND -> N: one space between words, and without wh
   while [[ $N =~ $re ]]; do N="${BASH_REMATCH[1]}"; done
 }
 try_record() {  # try_record SESSION -> RAN: every shell command that this session has run and that worked, and FORMS, the git ones by their form; fails when there is no record
-  local f line INPUT V N good=" " PART k id TEXTS FORM
-  RAN=(); FORMS=()
+  # DOUBT: the parts of a call that ended with an error. One of them failed, and the record does not say which
+  local f line INPUT V N good=" " fell=" " PART k id TEXTS FORM
+  RAN=(); FORMS=(); DOUBT=()
   for f in "$D"/projects/*/"$1".jsonl; do [ -f "$f" ] && break; done
   [ -n "$1" ] && [ -f "$f" ] || return 1
   # api-request-blob: newer records keep a copy of some results, without the word that it failed
   while IFS= read -r id; do good+="$id "; done < <(grep -h '"type":"tool_result"' -- "$f" 2>/dev/null | grep -v -e '"is_error":true' -e '"isSidechain":true' -e '"type":"api-request-blob"' | grep -o '"tool_use_id":"[A-Za-z0-9_-]*"' | cut -d'"' -f4)
+  # "Exit code": it was run. A call that the user or a hook refused is an error too, and nothing of it is ever tried
+  while IFS= read -r id; do fell+="$id "; done < <(grep -h '"type":"tool_result"' -- "$f" 2>/dev/null | grep '"content":"Exit code [0-9]' | grep '"is_error":true' | grep -v -e '"isSidechain":true' -e '"type":"api-request-blob"' | grep -o '"tool_use_id":"[A-Za-z0-9_-]*"' | cut -d'"' -f4)
   while IFS= read -r line; do
     while [[ $line == *'"type":"tool_use"'* ]]; do
       line="${line#*\"type\":\"tool_use\"}"; INPUT="$line"
       jfield name; [ "$V" = Bash ] || continue
-      jfield id; [ -n "$V" ] && [[ $good == *" $V "* ]] || continue
+      jfield id; [ -n "$V" ] && [[ $good$fell == *" $V "* ]] || continue; id="$V"
       jfield command; [ -n "$V" ] || continue
       V="${V//\\\\/$'\x03'}"; V="${V//\\n/$'\n'}"; V="${V//\\t/ }"; V="${V//\\\"/\"}"; V="${V//$'\x03'/\\}"
+      if [[ $good != *" $id "* ]]; then
+        [[ $V != *'<<'* ]] || continue; try_parts "$V"; [ "${#PART[@]}" -gt 1 ] || continue
+        for k in "${PART[@]}"; do try_plain "$k"; [ -z "$N" ] || DOUBT+=("$N"); done; continue
+      fi
       try_plain "$V"; RAN+=("$N"); try_parts "$V"
       for k in "${PART[@]}"; do try_plain "$k"; [ -z "$N" ] || RAN+=("$N"); done
       if [[ $V == *'<<'* ]]; then      # what stood beside a text in the same call was run too
@@ -421,7 +428,7 @@ try_spans() {  # try_spans N TEXT: the `code` in a step's text that is a command
   done
 }
 mode_try_skill() {  # try-skill NAME [--with input=value]... [--next] [--ok] [--session ID]
-  local NAME="${1:-}" sid="" next=0 okd=0 asked=0 WAS="" given=() new=() a V N R DRAFT L=() ST=() SC=() RAN=() FORMS=() INPUTS="" HEAD_OK n c k v bad="" MISS WHY OUT RC state notes=() todo=() at=0 hand=-1 TRY_DIR="" TRY_CWD="" TRY_GONE="" mode sum rec=1 changed=0 BOX=()
+  local NAME="${1:-}" sid="" next=0 okd=0 asked=0 WAS="" given=() new=() a V N R DRAFT L=() ST=() SC=() RAN=() FORMS=() DOUBT=() doubt=0 INPUTS="" HEAD_OK n c k v bad="" MISS WHY OUT RC state notes=() todo=() at=0 hand=-1 TRY_DIR="" TRY_CWD="" TRY_GONE="" mode sum rec=1 changed=0 BOX=()
   [ $# -gt 0 ] && shift
   while [ $# -gt 0 ]; do case "$1" in --with) given+=("${2:-}"); shift ;; --next) next=1 ;; --ok) okd=1 ;; --asked) asked=1 ;; --session) clean_id "${2:-}"; sid="$ID"; shift ;; *) echo "Use: si.sh try-skill <name> [--with <input>=<value>]... [--next] [--ok] [--asked] [--session ID]"; return 2 ;; esac; shift; done
   [ -z "${CLAUDE_CODE_SESSION_ID:-}" ] || { clean_id "$CLAUDE_CODE_SESSION_ID"; sid="$ID"; }
@@ -496,16 +503,21 @@ mode_try_skill() {  # try-skill NAME [--with input=value]... [--next] [--ok] [--
       a="${c%%$'\x02'*}"; if [[ $c == *$'\x02'* ]]; then c="${c#*$'\x02'}"; else c=""; fi
       k="$a"; for v in "${given[@]+"${given[@]}"}"; do while [[ $a == *"<${v%%=*}>"* ]]; do a="${a%%"<${v%%=*}>"*}${v#*=}${a#*"<${v%%=*}>"}"; done; done
       if try_out "$a"; then notes+=("step $((n + 1)), \`${k%%$'\n'*}\`: $WHY"); continue; fi
+      doubt=0
       if ! try_known "$a" && ! try_known "$k"; then      # as the session ran it, value and all, or with another value
+        # it stood in a call of which some part failed: the copy shows whether this one works
+        if ( RAN+=("${DOUBT[@]+"${DOUBT[@]}"}"); try_known "$a" || try_known "$k" ); then doubt=1; else
         [ "$rec" = 1 ] || { notes+=("step $((n + 1)), \`${k%%$'\n'*}\`: there is no record of what this session ran"); continue; }
-        bad="step $((n + 1)) is not what worked: in this session \"$MISS\" was not run, or it failed, so it was not tried. ${WAS:+What worked was \"$WAS\". }Write the command as it worked"; break 2
+        bad="step $((n + 1)) is not what worked: in this session \"$MISS\" was not run, or it failed, so it was not tried. ${WAS:+What worked was \"$WAS\". }Write the command as it worked"; break 2; fi
       fi
-      if [[ $a =~ \$\{?([A-Z][A-Z0-9_]{2,}) ]] && [[ $a != *"${BASH_REMATCH[1]}="* && ${BASH_REMATCH[1]} != HOME && ${BASH_REMATCH[1]} != PWD ]]; then notes+=("step $((n + 1)), \`${k%%$'\n'*}\`: it needs the variable ${BASH_REMATCH[1]}"); continue; fi
+      if [ "$doubt" = 0 ] && [[ $a =~ \$\{?([A-Z][A-Z0-9_]{2,}) ]] && [[ $a != *"${BASH_REMATCH[1]}="* && ${BASH_REMATCH[1]} != HOME && ${BASH_REMATCH[1]} != PWD ]]; then notes+=("step $((n + 1)), \`${k%%$'\n'*}\`: it needs the variable ${BASH_REMATCH[1]}"); continue; fi
       try_run "$a"
       case "$RC" in
         0) try_looks "$k" || changed=1 ;;
-        late) notes+=("step $((n + 1)), \`${k%%$'\n'*}\`: it was stopped after $TRY_SECS seconds") ;;
+        late) [ "$doubt" = 0 ] || { bad="step $((n + 1)) is not what worked: \"$a\" stood in a call that failed in this session, and in a fresh copy it did not end. Write a command that worked"; break 2; }
+              notes+=("step $((n + 1)), \`${k%%$'\n'*}\`: it was stopped after $TRY_SECS seconds") ;;
         *) if [ "$RC" = 1 ] && [ -z "$OUT" ] && [ "$changed" = 0 ] && try_looks "$k"; then :      # a look beforehand that found nothing
+           elif [ "$doubt" = 1 ]; then bad="step $((n + 1)) is not what worked: \"$a\" stood in a call that failed in this session, and it failed in a fresh copy too. Write a command that worked"; break 2
            elif [ "${#notes[@]}" -gt 0 ]; then notes+=("step $((n + 1)), \`${k%%$'\n'*}\`: it failed, and a step before it was not tried")
            elif try_excused || { [ -e "$TRY_DIR/partial" ] && WHY="it failed, and a part of the project, which is over 500 MB, was not in the copy"; }; then notes+=("step $((n + 1)), \`${k%%$'\n'*}\`: $WHY")
            else unproven "$OUT" && OUT="(its output looked like it held a secret, or could not be checked, and is left out)"; bad="step $((n + 1)), \`$a\`, ended with $RC in a fresh copy: ${OUT//$'\n'/ / }"; break 2; fi ;;
