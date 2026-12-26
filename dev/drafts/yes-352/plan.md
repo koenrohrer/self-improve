@@ -44,7 +44,7 @@ On Ubuntu 26.04, macOS 15 and Windows Server 2025, there in Git Bash, PowerShell
 ## Known before the count
 
 - **The first form,** on `forms-trial.json` in bash on Linux: of 76 cases without a yes 2 kept the skill, but only 20 of 30 yeses and 9 of 30 wishes for a note were heard. The lists were widened by kind.
-- **Then on `forms-trial2.json`,** before anybody had looked at it: 57 of 60 yeses, 43 of 60 wishes (72%), 3 of 60 other messages taken for a yes. The lists were widened once more; the lists were widened a last time after that.
+- **Then on `forms-trial2.json`,** before anybody had looked at it: 57 of 60 yeses, 43 of 60 wishes (72%), 3 of 60 other messages taken for a yes. The lists were widened a second and last time.
 - **Then on `forms-trial3.json`** (30 of each, a third writer), unseen, with the version that is counted: 29 of 30 yeses, 26 of 30 wishes (87%), 1 of 76 cases without a yes kept the skill, 0 of 42 notes came back unasked. Nothing was changed after it.
 - **Time** on Linux: a request 0.2 to 0.4 ms, keeping a skill about 50 ms, undo about 43 ms.
 - **Trial** on GitHub, seeds 81 to 83, `forms-trial3.json`: TRIAL1
