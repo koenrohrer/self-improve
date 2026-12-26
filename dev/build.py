@@ -52,6 +52,9 @@ assert '__LIGHT__' not in t and '__DARK__' not in t
 import re
 t=re.sub(r'(?m)^[ \t]*/\*(?!!).*?\*/[ \t]*\n|[ \t]+/\*(?!!)[^\n]*?\*/(?=\n)','',t,flags=re.S)      # nor does it carry the source's comments
 t=re.sub(r'\n[ \t]+','\n',t)      # the source is indented, the page every user gets is not
+for body,out in ((r'return ((?:(?!\bthis\b)[^{};])*);',r'\2'),(r'((?:(?!\bthis\b|\barguments\b)[^{}])*)',r'{ \2 }')):      # a small function without a this of its own is written the short way
+  t=re.sub(r'function (\((?:\w+(?:, \w+)*)?\)) \{ '+body+r' \}',r'\1 => '+out,t)
+t=re.sub(r'(?<!\$)\((\w+)\) =>',r'\1 =>',t)
 t=re.sub(r'(?s)(<style>)(.*?)(</style>)',lambda m:m[1]+re.sub(r'(?s)@font-face \{.*?\}|[ \t]*([{};,])[ \t]*',lambda k:k[1] or k[0],m[2])+m[3],t)      # nor are there blanks between its styles; the fonts stay as they are, evals/experiments_page.py copies them
 assert t.count('__DATA__')==1 and t.isascii()
 import sys

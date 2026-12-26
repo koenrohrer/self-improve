@@ -1,0 +1,14 @@
+# The version after 0.2.138: what is joined
+
+Begun on 2026-12-26 on `koen/project-thread-gzlx75`, on the released 0.2.138 (`881a7759`). It will be 0.2.139. No release is planned until some of the parts that are still open have passed. A part goes in only when its own deciding run has passed.
+
+| Experiment | What | Files under `plugin/` | State |
+|---|---|---|---|
+| 341 | the notes page shows the nearest notes when none has every word | the notes page | passed, joined with its script checks. Texts: `dev/drafts/notes-page-nearest/texts.md`. The line in `skills/notes-page/SKILL.md` came with the join and no count covers it. The page may grow by 96 bytes more |
+
+Not in it:
+
+- **Row 100** (a shorter line for a starting subagent): its own "done when" asks for an experiment with workers, so it waits for one.
+- **321, 325, 326, 344** (second try at 332) **and 345** (second try at 329): each comes in if it passes.
+
+For the release commit: the changelog text of 341 is in its `texts.md`; the number of script checks has to be counted again; E341 has to go into `evals/data/results.json`, and first words 53 of 60, with the 43 and 10 of 60 beside it, into `dev/SCOREBOARD.md`.
