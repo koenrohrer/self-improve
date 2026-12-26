@@ -11,7 +11,7 @@ Begun on 2026-12-26 on `koen/project-thread-gzlx75`, on the release commit of 0.
 
 ## Tried, not joined
 
-Five experiments without a count, each put on `189a9cf2` in a folder that is gone again. Each fits alone. With all five in, on Linux: `test_si.py` 1614 of 1614, `test_sync.py` 165, `test_import.py` 237, `test_config_dir.py` 133.
+Five experiments without a count, each put on `189a9cf2` in a folder that is gone again. Each fits alone. With all five in, on Linux: `test_si.py` 1615 of 1615, `test_sync.py` 165, `test_import.py` 237, `test_config_dir.py` 133.
 
 | Experiment | Files under `plugin/` | Clashes with |
 |---|---|---|
@@ -19,8 +19,8 @@ Five experiments without a count, each put on `189a9cf2` in a folder that is gon
 | 361 (row 97) | `lib/import.sh`, `note.sh`, `skills/learn-repo/SKILL.md` | 360, in that line |
 | 362 (row 95) | `lib/own.sh`, `win/own.ps1` | nothing; it stands on the repair of row 116 |
 | 363 (row 113) | `lib/page-edit.sh`, one line of `si.sh` | nothing |
-| 364 (row 118) | `lib/history.sh`, `win/si.ps1` | 360 |
+| 364 (row 118), as in `c38b6efd` | `si.sh`, `lib/history.sh`, `note.sh`, `old-notes.sh`, `sync.sh`, `win/si.ps1` | 360 |
 
 - **Order:** 361, 363 and 362 in any order, then 364, then 360, whose three lines go on top of the new `mode_undo`: `UNSENT=""` among the locals, `sync_gone` behind `hist_add replace`, `printf %s "$UNSENT"` behind the lines of `done_`. When both come in, no count has seen them together, so the probes of both run again on the join.
-- **364 has a fault:** when one undo spans several files, as after `old-notes copy`, and is stopped between two of them, the rest stays and `undo` says that nothing is left. Told to its thread before its count.
-- **Room:** `si.sh` has 600 of 600 lines, with all five too. 363 changes one line there and adds none.
+- **364, looked at twice before its count.** Its first form left notes standing when one undo spans several files and was stopped between two of them. The form in `c38b6efd` finishes such an undo: 20 of 20 stops, by `mv` and `rm`, on Linux. New with that form: "undo" without a number, asked again after a stopped one, finishes that one and takes back the change before it as well, and the reply names only the older one. 0.2.139 does so only when the stop came after the history was written. With a number nothing more goes. Told to its thread.
+- **Room:** `si.sh` has 600 of 600 lines, with all five too. 363 and 364 change lines there and add none.
