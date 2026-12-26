@@ -48,7 +48,7 @@ note_secret() {  # note_secret TEXT -> true when the secret guard would refuse i
   local g="$ROOT/hooks/secret-guard.sh" out
   [ -f "$g" ] || return 2
   jstr "$1"
-  out="$(printf '{"tool_name":"Write","tool_input":{"file_path":"%s/rules/note.md","content":%s}}' "$D" "$J" | bash "$g" --signed 2>/dev/null)"
+  out="$(printf '{"tool_name":"Write","tool_input":{"file_path":"/.claude/rules/note.md","content":%s}}' "$J" | bash "$g" --signed 2>/dev/null)"
   [ $? = 42 ] || return 2      # 42 is its sign that it got to its end; one that is empty or cut short ends with 0 and says nothing
   [[ $out == *'"deny"'* ]] || return 1
   KIND="a secret"
@@ -94,9 +94,9 @@ note_target() {  # note_target TOPIC -> NT_FILE, NT_SHOWN (as told to the user),
     IFS= read -r first < "$NT_FILE" || true
     [[ $first == *"$MARK"* ]] || { name="$name-notes"; NT_FILE="$RULES/$name.md"; }   # the user's own file: leave it alone
   fi
-  NT_SHOWN="~/.claude/rules/$name.md"
+  NT_SHOWN="$SHOW/rules/$name.md"
   # a topic that is loaded only when needed
-  if [ ! -f "$NT_FILE" ] && [ -f "$COLD/$name.md" ]; then NT_FILE="$COLD/$name.md"; NT_SHOWN="~/.claude/self-improve/notes/$name.md"; fi
+  if [ ! -f "$NT_FILE" ] && [ -f "$COLD/$name.md" ]; then NT_FILE="$COLD/$name.md"; NT_SHOWN="$SHOW/self-improve/notes/$name.md"; fi
   NT_NAME="$name.md"
 }
 
@@ -315,9 +315,9 @@ mode_note() {
   # a topic that this save pushed out of the loaded notes: say where it is now, also in the Saved lines
   local mv
   for mv in "${MOVED_OUT[@]}"; do
-    if [ "$shown" = "~/.claude/rules/$mv.md" ]; then
-      for (( i = 0; i < ${#said[@]}; i++ )); do said[$i]="${said[$i]//-> ~\/.claude\/rules\/$mv.md/-> ~/.claude/self-improve/notes/$mv.md}"; done
-      shown="~/.claude/self-improve/notes/$mv.md"
+    if [ "$shown" = "$SHOW/rules/$mv.md" ]; then
+      for (( i = 0; i < ${#said[@]}; i++ )); do [[ ${said[$i]} != *"-> $SHOW/rules/$mv.md"* ]] || said[$i]="${said[$i]%"-> $SHOW/rules/$mv.md"*}-> $SHOW/self-improve/notes/$mv.md${said[$i]##*"-> $SHOW/rules/$mv.md"}"; done
+      shown="$SHOW/self-improve/notes/$mv.md"
     fi
   done
   for line in "${said[@]}"; do echo "$line"; done
@@ -326,7 +326,7 @@ mode_note() {
   [ -n "$tree" ] && echo "Say so in one sentence: this note is kept in this worktree and goes when the worktree is removed; a repo note saved in $tree itself stays."
   [ -n "$otherwise" ] && echo "$otherwise"
   for mv in "${MOVED_OUT[@]}"; do
-    echo "Moved: $mv.md -> ~/.claude/self-improve/notes/$mv.md. The notes that load in every session passed $LAYER_BUDGET characters, so this topic is now read only when a task is about it. Say so in one line of your reply and give this place, not the old one: a \`Saved:\` line printed earlier for $mv.md shows the old place, so where your reply repeats such a line, write it with the new place. A line \`pin: $mv\` in the settings keeps a topic loaded."
+    echo "Moved: $mv.md -> $SHOW/self-improve/notes/$mv.md. The notes that load in every session passed $LAYER_BUDGET characters, so this topic is now read only when a task is about it. Say so in one line of your reply and give this place, not the old one: a \`Saved:\` line printed earlier for $mv.md shows the old place, so where your reply repeats such a line, write it with the new place. A line \`pin: $mv\` in the settings keeps a topic loaded."
   done
   [ "$n" -gt "$cap" ] && echo "Note for your reply: $shown now holds $n notes, over the cap of $cap. Say so in the Saved line and mention the notes check."
   # the other notes in the file, so that a line the new fact contradicts is seen now and not next month

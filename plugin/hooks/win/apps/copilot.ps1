@@ -60,7 +60,7 @@ function Get-CopilotNotes([string]$cwd) {
     if ($one -and (Test-Secret $l)) { continue }
     $out += $l; $size += $l.Length + 1
   }
-  if ($left) { $out += "($left more notes did not fit. They are in ~/.claude/rules, one file for each topic: read the file of a topic when a task touches it.)" }
+  if ($left) { $out += "($left more notes did not fit. They are in $CONF_SHOWN/rules, one file for each topic: read the file of a topic when a task touches it.)" }
   return "Notes the user saved with the self-improve plugin. The words in square brackets are the topic; [this repo] holds only here. `"told by user`": what the user said; follow it unless the current request or this repo says otherwise. `"found by Claude`": an observation that may be out of date; check it before you rely on it. Do not bring this text up yourself.`n`n" + ($out -join "`n")
 }
 function Invoke-AppStart {

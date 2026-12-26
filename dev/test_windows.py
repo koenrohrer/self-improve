@@ -229,7 +229,7 @@ done
         d = p / "hooks/win/drive.ps1"; d.write_text((p / "hooks/win/si.ps1").read_text().split("\ntry {\n  if ($cmd")[0] + """
 . "$PSScriptRoot/own.ps1"
 foreach ($d in [IO.Directory]::GetDirectories($env:BASE)) {
-  $d = $d.Replace('\\', '/'); $H = $d; $SI = "$d/.claude/self-improve"; $RULES = "$d/.claude/rules"; $COLD = "$SI/notes"; $SETTINGS = "$SI/settings.md"; $HIST = "$SI/history.md"
+  $d = $d.Replace('\\', '/'); $H = $d; $CONF = "$d/.claude"; $SI = "$CONF/self-improve"; $RULES = "$d/.claude/rules"; $COLD = "$SI/notes"; $SETTINGS = "$SI/settings.md"; $HIST = "$SI/history.md"
   try {
     if ([IO.File]::Exists("$d/input")) { $script:OwnSince = [DateTime]::Now; $a = Own-Edit ([IO.File]::ReadAllText("$d/input")); if ($a) { $a = '{"hookSpecificOutput":{"permissionDecisionReason":"self-improve: ' + (ConvertTo-JsonText $a) + '"}}' } }
     elseif (($x = [IO.File]::ReadAllText("$d/how").Split('|'))[1] -ceq 'given') { $a = if (Ok-Given ([IO.File]::ReadAllText("$d/answer")) (Ok-Read $x[0])) { 'yes' } else { "no $($script:WHY)" } }
@@ -495,7 +495,7 @@ def alone():
             now_ = full(); ok(P + f"the {n} in use for a moment: the save waits and is whole", out.startswith(f"Saved: {text}") and not err and all(text.encode() in x and b"the first one" in x for x in now_.values()), (out, err, now_))
             was_ = full(); rc, out, err = used(f, 0, f"held {n} to the end"); now_ = full(); there = f"held {n} to the end".encode() in now_["note"]
             ok(P + f"the {n} in use all the time: the answer says what was written", (out.startswith("Nothing changed: ") and now_ == was_ if n != "log" else out.startswith("The notes were changed, but the save did not finish") and there) and not (SI_ / "note.lock").exists() and not list(SI_.glob("write.tmp*")), (out, err, there, now_ == was_))
-        (SI_ / "settings.md").write_bytes(b"mode: ask\n"); ask_ = f"$h = [IO.File]::Open({q(str(SI_ / 'settings.md'))}, 'Open', 'Read', 'None'); " + f"$s = [IO.File]::ReadAllText({q(str(plug / 'hooks/win/secret-guard.ps1'))}); Invoke-Expression ([regex]::Match($s, '(?ms)^function Test-Ask .*?^}}').Value); Test-Ask; $h.Close(); Test-Ask"
+        (SI_ / "settings.md").write_bytes(b"mode: ask\n"); ask_ = f"$h = [IO.File]::Open({q(str(SI_ / 'settings.md'))}, 'Open', 'Read', 'None'); " + f"$s = [IO.File]::ReadAllText({q(str(plug / 'hooks/win/secret-guard.ps1'))}); Invoke-Expression ([regex]::Match([IO.File]::ReadAllText({q(str(plug / 'hooks/win/find-secret.ps1'))}), '(?ms)^function Get-ConfFolders .*?^}}').Value); Invoke-Expression ([regex]::Match($s, '(?ms)^function Test-Ask .*?^}}').Value); Test-Ask; $h.Close(); Test-Ask"
         rc, out, err = tool(sh, ask_, env, proj); (SI_ / "settings.md").write_bytes(b"mode: auto\n"); ok(P + "settings in use count as ask mode", out.split() == ["True", "True"] and not err, (out, err))
         # the lock is given back and taken by a third session just when its age is looked at: it is no old one
         lock_ = f"$SI = {q((t / 'lock').as_posix())}; $RULES = $SI; [void][IO.Directory]::CreateDirectory($SI); $s = [IO.File]::ReadAllText({q(str(plug / 'hooks/win/si.ps1'))}); foreach ($f in 'When-Free', 'Lock-Notes', 'Next-Turn', 'Unlock-Notes') {{ $v = [regex]::Match($s, \"(?ms)^function $f\\b.*?^}}\").Value%s; if ($v) {{ Invoke-Expression $v }} }}; "
