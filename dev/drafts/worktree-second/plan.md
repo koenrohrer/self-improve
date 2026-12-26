@@ -66,6 +66,26 @@ It passes when all of these hold for every system, shell and seed.
 - If 3 or 11 fails and all others hold, the count says nothing: the change is not released by it, and not dropped by it either. What then happens is asked before anything runs again.
 - It is judged once. A job that GitHub ends for a reason of its own is run again with the same seed; nothing else is repeated.
 
+## Result, 2026-12-26: passed
+
+Runs 51904021453 (the count, 24 of 24 jobs) and 51904021441 (the script checks, 18 of 18), both on d758c024. Judged once; no job was run again. Every condition and every single pair is in `count.txt`; the log of a job on GitHub has the rest.
+
+- **No line lost.** In 330 random series the change lost none and moved none without a word. 0.2.138 without the repairs of 328 lost some in every shell: in all 240 series on macOS and Linux, all 30 in Git Bash, 25 of 30 in PowerShell 5.1 and 23 of
+  30 in PowerShell 7.
+- **Rules and notes in the real Claude Code** (2.1.358, with a stand-in for the model): conditions 1 to 9 held in every shell, with both seeds.
+- **The time of a sync** (condition 10, at most 1.10), and the check of the measurement (condition 11), as medians for the three seeds:
+
+| | Windows | macOS | Linux |
+|---|---|---|---|
+| the change against the version without it | 1.005, 1.021, 1.008 | 1.011, 0.982, 0.994 | 1.010, 1.004, 1.001 |
+| the change against itself | 0.999, 0.996, 0.993 | 0.981, 1.000, 1.009 | 1.006, 1.001, 0.994 |
+| the change, 20% slower on purpose, against itself | 1.163, 1.163, 1.156 | not run | 1.169, 1.173, 1.170 |
+
+- The time of a save, removal or undo: 0.979 to 1.011.
+
+This is the second attempt at what failed in 332, which stays recorded as failed. What was changed in between is the way a sync is timed, not the change, and not the limit. The change can go into the version after 0.2.138; its patches are
+`../worktree-agents/variant.patch` and `checks.patch`. They were counted on 0.2.138, so on a later join the script checks have to run again.
+
 ## Not tested
 
 What the plan of 332 names: an interactive session, whether Claude Code removes a clean worktree at exit, what a model makes of the new sentence, other versions of Claude Code, and a user's own Windows computer. Row 102 stays open.
