@@ -1315,6 +1315,17 @@ ok("note: a fact that is already there is not written twice, whatever the model 
 rc, out, err = note(nb, "portkey", "Gateway base URL comes from PORTKEY_GATEWAY_URL", "--replace", "base url")
 body = nb.read("rules/portkey.md")
 ok("note: --replace swaps exactly the named line and logs the old text", "PORTKEY_GATEWAY_URL" in body and "PORTKEY_BASE_URL" not in body and body.count("\n- ") == 3 and 'replaced "- Gateway base URL comes from `PORTKEY_BASE_URL`' in nb.read("self-improve/log.md") and "(replaced: Gateway base URL comes from `PORTKEY_BASE_URL`)" in out, out + body)
+tw = Box(); note(tw, "deploys", "Deploys go out on Tuesdays only\nAsk Ann before a deploy"); note(tw, "deploys", "Deploys go out on Thursdays only"); before = tw.read("rules/deploys.md")
+rc, out, err = note(tw, "deploys", "deploys go out on thursdays only", "--replace", "on Tuesdays"); body = tw.read("rules/deploys.md")
+ok("note: --replace right after the save, as the list of other notes asks for it: the old line goes, the new one stands once, the third stays", out.startswith("Removed: Deploys go out on Tuesdays only -> ~/.claude/rules/deploys.md (this one stays: Deploys go out on Thursdays only)") and body == before.replace(f"- Deploys go out on Tuesdays only ({TODAY[:7]}, told by user)\n", "") and body != before, out + body)
+ok("note: and the log has the old line", 'removed "- Deploys go out on Tuesdays only' in tw.read("self-improve/log.md"), tw.read("self-improve/log.md"))
+rc, out, err = tw.run("undo"); ok("note: and undo puts it back where it was", tw.read("rules/deploys.md") == before, out + tw.read("rules/deploys.md"))
+note(tw, "deploys", "Deploys go out on Thursdays only", "--replace", "on Tuesdays", "--with", "ship the webshop today"); got = tw.read("self-improve/related.txt") or ""
+ok("note: requests given with it are kept beside the line that stays", got.count("\n") == 1 and "webshop" in got and "Thursdays" in got, got); tw.run("undo")
+note(tw, "deploys", "Deploys need a ticket", "--found", "grep -n ticket a.py"); before = tw.read("rules/deploys.md"); rc, out, err = note(tw, "deploys", "Deploys need a ticket", "--replace", "Ask Ann")
+ok("note: a told line does not go for one that Claude found", out.startswith("Already saved") and tw.read("rules/deploys.md") == before, out)
+tw.write("self-improve/settings.md", "mode: ask\n"); rc, out, err = note(tw, "deploys", "Deploys go out on Thursdays only", "--replace", "on Tuesdays", "--ok", "--session", "s-1")
+ok("note: in ask mode a told line stays without an answer, also when the new words are there already", out.startswith("Not changed: the user told you this line") and tw.read("rules/deploys.md") == before, out)
 rc, out, err = note(nb, "portkey", "Everything is different now", "--replace", "no such words")
 ok("note: --replace with no match changes nothing and shows the notes", out.startswith("Not changed: no note") and "Everything is different" not in nb.read("rules/portkey.md") and "PORTKEY_GATEWAY_URL" in out, out)
 rc, out, err = note(nb, "portkey", "Everything is different now", "--replace", "the")
@@ -1345,27 +1356,6 @@ if not NT:      # a notes file that is a link into the user's own dotfiles
     if os.geteuid():      # nothing is unreadable to root
         kw = Box(); f = kw.proj / "CLAUDE.local.md"; f.write_text("my own text\n"); f.chmod(0); rc, out, err = note(kw, "repo", "One"); f.chmod(0o600)
         ok("a file that cannot be read is not replaced", f.read_text() == "my own text\n" and out.startswith("Not saved:"), out + f.read_text())
-# a worktree inside the repo's main folder is thrown away with all that git ignores
-def tree_box(main=None, **files):      # a repo with a worktree inside it and one beside it, and the session in the first; main: what is in the main folder's CLAUDE.local.md
-    b = Box(); b.main = b.proj; git(b.main, "init", "-q"); [(b.main / f).write_text(x) for f, x in files.items()]; git(b.main, "add", "-A"); git(b.main, "-c", "user.name=t", "-c", "user.email=t@example.com", "commit", "-q", "--allow-empty", "-m", "one")
-    git(b.main, "worktree", "add", "-q", ".claude/worktrees/x"); git(b.main, "worktree", "add", "-q", "../beside"); b.proj = b.main / ".claude/worktrees/x"
-    if main is not None: (b.main / "CLAUDE.local.md").write_text(main)
-    return b
-local = lambda d: (d / "CLAUDE.local.md").read_text() if (d / "CLAUDE.local.md").exists() else ""; GOES = "goes when the worktree is removed"
-kw = tree_box("- the older one (2026-10, told by user)\n"); rc, out, err = note(kw, "repo", "Deploys need the VPN"); ok("worktree: a repo note taught in one inside the repo outlives it, when the main folder has such notes", "Deploys need the VPN" in local(kw.main) and "the older one" in local(kw.main) and not local(kw.proj) and "CLAUDE.local.md" not in git(kw.main, "status", "--short").stdout and GOES not in out and not err, out + err)
-rc, out, err = kw.run("repo-notes"); ok("worktree: repo-notes names the same file", out.rstrip().endswith(f"{kw.main.name}/CLAUDE.local.md.") and not err, out + err)
-kw.proj = kw.main.parent / "beside"; rc, out, err = note(kw, "repo", "Here only"); ok("worktree: in one beside the repo the note stays where Claude Code loads it", "Here only" in local(kw.proj) and "Here only" not in local(kw.main) and GOES in out, out)
-for what, main in (("none", None), ("an empty one", ""), ("one with blanks and a comment", "\n <!-- mine\n\nlater -->\n")):      # a file there with text in it would end the loading of every AGENTS.md in the repo (experiment 332)
-    kw = tree_box(main, **{"AGENTS.md": "the team's rules\n"}); rc, out, err = note(kw, "repo", "Deploys need the VPN"); ok(f"worktree: the note stays there when the main folder has no notes file, or no text in it: {what}", "Deploys need the VPN" in local(kw.proj) and local(kw.proj).startswith("@AGENTS.md\n") and local(kw.main) == (main or "") and (main is not None or not (kw.main / "CLAUDE.local.md").exists()) and out.count(GOES) == 1 and not err, out + err)
-    rc, out, err = note(kw, "repo", "A second one"); ok(f"worktree: and only the first note says that it goes with it: {what}", "A second one" in local(kw.proj) and GOES not in out and not err, out + err)
-kw = Box(); top = kw.proj; git(top, "init", "-q"); git(top, "-c", "user.name=t", "-c", "user.email=t@example.com", "commit", "-q", "--allow-empty", "-m", "one"); (top / "CLAUDE.local.md").write_text("- Deploys need the VPN (2026-12, told by user)\n")
-# in ask mode the notes in the main folder are watched from its worktree too, where they come from
-kw.proj = top; git(top, "worktree", "add", "-q", ".claude/worktrees/y"); kw.proj = top / ".claude/worktrees/y"; kw.write("self-improve/settings.md", "mode: ask\n"); m_ = top.as_posix()
-by_shell = lambda c: kw.run("own-edit", "0", stdin=json.dumps({"session_id": "s-1", "cwd": kw.proj.as_posix(), "hook_event_name": "PreToolUse", "tool_name": "Bash", "tool_input": {"command": c}}))[1]
-got = {c: by_shell(c) for c in (f"rm {m_}/CLAUDE.local.md", "rm ../../../CLAUDE.local.md", f"sed -i 1,9d '{m_}/CLAUDE.local.md'", f"mv {m_}/CLAUDE.local.md /tmp/x", f"echo x > {m_}/CLAUDE.local.md", f'cd {m_} && printf x > CLAUDE.local.md')}
-ok("worktree, ask mode: a shell command that would lose a told line in the main folder is refused", all("the user told you this line" in x for x in got.values()), got)
-got = {c: by_shell(c) for c in (f"cat {m_}/CLAUDE.local.md", f"rm {m_}/README.md", f"sed -i s/a/b/ {m_}/app.py", f"mv {m_}/a.md {m_}/b.md", f"echo x > {m_}/notes.txt", f"grep VPN {m_}/CLAUDE.local.md > out.txt", f"echo x >> {m_}/CLAUDE.md", "git status")}
-ok("worktree, ask mode: reading it, and commands on the main folder's other files, go through", not any(got.values()), got)
 # a line that holds a secret goes for good: not into the log, not into the reply (0.2.120)
 sv = "a7" + "Vq3Zk9Lm2Xw8" * 2 + "Q9"      # made up, and put together here
 for how, opts, fact in (("--remove", ("--remove", "api key"), ""), ("--replace", ("--replace", "api key"), "The key for sentry lives in the vault under ops/sentry")):

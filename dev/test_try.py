@@ -235,6 +235,14 @@ if not NT and not Path("/.dockerenv").exists():      # the whole way, on a Mac w
         b = Box(mode).ran(*RUN).draft(GOOD); plug = b.root / "plug"; shutil.copytree(SI.parent.parent, plug); f = plug / "hooks/lib/try.sh"; f.write_bytes(f.read_bytes().replace(b"/usr/bin/sandbox-exec", b"/none/sandbox-exec").replace(b"command -v bwrap", b"command -v no-bwrap")); e = {"si": plug / "hooks/si.sh", "env": {"OSTYPE": "linux-gnu", "CLAUDE_PLUGIN_ROOT": plug.as_posix()}}
         o = [b.run(*W, **e)] + ([b.run(*W, "--ok", **e)] if mode == "ask" else []); b.draft(GOOD, name="again"); o.append(b.run(*W, name="again", **e)); ok(f"{mode} mode: said once, not again for the next skill", ["without a sandbox" in x for x in o] == [True] + [False] * (len(o) - 1) and all("without a sandbox" not in b.kept(n) for n in ("release", "again")), "\n".join(o) + b.err)
     last = b; b = Box().ran(*RUN).draft(["Push: `git push origin main`"]); o = b.run(*W, **e); ok("nor when no step was run", o.startswith("Saved:") and "without a sandbox" not in o, o)      # last: the plugin that E names lies in its folder, which goes with it
+# -- a job that is stopped on Windows while it starts other programs
+if NT:
+    HALF = '. "$0"; for i in 1 2 3 4 5 6; do set -m; ( while :; do ( : ); done ) > /dev/null 2>&1 & p=$!; set +m; sleep 0.5; win_stop "$p"; wait "$p"; echo "$i"; done'
+    with tempfile.TemporaryFile() as f:      # a file and no pipe: what is left behind would keep a pipe open
+        try: subprocess.run([BASH, "-c", HALF, (SI.parent / "lib/stop.sh").as_posix()], stdin=subprocess.DEVNULL, stdout=f, stderr=subprocess.DEVNULL, timeout=90)
+        except subprocess.TimeoutExpired: f.write(b" and no more after 90 seconds")
+        f.seek(0); o = f.read().decode()
+    ok("a job that is stopped while it starts a program is not waited for: no half-started one is left", o.split() == list("123456"), o)
 bad = [r for r in results if not r[1]]
 for name, good, detail in bad: print("FAIL", name, "\n    ", detail.strip()[:900])
 print(f"{len(results) - len(bad)}/{len(results)} passed"); sys.exit(1 if bad else 0)
