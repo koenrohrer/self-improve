@@ -39,7 +39,7 @@ Six scripts: three pairs of repos of experiment 348 (databases, workers, runbook
 
 **The arm without the repair stops after Monday.** The comparison is about the skill itself, and that is finished then. What the repaired one does later has limits of its own. This saves 24 sessions.
 
-**Who writes the rules:** somebody who did not write the repair and has not read `variant.patch`, as `rules.py`, in the format at the top of `kits.py`. The writer of the repair does not read them before the count. The rules of 348 are known by now and can't be used. No readers are needed: each rule says its reach in words that `world.py check` looks for.
+**Who writes the rules:** somebody who did not write the repair and has not read `variant.patch`, as `rules.py`, in the format at the top of `kits.py`. The writer of the repair does not read them before the count. The rules of 348 are known by now and can't be used. No readers are needed: each rule says its reach in words that `world.py check` looks for. Done on 2026-12-26 by a fresh agent of the type `stand-in`, which got the made-up repos, the tasks, the format and an example, and was told neither what is tested nor that there is a repair. The writer of the repair has checked the file by script only: 24 rules, no value twice or taken from the example, none names a repo. Its writer says that most patterns look for the value anywhere in the file, not for its place.
 
 ## Counting
 
@@ -89,7 +89,7 @@ A world that breaks for a technical reason starts again (`world.py again`). More
 
 ## Rehearsal
 
-`try.py --released DIR --repaired DIR` plays all 24 worlds with written answers, through the plugin's real hooks and its real command for notes, then spoils them one way at a time. On 2026-12-26, with 0.2.138 and the rules of `trial.py`: `ALL OK`. Each limit lets the last good number through and stops the next one. Fourteen ways to name the repo, or not to, are told apart. The skill is listed in the second repo, and the notes for the first repo load in the first one only.
+`try.py --released DIR --repaired DIR` plays all 24 worlds with written answers, through the plugin's real hooks and its real command for notes, then spoils them one way at a time. On 2026-12-26, with 0.2.138: `ALL OK` with the rules of `trial.py` and with the counted ones. Each limit lets the last good number through and stops the next one. Fourteen ways to name the repo, or not to, are told apart. The skill is listed in the second repo, and the notes for the first repo load in the first one only.
 
 **What it cannot show is whether the repair works.** It is a changed text for a model, and only sessions can answer that.
 
