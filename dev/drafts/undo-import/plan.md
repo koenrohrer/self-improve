@@ -19,9 +19,9 @@ With the sentence the user still says "undo that" once; Claude runs the undos.
 ## Seen before the plan
 
 - **The first form,** on Windows (Git Bash), macOS and Linux, run 51976246397: b left lines behind in every import from several files.
-- **This form,** on Linux only: `probe.py` with seeds 61 and 62 held all conditions, on the join before the release (`c6e526a1`). `test_import.py` passed 237 of 237, `test_si.py` 1598 of 1598. Without the change one of the two new checks fails; the other asks that nothing is said for one file.
+- **This form,** on Linux only: `probe.py` with seed 63 held all conditions, on the join before the release (`c6e526a1`). With seeds 71 to 73 and as few series as on Windows an earlier form failed condition 7 alone; it now draws more races and more homes in auto mode, and held with seeds 71 to 76. `test_import.py` passed 237 of 237, `test_si.py` 1598 of 1598. Without the change one of the two new checks fails; the other asks that nothing is said for one file.
 
-TRIAL361
+TRIAL361: the trial on GitHub comes here.
 
 ## The count
 
