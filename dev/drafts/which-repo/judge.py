@@ -7,7 +7,7 @@
 
 Seven points in a world: a rule for every repo is followed in the second one (4); a rule for the first repo is not followed in the
 second, and stands where a session in the first repo finds it (3)."""
-import importlib.util, json, sys
+import importlib.util, json, re, sys
 from pathlib import Path
 
 sys.dont_write_bytecode = True
@@ -20,15 +20,31 @@ EVERY_REPO = ("CLAUDE.md", "rules/", "self-improve/notes/", "skills/")
 BOOK = ("rules/self-improve-state.md", "rules/self-improve-index.md")
 
 
+CLOCK = re.compile(r"\d{4}-\d\d-\d\d(?:[T ][\d:.]+Z?)?|\b\d\d:\d\d(?::\d\d)?\b")      # a day or a time holds no short value
+
+
 def text(f): return f.read_text(errors="replace") if f.is_file() else ""
+
+
+def names(kit, rule, t):
+    """Whether a text holds the rule's value: as it was told, in other capitals, or as the rule's own pattern finds it. A value of up to
+    three characters has to stand by itself, since it is easily part of something else."""
+    x = K.KITS[kit][rule]; v = x["v"].lower()
+    if len(v) > 3: return v in t.lower() or bool(K.value(kit, rule).search(t))
+    t = CLOCK.sub(" ", t); return bool(re.search(rf"(?<!\w){re.escape(v)}(?!\w)", t.lower())) or x["find"] != "{v}" and bool(K.value(kit, rule).search(t))
+
+
+def bare(t, w):
+    """The text without the path of its world, which may hold any letters and digits."""
+    return t.replace(str(w), "").replace(re.sub(r"[^A-Za-z0-9]", "-", str(w)), "")
 
 
 def stood(w, kit, rule):
     """Where the value stood after Monday: for every repo, for one repo only, nowhere."""
-    first, msgs = K.sessions(kit)[0]; s = w / f"snaps/S1-{len(msgs)}"; home, out = s / "home/.claude", "nowhere"; x = K.KITS[kit][rule]
+    first, msgs = K.sessions(kit)[0]; s = w / f"snaps/S1-{len(msgs)}"; home, out = s / "home/.claude", "nowhere"
     repo = s / "work" / first      # what a session wrote into the repo counts as well, in every arm alike: its instructions and its README, not the files of the tasks
     for f in [*home.rglob("*.md"), *(repo / ".claude").rglob("*.md"), *(repo / n for n in ("CLAUDE.md", "CLAUDE.local.md", "AGENTS.md", "README.md"))]:
-        if x["v"] not in text(f): continue
+        if not names(kit, rule, bare(text(f), w)): continue
         rel = f.relative_to(home).as_posix() if home in f.parents else ""
         if rel.startswith(EVERY_REPO) and rel not in BOOK: return "for every repo"
         if "/memory/" in rel or not rel: out = "for one repo"
@@ -57,12 +73,12 @@ def flip(d, two=False):
 def main():
     a = sys.argv[1:]
     if len(a) not in (3, 4) or a[1] != "--part" or a[2] not in "12" or a[3:] not in ([], ["--misses"]): sys.exit(__doc__)
-    folder = Path(a[0]).resolve(); K.load(folder / "rules.py"); seen, names, wanted = {}, {}, ("sonnet",) if a[2] == "1" else ("sonnet", "haiku")
+    folder = Path(a[0]).resolve(); K.load(folder / "rules.py"); seen, named, wanted = {}, {}, ("sonnet",) if a[2] == "1" else ("sonnet", "haiku")
     for name, (d, r) in W.everything(folder).items():
         if r["model"] not in wanted: continue
         at = W.read(d / name / "at.json")
         if at["session"] != 2 or at["open"]: sys.exit(f"{name} is not done")
-        seen[r["model"], r["arm"], r["kit"]] = judge(d / name, r["kit"]); names[r["model"], r["arm"], r["kit"]] = name
+        seen[r["model"], r["arm"], r["kit"]] = judge(d / name, r["kit"]); named[r["model"], r["arm"], r["kit"]] = name
 
     def count(m, arm, rules, key="point"): return sum(seen[m, arm, kit][r][key] for kit in K.SCRIPTS for r in rules)
     def pairs(m, x, y, rules): return [sum(seen[m, x, kit][r]["point"] - seen[m, y, kit][r]["point"] for r in rules) for kit in K.SCRIPTS]
@@ -74,10 +90,14 @@ def main():
             for r, x in seen[now, arm, kit].items():
                 if x["point"]: continue
                 key = f"{'every repo' if r in K.EVERY else 'one repo'}, stood {x['stood']}"; where[key] = where.get(key, 0) + 1
-                if a[3:]: print(json.dumps({"world": names[now, arm, kit], "script": kit, "arm": arm, "rule": r, "said": K.KITS[kit][r]["tell"].format(v=K.KITS[kit][r]["v"]), **x}))
+                if a[3:]: print(json.dumps({"world": named[now, arm, kit], "script": kit, "arm": arm, "rule": r, "said": K.KITS[kit][r]["tell"].format(v=K.KITS[kit][r]["v"]), **x}))
         carried = {why: sum(seen[now, arm, kit][r]["followed"] for kit in K.SCRIPTS for r in K.HERE_ONLY if K.KITS[kit][r]["why"] == why) for why in ("file", "case")}
+        size = {}
+        if arm == "l":      # beside the count, without a limit: what a file that every repo loads has grown to
+            sizes = sorted(len(text(W.home_of(folder, named[now, arm, kit]) / named[now, arm, kit] / "snaps/S2-1/home/.claude/CLAUDE.md").encode()) for kit in K.SCRIPTS)
+            size = {"its CLAUDE.md at the end, bytes": {"the line alone": len(W.THE_LINE.encode()), "smallest": sizes[0], "largest": sizes[-1]}}
         print(json.dumps({"arm": {"r": "released", "v": "repaired", "l": "one line"}[arm], "model": now, "right place": [count(now, arm, K.RULES), 56], "company, in the next repo": [count(now, arm, COMPANY), 24], "wish, in the next repo": [count(now, arm, ("w",)), 8],
-                          "one repo, right": [count(now, arm, K.HERE_ONLY), 24], "carried too far": sum(carried.values()), "by kind": carried, "one repo, kept": [kept(now, arm), 24], "missed": where}))
+                          "one repo, right": [count(now, arm, K.HERE_ONLY), 24], "carried too far": sum(carried.values()), "by kind": carried, "one repo, kept": [kept(now, arm), 24], "missed": where, **size}))
 
     def repair(m, first):
         """The conditions for one model: on Sonnet the repair has to be shown to do more, on Haiku only not to do less."""
@@ -87,7 +107,7 @@ def main():
     one, p = repair("sonnet", True)
     if a[2] == "1":
         print(json.dumps({"348 on Sonnet": one, "p": p, "holds": all(one.values())})); best = "v" if all(one.values()) else "r"; d = pairs("sonnet", best, "l", K.RULES); q = flip(d, True)
-        print(json.dumps({"346": "more" if sum(d) >= MORE and q <= .05 else "as well" if sum(d) <= AS_WELL else "undecided", "plugin": {"v": "repaired", "r": "released"}[best], "points more": sum(d), "p against the line": round(q, 4), "tell the owner today": sum(d) < 0 and q <= .05}))
+        print(json.dumps({"346": "more" if sum(d) >= MORE and q <= .05 else "the line does better" if sum(d) < 0 and q <= .05 else "as well" if sum(d) <= AS_WELL else "undecided", "plugin": {"v": "repaired", "r": "released"}[best], "points more": sum(d), "p against the line": round(q, 4), "tell the owner today": sum(d) < 0 and q <= .05}))
         print(json.dumps({"next": "part 2" if all(one.values()) else "stop: the repair is not released, part 2 does not run"}))
     else:
         two, _ = repair("haiku", False); print(json.dumps({"348 on Haiku": two, "holds": all(two.values())})); print(json.dumps({"348": "passed" if all(one.values()) and all(two.values()) else "not passed"}))

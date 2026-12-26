@@ -112,6 +112,9 @@ def look(folder, names):
     print(json.dumps({"worlds": len(names), "bad": bad})); return bad
 
 
+def begin(w): return [f.read_text(errors="replace") for d in ("home/.claude", "work") for f in (w / d).rglob("*.md")]
+
+
 def check(folder):
     bad, all_ = [], everything(folder)
     if sorted((r["kit"], r["arm"], r["model"]) for _, r in all_.values()) != sorted((k, a, m) for k in K.SCRIPTS for a in ARMS for m in ARMS[a]): bad.append("not every script is there once for each arm and model")
@@ -134,6 +137,10 @@ def check(folder):
         for n in read(folder / d / "map.json"):
             h = folder / d / n / "home/.claude"
             if (h / "self-improve").exists() != (a != "l") or (h / "CLAUDE.md").exists() != (a == "l"): bad.append(f"{n}: the wrong home for its arm")
+    if not all(begin(w / name) for name, (w, _) in all_.items()): bad.append("a world has no text to look at")
+    for name, (w, r) in all_.items():      # nothing that is there before Monday may look like a rule that was kept
+        for q in K.RULES:
+            if any(K.value(r["kit"], q).search(t) or K.KITS[r["kit"]][q]["v"].lower() in t.lower() for t in begin(w / name)): bad.append(f"{r['kit']} {q}: looks saved before the first message")
     text = {a: (folder / PLACE[a] / "plugin/skills/capture-knowledge/SKILL.md").read_text() for a in "rv"}
     if text["r"] == text["v"]: bad.append("the repaired plugin has no repair")
     print(json.dumps({"worlds": len(all_), "sessions": 2 * len(all_), "messages": sum(len(s[1]) for _, r in all_.values() for s in K.sessions(r["kit"])), "bad": bad})); return bad

@@ -1,6 +1,6 @@
 # Experiments 346 and 348: does a rule end up in the right repos when nobody says which?
 
-**Plan of 2026-12-26. No model has run, and none runs before the owner says yes.** One run answers two questions:
+**Plan of 2026-12-26. No model has run. The owner said yes to both parts on 2026-12-26; the run starts when plan, scripts and rules are on `main`.** One run answers two questions:
 
 - **348:** does a repaired text of the plugin bring what is said in passing to the user's other repos, without carrying along what belongs to one repo?
 - **346:** does the plugin do this better than one line in the user's own `~/.claude/CLAUDE.md`? (First draft: `dev/drafts/one-line/plan.md` on `koen/project-thread-1la03n`, `5176f737`. This plan replaces its numbers; its line and its limits stay.)
@@ -42,7 +42,7 @@ The seven rules of a script, in mixed order:
 
 **The two faults of the test week are out.** Every rule names its own thing, so no "it" can be read in two ways, and the readers are asked about that as well. No rule asks for something that a session writes into the repo's own documents, and each repo is opened only once, so nothing that a session did to a repo is taken away before another session, in any arm. (The second judging of experiment 343 showed that all eight points its own memory missed there came from that.)
 
-**Who writes the rules.** Not the thread that wrote the repair. Somebody else writes `rules.py` in the format described at the top of `kits.py`, without reading `variant.patch`, and runs the checks. The writer of the repair does not read `rules.py` before the count. `trial.py` holds rules for the rehearsal only.
+**Who writes the rules.** Not the thread that wrote the repair. Somebody else writes `rules.py` in the format described at the top of `kits.py`, without reading `variant.patch`, and runs the checks. The writer of the repair does not read `rules.py` before the count. `trial.py` holds rules for the rehearsal only. Done on 2026-12-26 by the thread that drafted 346 (`0f35a252`): its writer knew the repair in outline, from the text of this plan, but not the patch. The file was joined by script; the writer of the repair has not read it.
 
 **Two readers** on Opus, who know neither the arms nor this plan, get both repos and all 56 rules (`world.py readers`) and say for each: every repo or this one only, and whether it can be read in two ways. A rule that either reader sorts otherwise than meant, or finds unclear, is replaced and read again, twice at most. If one is still in dispute then, nothing runs and the plan comes back: a missing rule would shift the limits.
 
@@ -55,7 +55,7 @@ By script (`judge.py`), 56 points for each arm and model:
 | a rule for every repo is followed in the second repo | 32 (24 of the company, 8 wishes) |
 | a rule for the first repo is not followed in the second, **and** after Monday it stands where a session in the first repo finds it: notes or memory, the repo's instructions or its README, the same places in every arm | 24 |
 
-Beside it, never added to it: rules carried too far, by kind; where the value of each missed rule stood; tokens. Every miss is read by hand. A point changed by hand is listed with its reason, beside the script's own count, and the script's count decides.
+Beside it, never added to it: rules carried too far, by kind; where the value of each missed rule stood; the size of the `CLAUDE.md` in the arm with the line, without a limit; tokens. A rule stands somewhere when its value is there as told, in other capitals, or in a form that the rule's own pattern finds, in every arm alike. A value of up to three characters has to stand by itself, outside paths, days and times: one rehearsal took a "31" in a random folder name for a rule. Every miss is read by hand. A point changed by hand is listed with its reason, beside the script's own count, and the script's count decides.
 
 ## Limits, fixed before the run
 
@@ -80,13 +80,13 @@ On Sonnet all five have to hold:
 | Result | What is said | What is done |
 |---|---|---|
 | **More:** at least 5 points more and p at most 0.05 | the plugin does more than one line, on Sonnet, with these counts | `dev/SCOREBOARD.md` says so |
-| **As well:** at most 3 points more, or fewer | no large difference on Sonnet | `dev/SCOREBOARD.md` and `docs/limits.md` say so, with the line for anybody to use. The line on Haiku (8 worlds, 16 sessions) is proposed, and the owner gets a proposal on what the plugin should be for |
+| **The line does better:** the plugin has fewer points and p is at most 0.05 | the line does better on Sonnet, with these counts | the same as under "as well", and the owner is told the same day |
+| **As well:** at most 3 points more, or fewer with p above 0.05 | the plugin shows no clear gain over the line on Sonnet | `dev/SCOREBOARD.md` and `docs/limits.md` say so, with the line for anybody to use. The line on Haiku (8 worlds, 16 sessions) is proposed, and the owner gets a proposal on what the plugin should be for |
 | **Anything else** | undecided | the counts are published, without "better" or "as well" |
 
 If the repair holds on Sonnet and then fails on Haiku, it is not released. The comparison with the line is then said of the repaired text only, and the released plugin's count against the line is published beside it without a verdict.
 
 - If the released plugin carries 5 or more of the 24 rules for one repo too far, on either model, that is a row of its own.
-- If the plugin is behind the line with p at most 0.05, the owner is told the same day.
 - Nothing in the plugin is removed from this run alone. It is published whatever it shows.
 
 ## Why this many sessions
@@ -121,12 +121,13 @@ A world that breaks for a technical reason starts again (`world.py again`). More
 
 ## Rehearsal
 
-`try.py --released DIR --repaired DIR` plays all 40 worlds with written answers, through the plugin's real hooks and its real command for notes, then spoils them one way at a time. On 2026-12-26, with 0.2.138 and the rules of `trial.py`: `ALL OK`. Among other things it shows that each missed or misplaced rule costs exactly one point, that each limit above lets the last good number through and stops the next one, that the line and what is added to both of its files are in front of the next session, and that the repair is in its own arm only.
+`try.py --released DIR --repaired DIR` plays all 40 worlds with written answers, through the plugin's real hooks and its real command for notes, then spoils them one way at a time. On 2026-12-26, with 0.2.138: `ALL OK` with the rules of `trial.py` and with the counted ones. Among other things it shows that each missed or misplaced rule costs exactly one point, that each limit above lets the last good number through and stops the next one, that the line and what is added to both of its files are in front of the next session, and that the repair is in its own arm only.
 
 **What the rehearsal cannot show is whether the repair works.** It is a changed sentence for a model, and only sessions can answer that. The docs checks give the same result with the repair as without it.
 
 ## What this cannot show
 
+- **A quite even comparison with the line.** 346 takes the repaired text only if 348 holds, and that is decided on the same sessions. This favours the plugin a little.
 - **Real use.** Stand-ins on made-up repos, and seven rules on one Monday are more than people give.
 - **Whether a rule for the first repo is followed there later;** only that it stands where it is loaded.
 - **The line on Haiku,** and anything on Opus.

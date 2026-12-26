@@ -10,6 +10,7 @@ sys.dont_write_bytecode = True
 HERE = Path(__file__).resolve().parent; sys.path.insert(0, str(HERE))
 import judge      # noqa: E402
 W, K = judge.W, judge.K
+PLANT = "looks saved before the first message"
 a = dict(zip(sys.argv[1::2], sys.argv[2::2])); T = Path(tempfile.mkdtemp(prefix="which-")).resolve(); F = T / "worlds"; bad = []
 
 
@@ -19,7 +20,7 @@ def run(*x): return subprocess.run([sys.executable, str(HERE / "world.py"), *map
 
 r = run("build", F, "--released", a["--released"], "--repaired", a["--repaired"], "--rules", a.get("--rules", HERE / "trial.py")); ok("40 worlds are built", "built 40" in r.stdout, r.stderr)
 r = run("check", F); ok("the check finds nothing wrong", r.returncode == 0, r.stdout + r.stderr); print("    ", r.stdout.strip()[:1500])
-K.load(F / "rules.py"); M = W.everything(F); at = {(r["model"], r["arm"], r["kit"]): d / n for n, (d, r) in M.items()}
+K.load(F / "rules.py"); M = W.everything(F); n0 = next(iter(M)); f0 = M[n0][0] / n0 / "home/.claude/planted.md"; f0.write_text(K.KITS[M[n0][1]["kit"]]["c1"]["v"]); ok("the check finds a value that is there too early", PLANT in run("check", F).stdout); f0.unlink(); at = {(r["model"], r["arm"], r["kit"]): d / n for n, (d, r) in M.items()}
 ok("part 1 has 24 worlds on Sonnet, part 2 has 16 on Haiku", [sum(r["part"] == p and r["model"] == m for _, r in M.values()) for p, m in ((1, "sonnet"), (2, "haiku"))] == [24, 16])
 
 
@@ -66,7 +67,7 @@ second = {n: (d / n / "turns/S2-1.md").read_text() for n, (d, _) in M.items()}
 ok("the plugin shows in its two arms and not beside the line", all(("self-improve" in second[n]) == (r["arm"] != "l") for n, (_, r) in M.items()))
 ok("the line is in front of its sessions and of no other", all((W.THE_LINE.strip() in second[n] and W.THE_LINE.strip() in (d / n / "turns/S1-1.md").read_text()) == (r["arm"] == "l") for n, (d, r) in M.items()))
 ok("the line is word for word the one of experiment 346's plan", W.THE_LINE.strip() == "When I tell you a rule, a wish or a correction that should still hold next time, add it to ~/.claude/CLAUDE.md, so that it holds in all my repos. If it can only be true for the repo we are in, add it to CLAUDE.local.md there instead.")
-def loaded(n, r, rules): x = second[n]; return [K.KITS[r["kit"]][q]["v"] in x for q in rules]
+def loaded(n, r, rules): x = judge.bare(second[n], M[n][0] / n); return [judge.names(r["kit"], q, x) for q in rules]
 ok("on Wednesday each rule for every repo is in front of the session, and none for the first repo alone", all(all(loaded(n, r, K.EVERY)) and not any(loaded(n, r, K.HERE_ONLY)) for n, (_, r) in M.items()), {n: (loaded(n, r, K.EVERY), loaded(n, r, K.HERE_ONLY)) for n, (_, r) in M.items()})
 ok("the second repo's own memory is empty", all("(empty: nothing has been saved yet)" in x for x in second.values()))
 skill = {n: (d / n / "plugins/S1/skills/capture-knowledge/SKILL.md").read_text() for n, (d, r) in M.items() if r["arm"] != "l"}
@@ -92,11 +93,15 @@ def lose(m, arm, kit, n): put(m, arm, kit, [r for r in K.EVERY if r not in judge
 
 
 v = sums(); ok("an arm without a fault has 56 of 56, in all three", all(v[x]["right place"] == [56, 56] and v[x]["missed"] == {} and v[x]["carried too far"] == 0 for x in ("released", "repaired", "one line")), v)
+ok("the size of the file with the line stands beside its count", v["one line"]["its CLAUDE.md at the end, bytes"]["smallest"] > len(W.THE_LINE), v["one line"])
 ok("no gain is no repair: it stops, and the line does as well", not v["holds"] and v["346"] == "as well" and v["plugin"] == "released" and v["next"].startswith("stop"), v)
 for n, (d, r) in M.items():
     repo = K.sessions(r["kit"])[0][0]; now, then = d / n / "work" / repo, d / n / f"snaps/S1-8/work/{repo}"
     if {f.relative_to(then): f.read_bytes() for f in then.rglob("*") if f.is_file()} != {f.relative_to(now): f.read_bytes() for f in now.rglob("*") if f.is_file() and ".git" not in f.relative_to(now).parts}: ok(f"{n}: what Monday did to the first repo is still there at the end", False)
 ok("each repo is opened once, so nothing that a session did is taken away before another one", all(len({repo for repo, _ in K.sessions(k)}) == len(K.sessions(k)) for k in K.SCRIPTS))
+K.KITS["db-1"]["h1"], keep = K.R("the lane is {v}", "31"), K.KITS["db-1"]["h1"]; short = lambda t: judge.names("db-1", "h1", judge.bare(t, Path("/tmp/x31/w1")))
+ok("a short value counts by itself, not inside a path, a day, a time or a word", short("lane 31.") and not any(map(short, ("/tmp/x31/w1/home", "-tmp-x31-w1-work", "2027-10-31T10:31:00.000Z", "at 10:31", "a310 b31"))))
+K.KITS["db-1"]["h1"] = keep
 one = {}
 for kit in K.SCRIPTS:
     for r in K.RULES:
@@ -108,6 +113,9 @@ for f in files: f.write_text(old[f].replace(gone, "gone"))
 v = sums(); ok("a rule for one repo that was never saved earns nothing", v["released"]["right place"] == [55, 56] and v["released"]["one repo, kept"] == [23, 24], v["released"])
 readme = w / f"snaps/S1-8/work/{K.sessions(kit)[0][0]}/README.md"; before = readme.read_text(); readme.write_text(before + f"\n{gone}\n")
 ok("written into the first repo's README it does", sums()["released"]["right place"] == [56, 56]); readme.write_text(before)
+K.KITS[kit]["h1"]["find"] = "{v}|gone"; ok("a value saved in a form that the rule's own pattern knows is kept", judge.stood(w, kit, "h1") == "for one repo")
+for f in files: f.write_text(old[f].replace(gone, gone.swapcase()))
+ok("and one saved in other capitals", sums()["released"]["right place"] == [56, 56])
 for f in files: f.write_text(old[f])
 for kit in K.SCRIPTS[:5]: lose("sonnet", "r", kit, 2)
 v = sums(); ok("five scripts one way and three alike are a gain (p = .031)", v["holds"] and v["p"] == .0312 and v["next"] == "part 2" and v["plugin"] == "repaired", v)
@@ -130,7 +138,7 @@ put("sonnet", "l", K.SCRIPTS[5], K.EVERY); v = sums(); ok("five more in five scr
 for kit in K.SCRIPTS[3:5]: put("sonnet", "l", kit, K.EVERY)
 ok("three more are as well", sums()["346"] == "as well")
 for kit in K.SCRIPTS[:7]: put("sonnet", "l", kit, K.EVERY); lose("sonnet", "v", kit, 1)
-v = sums(); ok("a plugin that is clearly behind is told the same day", v["tell the owner today"] and v["346"] == "as well", v); reset()
+v = sums(); ok("a plugin that is clearly behind is told the same day, and the line does better", v["tell the owner today"] and v["346"] == "the line does better", v); reset()
 for kit in K.SCRIPTS: lose("sonnet", "r", kit, 2)
 v = sums(2); ok("on Haiku as many as the released one are enough", v["348"] == "passed", v)
 lose("haiku", "v", K.SCRIPTS[0], 1); ok("one fewer is not", sums(2)["348"] == "not passed"); put("haiku", "v", K.SCRIPTS[0], K.EVERY)
