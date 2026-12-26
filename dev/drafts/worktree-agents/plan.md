@@ -59,3 +59,39 @@ with the same seed; nothing else is repeated.
 
 An interactive session, where Claude Code may ask whether files outside the folder may be loaded. Whether Claude Code removes a clean worktree at exit, which is read in its documentation. What a model makes of the new sentence.
 Other versions of Claude Code than 2.1.358, and a user's own Windows computer. Row 102, rules that are missing in a subfolder or a worktree once the main folder has notes, stays open.
+
+## Result, 2026-12-26: failed
+
+Run 51888213961 on commit `078ac9ea`, seeds 33201, 33202 and 33211 to 33213, 15 jobs; its lines are in `count.txt`. 14 jobs passed. In one, the random series with seed 33212 on Windows, condition 10 of 328's probe failed: a series of two
+computers that sync took 1.134 times as long with v as with o, by the median, and the limit is 1.10. **So condition 10 of this plan fails, and nothing of it is released.** The count is not repeated and the limit stays.
+
+| Condition | Result |
+|---|---|
+| 1, 2, 4 to 9, the real Claude Code | held in all 10 pairs of shell and seed, 680 cases |
+| 3. the test sees both faults | in all 10 |
+| 10. no line lost, nothing refused, same bytes (328's 1 to 4) | held; 330 series, 10,920 commands; o lost something in 3,037 of them |
+| 10. time of a command (328's 5) | the median between 0.988 and 1.012 |
+| 10. time of a series of two computers (328's 10) | 0.996 to 1.019 on Linux and macOS; **0.972, 1.134 and 1.006 on Windows** |
+| 10. the rest of 328's probe | held |
+
+The script checks beside it, run 51888213872: 18 of 18 jobs passed.
+
+The count did not write down its single pairs, so what happened in that job cannot be looked up.
+
+### Where the 1.134 comes from: a diagnosis, not a count
+
+Two runs on GitHub's Windows machines, with the same three versions. They do not change the result.
+
+1. **Is the change slower?** Run 51890879013, `sync_time.py`: 64 series, half of them the eight that failed, each with every version in random order. v over o: 0.997 by the median, 95% range 0.988 to 1.008. On the eight that failed, four times:
+   0.991, 0.991, 1.012 and 1.028.
+2. **What does the measurement of the count do by itself?** Run 51893768019, `sync_layout.py`: the same 8 pairs in the same layout, over and over, seeds 33211 to 33213, v against o 19 times and v against v 16 times.
+   - The layout is skewed. The last series run while the other cores are idle, and whichever version comes second there looks fast: with v on both sides, one or two of the 8 pairs stand at 1.37 to 1.47 in every round of seeds 33211 and 33212,
+     by the median of the place. So two more disturbed pairs are enough to move the median of 8.
+   - v over o passed 1.10 in 2 of 19 rounds (1.146 and 1.109), v over v in none of 16 (at most 1.044). In these rounds single pairs lie far off in both directions, down to 0.72.
+   - With the skew of each place taken out, v over o is 1.000 over all 152 pairs, and 1.005 over the rounds, 95% range 0.995 to 1.010.
+
+**So the change does not make a sync slower, and 8 pairs in this layout can fail a change that is not slower.** What is not shown: that the same version against itself passes 1.10. It did not in 16 rounds and 8 blocks; against 2 of 19 that
+difference can be chance (one-sided 0.29). A second attempt needs a plan of its own, in which every series runs in both orders, so that the place cancels out, and in which the single pairs are written down.
+
+**The script checks for the change** are in `checks.patch`, against `fa59ff3c`. Without the change these fail, and no others: nine in bash on Linux, and in each of PowerShell 5.1 and 7 five with Git and two without (runs 51888213834 and
+51886473609). The check on ask mode in `test_windows.py` first passed without the change too, because a file of the same name in the worktree hid the fault; it was tightened before the count.
