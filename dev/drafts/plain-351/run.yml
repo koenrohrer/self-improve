@@ -1,4 +1,4 @@
-# The jobs of the count: they stand in a workflow of their own on the branch of the count, with forms-count.json beside probe.py.
+# The jobs of the count, for the end of a workflow of their own on the branch of the count, with forms-count.json beside probe.py. Commits: r dad63c24, v 7fa94b90
   e351:
     strategy:
       fail-fast: false
@@ -14,8 +14,8 @@
       - shell: bash
         run: |
           mkdir ../r ../v
-          git archive -o ../r.tar BASE plugin
-          git archive -o ../v.tar VARIANT plugin
+          git archive -o ../r.tar dad63c24 plugin
+          git archive -o ../v.tar 7fa94b90 plugin
           tar -xf ../r.tar -C ../r
           tar -xf ../v.tar -C ../v
           test -f ../r/plugin/hooks/si.sh -a -f ../v/plugin/hooks/si.sh
@@ -31,8 +31,8 @@
         with: {fetch-depth: 0}
       - run: |
           mkdir ../r ../v
-          git archive -o ../r.tar BASE plugin
-          git archive -o ../v.tar VARIANT plugin
+          git archive -o ../r.tar dad63c24 plugin
+          git archive -o ../v.tar 7fa94b90 plugin
           tar -xf ../r.tar -C ../r
           tar -xf ../v.tar -C ../v
           test -f ../r/plugin/hooks/si.sh -a -f ../v/plugin/hooks/si.sh

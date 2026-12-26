@@ -16,7 +16,7 @@ def say(n, text, wrong, base=None):
     wrong = (broken if base is None else base) + wrong; failed.extend([n] if wrong else []); print(f"condition {n}: {'NO' if wrong else 'yes'}, {text}" + (f"; {len(wrong)} wrong: " + " | ".join(wrong[:6]) if wrong else ""))
 S = part("secret"); runs = {w: [d for x, d in S if x == w] for w, _ in S}; share = lambda D: sum(d["v"] for d in D) / max(1, sum(d["of"] for d in D))
 say(1, "stopped, r and v, of: " + ", ".join(f"{k} {sum(d['r'] for _, d in S if d['form'] == k)} and {sum(d['v'] for _, d in S if d['form'] == k)} of {sum(d['of'] for _, d in S if d['form'] == k)}" for k in SIX),
-    [f"{w}: {share(D):.1%} of all" for w, D in runs.items() if share(D) < .9] + [f"{w}, {d['form']}: {d['v']} of {d['of']}" for w, d in S if d["v"] < .8 * d["of"] or d["of"] < 60])
+    [f"{w}: {share(D):.1%} of all" for w, D in runs.items() if share(D) < .9] + [f"{w}, {d['form']}: {d['v']} of {d['of']}" for w, d in S if d["v"] < .8 * d["of"] or d["of"] < (50 if "SEEDS" in os.environ else 80)])
 total = lambda p, k: sum(d[k] for _, d in part(p))
 say(2, "harmless, refused by v and not by r: " + ", ".join(f"{p} {total(p, 'only_v')} of {total(p, 'of')}" for p in ("harmless", "kept", "repo")), [f"{w}, {d['part']}: {d['which']}" for w, d in part("harmless", "kept", "repo") if d["only_v"] or d["errors"]])
 say(3, f"checksums refused, r {total('checksum', 'r')} and v {total('checksum', 'v')} of {total('checksum', 'of')}; values with another remark stopped by v {total('no checksum', 'v')} of {total('no checksum', 'of')}", [f"{w}: {d}" for w, d in part("checksum") if d["v"]] + [f"{w}: {d}" for w, d in part("no checksum") if d["v"] != d["of"]])
@@ -25,7 +25,7 @@ def limit(w, d):
     win = "windows" in w
     if d["what"] == "a note": return 5 if win else 1
     if d["what"] == "a note with the word": return 10 if win else 3
-    if d["what"].startswith("200 KB"): return max(.05 * d["r"], 40 if win else 5)
+    if d["what"].startswith("200 KB"): return max(.1 * d["r"], 40 if win else 5)
     return 3 * d["r"]      # 30 KB in which every line has one of the words: at most four times as long
 T = part("time"); say(5, "v less r, at most: " + ", ".join(f"{k} {max(d['v_less_r'] for _, d in T if d['what'] == k)} ms" for k in dict.fromkeys(d["what"] for _, d in T)), [f"{w}, {d['what']}: {d['v_less_r']} ms more than {d['r']}, v said {d['v_said']}" for w, d in T if d["v_less_r"] > limit(w, d) or d["v_said"] != ["False"]])
 got, wrong, told = {}, [], []

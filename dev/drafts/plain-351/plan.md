@@ -27,7 +27,7 @@ By three agents that had not seen the guard. Templates; `probe.py` fills in made
 
 ## Arms and seeds
 
-r: `BASE`, the join of the version after 0.2.138, which has the faster check of experiment 326. v: the same with this change and nothing else, `VARIANT` (`variant.patch` is the difference, tests included).
+r: `dad63c24`, the join of the version after 0.2.138, which has the faster check of experiment 326. v: the same with this change and nothing else, `7fa94b90` (`variant.patch` is the difference, tests included).
 
 Count seeds **9511, 9512 and 9513**; for condition 7 seed **9514**. Used by nobody. Trials take 1 to 99.
 
@@ -50,7 +50,10 @@ On Ubuntu 26.04, macOS 15 and Windows Server 2025, there in Git Bash, PowerShell
 
 ## Known before the count
 
-KNOWN
+- **At first sight,** in bash on Linux, 4 values per sentence. `forms-dev.json`: 453 of 508 passwords stopped, and 7 of the 110 harmless ones refused (Windows11, FAQ#23, NIST-800-63B and the like). `forms-second.json`, after the repair for those: 302 of 331 stopped, none of 150 harmless ones refused. The misses of both were repaired afterwards, but for a title with the word "test" in it.
+- **Now** (seeds 4 and 5, [run](https://github.com/koenrohrer/self-improve/actions/runs/51906426369)), on all three systems and in both PowerShells with the same answers: 99% stopped, no harmless text refused, no checksum refused, nothing looser. In CredData not one of 25,114 and 35,884 lines is decided otherwise.
+- **Time** in that run: a note at most 0.4 ms longer, one with the word 1.4 ms, 200 KB of documents at most 7.3% (a Mac; mostly 1 to 4%). 30 KB in which every line has one of the words take up to 2.6 times as long on Linux, 0.27 s in place of 0.12. In the first look, before the ways were asked for more narrowly, one text took 15% longer on Windows.
+- **The other shells:** `test_windows.py both` with 8,000 made-up lines each for seeds 2, 3 and 4 found nothing that bash stops and PowerShell lets through ([run](https://github.com/koenrohrer/self-improve/actions/runs/51909001086); its jobs are red only because they were told to make too few note sequences). Before that it had found one difference, doubled blanks, which is repaired in the counted commit and came after the run above.
 
 ## Not tested
 
