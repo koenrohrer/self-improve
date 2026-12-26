@@ -14,4 +14,5 @@ jobs:
       - run: |
           npm install -g @anthropic-ai/claude-code@${{ matrix.claude }} && claude --version
           mkdir -p w/p w/q w/run; git archive 500d8262 plugin | tar -x -C w/p; git archive b5ffb5b6 plugin | tar -x -C w/q; git archive b5ffb5b6 plugin dev | tar -x -C w/run
+          python3 dev/drafts/config-agents/narrow.py w/q
           cp dev/drafts/config-agents/real.py w/ && python3 w/real.py
