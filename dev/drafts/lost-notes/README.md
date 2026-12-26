@@ -1,6 +1,6 @@
 # Notes that were lost or changed without a word: seven faults, repaired; three left open
 
-Found on 2026-12-25 on `576d3c8` (0.2.137) by script, with a made-up HOME and made-up repos. No experiment number is taken and nothing here is released. All faults were seen in bash on Linux.
+Found on 2026-12-25 on `576d3c8` (0.2.137) by script, with a made-up HOME and made-up repos. The count is experiment 328, [plan.md](plan.md); nothing here is released. All faults were seen in bash on Linux with 0.2.137, the first six also with 0.2.133 (rows 88 to 94).
 The repairs are on this branch, each with a check that fails without it (last column).
 
 | | Fault | How to see it on 0.2.137 | Now | Check |
@@ -17,6 +17,11 @@ Before the repairs 43 of 60 random series of 60 steps (saves, replacements, remo
 Another 100 series began with 0.2.133 to 0.2.137, 20 each, and went on with this branch after 30 steps: nothing was lost at the update or after it. Older versions are not in the repo's history and were not tried.
 Import: no fault that loses a line.
 
+## Ask mode, from the worktree
+
+With fault 1 repaired, the notes of a worktree lie in the main folder. Git ignores them there too, and the secret guard stops a made-up key on its way there from the worktree, by file edit and by shell. Ask mode stopped file edits there but
+no shell command (`rm`, `sed -i`, `mv`, `>`), although it stops the same commands in the main folder. `lib/own.sh` and `win/own.ps1` now look at the main folder's file as well. The two ship together or not at all.
+
 ## Left open
 
 - **A worktree beside the repo** (`../x`): a repo note stays there and goes with it, because Claude Code does not load the main folder's file there. The same for a worktree that already has a `CLAUDE.local.md`,
@@ -27,9 +32,8 @@ Import: no fault that loses a line.
 
 ## Not tested
 
-- Mac, and Git Bash on Windows: nothing of this ran there.
-- PowerShell (Windows without Git Bash): faults 1 and 2 are repaired in `win/si.ps1` too, but that code has never run. Its two new checks are in `dev/test_windows.py`, where one older check now uses a title in place of words of
-  the user's own, because a file with such words no longer goes away. Whether faults 3 and 6 exist there was not looked at.
+- In Git Bash the third fault: the bash of a Windows administrator reads a file that is closed to them, and GitHub's user is one.
+- In PowerShell the faults 3 and 5 do not exist: a closed file stays as it is, and topics are not joined. Of fault 6 there is one part: the link went away with the last note of its topic. Faults 4 and 7 are in parts that only bash has.
 - A real Claude Code session in a worktree. That the main folder's file is loaded there is from its documentation.
 
 ## Texts for the release

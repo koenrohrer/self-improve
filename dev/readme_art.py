@@ -249,7 +249,6 @@ def evidence(t, F):
 PAIRS = [
     ("A fix it found is right first time", "two days later, first attempts, three models", 13, 35, 36, 171),
     ("Rules outlive a long session", "saved after a compaction, small model", 0, 16, 16, 159),
-    ("A subagent follows your rules", "a worker that starts without them", 0, 6, 6, 48),
     ("An outdated rule is caught in time", "lines right where the repo had moved on", 54, 80, 80, 134),
     ("A pinned topic is always applied", "sixty topics, the request names none", 4, 16, 16, 143),
     ("Repo notes stay out of git", "written by hand, small model", 21, 36, 36, 162),
@@ -274,7 +273,7 @@ def board(t, F):
     y += 38; b.append(rule(y, t)); y += 70
     for x, (num, l1, l2) in zip((56, 372, 688), ALWAYS):
         b.append(text(STRAND, num, x, y, 58, t["ink"])); b.append(text(MONO, l1, x + 2, y + 38, 22, t["mute"])); b.append(text(MONO, l2, x + 2, y + 66, 22, t["mute"]))
-    return plate(y + 104, t, "".join(b), "What it changes: six features, each tested on the same tasks with it and without it")
+    return plate(y + 104, t, "".join(b), "What it changes: five features, each tested on the same tasks with it and without it")
 
 
 PLATES = {"hero": hero, "session": session, "ways": ways, "evidence": evidence, "board": board}

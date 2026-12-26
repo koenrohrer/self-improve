@@ -15,11 +15,12 @@ In PowerShell the same holds for the worktree, the user's own lines and ask mode
 
 ## Seen before the plan
 
-Three trials on GitHub's machines. The limits were drafted before the first and none was changed; what changed is said here.
+Trials on Linux here and in two runs on GitHub's machines. Two conditions, the sixth and the seventh, were worded anew after them; the others and all numbers are as in the first draft.
 
 - Run 51864120943, seeds 11 and 12 on all three systems. Every condition held but the sixth in Git Bash: the bash of a Windows administrator, which GitHub's user is, reads and writes a file that is closed to them. So the note was saved
   and no line was lost, and the probe had asked for an untouched file. It now asks that every line is still there and that "Saved" is true. In Git Bash the sixth condition therefore cannot show the fault.
-- In the same run one new check in `test_windows.py` failed: its folder had a blank in its name, and a `>` into a quoted path with a blank is not seen by ask mode from any folder. That is row 95; the check now uses a path without one.
+- The seventh asked at first that ask mode refuses every such command. Two of 20 it does not see from the main folder either, so the main folder is now the measure (row 95).
+- In the same run one new check in `test_windows.py` failed: its folder had a blank in its name, and a `>` into a quoted path with a blank is not seen by ask mode from any folder, as said. The check now uses a path without one.
 - Run 51866012312, seed 13 on Windows: everything held, 829 of 829 checks in both PowerShells. r lost something in 9 or 10 of 10 series in each shell. The probe also showed that one part of the PowerShell change did nothing,
   because a save there keeps a link already; it was taken out.
 - The checks on macOS and in Git Bash: run 51863652878, all passed (`test_si`, `test_sync`, `test_team`).
@@ -31,7 +32,7 @@ For each system and seed, and each of its shells:
 
 - Random series of 40 steps: 10 on Windows, 40 elsewhere. Saves in five topics (one of them a link into a dotfiles folder), replacements, removals, undos, repo notes from a worktree that is then removed, lines typed into the files by
   hand, topics that lie in both folders, and in bash session starts that move topics. Every command runs with r and with v from the same files, in random order; the series goes on from what v left.
-- Six notes files that cannot be read.
+- Six notes files that are closed to the user.
 - Ask mode from a worktree: the usual ways to delete, move, change or write over the main folder's `CLAUDE.local.md`, by its full and its relative path; and 23 or 24 commands that read it or touch other files.
 - In bash also 8 random series of two computers on Windows and 30 elsewhere (`dev/test_sync.py`), and 4 or 10 pairs in which one file loses its first line.
 
