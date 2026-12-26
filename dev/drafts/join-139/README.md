@@ -8,7 +8,7 @@ Begun on 2026-12-26 on `koen/project-thread-gzlx75`, on the released 0.2.138 (`8
 
 Not in it:
 
-- **Row 100** (a shorter line for a starting subagent): its own "done when" asks for an experiment with workers, which is drafted as 347 (`dev/drafts/worker-line/plan.md`) and waits for the owner.
+- **Row 100** (a shorter line for a starting subagent): the line stays as it is; its experiment 347 is drafted and not run (`dev/drafts/worker-line/plan.md`). Only the wrong comment in `hooks/lib/rules.sh` is put right here, which changes nothing a session gets.
 - **321, 325, 326, 344** (second try at 332) **and 345** (second try at 329): each comes in if it passes.
 
 For the release commit: the changelog text of 341 is in its `texts.md`; the number of script checks has to be counted again; E341 has to go into `evals/data/results.json`, and first words 53 of 60, with the 43 and 10 of 60 beside it, into `dev/SCOREBOARD.md`.
