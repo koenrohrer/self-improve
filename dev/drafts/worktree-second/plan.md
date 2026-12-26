@@ -96,6 +96,13 @@ the next change was being prepared, not by the count. Both were put back, `plugi
 No other test file was behind: against main, only `test_si.py` and `test_windows.py` were changed. Three lines of main are altered there, all on purpose. In each file the list of repos for a first note got cases with an empty `CLAUDE.md`, and
 keeps all of main's; the name of a count in `test_windows.py` says 7 where it said 4. `../worktree-agents/checks.patch` had the same fault, and is the corrected one now.
 
+**Judged a second time** on 2026-12-26 by the session that joins, from the logs of both runs: the same result, passed.
+
+- What was counted is 0.2.138 with `variant.patch` and nothing else under `plugin/`; the job and the scripts are those of the plan.
+- The medians of the sync times were counted again from the single times in the log, which have one decimal. They agree to 0.01: every version against itself lies between 0.980 and 1.009, and the one that is slower on purpose between 1.156 and 1.179, past 1.10 in 6 of 6 jobs. Single series vary far more, from 0.77 to 1.49 for the same version on macOS, so only the median says something.
+- 330 series: 40 in each of six jobs on macOS and Linux, 10 for each of three shells in each of three jobs on Windows. No line was lost in any with the change.
+- Condition 12 may be completed this way, and the count is not void: conditions 1 to 11 do not use `test_windows.py`, the gap was found by comparing files and not because of a result, and the checks ran once and whole on the same `plugin/`. `checks.patch` gives exactly the two test files that ran, and no other line of main's is missing in them.
+
 This is the second attempt at what failed in 332, which stays recorded as failed. What was changed in between is the way a sync is timed, not the change, and not the limit. The change can go into the version after 0.2.138; its patches are
 `../worktree-agents/variant.patch` and `checks.patch`. They were counted on 0.2.138, so on a later join the script checks have to run again.
 
