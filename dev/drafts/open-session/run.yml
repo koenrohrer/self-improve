@@ -1,11 +1,11 @@
-# Experiment 370: the workflow (plan.md). For a run it is copied to .github/workflows/e370.yml on the branch koen/project-thread-lggfpp; SEEDS says whether it is a trial (12) or the count (3701 3702 3703)
+# Experiment 370: the workflow (plan.md). For a run it is copied to .github/workflows/e370.yml on the branch koen/project-thread-lggfpp; SEEDS says whether it is a trial (12, 13) or the count (3701 3702 3703)
 name: e370
 on:
   push:
     branches: [koen/project-thread-lggfpp]
     paths: [.github/workflows/e370.yml]
 permissions: {contents: read}
-env: {PYTHONUTF8: "1", SEEDS: "12", I: dev/drafts/install-and-remove, O: dev/drafts/open-session}
+env: {PYTHONUTF8: "1", SEEDS: "13", I: dev/drafts/install-and-remove, O: dev/drafts/open-session}
 jobs:
   probe:
     strategy:

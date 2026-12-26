@@ -1,5 +1,5 @@
 diff --git a/dev/test_si.py b/dev/test_si.py
-index f7e7573b..be98813d 100644
+index f7e7573b..6c51f356 100644
 --- a/dev/test_si.py
 +++ b/dev/test_si.py
 @@ -115,6 +115,22 @@ b = Box(); b.write("self-improve/settings.md", "mode: auto\n")
@@ -25,6 +25,15 @@ index f7e7573b..be98813d 100644
  b = Box()
  rc, out, err = b.run("session-start", stdin=json.dumps({"session_id": "x", "agent_id": "a1", "agent_type": "general"}))
  ok("subagent session start: nothing written, nothing said", out == "" and not b.c.exists())
+@@ -456,7 +472,7 @@ ok("status: digest off is shown", "next weekly digest: off" in out, out)
+ # ---- the hook commands as registered
+ HOOKS = json.loads((PLUGIN / "hooks/hooks.json").read_text())["hooks"]
+ cmd = HOOKS["UserPromptSubmit"][0]["hooks"][0]["command"]
+-b = Box(); crlf = b.root / "crlf"; shutil.copytree(PLUGIN, crlf)
++b = Box(); b.write("self-improve/settings.md", "mode: auto\n"); crlf = b.root / "crlf"; shutil.copytree(PLUGIN, crlf)
+ (crlf / "hooks/si.sh").write_bytes((crlf / "hooks/si.sh").read_bytes().replace(b"\n", b"\r\n"))
+ def run_cmd_in(shell, command, stdin, home, extra=None, cwd=None):
+     env = {"PATH": os.environ["PATH"], "HOME": str(home), "CLAUDE_PLUGIN_ROOT": str(PLUGIN), "SELF_IMPROVE_TODAY": TODAY, **(extra or {})}
 @@ -2020,7 +2036,7 @@ ok("capture skill: a fact that comes with the yes is saved at once, a task is no
  # ---------- a request the hook saw nothing in names the loaded topics (0.2.88, experiments 113 to 115) ----------
  LOADED_TAIL = (" in your rules. If this task touches one of them, read those notes again before you act and follow the conventions they show here too, "

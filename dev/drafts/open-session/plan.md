@@ -25,9 +25,9 @@ So 370 alone brings a part of what 367 decides, in bash only. The clean way is t
 Could the repair take somebody's automatic mode away, or show the welcome again? Only somebody without settings **and** without log. Each version writes the log with a save (0.2.3 to 0.2.6 by the skill's own steps, later ones by the script), and from 0.2.7 on the first session writes the settings file. Checked by running the scripts of 0.2.7 to 0.2.14 and of every eighth version from 0.2.20 to 0.2.132, each with a first session and a request, with and without a save: a settings file in all of them.
 What is left is a home whose `~/.claude/self-improve` was deleted, which is the uninstall guide's own step, and there asking first is right; and somebody who came from 0.2.6 or before, had never saved anything and never had a first session of a later version.
 
-## The six older checks
+## The seven older checks
 
-The repair made six checks in `dev/test_si.py` fail. Each home was made by hand: nobody had started a session, and there were no settings. In none of them is that what the check is about, and none stands for a user of today, because their notes were either written by the test without a log, or not there yet. They get a settings file with `mode: auto`, the mode they ran in until now; the checks themselves are word for word the same.
+The repair made seven checks in `dev/test_si.py` fail, six everywhere and one only on Windows, which the first trial found. Each home was made by hand: nobody had started a session, and there were no settings. In none of them is that what the check is about, and none stands for a user of today, because their notes were either written by the test without a log, or not there yet. They get a settings file with `mode: auto`, the mode they ran in until now; the checks themselves are word for word the same.
 
 | Check | What it is about | Why it failed |
 |---|---|---|
@@ -37,12 +37,15 @@ The repair made six checks in `dev/test_si.py` fail. Each home was made by hand:
 | loaded topics: an ordinary request names them, in one line | naming the saved topics | the home of the check before was now in ask mode, so its test notes were proposed and not saved |
 | loaded topics: on the full level the sentence follows the quiet line | the same on the other level | the same |
 | loaded topics: three are listed with commas and one "and" | the list of three | the same |
+| registered prompt hook: a copy with Windows line endings falls back to the fixed text | a damaged copy of the script; Git Bash reads it as it is, so there the answer to an ordinary request is empty | it was the first request in an empty home |
 
 The checks that are about somebody without settings ("existing user without settings", with a log) pass unchanged. `checks.patch` adds one of that kind for the hook on a request, and the same with automatic mode, ask mode and a settings file without a mode.
 
 ## The count
 
-`run.yml`, seeds 3701, 3702 and 3703, none of them run before. Trials use 11 and 12.
+`run.yml`, seeds 3701, 3702 and 3703, none of them run before. Trials use 11, 12 and 13.
+
+**The first trial, seed 12** ([run 52025898142](https://github.com/koenrohrer/self-improve/actions/runs/52025898142), commit d0da9cd4): 32 of 34 jobs passed, among them every probe, every `session.py` and both `blind`. The two that failed were the same check, with and without 367: the last one in the table above. Its home now has a settings file; the variant was not changed.
 
 - `probe.py`: released beside variant on the same made-up homes, on Ubuntu 26.04 and macOS 15 in bash, on Windows in Git Bash, PowerShell 5.1 and 7; once with 370 alone and once with 367 too. New homes and homes that were used, some with `CLAUDE_CONFIG_DIR`. In PowerShell without 367 the homes with kept notes are left out, see the table above.
 - `session.py`: the real Claude Code with a stand-in for the model's server, on the three systems and on Windows without any bash: a session stays open, the plugin is installed by another process, `/reload-plugins`, a fact in passing with a save, a yes, and the next session. Released, 370 alone, and with 367.
