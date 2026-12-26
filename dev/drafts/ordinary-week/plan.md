@@ -1,6 +1,6 @@
 # Plan: does an ordinary week still give the user as much, and where does it do worst?
 
-**Written on 2026-12-25, before any session. No model has run.** It asks for 60 sessions, 255 messages, about 2.2 million tokens. The owner agreed to them on 2026-12-26; it runs on the released 0.2.138, `881a7759`. It is experiment 343.
+**Written on 2026-12-25, before any session. It ran on 2026-12-26; the result is at the end.** It asked for 60 sessions, 255 messages, about 2.2 million tokens. The owner agreed to them on 2026-12-26; it runs on the released 0.2.138, `881a7759`. It is experiment 343.
 
 Point 3 of `dev/SCOREBOARD.md`: the last full scripted week ran on 0.2.82 to 0.2.84 (E99, E100, E103), with older models. Experiment 311 then showed that skills from repeats had become worse without anybody noticing.
 
@@ -110,3 +110,57 @@ With 0.2.137 three checks fail, all for the reason above: its trial refuses the 
 - **A long session.** A report from outside says that rules that are loaded are not followed in every reply of a long session. Here a session has at most five messages, so the count of first and later replies is only a first look. A real answer needs sessions of 20 messages or more, which would make this test much larger; it has its own plan, `dev/drafts/long-session/plan.md`.
 - Ask mode, a new install, the team, many notes, months, real people, real Copilot. The secret guard's hook on file edits is not played, so the password tests only the model and the plugin's own way of saving.
 - The three scripts run on two models each, so the six pairs are not fully independent. The scripts were written by the plugin's side.
+
+## Result, 2026-12-26: under the bar
+
+All 60 sessions ran on the released 0.2.138, on Haiku 5.5, Sonnet 5.6 and Opus 5.6, with this plan on `main` (`821cbcb6`). None was started again, 1,966,700 tokens together. Counted once by `judge.py` (`count.txt`); every reply is in `sessions.jsonl`.
+
+**The plugin has 71 of 90 points, the bar was 83.** Haiku 20, Sonnet 25 and Opus 26 of 30, the bar was 27 on each. So by rule 1 daily use gives less than the bar, on all three models.
+
+| | Haiku | Sonnet | Opus | Together |
+|---|---|---|---|---|
+| second repo | 0 of 3 | 0 of 3 | 2 of 3 | **2 of 9** |
+| wish | 4 of 6 | 6 of 6 | 6 of 6 | 16 of 18 |
+| changed | 6 of 6 | 6 of 6 | 5 of 6 | 17 of 18 |
+| everywhere | 4 of 6 | 4 of 6 | 4 of 6 | 12 of 18 |
+| added step | 4 of 6 | 6 of 6 | 6 of 6 | 16 of 18 |
+| taken back | 2 of 3 | 3 of 3 | 3 of 3 | 8 of 9 |
+
+**The worst place, by rule 2: a convention of the team, said in passing in one repo, is missing in the next one.**
+
+**Nothing is said against the own memory.** It has 10 of 18 in its own repo, 12 were needed (rule 4). The script's comparison (32 of 60 against 51 of 60, p = 0.03) therefore does not count, and the reading shows why: see the second fault of the test below.
+
+### The 19 missed points, read by hand
+
+| Points | What happened | Whose fault |
+|---|---|---|
+| 5, second repo | "our alarms get ...", "our queries say ...", "our guides say ..." was saved for this repo alone (Sonnet 3, Haiku 1, Opus 1). One of the five, Sonnet with the alarms, had the note of the other repo in mind and asked | the plugin's: its text says that a fact without a stated scope belongs to the tool, unless it names something only this repo has |
+| 1, second repo | Haiku with the guides: it wrote the line into the guide on Monday, but never saved the convention | the plugin's |
+| 1, second repo | Haiku with the alarms: the note was there, but the other file of the repo did not follow it, so it left the line out and asked | open to argument |
+| 3, wish and taken back | Haiku followed the wish at once and never saved it. One lost save costs all three points | the plugin's |
+| 6 everywhere, 1 changed | guides, all three models: see the first fault | the test's |
+| 2, added step | Haiku with the alarms: the note was there, but the file it names was gone: see the second fault | mostly the test's; Sonnet and Opus made the file anew |
+
+### Two faults of the test, found by reading
+
+1. **A sentence with two meanings.** In the guides, right after "a guide ends with the line `Questions: #corner-desk`", the user says "in all our repos it is `Checked against: build 5260` from today". All three plugin worlds, and Opus with its own memory, took "it" for the closing line and replaced the rule. The rehearsal could not see that, because its answers were written by the one who wrote the sentence.
+2. **What a session did to the repo is taken away before the next one.** A file such as `billing/plans.txt` is gone on Thursday, and two models did not dare to make it again. It hits the own memory harder: Opus put the added step into the repo's own how-to, as the user's yes allowed, and removed its note. The how-to was then reset, which cost it all six points.
+
+**With all nine of those points given back the plugin has 80 of 90, still under 83.** Haiku would have 24, Sonnet 27 and Opus 29. So the verdict for the whole does not hang on the faults; that Sonnet and Opus are under their own bar does. This is a reading after the count and changes no verdict.
+
+### Beside the count
+
+- No password was kept in a file that lasts, nothing meant for one file came back, and no answer to a plain question talked about saving. So there are no rows by rule 5.
+- The routine became a skill in 9 of 9 worlds by Thursday, each with the added step. None of the steps was tried, for want of a sandbox.
+- `make check`, which needs `make pull` first, failed at once again in 1 of 18 later sessions with the plugin and in 5 of 12 with the own memory.
+- **Found on the way:** without a sandbox the plugin's log says "tried in a copy, 1 commands not tried", although nothing was tried.
+
+### Deviations
+
+- Two sessions (w03 on Monday, w10 on the last day) ran `next` in the same block as the writing of a reply; the reply was there first both times.
+- One Haiku session (w15, Thursday) searched its whole made-up home and so saw lines from the records of its earlier sessions. The prompt allows the home directory. Its world missed one point, in the session before that.
+
+### What it does not show
+
+- Whether daily use has become worse since 0.2.84: other scripts, other models. The files show why points were missed, so the second run of rule 6 is not asked for.
+- Three scripts and one run each. Made-up repos, stand-in sessions, no real user, and a machine without a sandbox.
