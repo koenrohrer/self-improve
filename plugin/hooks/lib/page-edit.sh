@@ -139,7 +139,7 @@ edits_apply() {  # edits_apply SECONDS [UNTIL]: apply what was read, for so long
   build_page "$dir"
 }
 edits_tags() {  # edits_tags TEXT: goes through its tags and keeps the open ones in OPENED. False, with the tag in TAG: before the edits at one of another session or a channel, behind them (AFTER) at the end of a tag that was open before, one of the first BEFORE
-  local t="$1" re='<(/?)([^[:space:]<>/\"]+)([ >]|\\[nrt])' i
+  local t="$1" re='<(/?)(([^[:space:]<>/\"]|\\u[0-9a-fA-F]{4})+)([ >]|\\[nrt])' i
   while [[ $t =~ $re ]]; do
     TAG="${BASH_REMATCH[2]}"; i=${#OPENED[@]}; [ "$i" -gt 0 ] || [ -n "$FIRST" ] || { FIRST="${t%%"${BASH_REMATCH[0]}"*}"; FIRST="${FIRST//\\[nrt]/}"; FIRST="${FIRST//[[:space:]]/}$TAG"; }
     t="${t#*"${BASH_REMATCH[0]}"}"
