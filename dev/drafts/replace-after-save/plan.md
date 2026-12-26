@@ -79,3 +79,25 @@ Real sessions, ask mode with a model, and a rule told again under another topic:
 - **At the join, on a Mac in bash (seed 7, not one of the count's): one thing to mend before the count, and it is mended.** `--replace` with `--with` right after a save added the related words before ("Already saved, nothing written but its related words"); with the patch the old line goes and the words are dropped without a word. No case of `probe.py` had `--with`. Mended since, with 12 cases of its own; tried again at the join.
 - The probe notices the two things that must not happen. With a patch broken on purpose, so that the line below the named one goes too, 0 of 24 and 0 of 12 were right; with the question for the user's yes switched off, 0 of the 12 "not agreed". Seven more cases in ask mode, among them a yes to the new line only, an answer that nobody gave and no answer at all: no line went.
 - What the script cannot see: in auto mode, a rule about something else that Claude names by mistake goes, and the answer and the log name it. Today such a command changes nothing after a save. In the first call it replaces that rule already.
+
+## Result of part 1: passed (2026-12-26)
+
+Counted once, after the plan was on `main`: [run 51876661391](https://github.com/koenrohrer/self-improve/actions/runs/51876661391), commit `0c8824e4` on `ci/count-331`, which is `5be11a2f` with `variant.patch`, this folder and the job of `run.yml`. The lines of all 15 jobs are in `count.txt`.
+
+| Kind | v as it should | r took the old line away |
+|---|---|---|
+| after a save | 360 of 360 | 0 |
+| after a save, with words | 180 of 180 | 0 |
+| ask mode, agreed | 180 of 180 | 0 |
+| ask mode, not agreed | 180 of 180 | 0 |
+| another rule, one word apart | 360 of 360 | 0 |
+| the other line is only found | 90 of 90 | 0 |
+| an edit on the notes page | 90 of 90 | 0 |
+
+1. **Holds:** 15 of 15 jobs end with `HOLDS`, 1,440 of 1,440 cases.
+2. **Holds:** r took the old line away in 0 of 720 cases in which it should have.
+3. **Holds:** every other job of the checks passed, but for `docs`, whose one failure is the number of script checks in the changelog (1540 there, 1556 run), as the plan expected.
+
+**The repair goes into a version.** Part 2, the 24 sessions, has not run: it waits for the owner's yes.
+
+**For the release.** `variant.patch` on `5be11a2f`; nothing else under `plugin/`. For the changelog: "**A note that is no longer true goes when Claude replaces it right after a save.** Until now the plugin asked for that second command and then answered \"Already saved, nothing written\", so the old line stayed beside the new one. By script the old line went in 720 of 720 cases, and in 0 of 720 before, on Ubuntu, macOS and Windows with and without Git Bash; in 720 other cases nothing changed against the version before. In ask mode a line you told still needs your yes. Not tested: whether Claude uses it in real sessions, and whether it ends with one line when you say a rule again in other words." Row 99 stays open for part 2 only.
