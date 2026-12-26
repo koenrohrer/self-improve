@@ -1,4 +1,4 @@
-name: look at the changed sync test      # not counted, and not for main
+name: look at the changed sync test      # again, not counted, and not for main
 on:
   push:
     branches: ["koen/project-thread-qgrafo"]
