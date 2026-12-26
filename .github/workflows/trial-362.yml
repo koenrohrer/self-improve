@@ -11,8 +11,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {os: windows-2025, part: "5.1", seed: 36332, n: 60}
-          - {os: windows-2025, part: "time 5.1", seed: 36332, n: 0}
+          - {os: windows-2025, part: "5.1", seed: 36333, n: 60}
+          - {os: windows-2025, part: "time 5.1", seed: 36333, n: 0}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 40
     defaults: {run: {shell: bash}}
@@ -24,20 +24,3 @@ jobs:
           git archive -o ../r.tar "$BASE" plugin
           tar -xf ../r.tar -C ../r
           ${{ matrix.os == 'windows-2025' && 'python' || 'python3' }} -B dev/drafts/quoted-path/probe.py ../r/plugin plugin ${{ matrix.seed }} ${{ matrix.n }} ${{ matrix.part }}
-  why:      # what makes PowerShell 5.1 slow in the probe: one start each, with the time
-    runs-on: windows-2025
-    timeout-minutes: 8
-    steps:
-      - shell: bash
-        run: |
-          cat > ../why.py <<'E'
-          import os, subprocess, tempfile, time, shutil
-          h = tempfile.mkdtemp(); full = {k: v for k, v in os.environ.items() if k.upper() not in ("HOME", "PSMODULEPATH")}; ps = shutil.which("powershell")
-          for name, e in (("home", {}), ("home, app folders", {"LOCALAPPDATA": h, "APPDATA": h}), ("home, list of modules", {"PSModuleAnalysisCachePath": h + "/m"}), ("home, all", {"LOCALAPPDATA": h, "APPDATA": h, "PSModuleAnalysisCachePath": h + "/m"})):
-              for c in ("1", "Get-Content nul", "Get-Content nul"):
-                  t = time.time()
-                  try: subprocess.run([ps, "-NoProfile", "-NonInteractive", "-Command", c], env={**full, "USERPROFILE": h, **e}, input=b"", capture_output=True, timeout=40); r = ""
-                  except subprocess.TimeoutExpired: r = "no answer"
-                  print("== why:", name, "|", c, "|", round(time.time() - t, 1), "s", r, flush=True)
-          E
-          python ../why.py
