@@ -86,7 +86,7 @@ def sequences(shell, seeds):
             if k < .25: a = ("undo",) if rnd.random() < .6 else ("undo", str(rnd.randint(1, step + 1)))
             elif k < .3: a = ("history", str(rnd.randint(1, 20)))
             elif have and k < .5: a = ("note", topic, "--remove", part())
-            elif have and k < .65: a = ("note", topic, "--replace", part()); facts = new()
+            elif have and k < .65: a = ("note", topic, "--replace", part()); facts = new() if rnd.random() < .7 else part()      # also with words that a line of the file has already
             elif k < .7: a = ("note", topic); facts = f"the {topic} password: {V32}"
             elif k < .78: a = ("note", topic, "--found", "grep -n \"x\" a.py", "--from", "a talk, today"); facts = new()
             else: a = ("note", topic); facts = "\n".join(["- " + new(j) + " " if j else new(j) for j in range(rnd.randint(1, 3))] + ([re.sub("[a-z]+", lambda m: m[0].upper(), part())] if have and rnd.random() < .3 else []))
