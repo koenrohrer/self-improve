@@ -839,7 +839,7 @@ as_saved() { local had=${LC_ALL+x} old=${LC_ALL-}; LC_ALL=C; plain_signs "$1"; i
 scan() { # scan [FILE...]: the lines already saved that look like they hold a secret, by file and number, never the value. Without a file:
   # the notes, the log, the backups, the skills and the CLAUDE.local.md of this folder. An older guard may have let one in.
   # Of related.txt only the words: the note behind them is named in its own file, and its line here goes at the end of the turn in which that is changed. told.cache follows the notes too, and so does the page unless page_refresh is off.
-  local home="${HOME:-${USERPROFILE:-}}" conf="${CONF:-${HOME:-${USERPROFILE:-}}/.claude}" f line files=0 hits=0 at more i show words
+  local home="${HOME:-${USERPROFILE:-}}" conf="${CONF:-${HOME:-${USERPROFILE:-}}/.claude}" f line last files=0 hits=0 at more i show words
   local -a list L
   list=("$@")
   if [ $# = 0 ]; then
@@ -848,7 +848,7 @@ scan() { # scan [FILE...]: the lines already saved that look like they hold a se
   fi
   for f in "${list[@]}"; do
     [ -f "$f" ] && [ -r "$f" ] || continue
-    files=$((files + 1)); at=0; more=1; show=$f; words=""
+    files=$((files + 1)); at=0; more=1; show=$f; words=""; last=""
     case $f in "$home"/*) show="~/${f#"$home"/}" ;; esac
     [ "$f" != "$conf/self-improve/related.txt" ] || words=1
     while [ "$more" = 1 ]; do
@@ -859,7 +859,7 @@ scan() { # scan [FILE...]: the lines already saved that look like they hold a se
         L+=("$line"); [ "$more" = 1 ] || break
       done
       [ "${#L[@]}" -gt 0 ] || break
-      SECONDS=0; printf -v line '%s\n' "${L[@]}"; as_saved "$line"; find_in_parts "$OUT"          # forty lines at once; one by one only where there is something
+      SECONDS=0; printf -v line '%s\n' ${last:+"$last"} "${L[@]}"; as_saved "$line"; find_in_parts "$OUT"          # forty lines at once, behind the one before them, for a value can stand on the line after its name; one by one only where there is something
       if [ -n "$KIND" ]; then
         local all=$KIND before=$hits
         for i in "${!L[@]}"; do
@@ -867,8 +867,9 @@ scan() { # scan [FILE...]: the lines already saved that look like they hold a se
           SECONDS=0; as_saved "${L[i]}"; find_in_parts "$OUT"
           [ -z "$KIND" ] || { hits=$((hits + 1)); echo "$show:$((at + i + 1)): $KIND"; }
         done
-        [ "$hits" -gt "$before" ] || { hits=$((hits + 1)); echo "$show:$((at + 1)) to $((at + ${#L[@]})): $all"; }
+        [ "$hits" -gt "$before" ] || { hits=$((hits + 1)); echo "$show:$([ -n "$last" ] && echo "$at" || echo $((at + 1))) to $((at + ${#L[@]})): $all"; }
       fi
+      last="${L[${#L[@]}-1]}"; [ -z "$KIND" ] || last=""          # named already
       at=$((at + ${#L[@]}))
     done < "$f"
   done
