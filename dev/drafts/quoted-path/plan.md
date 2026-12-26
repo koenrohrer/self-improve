@@ -66,7 +66,7 @@ If one condition fails, 362 has failed. A second attempt would be the last.
 ## What it cannot show
 
 - Whether a real session writes such a command; the commands are made up, by the same hand that wrote the change.
-- A path that comes out of a variable: `F='/a b/CLAUDE.local.md'; echo x > "$F"` still passes, in bash seen by script. So do `dd of=...` and a script that is started. They would be a row of their own.
+- A path that comes out of a variable: `F='/a b/CLAUDE.local.md'; echo x > "$F"` still passes, in bash seen by script. So do `dd of=...` and a script that is started. The variable is row 117 and a known limit; it is not repaired here.
 - The real Claude Code. The hook is asked as Claude Code asks it.
 
 ## Texts for the release
