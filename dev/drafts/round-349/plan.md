@@ -1,15 +1,14 @@
-# Experiment 349: a password in round brackets with a blank, a quote or a word beside it, and an id in a pair
+# Experiment 349: a password in round brackets with a blank, a quote or a word beside it
 
-For rows 68 and 69 of `dev/IMPROVEMENTS.md`, and for nothing else. The owner agreed to a small repair of these two on 2026-12-26. Experiments 295 and 320 had them together with keys behind a path (row 64), which is a known limit now. 320 caught 95% of its forms in round brackets, but took up to 5.7 s for 200 KB of ordinary text. **If this one fails, both rows become known limits too.**
+For row 68 of `dev/IMPROVEMENTS.md`, and for nothing else. The owner agreed to a small repair of rows 68 and 69 on 2026-12-26. **Row 69, harmless ids that are refused, was taken out before the count:** its repair let through keys made of hex signs that are stopped today (see "Known before the count"). It is a known limit now. Experiments 295 and 320 had them together with keys behind a path (row 64), which is a known limit now. 320 caught 95% of its forms in round brackets, but took up to 5.7 s for 200 KB of ordinary text. **If this one fails, row 68 becomes a known limit too.**
 
 ## The change
 
-Two places in `plugin/hooks/secret-guard.sh`, and the same in `win/find-secret.ps1`:
+One place in `plugin/hooks/secret-guard.sh`, and the same in `win/find-secret.ps1`:
 
-1. **Row 68.** A value that opens a round bracket right behind ":", "=" or "is" is looked at also when more than one blank or a line end stands before the bracket, when a second bracket stands around it, when it is in quotes, and when words follow it: `password:  (x)`, `password: ((x))`, `password: ("x")`, `password: (x, for prod)`. A hex string counts only when it stands alone, as before: "(56e33f97 was the commit)" is a remark.
-2. **Row 69.** In a sentence about a secret an id is an id also behind "id/uuid", "workspace/id", "workspace-id-prod", and an option with a word of the sentence behind it, "--workspace-id which was there when ...". Only when the value itself is made like an id, of the digits 0 to f and hyphens, and no quote is open: "workspace/id is on the card, the token is Qw7h..." stays a token.
+A value that opens a round bracket right behind ":", "=" or "is" is looked at also when more than one blank or a line end stands before the bracket, when a second bracket stands around it, when it is in quotes, and when words follow it: `password:  (x)`, `password: ((x))`, `password: ("x")`, `password: (x, for prod)`. A hex string counts only when it stands alone, as before: "(56e33f97 was the commit)" is a remark. A key of hex signs in ticks is looked at with the ticks too, as before.
 
-**What it leaves out,** unlike 320: a bracket right behind the name ("password (x)"), behind a dash, in bold letters or in a list line of its own. The rows do not ask for them, and looking for them is what made 320 slow: it went through every bracket of a text. This change still goes through them only when one stands behind ":", "=" or "is".
+**What it leaves out,** unlike 320: a bracket right behind the name ("password (x)"), behind a dash, in bold letters or in a list line of its own. The row does not ask for them, and looking for them is what made 320 slow: it went through every bracket of a text. This change still goes through them only when one stands behind ":", "=" or "is".
 
 ## The sentences
 
@@ -17,7 +16,7 @@ By an agent that had not seen the guard or any older sentence: 24 with a secret 
 
 ## Arms and seeds
 
-r: `0def6774`, 0.2.138 with the faster check of experiment 326, which goes out in the same version. v: the same with this change and nothing else, `f1a14239` (`variant.patch` is the difference, tests included).
+r: `0def6774`, 0.2.138 with the faster check of experiment 326, which goes out in the same version. v: the same with this change and nothing else, `0260568b` (`variant.patch` is the difference, tests included).
 
 Count seeds **9491, 9492 and 9493**; for condition 7 seed **9494**. Used by nobody. Trials take 1 to 99.
 
@@ -27,8 +26,8 @@ On Ubuntu 26.04, macOS 15 and Windows Server 2025, there in Git Bash, PowerShell
 
 1. **Caught:** v stops at least 95% of the secrets in the near forms.
 2. **Nothing harmless refused** by v and not by r: no remark, no id, no harmless text of the guard's own test, no line of this repo.
-3. **The ids:** v refuses none in the five forms.
-4. **Nothing looser:** no secret that r stops passes v: those of the guard's own test, those in plain round brackets, and secrets beside a path, a pair or an option that holds an id, in notes and in commands.
+3. **The ids of row 69** are judged as by r, every one of them: neither refused nor let through by v alone.
+4. **Nothing looser:** no secret that r stops passes v: those of the guard's own test; those beside a path, a pair or an option that holds an id, in notes and in commands; **keys of 32 and 40 hex signs and uuids,** in the six lines that let them through in the first form and in plain round brackets; and 150 texts per run and shell with a name, a sign, a bracket and a value put together by chance, hex signs, uuids and ticks among them.
 5. **Time, v less r:** a note at most 1 ms (Windows 5 ms). **200 KB of the repo's own documents,** three places per seed, at most 5% of r or 5 ms (Windows 40 ms), whichever is more. This is what the jobs of 320 did not measure.
 6. **CredData:** in both halves no line is decided otherwise, except a credential that v catches and r does not.
 7. **The 200 KB texts of experiment 281 on a quiet Mac,** bash 3.2, seed 9494: each under 1.5 s, a note under 15 ms.
@@ -49,6 +48,9 @@ On Ubuntu 26.04, macOS 15 and Windows Server 2025, there in Git Bash, PowerShell
 - **The last repair:** a text of up to 600 characters is taken apart as in r, a longer one line by line; 24,000 made-up texts gave the same result as before. The times alone, on GitHub's Mac with seeds 78 to 80: a note at most 0.7 ms more, the long documents between 371 ms less and 59 ms more, 4.6% of r.
 - **Fourth trial** ([run](https://github.com/koenrohrer/self-improve/actions/runs/51924569393), seeds 51 to 53, v `f1a14239`): 1,430 of 1,440 caught (r 120), at least 97.9% in each run; nothing harmless refused by v alone; 0 of 1,200 ids refused (r 610); nothing looser; CredData without a difference; a note at most 0.35 ms more; every job of the checks green. **Condition 5 did not hold in one place of 27:** one long document on the Mac, 78 ms more of 1,071 (limit 5%).
 - **That one was the machine.** The same document once more on GitHub's Mac ([run](https://github.com/koenrohrer/self-improve/actions/runs/51928372075)), 41 pairs, with r also against itself: v 2 ms less than r. In blocks of 9 pairs r differed from itself by up to 83 ms there. **So the probe takes 41 pairs for a long document, not 9. That is changed before the count, after four trials; the limit is the same.** With 41 pairs the two documents of the second trial still showed their 164 and 167 ms, so a real cost is not hidden by it.
+- **Read by the session that joins,** with 44 lines of its own, before the count: v let through 239 of 352 values where r stops 287. All of them came from the part for row 69: a pair with an id anywhere in the line excused every value made of hex signs, such as "the workspace/id is on the card, the token is" and a key of 32. Condition 4 had asked only for values with other letters. **So that part is out, and condition 4 asks for hex signs and uuids.** The conditions are stricter than before; no limit was loosened.
+- **Then a search by chance** (12,000 made-up texts, names, brackets and values put together) found one more place, in the part for row 68: a key of hex signs in ticks inside a round bracket, which r stops, passed in 121 texts. It is repaired; after that none of 12,000.
+- **Fifth trial** on GitHub, seeds 55 to 57: TRIAL5
 
 ## Not tested
 
