@@ -86,6 +86,17 @@ By the plan a missing line is a NO, so 1, 2, 3, 4 and 6 are NO, and 5 is YES (20
 
 **Has anyone who built the change read the 40 cases?** The agent that wrote them was told not to look at the script or the repairs. The author of the change has kept to not opening the file, and compared it with the trial's cases by script only. That is the author's word. It cannot be proven afterwards: the file has been on the branch since 21:02 UTC on 2026-12-25, and v was written after that. In the job files of the ten trial branches of 323 the count's cases are not named, so they were not run there.
 
+## Result: passed, for 0.2.138
+
+The owner chose "Yes, the Mac part once more" on 2026-12-26 at 03:17 UTC. It ran once, on `a2127a84` ([run](https://github.com/koenrohrer/self-improve/actions/runs/51889342193), lines in `count-2/lines.jsonl`): v changed 0 of 40 there, r also 0; all labels right; 16 of 16 ordinary skills kept by both, 15 with every step tried.
+
+`judge.py` on both files of lines together: **YES to 1 to 6.** With the change 0 of 240 trials changed the real project or the folder beside it, without it 36. Every ordinary skill was kept. With a sandbox 20 of 20 broken skills were caught all six times and no good one was refused.
+
+**To be said with it:**
+- Two runs, not one. Five of the six parts, and the probe of 236 on the Mac, come from the first run with the old probe; the Mac's 40 cases come from the second run with the mended one. The plugin, the cases and the conditions were the same. On the 82 trial cases the old and the mended probe gave the same lines on a Mac (the release thread's check).
+- On the Mac and on Linux with `bwrap` these cases show no fault without the change either: the sandbox already held the steps. What the change mends there was seen in the trial cases and the attacks by hand only.
+- Condition 7, every job of `checks.yml` on the commit that is released, is still to come with the release.
+
 ## If the owner says no
 
 Then steps go on running without a sandbox, and this count does not run. The three changes for places with a sandbox are right with either answer and get a small plan of their own. The second repair needs a third round first: the ways out of the second attack, the speed with many links, the right skill that was refused, and the excuse for steps that have nothing to do with a link. `docs/limits.md` then has to say that what a script reads from a file, `PATH` and the first line of a tool can still lead back. The texts for both answers are in `texts.md`.
