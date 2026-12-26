@@ -56,12 +56,10 @@ note_secret() {  # note_secret TEXT -> true when the secret guard would refuse i
   return 0
 }
 unproven() { note_secret "$1" || [ $? = 2 ]; }      # for what is only shown: a secret, or the guard did not answer
-has_text() {  # has_text FILE: more in it than front matter, blanks and <!-- comments -->? Claude Code passes over a CLAUDE.md without, as if it were not there. A file that cannot be read counts as one with text
-  local l in="" front=""      # front: 1 between the two --- at its top
+has_text() {  # has_text FILE: more in it than blanks and <!-- comments -->? Claude Code passes over a CLAUDE.md without, as if it were not there. A file that cannot be read counts as one with text
+  local l in=""
   [ -r "$1" ] || return 0
   while IFS= read -r l || [ -n "$l" ]; do
-    if [ -z "$front" ]; then front=0; [[ ${l#$'\xef\xbb\xbf'} =~ ^---[[:space:]]*$ ]] && { front=1; continue; }
-    elif [ "$front" = 1 ]; then [[ $l =~ ^[[:space:]]*---[[:space:]]*$ ]] && front=0; continue; fi
     while :; do
       if [ -n "$in" ]; then [[ $l == *'-->'* ]] || break; l="${l#*-->}"; in=""; fi
       [[ $l == *[![:space:]]* ]] || break
@@ -69,7 +67,7 @@ has_text() {  # has_text FILE: more in it than front matter, blanks and <!-- com
       l="${l#<!--}"; in=1
     done
   done < "$1"
-  [ -n "$in" ] || [ "$front" = 1 ]      # without an end, both are text
+  [ -n "$in" ]      # a comment without an end is text
 }
 
 agents_md() {  # agents_md DIR, before the first CLAUDE.local.md there: with one, Claude Code no longer loads AGENTS.md by itself. AG = the lines that load it again, ABOVE = one in a folder further up

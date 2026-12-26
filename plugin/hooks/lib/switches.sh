@@ -23,7 +23,6 @@ mode_pause() {  # mode_pause paused|resumed SESSION
   return "$rc"
 }
 
-text_in() { [ -r "$1" ] && has_text "$1"; }      # has_text takes a file that cannot be read for one with text
 mode_repo_notes() { # repo-notes [DIR]: may CLAUDE.local.md be written in this repo? Makes git ignore it. One line of output.
   # A fixed check with a fixed answer. Left to Claude, two git commands run together were misread
   # once ("git ls-files; git check-ignore" printed the name, and the file was taken for tracked).
@@ -35,8 +34,8 @@ mode_repo_notes() { # repo-notes [DIR]: may CLAUDE.local.md be written in this r
   fi
   # A worktree inside the repo's main folder (.claude/worktrees/x) is thrown away with everything git ignores, and Claude Code loads the main folder's file there as well.
   main_root "$top"
-  # Only where that file has text in it, or a CLAUDE.md lies in both folders: elsewhere a new one would end the loading of the AGENTS.md files in the repo, in its other worktrees too.
-  if [[ $top == "$R"/* && ! -e $top/CLAUDE.local.md ]] && { text_in "$R/CLAUDE.local.md" || { text_in "$R/CLAUDE.md" && text_in "$top/CLAUDE.md"; }; }; then top="$R"; fi
+  # Only where that file has text in it: a new one there would end the loading of the AGENTS.md files in the repo, in its other worktrees too.
+  if [[ $top == "$R"/* && ! -e $top/CLAUDE.local.md ]] && [ -r "$R/CLAUDE.local.md" ] && has_text "$R/CLAUDE.local.md"; then top="$R"; fi
   if git -C "$top" ls-files --error-unmatch CLAUDE.local.md > /dev/null 2>&1; then
     echo "CLAUDE.local.md: TRACKED. Git tracks this file in $top, so it is a repo file: do not write to it. Show the line and wait for the user's OK."
     return 0

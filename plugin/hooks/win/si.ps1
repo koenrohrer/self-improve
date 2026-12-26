@@ -148,8 +148,8 @@ function Get-RepoFile([string]$dir) {      # the CLAUDE.local.md of this repo, w
     try {
       $top = ([string](& $git -C $dir rev-parse --show-toplevel 2>$null)).TrimEnd('/')
       if (-not $top) { return @{ no = 'Not saved: git gives no answer for this repository, so it cannot be checked whether it tracks CLAUDE.local.md.' } }
-      $main = Main-Of $top      # a worktree inside the repo's main folder goes away with all that git ignores: see mode_repo_notes in lib/switches.sh. Only where that file has text in it, or a CLAUDE.md lies in both folders: elsewhere a new one would end the loading of the repo's AGENTS.md files
-      if ($main -and -not [IO.File]::Exists("$top/CLAUDE.local.md") -and $top.StartsWith("$main/", [StringComparison]::OrdinalIgnoreCase) -and ((Text-In "$main/CLAUDE.local.md") -or ((Text-In "$main/CLAUDE.md") -and (Text-In "$top/CLAUDE.md")))) { $top = $main }
+      $main = Main-Of $top      # a worktree inside the repo's main folder goes away with all that git ignores: see mode_repo_notes in lib/switches.sh. Only where that file has text in it: a new one would end the loading of the repo's AGENTS.md files
+      if ($main -and -not [IO.File]::Exists("$top/CLAUDE.local.md") -and $top.StartsWith("$main/", [StringComparison]::OrdinalIgnoreCase) -and $(try { Has-Text "$main/CLAUDE.local.md" } catch { $false })) { $top = $main }
       if (& $git -C $top ls-files CLAUDE.local.md 2>$null) { return @{ no = "Not saved: git tracks CLAUDE.local.md in this repo, so it is the team's file. Show the user the line and wait for their OK before writing it there." } }
       [void](& $git -C $top check-ignore -q CLAUDE.local.md 2>$null)
       if ($LASTEXITCODE -ne 0) {
@@ -165,8 +165,7 @@ function Get-RepoFile([string]$dir) {      # the CLAUDE.local.md of this repo, w
   return @{ file = "$top/CLAUDE.local.md" }
 }
 
-function Has-Text([string]$f) { return [regex]::Replace([IO.File]::ReadAllText($f), '(?s)\A(---[^\S\n]*\n([^\n]*\n)*?[^\S\n]*---[^\S\n]*(\n|\z))?\s*(<!--.*?-->\s*)*', '') -match '\S' }      # more than front matter, blanks and comments (has_text in lib/note.sh)
-function Text-In([string]$f) { try { return Has-Text $f } catch { return $false } }      # Has-Text, and false for a file that is not there or cannot be read
+function Has-Text([string]$f) { return [regex]::Replace([IO.File]::ReadAllText($f), '(?s)\A\s*(<!--.*?-->\s*)+', '') -match '\S' }      # more than blanks and comments (has_text in lib/note.sh)
 function Get-AgentsMd([string]$dir) {      # before the first CLAUDE.local.md in DIR: with one, Claude Code no longer loads AGENTS.md by itself (agents_md in lib/note.sh). The lines that load it again, and one in a folder further up
   $ag = @(); $above = ''; $mine = Norm (Real "$H/.claude/CLAUDE.md"); $d = $dir
   while ($d) {
