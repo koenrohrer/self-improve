@@ -518,6 +518,12 @@ def main():
         extra += 1
         if '"deny"' not in r.stdout or "too long to be checked" not in r.stdout or not low < dt < high:
             fails += 1; print(f"FAIL a text that takes too long, {name}, is refused after {low} to {high} seconds: {dt:.1f}s {r.stdout[:120]}")
+    # a full disk: bash cannot make the temporary file it wants for <<<, as the bash of a Mac does, and a newer one that is told to be 5.0. No file may grow here, which comes to the same
+    if os.name != "nt":
+        fact = "- a plain fact about the build and how it is started (2026-01, told by user)\n"
+        for name, n, line, want in (("a password in round brackets in a note of 800 signs", 10, "- wiki password: (Qw7hZ2pLx9Rt4b)\n", True), ("the same in 80 KB", 1050, "- wiki password: (Qw7hZ2pLx9Rt4b)\n", True), ("a remark in 80 KB", 1050, "- wiki password: (see 1Password)\n", False)):
+            r = subprocess.run([BASH, "-c", "trap '' XFSZ; ulimit -f 0; exec \"$0\" \"$1\"", BASH, str(GUARD)], input=json.dumps(payload("Write", file_path=RULES, content=fact * n + line)), capture_output=True, text=True, env={**os.environ, "BASH_COMPAT": "50"}); extra += 1
+            if ('"deny"' in r.stdout) != want or r.stderr: fails += 1; print(f"FAIL without a temporary file, {name}: {'refused' if want else 'let through'} and no error text: {r.stdout[:120]} {r.stderr[:200]}")
     # one number for Claude Code in the four places that look at the clock, and 7 wherever nothing else is said
     extra += 1; read = lambda f: (GUARD.parent / f).read_text(encoding="utf-8")
     got = [re.findall(p, read(f)) for f, p in (("secret-guard.sh", r"\|\| LATE_AT=(\d+)"), ("lib/own.sh", r"SECONDS \+ GONE\)\) -ge (\d+)"), ("win/secret-guard.ps1", r"if \(-not \$App\) \{ \$script:LateAt = (\d+) \}"), ("win/own.ps1", r"OwnSince\)\.TotalSeconds -ge (\d+)"), ("secret-guard.sh", r"; LATE_AT=(\d+)"), ("win/find-secret.ps1", r"(?m)^\$script:LateAt = (\d+)"))]

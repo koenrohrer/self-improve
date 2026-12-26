@@ -151,7 +151,7 @@ function Test-Off([string]$sid, [string]$dir) {
   if (Test-Paused $sid) { return @('saving is paused for this session', 'Saving is otherwise paused.') }
   if (Off-Repo $dir) { return @('saving is switched off for this repo', 'Saving is otherwise off in this repo.') }
 }
-function Main-Of([string]$top) { if ([IO.File]::Exists("$top/.git") -and [IO.File]::ReadAllText("$top/.git").Replace('\', '/') -match '^gitdir: (.+?)/\.git/worktrees/') { return $Matches[1] } }      # the main folder that a worktree belongs to
+function Main-Of([string]$top) { if ([IO.File]::Exists("$top/.git") -and [IO.File]::ReadAllText("$top/.git").Replace('\', '/') -match '^gitdir: (.+?)/\.git/worktrees/') { $m = $Matches[1]; if (-not [IO.Path]::IsPathRooted($m)) { $m = [IO.Path]::GetFullPath("$top/$m").Replace('\', '/') }; return $m } }      # the main folder that a worktree belongs to
 function Get-RepoFile([string]$dir) {      # the CLAUDE.local.md of this repo, which git is made to ignore; or a line that says why not
   $git = @(Get-Command git -CommandType Application -ErrorAction SilentlyContinue)[0]
   $top = $dir.TrimEnd('/'); $p = $dir; while ($p -and -not (Test-Path -LiteralPath "$p/.git")) { $p = [IO.Path]::GetDirectoryName($p) }
@@ -188,8 +188,9 @@ function Test-EndsAgents([string]$dir, [string]$d, [string]$mine, [string]$old) 
 }
 function Get-AgentsFar([string]$dir, [string]$mine, [string]$old, [string]$tree) {      # agents_far in lib/note.sh
   $all = @(); $lost = @(); $ErrorActionPreference = 'Continue'      # git writes to stderr
+  $was = [Console]::OutputEncoding; try { [Console]::OutputEncoding = New-Object Text.UTF8Encoding($false) } catch { }      # git's paths are UTF-8
   $roots = @($dir); foreach ($trees in "$dir/.claude/worktrees", "$dir/.worktrees") { if ([IO.Directory]::Exists($trees)) { $roots += @([IO.Directory]::GetDirectories($trees) | Sort-Object | ForEach-Object { $_.Replace('\', '/') }) } }
-  try { foreach ($r in $roots) { $all += @(& git -C $r -c core.quotepath=off ls-files -- AGENTS.md '*/AGENTS.md' 2>$null | ForEach-Object { , @($r, "$r/$_") }) } } catch { }
+  try { foreach ($r in $roots) { $all += @(& git -C $r -c core.quotepath=off ls-files -- AGENTS.md '*/AGENTS.md' 2>$null | ForEach-Object { , @($r, "$r/$_") }) } } catch { } finally { try { [Console]::OutputEncoding = $was } catch { } }
   foreach ($x in $all) {
     $top, $f = $x; if ($top -ceq $dir) { $top = $null }
     $d = $f -creplace '(/\.claude)?/AGENTS\.md\z', ''; if ($d -ceq $dir -or -not [IO.File]::Exists($f)) { continue }
