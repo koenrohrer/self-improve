@@ -551,12 +551,16 @@ def main():
         rnd = Path(d) / "round.md"; rnd.write_text("- password: (" + V32 + ")\n- password: (see 1Password)\n"); o7 = look(str(rnd))
         off = Path(d) / "off"; [((off / ".claude/self-improve").mkdir(parents=True), (off / ".claude/self-improve" / n).write_text(x)) if not i else (off / ".claude/self-improve" / n).write_text(x) for i, (n, x) in enumerate({"log.md": "- token: " + V32 + "\n", "related.txt": "wiki\t \t x \ttoken: " + V32 + "\n", "notes.html": "<html>", "settings.md": "mode: auto\npage_refresh: off\n"}.items())]
         o8 = look(home=off); (off / ".claude/self-improve/settings.md").write_text("mode: auto\n"); o9 = look(home=off)
+        pair = Path(d) / "pair.md"; o10 = {}
+        for n in (39, 40, 41, 80): pair.write_text("- fine\n" * (n - 1) + "password:\n" + V32 + "\n- fine\n"); o10[n] = look(str(pair))
+        pair.write_text("- fine\n" * 39 + "- token: " + V32 + "\n- fine\n"); o11 = look(str(pair))
         o = look(); (repo / "CLAUDE.local.md").write_text("- token: " + V32 + "\n"); o2 = look(); o3 = look(str(h / ".claude/rules/a.md")); o4 = look(str(h / ".claude/self-improve/log.md"), home=Path(d) / "nobody")
     for name, good in {"names a line in a note, with a Mac's and with Windows' line end": "~/.claude/rules/a.md:3: " in o, "names the last line of a script without a line end": "~/.claude/skills/a b/run.sh:96: " in o,
                        "knows a long dash, an arrow and signs that nobody sees": [f"dash.md:{i}: " in o5 for i in range(1, 7)] == [True] * 5 + [False],
                        "reads a password with a letter that holds the byte A0 to its end": [f"letters.md:{i}: " in o6 for i in range(1, 11)] == [True] * 7 + [False] * 3,
                        "knows a password in round brackets, and a remark in them": "round.md:1: " in o7 and "round.md:2: " not in o7,
                        "leaves out the note behind its words in related.txt, which follows the note": "log.md:1: " in o8 and "related.txt" not in o8, "names the notes page when it is not rebuilt by itself": "notes.html shows the notes as they were" in o8 and "notes.html" not in o9,
+                       "knows a value on the line after its name, wherever the forty lines it reads at once end": all("1 places that look like a secret" in x and V32 not in x for x in o10.values()) and "pair.md:40 to " in o10[40], "names a secret on the last of forty lines once": "pair.md:40: " in o11 and ": 1 places" in o11,
                        "says how many": "2 places that look like a secret, in 3 files" in o, "never shows a value": V32 not in o + o2 + o3 + o5 + o7 + o8 and "Kp4x" not in o6, "reads the CLAUDE.local.md of this folder": "CLAUDE.local.md:1: " in o2 and "CLAUDE.local.md:1:" not in o,
                        "reads only the file it is given": o3.count("\n") == 2 and "a.md:3: " in o3, "says so when there is nothing": o4 == "secret guard scan: nothing that looks like a secret in 1 files\n"}.items():
         extra += 1
