@@ -1356,6 +1356,27 @@ if not NT:      # a notes file that is a link into the user's own dotfiles
     if os.geteuid():      # nothing is unreadable to root
         kw = Box(); f = kw.proj / "CLAUDE.local.md"; f.write_text("my own text\n"); f.chmod(0); rc, out, err = note(kw, "repo", "One"); f.chmod(0o600)
         ok("a file that cannot be read is not replaced", f.read_text() == "my own text\n" and out.startswith("Not saved:"), out + f.read_text())
+# a worktree inside the repo's main folder is thrown away with all that git ignores
+def tree_box(main=None, **files):      # a repo with a worktree inside it and one beside it, and the session in the first; main: what is in the main folder's CLAUDE.local.md
+    b = Box(); b.main = b.proj; git(b.main, "init", "-q"); [(b.main / f).write_text(x) for f, x in files.items()]; git(b.main, "add", "-A"); git(b.main, "-c", "user.name=t", "-c", "user.email=t@example.com", "commit", "-q", "--allow-empty", "-m", "one")
+    git(b.main, "worktree", "add", "-q", ".claude/worktrees/x"); git(b.main, "worktree", "add", "-q", "../beside"); b.proj = b.main / ".claude/worktrees/x"
+    if main is not None: (b.main / "CLAUDE.local.md").write_text(main)
+    return b
+local = lambda d: (d / "CLAUDE.local.md").read_text() if (d / "CLAUDE.local.md").exists() else ""; GOES = "goes when the worktree is removed"
+kw = tree_box("- the older one (2026-10, told by user)\n"); rc, out, err = note(kw, "repo", "Deploys need the VPN"); ok("worktree: a repo note taught in one inside the repo outlives it, when the main folder has such notes", "Deploys need the VPN" in local(kw.main) and "the older one" in local(kw.main) and not local(kw.proj) and "CLAUDE.local.md" not in git(kw.main, "status", "--short").stdout and GOES not in out and not err, out + err)
+rc, out, err = kw.run("repo-notes"); ok("worktree: repo-notes names the same file", out.rstrip().endswith(f"{kw.main.name}/CLAUDE.local.md.") and not err, out + err)
+kw.proj = kw.main.parent / "beside"; rc, out, err = note(kw, "repo", "Here only"); ok("worktree: in one beside the repo the note stays where Claude Code loads it", "Here only" in local(kw.proj) and "Here only" not in local(kw.main) and GOES in out, out)
+for what, main in (("none", None), ("an empty one", ""), ("one with blanks and a comment", "\n <!-- mine\n\nlater -->\n")):      # a file there with text in it would end the loading of every AGENTS.md in the repo (experiment 332)
+    kw = tree_box(main, **{"AGENTS.md": "the team's rules\n"}); rc, out, err = note(kw, "repo", "Deploys need the VPN"); ok(f"worktree: the note stays there when the main folder has no notes file, or no text in it: {what}", "Deploys need the VPN" in local(kw.proj) and local(kw.proj).startswith("@AGENTS.md\n") and local(kw.main) == (main or "") and (main is not None or not (kw.main / "CLAUDE.local.md").exists()) and out.count(GOES) == 1 and not err, out + err)
+    rc, out, err = note(kw, "repo", "A second one"); ok(f"worktree: and only the first note says that it goes with it: {what}", "A second one" in local(kw.proj) and GOES not in out and not err, out + err)
+kw = Box(); top = kw.proj; git(top, "init", "-q"); git(top, "-c", "user.name=t", "-c", "user.email=t@example.com", "commit", "-q", "--allow-empty", "-m", "one"); (top / "CLAUDE.local.md").write_text("- Deploys need the VPN (2026-12, told by user)\n")
+# in ask mode the notes in the main folder are watched from its worktree too, where they come from
+kw.proj = top; git(top, "worktree", "add", "-q", ".claude/worktrees/y"); kw.proj = top / ".claude/worktrees/y"; kw.write("self-improve/settings.md", "mode: ask\n"); m_ = top.as_posix()
+by_shell = lambda c: kw.run("own-edit", "0", stdin=json.dumps({"session_id": "s-1", "cwd": kw.proj.as_posix(), "hook_event_name": "PreToolUse", "tool_name": "Bash", "tool_input": {"command": c}}))[1]
+got = {c: by_shell(c) for c in (f"rm {m_}/CLAUDE.local.md", "rm ../../../CLAUDE.local.md", f"sed -i 1,9d '{m_}/CLAUDE.local.md'", f"mv {m_}/CLAUDE.local.md /tmp/x", f"echo x > {m_}/CLAUDE.local.md", f'cd {m_} && printf x > CLAUDE.local.md')}
+ok("worktree, ask mode: a shell command that would lose a told line in the main folder is refused", all("the user told you this line" in x for x in got.values()), got)
+got = {c: by_shell(c) for c in (f"cat {m_}/CLAUDE.local.md", f"rm {m_}/README.md", f"sed -i s/a/b/ {m_}/app.py", f"mv {m_}/a.md {m_}/b.md", f"echo x > {m_}/notes.txt", f"grep VPN {m_}/CLAUDE.local.md > out.txt", f"echo x >> {m_}/CLAUDE.md", "git status")}
+ok("worktree, ask mode: reading it, and commands on the main folder's other files, go through", not any(got.values()), got)
 # a line that holds a secret goes for good: not into the log, not into the reply (0.2.120)
 sv = "a7" + "Vq3Zk9Lm2Xw8" * 2 + "Q9"      # made up, and put together here
 for how, opts, fact in (("--remove", ("--remove", "api key"), ""), ("--replace", ("--replace", "api key"), "The key for sentry lives in the vault under ops/sentry")):
@@ -1510,7 +1531,7 @@ def repo_box(files, home=()):
     return b
 SET = '{"pluginConfigs": {"cc-plugin-agents-md@builtin": {"options": {"instructionFiles": "%s"}}}}'
 for name, files, home, first in (("AGENTS.md", {"AGENTS.md": "- x\n"}, (), "@AGENTS.md\n\n- one ("), (".claude/AGENTS.md too", {"AGENTS.md": "- x\n", ".claude/AGENTS.md": "- y\n"}, (("CLAUDE.md", "- mine\n"),), "@AGENTS.md\n@.claude/AGENTS.md\n\n- one ("),
-                                 ("a CLAUDE.md beside it", {"AGENTS.md": "- x\n", "CLAUDE.md": "- y\n"}, (), "- one ("), ("a .claude/CLAUDE.md beside it", {"AGENTS.md": "- x\n", ".claude/CLAUDE.md": "- y\n"}, (), "- one ("), ("no AGENTS.md", {"README.md": "x\n"}, (), "- one ("),
+                                 ("a CLAUDE.md beside it", {"AGENTS.md": "- x\n", "CLAUDE.md": "- y\n"}, (), "- one ("), *((f"a CLAUDE.md with {w}", {"AGENTS.md": "- x\n", "CLAUDE.md": t}, (), f) for w, t, f in (("nothing in it", "", "@AGENTS.md\n\n- one ("), ("blanks and comments", " \r\n<!-- a\nb -->\n  <!-- c -->\n", "@AGENTS.md\n\n- one ("), ("text after a comment", "<!-- a --> y\n", "- one ("), ("a comment without an end", "<!-- a\n", "- one ("))), ("a .claude/CLAUDE.md beside it", {"AGENTS.md": "- x\n", ".claude/CLAUDE.md": "- y\n"}, (), "- one ("), ("no AGENTS.md", {"README.md": "x\n"}, (), "- one ("),
                                  ("the default, written down", {"AGENTS.md": "- x\n"}, (("settings.json", SET % "claude-md-or-agents-md"),), "@AGENTS.md\n\n- one ("), ("the user wants no AGENTS.md", {"AGENTS.md": "- x\n"}, (("settings.json", SET % "claude-md"),), "- one ("), ("the user has both loaded", {"AGENTS.md": "- x\n"}, (("settings.json", SET % "claude-md-and-agents-md"),), "- one (")):
     b = repo_box(files, home); rc, out, err = note(b, "repo", "one"); x = (b.proj / "CLAUDE.local.md").read_text()
     ok(f"note repo: {name}: the new file starts as it has to", x.startswith(first) and ("loads it as before" in out) == first.startswith("@") and "Saved: one -> CLAUDE.local.md" in out, out + x)
