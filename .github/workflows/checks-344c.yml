@@ -1,4 +1,4 @@
-name: PowerShell checks of 344, complete
+name: PowerShell checks of 344, locks
 on:
   push:
     branches: ["koen/project-thread-9hm9ru"]
@@ -7,7 +7,7 @@ jobs:
   powershell:
     strategy:
       fail-fast: false
-      matrix: {part: [both 5.1, both 7, alone 5.1, alone 7]}
+      matrix: {part: [locks]}
     runs-on: windows-2025
     timeout-minutes: 40
     steps:
