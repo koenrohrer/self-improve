@@ -1,0 +1,63 @@
+diff --git a/docs/reference.md b/docs/reference.md
+index f0fd5196..b57a60a8 100644
+--- a/docs/reference.md
++++ b/docs/reference.md
+@@ -91,7 +91,7 @@ Three things always ask first: deleting anything, rewriting a skill wholesale, a
+ | "which of my notes do I actually use" | Since 0.2.132: each note with how often it came up in a request, was corrected and was re-checked. |
+ | "don't save anything this session" | Saving pauses. "Never save in this repo" switches one repo off. An explicit "remember this" still saves that one thing. A note that was still waiting its turn behind another session's is not written after the pause (since 0.2.96); if one was being written at that very moment and is stuck, the answer says it may still be finished (0.2.97). |
+ | `/self-improve:learn-repo portkey n8n` | First notes for the tools you name, read from the current repo. |
+-| "import my Cursor rules", "bring in my CLAUDE.md" | Since 0.2.130: what your rule files say, as a numbered list; you pick what to keep. "Undo that" takes back one file's lines at a time. Not yet tested in sessions; if Claude does not find it, run `/self-improve:learn-repo import my rules`. |
++| "import my Cursor rules", "bring in my CLAUDE.md" | Since 0.2.130: what your rule files say, as a numbered list; you pick what to keep. Lines from several files are saved as one change for each file; since 0.2.140 the reply names the undos that take back all of them. Not yet tested in sessions; if Claude does not find it, run `/self-improve:learn-repo import my rules`. |
+ | `/self-improve:learn-reviews` | Proposes notes from what reviewers keep asking for in pull requests. |
+ | `/self-improve:notes-page` | The page above. |
+ | `/self-improve:notes-cleanup` | Checks saved notes again and lists the ones that are out of date; you say which go. About once a month. |
+diff --git a/plugin/hooks/lib/import.sh b/plugin/hooks/lib/import.sh
+index 603b6b11..9ce54957 100644
+--- a/plugin/hooks/lib/import.sh
++++ b/plugin/hooks/lib/import.sh
+@@ -314,7 +314,7 @@ imp_list() {  # the list, and a count that adds up to the lines read
+ }
+ 
+ mode_import() {
+-  local save=0 where="" pick="" key="" okd=0 sid="" asked="" dir="$HERE" i j a b chosen=() want=" " facts out name saved=0 twice="" n=0
++  local save=0 where="" pick="" key="" okd=0 sid="" asked="" dir="$HERE" i j a b chosen=() want=" " facts out name saved=0 twice="" n=0 IMP_N=0 ids=""      # IMP_N: how many changes in the history this import is; ids: the undos that take them back
+   [ "${1:-}" = save ] && { save=1; where="${2:-}"; pick="${3:-}"; shift 3 2>/dev/null || shift $#; }
+   while [ "$#" -gt 0 ]; do
+     case "$1" in
+@@ -355,11 +355,13 @@ mode_import() {
+     name="${F_NAME[$i]//[\`(),;&|<>\$\"\'\\!*\{\}#]/?}"      # it stands in the note as its check: nothing in it may read as a command or as the mark of who said it
+     local OWN_APP=1      # the user chose from the list: no question about each line (lib/own.sh)
+     out="$(printf '%s\n' "${facts[@]}" | mode_note "$where" --found "$name" --from "$name" --ok $asked --session "$sid" --dir "$R")"
++    [[ $out == @* ]] && { a="${out%%$'\n'*}"; out="${out#*$'\n'}"; IMP_N=$((IMP_N + 1)); ids="undo ${a#@}${ids:+, $ids}"; }
+     while IFS= read -r a; do [[ $a == Saved:* ]] && saved=$((saved + 1)); done <<< "$out"
+     [ -n "${F_LOAD[$i]}" ] && [[ $out == *Saved:* ]] && twice+="${twice:+, }${F_NAME[$i]}"
+   done
+   [ -n "$out" ] && echo "$out"
+   echo "Chosen: $n. Saved: $saved."
++  [ "$IMP_N" -lt 2 ] || echo "Say so in half a sentence: this import is $IMP_N changes, one for each file. When the user wants it undone, run all of these, one after the other: $ids. A single undo takes back one file only."
+   [ -n "$twice" ] && echo "Say so in your reply: these lines are now in the notes and in $twice, which Claude Code loads as well. In this repo they load twice."
+   return 0
+ }
+diff --git a/plugin/hooks/lib/note.sh b/plugin/hooks/lib/note.sh
+index aa01745b..06c8d12d 100644
+--- a/plugin/hooks/lib/note.sh
++++ b/plugin/hooks/lib/note.sh
+@@ -341,7 +341,7 @@ mode_note() {
+   done
+   write_file "$f" "$FORM" || { echo "Not saved: $shown could not be written."; note_unlock; return 1; }
+   n=0; for line in "${W[@]}"; do is_fact "$line" && n=$((n + 1)); done
+-  [ "${#HNEW[@]}" -gt 0 ] && { cur=("${W[@]}"); hist_save; W=("${cur[@]}"); }
++  [ "${#HNEW[@]}" -gt 0 ] && { cur=("${W[@]}"); hist_save; W=("${cur[@]}"); [ -z "${IMP_N+x}" ] || echo "@$HMAX"; }      # mode_import reads the number and takes the line out
+   layer_notes
+   [ "${#ops[@]}" -gt 0 ] && track_write "$dir" "${ops[@]}"
+   note_unlock
+diff --git a/plugin/skills/learn-repo/SKILL.md b/plugin/skills/learn-repo/SKILL.md
+index 1c524197..8eace2ba 100644
+--- a/plugin/skills/learn-repo/SKILL.md
++++ b/plugin/skills/learn-repo/SKILL.md
+@@ -71,4 +71,4 @@ bash "${CLAUDE_PLUGIN_ROOT}/hooks/si.sh" import save <topic|repo> <1,3,5-8|all>
+ 
+ A file that Claude Code loads by itself needs no copy for this repo. Lines from it are worth a note only when they should hold in other repos too; offer that, and do not press it.
+ 
+-What the list names but does not number (code, tables, a text that is too long) can still become a note: when the user asks for one, read those lines, word one line from them, show it, and save it after their yes the way capture-knowledge describes, with `--found "<file>:<line>"`. The same when they want a line worded differently. "Undo that" takes back one file's lines at a time (`si.sh undo`, once for each file).
++What the list names but does not number (code, tables, a text that is too long) can still become a note: when the user asks for one, read those lines, word one line from them, show it, and save it after their yes the way capture-knowledge describes, with `--found "<file>:<line>"`. The same when they want a line worded differently. "Undo that" means the whole import: run every `si.sh undo <number>` that the reply to `import save` named, or `si.sh undo` alone when it named none.
