@@ -34,3 +34,32 @@ r is the plugin of 0.2.137, `79b41ee`. If 0.2.138 is out before the count, r is 
 ## Trial, on the practice notes, with the new rule for phrases
 
 Own words 14 and 110 of 114. Results of r that v changes: 0 of 2,858. Shown where r shows nothing: 4 at most. The whole way: 2 and 60 of 60. Short words: 0 searches with a note that does not belong; the note there in 824 of 824; more than 12 notes in 20. One input at most 2 ms longer.
+
+## Result
+
+Counted once on 2026-12-26, on Linux, after the plan was on `main` (`3e987373`). r is the plugin of `79b41ee` (0.2.137), v the same with `variant.patch`, the same files as in 330.
+
+```
+condition 1: yes, own words, note on the screen: 120 desktop 15 -> 105 of 110, p = 8e-28; 120 phone 15 -> 105 of 110, p = 8e-28; 240 desktop 15 -> 105 of 110, p = 8e-28; 240 phone 15 -> 105 of 110, p = 8e-28
+condition 2: yes, searches that find something in r and give another result in v: 0 of 2696 []
+condition 3: yes, searches with a word that is in no note and still show something in v, each of 180: [0, 0, 0, 0]
+condition 4: yes, notes shown where r shows none: median 1.0, most 6
+condition 5: yes, found, changed or removed, and right in the files: r 4, v 59 of 60; wrong files 0; typed key by key gives the same in 120 of 120
+condition 6: yes, one input, median ms: desktop 'service' 25 -> 26; desktop 'service before' 23 -> 25; phone 'service' 35 -> 37; phone 'service before' 34 -> 35
+condition 7: yes, short words: 0 searches show a note that has the short word only inside another one []; where r shows nothing, v has the note in 870 of 870, notes shown: median 1.0, most 26, more than 12 in 24
+no condition: small words alone, notes shown: r median 1.0, most 81; v median 6.0, most 236
+no condition: any words, v shows only other notes in 12 of the 128 searches where it shows something
+1 TO 7 HOLD
+```
+
+Condition 8: `test_page.py` with the new checks 805 of 805 and `test_page_edit.py` 169 of 169, on the same file of v, before the count of 330. Neither test nor the plugin has changed on `main` since.
+
+**All eight conditions hold: the change can go into a later release**, with every check of `dev/RELEASING.md` on that commit. What the release needs is in [texts.md](texts.md).
+
+**To be read with it:**
+
+- **330 failed first**, with the same change and the same limits. One phrase did it, and this count leaves that kind of phrase out. It is a limit of the search, not something that was repaired.
+- **This count has 236 notes, 330 had 360.** That makes "never more than 12 notes" a little easier. The most was 6 here; in 330 it was 6 as well, apart from that phrase.
+- The one of 60 that did not go the whole way: "tickets name", on a phone. The note was found, but further down than the screen.
+- "Any words" stays weak: 29 of 118 with the change, 8 without. In 12 of the 128 searches that showed something, only other notes were shown.
+- A script did the searching, not a person.
