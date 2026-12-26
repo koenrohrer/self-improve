@@ -370,7 +370,7 @@ own_into() {  # own_into TOOL, after own_bare: is a CLAUDE.local.md written over
       *\\) [ "$1" != Bash ] || x=2 ;;
       *\`) [ "$1" = Bash ] || x=2 ;;
       *[\"\']) if [ "$1" != Bash ] && [[ $p == *@ && ${v:1:1} == "$nl" ]]; then v+="$z"; z=""; m="${v%%"$nl$w@"*}"; [ "${#m}" -lt "${#v}" ] || return 1; x=$((${#m} + 3))      # PowerShell's own kind of here-document
-        elif [[ $p =~ ${sh}[[:blank:]]+-[A-Za-z]*[Cc](ommand)?[[:blank:]]*$ || $p =~ (^|[^A-Za-z0-9_-])(eval|iex|Invoke-Expression)[[:blank:]]*$ ]]; then w=" "      # a shell runs what is in it
+        elif [[ $p =~ ${sh}[[:blank:]]+-[A-Za-z]*[Cc](ommand)?[[:blank:]]*$ || $p =~ (^|[^A-Za-z0-9_-])(eval|iex|Invoke-Expression)[[:blank:]]*$ ]]; then w=";"      # a shell runs what is in it
         elif [ "$w" = '"' ]; then in+=d
         else [[ ${v:1} == *"'"* ]] || { v+="$z"; z=""; }; m="${v:1}"; m="${m%%"'"*}"; x=$((${#m} + 2)); [ "$x" -le "${#v}" ] || return 1; fi ;;
       *"(") in+=b ;;
