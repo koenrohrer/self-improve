@@ -1,12 +1,12 @@
 diff --git a/plugin/skills/skill-upkeep/SKILL.md b/plugin/skills/skill-upkeep/SKILL.md
-index cd2596b0..a8ddc7f1 100644
+index cd2596b0..b6700287 100644
 --- a/plugin/skills/skill-upkeep/SKILL.md
 +++ b/plugin/skills/skill-upkeep/SKILL.md
 @@ -26,6 +26,8 @@ Fix a skill only when following it as written caused an error, skipped a step th
  
  A step the user adds counts as a correction. If they follow a workflow that a personal skill covers with "tag it as beta-v1.1.0, that's our tag format" or "you forgot to post in the channel", add that step to the skill, even when the skill was created a moment ago and even if the same fact also becomes a note. Otherwise the next run leaves the step out again.
  
-+A personal skill works in every repo. When a step, or a value in it, holds for this repo alone (its note is one for this repo), the skill says so on a line of its own, right where it is needed: `In billing-api only: tag it as beta-v1.1.0`. Do not mix it into a command or a template that every repo uses. A run in another repo passes over that line.
++A personal skill works in every repo, so its title and description do not name this one. When a step, or a value in it, holds for this repo alone (its note is one for this repo), the skill says so on a line of its own, right where it is needed: `In billing-api only: tag it as beta-v1.1.0`. Do not mix it into a command or a template that every repo uses. A run in another repo passes over that line.
 +
  1. Work out the smallest change that makes the skill correct: usually one line replaced or one step added.
  2. Put the fix where the fault is. A script in the skill's own folder is part of the skill: when the correction is about what the script does (a wrong factor, a missing case), change the script, after copying it to the backups folder like the `SKILL.md`, and run it once to see that the step now works as written. Never leave the script as it was and add a step that says not to trust it: the next run starts with the script.

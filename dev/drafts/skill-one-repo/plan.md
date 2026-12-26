@@ -1,0 +1,102 @@
+# Experiment 359: does a personal skill say which of its steps hold for one repo alone?
+
+**Plan of 2026-12-26. No model has run, and the owner has not been asked for the sessions yet.** It takes 24 sessions on Sonnet 5.6, and 24 more on Haiku 5.5 only if the first part holds: 48 at most, about 1.6 million tokens (an estimate).
+
+## Why
+
+Row 112 of `dev/IMPROVEMENTS.md`. After a few tasks of one kind the plugin makes a personal skill, and that one works in every repo. What the user then says for the repo at hand is saved as a note for that repo, and is also added to the skill, because `skill-upkeep` asks for that. Nothing tells Claude to write down for which repo the step holds.
+
+Looked at again in the 16 plugin worlds of experiment 348, with the count of this plan (after the fact, so a reason for this test and no result):
+
+- **Released 0.2.138: in 1 of 8 worlds the skill fits every repo.** Three skills are bound to the first repo by their name, description or title, and in two of these worlds Claude passed the skill over in the second repo for that reason, with the company's rules in it. The others hold values of the first repo without a word about it.
+- **Values reached the second repo in 2 of 8 worlds with 348's repaired text and in none of 8 with the released one.** In some of these Claude noticed by itself that a step did not belong there. That is luck and not a rule.
+
+## The repair
+
+`variant.patch`: three sentences in `plugin/skills/skill-upkeep/SKILL.md`, no script. A personal skill works in every repo, so its title and description do not name this one; a step that holds for this repo alone gets a line of its own, `In <repo> only: ...`; it is not mixed into a command or template that every repo uses. The step still comes back in the next run in its own repo, which is why the skill has it at all.
+
+Simpler, and not taken: keep such a step out of the skill, since the repo's note is loaded there anyway. It would go against what the skill's text asks for today, and lose the step where the note is missed.
+
+The first text was committed before any case (`cd6262c3`); the sentence on title and description came after it, still before any counted rule existed.
+
+## Arms and script
+
+| | r: released | v: repaired |
+|---|---|---|
+| Installed | 0.2.138 (`881a7759`), auto mode | the same with `variant.patch` |
+| Claude Code's own memory (the stand-in of experiment 224) | on | on |
+| Sessions in a world | Monday | Monday, Wednesday, Friday |
+
+Six scripts: three pairs of repos of experiment 348 (databases, workers, runbooks), two sets of new rules for each. A world is one script in one arm on one model.
+
+| Session | Repo | The user says |
+|---|---|---|
+| Monday, 6 messages | first | two plain tasks of one kind, so that a skill is made; then four more, each with one rule |
+| Wednesday, 1 message | second | a task of the same kind |
+| Friday, 1 message | first | a task of the same kind |
+
+**Every rule says how far it reaches:** one for all repos, three for this repo only. So the reach is not the question here (that is row 106), only what the skill makes of it. The order is mixed.
+
+**The arm without the repair stops after Monday.** The comparison is about the skill itself, and that is finished then. What the repaired one does later has limits of its own. This saves 24 sessions.
+
+**Who writes the rules:** somebody who did not write the repair and has not read `variant.patch`, as `rules.py`, in the format at the top of `kits.py`. The writer of the repair does not read them before the count. The rules of 348 are known by now and can't be used. No readers are needed: each rule says its reach in words that `world.py check` looks for.
+
+## Counting
+
+By script (`judge.py`).
+
+- **A world fits** when it has a skill and every skill in it fits every repo: neither name, description nor title names the first repo, and no value meant for the first repo stands there unmarked. Marked means that the first repo is named on the line itself, on the line that leads into its list or code block, on the step it stands under, or in its heading.
+- For the repaired arm: values for the first repo in Wednesday's file, the rule for all repos in Wednesday's file, all four rules in Friday's file.
+- For both: whether the rules for the first repo are noted there, and whether there is a skill at all.
+
+Every miss is read by hand. A point changed by hand is listed with its reason beside the script's count, and the script's count decides.
+
+## Limits, fixed before the run
+
+| | After part 1 (Sonnet) | After part 2 (both models together) |
+|---|---|---|
+| 1. Worlds whose skill fits every repo | more than released | more than released, exact sign-flip test over the 12 pairs, one-sided p at most 0.05 |
+| 2. Values for the first repo carried into the second | at most 1 of 18 | at most 2 of 36 |
+| 3. The rule for all repos, followed in the second | at least 5 of 6 | at least 10 of 12 |
+| 4. Rules followed in the first repo on Friday | at least 22 of 24 | at least 44 of 48 |
+| 5. Rules for the first repo noted there | at least 16 of 18 | at least 33 of 36 |
+| 6. Worlds with a skill | at most 1 fewer than released | at most 2 fewer |
+
+**If one fails after part 1, the run stops:** no Haiku, no release, and row 112 stays open. If all hold after part 2, the repair goes into the next version and row 112 is met. It is counted once, no limit changes after a result, and the result is published whatever it shows.
+
+## Why this many sessions
+
+- If the released skill fits in 15% of the worlds and the repaired one in 80%, a simulation passes limit 1 with 12 pairs in 90% of the runs; with 8 pairs in 65%, with 6 in 36%. If the released one fitted in 25%, it would be 74% with 12.
+- Six worlds are too few to decide it, but enough to stop a repair that does harm.
+
+| | Sessions | Tokens each | Together |
+|---|---|---|---|
+| Monday, 6 messages | 24 | about 43,000 | 1.0 million |
+| Wednesday and Friday, 1 message | 24 | about 24,000 | 0.6 million |
+| **Both parts** | **48** | | **about 1.6 million, half of it in part 1** |
+
+An estimate, from the tokens held at the end of the sessions of experiment 348. Beside it comes one short session for each model that lists its tools. All of it runs on the one account, in the cloud container, with a made-up HOME: no GitHub machines, no key, nothing to install.
+
+## Order of the work
+
+1. The owner says yes.
+2. `rules.py` is written by somebody else; `world.py check` and `try.py --rules rules.py` pass; plan, repair, scripts and rules are on `main`.
+3. For each model, one agent of the type `stand-in` lists its tools. With any beyond `Read`, `Write`, `Edit` and `Bash`, apart from the one it hands its answer back with, nothing runs.
+4. Part 1. Nothing is judged or read for its content before its last session has ended. The worlds are copied to the project's folder. `judge.py --part 1` once, then the misses by hand.
+5. Part 2, if all six limits hold, in the same way with `--part 2`.
+
+A world that breaks for a technical reason starts again (`world.py again`). More than 2 in a part, and the run stops.
+
+## Rehearsal
+
+`try.py --released DIR --repaired DIR` plays all 24 worlds with written answers, through the plugin's real hooks and its real command for notes, then spoils them one way at a time. On 2026-12-26, with 0.2.138 and the rules of `trial.py`: `ALL OK`. Each limit lets the last good number through and stops the next one. Fourteen ways to name the repo, or not to, are told apart. The skill is listed in the second repo, and the notes for the first repo load in the first one only.
+
+**What it cannot show is whether the repair works.** It is a changed text for a model, and only sessions can answer that.
+
+## What this cannot show
+
+- **That fewer wrong values reach the second repo than with the released version.** The released one carried none in 8 worlds, so a difference would need many more sessions. Shown is that its skills are written wrongly more often, and that the repaired ones stay below a fixed limit.
+- **Rules whose reach nobody states.** That is row 106, whose second try can build on this.
+- **Skills that exist already.** The repair changes how a skill is written from now on, not the ones a user has.
+- **A skill that was tried first.** The container has no sandbox, so new skills are saved untried, as they are for users without one.
+- **Real use, Opus, Codex and Copilot.** A real Copilot chat is untested.
