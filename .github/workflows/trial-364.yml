@@ -20,7 +20,7 @@ jobs:
           for d in b v; do mkdir $d; git archive "$BASE" plugin | tar -x -C $d; done; mkdir here; git archive HEAD plugin | tar -x -C here
           git show HEAD:dev/drafts/cut-undo/variant.patch | (cd v && patch -s -p1); diff -r v/plugin here/plugin
       - run: python3 dev/drafts/cut-undo/probe.py b/plugin v/plugin
-        env: {SEED: "36493", SHELL_ONLY: "${{ matrix.on.sh }}"}
+        env: {SEED: "36494", SHELL_ONLY: "${{ matrix.on.sh }}"}
   checks:
     strategy:
       fail-fast: false

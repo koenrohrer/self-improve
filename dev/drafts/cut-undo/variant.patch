@@ -1,5 +1,5 @@
 diff --git a/plugin/hooks/lib/history.sh b/plugin/hooks/lib/history.sh
-index e9b32629..2bf414c4 100644
+index e9b32629..b5b95fe9 100644
 --- a/plugin/hooks/lib/history.sh
 +++ b/plugin/hooks/lib/history.sh
 @@ -6,13 +6,13 @@
@@ -18,7 +18,7 @@ index e9b32629..2bf414c4 100644
  }
  hist_read() {  # hist_read -> one entry per block: HID HDATE HOP HLINE HUND HWHERE HOLD HADD HREST HFORM; HGONE holds the ids taken back
    HID=(); HDATE=(); HOP=(); HLINE=(); HUND=(); HWHERE=(); HOLD=(); HADD=(); HREST=(); HFORM=()
-@@ -49,12 +49,12 @@ undo_counts() {  # does change j, made after change i in the same file, still co
+@@ -49,12 +49,13 @@ undo_counts() {  # does change j, made after change i in the same file, still co
    [ "${HWHERE[$j]}" = "${HWHERE[$i]}" ] && [ "${HUND[$j]}" -le "$want" ] && [[ $HGONE != *" ${HID[$j]} "* ]]
  }
  mode_undo() {  # undo [ID] [--session ID] [--answer WORDS]: take back one change; the undo is a change of its own, so it can be undone as well
@@ -30,10 +30,11 @@ index e9b32629..2bf414c4 100644
    note_lock || { echo "Not undone: another session is writing notes and did not finish. Try again."; return 1; }
 -  trap note_unlock EXIT
 +  trap note_unlock EXIT; undo_mend
++  [ -n "$want" ] || [ "${#MENDED[@]}" = 0 ] || { note_unlock; echo "An undo that was cut short before is finished now. Nothing older was taken back; for that, undo is asked for again."; for line in "${MENDED[@]}"; do echo "$line"; done; return 0; }      # asked again after a stop: that undo is done now, and no older change goes with it
    hist_load; hist_read; load_settings; setting mode auto; mode="$V"
    if [ -z "$want" ]; then
      for (( i = ${#HID[@]} - 1; i >= 0; i-- )); do [ "${HUND[$i]}" = 0 ] && [[ $HGONE != *" ${HID[$i]} "* ]] && { want="${HID[$i]}"; break; }; done
-@@ -92,42 +92,45 @@ mode_undo() {  # undo [ID] [--session ID] [--answer WORDS]: take back one change
+@@ -92,42 +93,45 @@ mode_undo() {  # undo [ID] [--session ID] [--answer WORDS]: take back one change
    done
    HNEW=(); HMAX=$((HMAX + 1))
    track_write "$HERE"
@@ -87,7 +88,7 @@ index e9b32629..2bf414c4 100644
          hist_add add "$pos" "$want" "${HWHERE[$i]}" "" "$old" ;;
      esac
      if [ -n "$new" ]; then fact_text "$OLD"; else fact_text "$old"; fi; n="$FT"
-@@ -136,21 +139,68 @@ mode_undo() {  # undo [ID] [--session ID] [--answer WORDS]: take back one change
+@@ -136,21 +140,73 @@ mode_undo() {  # undo [ID] [--session ID] [--answer WORDS]: take back one change
        remove) done_+=("Undone: saved again: $n -> $shown") ;;
        replace) fact_text "$old"; done_+=("Undone: \"$n\" is \"$FT\" again -> $shown") ;;
      esac
@@ -98,9 +99,10 @@ index e9b32629..2bf414c4 100644
 +  undo_keep
 +  undo_write || { echo "Not undone: ${SAYS[$i]} could not be written."; note_unlock; return 1; }
 +  printf '%s\n' "${logs[@]}" >> "$LOG" 2>/dev/null
-+  layer_notes; [ "${#ops[@]}" -gt 0 ] || ops=(tidy "" ""); track_write "$HERE" "${ops[@]}"; note_unlock
++  layer_notes; [ "${#ops[@]}" -gt 0 ] || ops=(tidy "" ""); track_write "$HERE" "${ops[@]}"
    for line in "${done_[@]}"; do echo "$line"; done
- }
++  undo_drop; note_unlock                                 # only now: stopped before this, undo asked again must not take back an older change
++}
 +undo_keep() {  # the file $at is done in W: what it will be goes to TO, BODY, FORMS, GONE and SAYS of the caller; WHERE has its name in the history
 +  local l b="" g=""
 +  [ -n "$cut" ] && note_gone "$at" "$as" && { g=1; hist_rest; }
@@ -116,29 +118,33 @@ index e9b32629..2bf414c4 100644
 +  done
 +  i=0; hist_save "$HIST.next" || { undo_drop; return 1; }
 +  trap '' HUP INT TERM                                   # note_unlock lets them through again
++  for line in "${done_[@]}"; do to+=("s $line"); done      # and what the reply says
 +  W=("${to[@]}" end); write_file "$SI/undo.to" "" new || { undo_drop; return 1; }
 +  undo_mend now || { i="$UNDO_BAD"; return 1; }
 +}
 +undo_drop() { local l; for l in "$SI/undo.to" "$HIST.next" "$SI"/undo.*; do [ ! -e "$l" ] || rm -f "$l" 2>/dev/null; done; return 0; }
-+undo_mend() {  # bring the undo in undo.to to its end; without that file, what lies there was never begun and goes. What changes notes calls it right behind note_lock, before anything is read. "now": by the undo itself. False, with UNDO_BAD, when a file could not be written
++undo_mend() {  # bring the undo in undo.to to its end; without that file, what lies there was never begun and goes. What changes notes calls it right behind note_lock, before anything is read. "now": by the undo itself. MENDED: what there is to say of one that was finished here. False, with UNDO_BAD, when a file could not be written
++  MENDED=()
 +  [ -e "$SI/undo.to" ] || { undo_drop; return 0; }
 +  local W=() L=() to=() f shown name line q n; UNDO_BAD=""
 +  read_lines "$SI/undo.to"; to=("${L[@]}"); q=$((${#to[@]} - 1))
 +  [ "$q" -gt 0 ] && [ "${to[$q]}" = end ] && unset "to[$q]" || { undo_drop; return 0; }
 +  for (( q = 0; q < ${#to[@]}; q++ )); do
++    [[ ${to[$q]} != s* ]] || { MENDED+=("${to[$q]#s }"); continue; }
 +    undo_file "${to[$q]#? }"
 +    [ -z "${1:-}" ] && [ "$f" -nt "$SI/undo.to" ] && continue      # changed by hand since the undo was stopped: that stays
 +    if [[ ${to[$q]} == d* ]]; then rm -f "$f" 2>/dev/null; continue; fi
 +    [ -e "$SI/undo.$q" ] || continue                     # in place already
 +    [ -d "${f%/*}" ] || mkdir -p "${f%/*}" 2>/dev/null
 +    n=0; while [ -L "$f" ] && [ "$n" -lt 20 ]; do n=$((n + 1)); line="$(readlink "$f")" && [ -n "$line" ] || break; case "$line" in /*|[A-Za-z]:*) f="$line" ;; *) f="${f%/*}/$line" ;; esac; done      # a link stays one, as in write_file
-+    mv -f "$SI/undo.$q" "$f" 2>/dev/null || { UNDO_BAD="$q"; [ "$q" != 0 ] || { undo_drop; return 1; }; }      # the first one: nothing was done
++    mv -f "$SI/undo.$q" "$f" 2>/dev/null || { UNDO_BAD="$q"; n="$shown"; [ "$q" != 0 ] || { undo_drop; return 1; }; }      # the first one: nothing was done
 +  done
 +  if [ ! -e "$HIST.next" ]; then :
 +  elif [ -L "$HIST" ]; then read_lines "$HIST.next"; W=("${L[@]}"); write_file "$HIST"
 +  else mv -f "$HIST.next" "$HIST" 2>/dev/null; fi
-+  undo_drop; [ -z "$UNDO_BAD" ]
-+}
++  [ -n "${1:-}" ] && [ -z "$UNDO_BAD" ] && return 0      # mode_undo has more to do and drops it at its end
++  undo_drop; [ -z "$UNDO_BAD" ] || { MENDED=("But $n could not be written."); return 1; }
+ }
  hist_add() {  # hist_add OP LINE UNDOES WHERE OLD NEW: one block for HNEW; NP_REST is what a removal left of an emptied file
    HNEW+=("@$HMAX $T $1 $2 $3 $4"); [ "$1" != add ] && HNEW+=("-$5"); [ "$1" != remove ] && HNEW+=("+$6")
 -  local l; if [ "$1" = remove ]; then for l in "${NP_REST[@]}"; do HNEW+=(" $l"); done; [ -z "$NP_FORM" ] || HNEW+=("=$NP_FORM"); fi
@@ -234,7 +240,7 @@ index 04c63641..ce403168 100644
  }
  state_set() {  # state_set KEY VALUE NOTE: rewrite one line of the state file, keep everything else; fails when not written
 diff --git a/plugin/hooks/win/si.ps1 b/plugin/hooks/win/si.ps1
-index b3efa7dd..5ffebcf1 100644
+index b3efa7dd..4065c02f 100644
 --- a/plugin/hooks/win/si.ps1
 +++ b/plugin/hooks/win/si.ps1
 @@ -236,11 +236,14 @@ function Read-History {
@@ -255,7 +261,7 @@ index b3efa7dd..5ffebcf1 100644
  }
  function Old-Line([string]$l) {      # a line that goes, for the log and the answer; one that looks like a secret is not repeated, and is taken out of what the log and the history say
    $kind = Test-Secret $l
-@@ -253,10 +256,37 @@ function Old-Line([string]$l) {      # a line that goes, for the log and the ans
+@@ -253,10 +256,40 @@ function Old-Line([string]$l) {      # a line that goes, for the log and the ans
    }
    return $say
  }
@@ -268,16 +274,17 @@ index b3efa7dd..5ffebcf1 100644
 +  if (Test-Emptied $t $n) { When-Free { [IO.File]::Delete($t.file) }; $script:WROTE = $true; return $n }
    Write-Note $t.file $n.lines $n
  }
-+function Write-Undo($files) {      # the files and the history as one (undo_write in lib/history.sh): from the moment undo.to stands there with its last line, "end", the undo holds, and whoever has the lock next brings it to its end
-+  $to = @(for ($i = 0; $i -lt $files.Count; $i++) { if ($files[$i].gone) { "d $($files[$i].where)" } else { Write-Note "$SI/undo.$i" $files[$i].n.lines $files[$i].n; "w $($files[$i].where)" } })
-+  Save-History "$HIST.next"; Write-Note "$SI/undo.to" ($to + 'end'); $script:WROTE = $false; Mend-Undo $true
++function Write-Undo($files, $say) {      # the files and the history as one (undo_write in lib/history.sh): from the moment undo.to stands there with its last line, "end", the undo holds, and whoever has the lock next brings it to its end
++  $to = @(for ($i = 0; $i -lt $files.Count; $i++) { if ($files[$i].gone) { "d $($files[$i].where)" } else { Write-Note "$SI/undo.$i" $files[$i].n.lines $files[$i].n; "w $($files[$i].where)" } }) + @($say | ForEach-Object { "s $_" })      # and what the reply says
++  Save-History "$HIST.next"; Write-Note "$SI/undo.to" ($to + 'end'); $script:WROTE = $false; [void](Mend-Undo $true)
 +}
++function Drop-Undo { foreach ($d in @("$SI/undo.to", "$HIST.next") + [IO.Directory]::GetFiles($SI, 'undo.*')) { When-Free { [IO.File]::Delete($d) } } }
 +function Mend-Undo([bool]$now) {      # undo_mend in lib/history.sh: with the lock, before anything is read. $now: by the undo itself
-+  $drop = { foreach ($d in @("$SI/undo.to", "$HIST.next") + [IO.Directory]::GetFiles($SI, 'undo.*')) { When-Free { [IO.File]::Delete($d) } } }
-+  if (-not [IO.File]::Exists("$SI/undo.to")) { & $drop; return }
++  if (-not [IO.File]::Exists("$SI/undo.to")) { Drop-Undo; return }
 +  $at = [IO.File]::GetLastWriteTimeUtc("$SI/undo.to"); $to = @(Lines "$SI/undo.to"); $bad = $null
-+  if ($to.Count -lt 2 -or $to[-1] -cne 'end') { & $drop; return }; $to = @($to | Select-Object -First ($to.Count - 1))
++  if ($to.Count -lt 2 -or $to[-1] -cne 'end') { Drop-Undo; return }; $to = @($to | Select-Object -First ($to.Count - 1))
 +  for ($i = 0; $i -lt $to.Count; $i++) {
++    if ($to[$i].StartsWith('s ', [StringComparison]::Ordinal)) { continue }
 +    $f = (Where-Is $to[$i].Substring(2)).file; $tmp = "$SI/undo.$i"
 +    if (-not $now -and [IO.File]::Exists($f) -and [IO.File]::GetLastWriteTimeUtc($f) -gt $at) { continue }      # changed by hand since the undo was stopped: that stays
 +    try {
@@ -287,32 +294,33 @@ index b3efa7dd..5ffebcf1 100644
 +      if (Is-Link $f) { $n = Read-Note $tmp; Write-Note $f $n.lines $n }
 +      else { When-Free { if (-not [IO.File]::Exists($f)) { [IO.File]::Move($tmp, $f) } else { try { [IO.File]::Replace($tmp, $f, [NullString]::Value) } catch { [IO.File]::Copy($tmp, $f, $true) } } } }
 +      $script:WROTE = $true; When-Free { [IO.File]::Delete($tmp) }
-+    } catch { $bad = $_; if (-not $i) { & $drop; if ($now) { throw $bad }; return } }      # the first one: nothing was done
++    } catch { $bad = $_; if (-not $i) { Drop-Undo; if ($now) { throw $bad }; return } }      # the first one: nothing was done
 +  }
 +  if ([IO.File]::Exists("$HIST.next")) { Write-Note $HIST @(Lines "$HIST.next") }
-+  & $drop; if ($bad -and $now) { throw $bad }
++  if ($now -and -not $bad) { return }      # Invoke-Undo has more to do and drops it at its end
++  Drop-Undo; if ($bad) { if ($now) { throw $bad }; return "But not every file could be written: $($bad.Exception.Message)" }
++  return @($to | Where-Object { $_.StartsWith('s ', [StringComparison]::Ordinal) } | ForEach-Object { $_.Substring(2) })
 +}
  
  # ---------- commands ----------
  function Invoke-Note {
-@@ -319,6 +349,7 @@ function Invoke-Note {
+@@ -319,6 +352,7 @@ function Invoke-Note {
  
    if (-not (Lock-Notes)) { return 'Not saved: another session is writing notes and did not finish. Try again.' }
    try {
-+    Mend-Undo      # an undo that was stopped halfway comes first
++    [void](Mend-Undo)      # an undo that was stopped halfway comes first
      # the lock may have been waited for: look again at what may have changed since
      if (-not $off) { $off = Test-Off $sid $dir; if ($off -and -not $asked) { return & $refuse $off } }
      Track-Write $dir      # what came up until now belongs to the notes as they are now
-@@ -407,7 +438,7 @@ function Invoke-Undo {
+@@ -407,6 +441,7 @@ function Invoke-Undo {
    if ([string]$rest[0] -cnotmatch '^[0-9]{0,9}$') { return 'Use: undo, or undo <number> with a number that history shows.' }
    if (-not (Lock-Notes)) { return 'Not undone: another session is writing notes and did not finish. Try again.' }
    try {
--    Read-History; $all = $script:E; $want = 0
-+    Mend-Undo; Read-History; $all = $script:E; $want = 0
++    $again = @(Mend-Undo); if ($again.Count -and -not $rest[0]) { return @("An undo that was cut short before is finished now. Nothing older was taken back; for that, undo is asked for again.") + $again }      # asked again after a stop: that undo is done now, and no older change goes with it
+     Read-History; $all = $script:E; $want = 0
      if ($rest[0]) { $want = [int]$rest[0] } else {
        for ($i = $all.Count - 1; $i -ge 0 -and -not $want; $i--) { if (-not $all[$i].undoes -and -not $script:GONE[$all[$i].id]) { $want = $all[$i].id } }
-       if (-not $want) { return 'Not undone: no change is left that could be taken back.' }
-@@ -440,43 +471,51 @@ function Invoke-Undo {
+@@ -440,43 +475,51 @@ function Invoke-Undo {
        }
      }
      $script:MAX++; $here = $PWD.ProviderPath.Replace('\', '/'); $ops = @(); Track-Write $here
@@ -369,8 +377,8 @@ index b3efa7dd..5ffebcf1 100644
      }
 -    Save-History; Track-Write $here $ops -Tidy
 +    if ($c.cut -and (Test-Emptied $c.t $c.n)) { $c.gone = $true; Add-Rest $c.n }
-+    Write-Undo $files; $logs | ForEach-Object { Add-Log $_ }; $said
-+    Track-Write $here $ops -Tidy
++    Write-Undo $files $said; $logs | ForEach-Object { Add-Log $_ }; $said
++    Track-Write $here $ops -Tidy; Drop-Undo      # only now: stopped before this, undo asked again must not take back an older change
    } finally { Unlock-Notes }
  }
  function Invoke-Pause([string]$word) {
