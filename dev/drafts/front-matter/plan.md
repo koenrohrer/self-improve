@@ -43,6 +43,15 @@ It passes when all of these hold for every system, shell and seed. 1 to 6 are ju
 
 If one of them fails, the change is not released and the fault stays a named limit. It is judged once. A job that GitHub ends for a reason of its own is run again with the same seed; nothing else is repeated but what 7 allows.
 
+## Result, 2026-12-26: passed
+
+Runs 51922268680 (the count, 6 of 6 jobs) and 51922268807 (the script checks, 60 of 61), both on d9429516. Judged once; no job was run again, and no crash of Git Bash had to be excused. Every condition line is in `count.txt`.
+
+- **Conditions 1 to 6** held on Windows (Git Bash, PowerShell 5.1 and 7), macOS and Linux, with both seeds. Of 69 forms of a `CLAUDE.md` the join loses the team's `AGENTS.md` in 20 after the first note, the change in none.
+- **Condition 7:** every job passed but `docs`, which failed on the one number the plan allows: the changelog says 1552 script checks, 1577 ran and passed. Whoever joins the change writes the new number.
+
+The change can go into the next version: `variant.patch` and `checks.patch`.
+
 ## Not tested, and what stays open
 
 - A no-break space (U+00A0) counts as a blank for Claude Code. In bash it does not, so a `CLAUDE.md` with nothing but that, or with one behind a mark of front matter, is still taken for text. In PowerShell the other way round: one in front of a comment counts as none. Seen in 4 files on Linux, the last by reading only.

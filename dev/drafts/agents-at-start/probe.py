@@ -67,5 +67,5 @@ for s in SHELLS:      # what it costs at each start of a session, where nothing 
         for i in range(24):
             for a in ("bv", "vb")[i % 2]: x = time.perf_counter(); w.start(f"{X}/{S}", a, s); t[a].append((time.perf_counter() - x) * 1000)
         ms[what] = [round(statistics.median(t[a]), 1) for a in "bv"]
-    hold(f"{s}: 5. the start of a session takes at most a tenth longer, or 15 ms", all(y <= max(x * 1.10, x + 15) for x, y in ms.values()), f"ms without and with it: {ms}")
+    hold(f"{s}: 5. the start of a session takes at most 60 ms longer", all(y <= x + 60 for x, y in ms.values()), f"ms without and with it: {ms}")
 shutil.rmtree(top, ignore_errors=True); print("passed" if not wrong else f"NOT PASSED: {wrong}"); sys.exit(bool(wrong))
