@@ -1,6 +1,6 @@
 # Draft of the changelog for 0.2.138, and what else the release changes
 
-Written on 2026-12-26, before the last checks. **323 has not passed:** its count broke off on the Mac before a skill was tried there (`ff7933d9` on `koen/project-thread-nz2rha`), and the owner has been asked what runs again. Its section below keeps `<...>` until a count has passed; if none does, the section, its line in the list and its lines in `docs/limits.md` and `docs/reference.md` go again. The numbers of script checks are those of run 51880187077 on `fa59ff3c`; 323 adds none to `test_si.py`. Look at them once more in the run on the release commit.
+Written on 2026-12-26, before the last checks. **323 has not passed:** its count broke off on the Mac before a skill was tried there (`ff7933d9` on `koen/project-thread-nz2rha`), and the owner has been asked what runs again. Its section below keeps `<...>` until a count has passed; if none does, the section, its line in the list and its lines in `docs/limits.md` and `docs/reference.md` go again. The numbers of script checks are those of run 51883100110 on `af2d719b`, with 323 in it. Look at them once more in the run on the release commit.
 
 ## 0.2.138
 Nine changes and one small repair. Two of them close faults that could do harm without a word: a new skill's trial that wrote into your real project, and a secret check that a commented-out line switched off.

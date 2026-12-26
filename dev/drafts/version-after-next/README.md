@@ -35,6 +35,8 @@ The list was closed on 2026-12-26: 312, 313, 317, 319, 327, 328 without its work
 
 Commit `fa59ff3c`, all but 323, run 51880187077: 60 of 61 jobs passed, `docs` for the same reason. Script checks there: 1,552, and 1,543 with the bash 3.2 of a Mac.
 
+The whole version with 323, commit `af2d719b`, uncounted run 51883100110: 60 of 61 jobs passed on Linux, Mac and Windows, with the notes page in a browser; `docs` for the same reason. The numbers of script checks are the same, 1,552 and 1,543. Since then one line of `dev/test_sync.py` has changed (from `5a0d81f7`), and nothing under `plugin/`. The release checks still run on the final commit.
+
 The changelog and the list of what the release changes: [release.md](release.md). `docs/limits.md` and `docs/reference.md` are written for the whole version on this branch.
 
 ## Tried here, on Linux, with the older base
