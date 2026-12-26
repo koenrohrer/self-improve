@@ -22,28 +22,16 @@
 CR_CHECK=
 [ -z "$CR_CHECK" ] || { echo "secret guard: this script has Windows line endings and is not running" >&2; exit 0; } # keep this comment: it absorbs the stray CR
 
-# The folder Claude Code uses, as a pattern: .claude, or the one CLAUDE_CONFIG_DIR names. That one is known by its last name (behind a link by both), for a command can write the way
-# to it in many forms; a text that names another folder of that name is looked at as well. CIN: the folder with nothing behind it, asked more strictly, for its name may be any word
-C='\.claude'; CIN=$C; CONF="${CLAUDE_CONFIG_DIR:-}"
-if [ -n "$CONF" ]; then
-  case $OSTYPE in msys*|cygwin*) CONF="${CONF//\\//}" ;; esac
-  case "$CONF" in /*|[A-Za-z]:/*) ;; *) CONF="${CLAUDE_PROJECT_DIR:-$PWD}/$CONF" ;; esac
-  while [[ $CONF == */ && ${#CONF} -gt 1 ]]; do CONF="${CONF%/}"; done
-  conf_names() { local LC_ALL=C b n=""; for b in "$CONF" "$(cd -P "$CONF" 2>/dev/null && printf '%s' "$PWD")"; do b="${b##*/}"; [[ $b != *[A-Za-z0-9]* ]] || n+="${n:+|}${b//[^A-Za-z0-9]/[^A-Za-z0-9]+}"; done; NAMES="${n:-CLAUDE_CONFIG_DIR}"; }
-  conf_names
-  C='(\.claude|CLAUDE_CONFIG_DIR[}]?|(^|[^A-Za-z0-9_.-])('"$NAMES"'))'
-  CIN='(\.claude|CLAUDE_CONFIG_DIR[}]?|([/\]|(cd|pushd|Set-Location)[^A-Za-z0-9]{1,4})('"$NAMES"'))'
-fi
-SCOPE="$C"'[^A-Za-z0-9]{1,4}(rules|skills|self-improve)([^A-Za-z0-9.-]|$)|CLAUDE\.local\.md|'"$C"'[^A-Za-z0-9]{1,4}projects[^A-Za-z0-9]{1,4}[^/\'$' \t\n\r\v\f'']+[^A-Za-z0-9]{1,4}memory([^A-Za-z0-9.-]|$)'
+SCOPE='\.claude[^A-Za-z0-9]{1,4}(rules|skills|self-improve)([^A-Za-z0-9.-]|$)|CLAUDE\.local\.md|\.claude[^A-Za-z0-9]{1,4}projects[^A-Za-z0-9]{1,4}[^/\'$' \t\n\r\v\f'']+[^A-Za-z0-9]{1,4}memory([^A-Za-z0-9.-]|$)'
 # A shell variable followed by one of the plugin's folders ("$d/rules/x.md", "${D}\\skills\\..."). Looked at
 # only when the command also names .claude: the variable may be holding that folder.
 VARSCOPE='\$[{]?[A-Za-z_][A-Za-z0-9_:]*[}]?[^A-Za-z0-9]{1,4}(rules|skills|self-improve)([^A-Za-z0-9.-]|$)'
 # The folder .claude itself (or a project's folder in it), and behind it a path that begins inside: "cd ~/.claude; ... > rules/x.md". The
 # folder the command runs in counts too. Two searches, one behind the other: a single one takes time with the square of the length.
-INFOLDER="$CIN"'([/\]+projects([/\]+[^/\[:space:]]+)?)?[/\]*(\\[nrt"]|[^A-Za-z0-9_./\-]|$)'
+INFOLDER='\.claude([/\]+projects([/\]+[^/\[:space:]]+)?)?[/\]*(\\[nrt"]|[^A-Za-z0-9_./\-]|$)'
 SHORTPATH='(^|[^A-Za-z0-9_./\$}-])([.][/\]+)*(rules|skills|self-improve|(-|[A-Za-z]--)[A-Za-z0-9._-]*[/\]+memory|memory)([^A-Za-z0-9.-]|$)'
 # Into the folder of the projects: behind it every .../memory counts, however the project's own folder is written (a star, a variable, in quotes).
-INPROJECTS='('"$C"'[/\]+|(^|[^A-Za-z0-9_./\$}-])([.][/\]+)*)projects([^A-Za-z0-9.-]|$)'
+INPROJECTS='(\.claude[/\]+|(^|[^A-Za-z0-9_./\$}-])([.][/\]+)*)projects([^A-Za-z0-9.-]|$)'
 MEMORYPATH='[/\]memory([^A-Za-z0-9.-]|$)'
 Q="[\"'\`*]"       # the quoting characters that may surround a value
 NQ="[^[:space:]\"'\`*]"
@@ -52,7 +40,7 @@ VAL='[A-Za-z0-9/+_.=-]{16,}'
 in_scope() { # in_scope TEXT TOOL : does it name one of the plugin's folders? In any capitals: .Claude/Rules is the same folder on a Mac and on Windows
   local r=1 x had=${LC_ALL+x} old=${LC_ALL-}; shopt -s nocasematch; LC_ALL=C      # byte by byte: every pattern here is ASCII, and it is faster
   [[ $1 =~ $SCOPE ]] && r=0
-  [ $r = 0 ] || case $2 in Bash|PowerShell|any) if [[ $1 == *.claude* || ( -n $CONF && $1 =~ $C ) ]]; then
+  [ $r = 0 ] || case $2 in Bash|PowerShell|any) if [[ $1 == *.claude* ]]; then
     if [[ $1 == *\$* && $1 =~ $VARSCOPE ]]; then r=0
     elif [[ ( $OSTYPE == msys* || $OSTYPE == cygwin* ) && $1 != *rules* && $1 != *skills* && $1 != *self-improve* && $1 != *memory* ]]; then :      # in Git Bash the next search takes 12 ms for 30 KB, these four 2
     elif [[ $1 =~ $INFOLDER ]]; then x=${BASH_REMATCH[0]}; x+=${1#*"$x"}
@@ -575,28 +563,24 @@ find_secret() { # find_secret <text>: sets KIND to the kind of secret found, or 
   done
 }
 
-conf_dirs() {  # CD: the folders whose settings count: the one CLAUDE_CONFIG_DIR names once it has some, or else ~/.claude (lib/old-notes.sh)
-  CD=(); if [ -n "$CONF" ] && [ -f "$CONF/self-improve/settings.md" ]; then CD=("$CONF"); return; fi
-  [ -z "${HOME:-}" ] || CD+=("$HOME/.claude"); [ -z "${USERPROFILE:-}" ] || CD+=("$USERPROFILE/.claude"); [ "${#CD[@]}" -gt 0 ] || CD=("")
-}
 guard_off() { # true when the user switched the guard off in settings.md, read as setting() in si.sh reads it: the last line wins, and one behind a "#" is none
-  local home line v CD; conf_dirs
+  local home line v
   [ -z "${SECRET_GUARD_IGNORE_SETTINGS:-}" ] || return 1
-  for home in "${CD[@]}"; do
-    [ -n "$home" ] && [ -f "$home/self-improve/settings.md" ] || continue
+  for home in "${HOME:-}" "${USERPROFILE:-}"; do
+    [ -n "$home" ] && [ -f "$home/.claude/self-improve/settings.md" ] || continue
     v=""
-    while IFS= read -r line || [ -n "$line" ]; do line="${line#$'\xef\xbb\xbf'}"; [[ $line =~ ^[[:space:]]*-?[[:space:]]*secret_guard:[[:space:]]*(.*[^[:space:]]) ]] && v="${BASH_REMATCH[1]}"; done < "$home/self-improve/settings.md"
+    while IFS= read -r line || [ -n "$line" ]; do line="${line#$'\xef\xbb\xbf'}"; [[ $line =~ ^[[:space:]]*-?[[:space:]]*secret_guard:[[:space:]]*(.*[^[:space:]]) ]] && v="${BASH_REMATCH[1]}"; done < "$home/.claude/self-improve/settings.md"
     [ "$v" = off ] && return 0
   done
   return 1
 }
 
 ask_mode() { # true when the user wants to be asked before a note is written
-  local home line m CD; conf_dirs
-  for home in "${CD[@]}"; do
-    [ -n "$home" ] && [ -f "$home/self-improve/settings.md" ] || continue
+  local home line m
+  for home in "${HOME:-}" "${USERPROFILE:-}"; do
+    [ -n "$home" ] && [ -f "$home/.claude/self-improve/settings.md" ] || continue
     m=""
-    while IFS= read -r line || [ -n "$line" ]; do line="${line#$'\xef\xbb\xbf'}"; [[ $line =~ ^[[:space:]]*-?[[:space:]]*mode:[[:space:]]*(.*[^[:space:]]) ]] && m="${BASH_REMATCH[1]}"; done < "$home/self-improve/settings.md"
+    while IFS= read -r line || [ -n "$line" ]; do line="${line#$'\xef\xbb\xbf'}"; [[ $line =~ ^[[:space:]]*-?[[:space:]]*mode:[[:space:]]*(.*[^[:space:]]) ]] && m="${BASH_REMATCH[1]}"; done < "$home/.claude/self-improve/settings.md"
     [ "$m" = ask ] && return 0
   done
   return 1
@@ -825,18 +809,18 @@ as_saved() { local had=${LC_ALL+x} old=${LC_ALL-}; LC_ALL=C; plain_signs "$1"; i
 scan() { # scan [FILE...]: the lines already saved that look like they hold a secret, by file and number, never the value. Without a file:
   # the notes, the log, the backups, the skills and the CLAUDE.local.md of this folder. An older guard may have let one in.
   # Of related.txt only the words: the note behind them is named in its own file, and its line here goes at the end of the turn in which that is changed. told.cache follows the notes too, and so does the page unless page_refresh is off.
-  local home="${HOME:-${USERPROFILE:-}}" conf="${CONF:-${HOME:-${USERPROFILE:-}}/.claude}" f line files=0 hits=0 at more i show words
+  local home="${HOME:-${USERPROFILE:-}}" f line files=0 hits=0 at more i show words
   local -a list L
   list=("$@")
   if [ $# = 0 ]; then
-    while IFS= read -r f; do list+=("$f"); done < <(find "$conf/rules" "$conf/self-improve" "$conf/skills" -type f \( -name '*.md' -o -name '*.txt' -o -name '*.sh' -o -name '*.py' -o -name '*.ps1' -o -name '*.js' -o -name '*.json' -o -name '*.yml' -o -name '*.yaml' -o -name '*.env' \) 2> /dev/null | LC_ALL=C sort)
+    while IFS= read -r f; do list+=("$f"); done < <(find "$home/.claude/rules" "$home/.claude/self-improve" "$home/.claude/skills" -type f \( -name '*.md' -o -name '*.txt' -o -name '*.sh' -o -name '*.py' -o -name '*.ps1' -o -name '*.js' -o -name '*.json' -o -name '*.yml' -o -name '*.yaml' -o -name '*.env' \) 2> /dev/null | LC_ALL=C sort)
     list+=(CLAUDE.local.md)
   fi
   for f in "${list[@]}"; do
     [ -f "$f" ] && [ -r "$f" ] || continue
     files=$((files + 1)); at=0; more=1; show=$f; words=""
     case $f in "$home"/*) show="~/${f#"$home"/}" ;; esac
-    [ "$f" != "$conf/self-improve/related.txt" ] || words=1
+    [ "$f" != "$home/.claude/self-improve/related.txt" ] || words=1
     while [ "$more" = 1 ]; do
       L=()
       while [ "${#L[@]}" -lt 40 ]; do
@@ -860,8 +844,8 @@ scan() { # scan [FILE...]: the lines already saved that look like they hold a se
   done
   if [ "$hits" = 0 ]; then echo "secret guard scan: nothing that looks like a secret in $files files"
   else
-    [ $# = 0 ] && [ -s "$conf/self-improve/notes.html" ] && [[ $(cat "$conf/self-improve/settings.md" 2> /dev/null) =~ (^|$'\n')[[:space:]]*-?[[:space:]]*page_refresh:[[:space:]]*off ]] &&
-      echo "${conf/#"$home"/~}/self-improve/notes.html shows the notes as they were when it was built, and page_refresh is off: once these places are clean, build it again with si.sh page."
+    [ $# = 0 ] && [ -s "$home/.claude/self-improve/notes.html" ] && [[ $(cat "$home/.claude/self-improve/settings.md" 2> /dev/null) =~ (^|$'\n')[[:space:]]*-?[[:space:]]*page_refresh:[[:space:]]*off ]] &&
+      echo "~/.claude/self-improve/notes.html shows the notes as they were when it was built, and page_refresh is off: once these places are clean, build it again with si.sh page."
     echo "secret guard scan: $hits places that look like a secret, in $files files. The values are not shown."; fi
 }
 
@@ -881,7 +865,7 @@ fi
 read_input
 DONE=0; [ "${1:-}" = --signed ] && DONE=42      # hooks.json asks so for a file edit in the notes folders or of a CLAUDE.local.md, and the plugin for its own saves (note_secret); any other end, a quiet one too, is no answer. lib/import.sh looks whether DONE is set
 # Fast path: most calls never mention these files.
-names_record() { local r t="${INPUT#*\"tool_input\"}"; shopt -s nocasematch; [[ $t == *.jsonl* && ( $t == *.claude*projects* || ( -n $CONF && $t =~ $C.*projects ) ) ]]; r=$?; shopt -u nocasematch; return $r; }      # a record of Claude Code's; that of the session itself stands in front of the tool's input in every call
+names_record() { local r t="${INPUT#*\"tool_input\"}"; shopt -s nocasematch; [[ $t == *.jsonl* && $t == *.claude*projects* ]]; r=$?; shopt -u nocasematch; return $r; }      # a record of Claude Code's; that of the session itself stands in front of the tool's input in every call
 in_scope "$INPUT" any || [[ $INPUT =~ si\.sh.*(note|undo|agent-save|prompt)|agent-notes\.sh ]] || names_record || exit "$DONE"
 [[ $INPUT != *'"session_id"'* ]] || LATE_AT=15      # a call of Claude Code. The same number: lib/own.sh, win/secret-guard.ps1, win/own.ps1. The other 15 seconds are for the start of the shell and the last step
 guard

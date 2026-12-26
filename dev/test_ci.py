@@ -84,7 +84,7 @@ with tempfile.TemporaryDirectory() as d:
 
 # check.py --changed in a made-up repo: a test_si of two sections, and seven other test files that say their name
 with tempfile.TemporaryDirectory() as d:
-    repo = Path(d); others = "import team track stale try meaning first_note config_dir".split(); env = {**{k: v for k, v in os.environ.items() if not k.startswith("CHECK_")}, "HOME": d, "GIT_CONFIG_NOSYSTEM": "1"}
+    repo = Path(d); others = "import team track stale try meaning first_note".split(); env = {**{k: v for k, v in os.environ.items() if not k.startswith("CHECK_")}, "HOME": d, "GIT_CONFIG_NOSYSTEM": "1"}
     def put(f, text): (repo / f).parent.mkdir(parents=True, exist_ok=True); (repo / f).write_text(text)
     def git(*a): subprocess.run(["git", "-c", "user.name=x", "-c", "user.email=x@example.com", "-c", "commit.gpgsign=false", *a], cwd=repo, env=env, capture_output=True, check=True)
     def changed(f, text="# 2\n"):

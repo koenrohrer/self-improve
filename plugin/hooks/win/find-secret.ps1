@@ -357,17 +357,10 @@ function ConvertTo-JsonText([string]$t) {      # TEXT as the inside of a JSON st
   $t = $t.Replace('\', '\\').Replace('"', '\"').Replace("`t", '\t') -creplace '[\x00-\x1f\x7f]', ' '
   return $t.Replace('<', '\u003c')
 }
-function Get-ConfFolders {      # the folders whose settings count: the one CLAUDE_CONFIG_DIR names once it has some, or else ~/.claude. As conf_dirs in ../secret-guard.sh
-  $c = $env:CLAUDE_CONFIG_DIR
-  if ($c) {
-    if ($c -notmatch '\A([/\\]|[a-z]:)') { $c = $(if ($env:CLAUDE_PROJECT_DIR) { $env:CLAUDE_PROJECT_DIR } else { (Get-Location).ProviderPath }) + "/$c" }
-    if ([IO.File]::Exists("$c/self-improve/settings.md")) { return $c }
-  }
-  foreach ($x in $env:HOME, $env:USERPROFILE) { if ($x) { "$x/.claude" } }
-}
 function Test-GuardOff {      # the user's switch in settings.md, read as Setting in si.ps1 reads it: the last line wins, and one behind a "#" is none
-  foreach ($h in Get-ConfFolders) {
-    $f = "$h/self-improve/settings.md"; $v = ''
+  foreach ($h in $env:HOME, $env:USERPROFILE) {
+    if (-not $h) { continue }
+    $f = "$h/.claude/self-improve/settings.md"; $v = ''
     try { if ([IO.File]::Exists($f)) { foreach ($l in [IO.File]::ReadAllLines($f)) { if ($l -cmatch "^$WS*-?$WS*secret_guard:$WS*(.*$NW)") { $v = $Matches[1] } } } } catch { $v = '' }      # cannot be read: the guard stays on
     if ($v -ceq 'off') { return $true }
   }

@@ -151,7 +151,7 @@ Optional. They live in `~/.claude/self-improve/settings.md` as `key: value` line
 
 ## Where things are written
 
-`~/.claude` is `%USERPROFILE%\.claude` on Windows. When `CLAUDE_CONFIG_DIR` is set, Claude Code uses the folder it names, and so does the plugin: read that folder wherever this page says `~/.claude`. Your settings are copied there once. Notes that an earlier version saved in `~/.claude` stay there; the plugin asks whether to copy them, and nothing is copied without your yes (`si.sh old-notes` lists them, `si.sh old-notes copy` copies them, `si.sh old-notes leave` ends the question).
+`~/.claude` is `%USERPROFILE%\.claude` on Windows.
 
 | Path | Contents |
 |---|---|
@@ -167,7 +167,6 @@ Optional. They live in `~/.claude/self-improve/settings.md` as `key: value` line
 | `~/.claude/self-improve/told.cache` | The key words of the lines you told Claude, so the prompt hook does not read every notes file on every request. Rebuilt when a notes file changes. Holds the lines themselves; safe to delete. |
 | `~/.claude/self-improve/related.txt` | The words of eight example requests for each note, one line per note: how somebody may ask who needs the note and does not use its words. Written by Claude when it saves, checked for secrets like the note. A line goes when its note goes. Safe to delete; the notes check fills it again. |
 | `~/.claude/self-improve/track.tsv`, `track.new`, `track.keys`, `track.look` | How often each note came up, was corrected and re-checked; what came up since the last count; the telling words of each topic, and on Windows without Git Bash the same words as one pattern. Hold words of your notes, never your requests. Safe to delete: counting starts again. |
-| `~/.claude/self-improve/old-notes.txt` | Only with `CLAUDE_CONFIG_DIR` set: when you were asked about notes left in `~/.claude`, and what you said. |
 | `~/.claude/self-improve/welcome-pending` | Marks that the welcome is still owed. Emptied once it was shown. |
 | `~/.claude/self-improve/log.md` | One line per change. |
 | `~/.claude/self-improve/seen.log` | The plain words of recent short requests (no numbers, paths or names with digits; a request that mentions a password, key or token is kept only up to that word, or not at all when it could carry the value; nothing while saving is off). Used only to notice that you asked for the same kind of thing in an earlier session. At most 300 lines, 90 days. Safe to delete. |

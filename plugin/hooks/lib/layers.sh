@@ -68,7 +68,7 @@ write_index() {  # rewrite the index of topics that are not loaded; no such topi
   done <<< "$order"
   if [ "${#W2[@]}" = 0 ]; then rm -f "$INDEX" "$COLD/.keys" 2>/dev/null; return 0; fi
   [ -n "$rest" ] && W2+=("" "Saved longer ago, listed by name only: $rest.")
-  W=("$INDEX_MARK" "# More of your notes, kept out of the session until needed" "Each line is a topic with saved notes: its name, how many, and a few of their words; topics saved longer ago are listed by name only, at the end. Before you work on one of these topics, read \`$SHOW/self-improve/notes/<topic>.md\` (\`%USERPROFILE%\\.claude\\...\` on Windows). Those notes hold like the ones that are loaded." "" "${W2[@]}")
+  W=("$INDEX_MARK" "# More of your notes, kept out of the session until needed" "Each line is a topic with saved notes: its name, how many, and a few of their words; topics saved longer ago are listed by name only, at the end. Before you work on one of these topics, read \`~/.claude/self-improve/notes/<topic>.md\` (\`%USERPROFILE%\\.claude\\...\` on Windows). Those notes hold like the ones that are loaded." "" "${W2[@]}")
   write_file "$INDEX"
   W=("${keys[@]}"); write_file "$COLD/.keys"
 }

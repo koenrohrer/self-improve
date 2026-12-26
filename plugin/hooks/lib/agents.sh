@@ -33,10 +33,9 @@ agent_set() {  # agent_set APP -> AG_KEY (its setting) and what its own file set
   jstr "bash \"$AG_RUN\" $1"; app_set "$J" "$ps"; AG_KEY="$1_notes"
 }
 agent_runner() {  # write the small script, only when it is missing or names another plugin folder
-  local want root="$ROOT" conf=""      # an app is started without CLAUDE_CONFIG_DIR, or with another one
-  [ -z "$OLD" ] || printf -v conf 'export CLAUDE_CONFIG_DIR=%q\n' "$D"
+  local want root="$ROOT"
   case "$root" in /*) ;; *) root="$(cd "$root" 2>/dev/null && pwd)" || return 1 ;; esac
-  printf -v want '#!/usr/bin/env bash\n# self-improve: gives a new session of another app the saved notes. Written by the plugin; do not edit.\n%sf=%q\n[ -f "$f" ] && { [ "$1" = save ] && { shift; CLAUDE_PLUGIN_ROOT= bash "$f" agent-save "$@"; exit; }; CLAUDE_PLUGIN_ROOT= bash "$f" agent-start "$1"; }\nexit 0' "$conf" "$root/hooks/si.sh"
+  printf -v want '#!/usr/bin/env bash\n# self-improve: gives a new session of another app the saved notes. Written by the plugin; do not edit.\nf=%q\n[ -f "$f" ] && { [ "$1" = save ] && { shift; CLAUDE_PLUGIN_ROOT= bash "$f" agent-save "$@"; exit; }; CLAUDE_PLUGIN_ROOT= bash "$f" agent-start "$1"; }\nexit 0' "$root/hooks/si.sh"
   read_lines "$AG_RUN"
   local IFS=$'\n'
   [ "${L[*]}" = "$want" ] && return 0
@@ -89,7 +88,7 @@ mode_agents() {  # agents on|save|off APP, agents status
   return 0
 }
 agent_guard() {  # agent_guard JSON_STRING -> OUT = what the secret guard says; false when it did not run to its end. The user's switch for local saves does not count here
-  OUT="$(printf '{"tool_name":"Write","tool_input":{"file_path":"/.claude/rules/note.md","content":%s}}' "$1" | SECRET_GUARD_IGNORE_SETTINGS=1 bash "$ROOT/hooks/secret-guard.sh" --signed 2>/dev/null)"
+  OUT="$(printf '{"tool_name":"Write","tool_input":{"file_path":"%s/rules/note.md","content":%s}}' "$D" "$1" | SECRET_GUARD_IGNORE_SETTINGS=1 bash "$ROOT/hooks/secret-guard.sh" --signed 2>/dev/null)"
   [ $? = 42 ]      # its sign, as in note_secret (lib/note.sh)
 }
 agent_clean() { agent_guard "$1" && [ -z "$OUT" ]; }      # only "ran, and found nothing" counts as clean
@@ -126,7 +125,7 @@ mode_agent_start() {  # agent-start APP: the hook. Anything unexpected: no notes
     if [ "$check" = 1 ]; then agent_clean "\"$line\"" || continue; fi
     out+="\\n$line"; size=$(( size + ${#line} + 2 ))
   done
-  [ "$left" -gt 0 ] && out+="\\n($left more did not fit here; they are in the files in $SHOW/rules.)"
+  [ "$left" -gt 0 ] && out+="\\n($left more did not fit here; they are in the files in ~/.claude/rules.)"
   app_answer "$out\""
 }
 mode_agent_save() {  # agent-save APP TOPIC [--replace PART | --remove PART] [--ok] [--asked]: a save from another app, the fact on stdin. The lines of other notes are left out of the answer: it goes to that app's model

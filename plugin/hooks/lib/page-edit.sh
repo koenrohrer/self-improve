@@ -108,7 +108,7 @@ edits_sift() {  # edits_sift A B: TODO[A] to TODO[B - 1] may wait in a file once
     lines+=("#${EID[${TODO[$i]}]} ${EOP[${TODO[$i]}]} ${EWHERE[${TODO[$i]}]}"); while IFS= read -r l; do [ -n "$l" ] && lines+=("$l"); done <<< "${ETEXT[${TODO[$i]}]}"
   done
   for l in "${lines[@]}"; do jstr "$l"; json+="${J:1:$((${#J} - 2))}\\n"; done            # line by line: the bash of a Mac needs half a minute for all of it at once
-  out="$(printf '{"tool_name":"Write","tool_input":{"file_path":"/.claude/rules/note.md","content":"%s"}}' "$json" | bash "$ROOT/hooks/secret-guard.sh" --signed 2>/dev/null)"
+  out="$(printf '{"tool_name":"Write","tool_input":{"file_path":"%s/rules/note.md","content":"%s"}}' "$D" "$json" | bash "$ROOT/hooks/secret-guard.sh" --signed 2>/dev/null)"
   [ $? = 42 ] || { OPEN=$((OPEN + $2 - $1)); WHYOPEN="the check for secrets did not answer, and nothing is saved unchecked. /self-improve:doctor finds the cause."; return; }      # its sign, as in note_secret (lib/note.sh)
   if [[ $out != *'"deny"'* ]]; then WAIT+=("${lines[@]}"); LEFT=$((LEFT + $2 - $1))
   elif [ $(($2 - $1)) = 1 ]; then edit_do "${TODO[$1]}"

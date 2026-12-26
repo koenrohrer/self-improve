@@ -1,6 +1,6 @@
 # Experiment 347: a shorter line for a starting subagent (row 100)
 
-**Not run. Draft of 2026-12-26, set aside the same day before any session:** it would take 28 sessions to save about 65 tokens for each subagent, and no fault of the present line is known. The line stays; the wrong comment in `lib/rules.sh` was put right with the version after 0.2.138. Whoever takes this up needs the owner's yes for the sessions, and the plan on `main` before the first one.
+**Not run. Draft of 2026-12-26, set aside the same day before any session:** it would take 28 sessions to save about 65 tokens for each subagent, and no fault of the present line is known. The line stays; the wrong comment in `lib/rules.sh` was put right with the version after 0.2.138. The owner agreed on 2026-12-26 to drop row 100. Whoever takes this up needs the owner's yes for the sessions, and the plan on `main` before the first one.
 
 ## Is it worth it?
 

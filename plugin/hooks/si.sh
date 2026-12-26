@@ -31,7 +31,6 @@
 #   si.sh import [save ...]      what CLAUDE.md and the rule files of other tools already say, as a numbered list; saves the chosen numbers (learn-repo skill)
 #   si.sh team-update            bring the team's shared notes up to date now (settings skill); with company_update on, every session start does it in the background
 #   si.sh team-news <session>    what the team changed in its shared notes while this session was open; the prompt hook calls it
-#   si.sh old-notes [copy|leave]   notes that lie in ~/.claude although CLAUDE_CONFIG_DIR names another folder: what is there, copy them, or do not ask again
 #   si.sh --self-test            check the helpers
 #   si.sh --speed                time one prompt hook call on this machine
 #
@@ -50,11 +49,7 @@ case "${SELF_IMPROVE_OS:-${OSTYPE:-}}" in
   *) H="${HOME:-${USERPROFILE:-}}" ;;
 esac
 H="${H//\\//}"
-D="$H/.claude"; SHOW="~/.claude"; OLD=""      # SHOW: this folder as it is named to the user and to Claude; OLD: ~/.claude, when CLAUDE_CONFIG_DIR gives Claude Code another folder (lib/config-dir.sh)
-SRC="${BASH_SOURCE[0]}"
-case "$SRC" in */*) ;; *) SRC="./$SRC" ;; esac
-LIB="${SRC%/*}/lib"        # the other parts of this script
-[ -z "${CLAUDE_CONFIG_DIR:-}" ] || . "$LIB/config-dir.sh"
+D="$H/.claude"
 SI="$D/self-improve"
 RULES="$D/rules"
 SETTINGS="$SI/settings.md"
@@ -66,8 +61,11 @@ INDEX="$RULES/self-improve-index.md"
 RELATED="$SI/related.txt"  # the words of example requests for a note, one line per note (lib/related.sh)
 HIST="$SI/history.md"      # the last 100 changes the script made to notes, each with what it takes to undo it
 INDEX_MARK='<!-- self-improve index: bookkeeping, not notes -->'
+SRC="${BASH_SOURCE[0]}"
+case "$SRC" in */*) ;; *) SRC="./$SRC" ;; esac
 ROOT="${CLAUDE_PLUGIN_ROOT:-${SRC%/*}/..}"
 ROOT="${ROOT//\\//}"
+LIB="${SRC%/*}/lib"        # the other parts of this script
 MARK='managed by self-improve'
 TEMPLATE="$ROOT/skills/notes-page/scripts/notes-page.template.html"
 STATE_MARK='<!-- self-improve state: bookkeeping, not notes -->'
@@ -525,7 +523,7 @@ sync_kick() {  # sync_kick [start]: notes in step with the user's other computer
 }
 case "${1:-}" in
   prompt)                          load rules prompt related ;;
-  session-start)                   load session-start team layers related note page memory agents track old-notes ;;
+  session-start)                   load session-start team layers related note page memory agents track ;;
   rules)                           load rules ;;
   subagent)                        load rules team ;;
   page-refresh)                    load turn page note memory layers related track ;;
@@ -536,7 +534,7 @@ case "${1:-}" in
   status)                          load status memory ;;
   pause|resume)                    load switches note ;;
   try-skill)                       load try try-commit stop note switches ;;
-  repo-off|repo-on|repo-notes)     load switches ;;
+  repo-off|repo-on|repo-notes)     load switches note ;;
   own-memory)                      load memory ;;
   told)                            load told note ;;
   team-update)                     load team stop ;;
@@ -553,7 +551,6 @@ case "${1:-}" in
   agents|agent-start)              load agents ;;
   agent-save)                      load agents note history layers related switches track own ;;
   own-edit)                        load own note ;;
-  old-notes)                       load old-notes note history layers related track ;;
   --self-test|--speed)             load checks ;;
 esac || { return 3 2>/dev/null || exit 3; }
 case "${1:-}" in
@@ -592,7 +589,6 @@ case "${1:-}" in
   agents)        shift; mode_agents "$@" ;;
   agent-start)   mode_agent_start "${2:-}"; exit 0 ;;
   agent-save)    shift; mode_agent_save "$@" && sync_kick; exit $? ;;
-  old-notes)     mode_old_notes "${2:-}" && sync_kick ;;
   own-edit)      read_input; mode_own_edit "${2:-0}" ;;
   --self-test)   self_test ;;
   --speed)       speed_test ;;

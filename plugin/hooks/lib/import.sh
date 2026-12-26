@@ -34,7 +34,7 @@ imp_loads() {  # imp_loads INDEX -> F_LOAD: why Claude Code has this file in the
   F_LOAD[$1]=""
   case "$name" in
     CLAUDE.md|.claude/CLAUDE.md) F_LOAD[$1]="Claude Code loads it in every session in this repo"; return 0 ;;
-    "$SHOW/CLAUDE.md") F_LOAD[$1]="Claude Code loads it in every session"; return 0 ;;
+    "~/.claude/CLAUDE.md") F_LOAD[$1]="Claude Code loads it in every session"; return 0 ;;
   esac
   for c in "$R/CLAUDE.md" "$R/.claude/CLAUDE.md" "$D/CLAUDE.md"; do
     [ "$c" -ef "$f" ] && { F_LOAD[$1]="Claude Code loads it as CLAUDE.md"; return 0; }
@@ -258,7 +258,7 @@ imp_collect() {  # imp_collect DIR: find the files, read them, number what can b
   repo_root "$1"; IMP_REAL="$(cd -P "$R" 2>/dev/null && pwd -P)"
   [ -n "$IMP_REAL" ] || { echo "Not listed: there is no folder $1."; return 1; }
   # what Claude Code loads comes first, so that the same line in another file is the one that counts as double
-  imp_file "$R/CLAUDE.md" CLAUDE.md; imp_file "$R/.claude/CLAUDE.md" .claude/CLAUDE.md; imp_file "$D/CLAUDE.md" "$SHOW/CLAUDE.md"
+  imp_file "$R/CLAUDE.md" CLAUDE.md; imp_file "$R/.claude/CLAUDE.md" .claude/CLAUDE.md; imp_file "$D/CLAUDE.md" "~/.claude/CLAUDE.md"
   imp_file "$R/AGENTS.md" AGENTS.md; imp_file "$R/.github/copilot-instructions.md" .github/copilot-instructions.md
   imp_tree "$R/.github/instructions" .github/instructions .instructions.md; imp_tree "$R/.cursor/rules" .cursor/rules .mdc; imp_file "$R/.cursorrules" .cursorrules
   away=1; ag="${ag//\\//}"; co="${co//\\//}"; i="$ag"; j="$co"; [[ $ag != "$H"/* ]] || i="~${ag#"$H"}"; [[ $co != "$H"/* ]] || j="~${co#"$H"}"

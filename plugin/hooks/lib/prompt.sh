@@ -96,8 +96,8 @@ mode_prompt() {
   # A request copied from the notes page. It is the user's own instruction about one saved line, so it
   # holds in either mode and also while saving is paused; it is not a fact to save and not a routine.
   if says page; then
-    local what='the user wants one saved note removed. If the file named is a notes file (its first line says "managed by self-improve") or a CLAUDE.local.md, delete exactly that line and nothing else, add a line to the change log ('"$SHOW"'/self-improve/log.md) with the removed text, and reply in one line that starts with "Saved: removed"'
-    [[ $prompt =~ ^[[:space:]]*Change ]] && what='the user wants one saved note reworded. If the file named is a notes file (its first line says "managed by self-improve") or a CLAUDE.local.md, replace exactly that line with the wording after "to:", ending in "('"${T:0:7}"', told by user)", add a line to the change log ('"$SHOW"'/self-improve/log.md) with the old and the new text, and reply in one line that starts with "Saved: changed". If nothing follows "to:", ask for the new wording and change nothing yet'
+    local what='the user wants one saved note removed. If the file named is a notes file (its first line says "managed by self-improve") or a CLAUDE.local.md, delete exactly that line and nothing else, add a line to the change log (~/.claude/self-improve/log.md) with the removed text, and reply in one line that starts with "Saved: removed"'
+    [[ $prompt =~ ^[[:space:]]*Change ]] && what='the user wants one saved note reworded. If the file named is a notes file (its first line says "managed by self-improve") or a CLAUDE.local.md, replace exactly that line with the wording after "to:", ending in "('"${T:0:7}"', told by user)", add a line to the change log (~/.claude/self-improve/log.md) with the old and the new text, and reply in one line that starts with "Saved: changed". If nothing follows "to:", ask for the new wording and change nothing yet'
     shopt -u nocasematch
     printf '%s\n' "self-improve: this request was copied from the notes page: $what. If that line is not in the file, say so and change nothing: the page was older than the notes. For any other kind of file, refuse. Do not save the quoted text as a new note. All of this holds while saving is paused or switched off too, the log line and the Saved: line included: the log is what lets the user undo it."
     return 0
@@ -429,7 +429,7 @@ mode_prompt() {
     flat_words; cold_fit
     for kname in "${knames[@]}"; do
       came+=$'\t'"$kname"
-      extra+=" You have saved notes on $kname that are not loaded in this session: read $SHOW/self-improve/notes/$kname.md before you act on this request. They hold like your other notes."
+      extra+=" You have saved notes on $kname that are not loaded in this session: read ~/.claude/self-improve/notes/$kname.md before you act on this request. They hold like your other notes."
     done
     [ "${#knames[@]}" = 0 ] && cold_quiet=1
   fi

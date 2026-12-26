@@ -59,6 +59,7 @@ mode_page_refresh() {
   [ -z "$all" ] && ! repo_moved "$DIR" || tidy=(tidy "" "")
   if [ -s "$SI/track.new" ] || [ "${#tidy[@]}" -gt 0 ]; then
     today
+    trap 'note_unlock; exit 0' EXIT      # `claude -p` ends this hook as soon as it is done itself: the lock goes with it. note_unlock gives back only a lock this program has taken
     if note_lock 5; then [ -z "$all" ] || { [ ! -d "$COLD" ] || write_index; related_notes; }; track_write "$DIR" "${tidy[@]}"; note_unlock
     elif [ -n "$all" ]; then keys_old; fi                  # another session is writing: the next turn does this
   fi

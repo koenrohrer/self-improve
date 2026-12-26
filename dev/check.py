@@ -19,7 +19,7 @@ HERE = Path(__file__).resolve().parent
 TEST = Path(os.environ.get("CHECK_TEST") or HERE / "test_si.py")
 MEMORY = HERE / ".check.json"                           # not in git: which functions each section runs, and how long it took
 SCRIPTS = tuple(f.relative_to(HERE.parent).as_posix() for f in sorted((HERE.parent / "plugin/hooks").rglob("*.sh")))
-OTHERS = "test_import.py", "test_team.py", "test_track.py", "test_stale.py", "test_try.py", "test_meaning.py", "test_first_note.py", "test_config_dir.py"      # parts with a test file of their own
+OTHERS = "test_import.py", "test_team.py", "test_track.py", "test_stale.py", "test_try.py", "test_meaning.py", "test_first_note.py"      # parts with a test file of their own
 FUNC = re.compile(r"^([a-z_]+)\(\) \{", re.M)
 
 def flow(node):

@@ -91,7 +91,7 @@ mode_sessions() {
   today; is_date "$T" || return 0
   add_days "$T" "-$days"; cutoff="$OUT"
   load_settings
-  [ -d "$D/projects" ] || { echo "No session files found under $SHOW/projects."; return 0; }
+  [ -d "$D/projects" ] || { echo "No session files found under ~/.claude/projects."; return 0; }
   # oldest session first where find can print the time (GNU find, also in Git Bash); otherwise in the order found
   files="$(find "$D/projects" -mindepth 2 -maxdepth 2 -name '*.jsonl' -mtime "-$((days + 2))" -printf '%T@\t%p\n' 2>/dev/null | sort -n | cut -f2-)"
   [ -n "$files" ] || files="$(find "$D/projects" -mindepth 2 -maxdepth 2 -name '*.jsonl' -mtime "-$((days + 2))" 2>/dev/null)"
