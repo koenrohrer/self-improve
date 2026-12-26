@@ -1,0 +1,13 @@
+name: probe-368
+on: {push: {branches: [koen/project-thread-qh8xsb], paths: ['.github/workflows/probe-368.yml']}}
+permissions: {contents: read}
+jobs:
+  look:
+    runs-on: windows-2025
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - shell: powershell
+        run: '& .\dev\drafts\copilot-368\short.ps1; exit 0'
+      - shell: pwsh
+        run: '& .\dev\drafts\copilot-368\short.ps1; fsutil 8dot3name query C:; fsutil 8dot3name query D:; exit 0'
