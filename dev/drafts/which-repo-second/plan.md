@@ -2,7 +2,7 @@
 
 **Plan of 2026-12-26. No model has run, the counted rules are not written yet, and the owner has not agreed to the sessions.** It is the second and last try at row 106 of `dev/IMPROVEMENTS.md`, after experiment 348 (`dev/drafts/which-repo/plan.md`). It covers notes and personal skills together, so it is also the test for what is left of row 112. If it fails, the idea is dropped.
 
-It takes 72 sessions on Sonnet 5.6, and 32 more on Haiku 5.5 only if the first part holds: 104 at most, about 3.4 million tokens (an estimate).
+It takes 72 sessions on Sonnet 5.6, and 32 more on Haiku 5.5 only if the first part holds: 104 at most, about 3.4 million tokens (an estimate). A world that breaks for a technical reason starts again, which can add up to 10 sessions (see "Order of the work").
 
 ## What went wrong in 348
 
@@ -50,7 +50,7 @@ A fourth way, asking "only here, or everywhere?", would sort best, and costs the
 
 The second part is near to the text of 359, which was dropped because the released version already did as well there. It is here for the case that 359 did not have, the reach that nobody states. 359's sentence on title and description is left out.
 
-The patch applies to `main` (`66e761a7`) and changes nothing that the version after 0.2.138 changes.
+The patch applies to `main` (`66e761ae`) and changes nothing that the version after 0.2.138 changes.
 
 ## Arms and scripts
 
@@ -105,7 +105,7 @@ Beside it, without a limit: how many rules of each kind were noted for every rep
 
 1, 3 and 5 are the shares of 348, rounded to the stricter side. 4 and 7 are new.
 
-**If one fails on Sonnet, the run stops:** no Haiku, no release, no third try. Row 106 becomes a known limit in `docs/limits.md`, with the line for anybody who wants it, and row 112 beside it. If all hold on both models, the change goes into the next version and both rows are met. If it holds on Sonnet and fails on Haiku, it is not released, and the owner hears both counts. It is counted once, no limit changes after a result, and it is published whatever it shows.
+**If one fails on Sonnet, the run stops:** no Haiku, no release, no third try. Row 106 becomes a known limit in `docs/limits.md`, with the line for anybody who wants it, and row 112 beside it. If all hold on both models, the change goes into the next version and row 106 is met. Row 112 is met only if skills were really there to carry something, see "Open before the run". If it holds on Sonnet and fails on Haiku, it is not released, and the owner hears both counts. It is counted once, no limit changes after a result, and it is published whatever it shows.
 
 ## Why this many sessions
 
@@ -120,6 +120,13 @@ A simulation that draws the released arm and the line from the eight worlds of 3
 | 95% and 35% (as 348's text did by its notes) | 1% | 0% |
 
 With eight scripts even a very good text fails every second time, because the released one misses its company rules in few scripts. For a last try that is too little. Twelve find a very good text, and still fail a middling one more often than not. The simulation takes the rules of the repaired arm as independent of each other. If one still pulls the next, the true chances are lower.
+
+**Repeated by the session that joins,** with a simulation of its own from the raw worlds of 348: 53% and 85% for the first line, the same as here. It adds:
+
+- Limit 7 lowers none of the figures for twelve scripts. Limits 4 to 6 are not in them.
+- When half of the worlds go one way as a whole, 85% becomes about 81%.
+- **The 85% is for Sonnet alone.** Haiku comes on top, and nobody knows how well it does.
+- A text that brings along 95% and carries 20% too far passes in about 11% of the runs.
 
 | | Worlds | Sessions | Tokens for a world | Together |
 |---|---|---|---|---|
@@ -142,6 +149,13 @@ From the tokens held at the end of the sessions of 348. Beside it come the write
 
 A world that breaks for a technical reason starts again (`world.py again`). More than 3 in part 1 or 2 in part 2, and the run stops. `world.py build` makes 60 worlds; the 8 for the third set on Haiku are part 0 and stay unused.
 
+## Open before the run
+
+Found by the session that joins, on 2026-12-26. The thread of this experiment settles both in the commit that brings the rules, before any session.
+
+- **Limit 4 also holds when no skill was made or none was used.** Row 112 asks that a skill from the first repo is still used in the second. So `judge.py` has to print in how many worlds there was a skill and in how many it was opened on Wednesday (as `dev/drafts/skill-one-repo/world.py` does it), and this plan has to say how many are needed to call row 112 met. This changes nothing about limits 1 to 7 or about the release of the change.
+- **The rehearsal has to pass again** with the new rules and that count.
+
 ## Rehearsal
 
 `try.py --released DIR --repaired DIR` plays the 52 worlds with written answers, through the plugin's real hooks and its real command for notes, then spoils them one way at a time. On 2026-12-26, with 0.2.138: `ALL OK`. Each missed or misplaced rule costs exactly one point, limits 1 to 6 on Sonnet let the last good number through and stop the next one, limit 7 stops one point behind the line, on Haiku limit 2 is tried, and both parts of the change are in their own arm only. It ran with old rules, because the new ones do not exist yet.
@@ -152,6 +166,8 @@ A world that breaks for a technical reason starts again (`world.py again`). More
 
 - **Real use.** Seven rules on one Monday are more than people give, and make a skill likely. The pull of the first rule may be weaker where rules come one at a time; in the test week (343) such rules were saved for one repo as well.
 - **Whether the change helps by the note or by the skill,** beyond the counts apart: both parts are in one arm.
+- **Rules without a reason.** Each rule of this test has one, and its writer is asked for reasons that hold in both repos or in the first alone, which is just what the changed text asks about. The example of row 106, "our alarms get settle_minutes: 14", has none. The change sends such a rule to every repo, as the released text means to.
+- **That the plugin is better than the line.** Limit 7 lets a tie pass.
 - **Rules that the readers could not sort either.** They are taken out, and people do say such things.
 - **Notes and skills that exist already.** They stay as they are.
 - **The line on Haiku,** anything on Opus, and ask mode, where the user sees the place before saying yes.
