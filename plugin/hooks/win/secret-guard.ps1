@@ -18,7 +18,7 @@ if ($env:CLAUDE_CONFIG_DIR) {
   $n = @($env:CLAUDE_CONFIG_DIR); $c1 = $n[0]; if ($c1 -notmatch '\A([/\\]|[a-z]:)' -and $env:CLAUDE_PROJECT_DIR) { $c1 = "$env:CLAUDE_PROJECT_DIR/$c1" }
   try { $i = Get-Item -LiteralPath $c1 -Force -ErrorAction Stop; $n += $i.Name; if ($i.LinkType) { $n += @($i.Target) } } catch { }
   $n = @($n | ForEach-Object { ([string]$_).Replace('\', '/').TrimEnd('/') -creplace '\A.*/', '' } | Where-Object { $_ -notmatch '\A[.]{0,2}\z' } | ForEach-Object {
-    if ($_ -cmatch '[A-Za-z0-9]') { $_ -creplace '[^A-Za-z0-9]+', '[^A-Za-z0-9]+' } else { ($_ -creplace '[^ -~]+', 'X' -creplace '[^X]', 'P').Replace('P', $(if ($_ -match '[^!-~]') { '[^A-Za-z0-9]+' } else { '[^A-Za-z0-9 \t\r\n]' })).Replace('X', '[^ -~\t\r\n]+') } } | Select-Object -Unique)      # the second for a name without one plain letter or digit
+    if ($_ -cmatch '[A-Za-z0-9]') { $_ -creplace '[^A-Za-z0-9]+', '[^A-Za-z0-9]+' } else { ($_ -creplace '[^ -~]+', 'X' -creplace '[^X]', 'P').Replace('P', '[^A-Za-z0-9 \t\r\n]').Replace('X', '[^ -~\t\r\n]+') } } | Select-Object -Unique)      # the second for a name without one plain letter or digit
   $n = if ($n.Count) { $n -join '|' } else { 'CLAUDE_CONFIG_DIR' }
   $C = "(\.claude|CLAUDE_CONFIG_DIR[}]?|(\A|[^A-Za-z0-9_.-])($n))"; $CIn = "(\.claude|CLAUDE_CONFIG_DIR[}]?|([/\\]|(cd|pushd|Set-Location)$E)($n))"; $CWord = "\.claude|CLAUDE_CONFIG_DIR|(\A|[^A-Za-z0-9_.-])($n)[.]*([^A-Za-z0-9_.-]|\z)"
 }

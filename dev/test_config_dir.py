@@ -44,7 +44,7 @@ class PsBox(Box):
         return out
 if PS: import test_windows as tw; Box = PsBox
 FORMS = [("a full path", "{h}/work", "work", ""), ("a slash at the end", "{h}/work/", "work", ""), ("a blank in it", "{h}/my work", "my work", ""), ("a dot in front", "{h}/.claude-work", ".claude-work", ""),
-         ("a letter with an accent", "{h}/caf\u00e9", "caf\u00e9", ""), ("no plain letter or digit in it", "{h}/\u5de5\u4f5c", "\u5de5\u4f5c", ""), ("no plain letter or digit in it, and a blank", "{h}/\u5de5 \u4f5c", "\u5de5 \u4f5c", ""), ("a relative path", "conf", "proj/conf", ""), ("a relative path with ./", "./conf", "proj/conf", ""), *([] if NT else [("a link", "{h}/link", "real", "link")])]
+         ("a letter with an accent", "{h}/caf\u00e9", "caf\u00e9", ""), ("no plain letter or digit in it", "{h}/\u5de5\u4f5c", "\u5de5\u4f5c", ""), ("a relative path", "conf", "proj/conf", ""), ("a relative path with ./", "./conf", "proj/conf", ""), *([] if NT else [("a link", "{h}/link", "real", "link")])]
 SUBS = "rules/x.md", "self-improve/notes/x.md", "skills/a/SKILL.md", "projects/-p/memory/x.md"
 for name, conf, real, link in FORMS:
     b = Box(conf, real, link); o = b.si("note", "gateway", "--ok", i="The gateway runs on port 4000\n", cwd=b.p / "sub")

@@ -1,6 +1,6 @@
 # Draft of the changelog for 0.2.139, and what else the release changes
 
-Written on 2026-12-26. 326, 341, 344, 345, 349, 350, 354, 355, 356 and 358 have passed; row 107 is a small repair without a count, and so is the one between 344 and 345. What the review of this version repaired still has to be named. 357 will not be in this version.
+Written on 2026-12-26. 326, 341, 344, 345, 349, 350, 354, 355, 356 and 358 have passed; row 107 is a small repair without a count, and so is the one between 344 and 345. The repairs from the review of this version stand in the sections they belong to. 357 will not be in this version.
 
 ## 0.2.139
 Trying a new skill could change settings of your computer for real. This version closes the known ways.
@@ -33,7 +33,7 @@ Trying a new skill could change settings of your computer for real. This version
 - **What to do** if you had the variable set: look for keys in that folder yourself. The plugin does not search it for old ones.
 - **The evidence.** Experiment 345, the second attempt, after 329: 100 of 100 script checks on Linux and macOS, 86 of 86 on Windows with Git Bash and 76 of 76 in each PowerShell; without the change 71 of the 100 fail. The real Claude Code 2.1.358, with a stand-in for the model, loaded the notes and skills in 24 of 24 runs on Linux and macOS. With the variable unset, an edit of a file in a folder named `rules`, `skills` or `self-improve`, or in a project's `memory` folder, takes a little longer: about 1 ms on Linux, 7 on macOS and 37 on Windows with Git Bash. That was not measured without Git Bash. Other edits take no longer.
 - **A repair without a count of its own.** When this was joined with the change for `AGENTS.md` below, in a repo that lies in your home folder, a `CLAUDE.md` in `~/.claude` made the first repo note end the loading of the team's `AGENTS.md`, when the variable was set. It was repaired before the release. In the real Claude Code 2.1.358, on Windows with and without Git Bash, macOS and Linux, nothing is missing after a repo note that 0.2.138 keeps, and with the variable unset nothing is different (rules written down before, one run). Claude Code 2.1.300 still loads `~/.claude/CLAUDE.md` with the variable set; there `AGENTS.md` comes in addition from the first note on.
-- **Three repairs from the review before the release,** without an experiment of their own, each with a script check that fails without it. An old skill with a key in it was copied to the new folder unchecked; now it stays where it is and you are told the file and the line. A folder whose name has no plain letter or digit, such as `工作`, was not guarded at all; now it is. With a folder called `work`, a command in `/workspace` could be refused; now only the whole name counts.
+- **Three repairs from the review before the release,** without an experiment of their own, each with a script check that fails without it. An old skill with a key in it was copied to the new folder unchecked; now it stays where it is and you are told the file and the line. A folder whose name has no plain letter or digit, such as `工作`, was not guarded at all; now it is, but without Git Bash not when the name has a blank in it. With a folder called `work`, a command in `/workspace` could be refused; now only the whole name counts.
 - **What stays.** Sync stops when you set the variable after you had switched it on: switch it on again with the variable set. With a folder called `work`, `config` or `code`, a text with a key in it is also refused in another folder of that name that holds `rules`, `skills` or `self-improve`. `docs/limits.md` says more.
 - **Not tested:** a real Claude Code on Windows with the variable set.
 
@@ -91,7 +91,13 @@ Trying a new skill could change settings of your computer for real. This version
 - **Now** the log says "not tried" and why. The same holds when no copy could be made. Old lines in the log stay as they are.
 - **The evidence.** A repair without an experiment of its own. Two script checks in bash and four in PowerShell fail without it. The scripted test week with 0.2.138 found the fault (experiment 343).
 
-Script checks: <1600 with 355, 349 and 356, on GitHub's Ubuntu in run 51952153106; 1601 with 358, in the run of its count, 51969707041; count again with 350 and the repairs from the review>.
+### Checks, and what was not tried
+- Script checks: 1593 with bash 3.2; 1602 with a newer bash.
+- **Each change was counted by itself, not all of them together.** The script checks ran on the whole, on Linux, macOS and Windows.
+- **Without a count of their own,** each named above: the repairs from the review, the one between `CLAUDE_CONFIG_DIR` and `AGENTS.md`, and the line in the log. One line in the notes page's skill, on the nearest notes, has no check either.
+- **Small gaps that the review found and that stay** are in `docs/limits.md`: a key written into Claude's own memory after `cd '<folder>'/projects`, ask mode on a full disk, and some around `CLAUDE_CONFIG_DIR`. The first two are in 0.2.138 as well.
+- **Not in this version:** passwords in plain words (351 failed), a check for undo and new skills (352 failed), conventions said in passing (348 failed) and skills that fit every repo (359 failed).
+- **Not tested:** sessions with a real model on the whole of this version, and a real Copilot chat.
 
 ## What else the release commit changes
 

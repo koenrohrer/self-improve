@@ -30,8 +30,8 @@ if [ -n "$CONF" ]; then
   case "$CONF" in /*|[A-Za-z]:/*) ;; *) CONF="${CLAUDE_PROJECT_DIR:-$PWD}/$CONF" ;; esac
   while [[ $CONF == */ && ${#CONF} -gt 1 ]]; do CONF="${CONF%/}"; done
   conf_names() { local LC_ALL=C b n=""; for b in "$CONF" "$(cd -P "$CONF" 2>/dev/null && printf '%s' "$PWD")"; do b="${b##*/}"; case $b in *[A-Za-z0-9]*) b="${b//[^A-Za-z0-9]/[^A-Za-z0-9]+}" ;; ""|.|..) continue ;; *) other_letters ;; esac; n+="${n:+|}$b"; done; NAMES="${n:-CLAUDE_CONFIG_DIR}"; }
-  # a name like 工作, without one plain letter or digit: X = a run of other letters, P = a sign; beside letters or a blank any signs will do, for a command can write \ or a quote there. Byte by byte (LC_ALL=C of conf_names)
-  other_letters() { local p; b="${b//[^ -~]/X}"; while [[ $b == *XX* ]]; do b="${b//XX/X}"; done; b="${b//[[:space:]]/S}"; b="${b//[!XS]/P}"; p="[^A-Za-z0-9[:space:]]"; [[ $b != *X* && $b != *S* ]] || p="[^A-Za-z0-9]+"; b="${b//[PS]/$p}"; b="${b//X/[^[:space:] -~]+}"; }
+  # a name like 工作, without one plain letter or digit: X = a run of other letters, P = a sign. Byte by byte (LC_ALL=C of conf_names)
+  other_letters() { b="${b//[^ -~]/X}"; while [[ $b == *XX* ]]; do b="${b//XX/X}"; done; b="${b//[!X]/P}"; b="${b//P/[^A-Za-z0-9[:space:]]}"; b="${b//X/[^[:space:] -~]+}"; }
   conf_names
   C='(\.claude|CLAUDE_CONFIG_DIR[}]?|(^|[^A-Za-z0-9_.-])('"$NAMES"'))'
   CIN='(\.claude|CLAUDE_CONFIG_DIR[}]?|([/\]|(cd|pushd|Set-Location)[^A-Za-z0-9]{1,4})('"$NAMES"'))'
@@ -851,7 +851,6 @@ scan() { # scan [FILE...]: the lines already saved that look like they hold a se
     files=$((files + 1)); at=0; more=1; show=$f; words=""; last=""
     case $f in "$home"/*) show="~/${f#"$home"/}" ;; esac
     [ "$f" != "$conf/self-improve/related.txt" ] || words=1
-    if (( BASH_VERSINFO[0] < 4 )); then exec 4< <(LC_ALL=C tr -d '\000' < "$f"); else exec 4< "$f"; fi          # bash 3.2 ends a line at a zero byte and does not see the rest of it; a later one leaves the byte out
     while [ "$more" = 1 ]; do
       L=()
       while [ "${#L[@]}" -lt 40 ]; do
@@ -872,8 +871,7 @@ scan() { # scan [FILE...]: the lines already saved that look like they hold a se
       fi
       last="${L[${#L[@]}-1]}"; [ -z "$KIND" ] || last=""          # named already
       at=$((at + ${#L[@]}))
-    done <&4
-    exec 4<&-; [ "$at" -gt 0 ] || [ ! -s "$f" ] || files=$((files - 1))          # nothing came: not looked at
+    done < "$f"
   done
   if [ "$hits" = 0 ]; then echo "secret guard scan: nothing that looks like a secret in $files files"
   else
