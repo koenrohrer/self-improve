@@ -12,7 +12,7 @@ too.
 
 1. **Start from a question, not a fix.** Write down what is believed to be wrong, or what should be
    better, and how a session would show it. A fault seen once is a reason for an experiment, not for a
-   change. *Today:* a plan in `evals/analysis/experiments/ENN-<name>.md`.
+   change. *Today:* a plan in `evals/analysis/experiments/ENN-<name>.md`, or in `dev/drafts/<name>/` until it has a result.
 
 2. **Fix the rule before the run.** The plan names the design, what is counted and from which files, and
    what follows from each outcome: when the change is released, when it is not, and which guard stops it.
@@ -23,7 +23,7 @@ too.
    counts the thing the constraint protected, in both arms.
 
 4. **Keep the change out of the plugin until it has passed.** The variant is a patch against a copy; the
-   released plugin runs alongside it as the other arm. *Today:* `ENN-variant.patch` next to the plan.
+   released plugin runs alongside it as the other arm. *Today:* `ENN-variant.patch`, or `variant.patch` in the draft's folder, next to the plan.
 
 5. **Commit and push the plan and the patch before the first session runs.** The commit is the proof that
    the rule was not fitted to the result. *Today:* a commit named "Experiment NN, written down before it

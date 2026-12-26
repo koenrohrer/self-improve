@@ -6,7 +6,8 @@ For every release (a commit whose subject starts with a version) it checks the s
   docs      step 13: the changelog and the README are in the same commit as the plugin; for a release that names
             an experiment, so are the one-line record, the results data and the evals page
   plan      step 5: each experiment the release names (in its subject or its changelog entry) had its plan committed earlier, in a commit of its own,
-            and the plan did not yet hold a result
+            and the plan did not yet hold a result. A plan may have come to main in dev/drafts/ first, in a file whose first line is
+            "# Experiment NN..." or "# Draft: ... experiment NN)"; then that commit is the one that counts
   patch     steps 4 and 10: each such experiment has a variant patch committed before the release
   commit    step 16: the trailer lines are there: Co-Authored-By, and up to 0.2.111 Claude-Session as well (those releases
             came from cloud sessions, which are given that line; a session on the user's own computer is not)
@@ -26,6 +27,7 @@ def git(*a):
 def ver(s):
     return tuple(int(x) for x in s.split("."))
 
+if git("rev-parse", "--is-shallow-repository").strip() == "true": sys.exit("This clone holds only a part of the history, so nothing can be said about the releases. First: git fetch --unshallow")
 since = ver(sys.argv[sys.argv.index("--since") + 1]) if "--since" in sys.argv else None
 log = [l.split("\t", 1) for l in git("log", "--first-parent", "--reverse", "--format=%H\t%s").splitlines() if "\t" in l]
 order = {h: i for i, (h, _) in enumerate(log)}
@@ -39,6 +41,7 @@ brought = {h: set(x.split()) for h, x in by_commit("-m", "--name-only", "--forma
 added = [(h, p) for h, x in by_commit("--diff-filter=A", "--name-only", "--format=%x00%H", "--", "evals/analysis/experiments").items() for p in x.split()]
 bodies = by_commit("--format=%x00%H%n%B")
 def files(h): return brought.get(h, set())
+drafted = [(h, p) for h, x in by_commit("-m", "--diff-filter=A", "--name-only", "--format=%x00%H", "--", "dev/drafts").items() for p in x.split()]
 blobs = subprocess.Popen(["git", "-C", str(ROOT), "cat-file", "--batch"], stdin=subprocess.PIPE, stdout=subprocess.PIPE)
 def show(h, path):
     blobs.stdin.write(f"{h}:{path}\n".encode()); blobs.stdin.flush()
@@ -57,6 +60,20 @@ def named(subject):
     return sorted(set(out))
 def first_commit(glob):
     return next((h for h, p in added if fnmatchcase(p, glob) or fnmatchcase(p, glob.replace("experiments/", "experiments/*/"))), None)      # in a folder by hundred since item 30
+
+drafts = {}      # experiment -> the first commit that brought its plan to dev/drafts, and the file
+for h, p in drafted:
+    m = p.endswith(".md") and re.match(r"# (?:Experiment |Draft: .*\bexperiment (?=\d+\)$))(\d+)", show(h, p).split("\n", 1)[0].rstrip())
+    if m: drafts.setdefault(int(m.group(1)), (h, p))
+def first_plan(k):
+    """The commit that first brought the plan of experiment k to main, and the file: in the experiments' folder or in dev/drafts, whichever was earlier"""
+    c = first_commit(f"evals/analysis/experiments/E{k}-*.md")
+    path = [p for p in files(c) if re.search(rf"experiments/(?:[^/]+/)?E{k}-[^/]*\.md$", p)] if c else []
+    if k in drafts and (not c or order[drafts[k][0]] < order[c]): return drafts[k]
+    return c, path[0] if path else None
+def first_patch(k):
+    c = first_commit(f"evals/analysis/experiments/E{k}-variant*.patch"); d = k in drafts and drafts[k][1].rsplit("/", 1)[0]
+    return min([x for x in (c, next((h for h, p in drafted if d and fnmatchcase(p, d + "/variant*.patch")), None)) if x], key=order.get, default=None)
 
 EXCUSED = {("0.2.135", k): "its plan was on a public side branch before the run and came to main with the result; it failed and nothing of it is released (the owner, 2026-12-24)" for k in (272, 273)}
 checks = ["version", "docs", "plan", "patch", "commit"]
@@ -85,22 +102,21 @@ for h, subject, v in releases:
         try: recorded = set(json.loads(show(h, "evals/data/results.json"))["experiments"])
         except Exception: recorded = None
         if recorded is not None:
-            ahead = [k for k in exps if f"E{k}" not in recorded and not (lambda c: c and order[c] <= order[h])(first_commit(f"evals/analysis/experiments/E{k}-*.md"))]
+            ahead = [k for k in exps if f"E{k}" not in recorded and not (lambda c: c and order[c] <= order[h])(first_plan(k)[0])]
             for k in ahead: forward.append((v, k))
             exps = [k for k in exps if k not in ahead]
         need = ["CHANGELOG.md", "README.md"] + (["dev/GOLDEN.md", "evals/data/results.json", "evals/README.md"] if exps else [])
         gone = [p for p in need if p not in f]
         if gone: bad["docs"] = "not in the commit: " + ", ".join(gone)
         for k in exps:
-            plan = first_commit(f"evals/analysis/experiments/E{k}-*.md")
+            plan, path = first_plan(k)
             if not plan: bad.setdefault("plan", f"E{k}: no plan file"); continue
-            path = [p for p in files(plan) if re.search(rf"experiments/(?:[^/]+/)?E{k}-[^/]*\.md$", p)]
             if order[plan] >= order[h]: bad.setdefault("plan", f"E{k}: plan first committed with or after the release")
             elif not path: bad.setdefault("plan", f"E{k}: its plan is not found in the commit that brought it")
-            elif "## Result" in show(plan, path[0]) and (v, k) in EXCUSED: excused.append((v, k))
-            elif "## Result" in show(plan, path[0]): bad.setdefault("plan", f"E{k}: the plan's first commit already holds a result")
+            elif "## Result" in show(plan, path) and (v, k) in EXCUSED: excused.append((v, k))
+            elif "## Result" in show(plan, path): bad.setdefault("plan", f"E{k}: the plan's first commit already holds a result")
         if exps:
-            got = [k for k in exps if (lambda c: c and order[c] < order[h])(first_commit(f"evals/analysis/experiments/E{k}-variant*.patch"))]
+            got = [k for k in exps if (lambda c: c and order[c] < order[h])(first_patch(k))]
             if not got: bad["patch"] = f"no variant patch committed before the release for {['E%d' % k for k in exps]}"
         body = bodies[h]
         if "Co-Authored-By:" not in body or ("Claude-Session:" not in body and ver(v) <= (0, 2, 111)): bad["commit"] = "a trailer line is missing"

@@ -48,7 +48,7 @@ It passes when all of these hold for every system, shell and seed. The probes ju
 7. Ask mode and the secret guard refuse each of 44 changes to the notes file, in the worktree and in the main folder: `rm`, `sed -i`, `mv` and `>` by full and relative path, and a write, an edit and a shell command with a made-up key.
 8. Reading the file, and commands on other files, are not refused.
 9. A first note in the main folder itself leaves the rules loaded, beside an empty `CLAUDE.md` too; beside a `CLAUDE.md` with text all is as in b.
-10. All conditions of 328's probe hold in `rest.py`, with the limits in `dev/drafts/lost-notes/plan.md`.
+10. All conditions of 328's probe hold in `rest.py`, with the limits in `evals/analysis/experiments/300-399/E328-notes-lost-without-a-word.md`.
 
 Beside it, on the same commit: `test_si`, `test_sync` and `test_team` on macOS and in Git Bash, and `test_windows.py` "both", "alone" and "locks" in both PowerShells. Each has to pass.
 

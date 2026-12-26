@@ -1,6 +1,6 @@
 {
  "about": "Every number in evals/README.md and its charts comes from this file. The file is written by hand from the grader output and the hand checks recorded in dev/GOLDEN.md. Run evals/build.py after changing it.",
- "plugin_version": "0.2.137",
+ "plugin_version": "0.2.138",
  "models": {
   "Sonnet": "Claude Sonnet 5.5",
   "Haiku": "Claude Haiku 5.5"
@@ -15215,7 +15215,7 @@
    },
    "readers_differ": 0,
    "started_again": 0,
-   "decision": "passed; for a later version"
+   "decision": "released in 0.2.138"
   },
   "E314": {
    "question": "does the trial of a new skill keep skills with the right steps, once it knows the session's own commit again",
@@ -15292,7 +15292,7 @@
    "commit_left_untried": 6,
    "kept_only_because_of_the_repair": 3,
    "started_again": 0,
-   "decision": "passed: the repair goes into the version after the next one"
+   "decision": "released in 0.2.138"
   },
   "E295": {
    "question": "does a path, an option or an earlier argument in front of a key still hide it",
@@ -15400,6 +15400,164 @@
     "of": 6
    },
    "decision": "failed condition 1, dropped"
+  },
+  "E306": {
+   "question": "does a value taken out of a note by hand leave the track record with that turn",
+   "sessions": 0,
+   "turns": 0,
+   "plugin": "0.2.136",
+   "values_left": {
+    "with": 0,
+    "before": 1035,
+    "of": 1530
+   },
+   "slowest_end_of_a_turn_added_ms": {
+    "PowerShell 7": 48.2,
+    "limit": 40
+   },
+   "decision": "not released: condition 3 failed, too slow in PowerShell 7; next: 313"
+  },
+  "E313": {
+   "question": "does a value taken out of a note by hand leave the track record with that turn, second try",
+   "sessions": 0,
+   "turns": 0,
+   "plugin": "0.2.136",
+   "values_left": {
+    "with": 0,
+    "before": 1035,
+    "of": 1530
+   },
+   "decision": "released in 0.2.138"
+  },
+  "E319": {
+   "question": "are the secret guard's two gaps closed, with nothing harmless refused and no time lost",
+   "sessions": 0,
+   "turns": 0,
+   "plugin": "0.2.137",
+   "passwords_with_a_typed_pair_refused": {
+    "with": 180,
+    "before": 125,
+    "of": 180
+   },
+   "settings_files_read_right": {
+    "with": 14,
+    "before": 9,
+    "of": 14
+   },
+   "harmless_lines_newly_refused": {
+    "count": 0,
+    "of": 720
+   },
+   "decision": "released in 0.2.138"
+  },
+  "E323": {
+   "question": "does the trial of a new skill leave the real project alone when no step is run without a sandbox",
+   "sessions": 0,
+   "turns": 0,
+   "plugin": "0.2.137",
+   "trials_that_changed_the_real_project": {
+    "with": 0,
+    "before": 36,
+    "of": 240
+   },
+   "broken_skills_caught_with_a_sandbox": {
+    "fewest": 20,
+    "of": 20
+   },
+   "good_skills_refused": {
+    "count": 0
+   },
+   "runs": "two: the Mac's part again, because the probe had broken off there",
+   "decision": "released in 0.2.138"
+  },
+  "E327": {
+   "question": "does the plugin still wait five minutes for a program it stopped on Windows",
+   "sessions": 0,
+   "turns": 0,
+   "plugin": "the coming 0.2.138 (ffead965)",
+   "trials_over_30_seconds": {
+    "with": 0,
+    "before": 28,
+    "of": 300
+   },
+   "strangers_ended": {
+    "count": 0,
+    "stops": 400
+   },
+   "decision": "released in 0.2.138"
+  },
+  "E328": {
+   "question": "are notes still lost or changed without a word",
+   "sessions": 0,
+   "turns": 0,
+   "plugin": "the coming 0.2.138 (ffead965; the second count fa59ff3c)",
+   "lines_lost": {
+    "with": 0,
+    "random series": 330
+   },
+   "second_count_without_the_worktree_part": {
+    "lines lost": 0,
+    "random series": 330,
+    "commands": 10928
+   },
+   "decision": "released in 0.2.138, without the part for worktrees"
+  },
+  "E330": {
+   "question": "does somebody who looks for a note find it on the notes page",
+   "sessions": 0,
+   "turns": 0,
+   "plugin": "0.2.137",
+   "note_on_the_screen_360_notes": {
+    "with": 157,
+    "before": 33,
+    "of": 167
+   },
+   "most_notes_shown_for_one_search": {
+    "count": 49,
+    "allowed": 12
+   },
+   "decision": "not released: condition 4 failed, by one phrase; next: 340"
+  },
+  "E331": {
+   "question": "does an outdated line go when it is replaced right after a save, and does Claude end with one line when a rule is said again",
+   "sessions": 24,
+   "turns": 72,
+   "plugin": "the coming 0.2.138 (5be11a2f)",
+   "models": [
+    "Claude Haiku 5.5",
+    "Claude Sonnet 5.6",
+    "Claude Opus 5.6"
+   ],
+   "old_line_gone": {
+    "with": 720,
+    "before": 0,
+    "of": 720
+   },
+   "one_line_for_a_rule_said_again": {
+    "sessions": 23,
+    "of": 24
+   },
+   "nothing_lost": {
+    "sessions": 23,
+    "of": 24
+   },
+   "decision": "released in 0.2.138"
+  },
+  "E340": {
+   "question": "does the search on the notes page find a note by its words in any order, second try",
+   "sessions": 0,
+   "turns": 0,
+   "plugin": "0.2.137",
+   "note_on_the_screen_236_notes": {
+    "with": 105,
+    "before": 15,
+    "of": 110
+   },
+   "most_notes_shown_for_one_search": {
+    "count": 6,
+    "allowed": 12
+   },
+   "decision": "released in 0.2.138"
   }
  }
 }

@@ -1,6 +1,8 @@
-# Experiment 340: the search on the notes page, second attempt
+# Experiment 340: The search on the notes page, second attempt
 
-**Written on 2026-12-25, before its count. A declared second attempt of [experiment 330](plan.md)**, which holds the question, the change, the kinds of phrases and what a script cannot show. By script, no session with a model.
+**Released in 0.2.138.** The plan came to `main` as `3e987373`, before the count, then in `dev/drafts/notes-page-find/second.md`. Its scripts and the patch are still in `dev/drafts/notes-page-find/`, because a later experiment uses them.
+
+**Written on 2026-12-25, before its count. A declared second attempt of [experiment 330](E330-finding-a-note-on-the-page.md)**, which holds the question, the change, the kinds of phrases and what a script cannot show. By script, no session with a model.
 
 ## Why again
 
@@ -54,7 +56,7 @@ no condition: any words, v shows only other notes in 12 of the 128 searches wher
 
 Condition 8: `test_page.py` with the new checks 805 of 805 and `test_page_edit.py` 169 of 169, on the same file of v, before the count of 330. Neither test nor the plugin has changed on `main` since.
 
-**All eight conditions hold: the change can go into a later release**, with every check of `dev/RELEASING.md` on that commit. What the release needs is in [texts.md](texts.md).
+**All eight conditions hold: the change can go into a later release**, with every check of `dev/RELEASING.md` on that commit. What the release needs is in [texts.md](../../../../dev/drafts/notes-page-find/texts.md).
 
 **To be read with it:**
 

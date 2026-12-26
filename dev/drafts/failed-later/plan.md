@@ -1,6 +1,6 @@
 # Experiment 325: a command that worked in a call that failed later
 
-Written on 2026-12-26, before its counted run. Row 80 of `dev/IMPROVEMENTS.md`. It builds on `2380bb70` of [experiment 323](../out-of-the-copy/plan.md), where steps run only in a sandbox, and **starts only when the owner has chosen that way**. Without it the same change would run a command that perhaps failed with nothing around it, and needs another plan.
+Written on 2026-12-26, before its counted run. Row 80 of `dev/IMPROVEMENTS.md`. It builds on `2380bb70` of [experiment 323](../../../evals/analysis/experiments/300-399/E323-a-trial-does-not-reach-the-real-project.md), where steps run only in a sandbox, and **starts only when the owner has chosen that way**. Without it the same change would run a command that perhaps failed with nothing around it, and needs another plan.
 
 ## The fault
 

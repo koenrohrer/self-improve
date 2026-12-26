@@ -61,7 +61,7 @@ class Home:
 
 def named(h): return {(l.split(': "')[0], frozenset(re.findall(r'(?:: |\| )"(.*?)"(?= \||$)', l))) for l in h.conflicts(h.said)}      # the conflicts a computer names; which of the versions comes first may differ between two
 
-def pair(root, how, a=("2026-12-08",), b=("2026-12-08",), init=True):
+def pair(root, how, a=("2026-12-08",), b=("2026-12-08",)):
     """Two computers and what lies between them -> (a, b, carry). carry() is the service that brings a folder's files to its other copy."""
     A, B = Home(root, "a", *a), Home(root, "b", *b); root = Path(root); carry = lambda *x: None
     if how == "folder": (root / "share").mkdir(); fa = fb = root / "share"
@@ -498,7 +498,7 @@ def main():
 
     # ---- what the plugin does besides: the text of conflicts, the track record, ask mode, the team's notes, Windows without Git Bash
     if section("first line lost"):
-        with tempfile.TemporaryDirectory(prefix="sync-", ignore_cleanup_errors=True) as root:
+        with tempfile.TemporaryDirectory(prefix="sync-", **({"ignore_cleanup_errors": True} if sys.version_info >= (3, 10) else {})) as root:
             a, b, carry = pair(root, "folder"); a.note("portkey", "one", "two"); a.note("jira", "three"); settle(a, b, carry); before = b.lines()
             f = a.path("portkey.md"); f.write_bytes(f.read_bytes().split(b"\n", 1)[1]); o = a.sync(); b.sync()
             ok("a notes file that lost its first line is not a removal", b.lines() == before and len(before["portkey"]) == 2 and "Left alone" in o and "portkey" in o, o + str(b.lines()))

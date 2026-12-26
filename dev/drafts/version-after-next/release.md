@@ -1,6 +1,8 @@
 # Draft of the changelog for 0.2.138, and what else the release changes
 
-Written on 2026-12-26, before the last checks. **323 has not passed:** its count broke off on the Mac before a skill was tried there (`ff7933d9` on `koen/project-thread-nz2rha`), and the owner has been asked what runs again. Its section below keeps `<...>` until a count has passed; if none does, the section, its line in the list and its lines in `docs/limits.md` and `docs/reference.md` go again. The numbers of script checks are those of run 51880187077 on `fa59ff3c`; 323 adds none to `test_si.py`. Look at them once more in the run on the release commit.
+**Released on 2026-12-26.** What holds is `CHANGELOG.md`; this is the draft it was taken from.
+
+Written on 2026-12-26. Every part has passed its count, 323 last (`262086a1` on `koen/project-thread-nz2rha`). The numbers of script checks are those of run 51883100110 on `af2d719b`, with 323 in it. Look at them once more in the run on the release commit.
 
 ## 0.2.138
 Nine changes and one small repair. Two of them close faults that could do harm without a word: a new skill's trial that wrote into your real project, and a secret check that a commented-out line switched off.
@@ -21,7 +23,7 @@ Nine changes and one small repair. Two of them close faults that could do harm w
 - **Now** no step is run where there is no working sandbox: on Windows, and on Linux without `bwrap`. The skill is kept and says that its steps were not tried. On a Mac, and on Linux with `bwrap`, steps are tried as before, and the script's own git runs in the sandbox too.
 - **What you lose.** On Windows, and on Linux without `bwrap`, a new skill with a broken step is no longer caught, as before 0.2.132. The owner of the plugin chose this over try-outs that could reach your project.
 - **Was your project touched?** Only what a skill's own steps do can be there, such as a commit. `git log` in each worktree and submodule shows commits; `git status` shows changed files.
-- **The evidence.** Experiment 323, by script on GitHub's machines: `<0>` of `<240>` trials changed the real project, `<n>` of `<240>` before. With a sandbox at least `<18>` of 20 broken skills were caught each time and `<0>` good ones refused. Two earlier repairs that still ran steps without a sandbox were broken by hand and dropped.
+- **The evidence.** Experiment 323, by script on GitHub's machines: 0 of 240 trials changed the real project, 36 of 240 before, all of them without a sandbox. With a sandbox 20 of 20 broken skills were caught each time and no good one was refused. The Mac's part was run a second time, because the test script had broken off there before it tried a skill. Two earlier repairs that still ran steps without a sandbox were broken by hand and dropped.
 - **Not covered.** A sandbox does not keep a step from reading. A `bwrap` that hangs holds the trial up for about 40 seconds. No real project and no work laptop was tested.
 
 ### Two gaps in the check for secrets are closed, and faults from the audit
@@ -33,13 +35,16 @@ Nine changes and one small repair. Two of them close faults that could do harm w
 
 ### Notes are no longer lost in six cases
 - **What was wrong, and is repaired:** (1) your own lines in a notes file went when its last note was removed or undone; (2) your own lines went when a topic in two places was joined; (3) with sync on, a notes file that lost its first line was removed on your other computers; (4) a file that could not be read was replaced; (5) a notes file that is a link became an ordinary file; (6) files behind a very long change to the team's notes were not named.
-- **The evidence.** Experiment 328, by script on Linux, macOS, Git Bash and PowerShell: no line was lost in 330 random series with 10,881 commands; the version before lost something in all 40 series of every job on Linux and macOS, and in 9 or 10 of 10 in every shell on Windows. The sixth was checked by one script check on each system. An older check asserted that a file with your own words goes away with its last note; it was changed.
-- **Not in this version:** a repo note that is taught in a worktree under `.claude/worktrees/` still goes away with that worktree, and from there ask mode still lets a shell command delete the main folder's repo notes. That repair was counted too and held back, because it would have hidden a repo's `AGENTS.md` in worktrees. The count above was run with it inside. `<The probe ran once more without it, with other seeds: ...>`
+- **The evidence.** Experiment 328, by script, counted on these six repairs alone: no line was lost in 330 random series with 10,928 commands, on Linux, macOS, and Windows with and without Git Bash. The version without them lost something in every series in bash. The sixth was checked by one script check on each system. An older check asserted that a file with your own words goes away with its last note; it was changed.
+- **In PowerShell the count shows little of the gain.** There the version without the repairs lost something in only 1 to 6 of 10 series. So it shows that the repairs do no harm there, and only in a few cases that they help.
+- **Not in this version:** a repo note that is taught in a worktree under `.claude/worktrees/` still goes away with that worktree, and from there ask mode still lets a shell command delete the main folder's repo notes. A first count had a repair for that inside and passed. It was held back, because it would have hidden a repo's `AGENTS.md` in worktrees, and the six others were counted again without it, with other numbers.
 
 ### A note that is no longer true goes when Claude replaces it right after a save
 - **What was wrong.** The plugin asked for that second command and then answered "Already saved, nothing written", so the old line stayed beside the new one.
 - **The evidence.** Experiment 331, by script on Ubuntu, macOS and Windows with and without Git Bash: the old line went in 720 of 720 cases, in 0 of 720 before; in 720 other cases nothing changed. In ask mode a line you told still needs your yes.
-- **Not tested:** whether Claude uses it in real sessions, and whether it ends with one line when you say a rule again in other words.
+- **What it is worth is shown by script only.** In 24 scripted sessions with Haiku 5.5, Sonnet 5.6 and Opus 5.6 none replaced a line right after a save, so none needed the repair.
+- **When you say a rule again in other words,** Claude mostly gets it right without help: in 23 of those 24 sessions one line was left for the rule, and in 23 of 24 nothing was lost. Haiku missed one of each: it wrote a second line under another topic, and it did not save a new rule because the hook took the message for a repeated workflow. The plugin's wording for this stays as it is.
+- **Not tested:** ask mode, real sessions, and a rule said again for the fifth time.
 
 ### A password you take out of a note by hand is gone from the track record
 - **Now** it goes when the turn ends, also when you delete or rename the whole file, put an older copy back, or another session is saving at that moment.
@@ -64,10 +69,11 @@ Nine changes and one small repair. Two of them close faults that could do harm w
 - **What stays.** Every word has to be in the note. The first count had failed on one of eight conditions: a search with one word in two forms, "repo repos", showed 49 of 360 notes (experiment 330). The second was made with other notes and without such searches, so this is still so. Only Chromium was tried.
 
 ### On Windows with Git Bash: no more waiting for five minutes
-- **What was wrong.** When the plugin stopped a program that took too long, it could wait about five minutes for a half-started one that was left. That showed in the trial of a new skill, in 28 of 300 tries that ran out of time.
-- **Now** it is found and ended, and nothing that the plugin did not start: 0 of 300 tries waited, and none of the programs beside it was ended in 400 stops (experiment 327).
-- **What it is good for now.** Skills are no longer tried on Windows, so this matters for the sync and the update of the team's notes, which stop programs the same way. Whether one of these ever waited like that is not known.
-- **Open.** On one of four busy machines 31 of 100 stops took over 30 seconds. `<what the look at it found>`
+- **What was wrong.** When the plugin stopped a program that took too long, such as one in a sync or in the update of the team's notes, it could wait about five minutes for a half-started one that was left. It was found in the trial of a new skill, which no longer runs on Windows.
+- **Now** the half-started program is found and ended, and nothing that the plugin did not start.
+- **The evidence.** Experiment 327, by script on GitHub's Windows machines: in trials of a skill that ran out of time 28 of 300 waited before and 0 of 300 now; in a later look with old and new side by side 22 of 120 old stops were followed by the wait, and 0 of 120 new ones; in the sync and the team's notes 0 of 120 stops took over 30 seconds now, and the version before was not counted there. None of the programs beside it was ended in 400 stops.
+- **The price.** Stopping a job on Windows takes about 0.1 seconds longer, and about twice as long when very many programs are starting at the same time.
+- **Not explained.** On one of four busy machines 31 of 100 stops took over 30 seconds. In two later looks 1 of 300 and 0 of 120 did. Whether a real sync ever waited five minutes is not known.
 
 ### Without Git Bash, ask mode sees commands that run inside the notes' folder
 - **What was wrong.** When the session's shell stood in `~/.claude`, `rm rules/gateway.md` went through in ask mode without your yes.
@@ -77,9 +83,9 @@ Nine changes and one small repair. Two of them close faults that could do harm w
 - Script checks: 1543 with bash 3.2; 1552 with a newer bash.
 - **One line that no experiment counted:** the notes page's skill now tells Claude that the search takes words in any order.
 - **Each change was counted by itself, not all of them together.** The script checks ran on the whole. 312, 313 and 317 were counted on a base that still held two changes that did not make it into 0.2.137 (295 and 299).
-- **Not in this version:** a faster check for texts full of quotes (experiments 308 and 322 failed), and the nearest notes when a search finds nothing (341, which passed and comes later).
+- **Not in this version:** a faster check for texts full of quotes (experiments 308 and 322 failed), keys behind other words in a path (320 failed), and the nearest notes when a search finds nothing (341, which passed and comes later).
 - **Known, and as before:** with `CLAUDE_CONFIG_DIR` set, notes and skills are saved where Claude Code does not look; after a repo note an `AGENTS.md` can be missing in a subfolder or a worktree. [Limits](docs/limits.md)
-- **Not tried:** a real model with most of this version (only 312 and 317 had scripted sessions with one), a real Copilot chat, Windows 10 and 11, and a computer whose administrator limits PowerShell.
+- **Not tried:** a real model with most of this version (only 312, 317 and 331 had scripted sessions with one), a real Copilot chat, Windows 10 and 11, and a computer whose administrator limits PowerShell.
 
 ---
 
@@ -87,7 +93,7 @@ Nine changes and one small repair. Two of them close faults that could do harm w
 
 - **Done on this branch already:** `docs/limits.md` and `docs/reference.md` for the whole version. They say 0.2.138, so they go to `main` only with the release.
 - **`plugin/skills/notes-page/SKILL.md`**, "What the user can do on the page": the line on the search box is on this branch already. It is the only text under `plugin/` beside the version that was in no counted patch, and the release commit names it.
-- **`dev/IMPROVEMENTS.md`:** rows 70 (text in `../by-hand-2/README.md`), 76, 81 (the plugin's part, see `../slop-bugs/texts.md`), 83, 86, 89 to 93, 101: done with 0.2.138. Row 82: proposed to close with 323, see `../out-of-the-copy/texts.md`. Row 85: nothing is copied on Windows any more; its harm is gone with 323. Row 99 stays open for part 2. Rows 74, 75, 79, 80, 87, 88, 94, 95 to 97, 102 and 103 stay open.
+- **`dev/IMPROVEMENTS.md`:** rows 70 (text in `../by-hand-2/README.md`), 76, 81 (the plugin's part, see `../slop-bugs/texts.md`), 83, 86, 89 to 93, 101: done with 0.2.138. Row 82: proposed to close with 323, see `../out-of-the-copy/texts.md`. Row 85: nothing is copied on Windows any more; its harm is gone with 323. Row 99: done, both parts passed and were judged twice. Rows 74, 75, 79, 80, 87, 88, 94, 95 to 97, 102 and 103 stay open.
 - **`evals/data/results.json`:** the entries of 319 (`../slop-bugs/texts.md`) and 323 (`../out-of-the-copy/texts.md`), and those of 306, 313, 327, 328, 330, 331 and 340, as far as they are not in it. Then `evals/build.py` and the README's pictures, where matplotlib and fonttools are there.
 - **`dev/SCOREBOARD.md`:** 312 "Released in 0.2.138"; 340: 105 of 110 with 236 notes, beside it 330's 157 of 167 with 360 notes, which failed.
 - **`dev/HANDOFF.md`, `dev/ROADMAP.md`, `evals/analysis/README.md`:** the lines that say "a later version" about 312, 313, 317, 319, 327, 328, 331 and 340.
