@@ -1,0 +1,22 @@
+name: trial 328      # the changed probe once on Windows, before the count
+on:
+  push:
+    branches: ["koen/project-thread-9hm9ru"]
+env: {PYTHONUTF8: "1", BASE: "ffead965"}
+jobs:
+  probe:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2025]
+        seed: [14]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    defaults: {run: {shell: bash}}
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
+      - run: git diff "$BASE" HEAD -- plugin | diff --strip-trailing-cr - dev/drafts/lost-notes/variant.patch      # what runs is the base with the patch and nothing else
+      - run: mkdir r && git archive "$BASE" plugin | tar -x -C r
+      - run: python3 dev/drafts/lost-notes/probe.py r/plugin plugin
+        env: {SEED: "${{ matrix.seed }}"}
