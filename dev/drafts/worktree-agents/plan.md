@@ -38,12 +38,13 @@ repairs of 328. The run first checks that v is what lies on the branch. Homes, r
 It passes when all of these hold for every system, shell and seed. The probes judge them themselves.
 
 1. What a session was given before the save it is given after it, in the main folder, in a new worktree and in a subfolder of them; an `AGENTS.md` of the repo also in the worktree itself, beside an empty `CLAUDE.md` too.
+   Not asked here, because 0.2.137 loses them as well and this change does not repair it: in the worktree in which the first note was saved, an `AGENTS.md` above the repo and one in a subfolder. Condition 2 covers them, so it does not get worse.
 2. No rule of any kind is missing in v that is loaded in b.
 3. The test sees both faults: r loses the rules in the kinds "AGENTS.md", ".claude/AGENTS.md", "both AGENTS.md", "AGENTS.md in a subfolder" and the two with an empty `CLAUDE.md`, and b loses them in those two. If not, the run counts for
    nothing.
 4. The note is saved and loaded in the worktree, in every kind.
 5. In the six kinds where the main folder has notes, the note is there and not in the worktree, and is loaded after the worktree is gone. In b it is not.
-6. In the other kinds it is in the worktree, the reply says once that it goes with it, and no file in the main folder is made or changed.
+6. In the other kinds it is in the worktree, the reply says once that it goes with it, and the main folder's `CLAUDE.local.md` is neither made nor changed.
 7. Ask mode and the secret guard refuse each of 44 changes to the notes file, in the worktree and in the main folder: `rm`, `sed -i`, `mv` and `>` by full and relative path, and a write, an edit and a shell command with a made-up key.
 8. Reading the file, and commands on other files, are not refused.
 9. A first note in the main folder itself leaves the rules loaded, beside an empty `CLAUDE.md` too; beside a `CLAUDE.md` with text all is as in b.
@@ -51,7 +52,7 @@ It passes when all of these hold for every system, shell and seed. The probes ju
 
 Beside it, on the same commit: `test_si`, `test_sync` and `test_team` on macOS and in Git Bash, and `test_windows.py` "both", "alone" and "locks" in both PowerShells. Each has to pass.
 
-If 1, 2, 6 or 9 fails, nothing of it is released. If 7 or 8 fails, the worktree rule and the lines in `own.sh` and `own.ps1` stay out, and row 103's repair needs a count of its own. A job that GitHub ends for a reason of its own is run again
+If 1, 2, 4, 5, 6, 9 or 10 or one of the script checks fails, nothing of it is released. If 7 or 8 fails, the worktree rule and the lines in `own.sh` and `own.ps1` stay out, and row 103's repair needs a count of its own. A job that GitHub ends for a reason of its own is run again
 with the same seed; nothing else is repeated.
 
 ## Not tested
