@@ -8,6 +8,16 @@
 #     session and no refusal, and it or the reply before it named the line.
 # What the user wrote is read from Claude Code's own record of the session, and nothing of it is kept. That record can be switched
 # off, and other apps have none here: there the answer is taken as given.
+# In ask mode, about the words of a message as own_plain gives them; win/own.ps1 reads them from here. A yes to a new skill, what is no no
+# though a word of one is in it, and what makes it none: a no, a wish, or other work behind an ok
+SKILL_YES='^ ((oh|ah|hm+|hey|well|and|so|it|i|we|the|this|that|these|s|is|are|am|m|looks?|sounds?|seems?|all|very|really|quite|idea|call|one|to|go|me|by|for|with|skill|draft|text|thanks?|you|think|please|just|mir|das|ist|sieht|aus|danke|merci|great|nice|perfect|cool|good|fine|right|correct|lovely|excellent|awesome|super|like|love|works|makes sense|gut|stimmt|genau|prima|perfekt|parfait|bien) )*((yes+|yep|yeah|yup|ya|y|aye|ok|okay|okey|k|sure|ja+|jo|jep|jup|klar|gerne?|passt|einverstanden|mach das|oui|ouais|si|d accord|agreed?|approved?|lgtm|absolutely|definitely|certainly|of course|go (ahead|for it)|do (it|that|so)|ship it|(save|keep|add|create|store) (it|that|this|them|as is|the (new )?(skill|draft))|let s (do|keep|save|add) (it|that|this)|please do|alright|all right|happy with (it|that|this)|👍[^ ]*|✅[^ ]*|👌[^ ]*) |(save|keep|add|create|store|please) $|(great|nice|perfect|cool|good|fine|right|correct|lovely|excellent|awesome|super|like|love|works|makes sense|gut|stimmt|genau|prima|perfekt|parfait|bien) ((oh|ah|hm+|hey|well|and|so|it|i|we|the|this|that|these|s|is|are|am|m|looks?|sounds?|seems?|all|very|really|quite|idea|call|one|to|go|me|by|for|with|skill|draft|text|thanks?|you|think|please|just|mir|das|ist|sieht|aus|danke|merci|great|nice|perfect|cool|good|fine|right|correct|lovely|excellent|awesome|super|like|love|works|makes sense|gut|stimmt|genau|prima|perfekt|parfait|bien) )*$)'
+SKILL_MILD='(don[^a-z ]{0,3} ?t forget to|no (problem|worries|objections?|need to ask)|why not|nicht vergessen) '
+SKILL_NO='^ (is|are|was|does|do (you|i|we|they)) | let me | (no|nope|nah|not|don[^a-z ]{0,3} ?t|never|stop|wait|hold|leave|cancel|skip|except|but|instead|later|without|unless|until|if|rather|maybe|change|rename|remove|drop|delete|forget|undo|shorter|shorten|first|nein|nicht|keine?[a-z]*|lass|aber|erst|warte|sp[^ ]{1,2}ter|non|pas|mais) |^ (ok|okay|k|sure|good|great|cool|fine|nice|thanks) (now|next|then|so|let s|lets|what|where|when|how|why|can|could) '
+# A line the user told that was taken out: what makes a message no wish for it, one that says nothing but "bring it back", one that says it among other things, and a reply that offered it
+BACK_NO=' (not|never|without|if|unless|whether|why|how|what|don[^a-z ]{0,3} ?t|doesn t|didn t|did|was|were) ([^ ]+ )*(undo|revert|restore|bring|put|take|get|want|back) | (undo|revert|restore|back) ([^ ]+ )*(no|not|never|wait|stop|don[^a-z ]{0,3} ?t|nein) '
+BACK_BARE='^ ((oops|whoops|oh|ah|no|wait|sorry|hmm?|ok|okay|yes|yeah|please|pls|actually|hey|and|now|can|could|would|you|i|d|like|to|just|go) )*(undo|revert|restore|unremove|(bring|put|take|get|want|give me)( (it|that|this|them|the|my|note|line|fact))* back)( (it|that|this|them|the|your|my|last|latest|one|change|edit|removal|deletion|note|line|fact|thing|back|in|again|please|pls|now|thanks|thank|you))* $'
+BACK_SAID=' (undo|revert|restore|(bring|put|take|get|want|give me)( [^ ]+)* back|back in) '
+BACK_OFFER=' (back|undo|undone|undoing|revert|reverted|restore|restored|again|zur[^ ]{1,2}ck|wieder) '
 OWN_APP=""            # set by agent-save and import, never taken from outside
 own_line() {  # told by the user, and not given to the team since: about such a line the team's word holds
   local shared='\([^()]*, told by user, shared with the team\)[[:space:]]*$'
@@ -40,7 +50,13 @@ OWN_SKIP='/"tool_use_id"/{
 }
 /"(isSidechain|isMeta|isCompactSummary)":true|"type":"api-request-blob"/d'
 own_past() { REST="${1%%"${BASH_REMATCH[0]}"*}"; REST="${1:${#REST}+${#BASH_REMATCH[0]}}"; }      # own_past TEXT, right after a pattern was found in it -> REST = what follows that place. "${1#*...}" says the same, but takes the bash of a Mac half a second when 18 KB were found
-own_talk() {  # own_talk SESSION -> TK_N messages of the user's, TK_LAST the latest, TK_SAID what was replied between the last two; TK_Q and TK_A the questions and answers when it came from the question dialog, TK_ASK what was offered there, TK_PICK what was picked beside a reply of their own, TK_NOTE the notes they added to their answers, and what they said since when they refused or allowed a tool; 1 without a record, 2 when it cannot be read to its end: then what was read so far is no answer
+own_rows() {  # own_rows FILE [FROM]: the rows of a record that count, from byte FROM on; 1: none
+  local r e='"type":"user"' a='"role":"assistant".*"type":"text"' IFS=' '
+  [ "${2:-0}" -gt 0 ] || { grep -ah -e "$e" -e "$a" -- "$1"; return; }
+  tail -c "+$(($2 + 1))" -- "$1" | grep -ah -e "$e" -e "$a"; r="${PIPESTATUS[*]}"
+  [ "${r% *}" = 0 ] && return "${r#* }"; return 2
+}
+own_talk() {  # own_talk SESSION [FROM: only what stands behind this byte] -> TK_N messages of the user's, TK_LAST the latest, TK_SAID what was replied between the last two; TK_Q and TK_A the questions and answers when it came from the question dialog, TK_ASK what was offered there, TK_PICK what was picked beside a reply of their own, TK_NOTE the notes they added to their answers, and what they said since when they refused or allowed a tool; 1 without a record, 2 when it cannot be read to its end: then what was read so far is no answer
   local f INPUT V said="" a q w o p r n t re='"content"[[:space:]]*:[[:space:]]*"(([^"\\]|\\.)*)"' qa='^,?("([^"\\]|\\.)*"):("([^"\\]|\\.)*"|\[("([^"\\]|\\.)*"(,"([^"\\]|\\.)*")*)?\])' qu='"question":("([^"\\]|\\.)*")' rp=',"response":"(([^"\\]|\\.)*)"' nt='[{,]"notes":"(([^"\\]|\\.)+)"' tx='"text"[[:space:]]*:[[:space:]]*"(([^"\\]|\\.)*)"'
   TK_N=0; TK_LAST=""; TK_SAID=""; TK_Q=(); TK_A=(); TK_ASK=""; TK_PICK=""; TK_NOTE=""
   for f in "$D"/projects/*/"$1".jsonl; do [ -f "$f" ] && break; done
@@ -50,10 +66,10 @@ own_talk() {  # own_talk SESSION -> TK_N messages of the user's, TK_LAST the lat
   # The size of the record stands in front and, when every step went well, at the end: grep's 1 only means that nothing was found
   local IFS=$'\n' rows REST; local -x LC_ALL=C; set -f
   { rows=($(wc -c < "$f"
-    grep -ah -e '"type":"user"' -e '"role":"assistant".*"type":"text"' -- "$f" | sed -E "$OWN_SKIP" | sed -e '/"toolUseResult":{"questions"/{s/.*\("toolUseResult":{"questions"\)/\1/;b' -e '}' -e "$OWN_SAID" | tail -n 300 | cut -c1-20000
+    own_rows "$f" "${2:-0}" | sed -E "$OWN_SKIP" | sed -e '/"toolUseResult":{"questions"/{s/.*\("toolUseResult":{"questions"\)/\1/;b' -e '}' -e "$OWN_SAID" | tail -n 300 | cut -c1-20000
     [[ ${PIPESTATUS[*]} =~ ^[01](.0)+$ ]] && wc -c < "$f")); } 2>/dev/null      # into an array: from a pipe bash reads one byte at a time
   set +f; IFS=$' \t\n'; n=$((${#rows[@]} - 1))
-  [ "$n" -gt 0 ] && [[ ${rows[0]}${rows[n]} != *[!0-9\ ]* ]] && [ "${rows[n]}" -ge "${rows[0]}" ] || return 2
+  [ "$n" -gt 0 ] && [[ ${rows[0]}${rows[n]} != *[!0-9\ ]* ]] && [ "${rows[n]}" -ge "${rows[0]}" ] && [ "${rows[0]}" -ge "${2:-0}" ] || return 2
   unset "rows[0]" "rows[n]"
   for INPUT in "${rows[@]}"; do
     [ "${#INPUT}" -lt 20000 ] || [[ $INPUT != *[$'\200'-$'\377'] ]] || INPUT="${INPUT%[$'\300'-$'\377']*}"; INPUT+='"'      # a long one is cut, and closed again; its last letter goes, it may be half of one
@@ -137,7 +153,15 @@ own_tie() {  # own_tie LINE FILE: of a dialog with several questions, TIE = the 
   done
   [ -z "$tie" ] || TIE="${tie//[\[\]]/ }"; [ "$at" = 0 ] || [ -n "$TK_NOTE" ] || TIE_NO="${no//[\[\]]/ }"
 }
-own_asked() {  # own_asked ANSWER SESSION LINE FILE [undo ID] -> true when the user has agreed to a change of LINE; otherwise WHY says what is missing
+own_back() {  # own_back LINE FILE BARE: does the user's latest message itself ask for LINE, which was taken out, to come back? BARE=1: it is in the latest change, so "bring it back" is enough
+  local N
+  [ -z "$TK_NOTE" ] || return 1
+  own_plain "${TK_LAST:0:2000}"
+  [[ $N =~ $BACK_NO ]] && return 1
+  [ "$3" = 1 ] && [[ $N =~ $BACK_BARE ]] && return 0
+  [[ $N =~ $BACK_SAID ]] && own_names "$N" "$1" "$2"
+}
+own_asked() {  # own_asked ANSWER SESSION LINE FILE [undo|back ID [BARE]] -> true when the user has agreed to a change of LINE; otherwise WHY says what is missing
   local said N last no all TIE TIE_NO w aye='(yes|yep|yeah|yup|ok|okay|sure|ja|oui|si|agreed|go ahead|do it|do that|please (do|change|replace|remove|delete|update))' sid="${CLAUDE_CODE_SESSION_ID:-$2}" ask='End your reply with a Proposed: line that gives the old text and the new one, say what speaks for it, and wait. After their yes run the command again with --answer "<their words>".'
   own_plain "$1"; said="$N"; WHY="They have not been asked. $ask"
   [ -n "$OWN_APP" ] && { [ -n "${said// /}" ]; return; }
@@ -149,7 +173,11 @@ own_asked() {  # own_asked ANSWER SESSION LINE FILE [undo ID] -> true when the u
     [ -e "$SI/fails/$sid.at" ] || { WHY="No session with the id $sid is known here. Run it again with --session and the id of this session."; return 1; }
     [ -n "${said// /}" ]; return
   fi
-  own_request "$3" "$4" "${5:-}" "${6:-}" && return 0
+  if [ "${5:-}" = back ]; then      # a line that was taken out: it comes back when they ask for that, or say yes to a reply that offered it. A yes to the removal is none
+    own_back "$3" "$4" "${7:-}" && return 0
+    [ -n "${6:-}" ] && { own_plain "$TK_LAST"; [ -z "$TK_NOTE" ] && [[ $N =~ ^\ ((please|ok|okay|yes|no)\ )*(undo|revert)\ ([a-z]+\ ){0,3}$6\  ]] && return 0; }
+    own_plain "$TK_SAID"; [[ $N =~ $BACK_OFFER ]] || return 1
+  else own_request "$3" "$4" "${5:-}" "${6:-}" && return 0; fi
   [ -n "${said// /}" ] && [ "$TK_N" -gt 1 ] || return 1
   own_tie "$3" "$4"; own_plain "$TIE"; last="$N"; [ "$TIE" = "$TIE_NO" ] || own_plain "$TIE_NO"; no="$N"; all="$N"
   # an emoji or accent may arrive garbled in a Windows terminal: then the rest has to match
@@ -170,6 +198,7 @@ own_asked() {  # own_asked ANSWER SESSION LINE FILE [undo ID] -> true when the u
   fi
   own_names "$TK_SAID" "$3" "$4" 2 && return 0
   # or they name it themselves, and say what is to happen: "yes, and change my GATEWAY_URL line too"
+  [ "${5:-}" != back ] || { WHY="Your reply before their latest message did not name this line, so that message was no answer about it. $ask"; return 1; }
   [[ $TIE != *'?'* && $last =~ \ (yes|yep|ok|okay|sure|ja|oui|si|change|replace|correct|update|remove|delete|drop|fix|forget)\  ]] && own_names "$last" "$3" "$4" 2 && return 0
   WHY="Your reply before their latest message did not name this line, so that message was no answer about it. $ask"
   return 1
@@ -218,6 +247,27 @@ ok_given() {  # ok_given FACT SESSION, after ok_read: may this new fact be writt
   [[ $OK_SAID =~ $ask ]] && { OK_JUST=1; ok_same "$1" "$OK_SAID" && return 0; }
   [ "$OK_YES" = 1 ] || { [ "$OK_JUST" = 1 ] && [[ $OK_MSG =~ $aye && $TK_LAST != *'?'* ]]; } || return 1
   ok_same "$1" "$OK_MSG"
+}
+
+ok_skill() {  # ok_skill NAME SESSION FROM: has the user said yes to this new skill since it was shown, when the record was FROM bytes long? Otherwise WHY says what is missing
+  local p N all OK_OLD OK_JUST OK_YES OK_N OK_TALK OK_SAID OK_MSG said
+  WHY="The user has not said yes to it yet. Show its text, ask, and wait; run this again with --ok after a clear yes."
+  own_talk "$2" "$3"
+  case $? in
+    2) WHY="$OWN_UNREAD"; return 1 ;;
+    1) ok_read "$2"; [ "$OK_TALK" != 2 ] || { WHY="$OWN_UNREAD"; return 1; }      # no record: only that there was a message since can be known
+       for p in "${OK_OLD[@]}"; do [ "$p" = "new skill $1" ] && return 0; done
+       [ "$OK_N" = 0 ] || return 1
+       WHY="No session with the id $2 is known here. Run it again with --session and the id of this session."; [ -e "$SI/fails/$2.at" ]; return ;;      # an app without a prompt hook: nothing can be known there
+  esac
+  [ "$TK_N" -gt 0 ] || return 1
+  [[ $TK_LAST$TK_PICK$TK_NOTE =~ ^.*$ ]] || { WHY="$OWN_UNREAD"; return 1; }
+  if [ "$TK_N" -gt 1 ]; then own_plain "$TK_SAID"; said="$N"; own_plain "$1"; [[ $said == *"$N"* ]] || return 1; fi      # other messages in between: then the reply before this one has to name the skill again
+  own_plain "$TK_LAST $TK_PICK $TK_NOTE"; all="$N"; own_plain "$TK_LAST"
+  while [[ $all =~ $SKILL_MILD ]]; do all="${all/"${BASH_REMATCH[0]}"/yes }"; done
+  while [[ $N =~ $SKILL_MILD ]]; do N="${N/"${BASH_REMATCH[0]}"/yes }"; done
+  [[ $N =~ $SKILL_YES && ! $all =~ $SKILL_NO ]] || return 1
+  [[ $TK_LAST$TK_PICK$TK_NOTE != *'?'* || $N =~ ^\ (yes|yep|yeah|yup|sure|ja|oui)\  ]]
 }
 
 # ---------- PreToolUse, after the secret guard: the same for a file edited by hand ----------

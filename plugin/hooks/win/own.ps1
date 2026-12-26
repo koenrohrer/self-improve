@@ -27,7 +27,7 @@ function Own-Said([string]$l) {      # of a tool's result only what the user sai
   $k = if ($l.Contains('"type":"tool_result","content":"')) { $l.IndexOf($x, [StringComparison]::Ordinal) } else { $m = [regex]::Match($l, '(\]|"is_error":[a-z]*|"tool_use_id":"[^"]*")(?=' + [regex]::Escape($x) + ')'); if ($m.Success) { $m.Index + $m.Length } else { -1 } }
   if ($k -lt 0) { return '' }; return '"allowed","text":"' + $l.Substring($k + $x.Length)
 }
-function Own-Talk([string]$sid) {      # TkN messages of the user's, TkLast the latest, TkSaid what was replied between the last two; TkQ and TkA the questions and answers when it came from the question dialog, TkAsk what was offered there, TkPick what was picked beside a reply of their own, TkNote the notes they added to their answers, and what they said since when they refused or allowed a tool; false without a record, and with TkBad when it cannot be read to its end: then what was read so far is no answer
+function Own-Talk([string]$sid, [long]$from = 0) {      # TkN messages of the user's, TkLast the latest, TkSaid what was replied between the last two; TkQ and TkA the questions and answers when it came from the question dialog, TkAsk what was offered there, TkPick what was picked beside a reply of their own, TkNote the notes they added to their answers, and what they said since when they refused or allowed a tool; false without a record, and with TkBad when it cannot be read to its end: then what was read so far is no answer
   $script:TkBad = $true; $script:TkN = 0; $script:TkLast = ''; $script:TkSaid = ''; $script:TkQ = @(); $script:TkA = @(); $script:TkAsk = ''; $script:TkPick = ''; $script:TkNote = ''; $said = New-Object Text.StringBuilder; $f = ''
   try { $dirs = @()
   if ([IO.Directory]::Exists("$H/.claude/projects")) {
@@ -35,7 +35,7 @@ function Own-Talk([string]$sid) {      # TkN messages of the user's, TkLast the 
     foreach ($d in $dirs) { if ([IO.File]::Exists("$d/$sid.jsonl")) { $f = "$d/$sid.jsonl"; break } }
   }
   if (-not $f) { foreach ($d in $dirs) { [void][IO.Directory]::GetFiles($d, "$sid.jsonl") }; $script:TkBad = $false; return $false }      # a folder that cannot be opened is an error here
-  $rows = New-Object Collections.Generic.Queue[string]; $s = New-Object IO.FileStream($f, 'Open', 'Read', 'ReadWrite, Delete'); $size = $s.Length; $r = New-Object IO.StreamReader($s, (New-Object Text.UTF8Encoding($false)))      # Claude Code may be writing to it
+  $rows = New-Object Collections.Generic.Queue[string]; $s = New-Object IO.FileStream($f, 'Open', 'Read', 'ReadWrite, Delete'); $size = $s.Length; if ($size -lt $from) { $s.Close(); return $false }; [void]$s.Seek($from, 'Begin'); $r = New-Object IO.StreamReader($s, (New-Object Text.UTF8Encoding($false)))      # Claude Code may be writing to it
   try {
     while ($null -ne ($l = $r.ReadLine())) {
       $k = if ($l.Contains('"type":"user"')) { 0 } else { $l.IndexOf('"role":"assistant"', [StringComparison]::Ordinal) }
@@ -128,7 +128,14 @@ function Own-Tie([string]$l, [string]$file) {      # of a dialog with several qu
   }
   return $(if ($tie) { $tie.Replace('[', ' ').Replace(']', ' ') } else { $all }), $(if ($at -and -not $script:TkNote) { $no.Replace('[', ' ').Replace(']', ' ') } else { $every })
 }
-function Own-Asked([string]$answer, [string]$sid, [string]$l, [string]$file, [bool]$undo = $false, [string]$id = '') {      # has the user agreed to a change of the line? If not, WHY says what is missing
+function Own-Back([string]$l, [string]$file, [bool]$bare) {      # does the user's latest message itself ask for the line, which was taken out, to come back? $bare: it is in the latest change, so "bring it back" is enough
+  if ($script:TkNote) { return $false }
+  $m = $script:TkLast; if ($m.Length -gt 2000) { $m = $m.Substring(0, 2000) }; $n = Own-Plain $m
+  if ($n -cmatch (Shared 'BACK_NO' 'lib/own.sh')) { return $false }
+  if ($bare -and $n -cmatch (Shared 'BACK_BARE' 'lib/own.sh')) { return $true }
+  return $n -cmatch (Shared 'BACK_SAID' 'lib/own.sh') -and (Own-Names $n $l $file)
+}
+function Own-Asked([string]$answer, [string]$sid, [string]$l, [string]$file, [string]$undo = '', [string]$id = '', [bool]$bare = $false) {      # has the user agreed to a change of the line? If not, WHY says what is missing
   $aye = '(yes|yep|yeah|yup|ok|okay|sure|ja|oui|si|agreed|go ahead|do it|do that|please (do|change|replace|remove|delete|update))'; $said = Own-Plain $answer
   $ask = 'End your reply with a Proposed: line that gives the old text and the new one, say what speaks for it, and wait. After their yes run the command again with --answer "<their words>".'
   $script:WHY = "They have not been asked. $ask"
@@ -139,7 +146,11 @@ function Own-Asked([string]$answer, [string]$sid, [string]$l, [string]$file, [bo
     if (-not [IO.File]::Exists("$SI/fails/$sid.at")) { $script:WHY = "No session with the id $sid is known here. Run it again with --session and the id of this session."; return $false }
     return $said -cne ' '
   }
-  if (Own-Request $l $file $undo $id) { return $true }
+  if ($undo -ceq 'back') {      # a line that was taken out: it comes back when they ask for that, or say yes to a reply that offered it. A yes to the removal is none
+    if (Own-Back $l $file $bare) { return $true }
+    if ($id -and -not $script:TkNote -and (Own-Plain $script:TkLast) -cmatch "\A ((please|ok|okay|yes|no) )*(undo|revert) ([a-z]+ ){0,3}$id ") { return $true }
+    if ((Own-Plain $script:TkSaid) -cnotmatch (Shared 'BACK_OFFER' 'lib/own.sh')) { return $false }
+  } elseif (Own-Request $l $file ($undo -ceq 'undo') $id) { return $true }
   if ($said -ceq ' ' -or $script:TkN -le 1) { return $false }
   $tie, $no = Own-Tie $l $file; $last = Own-Plain $tie; $no = Own-Plain $no; $all = $no
   if (-not $last.Contains($said)) {      # an emoji or accent may arrive garbled in a Windows terminal: then the rest has to match
@@ -161,7 +172,7 @@ function Own-Asked([string]$answer, [string]$sid, [string]$l, [string]$file, [bo
   }
   if (Own-Names $script:TkSaid $l $file 2) { return $true }
   # or they name it themselves, and say what is to happen: "yes, and change my GATEWAY_URL line too"
-  if (-not $tie.Contains('?') -and (Has $last ' (yes|yep|ok|okay|sure|ja|oui|si|change|replace|correct|update|remove|delete|drop|fix|forget) ') -and (Own-Names $last $l $file 2)) { return $true }
+  if ($undo -cne 'back' -and -not $tie.Contains('?') -and (Has $last ' (yes|yep|ok|okay|sure|ja|oui|si|change|replace|correct|update|remove|delete|drop|fix|forget) ') -and (Own-Names $last $l $file 2)) { return $true }
   $script:WHY = "Your reply before their latest message did not name this line, so that message was no answer about it. $ask"
   return $false
 }
@@ -235,6 +246,21 @@ function Ok-Same([string]$fact, [string]$t) {      # does the text (from Own-Pla
   if ($kw.Count -lt 2) { $kw = @((Own-Plain $fact).Split([char[]]' ', [StringSplitOptions]::RemoveEmptyEntries)); $min = [Math]::Floor(($kw.Count + 1) / 2) }
   $n = @($kw | Where-Object { $t.IndexOf(" $_", [StringComparison]::Ordinal) -ge 0 }).Count
   return $n -ge $min -and $n * 3 -ge $kw.Count
+}
+function Ok-Skill([string]$name, [string]$sid, [long]$from) {      # has the user said yes to this new skill since it was shown, when the record was FROM bytes long? Otherwise WHY says what is missing
+  $wait = 'The user has not said yes to it yet. Show its text, ask, and wait; run this again with --ok after a clear yes.'; $script:WHY = $wait
+  if (-not (Own-Talk $sid $from)) {
+    $o = if (-not $script:TkBad) { Ok-Read $sid }
+    if (-not $o -or $o.bad) { $script:WHY = Shared 'OWN_UNREAD'; return $false }      # no record: only that there was a message since can be known
+    if ($o.old -ccontains "new skill $name") { return $true }; if ($o.n) { return $false }
+    $script:WHY = "No session with the id $sid is known here. Run it again with --session and the id of this session."; return [IO.File]::Exists("$SI/fails/$sid.at")      # an app without a prompt hook: nothing can be known there
+  }
+  if (-not $script:TkN) { return $false }
+  if ($script:TkN -gt 1 -and -not (Own-Plain $script:TkSaid).Contains((Own-Plain $name))) { return $false }      # other messages in between: then the reply before this one has to name the skill again
+  $t = "$script:TkLast$script:TkPick$script:TkNote"; $mild = Shared 'SKILL_MILD' 'lib/own.sh'
+  $all = (Own-Plain "$script:TkLast $script:TkPick $script:TkNote") -creplace $mild, 'yes '; $n = (Own-Plain $script:TkLast) -creplace $mild, 'yes '
+  if ($n -cnotmatch (Shared 'SKILL_YES' 'lib/own.sh') -or $all -cmatch (Shared 'SKILL_NO' 'lib/own.sh')) { return $false }
+  return -not $t.Contains('?') -or $n -cmatch '\A (yes|yep|yeah|yup|sure|ja|oui) '
 }
 function Ok-Proposed([string]$fact, [string]$sid) { if ($sid) { try { [void][IO.Directory]::CreateDirectory("$SI/fails"); [IO.File]::AppendAllText("$SI/fails/$sid.asks", "+$fact`n") } catch { } } }
 function Ok-Read([string]$sid) {      # once for Ok-Given

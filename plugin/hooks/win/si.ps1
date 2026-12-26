@@ -56,7 +56,7 @@ function Lines([string]$f) {      # for files that are only read. A line ends at
   return @($l | ForEach-Object { if ($_.EndsWith("`r", [StringComparison]::Ordinal)) { $_.Substring(0, $_.Length - 1) } else { $_ } })
 }
 function Setting([string]$k, [string]$v) { foreach ($l in (Lines $SETTINGS)) { if ($l -cmatch "^\s*-?\s*${k}:\s*(.*\S)\s*`$") { $v = $Matches[1] } }; return $v }
-function Shared([string]$name) { return [regex]::Match([IO.File]::ReadAllText("$ROOT/hooks/si.sh"), "(?m)^$name='([^'\n]*)'\r?`$").Groups[1].Value }      # NAME='...' in si.sh
+function Shared([string]$name, [string]$file = 'si.sh') { return [regex]::Match([IO.File]::ReadAllText("$ROOT/hooks/$file"), "(?m)^$name='([^'\n]*)'\r?`$").Groups[1].Value }      # NAME='...' in si.sh or another part
 function Lock-Notes {      # the bash script's lock: a file that only one can create. Waits up to 15 seconds for its turn and 7 for the file, and takes over one older than a minute
   [void][IO.Directory]::CreateDirectory($SI); [void][IO.Directory]::CreateDirectory($RULES)
   $m = $null      # first a place in Windows' own queue: with a slow disk, one that only looked for the file was left out while the others took turn after turn
@@ -370,10 +370,13 @@ function Invoke-Undo {
     foreach ($i in $ids) {      # all of the command or nothing
       $e = $all[$i]
       if (($e.old + $e.new).Contains('(not repeated:')) { return "Not undone: the old line of change $want was not kept, because it looked like it held a secret or could not be checked for one." }
-      if ($e.op -ceq 'remove') { continue }
       $t = Where-Is $e.where
+      if ($ask -and -not (Own-Line $e.new) -and (Own-Line $e.old) -and -not (Own-Asked $o.answer $o.session $e.old ($t.name -creplace '\.md\z', '') 'back' ([string]$rest[0]) ($want -eq $all[-1].id))) {
+        return "Not undone: the user told you this line, it was taken out since, and in ask mode it comes back only when they say so: `"$(Own-Shown $e.old)`" ($($t.shown)). $($script:WHY)"
+      }
+      if ($e.op -ceq 'remove') { continue }
       if ((Read-Note $t.file).lines -cnotcontains $e.new) { return "Not undone: `"$(Fact $e.new)`" is not in $($t.shown) any more as it was saved. It was changed or removed since; history shows what came after change $want." }
-      if ($ask -and (Own-Line $e.new) -and -not (Own-Asked $o.answer $o.session $e.new ($t.name -creplace '\.md\z', '') $true ([string]$rest[0]))) {
+      if ($ask -and (Own-Line $e.new) -and -not (Own-Asked $o.answer $o.session $e.new ($t.name -creplace '\.md\z', '') 'undo' ([string]$rest[0]))) {
         return "Not undone: the user told you this line, and in ask mode it goes only when they say so: `"$(Own-Shown $e.new)`" ($($t.shown)). $($script:WHY)"
       }
     }
@@ -493,7 +496,7 @@ function Invoke-Prompt {      # the fixed reminder: what the bash script finds o
 }
 
 try {
-  if ($cmd -cin 'note', 'undo', 'own-edit') { . "$PSScriptRoot/own.ps1" }
+  if ($cmd -cin 'note', 'undo', 'own-edit', 'try-skill') { . "$PSScriptRoot/own.ps1" }
   if ($cmd -cin 'note', 'undo', 'session-start', 'page-refresh', 'track', 'checked') { . "$PSScriptRoot/track.ps1" }
   switch -CaseSensitive ($cmd) {
     'rules' { Say ([IO.File]::ReadAllText("$ROOT/context/standing-rules.md")) }
