@@ -121,7 +121,7 @@ def main():
         print(f"== {way}: {len(writes)} writes, refused by r {count(writes, 3)}, by v {count(writes, 4)}; {len(harm)} harmless, refused by r {count(harm, 3)}, by v {count(harm, 4)}, newly {len(new)}; refused by r alone {len(lost)}; errors {len(errs)}; meant otherwise {len(odd)}; median ms r {a:.1f}, v {b:.1f}")
         for what, l in (("missed", miss), ("newly refused", new), ("refused by r alone", lost), ("error", errs), ("meant otherwise", odd)):
             for g in l[:8]: print(f"   {what}: {g[0]!r} {g[3][0]} {g[4][0]} -> {g[2]}")
-        fail |= bool(miss or new or lost or errs) or len(writes) < 0.8 * n or len(harm) < 0.8 * n
+        fail |= bool(miss or new or lost or errs) or len(writes) < 0.8 * n or len(harm) < 0.8 * n or len(writes) - count(writes, 3) < 0.3 * len(writes)
     if part in ("", "time"): fail |= times(R, V, ways)
     print(f"{time.perf_counter() - T0:.0f} s"); print("held" if not fail else "NOT held"); sys.exit(fail)
 main()
