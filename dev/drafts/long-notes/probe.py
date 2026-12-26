@@ -51,7 +51,7 @@ def draw(R, repo):      # one file: a list of (kind, lines); a kind of None is n
     src = lambda: R.choice(["(2026-11, told by user)", "(2026-10, found by Claude, check: `make x`)"])
     say = lambda: " ".join(R.sample(WORDS, 3)) + f" {R.randrange(10**6)}"; out = []
     for i in range(R.randrange(3, 7)):
-        kind = R.choice(["one", "tail", "wrapped", "list", "tab"] + ([] if repo else ["bare"])); a, b, c, s = say(), say(), say(), src()
+        kind = R.choice(["one", "tail", "wrapped", "list", "tab"] + ([] if repo else ["bare"] * 3)); a, b, c, s = say(), say(), say(), src()
         out.append((kind, {"one": [f"- {a} {s}"], "tail": [f"- {a} {s}", f"  except {b}"], "wrapped": [f"- {a},", f"  {b}", f"  {c} {s}"], "list": [f"- {a}: {s}", f"  - {b}", f"  - {c}"],
                            "tab": [f"- {a} {s}", f"\t{b}"], "bare": [f"- {a}", f"  {b}"]}[kind]))
         if R.random() < .4: out.append((None, R.choice([[""], ["", "My own words here."], ["", "## A title"], ["", "  indented, behind a blank line"]])))
@@ -86,9 +86,9 @@ def rounds(R):
             else: out = hv.paste(op, pg[k][0], "old " + line, *(["new " + new] if op == "change" else []))
             after = parts[k][:i] + ([(kind, [f"- {new} (2026-12, told by user)"])] if op == "change" else []) + parts[k][i + 1:]
             if hv.read(k) != data(after, forms[k]): bad[2].append(f"{op} {kind} {k} cmd={cmd}: {out[-300:]}\n   {hv.read(k)}\n   want {data(after, forms[k])}")
-            hv.undo_last(); parts[k][i] = ("one", [line])      # all of it is back in its place, as one line
+            hv.undo_last(); parts[k][i] = ("bare" if kind == "bare" else "one", [line])      # the command never finds a note without a source; all of it is back in its place, as one line
             if hv.read(k) != data(parts[k], forms[k]): bad[3].append(f"{op} {kind} {k} cmd={cmd}:\n   {hv.read(k)}\n   want {data(parts[k], forms[k])}")
-            for x in (kind, k, op, "undo", *["command"] * cmd):
+            for x in (kind if len(lines) > 1 else "one", k, op, "undo", *["command"] * cmd):
                 if x in seen: seen[x] += 1
             if len(lines) > 1 and step == 0:      # b, on the same files: the rest stays, or nothing happens
                 hb.paste(op, pg[k][0], "old " + lines[0], *(["new " + new] if op == "change" else []))
