@@ -434,20 +434,20 @@ said_password() { # said_password LINE: sets KIND when it tells a password in a 
     re="$SAID_P($SAID_W{0,8})[[:blank:]]+((changed|set|reset|updated|switched)([[:blank:]]+back)?[[:blank:]]+to|reads)[[:blank:]]+$Q*($NQ{6,})"
     said "$t" "$re" 4 9 year && return ;;
   esac
-  case $t in *[Dd][[:blank:]]\[*|*[Dd]\[*|*[Ee]\[*|*[Ee][[:blank:]]\[*) re="$SAID_P[[:blank:]]*()\\[$Q*([^][[:space:]\"'\`*]{6,})$Q*\\]([^(]|\$)"; said "$t" "$re" 4 5 && return ;; esac
+  case $t in *\[*) re="$SAID_P([[:blank:]]+is)?[[:blank:]]*\\[$Q*([^][[:space:]\"'\`*]{6,})$Q*\\]([^(]|\$)"; said "$t" "$re" 4 5 && return ;; esac
   case $t in *[[:blank:]][Ii][Ss][[:blank:]]*)
-    re="(^|[[:space:]\"'\`*(])($NQ{6,})$Q*[[:blank:]]+is[[:blank:]]+(now[[:blank:]]+)?(the|our|my|a|your)($SAID_W{0,3})[[:blank:]]+(passw(or)?d|passphrase)([[:blank:]]+(for|of|on|to|in|at|there|now|since|and|until)([^A-Za-z]|\$)|[^A-Za-z0-9_[:blank:]-]|[[:blank:]]*\$)"
+    re="(^|[[:space:]\"'\`*(])($NQ{6,})$Q*[[:blank:]]+is[[:blank:]]+(now[[:blank:]]+)?(the|our|my|a|your)($SAID_W{0,3})[[:blank:]]+(passw(or)?d|passphrase)([[:blank:]]+(for|of|on|to|in|at|there|now|since|and|until|you|we|i)([^A-Za-z]|\$)|[^A-Za-z0-9_[:blank:]-]|[[:blank:]]*\$)"
     said "$t" "$re" 5 2 year && return ;;
   esac
   case $t in *[Ll][Oo][Gg][Ii][Nn]*[[:blank:]]/[[:blank:]]*)
-    re="(^|[^A-Za-z0-9_/-])login:?[[:blank:]]+(is[[:blank:]]+)?$Q*([^[:space:]/]{2,40})[[:blank:]]+/[[:blank:]]+$Q*($NQ{6,})"; said "$t" "$re" 3 4 year && return ;;
+    re="(^|[^A-Za-z0-9_/-])login$Q*:?$Q*[[:blank:]]+(is[[:blank:]]+)?$Q*([^[:space:]/]{2,40})[[:blank:]]+/[[:blank:]]+$Q*($NQ{6,})"; said "$t" "$re" 3 4 year && return ;;
   esac
 }
 said() { # said LINE EXPRESSION WORDS VALUE [year]: does the line say it so, and is the value one? WORDS and VALUE are the numbers of the brackets that hold them
   local rest=$1 m v a w
   shopt -s nocasematch
   while [[ $rest =~ $2 ]]; do
-    m=${BASH_REMATCH[0]}; a=${BASH_REMATCH[$3]}; v=${BASH_REMATCH[$4]}
+    m=${BASH_REMATCH[0]}; a=${BASH_REMATCH[$3]}; v=${BASH_REMATCH[$4]}; case $a in *@*) a="" ;; esac      # an address is a user, whatever words are in it
     for w in for of on in at from to; do a=${a%%[[:blank:]]$w[[:blank:]]*}; done      # behind "for" and the like: what the password is for
     if [[ ! $a =~ $SAID_ELSE ]]; then
       shopt -u nocasematch
@@ -539,15 +539,15 @@ find_secret() { # find_secret <text>: sets KIND to the kind of secret found, or 
   # The newer rules look at one line at a time, and only at lines that name something secret-like, so a
   # large file costs little. A very long line is looked at in pieces.
   local ln piece lines named near=$t pend="" alone=0 v KW='pass|pwd|secret|token|key|credential|auth|verifier|salt|nonce|seed|(^|[^a-z])pw'
-  local ONLY="^[[:space:]]*([-*>]+[[:blank:]]+|[0-9]+[.)][[:blank:]]+)?$Q*($NQ{6,})$Q*[[:space:]]*\$"
-  local ALONE="^[[:space:]]*([-*>#]+[[:blank:]]+)?$Q*(([A-Za-z][A-Za-z0-9'-]*[[:blank:]]+){0,5})([Pp][Aa][Ss][Ss][Ww]([Oo][Rr])?[Dd]|[Pp][Aa][Ss][Ss][Pp][Hh][Rr][Aa][Ss][Ee])$Q*,?(([[:blank:]]+[(]?[A-Za-z][A-Za-z0-9'-]*[),]?){0,6})$Q*[[:space:]]*\$"
+  local ONLY="^[[:space:]]*([-*>]+[[:blank:]]+|[0-9]+[.)][[:blank:]]+)?$Q*($NQ{6,})$Q*([[:blank:]]+\\([^)]*\\))?[[:space:]]*\$"
+  local ALONE="^[[:space:]]*([-*>#]+[[:blank:]]+)?$Q*(([A-Za-z][A-Za-z0-9'-]*[[:blank:]]+){0,5})([Pp][Aa][Ss][Ss][Ww]([Oo][Rr])?[Dd]|[Pp][Aa][Ss][Ss][Pp][Hh][Rr][Aa][Ss][Ee])$Q*,?(([[:blank:]]+[(]?[A-Za-z][A-Za-z0-9'-]*[),]?){0,6})$Q*:?$Q*[[:space:]]*\$"
   named=1; [ "$word" = 0 ] || { shopt -s nocasematch; case $t in *pass*|*pwd*|*secret*|*token*|*key*|*credential*|*auth*|*verifier*|*salt*|*nonce*|*seed*) named=0 ;; *login*[[:blank:]]/[[:blank:]]*) named=0 ;; *pw*) [[ $t =~ $KW ]]; named=$? ;; esac; shopt -u nocasematch; }
   if [ "$named" = 0 ]; then
     near=""      # for the last two rules: only the lines that can hold a match: one with a name and the next one that is not blank, when a long value stands in one of them
     local IFS=$'\n'; set -f; lines=($t); set +f; IFS=$' \t\n'     # split into lines in memory: reading 250 KB line by line is slow
     shopt -s nocasematch
     for ln in "${lines[@]}"; do
-      if [ $alone = 1 ]; then case $ln in *[![:space:]]*)      # the line before was the name of a password and nothing else: is this one a value and nothing else?
+      if [ $alone = 1 ]; then case $ln in *[![:space:]\`]*)      # the line before was the name of a password and nothing else: is this one a value and nothing else?
         alone=0; if [[ $ln =~ $ONLY ]]; then v=${BASH_REMATCH[2]}; shopt -u nocasematch; typed_password "$v" year && { KIND="a password"; return; }; shopt -s nocasematch; fi ;;
       esac; fi      # set and unset only around a line that counts: in a build log of thousands the two cost more than the look
       if [[ $ln =~ $KW ]]; then
