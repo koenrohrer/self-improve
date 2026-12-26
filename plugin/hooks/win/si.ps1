@@ -235,11 +235,14 @@ function Read-History {
 function Add-History([string]$op, [int]$line, [int]$undoes, [string]$where, [string]$old, [string]$new, $left = $null) {
   $script:NEW += "@$($script:MAX) $TODAY $op $line $undoes $where"
   if ($op -cne 'add') { $script:NEW += "-$old" }; if ($op -cne 'remove') { $script:NEW += "+$new" }
-  if ($left) { foreach ($l in $left.lines) { $script:NEW += " $l" }; $f = $(if ($left.bom) { 'b' }) + $(if ($left.crlf) { 'c' }) + $(if ($left.open) { 'n' }); if ($f) { $script:NEW += "=$f" } }
+  if ($left) { Add-Rest $left }
 }
-function Save-History {      # the last 100 changes stay
+function Add-Rest($left) {      # what a removal left of an emptied file, behind its block
+  foreach ($l in $left.lines) { $script:NEW += " $l" }; $f = $(if ($left.bom) { 'b' }) + $(if ($left.crlf) { 'c' }) + $(if ($left.open) { 'n' }); if ($f) { $script:NEW += "=$f" }
+}
+function Save-History([string]$to = $HIST) {      # the last 100 changes stay
   $on = $true
-  Write-Note $HIST @(foreach ($l in $script:HI + $script:NEW) { if ($l -cmatch '^@([0-9]+) ') { $on = [int]$Matches[1] -ge $script:MAX - 99 }; if ($on) { $l } })
+  Write-Note $to @(foreach ($l in $script:HI + $script:NEW) { if ($l -cmatch '^@([0-9]+) ') { $on = [int]$Matches[1] -ge $script:MAX - 99 }; if ($on) { $l } })
 }
 function Old-Line([string]$l) {      # a line that goes, for the log and the answer; one that looks like a secret is not repeated, and is taken out of what the log and the history say
   $kind = Test-Secret $l
@@ -252,9 +255,29 @@ function Old-Line([string]$l) {      # a line that goes, for the log and the ans
   }
   return $say
 }
-function Put-Note($t, $n) {      # write the lines, or take a topic file away that holds nothing but its title any more: then that is given back. Words of the user's own keep it
-  if (-not $t.repo -and -not (Is-Link $t.file) -and -not @($n.lines | Where-Object { (Test-Fact $_) -or ($_.Trim($BLANKS) -and -not $_.StartsWith('# ', [StringComparison]::Ordinal) -and -not $_.Contains($MARK)) }).Count) { When-Free { [IO.File]::Delete($t.file) }; $script:WROTE = $true; return $n }
+function Test-Emptied($t, $n) {      # a topic file that holds nothing but its title any more goes away. Words of the user's own keep it
+  return -not $t.repo -and -not (Is-Link $t.file) -and -not @($n.lines | Where-Object { (Test-Fact $_) -or ($_.Trim($BLANKS) -and -not $_.StartsWith('# ', [StringComparison]::Ordinal) -and -not $_.Contains($MARK)) }).Count
+}
+function Put-Note($t, $n) {      # write the lines, or take the emptied file away: then that is given back
+  if (Test-Emptied $t $n) { When-Free { [IO.File]::Delete($t.file) }; $script:WROTE = $true; return $n }
   Write-Note $t.file $n.lines $n
+}
+function Write-Undo($files) {      # the files and the history as one: whenever this is stopped, Mend-Undo can tell what was done (undo_write in lib/history.sh)
+  for ($i = 0; $i -lt $files.Count; $i++) { Write-Note "$SI/undo.$i" $files[$i].n.lines $files[$i].n }
+  Save-History "$HIST.next"; $script:WROTE = $false
+  for ($i = 0; $i -lt $files.Count; $i++) {
+    $f = $files[$i].t.file; $tmp = "$SI/undo.$i"; [void][IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($f))
+    if (Is-Link $f) { Write-Note $f $files[$i].n.lines $files[$i].n }
+    else { When-Free { if (-not [IO.File]::Exists($f)) { [IO.File]::Move($tmp, $f) } else { try { [IO.File]::Replace($tmp, $f, [NullString]::Value) } catch { [IO.File]::Copy($tmp, $f, $true) } } } }
+    $script:WROTE = $true; When-Free { [IO.File]::Delete($tmp) }
+    if ($files[$i].gone) { When-Free { [IO.File]::Delete($f) } }
+  }
+  Mend-Undo
+}
+function Mend-Undo {      # an undo was stopped while it wrote: its history holds when its first file is in place, and is dropped when that still waits here. Only with the lock
+  if (-not [IO.File]::Exists("$HIST.next")) { return }
+  if (-not [IO.File]::Exists("$SI/undo.0")) { Write-Note $HIST @(Lines "$HIST.next") }
+  When-Free { [IO.File]::Delete("$HIST.next") }; foreach ($f in [IO.Directory]::GetFiles($SI, 'undo.*')) { [IO.File]::Delete($f) }
 }
 
 # ---------- commands ----------
@@ -348,7 +371,7 @@ function Invoke-Note {
     if ($o.replace -and $o.from -cne 'the notes page') {
       for ($i = 0; $i -lt $n.lines.Count; $i++) { if ($i -ne $k -and (Test-Fact $n.lines[$i]) -and [string]::Equals((Fact $n.lines[$i]), $facts[0], [StringComparison]::OrdinalIgnoreCase) -and ((Own-Line $n.lines[$i]) -or -not (Own-Line $n.lines[$k]))) { $twin = Fact $n.lines[$i] } }
     }
-    Read-History; $script:MAX++
+    Mend-Undo; Read-History; $script:MAX++
     if ($o.remove -or $twin) {
       $gone = $n.lines[$k]; $n.lines = @(for ($i = 0; $i -lt $n.lines.Count; $i++) { if ($i -ne $k) { $n.lines[$i] } })
       $left = Put-Note $t $n; $old = Old-Line $gone
@@ -406,7 +429,7 @@ function Invoke-Undo {
   if ([string]$rest[0] -cnotmatch '^[0-9]{0,9}$') { return 'Use: undo, or undo <number> with a number that history shows.' }
   if (-not (Lock-Notes)) { return 'Not undone: another session is writing notes and did not finish. Try again.' }
   try {
-    Read-History; $all = $script:E; $want = 0
+    Mend-Undo; Read-History; $all = $script:E; $want = 0
     if ($rest[0]) { $want = [int]$rest[0] } else {
       for ($i = $all.Count - 1; $i -ge 0 -and -not $want; $i--) { if (-not $all[$i].undoes -and -not $script:GONE[$all[$i].id]) { $want = $all[$i].id } }
       if (-not $want) { return 'Not undone: no change is left that could be taken back.' }
@@ -439,43 +462,51 @@ function Invoke-Undo {
       }
     }
     $script:MAX++; $here = $PWD.ProviderPath.Replace('\', '/'); $ops = @(); Track-Write $here
+    # stopped halfway it has to leave nothing half done: what takes long comes first and in memory, the check of each line that goes and the files as they will be
+    $olds = @{}; foreach ($i in $ids) { if ($all[$i].op -cne 'remove') { $olds[$i] = Old-Line $all[$i].new } }
+    $files = @(); $c = $null; $said = @(); $logs = @()
     foreach ($i in $ids) {
       $e = $all[$i]; $t = Where-Is $e.where; $pos = $e.line      # where the line stands now: later changes to the same file have moved it
       for ($j = $i + 1; $j -lt $all.Count; $j++) {
         $x = $all[$j]; if ($x.id -eq $want -or -not (Test-Counts $x $e $want)) { continue }
         if ($x.op -ceq 'add' -and $x.line -le $pos -and $x.undoes) { $pos++ } elseif ($x.op -ceq 'remove' -and $x.line -lt $pos) { $pos-- }
       }
-      $n = Read-Note $t.file; $k = -1
+      if (-not $c -or $c.t.file -cne $t.file) {
+        if ($c -and $c.cut -and (Test-Emptied $c.t $c.n)) { $c.gone = $true; Add-Rest $c.n }
+        $c = @{ t = $t; n = Read-Note $t.file; miss = -not [IO.File]::Exists($t.file); cut = $false; gone = $false }; $files += $c
+      }
+      $n = $c.n; $k = -1
       if ($e.op -cne 'remove') {
         if ($pos -lt $n.lines.Count -and $n.lines[$pos] -ceq $e.new) { $k = $pos } else { $k = [Array]::LastIndexOf([object[]]$n.lines, $e.new) }
-        $old = Old-Line $e.new; $say = Fact $old
+        $old = $olds[$i]; $say = Fact $old
       } else { $say = Fact $e.old }
       switch -CaseSensitive ($e.op) {
         'add' {
           $n.lines = @(for ($j = 0; $j -lt $n.lines.Count; $j++) { if ($j -ne $k) { $n.lines[$j] } })
-          $left = Put-Note $t $n; Add-History 'remove' $k $want $e.where $old '' $left
+          $c.cut = $true; Add-History 'remove' $k $want $e.where $old ''
           $done = "Undone: no longer saved: $say -> $($t.shown)"
         }
         'replace' {
-          $n.lines[$k] = $e.old; Write-Note $t.file $n.lines $n; Add-History 'replace' $k $want $e.where $old $e.old
+          $n.lines[$k] = $e.old; Add-History 'replace' $k $want $e.where $old $e.old
           $by = -1; $u = $e.undoes; for ($j = $i - 1; $j -ge 0 -and $u; $j--) { if ($all[$j].id -eq $u) { $by = -$by; $u = $all[$j].undoes } }; $ops += , @($by, $e.new, $e.old)      # the correction is taken back; when the change was itself an undo, it counts again
           $done = "Undone: `"$say`" is `"$(Fact $e.old)`" again -> $($t.shown)"
         }
         'remove' {
-          if (-not [IO.File]::Exists($t.file) -and -not $t.repo) {      # a removal emptied the file and took it away, this one or a later one, which kept what else was in it
+          if ($c.miss -and -not $t.repo) {      # a removal emptied the file and took it away, this one or a later one, which kept what else was in it
             $x = $null; for ($j = $i; $j -lt $all.Count; $j++) { if ($all[$j].rest.Count -and (Test-Counts $all[$j] $e $want)) { $x = $all[$j] } }
             if ($x) { $n = @{ lines = $x.rest; bom = $x.form.Contains('b'); crlf = $x.form.Contains('c'); open = $x.form.Contains('n') } } else { $n.lines = Heading $t.name; $pos = 2 }
           }
-          $pos = [Math]::Min($pos, $n.lines.Count)
+          $c.miss = $false; $c.n = $n; $pos = [Math]::Min($pos, $n.lines.Count)
           $n.lines = @($n.lines | Select-Object -First $pos) + $e.old + @($n.lines | Select-Object -Skip $pos)
-          [void][IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($t.file)); Write-Note $t.file $n.lines $n; Add-History 'add' $pos $want $e.where '' $e.old
+          Add-History 'add' $pos $want $e.where '' $e.old
           $done = "Undone: saved again: $say -> $($t.shown)"
         }
       }
-      Add-Log "- $TODAY $($t.name): undid change $want ($say)"
-      $done
+      $logs += "- $TODAY $($t.name): undid change $want ($say)"; $said += $done
     }
-    Save-History; Track-Write $here $ops -Tidy
+    if ($c.cut -and (Test-Emptied $c.t $c.n)) { $c.gone = $true; Add-Rest $c.n }
+    Write-Undo $files; $logs | ForEach-Object { Add-Log $_ }; $said
+    Track-Write $here $ops -Tidy
   } finally { Unlock-Notes }
 }
 function Invoke-Pause([string]$word) {

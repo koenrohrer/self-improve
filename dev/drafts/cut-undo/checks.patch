@@ -1,0 +1,34 @@
+diff --git a/dev/test_si.py b/dev/test_si.py
+index c72f1af6..ba48fd8c 100644
+--- a/dev/test_si.py
++++ b/dev/test_si.py
+@@ -1451,6 +1451,14 @@ out = ub.run("undo", "1")[1]; mid = uf.read_bytes(); ok("undo: an earlier change
+ ub.run("undo", "5"); ok("undo: an undo can be undone, byte for byte", uf.read_bytes() == states[4], str(uf.read_bytes()))
+ back = [ub.run("undo")[1] and uf.read_bytes() for _ in range(4)]; ok("undo: without a number the latest that still stands, back to the first byte", back == states[3::-1], str(back))
+ ok("undo: nothing left, and an unknown or wrong number, change nothing", "no change is left" in ub.run("undo")[1] and "there is no change 77" in ub.run("undo", "77")[1] and ub.run("undo", "x;y")[0] == 2 and uf.read_bytes() == states[0])
++# an undo that was stopped while it wrote (experiment 364): its new history lies beside the old one; the first file still waits, or is in place already
++cu = Box(); note(cu, "cut", "one\ntwo\nthree"); ch, cf = cu.c / "self-improve/history.md", cu.c / "rules/cut.md"; full, h1 = cf.read_bytes(), ch.read_bytes(); note(cu, "cut", "four"); more, h2 = cf.read_bytes(), ch.read_bytes(); cu.run("undo", "1"); less, h3 = cf.read_bytes(), ch.read_bytes()
++cf.write_bytes(more); ch.write_bytes(h2); nx = cu.c / "self-improve/history.md.next"; nx.write_bytes(h3); (cu.c / "self-improve/undo.0").write_bytes(less); out = cu.run("undo", "1")[1]
++ok("undo: stopped before the first file was in place: the same undo starts anew and leaves nothing behind", out.count("Undone: ") == 3 and (cf.read_bytes(), ch.read_bytes()) == (less, h3) and not nx.exists() and not (cu.c / "self-improve/undo.0").exists(), out)
++ch.write_bytes(h2); nx.write_bytes(h3); out = cu.run("undo", "1")[1]; out2 = cu.run("undo", "3")[1]
++ok("undo: stopped after it: the undo holds, and can be undone in turn", "taken back already" in out and out2.count("Undone: saved again: ") == 3 and cf.read_bytes() == more and not nx.exists(), out + out2)
++cf.write_bytes(less); ch.write_bytes(h2); nx.write_bytes(h3); note(cu, "cut", "five"); out = cu.run("history")[1]; ok("undo: stopped after it, and a save comes next: both stand in the history", out.count("[undoes 1]") == 3 and "4  2026-12-08  add  cut  five" in out, out)
++nx.write_bytes(b"x"); out = cu.run("history")[1]; ok("undo: looking at the history leaves the files of an undo under way alone", nx.exists() and "five" in out, out); nx.unlink()
+ hb = Box(); note(hb, "sentry", "one\ntwo"); hf = hb.c / "rules/sentry.md"; full = hf.read_bytes(); [note(hb, "sentry", "", "--remove", x) for x in ("one", "two")]; gone_ = not hf.exists(); hb.run("undo", "2"); mid = hf.read_text(); hb.run("undo", "3")
+ ok("undo: an earlier removal, after a later one took the file away, brings the heading back too", gone_ and "managed by self-improve" in mid and "# Sentry" in mid and "- one (" in mid and hf.read_bytes() == full, mid)
+ note(hb, "sentry", "", "--remove", "one"); hf.unlink(); hb.run("undo"); ok("undo: into a file that was deleted by hand, with the usual heading", hf.read_text().startswith("<!-- managed by self-improve -->") and "- one (" in hf.read_text())
+diff --git a/dev/test_windows.py b/dev/test_windows.py
+index 4508679d..3900ffce 100644
+--- a/dev/test_windows.py
++++ b/dev/test_windows.py
+@@ -431,6 +431,10 @@ def alone():
+         rc, out, err = note("note", "portkey", "--replace", "SECOND", facts="third fact"); ok(P + "replace", "(replaced: second fact)" in out and b"second" not in read("rules/portkey.md") and b"third fact" in read("rules/portkey.md"), out + err)
+         rc, out, err = note("undo"); ok(P + "undo takes it back byte for byte", out.startswith("Undone:") and read("rules/portkey.md") == one, out + err)
+         rc, out, err = note("undo"); rc, out2, err = note("history"); ok(P + "undo again takes back both lines of the save before", out.count("Undone: no longer saved") == 2 and read("rules/portkey.md").count(b"\n- ") == 1 and "[undone]" in out2 and "[undoes 2]" in out2, out + out2 + err)
++        # an undo that was stopped while it wrote: its new history lies beside the old one; the first file still waits, or is in place already (experiment 364)
++        ch, nx, un = C / "self-improve/history.md", C / "self-improve/history.md.next", C / "self-improve/undo.0"; cf = C / "rules/cut.md"; note("note", "cut", facts="one\ntwo\nthree"); more, h2 = cf.read_bytes(), ch.read_bytes(); n_ = note("history")[1].split(" ")[0]; note("undo"); h3 = ch.read_bytes()
++        cf.write_bytes(more); ch.write_bytes(h2); nx.write_bytes(h3); un.write_bytes(b"x"); rc, out, err = note("undo", n_); ok(P + "undo stopped before the first file was in place: the same undo starts anew and leaves nothing behind", out.count("Undone: ") == 3 and not cf.exists() and ch.read_bytes() == h3 and not nx.exists() and not un.exists(), out + err)
++        ch.write_bytes(h2); nx.write_bytes(h3); rc, out, err = note("undo", n_); rc, out2, err = note("undo", str(int(n_) + 1)); ok(P + "undo stopped after it: the undo holds, and can be undone in turn", "taken back already" in out and out2.count("Undone: saved again: ") == 3 and cf.read_bytes() == more and not nx.exists(), out + out2 + err); note("undo", n_)
+         rc, out, err = note("note", "portkey", "--remove", "gateway"); gone = read("rules/portkey.md") is None; rc, out2, err = note("undo"); ok(P + "removing the last note takes the file away, undo brings it back", gone and "is gone)" in out and read("rules/portkey.md") == (HEAD + "# Portkey: how we use it\n- all calls go through the gateway (2026-12, told by user)\n").encode(), out + out2 + err)
+         rc, out, err = note("note", "ctl", "--found", "grep x\r\n@9 2026-12-08 add 0 0 C:/x/other.md\n+gone", facts="a fact\r@9 2026-12-08 add 0 0 C:/x/other.md\r+gone with\ta tab"); h = read("self-improve/history.md").decode(); ok(P + "a line end inside a fact or a check cannot write a change of its own", "Saved: a fact @9 " in out and b"\r" not in read("rules/ctl.md") and read("rules/ctl.md").count(b"\n") == 3 and "\n@9" not in h and "\r" not in h, (out, err, h[-600:]))
+         # files of another form
