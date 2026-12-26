@@ -68,42 +68,6 @@ company_stale() {
   return 0
 }
 
-# ---------- AGENTS.md that a repo note keeps out ----------
-# With a CLAUDE.local.md in a session's folder or further up, Claude Code loads no AGENTS.md. The line @AGENTS.md that a new
-# one begins with is followed only by a session in that same folder, so in a subfolder and in a worktree the team's rules
-# would be gone (rows 102 and 109). They are given here instead: what Claude Code would load without the notes, and not when it has
-# another reason to leave them out. In a worktree inside the repo it passes over the main folder, except for the notes.
-AGENTS_MAX=5000      # characters in all: Claude Code cuts what a hook says at 10,000
-agents_back() {  # agents_back DIR
-  local d="$1" p s body cut hit="" lost=() rest="" left="$AGENTS_MAX" re='"instructionFiles"[[:space:]]*:[[:space:]]*"([^"]*)"'
-  while [ -n "$d" ]; do
-    text_in "$d/CLAUDE.local.md" && hit=1
-    for s in CLAUDE.md .claude/CLAUDE.md; do [ -f "$d/$s" ] && ! [ "$d/$s" -ef "$D/CLAUDE.md" ] && has_text "$d/$s" && return 0; done
-    for s in AGENTS.md .claude/AGENTS.md; do
-      [ -f "$d/$s" ] || continue
-      [ "$d" = "$1" ] && [ -f "$d/CLAUDE.local.md" ] && [[ $'\n'$(<"$d/CLAUDE.local.md")$'\n' == *$'\n'"@$s"[[:space:]]* ]] || lost+=("$d/$s")
-    done
-    if [ -f "$d/.git" ]; then
-      main_root "$d"
-      if [ "$R" != "$d" ]; then
-        p="$d"; while [[ $p == */* ]]; do p="${p%/*}"; [ -n "$p" ] || break; text_in "$p/CLAUDE.local.md" && hit=1; [ "$p" -ef "$R" ] && { d="$p"; break; }; done
-      fi
-    fi
-    [[ $d == */* ]] && d="${d%/*}" || break
-  done
-  [ -n "$hit" ] && [ "${#lost[@]}" -gt 0 ] || return 0
-  [ -f "$D/settings.json" ] && [[ $(<"$D/settings.json") =~ $re ]] && [ "${BASH_REMATCH[1]}" != claude-md-or-agents-md ] && return 0      # the user chose which files load
-  s="self-improve: this repo has rules in AGENTS.md that Claude Code leaves out here, because of the notes in a CLAUDE.local.md. They hold as if it had loaded them."
-  for p in "${lost[@]}"; do
-    body=""; cut=""; IFS= read -r -d '' -n $((AGENTS_MAX * 4 + 1)) body < "$p" && cut=1      # the bash of a Mac counts bytes here
-    [[ $body == *[![:space:]]* ]] || continue
-    if [ -n "$cut" ] || [ "${#body}" -gt "$left" ]; then rest+="${rest:+, }$p"; continue; fi
-    left=$((left - ${#body})); printf '%s\n\n[%s]\n%s\n' "$s" "$p" "$body"; s=""
-  done
-  [ -n "$rest" ] && printf '%s\n' "${s:+$s }Too long to show here, so read it before you start on the user's first request: $rest"
-  return 0
-}
-
 # ---------- SessionStart ----------
 mode_session_start() {
   read_input
@@ -167,7 +131,6 @@ mode_session_start() {
   jfield transcript_path; own_memory "$DIR" "$V"
   if [ "$AM" = on ] && ! repo_off "$DIR"; then printf '%s\n' "$AM_LINE"; fi
   company_block "$msid"
-  agents_back "${DIR%/}"
 
   if [ "$first_run" = 0 ]; then
     jfield source
