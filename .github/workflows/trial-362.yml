@@ -11,22 +11,22 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {os: ubuntu-26.04, part: "bash", seed: 36401, n: 400}
-          - {os: ubuntu-26.04, part: "time bash", seed: 36401, n: 0}
-          - {os: ubuntu-26.04, part: "bash-ps", seed: 36401, n: 150}
-          - {os: ubuntu-26.04, part: "time bash-ps", seed: 36401, n: 0}
-          - {os: macos-15, part: "bash", seed: 36411, n: 400}
-          - {os: macos-15, part: "time bash", seed: 36411, n: 0}
-          - {os: macos-15, part: "bash-ps", seed: 36411, n: 100}
-          - {os: macos-15, part: "time bash-ps", seed: 36411, n: 0}
-          - {os: windows-2025, part: "bash", seed: 36421, n: 200}
-          - {os: windows-2025, part: "time bash", seed: 36421, n: 0}
-          - {os: windows-2025, part: "bash-ps", seed: 36421, n: 100}
-          - {os: windows-2025, part: "time bash-ps", seed: 36421, n: 0}
-          - {os: windows-2025, part: "5.1", seed: 36421, n: 100}
-          - {os: windows-2025, part: "time 5.1", seed: 36421, n: 0}
-          - {os: windows-2025, part: "7", seed: 36421, n: 100}
-          - {os: windows-2025, part: "time 7", seed: 36421, n: 0}
+          - {os: ubuntu-26.04, part: "bash", seed: 36501, n: 400}
+          - {os: ubuntu-26.04, part: "time bash", seed: 36501, n: 0}
+          - {os: ubuntu-26.04, part: "bash-ps", seed: 36501, n: 150}
+          - {os: ubuntu-26.04, part: "time bash-ps", seed: 36501, n: 0}
+          - {os: macos-15, part: "bash", seed: 36511, n: 400}
+          - {os: macos-15, part: "time bash", seed: 36511, n: 0}
+          - {os: macos-15, part: "bash-ps", seed: 36511, n: 100}
+          - {os: macos-15, part: "time bash-ps", seed: 36511, n: 0}
+          - {os: windows-2025, part: "bash", seed: 36521, n: 200}
+          - {os: windows-2025, part: "time bash", seed: 36521, n: 0}
+          - {os: windows-2025, part: "bash-ps", seed: 36521, n: 100}
+          - {os: windows-2025, part: "time bash-ps", seed: 36521, n: 0}
+          - {os: windows-2025, part: "5.1", seed: 36521, n: 100}
+          - {os: windows-2025, part: "time 5.1", seed: 36521, n: 0}
+          - {os: windows-2025, part: "7", seed: 36521, n: 100}
+          - {os: windows-2025, part: "time 7", seed: 36521, n: 0}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 40
     defaults: {run: {shell: bash}}

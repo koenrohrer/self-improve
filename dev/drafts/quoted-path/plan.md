@@ -1,6 +1,6 @@
 # Experiment 362: in ask mode a `>` into a quoted path with a blank is seen (row 95)
 
-The trials are done and the limits below are fixed. One thing is still open: BASE, which is set to the released 0.2.139 before this plan goes to main. Nothing has been counted.
+The trials are done and the limits below are fixed. One thing is still open: BASE, which is set to the released commit of 0.2.139 before this plan goes to main. Nothing has been counted.
 
 ## What is wrong
 
@@ -12,9 +12,10 @@ In ask mode a shell command that would lose a line the user told is refused. `ec
 - `own_into` (bash) and `Own-Into` (PowerShell), asked only about a `CLAUDE.local.md` and only when the old check has let a command through. So nothing that was refused can pass, and commands on other files are not touched.
 - First a quick look: is there a `>` with such a path behind it at all? Nearly every command ends here.
 - If there is, the command is walked through as the shell reads it, to see whether that `>` stands in a text, a comment or a here-document. Then it is no write. In `$( )`, `bash -c "..."`, `eval`, `Invoke-Expression`, or a here-document that a shell reads, it is one.
+- The walk is made once for each command and its answer kept, however many `CLAUDE.local.md` are watched: three in a subfolder of a worktree.
 - What the walk cannot follow passes, as today. When the time runs out, the command is refused, as for the other checks.
 - `>>` stays allowed: it loses no line.
-- `test_si.py` gets four checks, `test_windows.py` two for each PowerShell.
+- `test_si.py` gets five checks, `test_windows.py` two for each PowerShell.
 
 **The simplest alternative** is one more pattern without the walk. It would also refuse a commit message, a document or a comment that shows such a command, and row 95 asks for no harmless command more. That is what the walk is for, and it is most of the change (about 40 lines of bash, 30 of PowerShell).
 
@@ -46,11 +47,14 @@ After that the quick look was rewritten and the walk in PowerShell got a limit i
 - Every script check passed on a04dccc5 (run 51984304676, 65 of 66 jobs); the one that failed is the number of checks in the changelog.
 - PowerShell 5.1 did not finish in the earlier trials because of the probe, not the change: it gave each made-up home its own list of modules, and 5.1 makes that anew for 18 s at each start.
 
+**The second reading** (the release thread, on a Mac) found two faults in a04dccc5, which these trials had not seen. The walk ran once for each file: 38 KB of quotes took 2.9 s in the repo and 8.1 s in a subfolder of a worktree, and with 76 KB from there a harmless command was refused, because the time ran out.
+And a document behind `<<-` was not followed: one that only shows such a command was refused, and a real write behind one was missed. Both are repaired, in the probe and in the script checks. TRIALNEW
+
 Two of my own mistakes on the way: the check hung on every command with a here-document that shows such a write (found by the first local run), and the probe sent letters such as é in another spelling than Claude Code.
 
 ## The count
 
-`run-362.yml`, once, on `koen/project-thread-jp2q2e`, and `checks.yml` by hand on the same commit. BASE (r) is the commit the change sits on; at the moment 574ee054, the join of 0.2.139 with the repair for a full disk. **It is set anew, to the released 0.2.139 with that repair, before the plan goes to main.**
+`run-362.yml`, once, on `koen/project-thread-jp2q2e`, and `checks.yml` by hand on the same commit. BASE (r) is plain 0.2.139, at the moment f7298718. It is set to the released commit before the plan goes to main. The repair for a full disk is not in it; it comes into the next version by itself, and the probe runs once more on the joined commit.
 v is that commit with the change. The seeds 36201, 36202, 36211, 36212, 36221 and 36222 have not been used.
 
 | System | Check and tool | Writes and harmless ones, each, for each of two seeds |
@@ -68,19 +72,21 @@ It goes into the version after 0.2.139 when all of these hold, in every job:
 1. v refuses every command that was a write;
 2. v refuses no harmless command that r lets through;
 3. v refuses everything that r refuses, and no check ends with an error;
-4. the time, as medians, r and v in turn: an ordinary command, and one that only reads the file, at most 10% or 5 ms more, whichever is more; 40 KB of text, and 40 KB of quotes, at most 1 s more; 200 KB of quotes at most 2 s more; 40 KB of quotes with such a write shown in a text at the end, where the whole walk is made, at most 8 s more. Each of them passes, with r and with v;
+4. the time, as medians, r and v in turn: an ordinary command, and one that only reads the file, at most 10% or 5 ms more, whichever is more; 40 KB of text, and 40 KB of quotes, at most 1 s more; 200 KB of quotes at most 2 s more; 40 KB of quotes with such a write shown in a text at the end, where the whole walk is made, at most 8 s more. Each of them passes, with r and with v. The first two and the last are also timed from a subfolder of a worktree, where three files are watched. And no answer takes more than 10 s, as a median: the check gives up at 15, and then it refuses a harmless command;
 5. without the change `test_si.py` fails in two checks and in nothing else: the writes in bash, and those in PowerShell;
 6. every script check passes. Only the number of checks in the changelog may be off.
 
 And the run has to be able to see the fault: in each job r lets at least 30% of the writes through, and at least 80% of the planned number are writes and as many harmless. If not, the count says nothing.
 
-The 8 s in 4 were 3 and then 5 in the trials. Macs took 3.2 to 4.5 s, so they were raised, before any count. Such a command is rare, and 8 s more stay under the 15 at which the check gives up.
+The 8 s in 4 were 3 and then 5 in the trials. Macs took 3.2 to 4.5 s, so they were raised, before any count. Such a command is rare. The 10 s leave a third of the time for a machine that is slower or busy.
 If one condition fails, 362 has failed. A second attempt would be the last.
 
 ## What it cannot show
 
 - Whether a real session writes such a command; the commands are made up, by the same hand that wrote the change.
 - A path that comes out of a variable: `F='/a b/CLAUDE.local.md'; echo x > "$F"` still passes, in bash seen by script. So do `dd of=...` and a script that is started. The variable is row 117 and a known limit; it is not repaired here.
+- More than 200 KB. At 400 KB full of quotes Git Bash took 11.6 s without the change and 13.2 s with it, of the 15 it has.
+- Five ways that pass today and still do: a document piped to bash (`cat <<EOF | bash`), backticks, `>&`, a write behind `$'it\'s'`, and one behind a document whose end word has a dash or a dot in it.
 - The real Claude Code. The hook is asked as Claude Code asks it.
 
 ## Texts for the release

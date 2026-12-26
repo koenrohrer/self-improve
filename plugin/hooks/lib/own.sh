@@ -352,14 +352,14 @@ own_shell() {  # own_shell COMMAND (from own_bare) NAME FOLDER: would this comma
   [[ $c =~ (^|[^A-Za-z0-9_-])(rm|mv|truncate|unlink|Remove-Item|Move-Item|Clear-Content|Set-Content|Out-File)[[:space:]]([^\;\&\|]*[[:space:]])?$p || $c =~ (sed|perl)([[:space:]].*)?[[:space:]](-[a-zA-Z0-9]*i|--in-place).*[[:space:]]$p \
      || $c =~ (^|[^>])\>\|?[[:space:]]*$p || ( -n "$d" && $c =~ (^|[^>])\>\|?[[:space:]]*[^\;\&\|\<\>]*"$d"/([^[:space:]\;\&\|\<\>]*/)?"$n" ) || $c =~ (^|[^A-Za-z0-9_-])(cp|rsync|install|ln)[[:space:]][^\;\&\|]*[[:space:]]$p$q[[:space:]]*($|[\;\&\|\)#]|[12]?\>) || $c =~ (^|[^A-Za-z0-9_-])tee[[:space:]]+([^-[:space:]\;\&\|][^\;\&\|]*[[:space:]])?$p ]]
 }
+own_near() { local LC_ALL=C; shopt -s nocasematch; [[ $OWN_CMD =~ \>[^\>]*claude[.]local[.]md ]]; }      # is there a CLAUDE.local.md behind a > at all? Asked before own_into, for its subshell takes 15 ms in Git Bash. The caller turns nocasematch off
 own_into() {  # own_into TOOL, after own_bare: is a CLAUDE.local.md written over by a > with its path in quotes, as in > '/a b/CLAUDE.local.md'? own_shell takes the quotes out and then sees where a path ends only when it has no blank. This walks
   # through the command as the shell reads it, so that a > in a text, a comment or a here-document is none, but one in $( ), in bash -c "..." or in what a shell reads from a here-document is. What it cannot follow it leaves. In a subshell
   local v="$OWN_CMD" z="" in="" m="" w x p="" WS=() n='(^|[/\\])CLAUDE[.]local[.]md$' e='\\' q nl=$'\n' sh='(^|[^A-Za-z0-9_-])((ba|da|z|k)?sh|powershell|pwsh)([.]exe)?([[:blank:]]+-[A-Za-z]+)*'      # in: one letter for each open " (d) and bracket (b); p: what stands right before v; z: what comes behind it, for a long v is slow to cut
   shopt -u nocasematch; [ "$1" = Bash ] || e='`'
   q="([^[:space:];&|<>()\"'$e]|$e.|\"([^\"$e]|$e.)*\"|'[^']*'"; [ "$1" != Bash ] || q+="|$e\"([^\"$e]|$e[^\"])*$e\""; q="^>[|]?[[:blank:]]*($q)*)(\$|[]})\"'\`[:space:];&|<>])"
-  # first, as it is quick: is there a > with such a path behind it at all, in a text or not?
-  shopt -s nocasematch; [[ $v =~ \>[^\>]*claude[.]local[.]md ]] || return 1
-  IFS=">"; set -f; WS=($v); set +f; IFS=$' \t\n'; for w in "${WS[@]:1}"; do [[ $w == *claude.local.md* && ">${w:0:4000}" =~ $q && "${BASH_REMATCH[1]//[\"\']/}" =~ $n ]] && { m=1; break; }; done; shopt -u nocasematch; [ -n "$m" ] || return 1
+  # first, as it is quick: does such a path stand right behind a >, in a text or not?
+  shopt -s nocasematch; IFS=">"; set -f; WS=($v); set +f; IFS=$' \t\n'; for w in "${WS[@]:1}"; do [[ $w == *claude.local.md* && ">${w:0:4000}" =~ $q && "${BASH_REMATCH[1]//[\"\']/}" =~ $n ]] && { m=1; break; }; done; shopt -u nocasematch; [ -n "$m" ] || return 1
   while :; do
     if [ "${#v}" -gt 20000 ]; then z="${v:9000}$z"; v="${v:0:9000}"; elif [ "${#v}" -lt 4200 ] && [ -n "$z" ]; then v+="${z:0:9000}"; z="${z:9000}"; own_late > /dev/null && return 0; fi      # out of time: the caller refuses
     if [[ $in == *d ]]; then m="${v%%[\"\\\$\`]*}"; else m="${v%%[\"\'\\\`()#<>]*}"; fi
@@ -426,7 +426,7 @@ mode_own_edit() {  # mode_own_edit SECONDS-GONE, the hook's JSON in INPUT: print
     case "$tool" in
       Bash|PowerShell) dir=""; case "$f" in "$RULES"/*) dir=".claude/rules"; [ -z "$OLD" ] || dir=rules ;; "$COLD"/*) dir="self-improve/notes" ;; esac
         own_late && return 0
-        own_a1 "$name"; own_shell "$cmd" "$N" "$dir" || { [ -z "$dir" ] && { [ -n "$into" ] || { ( LC_ALL=C; own_into "$tool" ); into=$?; }; [ "$into" = 0 ]; }; }; i=$?; shopt -u nocasematch; [ "$i" = 0 ] || continue; text="" ;;
+        own_a1 "$name"; own_shell "$cmd" "$N" "$dir" || { [ -z "$dir" ] && { [ -n "$into" ] || { own_near && ( LC_ALL=C; own_into "$tool" ); into=$?; }; [ "$into" = 0 ]; }; }; i=$?; shopt -u nocasematch; [ "$i" = 0 ] || continue; text="" ;;
       Write) jfield content; text="$V" ;;
       *) # Edit, and MultiEdit with its list: every old text in turn, as the tool will do it
         text=""
