@@ -70,6 +70,30 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - run: python3 dev/test_hook_text.py
+  e352:
+    strategy:
+      fail-fast: false
+      matrix: {os: [ubuntu-26.04, macos-15, windows-2025], seed: [81, 82, 83]}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    env: {PYTHONUTF8: "1", SEED: "${{ matrix.seed }}", FORMS: "forms-trial3.json"}
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
+      - shell: bash
+        run: |
+          mkdir ../r ../v
+          git archive -o ../r.tar 111f07cb plugin
+          git archive -o ../v.tar feb05084 plugin
+          tar -xf ../r.tar -C ../r
+          tar -xf ../v.tar -C ../v
+          test -f ../r/plugin/hooks/si.sh -a -f ../v/plugin/hooks/si.sh
+          ${{ matrix.os == 'windows-2025' && 'python' || 'python3' }} -B dev/drafts/yes-352/probe.py ../r/plugin ../v/plugin
+      - if: matrix.os == 'windows-2025'
+        shell: pwsh
+        run: |
+          $env:SHELL_ = 'powershell'; python -B dev/drafts/yes-352/probe.py ../r/plugin ../v/plugin; if ($LASTEXITCODE) { exit 1 }
+          $env:SHELL_ = 'pwsh'; python -B dev/drafts/yes-352/probe.py ../r/plugin ../v/plugin
   windows:
     needs: scope
     if: needs.scope.outputs.full != 'false'
