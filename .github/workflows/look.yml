@@ -1,0 +1,18 @@
+name: trial of the sweep of run-356      # not counted, and not for main
+on:
+  push:
+    branches: ["koen/project-thread-qgrafo"]
+    paths: [".github/workflows/look.yml"]
+permissions: {contents: read}
+env: {PYTHONUTF8: "1", BASE: "62099860f93d97e11be4abb4d9d2ed3e4e5e816c", CHANGE: "bcdcd690544a5f2ab55e1b211bb0ace729acc5bb", S: "dev/drafts/lock-left/sweep.py"}
+jobs:
+  sweep:      # conditions 1 to 3; Windows is told, not judged
+    strategy: {fail-fast: false, matrix: {o: [{os: ubuntu-26.04, py: python3, n: 120, to: 40}, {os: macos-15, py: python3, n: 120, to: 40}], part: [1, 2, 3]}}
+    runs-on: ${{ matrix.o.os }}
+    timeout-minutes: 45
+    defaults: {run: {shell: bash}}
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
+      - run: git diff --exit-code "$CHANGE" HEAD -- plugin dev/test_si.py "$S" && git worktree add -q --detach ../base "$BASE" && npm install -g @anthropic-ai/claude-code@2.1.358 && claude --version
+      - run: for v in ../base .; do echo "== $v"; ${{ matrix.o.py }} "$S" $v/plugin ${{ matrix.o.n }} ${{ matrix.o.to }} 4; done
