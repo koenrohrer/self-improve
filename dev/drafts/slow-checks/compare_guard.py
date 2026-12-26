@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
 """Experiment 308, before the run: do the old and the new guard read the same out of made-up texts? Usage: compare_guard.py OLD NEW SEED COUNT
 
-Each text goes through the parser (tool, path, command, folder, content) and the unescaping of both guards, in the bash of this machine, with no
+Each text goes through the parser (tool, path, command, folder, content) and the unescaping of both guards, in the bash of this machine (on Windows Git Bash), with no
 language set and with a UTF-8 one. Every answer must be the same, byte for byte. A third guard with a fault put in on purpose must be found out.
 It writes only into a folder of its own that Python makes and takes away again."""
-import json, random, subprocess, sys, tempfile
+import json, os, random, subprocess, sys, tempfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 OLD, NEW, SEED, COUNT = sys.argv[1], sys.argv[2], int(sys.argv[3]), int(sys.argv[4])
-BASH = "/bin/bash"; END = "\x1e"      # END stands between two texts and two answers
+NT = sys.platform == "win32"; BASH = r"C:\Program Files\Git\bin\bash.exe" if NT else "/bin/bash"; END = "\x1e"      # END stands between two texts and two answers
 UTF8 = "en_US.UTF-8" if sys.platform == "darwin" else "C.UTF-8"
 r = random.Random(SEED)
 BITS = ['"', "\\", "\\\\", '\\"', '\\\\"', '\\\\\\"', "\n", "\t", "\r", " ", "a", "n", "r", "t", "u", "content", '"content":', '":"', "{", "}", "é", "\u2028", "\u2014", "\u2192",
@@ -42,9 +42,9 @@ with tempfile.TemporaryDirectory() as d:
         s = Path(guard).read_text(encoding="utf-8"); mark = '\nif [ "${1:-}" = "--parse" ]'; assert s.count(mark) == 1; return s[:s.index(mark)] + "\n"
     new = functions(NEW); fast = r"i*[!\\]\\|i*[!\\]\\\\\\)"; assert new.count(fast) == 1
     arms = {"old": functions(OLD), "new": new, "faulty": new.replace(fast, r"i*\\)")}
-    for name, s in arms.items(): (d / f"{name}.sh").write_text(s + LOOP, encoding="utf-8")
+    for name, s in arms.items(): (d / f"{name}.sh").write_text(s + LOOP, encoding="utf-8", newline="\n")
     def answers(job):
-        name, lang = job; p = subprocess.run([BASH, str(d / f"{name}.sh")], input=feed, capture_output=True, env={"PATH": "/usr/bin:/bin", "HOME": str(d), "LANG": lang})
+        name, lang = job; p = subprocess.run([BASH, (d / f"{name}.sh").as_posix()], input=feed, capture_output=True, env={**(os.environ if NT else {"PATH": "/usr/bin:/bin"}), "HOME": str(d), "LANG": lang})
         return p.stdout.split(END.encode())[:-1], p.stderr.decode("utf-8", "replace")
     jobs = [(name, lang) for lang in ("C", UTF8) for name in arms]
     with ThreadPoolExecutor(3) as ex: got = dict(zip(jobs, ex.map(answers, jobs)))

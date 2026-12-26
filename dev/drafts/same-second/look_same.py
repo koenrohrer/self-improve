@@ -51,17 +51,19 @@ GOOD = ["Before anything is changed: `git status --short` shows what is there.",
 import time, concurrent.futures as cf
 BY = "Co-Authored-By: Claude <noreply@anthropic.com>"; L = Path(os.environ["REPO"]) / "plugin/hooks/lib/try.sh"
 def patch():
-    s = L.read_text(encoding="utf-8")
+    s = L.read_text(encoding="utf-8"); MAC = sys.platform == "darwin"
     if "LOOK_TIMES" in s: return
     a = '  cp -R "$DRAFT" "$TRY_DIR/home/.claude/skills/$NAME" && TRY_CWD="$TRY_DIR/copy"'; assert s.count(a) == 1
-    s = s.replace(a, '  if [ -n "${LOOK_HOLD:-}" ]; then sleep 1.1; touch "$TRY_DIR/copy/.git/index"; fi      # as if the copying had got to the index only a second later\n  ( cd "$TRY_DIR/copy"; echo "copy: file $(stat -c "%.Y made %.W" src/a.txt), index $(stat -c %.Y .git/index), holds $(cat src/a.txt)"; git ls-files --debug src/a.txt; git ls-files -s src/a.txt ) > "$TMPDIR/LOOK_TIMES" 2>&1\n' + a)
+    s = s.replace(a, '  if [ -n "${LOOK_HOLD:-}" ]; then ( cd "$TRY_DIR/copy" && perl -e "utime $LOOK_HOLD, $LOOK_HOLD, q(src/a.txt)"; perl -e "utime $((LOOK_HOLD + 1)), $((LOOK_HOLD + 1)), q(.git/index)" ); fi      # as if the file was copied in the second that git noted for it, and the index later\n  ( cd "$TRY_DIR/copy"; echo "copy: file $(stat -c "%.Y made %.W" src/a.txt), index $(stat -c %.Y .git/index), holds $(cat src/a.txt)"; git ls-files --debug src/a.txt; git ls-files -s src/a.txt ) > "$TMPDIR/LOOK_TIMES" 2>&1\n' + a)
     a = '  OUT="$(grep -v xcrun "$p.out"'; assert s.count(a) == 1
     s = s.replace(a, '  if grep -q "nothing to commit" "$p.out"; then ( cd "$TRY_DIR/copy"; echo "after: file $(stat -c "%.Y made %.W" src/a.txt), index $(stat -c %.Y .git/index), holds $(cat src/a.txt)"; git ls-files --debug src/a.txt; git -c core.trustctime=false diff --stat; git log --format="%h %s %ct" -3; git show HEAD:src/a.txt; cat "$p.sh"; cat "$p.out" ) >> "$TMPDIR/LOOK_TIMES" 2>&1; fi\n' + a)
+    if MAC: s = s.replace('stat -c "%.Y made %.W"', 'stat -f "%Fm made %B"').replace("stat -c %.Y .git", "stat -f %Fm .git")
     L.write_text(s, encoding="utf-8", newline="\n")
 def one(n):
-    aligned = n % 3; hold = {'LOOK_HOLD': '1'} if n % 3 == 2 else {}; b = Box().ran(f'git add -A && git commit -m "fix: two old names (again)" -m "{BY}"').draft(['Run `git add -A && git commit -m "fix: <what>"`'], inputs="<what>, what changed"); s = b.proj / "src/a.txt"
+    aligned = n % 3; hold = {}; b = Box().ran(f'git add -A && git commit -m "fix: two old names (again)" -m "{BY}"').draft(['Run `git add -A && git commit -m "fix: <what>"`'], inputs="<what>, what changed"); s = b.proj / "src/a.txt"
     if aligned:      # on purpose: the file, git's look at it and the swap all fall into the first part of one second
         time.sleep(1.02 - time.time() % 1); s.write_bytes(b"c\n"); git(b.proj, "commit", "-qam", "two")
+    if aligned == 2: git(b.proj, "config", "core.trustctime", "false"); hold = {"LOOK_HOLD": str(int(s.stat().st_mtime))}      # Python cannot set when a file was made
     s.write_bytes(b"b\n"); t = time.time(); o = b.run("--with", "what=new names", env=hold); look = b.tmp / "LOOK_TIMES"
     return aligned, o.startswith("Saved:") and "Not tried" not in o, time.time() - t, o, look.read_text(errors="replace") if look.exists() else "no times"
 if __name__ == "__main__":
@@ -72,6 +74,6 @@ if __name__ == "__main__":
             if n < 4: print("SAMPLE", look.replace("\n", " / "), flush=True)
             if m and c: seen.setdefault(al, []).append((int(m[1]) + float("." + m[2]) - int(c[1]) - int(c[2]) / 1e9, int(m[1]) == int(c[1]), int(m[4]) > int(m[1]), float(m[4] + "." + m[5]) >= float(m[1] + "." + m[2])))
             if not good and (al < 2 or hits.get(2, 0) < 2): print("BAD", al, o.replace("\n", " / ")[:300], "\n", look, flush=True)
-            if not good: hits[al] = hits.get(al, 0) + 1; 0 and print("BAD", ('as the test does it', 'from the start of a second', 'the same, and the index a second later')[al], o.replace("\n", " / ")[:300], "\n", look, flush=True)
+            if not good: hits[al] = hits.get(al, 0) + 1
     for al, x in sorted(seen.items()):
-        g = sorted(y[0] for y in x); print(f"RESULT {('as the test does it', 'from the start of a second', 'the same, and the index a second later')[al]}: {hits.get(al, 0)} of {len(x)} went wrong; from the time git noted to the file in the copy: least {g[0]:.2f}, middle {g[len(g) // 2]:.2f} s; in the same second {sum(y[1] for y in x)}; of all, index copied in a later second {sum(y[2] for y in x)}; index copied last {sum(y[3] for y in x)}")
+        g = sorted(y[0] for y in x); print(f"RESULT {('as the test does it', 'from the start of a second', 'with the times set as if it was the same second')[al]}: {hits.get(al, 0)} of {len(x)} went wrong; from the time git noted to the file in the copy: least {g[0]:.2f}, middle {g[len(g) // 2]:.2f} s; in the same second {sum(y[1] for y in x)}; of all, index copied in a later second {sum(y[2] for y in x)}; index copied last {sum(y[3] for y in x)}")
