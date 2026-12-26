@@ -35,6 +35,7 @@ def main():
     for i, (w, _) in enumerate(ways):
         a, b = 2 + 2 * i, 3 + 2 * i; through = sum(no(g[0]) and not no(g[a]) for g in got); left = sum(no(g[0]) and not no(g[b]) for g in got); more = sum(not no(g[0]) and no(g[b]) for g in got); other = sum(g[0] != g[b] for g in got)
         print(f"no temporary file, bash {w}: of the {ref}, {through} go through without the repair and {left} with it; harmless ones newly refused {more}; answers other than with room {other}"); bad |= bool(left or more or other) or not through
+        for c, g in [(c, g) for c, g in zip(cmds, got) if g[0] != g[b]][:5]: print("   other:", repr(c[-200:]), "| with room:", repr(g[0][:400]), "| without:", repr(g[b][:400]))
     for c in differ[:5]: print("   differs:", repr(c[-200:]))
     for what, c, k in (("ordinary", "git status", 61), ("names a note", f"cat {C}/rules/ci.md > out.md", 61), ("40 KB", "echo 'a b' \"c > d\"\n" * 2000 + f"cat {C}/rules/ci.md", 9)):
         s = {R: [], V: []}
