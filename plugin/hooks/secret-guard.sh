@@ -401,7 +401,8 @@ unwrap_round() { # unwrap_round TEXT: adds to OUT the same for a generated value
   # A blank line stays one between two others. ${1//...} costs the bash of a Mac 150 ms for 6 KB, and to read line by line 2 ms for a note
   local IFS=$'\n' near="" left=0 open=0
   if [ "${#1}" -le 600 ]; then set -f; a=(${1//$'\n\n'/$'\n.\n'}); set +f
-  else a=(); while IFS= read -r p; do a+=("${p:-.}"); done <<< "$1"; fi
+  else a=(); { while IFS= read -r p; do a+=("${p:-.}"); done <<< "$1"; } 2>/dev/null
+    [ "${#a[@]}" -gt 0 ] || { set -f; a=($1); set +f; }; fi      # the bash of a Mac needs a temporary file for <<<, and a full disk gives none. Without the blank lines a value counts as nearer to its name, so more is refused, not less
   shopt -s nocasematch
   for p in "${a[@]}"; do
     case $p in *pass*|*pwd*|*secret*|*token*|*key*|*credential*|*auth*|*verifier*|*salt*|*nonce*|*seed*|pw*|pat*|*[!a-z]pw*|*[!a-z]pat*) left=1 ;;      # NAMED once more, without =~: a Mac needs 50 us to make that ready, for each line
