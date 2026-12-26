@@ -45,8 +45,8 @@ VARSCOPE='\$[{]?[A-Za-z_][A-Za-z0-9_:]*[}]?[^A-Za-z0-9]{1,4}(rules|skills|self-i
 # folder the command runs in counts too. Two searches, one behind the other: a single one takes time with the square of the length.
 INFOLDER="$CIN"'([/\]+projects([/\]+[^/\[:space:]]+)?)?[/\]*(\\[nrt"]|[^A-Za-z0-9_./\-]|$)'
 SHORTPATH='(^|[^A-Za-z0-9_./\$}-])([.][/\]+)*(rules|skills|self-improve|(-|[A-Za-z]--)[A-Za-z0-9._-]*[/\]+memory|memory)([^A-Za-z0-9.-]|$)'
-# Into the folder of the projects: behind it every .../memory counts, however the project's own folder is written (a star, a variable, in quotes).
-INPROJECTS='('"$C"'[/\]+|(^|[^A-Za-z0-9_./\$}-])([.][/\]+)*)projects([^A-Za-z0-9.-]|$)'
+# Into the folder of the projects: behind it every .../memory counts, however the project's own folder is written (a star, a variable, in quotes). A quote can end or begin in front of it: '/home/kr/.claude'/projects.
+INPROJECTS='('"$C"'[/\"'"'"']+|(^|[^A-Za-z0-9_./\$}-])([.][/\]+)*)projects([^A-Za-z0-9.-]|$)'
 MEMORYPATH='[/\]memory([^A-Za-z0-9.-]|$)'
 Q="[\"'\`*]"       # the quoting characters that may surround a value
 NQ="[^[:space:]\"'\`*]"
