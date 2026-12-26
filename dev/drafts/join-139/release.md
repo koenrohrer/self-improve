@@ -22,7 +22,7 @@ Written on 2026-12-26. 326, 341, 344, 345 and 354 have passed; row 107 is a smal
 - **Now** notes, skills, settings and the guard use the folder the variable names. Your settings are copied there once. Notes that an older version left in `~/.claude` stay there: the plugin asks whether to copy them, at most once a week until you answer, and copies nothing without your yes. On Windows without Git Bash it asks once.
 - **What to do** if you had the variable set: look for keys in that folder yourself. The plugin does not search it for old ones.
 - **The evidence.** Experiment 345, the second attempt, after 329: 100 of 100 script checks on Linux and macOS, 86 of 86 on Windows with Git Bash and 76 of 76 in each PowerShell; without the change 71 of the 100 fail. The real Claude Code 2.1.358, with a stand-in for the model, loaded the notes and skills in 24 of 24 runs on Linux and macOS. Without the variable nothing is slower.
-- **A repair without a count of its own.** When this was joined with the change for `AGENTS.md` below, a `CLAUDE.md` in `~/.claude` made the first repo note end the loading of the team's `AGENTS.md`. It was repaired before the release. Script checks hold it in bash and PowerShell; in the real Claude Code it was tried on Linux only.
+- **A repair without a count of its own.** When this was joined with the change for `AGENTS.md` below, a `CLAUDE.md` in `~/.claude` made the first repo note end the loading of the team's `AGENTS.md`. It was repaired before the release. In the real Claude Code 2.1.358, on Windows with and without Git Bash, macOS and Linux, nothing is missing after a repo note that 0.2.138 keeps, and with the variable unset nothing is different (rules written down before, one run). Claude Code 2.1.300 still loads `~/.claude/CLAUDE.md` with the variable set; there `AGENTS.md` comes in addition from the first note on.
 - **Not tested:** a real Claude Code on Windows with the variable set.
 
 ### Repo notes from a worktree, and an empty `CLAUDE.md`
@@ -30,7 +30,7 @@ Written on 2026-12-26. 326, 341, 344, 345 and 354 have passed; row 107 is a smal
 - **Now** such a note goes into the main folder's `CLAUDE.local.md`, when that file has text in it. Ask mode refuses the command from the worktree too. A `CLAUDE.md` with only blanks, comments and front matter (the lines from `---` to `---` at its top) counts as none, so `AGENTS.md` stays loaded.
 - **What stays.** The first repo note of a repo still goes with its worktree, and the reply says so: a new file in the main folder would end the loading of `AGENTS.md` elsewhere in the repo. So does a note in a worktree beside the repo. A `CLAUDE.local.md` made before this version is not changed.
 - **The evidence.** Experiment 344, by script on Windows with and without Git Bash, macOS and Linux: no line was lost in 330 random series, and rules and notes were loaded as they should be in the real Claude Code 2.1.358 with a stand-in for the model. A sync takes as long as before (at most 1.02 times). It is the second attempt: the first (332) failed on that time, which was measured unevenly.
-- **Front matter** is experiment 354: beside 69 forms of a `CLAUDE.md`, the team's `AGENTS.md` was lost in 20 after the first note before, and in none now, on the same systems. Still wrong in two rare forms: a no-break space in such a file, and in PowerShell a byte order mark before a comment.
+- **Front matter** is experiment 354: beside 69 forms of a `CLAUDE.md`, the team's `AGENTS.md` was lost in 20 after the first note before, and in none now, on the same systems. Still wrong, all named in `docs/limits.md`: beside a `CLAUDE.local.md` that holds only a comment or front matter, with a no-break space in such a file, and without Git Bash with a byte order mark before a comment or a home folder written in its short form.
 - **Not tested:** an interactive session, whether Claude Code really removes a clean worktree at the end, and a user's own Windows computer.
 
 ### The search on the notes page shows the nearest notes
@@ -50,7 +50,7 @@ Written on 2026-12-26. 326, 341, 344, 345 and 354 have passed; row 107 is a smal
 - **Now** the log says "not tried" and why. The same holds when no copy could be made. Old lines in the log stay as they are.
 - **The evidence.** A repair without an experiment of its own. Two script checks in bash and four in PowerShell fail without it. The scripted test week with 0.2.138 found the fault (experiment 343).
 
-Script checks: <1573 with 344 and 345, on GitHub's Ubuntu in run 51922150752; count again with 350>.
+Script checks: <1579 with 344, 345 and 354, on GitHub's Ubuntu in run 51933945942; count again with 350>.
 
 ## What else the release commit changes
 

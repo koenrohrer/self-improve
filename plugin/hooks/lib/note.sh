@@ -23,7 +23,7 @@ note_off() {  # note_off SESSION DIR ASKED -> false, with the line for Claude pr
 lock_take() { ( set -C; : > "$SI/note.lock" ) 2>/dev/null; }      # bash creates the file itself, and only if nothing has that name
 lock_drop() { rm -f "$SI/note.lock" 2>/dev/null || rmdir "$SI/note.lock" 2>/dev/null; }      # a folder: the lock of 0.2.112 and before
 note_lock() {  # note_lock [TRIES]: the lock is a file, not a folder: the mkdir of Ubuntu 26.04 (uutils) can succeed for two at once; wait up to about 6 seconds (TRIES tenths of a second), and take over one that is older than a minute
-  local i=0 max="${1:-60}"
+  local i=0 max="${1:-60}" me="${BASHPID:-$(exec sh -c 'echo $PPID')}"      # macOS: its bash 3.2 has no BASHPID, and $$ is another process when the lock is taken in ( )
   mkdir -p "$SI" 2>/dev/null
   while ! lock_take; do
     i=$((i + 1))
@@ -33,13 +33,13 @@ note_lock() {  # note_lock [TRIES]: the lock is a file, not a folder: the mkdir 
     fi
     sleep 0.1 2>/dev/null || sleep 1
   done
-  NOTE_LOCKED="${BASHPID:-$$}"
+  NOTE_LOCKED="$me"
   return 0
 }
 note_unlock() {  # only the process that took the lock gives it back, and only once: when a signal comes, a child that is just starting runs its parent's trap too, and the lock may be the next program's by then
   [ "${NOTE_LOCKED:-0}" != 0 ] || return 0
   trap '' HUP INT TERM                                         # a signal waits meanwhile, so that no lock stays; no caller has a trap of its own on these three
-  [ "$NOTE_LOCKED" = "${BASHPID:-$(exec sh -c 'echo $PPID')}" ] && { NOTE_LOCKED=0; lock_drop; }      # macOS: its bash 3.2 has no BASHPID
+  [ "$NOTE_LOCKED" = "${BASHPID:-$(exec sh -c 'echo $PPID')}" ] && { NOTE_LOCKED=0; lock_drop; }
   NOTE_LOCKED=0; trap - HUP INT TERM
 }
 fact_text() {  # fact_text LINE -> FT = the fact without its leading "- " and its closing "(2026-12, told by user)"
@@ -81,8 +81,8 @@ agents_md() {  # agents_md DIR, before the first CLAUDE.local.md there: with one
   local d="$1" s re='"instructionFiles"[[:space:]]*:[[:space:]]*"([^"]*)"'
   AG=(); ABOVE=""
   while :; do
-    for s in CLAUDE.md .claude/CLAUDE.md CLAUDE.local.md; do      # one of these: it was not loaded before either. The CLAUDE.md of ~/.claude does not count, nor that of the folder CLAUDE_CONFIG_DIR names
-      [ -f "$d/$s" ] && ! [ "$d/$s" -ef "$D/CLAUDE.md" ] && ! [ "$d/$s" -ef "$H/.claude/CLAUDE.md" ] && has_text "$d/$s" && { AG=(); ABOVE=""; return 0; }
+    for s in CLAUDE.md .claude/CLAUDE.md CLAUDE.local.md; do      # one of these: it was not loaded before either. The CLAUDE.md of the folder in use does not count; nor, above the repo, that of ~/.claude when CLAUDE_CONFIG_DIR names another
+      [ -f "$d/$s" ] && ! [ "$d/$s" -ef "$D/CLAUDE.md" ] && { [ "$d" = "$1" ] || ! [ "$d/$s" -ef "$H/.claude/CLAUDE.md" ]; } && has_text "$d/$s" && { AG=(); ABOVE=""; return 0; }
     done
     for s in AGENTS.md .claude/AGENTS.md; do
       [ -f "$d/$s" ] || continue
