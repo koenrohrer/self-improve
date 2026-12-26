@@ -2,7 +2,7 @@ name: experiment 326      # the deciding run, once. BASE: the plugin that the pa
 on:
   push:
     branches: ["ci/slow-checks-326"]
-env: {PYTHONUTF8: "1", OLD: "89613494", BASE: "ffead965"}
+env: {PYTHONUTF8: "1", OLD: "89613494", BASE: "10c27c38"}
 jobs:
   run:
     strategy:
@@ -30,15 +30,3 @@ jobs:
         run: |
           git show "$BASE:plugin/hooks/secret-guard.sh" > join-guard.sh; bad=0
           for seed in 7 8 9; do python3 dev/drafts/slow-checks/compare_guard.py join-guard.sh plugin/hooks/secret-guard.sh $seed 4000 || bad=1; done; exit $bad
-  left:      # condition 5: 300 trials with each plugin whose copy takes too long
-    strategy:
-      fail-fast: false
-      matrix:
-        n: [1, 2, 3, 4]
-    runs-on: windows-2025
-    timeout-minutes: 90
-    defaults: {run: {shell: bash}}
-    steps:
-      - uses: actions/checkout@v5
-        with: {fetch-depth: 0}
-      - run: git worktree add -q --detach ../base "$BASE" && python3 dev/drafts/slow-checks/look_left.py --judge 75 4 ../base/plugin plugin

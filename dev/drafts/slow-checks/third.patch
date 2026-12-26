@@ -1,32 +1,3 @@
-diff --git a/plugin/hooks/lib/try.sh b/plugin/hooks/lib/try.sh
-index bd7e0a61..727abd35 100644
---- a/plugin/hooks/lib/try.sh
-+++ b/plugin/hooks/lib/try.sh
-@@ -348,7 +348,11 @@ try_unboxed() {  # try_unboxed /proc/sys: the steps ran with no sandbox around t
-   [ -z "$how" ] || echo "Tell the user in one short sentence: the steps were tried without a sandbox; to have one, $how ($say)."
- }
- try_sum() { find "$DRAFT" -type f | LC_ALL=C sort | while IFS= read -r f; do printf '%s ' "${f#"$DRAFT"}"; git hash-object --no-filters "$f"; done | git hash-object --stdin; }      # one sum for every file of the draft and its name
--try_clean() { case "$1" in */si-try.??????) [ -d "$1" ] && rm -r "$1" < /dev/null 2>/dev/null ;; esac; return 0; }
-+try_clean() {  # try_clean DIR: takes a throwaway folder away. On Windows a program that began while the job was being stopped can still have a file in it open: asked again for up to two seconds
-+  local i=0
-+  case "$1" in */si-try.??????) while [ -d "$1" ] && ! rm -r "$1" < /dev/null 2>/dev/null && [ "$i" -lt 10 ]; do sleep 0.2; i=$((i + 1)); done ;; esac
-+  return 0
-+}
- try_run() {  # try_run COMMAND -> RC, OUT (the last lines): in the copy, with a clean environment, nothing on stdin and TRY_SECS to finish
-   local e=() v p="$TRY_DIR/step" at="$TRY_DIR/tmp/.si-cwd"      # step.* lie where a boxed step cannot write; only the folder it ends in comes from inside
-   for v in PATH LANG LC_ALL SYSTEMROOT SystemRoot WINDIR COMSPEC PATHEXT MSYSTEM PROGRAMFILES JAVA_HOME; do [ -n "${!v:-}" ] && e+=("$v=${!v}"); done
-@@ -411,6 +415,11 @@ try_spans() {  # try_spans N TEXT: the `code` in a step's text that is a command
-     SC[$1]+="${SC[$1]:+$'\x02'}$span"
-   done
- }
-+mode_try_whole() {  # a trial in a shell of its own, so that one that is cut off is named. 40 and more: it came to its end. Anything else, a quiet one too, did not
-+  local rc; ( mode_try_skill "$@"; exit $(($? + 40)) ); rc=$?
-+  case $rc in 4[0-2]) return $((rc - 40)) ;; esac
-+  echo "Not finished: the trial was cut off (code $rc), which says nothing about the skill. Run the same command once more, without --next. If it is cut off again, do not keep the skill, and tell the user in one line."; return 1
-+}
- mode_try_skill() {  # try-skill NAME [--with input=value]... [--next] [--ok] [--session ID]
-   local NAME="${1:-}" sid="" next=0 okd=0 asked=0 WAS="" given=() new=() a V N R DRAFT L=() ST=() SC=() RAN=() FORMS=() INPUTS="" HEAD_OK n c k v bad="" MISS WHY OUT RC state notes=() todo=() at=0 hand=-1 TRY_DIR="" TRY_CWD="" TRY_GONE="" mode sum rec=1 changed=0 ranit=0 BOX=()
-   [ $# -gt 0 ] && shift
 diff --git a/plugin/hooks/secret-guard.sh b/plugin/hooks/secret-guard.sh
 index cc5ee757..970d845b 100755
 --- a/plugin/hooks/secret-guard.sh
@@ -133,28 +104,3 @@ index cc5ee757..970d845b 100755
    esac
    OUT=$t
  }
-diff --git a/plugin/hooks/si.sh b/plugin/hooks/si.sh
-index 56e9c189..ea05d149 100644
---- a/plugin/hooks/si.sh
-+++ b/plugin/hooks/si.sh
-@@ -563,7 +563,7 @@ case "${1:-}" in
-   status)        mode_status "${2:-}" "${3:-}" ;;
-   pause)         mode_pause paused "${2:-}" ;;
-   resume)        mode_pause resumed "${2:-}" ;;
--  try-skill)     shift; mode_try_skill "$@"; exit $? ;;
-+  try-skill)     shift; mode_try_whole "$@"; exit $? ;;
-   repo-off)      mode_repo off "${2:-}" ;;
-   repo-on)       mode_repo on "${2:-}" ;;
-   repo-notes)    mode_repo_notes "${2:-}" ;;
-diff --git a/plugin/skills/skill-upkeep/SKILL.md b/plugin/skills/skill-upkeep/SKILL.md
-index 85a76694..2795bfa4 100644
---- a/plugin/skills/skill-upkeep/SKILL.md
-+++ b/plugin/skills/skill-upkeep/SKILL.md
-@@ -77,6 +77,7 @@ Do not add, reword or mention these lines. If the user asks you to note a workfl
-    It runs the commands in a throwaway copy of the project and moves the draft to `~/.claude/skills/<name>/` when they work. It runs only what worked in this session, and nothing that reaches out of the copy (network, deploy, push, delete); the skill then says which steps were not tried. Do what it answers:
-    - `Step N is yours`: make that step's change in the copy it names and nowhere else, then run the same command with `--next`.
-    - `Broken`: correct the draft by what worked in this session and run it again. After the third time stop, and tell the user in one line that the skill was not kept and why. Never put a skill in place by hand instead.
-+   - `Not finished`, or no answer at all: the trial was cut off, which says nothing about the skill. Run the same command once more, without `--next`. If it happens again, the skill is not kept; tell the user in one line.
-    - `Proposed` (ask mode): show the full text and wait. After the user's OK run the same command with `--ok`.
- 7. Remove the workflow's line from the done-once list. That is bookkeeping: do not mention the list or the line in the reply.
- 8. End the reply with the `Saved: new skill <name> -> <path>` line the script printed, and one line on the steps it did not try, if any. The log is written already. If you add a reason, say "you have asked for this before"; the first time may have been in another session.
