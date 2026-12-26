@@ -44,7 +44,7 @@ class PsBox(Box):
         return out
 if PS: import test_windows as tw; Box = PsBox
 FORMS = [("a full path", "{h}/work", "work", ""), ("a slash at the end", "{h}/work/", "work", ""), ("a blank in it", "{h}/my work", "my work", ""), ("a dot in front", "{h}/.claude-work", ".claude-work", ""),
-         ("a letter with an accent", "{h}/caf\u00e9", "caf\u00e9", ""), ("no plain letter or digit in it", "{h}/\u5de5\u4f5c", "\u5de5\u4f5c", ""), ("a relative path", "conf", "proj/conf", ""), ("a relative path with ./", "./conf", "proj/conf", ""), *([] if NT else [("a link", "{h}/link", "real", "link")])]
+         ("a letter with an accent", "{h}/caf\u00e9", "caf\u00e9", ""), ("no plain letter or digit in it", "{h}/\u5de5\u4f5c", "\u5de5\u4f5c", ""), ("no plain letter or digit in it, and a blank", "{h}/\u5de5 \u4f5c", "\u5de5 \u4f5c", ""), ("a relative path", "conf", "proj/conf", ""), ("a relative path with ./", "./conf", "proj/conf", ""), *([] if NT else [("a link", "{h}/link", "real", "link")])]
 SUBS = "rules/x.md", "self-improve/notes/x.md", "skills/a/SKILL.md", "projects/-p/memory/x.md"
 for name, conf, real, link in FORMS:
     b = Box(conf, real, link); o = b.si("note", "gateway", "--ok", i="The gateway runs on port 4000\n", cwd=b.p / "sub")
@@ -102,6 +102,9 @@ ok("the old folder is as it was", {f: f.read_bytes() for f in b.old.rglob("*") i
 b.put(b.c / "self-improve/settings.md", "mode: auto\n"); o = b.si("undo"); ok("undo takes the copies out again", o.count("Undone: no longer saved") == 2 and rd(b.c / "rules/gateway.md") == HEAD + LINE, o)
 b = Box(); b.put(b.old / "self-improve/log.md", "- 2026-11-01 new skill zebra: tried\n- 2026-11-02 new skill yak: tried\n"); [b.put(b.old / f"skills/{s}/SKILL.md", f"---\nname: {s}\n---\n") for s in ("zebra", "yak")]; b.put(b.old / "skills/yak/bin/go", f"#!/bin/sh\nexport API_KEY={KEY}\n"); o = b.si("old-notes", "copy")
 ok("an old skill with a key in one of its files is not copied, the place is told and not the key, and the question stays open", "Not copied: the skill yak" in o and "skills/yak/bin/go:2" in o and KEY not in o and "skills: 1." in o and (b.c / "skills/zebra/SKILL.md").exists() and not (b.c / "skills/yak").exists() and "copied" not in rd(b.c / "self-improve/old-notes.txt"), o)
+b = Box(); shutil.copytree(PL, b.h / "plugin"); g = b.h / "plugin/hooks/secret-guard.sh"; g.rename(g.with_name("real.sh")); b.put(g, 'case "$1" in --scan) if [ -e "$CLAUDE_CONFIG_DIR/self-improve/note.lock" ]; then echo locked; else echo free; fi >> "$HOME/seen" ;; esac\nexec bash "${0%/*}/real.sh" "$@"\n')
+b.put(b.old / "self-improve/log.md", "- 2026-11-01 new skill zebra: tried\n"); b.put(b.old / "skills/zebra/SKILL.md", "---\nname: zebra\n---\n"); was, PL = PL, (b.h / "plugin").as_posix(); b.env["CLAUDE_PLUGIN_ROOT"] = PL; o = b.si("old-notes", "copy"); PL = was
+ok("an old skill is looked at before the notes are locked", rd(b.h / "seen") == "free\n" and (b.c / "skills/zebra/SKILL.md").exists(), o + rd(b.h / "seen"))
 b = Box(); b.put(b.old / "rules/gateway.md", HEAD + LINE); b.put(b.c / "rules", "a file in the way\n"); o = b.si("old-notes", "copy"); ok("a file that could not be copied is said, and the question stays open", "Not copied: " in o and "Copied: 0" in o and "copied" not in rd(b.c / "self-improve/old-notes.txt"), o + rd(b.c / "self-improve/old-notes.txt"))
 b = Box(); b.put(b.old / "rules/gateway.md", HEAD + LINE); b.start(); b.si("old-notes", "leave"); ok("after a no nobody asks again and nothing is copied", "Copy nothing" not in b.start() and not (b.c / "rules/gateway.md").exists())
 for name, conf in ("unset", ""), ("naming ~/.claude", "{h}/.claude"):
