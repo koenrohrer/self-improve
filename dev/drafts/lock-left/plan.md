@@ -45,8 +45,8 @@ Claude Code 2.1.358, a stand-in for the model, made-up homes, four sessions at a
 locks left of 240, without the change and with it: Linux 73 and 4, 87 and 8, 68 and 1; macOS 51 and 3, 43 and 2, 45 and 4. Windows keeps its 120 sessions over 800 ms.
 
 - **On Windows with Git Bash it does not help.** Claude Code ends the hook there without a signal, so no trap runs. The known limits say so.
-- Another program's lock (`rival.py`: a second program waits for the lock, and the first is ended right as it gives it back, or around that time). Without the change `note`, `undo`, `checked` and `sync` took it away in 28 to 30 of 30 tries aimed at the moment,
-  on Linux and on macOS (run 51934743249). With ef745124: 0 of 4,000 on each system, and 0 of 6,400 more on each with the signal for the whole group. With bcdcd690: 0 of 4,000 on each (run 51939116540).
+- Another program's lock (`rival.py`: a second program waits for the lock, and the first is ended right as it gives it back, or around that time). Without the change `note`, `undo`, `checked` and `sync` took it away in 30 of 30 tries aimed at the moment
+  on Linux, and on macOS in 12 to 30 of 30 (runs 51927475674, 51930763909, 51934743249 and 51939116540; the 12 was `undo`, all others had at least 22). With ef745124: 0 of 4,000 on each system, and 0 of 6,400 more on each with the signal for the whole group. With bcdcd690: 0 of 4,000 on each (run 51939116540).
 - A program can still leave its **own** lock when it is ended in the instant between creating the file and noting that it is its own. Aimed at that time, it happened in up to 61 of 200 tries on Linux. That is the older fault, and it costs a wait of
   a minute, no note. Closing it means writing into the lock who holds it; that belongs to the sooner takeover (row 104).
 - Every script check on bcdcd690: 65 of 66 jobs passed (run 51939114927). The one that failed is the number of checks in the changelog alone (it says 1,552, 1,584 ran).
@@ -66,11 +66,11 @@ The limits of 1 and 2 are new, because the aim is: the earlier plan had 8 and 3 
 2. with it, on Linux and on macOS each, at most 12 of 240 sessions leave the lock;
 3. in all of these runs every session ends with 0;
 4. with it, on Linux and on macOS each, **no** lock of another program is taken away in the 4,000 tries of `rival.py` with `page-refresh`, `note`, `undo`, `checked` and `sync`. Its own lock left behind is told, not judged.
-   And without the change, in the same job, `note`, `undo`, `checked` and `sync` each take it away in at least 20 of the 30 tries aimed right after the giving back; if one does so less often, the aim was off and the condition does not hold;
+   And without the change, in the same job, `note`, `undo`, `checked` and `sync` each take it away in at least 20 of the 30 tries aimed right after the giving back on Linux, and in at least 6 of 30 on macOS; if one does so less often, the aim was off and the condition does not hold;
 5. without the change `test_si.py` fails in three checks and in nothing else: the hook's own lock, `note` ended while it gives its lock back, and the child of the program that holds it;
 6. every script check passes. Only the number of checks in the changelog may be off. A crash of Git Bash in `test_sync.py` is judged by the rule of experiment 345, which is in that file.
 
-The second half of 4 was added by the session that joins, before the count, for the same reason as 1: a run that can't see the fault says nothing about the repair. In the trials it was 28 to 30 of 30. That session also ran `rival.py` with bcdcd690
+The second half of 4 was added by the session that joins, before the count, for the same reason as 1: a run that can't see the fault says nothing about the repair. In the trials it was 30 of 30 on Linux and 12 to 30 on macOS, so its first limit, 20 on both, was lowered for macOS before the count: a repair that did nothing would still take a lock away in about one of five of the 200 tries, so 0 of 200 could not be chance. That session also ran `rival.py` with bcdcd690
 on a Mac with bash 3.2, 25 a time: no lock of another program taken away in 500 tries, and without the change 15 of 15 right after the giving back with `note` and with `sync`.
 
 Windows is told and not judged. If one condition fails, 356 has failed; a second attempt would be the last.
