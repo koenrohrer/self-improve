@@ -1,6 +1,6 @@
 # Notes that were lost or changed without a word: seven faults, repaired; three left open
 
-Found on 2026-12-25 on `576d3c8` (0.2.137) by script, with a made-up HOME and made-up repos. The count is experiment 328, [plan.md](plan.md); nothing here is released. All faults were seen in bash on Linux with 0.2.137, the first six also with 0.2.133 (rows 88 to 94).
+Found on 2026-12-25 on `576d3c8` (0.2.137) by script, with a made-up HOME and made-up repos. The count, experiment 328, passed on 2026-12-26: [plan.md](plan.md). Nothing here is released yet. All faults were seen in bash on Linux with 0.2.137, the first six also with 0.2.133 (rows 88 to 94).
 The repairs are on this branch, each with a check that fails without it (last column).
 
 | | Fault | How to see it on 0.2.137 | Now | Check |
