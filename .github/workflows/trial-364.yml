@@ -9,7 +9,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        on: [{os: windows-2025, sh: ""}, {os: windows-2025, sh: "5.1"}, {os: windows-2025, sh: "7"}, {os: macos-15, sh: ""}, {os: ubuntu-24.04, sh: ""}, {os: ubuntu-24.04, sh: "7"}]
+        on: [{os: windows-2025, sh: "", seed: 36496}, {os: windows-2025, sh: "", seed: 36497}, {os: windows-2025, sh: "7", seed: 36496}, {os: ubuntu-24.04, sh: "7", seed: 36496}, {os: ubuntu-24.04, sh: "7", seed: 36497}]
     runs-on: ${{ matrix.on.os }}
     timeout-minutes: 60
     steps:
@@ -20,27 +20,4 @@ jobs:
           for d in b v; do mkdir $d; git archive "$BASE" plugin | tar -x -C $d; done; mkdir here; git archive HEAD plugin | tar -x -C here
           git show HEAD:dev/drafts/cut-undo/variant.patch | (cd v && patch -s -p1); diff -r v/plugin here/plugin
       - run: python3 dev/drafts/cut-undo/probe.py b/plugin v/plugin
-        env: {SEED: "36495", SHELL_ONLY: "${{ matrix.on.sh }}"}
-  checks:
-    strategy:
-      fail-fast: false
-      matrix:
-        part: [both 5.1, both 7, locks, alone 5.1, alone 7]
-    runs-on: windows-2025
-    timeout-minutes: 40
-    steps:
-      - uses: actions/checkout@v5
-      - if: startsWith(matrix.part, 'alone')
-        shell: pwsh
-        run: |
-          foreach ($d in 'C:\Program Files\Git', 'C:\Program Files (x86)\Git', 'C:\msys64', 'C:\cygwin64') { if (Test-Path $d) { Rename-Item $d ($d + '.away') } }
-          $wsl = 'C:\Windows\System32\bash.exe'
-          if (Test-Path $wsl) { takeown /f $wsl | Out-Null; icacls $wsl /grant 'Administrators:F' | Out-Null; Rename-Item $wsl 'bash.exe.away' }
-      - shell: pwsh
-        run: python dev/test_windows.py ${{ matrix.part }}
-  mac:
-    runs-on: macos-15
-    timeout-minutes: 40
-    steps:
-      - uses: actions/checkout@v5
-      - run: python3 dev/test_si.py
+        env: {SEED: "${{ matrix.on.seed }}", SHELL_ONLY: "${{ matrix.on.sh }}"}

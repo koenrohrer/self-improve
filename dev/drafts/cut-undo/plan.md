@@ -33,7 +33,9 @@
 - **The third form, on GitHub's machines,** run 52001431067, seed 36494, on `a16e4c12`: all 12 jobs passed, six of the probe and six of the script checks (`test_windows.py` in five parts, `test_si.py` on macOS). Over one file no stop left a half, in bash on Windows, macOS and Linux and in PowerShell 5.1 and 7. Over three topics every stop was finished by the next command. One line took 1.02 to 1.08 times as long, 60 lines 0.68 to 0.85 times. The version before could not finish 6 to 12 of 12 stops over three topics.
 - **Thinner in PowerShell:** a stop between two files was hit 9 times of 48 with PowerShell 7 on Linux, 2 of 48 with 5.1 and not once with 7 on Windows. A plain undo had something to finish 5 times, once, and not once. There the new checks in `test_windows.py` show it, which lay the files out as such a stop leaves them. So the probe now forces such stops on Windows: another program holds the second file open, the undo tries it again and again, and is killed meanwhile.
 
-TRIAL364E: the trial of this form on GitHub comes here.
+- **The form of this plan, on GitHub's machines,** run 52009576580, seed 36495, on `a16e4c12`: 11 of 12 jobs passed: the probe in bash on macOS and Linux, in PowerShell 5.1 and 7 on Windows and in 7 on Linux, and all six script checks. In each PowerShell on Windows 12 undos were stopped between two files, and 12 and 14 left a half on the disk; the next undo finished each. One line took 1.03 to 1.07 times as long, 60 lines 0.75 to 0.86 times. The job with Git Bash broke off by a fault of the probe: a child of the killed program still had the folder open while the probe cleared it. That is repaired, and the probe draws more plain undos in PowerShell, since exactly the 3 asked for were seen there.
+
+TRIAL364F: Git Bash, and PowerShell once more, with the repaired probe.
 
 ## The count
 

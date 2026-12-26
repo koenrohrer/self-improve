@@ -66,7 +66,7 @@ class World:
                 if (self.mark() != old) if seen == "b" else (self.c / "self-improve/undo.0").exists() or (self.c / "self-improve/undo.to").exists(): break
             except OSError: break      # just being replaced
         time.sleep(after)
-        if NT: subprocess.run(["taskkill", "/F", "/T", "/PID", str(p.pid)], capture_output=True)
+        if NT: subprocess.run(["taskkill", "/F", "/T", "/PID", str(p.pid)], capture_output=True); PS or time.sleep(.3)      # taskkill can miss a child that Git Bash was just starting; it ends by itself
         else:
             try: os.killpg(p.pid, 9)
             except (ProcessLookupError, PermissionError): pass      # it had ended by itself: macOS says "not permitted" then
@@ -85,7 +85,15 @@ class World:
     def hist(self): f = self.c / "self-improve/history.md"; return f.read_bytes() if f.exists() else b""
     def all(self): return {f.relative_to(self.now).as_posix(): f.read_bytes() for f in sorted(self.now.rglob("*")) if f.is_file() and ".git/" not in f.as_posix() and "/.cache/" not in f.as_posix() and "/AppData/" not in f.as_posix()}      # but for what PowerShell 7 keeps for itself
     def keep(self, name): shutil.rmtree(self.t / name, True); shutil.copytree(self.now, self.t / name, symlinks=True)
-    def back(self, name): shutil.rmtree(self.now); shutil.copytree(self.t / name, self.now, symlinks=True)
+    def back(self, name):
+        for i in range(40):      # on Windows a child of a killed Git Bash can have the folder open for a moment longer
+            try: shutil.rmtree(self.now); break
+            except FileNotFoundError:
+                if not self.now.exists(): break
+            except OSError:
+                if not NT or i == 39: raise
+            time.sleep(.25)
+        shutil.copytree(self.t / name, self.now, symlinks=True)
 
 def series(seed):
     r = random.Random(f"series {seed}"); w = World(f"s{seed}", r); C = collections.Counter(); bad = []
@@ -155,7 +163,7 @@ def several(seed):      # one number, three topics; the last two files go away w
     for how, at in stops:
         w.back("start"); w.kill("v", at, "undo", want, seen="v" if how == "writing" else None) if how != "cut" else said.append(w.si("c", "undo", want, cut=at)); w.free(); n = w.notes(); through = "Undone: " in said[-1] if how == "cut" else w.hist() == done[1] and not (w.c / "self-improve/undo.to").exists(); C["several topics, stopped"] += 1; C["several topics, half on the disk"] += n not in (was, done[0])
         k = r.random()
-        if k < .35 and not through:      # undo without a number, when the reply had not come yet: it is done or finished, and the older note stays, named or not
+        if k < (.6 if PS else .35) and not through:      # undo without a number, when the reply had not come yet: it is done or finished, and the older note stays, named or not
             o = w.si("v", "undo"); C["several topics, plain undo next"] += 1; C["several topics, plain undo finished it"] += "cut short before" in o
             if (w.notes(), w.hist()) != done or "Undone: " not in o or "OLD stands" in o: bad.append(("4 plain undo", seed, how, at, o, w.notes() == done[0]))
         elif k < .75:      # the same undo again ends as one that was not stopped, and the undo of it gives all back
@@ -170,7 +178,7 @@ def several(seed):      # one number, three topics; the last two files go away w
         for i in range(6):
             w.back("start")
             with Held(w, w.c / "rules/dd.md"): w.kill("v", .1 + 1.2 * r.random(), "undo", want, seen="b")
-            n = w.notes(); C["several topics, half on the disk"] += n not in (was, done[0]); o = w.si("v", "undo", *((want,) if i % 2 else ())); C["several topics, stopped between two files"] += 1
+            n = w.notes(); C["several topics, half on the disk"] += n not in (was, done[0]); o = w.si("v", "undo", *((want,) if i % 2 else ())); C["several topics, stopped between two files"] += 1; C["several topics, plain undo next"] += i % 2 == 0
             if (w.notes(), w.hist()) != done or "OLD stands" in o: bad.append(("4 between two files", seed, i, o))
     if NT or not PS:
         for name in ["ee.md", "dd.md", next(k for k in was if k not in ("dd.md", "ee.md") and was[k] != done[0].get(k))]:
