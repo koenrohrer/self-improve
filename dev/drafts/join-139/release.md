@@ -1,6 +1,6 @@
 # Draft of the changelog for 0.2.139, and what else the release changes
 
-Written on 2026-12-26. 326, 341, 344, 345, 349, 354, 355 and 356 have passed; row 107 is a small repair without a count, and so is the one between 344 and 345. `<350>` marks what waits for that experiment: if it does not pass, there is no release yet. 348 gets a section of its own if it has passed by then. 357 will not be in this version.
+Written on 2026-12-26. 326, 341, 344, 345, 349, 354, 355, 356 and 358 have passed; row 107 is a small repair without a count, and so is the one between 344 and 345. `<350>` marks what waits for that experiment: if it does not pass, there is no release yet. 348 gets a section of its own if it has passed by then. 357 will not be in this version.
 
 ## 0.2.139
 <350: the opening line. It closes a gap in the sandbox of 0.2.138, so it comes first.>
@@ -13,6 +13,7 @@ Written on 2026-12-26. 326, 341, 344, 345, 349, 354, 355 and 356 have passed; ro
 - The search on the notes page shows the nearest notes when none has all of your words.
 - The check for secrets takes about half the time on long text full of quotes.
 - The secret guard stops more passwords in round brackets.
+- Edits copied from the notes page are only applied when you send them yourself, not when they arrive from another session, a channel or inside any other tag.
 - On Linux and macOS a save right after a one-shot session (`claude -p`) is hardly ever refused any more.
 - The plugin's log no longer says that a new skill was tried when it was not.
 
@@ -62,6 +63,13 @@ Written on 2026-12-26. 326, 341, 344, 345, 349, 354, 355 and 356 have passed; ro
 - **The evidence.** Experiment 349, on Windows with and without Git Bash, macOS and Linux, with made-up values: 1,430 of 1,440 stopped, 120 before. No harmless text was refused that passed before, of 1,440 remarks, 1,200 ids and 27,756 lines of this repo. None of 3,795 secrets that were stopped before gets through. A note takes at most 0.35 ms longer.
 - **What stays.** `password (x)` without a sign, a bracket behind a dash or in bold letters, and a key of hex signs with words beside it still pass. Texts in other languages than English were not tried.
 
+### Edits from the notes page only count when you send them
+- **What was wrong.** Edits you copy from the notes page carry a key and are applied at once, as your own answer. They were taken from any message with that key, whoever sent it.
+- **Now** they are applied only from a message of your own. When they stand inside a tag, such as the message of another session or a channel, nothing is changed and Claude is told to say so.
+- **The evidence.** Experiment 358, by script on Windows with Git Bash, macOS and Linux: 0 of 900 messages from someone else were applied, all 900 before, and 738 of 738 from the user. An ordinary request takes at most 0.4 ms longer.
+- **What stays.** The check goes by the tags: a message that another program sends without any looks like yours. Your own edits inside a tag are refused too, also in a thread of a claude.ai project, where your words arrive inside such tags. Paste them into Claude Code itself.
+- **Not tested:** nobody has tried it in a real session, or with a real message from another session.
+
 ### A save right after a one-shot session
 - **What was wrong.** When `claude -p` ends, Claude Code stops the plugin's work at the end of the turn. If the plugin was writing just then, its lock stayed, and a save in the next minute was refused: "another session is writing notes and did not finish".
 - **Now** the lock goes with the program, and only the program that took a lock gives it back.
@@ -74,13 +82,13 @@ Written on 2026-12-26. 326, 341, 344, 345, 349, 354, 355 and 356 have passed; ro
 - **Now** the log says "not tried" and why. The same holds when no copy could be made. Old lines in the log stay as they are.
 - **The evidence.** A repair without an experiment of its own. Two script checks in bash and four in PowerShell fail without it. The scripted test week with 0.2.138 found the fault (experiment 343).
 
-Script checks: <1600 with 355, 349 and 356, on GitHub's Ubuntu in run 51952153106; count again if 350 comes in>.
+Script checks: <1600 with 355, 349 and 356, on GitHub's Ubuntu in run 51952153106; 1601 with 358, in the run of its count, 51969707041; count again with 350>.
 
 ## What else the release commit changes
 
-- **Done on this branch already:** `docs/limits.md` for 341, 344, 345, 349, 354, 355 and 356, `docs/reference.md` for 345, rows 68, 74, 87, 88, 94, 103, 105, 107 and 110 of `dev/IMPROVEMENTS.md` as "waits for the version after 0.2.138", which become done with 0.2.139. Rows 102 and 109 stay "told, not repaired".
+- **Done on this branch already:** `docs/limits.md` for 341, 344, 345, 349, 354, 355, 356 and 358, `docs/reference.md` for 345, rows 67, 68, 74, 87, 88, 94, 103, 105 and 110 of `dev/IMPROVEMENTS.md` as "waits for the version after 0.2.138", which become done with 0.2.139. Row 107 says so already. Rows 102 and 109 stay "told, not repaired".
 - **Under `plugin/`, in no counted patch,** to be named in the release: the words on the nearest notes in `skills/notes-page/SKILL.md`, the comment on subagents in `hooks/lib/rules.sh`, row 107 in `hooks/lib/try.sh` and `hooks/win/try.ps1`, and the repair between 344 and 345 in `hooks/lib/note.sh` and `hooks/win/si.ps1`.
-- **`evals/data/results.json`:** E326, E341, E344, E345, E349, E354, E355, E356 (and 329 and 332, which failed) and `<350>`. Then `evals/build.py` and the README's pictures, where matplotlib and fonttools are there.
+- **`evals/data/results.json`:** E326, E341, E344, E345, E349, E354, E355, E356, E358 (and 329 and 332, which failed) and `<350>`. Then `evals/build.py` and the README's pictures, where matplotlib and fonttools are there.
 - **`dev/SCOREBOARD.md`:** 341, first words 53 of 60, with the 43 and 10 of 60 beside it.
-- **`dev/HANDOFF.md`, `dev/ROADMAP.md`, `evals/analysis/README.md`:** the lines that say "the next version" about 326, 341, 344, 345, 349, 354, 355 and 356.
-- **Drafts** of the released experiments, `slow-checks`, `notes-page-nearest`, `worktree-agents`, `worktree-second`, `config-dir`, `front-matter`, `agents-said`, `round-349` and `lock-left`, move to `evals/analysis/experiments/` with their records. 347 was not run and stays a draft.
+- **`dev/HANDOFF.md`, `dev/ROADMAP.md`, `evals/analysis/README.md`:** the lines that say "the next version" about 326, 341, 344, 345, 349, 354, 355, 356 and 358.
+- **Drafts** of the released experiments, `slow-checks`, `notes-page-nearest`, `worktree-agents`, `worktree-second`, `config-dir`, `front-matter`, `agents-said`, `round-349`, `lock-left` and `page-own`, move to `evals/analysis/experiments/` with their records. 347 was not run and stays a draft.
