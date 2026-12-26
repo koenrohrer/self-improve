@@ -53,6 +53,8 @@ class Home:
         f = self.path(topic + ".md") or self.c / "rules" / (topic + ".md"); f.parent.mkdir(parents=True, exist_ok=True); f.write_bytes((text.replace("\n", "\r\n") if form == "crlf" else text).encode())
     def conflicts(self, text): return [l.split("both kept: ")[1] for l in text.split("\n") if l.startswith("Conflict, both kept: ")]
 
+def named(h): return {(l.split(': "')[0], frozenset(re.findall(r'(?:: |\| )"(.*?)"(?= \||$)', l))) for l in h.conflicts(h.said)}      # the conflicts a computer names; which of the versions comes first may differ between two
+
 def pair(root, how, a=("2026-12-08",), b=("2026-12-08",), init=True):
     """Two computers and what lies between them -> (a, b, carry). carry() is the service that brings a folder's files to its other copy."""
     A, B = Home(root, "a", *a), Home(root, "b", *b); root = Path(root); carry = lambda *x: None
@@ -175,7 +177,7 @@ def series(seed, plugin=PLUGIN):
             bring("a", "b"); log.append(f"sync {n}"); bad = sync(n)
             if bad: return f"seed {seed} {how}, at the end: {bad}\n" + "\n".join(log), C
         if not same(a, b): return f"seed {seed} {how}: not the same at the end: {a.lines()} {b.lines()}", C
-        if set(a.conflicts(a.said)) != set(b.conflicts(b.said)): return f"seed {seed} {how}: not the same conflicts: {a.said} {b.said}", C
+        if named(a) != named(b): return f"seed {seed} {how}: not the same conflicts: {a.said} {b.said}", C
         return "", C
     finally: shutil.rmtree(root, ignore_errors=True)
 
