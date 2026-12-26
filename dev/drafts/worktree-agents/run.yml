@@ -1,0 +1,41 @@
+name: experiment 332      # the deciding run, once: this file goes to .github/workflows/ on that branch for one push. BASE: the joined 0.2.138; b is BASE, r is BASE with the counted patch of 328, and what runs as v has to be r with variant.patch and nothing else
+on:
+  push:
+    branches: ["koen/project-thread-9hm9ru"]
+env: {PYTHONUTF8: "1", BASE: "ffead965"}
+defaults: {run: {shell: bash}}
+jobs:
+  app:      # the real Claude Code, with a stand-in for the model's server; nothing is logged in
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2025, macos-15, ubuntu-24.04]
+        seed: [33201, 33202]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    steps: &steps
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
+      - run: |
+          git config core.autocrlf false; git config core.eol lf      # else Windows writes other line ends into some of the files, and the patch does not
+          for d in b r e; do mkdir $d; git archive "$BASE" plugin | tar -x -C $d; done
+          for d in r e; do git show HEAD:dev/drafts/lost-notes/variant.patch | (cd $d && patch -s -p1); done
+          git show HEAD:dev/drafts/worktree-agents/variant.patch | (cd e && patch -s -p1)
+          mkdir v; git archive HEAD plugin | tar -x -C v; diff -r e/plugin v/plugin
+      - if: matrix.seed < 33210
+        run: npm install -g @anthropic-ai/claude-code@2.1.358 && claude --version
+      - if: matrix.seed < 33210
+        run: python3 dev/drafts/worktree-agents/probe.py b/plugin r/plugin v/plugin
+        env: {SEED: "${{ matrix.seed }}"}
+      - if: matrix.seed >= 33210
+        run: python3 dev/drafts/lost-notes/probe.py b/plugin v/plugin
+        env: {SEED: "${{ matrix.seed }}"}
+  rest:      # nothing else of 328 changes: its own probe, as it was counted, with new seeds
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2025, macos-15, ubuntu-24.04]
+        seed: [33211, 33212, 33213]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    steps: *steps
