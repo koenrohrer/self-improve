@@ -44,6 +44,9 @@ with the same seed; nothing else is repeated.
 - Run 51879336876 on Windows, seeds 21 and 22, with `d69d4447` and the old condition 2: every condition held in all three shells.
 - Run 51880750044 on Windows, seed 25, with `fa59ff3c`, `without-worktrees.patch` and this probe: every condition held in all three shells, and every line taken out on purpose was found.
 - On Linux here with `fa59ff3c`, seed 24, 16 series: every condition held; 515 lines taken out on purpose, 515 found.
+- One correction before the count, for condition 9. With seed 31001 a series of two computers was called wrong, in r and in v alike: both computers held the same notes and named the same conflict, but not the same version of it first.
+  `test_sync.py` compared the two lines as text at the end of a series; at every other step it already leaves the order out. Now it does so at the end too (`named`). Another version, another topic or a missing conflict is still found.
+  After it that seed and 110 others were in order on Linux, with v.
 
 ## Not tested
 
