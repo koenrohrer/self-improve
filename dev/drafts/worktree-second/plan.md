@@ -66,6 +66,46 @@ It passes when all of these hold for every system, shell and seed.
 - If 3 or 11 fails and all others hold, the count says nothing: the change is not released by it, and not dropped by it either. What then happens is asked before anything runs again.
 - It is judged once. A job that GitHub ends for a reason of its own is run again with the same seed; nothing else is repeated.
 
+## Result, 2026-12-26: passed
+
+Runs 51904021453 (the count, 24 of 24 jobs) and 51904021441 (the script checks, 18 of 18), both on d758c024. Conditions 1 to 11 were judged once and no job of theirs was run again; **condition 12 was judged in two steps**, see below. Every condition and every single pair is in `count.txt`; the log of a job on GitHub has the rest.
+
+- **No line lost.** In 330 random series the change lost none and moved none without a word. 0.2.138 without the repairs of 328 lost some in every shell: in all 240 series on macOS and Linux, all 30 in Git Bash, 25 of 30 in PowerShell 5.1 and 23 of
+  30 in PowerShell 7.
+- **Rules and notes in the real Claude Code** (2.1.358, with a stand-in for the model): conditions 1 to 9 held in every shell, with both seeds.
+- **The time of a sync** (condition 10, at most 1.10), and the check of the measurement (condition 11), as medians for the three seeds:
+
+| | Windows | macOS | Linux |
+|---|---|---|---|
+| the change against the version without it | 1.005, 1.021, 1.008 | 1.011, 0.982, 0.994 | 1.010, 1.004, 1.001 |
+| the change against itself | 0.999, 0.996, 0.993 | 0.981, 1.000, 1.009 | 1.006, 1.001, 0.994 |
+| the change, 20% slower on purpose, against itself | 1.163, 1.163, 1.156 | not run | 1.169, 1.173, 1.170 |
+
+- The time of a save, removal or undo: 0.979 to 1.011.
+
+**Condition 12 was completed after the count.** The `dev/test_windows.py` on the branch came from an older state than 0.2.138 and lacked two things that main's has: the check for row 101 (ask mode, a command that runs in the notes' folder and
+names only `rules/...`), and in the random series of "both" the corrections into words that the file has already. So the PowerShell checks beside the count asked less than they had to. This was noticed after the result was written, while
+the next change was being prepared, not by the count. Both were put back, `plugin/` stayed byte for byte that of d758c024, and `test_windows.py` ran once more, whole and once, in PowerShell 5.1 and 7:
+
+| Part | Run | Result |
+|---|---|---|
+| both 5.1, both 7 | 51909411121, on 4f27ffa8 | 832 of 832 each |
+| alone 5.1, alone 7 | 51909411121, on 4f27ffa8 | 570 of 570 each |
+| locks | 51909453395, on 1207a4d7 | 11 of 11 |
+
+No other test file was behind: against main, only `test_si.py` and `test_windows.py` were changed. Three lines of main are altered there, all on purpose. In each file the list of repos for a first note got cases with an empty `CLAUDE.md`, and
+keeps all of main's; the name of a count in `test_windows.py` says 7 where it said 4. `../worktree-agents/checks.patch` had the same fault, and is the corrected one now.
+
+**Judged a second time** on 2026-12-26 by the session that joins, from the logs of both runs: the same result, passed.
+
+- What was counted is 0.2.138 with `variant.patch` and nothing else under `plugin/`; the job and the scripts are those of the plan.
+- The medians of the sync times were counted again from the single times in the log, which have one decimal. They agree to 0.01: every version against itself lies between 0.980 and 1.009, and the one that is slower on purpose between 1.156 and 1.179, past 1.10 in 6 of 6 jobs. Single series vary far more, from 0.77 to 1.49 for the same version on macOS, so only the median says something.
+- 330 series: 40 in each of six jobs on macOS and Linux, 10 for each of three shells in each of three jobs on Windows. No line was lost in any with the change.
+- Condition 12 may be completed this way, and the count is not void: conditions 1 to 11 do not use `test_windows.py`, the gap was found by comparing files and not because of a result, and the checks ran once and whole on the same `plugin/`. `checks.patch` gives exactly the two test files that ran, and no other line of main's is missing in them.
+
+This is the second attempt at what failed in 332, which stays recorded as failed. What was changed in between is the way a sync is timed, not the change, and not the limit. The change can go into the version after 0.2.138; its patches are
+`../worktree-agents/variant.patch` and `checks.patch`. They were counted on 0.2.138, so on a later join the script checks have to run again.
+
 ## Not tested
 
 What the plan of 332 names: an interactive session, whether Claude Code removes a clean worktree at exit, what a model makes of the new sentence, other versions of Claude Code, and a user's own Windows computer. Row 102 stays open.
