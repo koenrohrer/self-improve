@@ -218,7 +218,7 @@ function Test-Typed([string]$v, [bool]$word) {
   if ($RWordNumber.IsMatch($v)) { return $word -or $RLettersEnd.IsMatch($v) }
   return -not $RAllPlain.IsMatch($v)
 }
-$SP = "(^|[^A-Za-z0-9_-])(passw(or)?d|passphrase)$QU*"; $SW = "($BL+[(]?[A-Za-z0-9][A-Za-z0-9'-]{0,19}[)]?)"; $SV = '([^ \t\n\r\f\v"''`*]{6,})'
+$SP = "(^|[^A-Za-z0-9_-])(passw(or)?d|passphrase)$QU*"; $SW = "($BL+[(]?[A-Za-z0-9][A-Za-z0-9'-]{0,19}[),]?)"; $SV = '([^ \t\n\r\f\v"''`*]{6,})'
 $RSaidElse = Rx '(^|[^A-Za-z])(ids?|uuid|guid|hash|checksum|digest|commit|ticket|issue|build|version|policy|rule|manager|vault|store|length|type|name|algorithm|provider|expiry|rotation|field|hint|link|url|path|file|column|variable|line|title|subject|heading|chapter|section|screen|page|dialog|button|message|mail|flow|form|view|route|tests?|api|step|errors?|rate|time|modal|menu|matrix|policie)(s|es)?([^A-Za-z]|\z)' -i
 $RSaidMore = Rx '(^|[^A-Za-z])(banner|footer|header|logo|icon|background|wallpaper|theme|design|layout|widget|popup|bug|fix|story|epic|task|audit|review|workshop|training|course|lesson|talk|meeting|campaign|contest|quiz|poster|flyer|leaflet|event|report|statistic|stats|article|guide|manual|tutorial|video|module|plugin|library|package|generator|checker|standard|guideline|change|encryption|hashing|storage|strength|meter|prompt|reset|history|sync|help|hotline|desk|box|tool|job|newsletter|survey|month|tip|idea|agenda|summary|advice|changelog)(s|es)?([^A-Za-z]|\z)' -i
 $RSaidFill = Rx "^($BL+(was|is|has|have|had|been|get|got|gets|gotten|just|now|again|temporarily|finally|already|recently|also|currently|actually|then|today|once|only|simply|still|inside|should|will|must|be|to))*$BL*-?\z" -i
@@ -228,7 +228,7 @@ $RSaidAsk = Rx 'passw|passphrase' -i
 $RSaid = @(      # what the line has to hold, the pattern, the group with the words, the group with the value, when a word with a number at its end counts: 'word', 'bare' (no other thing is named between) or never
   @((Rx "(to|reads)$BL" -i), (Rx "$SP($SW{0,8})$BL+((changed|set|reset|updated|switched)($BL+(back|again|today|yesterday|from($BL+[A-Za-z0-9'-]+){1,3}),?)?$BL+to|reads)$BL+$QU*$SV" -i), 4, 11, 'bare'),
   @((Rx '\['), (Rx "$SP($BL+is)?$BL*\[$QU*([^\]\[ \t\n\r\f\v""'``*]{6,})$QU*\]([^(]|\z)" -i), 4, 5, ''),
-  @((Rx "($BL(is|was|be|as)|t's)$BL" -i), (Rx "(^|[ \t\n\r\f\v""'``*(])$SV$QU*($BL+-)?$BL+(is|was|will$BL+be|as|that's|that$BL+is)$BL+((now|still|again|currently|also|just|always|actually)$BL+)?(the|our|my|a|your)($SW{0,3})$BL+(passw(or)?d|passphrase)($BL+(for|of|on|to|in|at|there|now|since|and|until|you|we|i|he|she|they|it|that|which|if|when|till|by|but|so|because|as|only|instead|too|here|from|with|after|again|today|this)([^A-Za-z]|\z)|[^A-Za-z0-9_ \t-]|$BL*\z)" -i), 8, 2, 'word'))
+  @((Rx "($BL(is|was|became|be|as)|t's)$BL" -i), (Rx "(^|[ \t\n\r\f\v""'``*(])$SV$QU*($BL+-)?$BL+(is|was|became|will$BL+be|as|that's|that$BL+is)$BL+((now|still|again|currently|also|just|always|actually)$BL+)?(the|our|my|a|your)($SW{0,3})$BL+(passw(or)?d|passphrase)($BL+(for|of|on|to|in|at|there|now|since|and|until|you|we|i|he|she|they|it|that|which|if|when|till|by|but|so|because|as|only|instead|too|here|from|with|after|again|today|this)([^A-Za-z]|\z)|[^A-Za-z0-9_ \t-]|$BL*\z)" -i), 8, 2, 'word'))
 function Find-Said([string]$line) {      # does the line tell a password?
   foreach ($s in $RSaid) {
     if (-not $s[0].IsMatch($line)) { continue }

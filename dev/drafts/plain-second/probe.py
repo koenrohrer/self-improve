@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """Five plain ways to tell a password (row 77) and a sixth that v leaves out, and harmless texts that look like them: what do two versions of the guard say?  probe.py <plugin r> <plugin v>, from the top of the repo, with SEED and FORMS
 
-FORMS is a file of sentences beside this one: forms-fourth.json for a trial (the sentences of 351's count, with 174 harmless ones more), forms-count.json for the count. Made-up values only. Prints counts and sentences, no values.
+FORMS is a file of sentences beside this one: forms-trial.json for a trial, forms-count.json for the count. Made-up values only. Prints counts and sentences, no values.
 In bash, and on Windows also in both PowerShells. One line of JSON per part, shell and version."""
 import json, os, random, re, statistics, subprocess, sys, tempfile, time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 NT = os.name == "nt"; BASH = r"C:\Program Files\Git\bin\bash.exe" if NT else "/bin/bash"; HERE = Path(__file__).resolve().parent
-ARMS = {a: Path(sys.argv[i]).resolve() for a, i in (("r", 1), ("v", 2))}; SEED = int(os.environ.get("SEED", "1")); rnd = random.Random(f"357 {SEED}"); FILE = os.environ.get("FORMS", "forms-fourth.json")
+ARMS = {a: Path(sys.argv[i]).resolve() for a, i in (("r", 1), ("v", 2))}; SEED = int(os.environ.get("SEED", "1")); rnd = random.Random(f"357 {SEED}"); FILE = os.environ.get("FORMS", "forms-trial.json")
 HOME = Path(tempfile.mkdtemp(prefix="pln-")); ENV = {**os.environ, "HOME": str(HOME), "USERPROFILE": str(HOME)}; F = json.loads((HERE / FILE).read_text(encoding="utf-8"))
 AN = "abcdefghijkmnopqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789"; HEX = "0123456789abcdef"; WORDS = "falcon river copper meadow winter tulip harbor pixel gravel bamboo lantern walnut saddle pepper anchor".split()
 sys.path.insert(0, "dev"); sys.dont_write_bytecode = True; import test_secret_guard as tg

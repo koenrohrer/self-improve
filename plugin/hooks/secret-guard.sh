@@ -435,7 +435,7 @@ typed_password() { # typed_password VALUE [word]: true when the word that stands
   if [[ $v =~ ^[A-Za-z]*[a-z][A-Za-z]*[0-9]{2,}[A-Za-z]*$ ]]; then [[ -n ${2:-} || $v =~ [0-9][A-Za-z]{3,}$ ]]; return; fi
   [[ ! $v =~ ^([A-Z]{0,2}[a-z]{2,}|[A-Z]{2,}|[0-9]+[A-Za-z]?|[-_.:])+$ ]]
 }
-SAID_P="(^|[^A-Za-z0-9_-])(passw(or)?d|passphrase)$Q*"; SAID_W="([[:blank:]]+[(]?[A-Za-z0-9][A-Za-z0-9'-]{0,19}[)]?)"
+SAID_P="(^|[^A-Za-z0-9_-])(passw(or)?d|passphrase)$Q*"; SAID_W="([[:blank:]]+[(]?[A-Za-z0-9][A-Za-z0-9'-]{0,19}[),]?)"
 # a word that says that the sentence is about something else than the password itself
 SAID_ELSE='(^|[^A-Za-z])(ids?|uuid|guid|hash|checksum|digest|commit|ticket|issue|build|version|policy|rule|manager|vault|store|length|type|name|algorithm|provider|expiry|rotation|field|hint|link|url|path|file|column|variable|line|title|subject|heading|chapter|section|screen|page|dialog|button|message|mail|flow|form|view|route|tests?|api|step|errors?|rate|time|modal|menu|matrix|policie)(s|es)?([^A-Za-z]|$)'
 # the same, but a word that may stand in front of the name ("X is the workshop password"), so it counts only behind it
@@ -450,8 +450,8 @@ said_password() { # said_password LINE: sets KIND when it tells a password in a 
     said "$t" "$re" 4 11 bare && return ;;
   esac
   case $t in *[\"\'\`*DdEe]\[*|*[\"\'\`*DdEeSs[:blank:]][[:blank:]]\[*) re="$SAID_P([[:blank:]]+is)?[[:blank:]]*\\[$Q*([^][[:space:]\"'\`*]{6,})$Q*\\]([^(]|\$)"; said "$t" "$re" 4 5 && return ;; esac
-  case $t in *[[:blank:]][Ii][Ss][[:blank:]]*[Pp][Aa][Ss][Ss][WwPp]*|*[[:blank:]][Ww][Aa][Ss][[:blank:]]*[Pp][Aa][Ss][Ss][WwPp]*|*[[:blank:]][BbAa][EeSs][[:blank:]]*[Pp][Aa][Ss][Ss][WwPp]*|*[Tt]\'[Ss][[:blank:]]*[Pp][Aa][Ss][Ss][WwPp]*)
-    re="(^|[[:space:]\"'\`*(])($NQ{6,})$Q*([[:blank:]]+-)?[[:blank:]]+(is|was|will[[:blank:]]+be|as|that's|that[[:blank:]]+is)[[:blank:]]+((now|still|again|currently|also|just|always|actually)[[:blank:]]+)?(the|our|my|a|your)($SAID_W{0,3})[[:blank:]]+(passw(or)?d|passphrase)([[:blank:]]+(for|of|on|to|in|at|there|now|since|and|until|you|we|i|he|she|they|it|that|which|if|when|till|by|but|so|because|as|only|instead|too|here|from|with|after|again|today|this)([^A-Za-z]|\$)|[^A-Za-z0-9_[:blank:]-]|[[:blank:]]*\$)"
+  case $t in *[[:blank:]][Ii][Ss][[:blank:]]*[Pp][Aa][Ss][Ss][WwPp]*|*[[:blank:]][Ww][Aa][Ss][[:blank:]]*[Pp][Aa][Ss][Ss][WwPp]*|*[[:blank:]][Bb][Ee][Cc][Aa][Mm][Ee][[:blank:]]*[Pp][Aa][Ss][Ss][WwPp]*|*[[:blank:]][BbAa][EeSs][[:blank:]]*[Pp][Aa][Ss][Ss][WwPp]*|*[Tt]\'[Ss][[:blank:]]*[Pp][Aa][Ss][Ss][WwPp]*)
+    re="(^|[[:space:]\"'\`*(])($NQ{6,})$Q*([[:blank:]]+-)?[[:blank:]]+(is|was|became|will[[:blank:]]+be|as|that's|that[[:blank:]]+is)[[:blank:]]+((now|still|again|currently|also|just|always|actually)[[:blank:]]+)?(the|our|my|a|your)($SAID_W{0,3})[[:blank:]]+(passw(or)?d|passphrase)([[:blank:]]+(for|of|on|to|in|at|there|now|since|and|until|you|we|i|he|she|they|it|that|which|if|when|till|by|but|so|because|as|only|instead|too|here|from|with|after|again|today|this)([^A-Za-z]|\$)|[^A-Za-z0-9_[:blank:]-]|[[:blank:]]*\$)"
     said "$t" "$re" 8 2 word && return ;;
   esac
 }
