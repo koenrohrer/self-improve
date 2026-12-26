@@ -66,3 +66,20 @@ A message that begins with `<my-card>` or the like and does not close it, one th
 ## Not tested
 
 A real session, and a real message of another session or a channel: the forms of the app are those of experiments 278, 289 and 299. A message that another program sends without any tag looks like the user's own, and is taken for it. Edits behind more than 4,000 signs of other text are not found at all, with r and v alike (row 113).
+
+## Result, 2026-12-26: passed
+
+Counted once and judged once, from the tree of the count, commit `f16890a5` ([run](https://github.com/koenrohrer/self-improve/actions/runs/51969707041)). No job was run again. The lines of the judge are in `count.txt`.
+
+| Condition | Held | Result |
+|---|---|---|
+| 1. Someone else, forms of the app and of relays | yes | 0 of 360 applied (today all 360) |
+| 2. The user, forms of the app | yes | 198 of 198 |
+| 3. Someone else, new messages, at most 5% | yes | 0 of 540 applied (today all 540) |
+| 4. The user, new messages, at least 95% | yes | 540 of 540 |
+| 5. Time | yes | a request at most 0.01 ms more on Linux and the Mac (limit 1) and 0.4 on Windows (limit 5); edits at most 2.2 (limit 10) and 26 (limit 40); behind 100 tags at most 35 (limit 100) and 32 (limit 300) |
+| 6. All jobs of the checks | yes | 65 of 66, `page` among them; `docs` over the number of checks in the changelog alone (says 1552, ran 1601) |
+
+**Read by the session that joins,** before the count, with 65 kinds of message in bash 3.2: nothing was applied from someone else inside a tag, in 31 kinds. Without an enclosing tag 5 kinds are applied, as said under "Not tested". Of 29 kinds from the user 25 were applied every time. Three of the other four stand under "Accepted"; **the fourth is new and rare:** a selected piece of code with an open `<div>` before the edits, and a `</div>` in the user's words behind them. Claude says that they were not applied.
+
+The change can go into the next version: `variant.patch` for the plugin and its checks, `limits.patch` for `docs/limits.md`. For the changelog: "Edits copied from the notes page are only applied when you send them yourself, not when they arrive from another session, a channel or inside any other tag."
