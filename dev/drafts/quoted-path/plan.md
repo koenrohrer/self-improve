@@ -9,7 +9,7 @@ In ask mode a shell command that would lose a line the user told is refused. `ec
 
 ## The change
 
-- `own_into` (bash) and `Own-Into` (PowerShell), asked only about a `CLAUDE.local.md` and only when the old check has let a command through. So nothing that was refused can pass, and commands on other files are not touched.
+- `own_into` (bash, with the first look in `own_near`) and `Own-Into` (PowerShell), asked only about a `CLAUDE.local.md` and only when the old check has let a command through. So nothing that was refused can pass, and commands on other files are not touched.
 - First a quick look: is there a `>` with such a path behind it at all? Nearly every command ends here.
 - If there is, the command is walked through as the shell reads it, to see whether that `>` stands in a text, a comment or a here-document. Then it is no write. In `$( )`, `bash -c "..."`, `eval`, `Invoke-Expression`, or a here-document that a shell reads, it is one.
 - The walk is made once for each command and its answer kept, however many `CLAUDE.local.md` are watched: three in a subfolder of a worktree.
@@ -48,7 +48,23 @@ After that the quick look was rewritten and the walk in PowerShell got a limit i
 - PowerShell 5.1 did not finish in the earlier trials because of the probe, not the change: it gave each made-up home its own list of modules, and 5.1 makes that anew for 18 s at each start.
 
 **The second reading** (the release thread, on a Mac) found two faults in a04dccc5, which these trials had not seen. The walk ran once for each file: 38 KB of quotes took 2.9 s in the repo and 8.1 s in a subfolder of a worktree, and with 76 KB from there a harmless command was refused, because the time ran out.
-And a document behind `<<-` was not followed: one that only shows such a command was refused, and a real write behind one was missed. Both are repaired, in the probe and in the script checks. TRIALNEW
+And a document behind `<<-` was not followed: one that only shows such a command was refused, and a real write behind one was missed. Both are repaired, in the probe and in the script checks.
+
+The trials after that ran on plain 0.2.139 (f7298718), with fresh seeds:
+
+- **52007782914** (17be2ab5; seeds 36401, 36411, 36421): every write refused, no harmless one newly refused, but **one of the 8 time jobs was over the limit**: in Git Bash with the PowerShell tool, `cat` of the file into another one took 15 ms more, of 111. The check started a subshell there only to find that no such path is behind the `>`. That first look is now made without one.
+- **52008848124** (222da3a1, the code of this plan; seeds 36501, 36511, 36521): all 16 jobs held.
+
+| 52008848124 | Writes refused, without the change and with it | Harmless ones newly refused |
+|---|---|---|
+| Linux, check in bash, Bash and PowerShell tool | 61 and 400 of 400; 41 and 150 of 150 | 0 of 400; 0 of 150 |
+| macOS, the same | 52 and 400 of 400; 29 and 100 of 100 | 0 of 400; 0 of 100 |
+| Windows, Git Bash, the same | 30 and 200 of 200; 32 and 100 of 100 | 0 of 200; 0 of 100 |
+| Windows, PowerShell 7 and 5.1 | 37 and 100 of 100; 35 and 100 of 100 | 0 of 100; 0 of 100 |
+
+- Time: an ordinary command, or one that reads the file, at most 1 ms more in bash and 10 ms in PowerShell (of 671). The longest answer to 40 KB of quotes with such a write in a text took 4.8 s, on a Mac, and 4.7 s from the subfolder of a worktree.
+- A command that has the path behind a `>` still starts the subshell, about 15 ms in Git Bash.
+- Script checks on 222da3a1: 65 of 66 jobs passed (run 52008846431). The one that failed is the number of checks in the changelog: it says 1605, and 1610 ran and passed.
 
 Two of my own mistakes on the way: the check hung on every command with a here-document that shows such a write (found by the first local run), and the probe sent letters such as é in another spelling than Claude Code.
 
