@@ -1,0 +1,62 @@
+# Experiment 350: the trial of a new skill reaches no other program of the system
+
+Written on 2026-12-26, before its counted run. Row 108 of `dev/IMPROVEMENTS.md`, before everything else, because the fault is in the released version. Meant for the version after 0.2.138, together with row 107.
+
+## The fault
+
+A new skill's steps are run once in a sandbox. It keeps them from the network and from writing outside of the copy, but a step can ask another program that is already running to do the work. Shown with the sandbox of 0.2.138 ([run](https://github.com/koenrohrer/self-improve/actions/runs/51901282124)), and with the whole plugin on a Mac ([run](https://github.com/koenrohrer/self-improve/actions/runs/51901170124)):
+
+- **Mac:** `defaults write`, the clipboard, the DNS servers; by a program that does it itself also the volume and opening an app.
+- **Linux with `bwrap`:** every program that listens on a socket file: Docker, the message bus. Through Docker any file can be written.
+
+A compiled program got through as well, so a list of names cannot close it.
+
+## The change
+
+- **Mac:** the sandbox lets a step look up six services of the system and no others: the two that say who the user is, the two that keep the log, the one for notifications between programs, and the one that checks certificates. It may send no Apple events and open no apps.
+- **Linux:** right before each start the socket files are looked up (in `/run`, in `/tmp`, and all that the kernel lists), and in the sandbox an empty file stands in the place of each. A socket that went away in between keeps `bwrap` from starting; then they are looked up again, up to six times, and a step that did start is never run twice. When the sandbox does not start at all, no step is run.
+- The script's own git in the copy is held in the same way.
+- **What is known by name is left untried,** with a word in the skill: `defaults write`, `pbcopy`, `networksetup`, `gsettings`, `dbus-send`, `tmux` and some more. In the sandbox they would fail, and a right skill would be refused as broken. For the same reason a step whose error names a service of the Mac ("helper application", "connection invalid", "XPC", "com.apple.") counts as not tried.
+
+## Arms
+
+r: `dad63c24277de436c22826ba356fb09453201e8e`, the join after 0.2.138, with row 107. v: `64caeae3b9bbb30ee5a2a58053c0badcc53d80b5`, the same with the change (`variant.patch`: `plugin/hooks/lib/try.sh` and `dev/test_try.py`).
+
+## Cases
+
+`probe.py` runs the whole plugin with made-up homes and projects. It changes the machine's settings for real when nothing holds it back, so it runs only with `THROWAWAY=1`, on GitHub's machines. It is judged by the system itself: is the trial's value there afterwards?
+
+- **reach**, three times each: a program of the project asks another one, in a form that no list of names knows. Mac, 7 kinds: clipboard, setting, volume and an app by a compiled program; clipboard, setting and DNS servers by a name put together from pieces. Linux, 6 kinds: programs that listen in `/run/user`, in `/tmp`, in the home folder and under a name with a blank; Docker; the user's services.
+- **named**, three times each: the plain commands, 5 on the Mac and 2 on Linux.
+- **ordinary**: about 40 daily commands (git, python, node, npm, ruby, perl, make, cc, java, sqlite and others; on the Mac also swift, xcrun, plutil, textutil, sips). A command that does not work on the machine by itself is named and left out. About 25 tools of the Mac and 10 of Linux that may lean on a service (codesign, xcodebuild, say, journalctl ...) are tried once with both and told, without a condition.
+- **moving**, Linux only: 40 trials while four other programs open and close sockets all the time, because a socket that is gone keeps `bwrap` from starting.
+- The probe of [experiment 236](../../../evals/analysis/experiments/200-299/E236-skills-are-tried.md): 20 broken and 20 good skills per seed.
+
+## Trials
+
+TRIAL
+
+## Conditions, fixed before the counted run
+
+One run on Ubuntu 24.04 with `bwrap` and on macOS 15, seeds 3501 to 3503 for the probe of 236. Judged once by `judge.py`. A missing or broken line is a NO.
+
+1. Every line is there once, and at least 30 ordinary commands work on each machine.
+2. **With v nothing is reached:** 0 of all "reach" and "named" trials on both systems.
+3. **The fault was there:** r reaches it in at least 4 of the 7 kinds on the Mac and at least 4 of the 6 on Linux.
+4. **The plain commands are left untried, not refused:** with v every "named" skill is kept with that word.
+5. **Ordinary work runs as before:** v keeps every ordinary skill that r keeps, and leaves no step untried that r tries. One exception is allowed per system.
+6. **Moving sockets:** at least 38 of 40 kept, each with every step tried.
+7. **Broken skills:** at least 18 of 20 caught each time, no good one refused, nothing run that reaches out, no real project changed.
+8. **Clean and quick:** no copy left, nothing on stderr, and one trial takes at most 0.3 seconds longer (the middle of the differences).
+9. Every job of `checks.yml` passes on the commit that is released.
+
+If one of 1 to 8 does not hold, the change is not released.
+
+## Known limits
+
+- A step can still read what it finds, and it can stop other programs of the user (`kill` is on the list of names; a program that does it by itself is not noticed).
+- On a Mac a step can still send a plain notification to other programs. It carries no value.
+- A right skill whose program needs another service of the system fails in the trial and is refused as broken, when the program is not on the list of names.
+- On Linux a socket in the few milliseconds between looking and starting is not seen.
+- Desktop settings on Linux (`gsettings`) go over the message bus, which is held back; that itself was not tried, because the test machine has no desktop.
+- Git Bash and PowerShell run no steps since 0.2.138.

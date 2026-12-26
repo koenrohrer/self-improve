@@ -1,0 +1,31 @@
+  # The count of experiment 350, on the commits r and v of the plan. Every machine is thrown away afterwards: the probe changes settings of it for real. For a trial: SEEDS of its own
+  e350:
+    strategy: {fail-fast: false, matrix: {include: [{on: ubuntu-24.04, name: ubuntu-bwrap}, {on: macos-15, name: macos-15}]}}
+    name: e350 (${{ matrix.name }})
+    runs-on: ${{ matrix.on }}
+    timeout-minutes: 40
+    env: {SEEDS: "3501 3502 3503", SYSTEM: "${{ matrix.name }}", THROWAWAY: "1"}
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
+      # As in experiment 296. The user allowed this for GitHub's throwaway Linux test machines only: bwrap, and a profile for /usr/bin/bwrap alone. When it is not enough the job fails here; then ask, do not widen it
+      - if: matrix.name == 'ubuntu-bwrap'
+        shell: bash
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q bubblewrap
+          box() { /usr/bin/bwrap --ro-bind / / --dev /dev --proc /proc --unshare-net --die-with-parent true; }
+          if box; then echo "bwrap works as delivered, nothing is loosened"; exit 0; fi
+          printf '%s\n' 'abi <abi/4.0>,' 'include <tunables/global>' 'profile bwrap /usr/bin/bwrap flags=(unconfined) {' '  userns,' '}' | sudo tee /etc/apparmor.d/bwrap > /dev/null
+          sudo apparmor_parser -r /etc/apparmor.d/bwrap
+          box && echo "bwrap works with a profile of its own"
+      - shell: bash
+        run: |
+          mkdir ../r ../v
+          git archive -o ../r.tar dad63c24277de436c22826ba356fb09453201e8e plugin
+          git archive -o ../v.tar 64caeae3b9bbb30ee5a2a58053c0badcc53d80b5 plugin
+          tar -xf ../r.tar -C ../r
+          tar -xf ../v.tar -C ../v
+          python3 -B dev/drafts/system-services/probe.py ../r/plugin ../v/plugin
+      - if: always()
+        shell: bash
+        run: for s in $SEEDS; do SEED=$s python3 -B evals/analysis/experiments/200-299/E236-probe.py ../r/plugin ../v/plugin; done

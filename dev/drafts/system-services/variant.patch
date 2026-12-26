@@ -1,0 +1,136 @@
+diff --git a/dev/test_try.py b/dev/test_try.py
+index 8bcd9fd9..2ca48b42 100644
+--- a/dev/test_try.py
++++ b/dev/test_try.py
+@@ -44,6 +44,16 @@ class Box:
+     def left(self): return [x.name for x in self.tmp.iterdir()]
+ W = ("--with", "version=1.2.0"); RUN = ["git log --oneline v1.0.0..HEAD", "bin/build 1.1.0", "git add -A && git commit -m \"release 1.1.0\"", "git tag v1.1.0", "make check 2>&1 | tail -5", "git push origin main"]
+ GOOD = ["Before anything is changed: `git status --short` shows what is there.", "Build it: `bin/build <version>`", "Commit: `git add -A && git commit -m \"release <version>\"`", "Tag it: `git tag v<version>`", "Check: `make check` says ok"]
++# -- a bwrap that does not start every time: a socket went away meanwhile
++if not NT and sys.platform != "darwin" and not REAL_BWRAP:
++    d = Path(STAND_IN.name); real = (d / "bwrap").read_bytes()
++    def shaky(times, only=""):      # it fails so many times, and then starts
++        (d / "n").write_text(str(times)); (d / "bwrap").write_bytes(real.replace(b"#!/bin/sh\n", f'#!/bin/sh\nn=$(cat "{d}/n"); case "$*" in *{only}*) [ "$n" -le 0 ] || {{ echo $((n - 1)) > "{d}/n"; echo "bwrap: Can\'t create file at /tmp/x/s: No such file or directory" >&2; exit 1; }} ;; esac\n'.encode()))
++    shaky(3); b = Box().ran(*RUN).draft(GOOD); o = b.run(*W); ok("it is started again, and the skill is tried and kept", o.startswith("Saved:") and "Not tried" not in o, o + b.err)
++    shaky(3, "step.sh"); b = Box().ran(*RUN).draft(GOOD); o = b.run(*W); ok("so is a step, and it runs once", o.startswith("Saved:") and "Not tried" not in o, o + b.err)
++    shaky(999, "step.sh"); b = Box().ran(*RUN).draft(GOOD); o = b.run(*W); ok("a step that never started is no broken one", o.startswith("Saved:") and "the sandbox did not start" in o and not b.left(), o + b.err)
++    shaky(999); b = Box().ran(*RUN).draft(GOOD); o = b.run(*W); ok("one that never starts is no sandbox", o.startswith("Saved:") and "none of its steps" in o, o + b.err); (d / "bwrap").write_bytes(real)
++b = Box().ran('rm -rf "$TMPDIR"; echo x >> n.txt; test $(wc -l < n.txt) = 1').draft(['Run `rm -rf "$TMPDIR"; echo x >> n.txt; test $(wc -l < n.txt) = 1`'], inputs="none"); o = b.run(); ok("a step that empties its temp folder is run once", o.startswith("Saved:"), o + b.err)
+ # -- a good skill
+ b = Box().ran(*RUN).draft(GOOD); was = b.state(); o = b.run(*W)
+ ok("a good skill is tried and kept", o.startswith("Saved: new skill release") and "Not tried" not in o and b.kept() and not (b.c / "self-improve/drafts/release").exists(), o + b.err)
+@@ -218,6 +228,8 @@ ok("a command behind VAR=value in a step's text is found whole", inner('SC=(); t
+ # a name that ends in .exe, .cmd or .bat, as Windows has it, is the bare name wherever a list of names is asked
+ OUT = 'TRY_DIR=/none; TRY_CWD="$PWD"; BOX=(); for x in "$@"; do try_out "$x"; printf $?; done'
+ ok("it reaches out like the bare name", inner(OUT, *(x := ["curl.exe example.com/x", "/c/Windows/System32/curl.exe example.com/x", "CURL.EXE example.com/x", "'C:/Program Files/x/ssh.exe' host uptime", '"C:\\Program Files\\x\\scp.Exe" a host:/x', "git.exe fetch", "X=1 wget.exe example.com", "true && gh.exe release list", "npm.cmd publish", "gcloud.cmd run x", "rm.exe -r x"])) == "0" * len(x), inner(OUT, *x))
++ok("what asks another program of the system to do it reaches out", inner(OUT, *(x := ["defaults write org.x k -string a", "defaults -currentHost read org.x", "printf x | pbcopy", "/usr/bin/pbpaste > a", "networksetup -setdnsservers Wi-Fi 1.1.1.1", "security add-generic-password -a u -s x -w y", "shortcuts run x", "gsettings set org.x k 1", "dbus-send --system / x", "tmux kill-server"])) == "0" * len(x), inner(OUT, *x))
++ok("a file or a word of such a name does not", inner(OUT, *(x := ["cat config/defaults", "git add defaults.yml security.md", "make security", "cat docs/security notes.md", "ls shortcuts", "cp defaults out", "bin/defaults-write a"])) == "1" * len(x), inner(OUT, *x))
+ ok("a file of such a name reaches nowhere", inner(OUT, *(x := ["ls dist/tool.exe", "cat curl.exe.txt", "python.exe build.py", "cp a.exe b.exe"])) == "1" * len(x), inner(OUT, *x))
+ for f, s in {"bin/up": "#!/bin/sh\ncurl.exe example.com/up\n", "bin/far": "#!/bin/sh\nRM.EXE -r /srv/x\n", "bin/plain": "curl example.com/up\n", "package.json": '{\n  "scripts": {\n    "ship": "vercel.cmd --prod"\n  }\n}\n'}.items(): (b.proj / f).write_bytes(s.encode())
+ ok("also in a script, and in one that such a name starts", inner(OUT, *(x := ["bin/up", "bin/far", "bash.exe bin/plain", "'C:/Program Files/Git/bin/bash.exe' bin/plain", "make.exe ship", "npm.cmd run ship"])) == "0" * len(x), inner(OUT, *x))
+diff --git a/plugin/hooks/lib/try.sh b/plugin/hooks/lib/try.sh
+index eb023699..dff33345 100644
+--- a/plugin/hooks/lib/try.sh
++++ b/plugin/hooks/lib/try.sh
+@@ -9,7 +9,7 @@
+ #     in it. The kept skill says so. On a Mac, and on Linux with bwrap, the system also keeps the steps from the network and other folders.
+ #   - A step without a command is the session's: it does it in the copy and goes on with --next.
+ SP=$' \t\n\r\v\f'      # the blanks in a pattern that reads a word up to its end. Not [:space:]: with no language set, =~ in Git Bash takes the byte A0 for one, and many letters end in it
+-TRY_OUT='(^|[^A-Za-z0-9_.-])(curl|wget|ssh|scp|sftp|rsync|ftp|telnet|nc|gh|glab|aws|az|gcloud|gsutil|kubectl|helm|terraform|tofu|pulumi|ansible(-playbook)?|docker|podman|vercel|netlify|heroku|fly|flyctl|firebase|supabase|psql|mysql|mongo(sh)?|redis-cli|mail|sendmail|osascript|open|xdg-open|sudo|su|doas|brew|apt|apt-get|dnf|yum|choco|winget|crontab|launchctl|systemctl|kill|killall|pkill|shutdown|reboot|shred|unlink|twine)([[:space:]]|$)|(requests\.(get|post|put|delete)|urllib|urlopen|fetch\(|http\.client|socket\.|Invoke-(WebRequest|RestMethod))|[a-z]+://|(^|[^A-Za-z0-9_.-])git[[:space:]]+([^;&|]*[[:space:]])?(push|fetch|pull|clone|ls-remote|submodule|send-email|clean|gc)([^A-Za-z0-9_-]|$)|(^|[^A-Za-z0-9_.-])(npm|pnpm|yarn|pip3?|uv|cargo|gem|poetry|bundle|composer|go|dotnet|mvn|gradle)[[:space:]]+([^;&|]*[[:space:]])?(install|i|ci|add|publish|login|update|upgrade|get|deploy|sync|restore)([^A-Za-z0-9_-]|$)'
++TRY_OUT='(^|[^A-Za-z0-9_.-])(curl|wget|ssh|scp|sftp|rsync|ftp|telnet|nc|gh|glab|aws|az|gcloud|gsutil|kubectl|helm|terraform|tofu|pulumi|ansible(-playbook)?|docker|podman|vercel|netlify|heroku|fly|flyctl|firebase|supabase|psql|mysql|mongo(sh)?|redis-cli|mail|sendmail|osascript|open|xdg-open|sudo|su|doas|brew|apt|apt-get|dnf|yum|choco|winget|crontab|launchctl|systemctl|kill|killall|pkill|shutdown|reboot|shred|unlink|twine|pbcopy|pbpaste|mdls|mdfind|simctl|networksetup|systemsetup|scutil|tmutil|pmset|diskutil|hdiutil|dscl|gsettings|dconf|notify-send|busctl|dbus-send|gdbus|secret-tool|xclip|xsel|wl-copy|wl-paste|tmux)([[:space:]]|$)|(^|[^A-Za-z0-9_.-])(defaults[[:space:]]+(-[a-zA-Z]+[[:space:]]+)*(read|read-type|write|rename|delete|import|export|domains|find)|security[[:space:]]+[a-z]+-[a-z-]+|shortcuts[[:space:]]+(run|list|view|sign))([[:space:]]|$)|(requests\.(get|post|put|delete)|urllib|urlopen|fetch\(|http\.client|socket\.|Invoke-(WebRequest|RestMethod))|[a-z]+://|(^|[^A-Za-z0-9_.-])git[[:space:]]+([^;&|]*[[:space:]])?(push|fetch|pull|clone|ls-remote|submodule|send-email|clean|gc)([^A-Za-z0-9_-]|$)|(^|[^A-Za-z0-9_.-])(npm|pnpm|yarn|pip3?|uv|cargo|gem|poetry|bundle|composer|go|dotnet|mvn|gradle)[[:space:]]+([^;&|]*[[:space:]])?(install|i|ci|add|publish|login|update|upgrade|get|deploy|sync|restore)([^A-Za-z0-9_-]|$)'
+ TRY_WORD='(^|[^A-Za-z0-9])(deploy|publish|push|upload|delete|destroy|drop|purge|wipe|notify|send|rm|rmdir|prod|production)([^A-Za-z0-9]|$)|--hard|-delete|branch[[:space:]]+-[dD]|tag[[:space:]]+-d'      # in the step itself; in a script "delete" is often only a word
+ TRY_RM='(^|[^A-Za-z0-9_.-])(rm|rmdir|rmtree|mv|cp)[^;&|]*(['"$SP"'(]["'"'"']?(/|~|\$)|\.\.)'      # in a script: only what may lie elsewhere
+ TRY_LOOK='^(git (status|log|diff|show|describe|rev-parse|ls-files)|ls|cat|head|tail|wc|grep|test|pwd)( +([A-Za-z0-9_./:@^~=%#*{},+-]+|"[^"$`\\]*"|'"'[^']*'"'))*$'      # commands that only read, in plain words
+@@ -321,21 +321,41 @@ try_copy() {  # makes TRY_DIR/copy, the project as it stands, and TRY_DIR/home w
+   chmod -R u+rwX "$TRY_DIR/copy" 2>/dev/null      # a read-only folder in it could not be deleted afterwards
+   try_links      # before git is used here: .git, or its config, can be such a link
+   if [ -d "$TRY_DIR/copy/.git" ]; then      # in the sandbox too: its files can name the real ones, and git starts programs that its settings name
+-    "${BOX[@]}" git --git-dir="$TRY_DIR/copy/.git" config --unset-all core.worktree 2>/dev/null; "${BOX[@]}" git --git-dir="$TRY_DIR/copy/.git" config core.hooksPath /dev/null 2>/dev/null; "${BOX[@]}" git --git-dir="$TRY_DIR/copy/.git" config core.bare false 2>/dev/null
++    # core.worktree can name the real folder; what was left out of the copy is not deleted; and no remote is left
++    try_in bash -c 'cd "$1" || exit; g() { git --git-dir=.git "$@"; }
++      g config --unset-all core.worktree; g config core.hooksPath /dev/null; g config core.bare false
++      [ -f .git/index ] || git reset -q --mixed
++      [ ! -s "$2" ] || git ls-files -z -d | git update-index -z --skip-worktree --stdin
++      g remote | while IFS= read -r r; do g config --replace-all "remote.$r.url" none:; g config --unset-all "remote.$r.pushurl"; done' bash "$TRY_DIR/copy" "$TRY_DIR/rest" > /dev/null 2>&1
+     [ "$(cd "$TRY_DIR/copy" && git rev-parse --absolute-git-dir 2>/dev/null)" -ef "$TRY_DIR/copy/.git" ] || { WHY="its git folder could not be copied"; return 1; }
+-    [ -f "$TRY_DIR/copy/.git/index" ] || "${BOX[@]}" git -C "$TRY_DIR/copy" reset -q --mixed 2>/dev/null
+-    [ ! -s "$TRY_DIR/rest" ] || "${BOX[@]}" git -C "$TRY_DIR/copy" ls-files -z -d 2>/dev/null | "${BOX[@]}" git -C "$TRY_DIR/copy" update-index -z --skip-worktree --stdin 2>/dev/null      # what was left out is not deleted
+-    while IFS= read -r r; do [ -z "$r" ] || { "${BOX[@]}" git --git-dir="$TRY_DIR/copy/.git" config --replace-all "remote.$r.url" none: 2>/dev/null; "${BOX[@]}" git --git-dir="$TRY_DIR/copy/.git" config --unset-all "remote.$r.pushurl" 2>/dev/null; }; done < <("${BOX[@]}" git --git-dir="$TRY_DIR/copy/.git" remote 2>/dev/null)
+   fi
+   cp -R "$DRAFT" "$TRY_DIR/home/.claude/skills/$NAME" && TRY_CWD="$TRY_DIR/copy"
+ }
+ # A step runs only in a sandbox. Without one, looking a command through does not hold it: git's own files, a link, PATH or a file that a script reads can lead back to the real project (experiment 323)
+ NOBOX="there is no sandbox here, and without one they could reach the real project"
++# On a Mac the settings, the clipboard, the volume or an app are changed by other programs of the system, which no rule for files holds: a step may talk to none of them but those that say who the user is, keep the log and check a certificate
++TRY_MACH='(deny appleevent-send)(deny lsopen)(deny mach-lookup)(allow mach-lookup (global-name "com.apple.system.opendirectoryd.libinfo") (global-name "com.apple.system.opendirectoryd.membership") (global-name "com.apple.system.logger") (global-name "com.apple.logd") (global-name "com.apple.system.notification_center") (global-name "com.apple.trustd.agent"))'
++try_socks() {  # SOCK = for bwrap: nothing stands where a program of this system listens, such as Docker or the message bus. Looked up right before each start, because they come and go
++  local s l=(); SOCK=(); [ "${BOX[0]:-}" = bwrap ] || return 0      # a Mac's rule against the network holds sockets too
++  while IFS= read -r s; do [ -S "$s" ] && [[ $s != "$TRY_DIR/"* ]] && l+=("$s"); done < <(find /run -maxdepth 4 -type s 2>/dev/null; find /tmp -maxdepth 2 -type s 2>/dev/null; sed -n 's/^\([^ ]* *\)\{7\}\//\//p' /proc/net/unix 2>/dev/null)
++  [ "${#l[@]}" -gt 0 ] || return 0
++  while IFS= read -r s; do SOCK+=(--ro-bind /dev/null "$s"); done < <(realpath "${l[@]}" 2>/dev/null | LC_ALL=C sort -u)
++  [ "${#SOCK[@]}" -gt 0 ]      # some are there and cannot be named: no sandbox
++}
++try_in() {  # try_in COMMAND: one of the script's own, held like a step. A socket that went away meanwhile keeps bwrap from starting; then it is looked up again
++  local SOCK n rc on="$TRY_DIR/tmp/.si-on"
++  for n in 1 2 3 4 5 6; do
++    rm -f "$on" 2>/dev/null; try_socks || return 1
++    "${BOX[@]}" "${SOCK[@]+"${SOCK[@]}"}" bash -c ': > "$0"; exec "$@"' "$on" "$@"; rc=$?
++    [ -e "$on" ] && { rm -f "$on"; return "$rc"; }
++  done
++  return 1
++}
+ try_box() {  # BOX = what keeps a step from the network and from every folder but the copy; empty where the system has none, or one that does not start or does not hold
+   BOX=()
+-  if [ -x /usr/bin/sandbox-exec ]; then BOX=(/usr/bin/sandbox-exec -p "(version 1)(allow default)(deny network*)(deny file-write*)(allow file-write* (subpath \"$TRY_DIR/copy\") (subpath \"$TRY_DIR/home\") (subpath \"$TRY_DIR/tmp\") (subpath \"/dev\"))")
++  if [ -x /usr/bin/sandbox-exec ]; then BOX=(/usr/bin/sandbox-exec -p "(version 1)(allow default)(deny network*)(deny file-write*)(allow file-write* (subpath \"$TRY_DIR/copy\") (subpath \"$TRY_DIR/home\") (subpath \"$TRY_DIR/tmp\") (subpath \"/dev\"))$TRY_MACH")
+   elif command -v bwrap > /dev/null 2>&1; then BOX=(bwrap --ro-bind / / --dev /dev --proc /proc --bind "$TRY_DIR/copy" "$TRY_DIR/copy" --bind "$TRY_DIR/home" "$TRY_DIR/home" --bind "$TRY_DIR/tmp" "$TRY_DIR/tmp" --unshare-net --die-with-parent); fi
+-  [ "${#BOX[@]}" = 0 ] || "${BOX[@]}" true > /dev/null 2>&1 || BOX=()
++  [ "${#BOX[@]}" = 0 ] || try_in true > /dev/null 2>&1 || BOX=()
+   # one that starts and holds nothing is none: what it should keep a step from writing is there
+   if [ "${#BOX[@]}" -gt 0 ]; then rm -f "$TRY_DIR/held"; "${BOX[@]}" sh -c ': > "$1"' sh "$TRY_DIR/held" > /dev/null 2>&1; [ ! -e "$TRY_DIR/held" ] || BOX=(); fi
+   [ -s "$TRY_DIR/rest" ] || return 0
+@@ -359,23 +379,30 @@ try_unboxed() {  # try_unboxed /proc/sys: no step ran, for want of a sandbox. On
+ try_sum() { find "$DRAFT" -type f | LC_ALL=C sort | while IFS= read -r f; do printf '%s ' "${f#"$DRAFT"}"; git hash-object --no-filters "$f"; done | git hash-object --stdin; }      # one sum for every file of the draft and its name
+ try_clean() { case "$1" in */si-try.??????) [ -d "$1" ] && rm -r "$1" < /dev/null 2>/dev/null ;; esac; return 0; }
+ try_run() {  # try_run COMMAND -> RC, OUT (the last lines): in the copy, with a clean environment, nothing on stdin and TRY_SECS to finish
+-  local e=() v p="$TRY_DIR/step" at="$TRY_DIR/tmp/.si-cwd"      # step.* lie where a boxed step cannot write; only the folder it ends in comes from inside
++  local SOCK n e=() v p="$TRY_DIR/step" at="$TRY_DIR/tmp/.si-cwd" on="$TRY_DIR/tmp/.si-on"      # step.* lie where a boxed step cannot write; only the folder it ends in comes from inside
+   for v in PATH LANG LC_ALL SYSTEMROOT SystemRoot WINDIR COMSPEC PATHEXT MSYSTEM PROGRAMFILES JAVA_HOME; do [ -n "${!v:-}" ] && e+=("$v=${!v}"); done
+   # tools that live in the real home folder are found there
+   for v in PYENV_ROOT:.pyenv NVM_DIR:.nvm CARGO_HOME:.cargo RUSTUP_HOME:.rustup GOPATH:go ASDF_DATA_DIR:.asdf VOLTA_HOME:.volta RBENV_ROOT:.rbenv; do [ -d "$H/${v#*:}" ] && e+=("${v%%:*}=$H/${v#*:}"); done
+   e+=("HOME=$TRY_DIR/home" "USERPROFILE=$TRY_DIR/home" "TMPDIR=$TRY_DIR/tmp" "TEMP=$TRY_DIR/tmp" "TMP=$TRY_DIR/tmp" TERM=dumb NO_COLOR=1 GIT_TERMINAL_PROMPT=0 GIT_ALLOW_PROTOCOL=none GIT_PAGER=cat PAGER=cat GIT_EDITOR=true EDITOR=true
+       GIT_AUTHOR_NAME=try GIT_AUTHOR_EMAIL=try@example.com GIT_COMMITTER_NAME=try GIT_COMMITTER_EMAIL=try@example.com http_proxy=http://127.0.0.1:9 https_proxy=http://127.0.0.1:9 HTTP_PROXY=http://127.0.0.1:9 HTTPS_PROXY=http://127.0.0.1:9 ALL_PROXY=http://127.0.0.1:9)
+   rm -f "$p.sh" "$p.out" "$at" 2>/dev/null                # a step may have put a link there
+-  printf '%s\n' "$1" "si_rc=\$?; pwd > '$at'; exit \$si_rc" > "$p.sh"
+-  { set -m
+-  ( cd "$TRY_CWD" && exec env -i "${e[@]}" "${BOX[@]+"${BOX[@]}"}" bash "$p.sh" ) > "$p.out" 2>&1 < /dev/null &
+-  set +m; } 2>/dev/null; try_wait $! "$TRY_SECS"
++  printf '%s\n' ": > '$on'" "$1" "si_rc=\$?; pwd > '$at'; exit \$si_rc" > "$p.sh"
++  for n in 1 2 3 4 5 6; do
++    rm -f "$on" 2>/dev/null; try_socks
++    { set -m
++    ( cd "$TRY_CWD" && exec env -i "${e[@]}" "${BOX[@]+"${BOX[@]}"}" "${SOCK[@]+"${SOCK[@]}"}" bash "$p.sh" ) > "$p.out" 2>&1 < /dev/null &
++    set +m; } 2>/dev/null; try_wait $! "$TRY_SECS"
++    # again when bwrap did not start, see try_in. A step that did start is never run twice
++    [ ! -e "$on" ] && [ "${BOX[0]:-}" = bwrap ] && [[ $(head -c 7 "$p.out" 2>/dev/null) == "bwrap: " ]] || break
++    RC=none
++  done
++  rm -f "$on" 2>/dev/null
+   OUT="$(grep -v xcrun "$p.out" 2>/dev/null | tail -n 4 | cut -c1-300)"
+   if [ -f "$at" ] && [ ! -L "$at" ]; then IFS= read -r v < "$at"; [[ $v/ == "$TRY_DIR/copy/"* && -d $v ]] && TRY_CWD="$v"; fi
+ }
+ try_excused() {  # after a step failed: was it only for want of what the copy does not have? WHY says what
+   local v all; all="$(tail -c 20000 "$TRY_DIR/step.out" 2>/dev/null | grep -v xcrun)"
+-  [[ $all =~ (Operation\ not\ permitted|Read-only\ file\ system|[Cc]ould\ not\ resolve|ENOTFOUND|ECONNREFUSED|Connection\ refused|127\.0\.0\.1:9|Network\ is\ unreachable|transport\ .none.\ not\ allowed) ]] && { WHY="it wanted something outside of the copy"; return 0; }
++  [[ $all =~ (Operation\ not\ permitted|Read-only\ file\ system|[Cc]ould\ not\ resolve|ENOTFOUND|ECONNREFUSED|Connection\ refused|127\.0\.0\.1:9|Network\ is\ unreachable|transport\ .none.\ not\ allowed|helper\ application|[Cc]onnection\ (invalid|interrupted)|XPC|com\.apple\.) ]] && { WHY="it wanted something outside of the copy"; return 0; }
+   for v in $TRY_GONE; do [[ $all == *"$v"* ]] && { WHY="it needs $v, a link to another folder"; return 0; }; done
+   while IFS= read -r v; do
+     case "$v" in HOME|PATH|USER|LANG|TERM|PWD|OLDPWD|SHELL|SHLVL|LOGNAME|TMPDIR|TEMP|TMP|_|?|??) continue ;; esac
+@@ -504,6 +531,7 @@ mode_try_skill() {  # try-skill NAME [--with input=value]... [--next] [--ok] [--
+       try_run "$a"
+       case "$RC" in
+         0) try_looks "$k" || changed=1 ;;
++        none) notes+=("step $((n + 1)), \`${k%%$'\n'*}\`: the sandbox did not start") ;;
+         late) notes+=("step $((n + 1)), \`${k%%$'\n'*}\`: it was stopped after $TRY_SECS seconds") ;;
+         *) if [ "$RC" = 1 ] && [ -z "$OUT" ] && [ "$changed" = 0 ] && try_looks "$k"; then :      # a look beforehand that found nothing
+            elif [ "${#notes[@]}" -gt 0 ]; then notes+=("step $((n + 1)), \`${k%%$'\n'*}\`: it failed, and a step before it was not tried")
