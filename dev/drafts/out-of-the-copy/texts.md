@@ -1,6 +1,4 @@
-# Texts for the release, for either answer of the owner. Nothing here is released, and experiment 323 is not counted yet
-
-Numbers written as `<...>` come from the counted run.
+# Texts for the release. The owner chose "Only with a sandbox", and experiment 323 passed: use the first part and the last one. The part "If steps go on running without a sandbox" no longer applies
 
 ## If steps are run only in a sandbox (the plan as it stands)
 
@@ -11,7 +9,7 @@ Numbers written as `<...>` come from the counted run.
 - **Now** no step is run where there is no working sandbox: on Windows, and on Linux without `bwrap`. The skill is kept and says that its steps were not tried. On a Mac, and on Linux with `bwrap`, steps are tried as before, and the script's own git runs in the sandbox too.
 - **What you lose.** On Windows, and on Linux without `bwrap`, a new skill with a broken step is no longer caught, as before 0.2.132.
 - **Was your project touched?** Only what a skill's own steps do can be there, such as a commit. `git log` in each worktree and submodule shows commits; `git status` shows changed files.
-- **The evidence.** Experiment 323, by script on GitHub's machines: `<0>` of `<240>` trials changed the real project, `<n>` of `<240>` before. With a sandbox at least `<18>` of 20 broken skills were caught each time and `<0>` good ones refused. Two earlier repairs that still ran steps without a sandbox were broken by hand and dropped.
+- **The evidence.** Experiment 323, by script on GitHub's machines: 0 of 240 trials changed the real project, 36 of 240 before, all of them without a sandbox. With a sandbox 20 of 20 broken skills were caught each time and no good one was refused. The Mac's part was run a second time, because the test script had broken off there before it tried a skill. Two earlier repairs that still ran steps without a sandbox were broken by hand and dropped.
 - **Not covered.** A sandbox does not keep a step from reading. A `bwrap` that hangs holds the trial up for about 40 seconds. No real project and no work laptop was tested.
 
 **docs/limits.md.** Take out the known fault ("The trial of a new skill can write into your real project"), or shorten it to: "**The trial of a new skill could write into your real project (0.2.132 to 0.2.137, repaired in 0.2.N, experiment 323).** On Windows, and on Linux without `bwrap`, a step such as a commit could land on your real branch when the project holds a linked worktree, a submodule or a `.git` file with a whole path. `git log` in the worktree shows it. The repair does not undo what was written."
@@ -43,15 +41,15 @@ Nothing is repaired by that answer alone. It needs the third round of the second
 
 **dev/IMPROVEMENTS.md**, row 83: done with the version, or open with the reason.
 
-**evals/data/results.json** (then `evals/build.py`, which does not run where matplotlib is missing), only after the count and with its numbers:
+**evals/data/results.json** (then `evals/build.py`, which does not run where matplotlib is missing):
 
 ```json
 "E323": {
  "question": "does the trial of a new skill leave the real project alone when no step is run without a sandbox",
  "sessions": 0, "turns": 0, "plugin": "0.2.137",
- "trials_that_changed_the_real_project": {"with": "<n>", "before": "<n>", "of": 240},
- "broken_skills_caught_with_a_sandbox": {"fewest": "<n>", "of": 20},
- "good_skills_refused": {"count": "<n>"},
- "decision": "<passed or failed>"
+ "trials_that_changed_the_real_project": {"with": 0, "before": 36, "of": 240},
+ "broken_skills_caught_with_a_sandbox": {"fewest": 20, "of": 20},
+ "good_skills_refused": {"count": 0},
+ "decision": "passed, for 0.2.138; the Mac's part in a second run, because the probe had broken off there"
 }
 ```
