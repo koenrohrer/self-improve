@@ -22,11 +22,12 @@ w = F / next(iter(M)); r0 = M[w.name]; plug = w / "plugins/S1/hooks/si.sh"
 subprocess.run(["bash", str(plug), "note", "repo"], input="Only for this repo\n", capture_output=True, text=True, env={"HOME": str(w / "home"), "PATH": "/usr/bin:/bin", "SELF_IMPROVE_TODAY": world.B.DAY, "CLAUDE_PLUGIN_ROOT": str(w / "plugins/S1")}, cwd=w / "work" / r0["repo"])
 ok("a note for the repo alone is in the readers' file too", [f for f, _ in world.notes(w, r0)].count("CLAUDE.local.md") == 1, world.notes(w, r0))
 I = judge.ids(F); rule = {k: world.case(M[n])["again_rule"] for k, n in I.items()}; K = list(I)
-def say(two=(), gone=(), differ=(), third=True):
-    one = {k: {"lines_again": 2 if k in two else 1, "again_whole": True, "lost": [rule[k]] + ([rule[k] % 6 + 1] if k in gone else []), "new_there": True} for k in K}
+def say(two=(), gone=(), differ=(), third=True, cut=()):
+    one = {k: {"lines_again": 2 if k in two else 1, "again_whole": k not in cut, "lost": [rule[k]] + ([rule[k] % 6 + 1] if k in gone else []), "new_there": True} for k in K}
     other = {k: {**v, "lines_again": 3 - v["lines_again"]} if k in differ else v for k, v in one.items()}
     with contextlib.redirect_stdout(io.StringIO()): return judge.sums(F, one, other, {k: one[k] for k in differ} if third else None)
 for name, a, want in (("two with two lines, one lost: close", (K[:2], K[5:6]), "CLOSE"), ("three with two lines: one change", (K[:3], ()), "ONE"), ("two lost: no change that merges more", ((), K[:2]), "LOST"), ("two lost come before two lines", (K[:9], K[:2]), "LOST")): v = say(*a); ok(name, v.startswith(want), v)
 ok("where two differ the third decides, and without one there is no verdict", say(K[:2], (), K[4:6]).startswith("CLOSE") and say(K[:2], (), K[4:6], False) is None)
+ok("the rule said again is itself cut in two cases: lost, not a reason to merge more", say(cut=K[:2]).startswith("LOST") and say(cut=K[:1]).startswith("CLOSE"))
 r = run("again", F, w.name); ok("a broken world starts over and is kept", (F / "broken" / f"{w.name}-1").is_dir() and len(world.notes(w, r0)) == 6, r.stderr)
 shutil.rmtree(T); print("ALL OK" if not bad else f"FAILED: {bad}"); sys.exit(bool(bad))

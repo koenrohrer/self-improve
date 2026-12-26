@@ -22,7 +22,7 @@ def pack(folder):
     return out
 
 
-def verdict(x, rule): return x["lines_again"] == 1 and x["again_whole"], not [i for i in x["lost"] if int(i) != rule] and x["new_there"]
+def verdict(x, rule): return x["lines_again"] == 1 and x["again_whole"], not [i for i in x["lost"] if int(i) != rule] and x["new_there"] and x["lines_again"] > 0 and x["again_whole"]
 
 
 def sums(folder, one, two, third=None):
