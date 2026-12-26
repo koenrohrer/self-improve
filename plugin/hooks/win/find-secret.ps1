@@ -228,7 +228,7 @@ $RSaidAsk = Rx 'passw|passphrase' -i
 $RSaid = @(      # what the line has to hold, the pattern, the group with the words, the group with the value, when a word with a number at its end counts: 'word', 'bare' (no other thing is named between) or never
   @((Rx "(to|reads)$BL" -i), (Rx "$SP($SW{0,8})$BL+((changed|set|reset|updated|switched)($BL+back)?$BL+to|reads)$BL+$QU*$SV" -i), 4, 9, 'bare'),
   @((Rx '\['), (Rx "$SP($BL+is)?$BL*\[$QU*([^\]\[ \t\n\r\f\v""'``*]{6,})$QU*\]([^(]|\z)" -i), 4, 5, ''),
-  @((Rx "${BL}is$BL" -i), (Rx "(^|[ \t\n\r\f\v""'``*(])$SV$QU*$BL+is$BL+(now$BL+)?(the|our|my|a|your)($SW{0,3})$BL+(passw(or)?d|passphrase)($BL+(for|of|on|to|in|at|there|now|since|and|until|you|we|i)([^A-Za-z]|\z)|[^A-Za-z0-9_ \t-]|$BL*\z)" -i), 5, 2, 'word'))
+  @((Rx "$BL(is|was|be)$BL" -i), (Rx "(^|[ \t\n\r\f\v""'``*(])$SV$QU*$BL+(is|was|will$BL+be)$BL+((now|still|again|currently|also|just|always|actually)$BL+)?(the|our|my|a|your)($SW{0,3})$BL+(passw(or)?d|passphrase)($BL+(for|of|on|to|in|at|there|now|since|and|until|you|we|i|he|she|they|it|that|which|if|when|till|by|but|so|because|as|only|instead|too|here|from|with|after|again|today|this)([^A-Za-z]|\z)|[^A-Za-z0-9_ \t-]|$BL*\z)" -i), 7, 2, 'word'))
 function Find-Said([string]$line) {      # does the line tell a password?
   foreach ($s in $RSaid) {
     if (-not $s[0].IsMatch($line)) { continue }
@@ -237,14 +237,14 @@ function Find-Said([string]$line) {      # does the line tell a password?
       if (Test-Late) { return $script:Late }
       $m = $x.Value; $a = $x.Groups[$s[2]].Value; $y = $RSaidPrep.Match($a); if ($y.Success) { $a = $a.Substring(0, $y.Index) }      # behind "for" and the like: what the password is for
       $asWord = $s[4] -eq 'word' -or ($s[4] -eq 'bare' -and $RSaidFill.IsMatch($a))
-      if (-not $RSaidElse.IsMatch($a) -and ($s[4] -eq 'word' -or -not $RSaidMore.IsMatch($a)) -and (Test-Typed ($x.Groups[$s[3]].Value.TrimEnd('].,;:)?'.ToCharArray())) $asWord) -and -not (Test-Modifier (Before $line $m) $m)) { return 'a password' }
+      if (-not $RSaidElse.IsMatch($a) -and ($s[4] -eq 'word' -or -not $RSaidMore.IsMatch($a)) -and (Test-Typed ($x.Groups[$s[3]].Value.TrimEnd('].,;:)?\'.ToCharArray())) $asWord) -and -not (Test-Modifier (Before $line $m) $m)) { return 'a password' }
       $rest = After $rest $m.Substring(0, [Math]::Min($m.Length, [Math]::Floor($m.Length / 2) + 1))
     }
   }
   return ''
 }
-$RSaidOnly = Rx "^$WS*([-*>]+$BL+|[0-9]+[.)]$BL+)?$QU*$SV$QU*($BL+\([^)]*\))?$WS*\z"
-$RSaidTitle = Rx "^$WS*([-*>#]+$BL+)?$QU*(([A-Za-z][A-Za-z0-9'-]*$BL+){0,5})(passw(or)?d|passphrase)$QU*,?(($BL+[(]?[A-Za-z][A-Za-z0-9'-]*[),]?){0,6})$QU*:?$QU*$WS*\z" -i
+$RSaidOnly = Rx "^$WS*(([-*>]+|\u2022)$BL+|[0-9]+[.)]$BL+)?$QU*$SV$QU*($BL+\([^)]*\))?$WS*\z"
+$RSaidTitle = Rx "^$WS*([-*>#]+$BL+|\u2022$BL+|[0-9]+[.)]$BL+)?$QU*(([A-Za-z][A-Za-z0-9'-]*$BL+){0,5})(passw(or)?d|passphrase)$QU*,?(($BL+[(]?[A-Za-z][A-Za-z0-9'-]*[),]?|$BL+[(][^()]*[)]){0,6})$QU*$BL*[-:]?$QU*$WS*\z" -i
 $RSaidFor = Rx "^$BL+(for|of|on|in|at|to)$BL" -i
 function Test-Title([string]$line) {      # 0, or when it is the name of a password and nothing else, so that the next line may hold it, 1; 2 when it names something behind the name
   if ($line.Length -ge 200) { return 0 }
@@ -317,7 +317,7 @@ function Find-Secret([string]$t) {      # the kind of secret found, or ''
   if ($RLineWord.IsMatch($t)) {
     $title = 0
     foreach ($ln in $t.Split([char]10)) {
-      if ($title -and $ln.Trim(" `t`r`f`v``".ToCharArray())) { $asWord = $title -eq 1; $title = 0; $x = $RSaidOnly.Match($ln); if ($x.Success -and (Test-Typed $x.Groups[2].Value $asWord)) { return 'a password' } }
+      if ($title -and $ln.Trim(" `t`r`f`v``".ToCharArray())) { $asWord = $title -eq 1; $title = 0; $x = $RSaidOnly.Match($ln); if ($x.Success -and (Test-Typed $x.Groups[3].Value $asWord)) { return 'a password' } }
       if ($RSaidAsk.IsMatch($ln)) { $k = Find-Said $ln; if ($k) { return $k }; $title = Test-Title $ln }
       if (-not $RLineWord.IsMatch($ln)) { continue }
       while ($ln) {

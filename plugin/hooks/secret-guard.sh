@@ -450,9 +450,9 @@ said_password() { # said_password LINE: sets KIND when it tells a password in a 
     said "$t" "$re" 4 9 bare && return ;;
   esac
   case $t in *[\"\'\`*DdEe]\[*|*[\"\'\`*DdEeSs[:blank:]][[:blank:]]\[*) re="$SAID_P([[:blank:]]+is)?[[:blank:]]*\\[$Q*([^][[:space:]\"'\`*]{6,})$Q*\\]([^(]|\$)"; said "$t" "$re" 4 5 && return ;; esac
-  case $t in *[[:blank:]][Ii][Ss][[:blank:]][TtOoMmAaYyNn[:blank:]]*[Pp][Aa][Ss][Ss][WwPp]*)
-    re="(^|[[:space:]\"'\`*(])($NQ{6,})$Q*[[:blank:]]+is[[:blank:]]+(now[[:blank:]]+)?(the|our|my|a|your)($SAID_W{0,3})[[:blank:]]+(passw(or)?d|passphrase)([[:blank:]]+(for|of|on|to|in|at|there|now|since|and|until|you|we|i)([^A-Za-z]|\$)|[^A-Za-z0-9_[:blank:]-]|[[:blank:]]*\$)"
-    said "$t" "$re" 5 2 word && return ;;
+  case $t in *[[:blank:]][Ii][Ss][[:blank:]]*[Pp][Aa][Ss][Ss][WwPp]*|*[[:blank:]][Ww][Aa][Ss][[:blank:]]*[Pp][Aa][Ss][Ss][WwPp]*|*[[:blank:]][Bb][Ee][[:blank:]]*[Pp][Aa][Ss][Ss][WwPp]*)
+    re="(^|[[:space:]\"'\`*(])($NQ{6,})$Q*[[:blank:]]+(is|was|will[[:blank:]]+be)[[:blank:]]+((now|still|again|currently|also|just|always|actually)[[:blank:]]+)?(the|our|my|a|your)($SAID_W{0,3})[[:blank:]]+(passw(or)?d|passphrase)([[:blank:]]+(for|of|on|to|in|at|there|now|since|and|until|you|we|i|he|she|they|it|that|which|if|when|till|by|but|so|because|as|only|instead|too|here|from|with|after|again|today|this)([^A-Za-z]|\$)|[^A-Za-z0-9_[:blank:]-]|[[:blank:]]*\$)"
+    said "$t" "$re" 7 2 word && return ;;
   esac
 }
 said() { # said LINE EXPRESSION WORDS VALUE [word|bare]: does the line say it so, and is the value one? WORDS and VALUE are the numbers of the brackets that hold them. A word with a number at its end
@@ -465,7 +465,7 @@ said() { # said LINE EXPRESSION WORDS VALUE [word|bare]: does the line say it so
     if [[ ! $a =~ $SAID_ELSE && ( ${5:-} = word || ! $a =~ $SAID_MORE ) ]]; then
       y=${5:-}; [[ $y = bare && ! $a =~ $SAID_FILL ]] && y=""
       shopt -u nocasematch
-      while :; do case $v in *[].,\;:\)?]) v=${v%?} ;; *) break ;; esac; done
+      while :; do case $v in *[].,\;:\)?\\]) v=${v%?} ;; *) break ;; esac; done
       typed_password "$v" "$y" && ! modifier_of_other "${1%%"$m"*}" "$m" && { KIND="a password"; return 0; }
       shopt -s nocasematch
     fi
@@ -553,8 +553,8 @@ find_secret() { # find_secret <text>: sets KIND to the kind of secret found, or 
   # The newer rules look at one line at a time, and only at lines that name something secret-like, so a
   # large file costs little. A very long line is looked at in pieces.
   local ln piece lines named near=$t pend="" alone=0 hit v KW='pass|pwd|secret|token|key|credential|auth|verifier|salt|nonce|seed|(^|[^a-z])pw'
-  local ONLY="^[[:space:]]*([-*>]+[[:blank:]]+|[0-9]+[.)][[:blank:]]+)?$Q*($NQ{6,})$Q*([[:blank:]]+\\([^)]*\\))?[[:space:]]*\$"
-  local ALONE="^[[:space:]]*([-*>#]+[[:blank:]]+)?$Q*(([A-Za-z][A-Za-z0-9'-]*[[:blank:]]+){0,5})([Pp][Aa][Ss][Ss][Ww]([Oo][Rr])?[Dd]|[Pp][Aa][Ss][Ss][Pp][Hh][Rr][Aa][Ss][Ee])$Q*,?(([[:blank:]]+[(]?[A-Za-z][A-Za-z0-9'-]*[),]?){0,6})$Q*:?$Q*[[:space:]]*\$"
+  local ONLY="^[[:space:]]*(([-*>]+|•)[[:blank:]]+|[0-9]+[.)][[:blank:]]+)?$Q*($NQ{6,})$Q*([[:blank:]]+\\([^)]*\\))?[[:space:]]*\$"
+  local ALONE="^[[:space:]]*([-*>#]+[[:blank:]]+|•[[:blank:]]+|[0-9]+[.)][[:blank:]]+)?$Q*(([A-Za-z][A-Za-z0-9'-]*[[:blank:]]+){0,5})([Pp][Aa][Ss][Ss][Ww]([Oo][Rr])?[Dd]|[Pp][Aa][Ss][Ss][Pp][Hh][Rr][Aa][Ss][Ee])$Q*,?(([[:blank:]]+[(]?[A-Za-z][A-Za-z0-9'-]*[),]?|[[:blank:]]+[(][^()]*[)]){0,6})$Q*[[:blank:]]*[-:]?$Q*[[:space:]]*\$"
   named=1; [ "$word" = 0 ] || { shopt -s nocasematch; case $t in *pass*|*pwd*|*secret*|*token*|*key*|*credential*|*auth*|*verifier*|*salt*|*nonce*|*seed*) named=0 ;; *pw*) [[ $t =~ $KW ]]; named=$? ;; esac; shopt -u nocasematch; }
   if [ "$named" = 0 ]; then
     near=""      # for the last two rules: only the lines that can hold a match: one with a name and the next one that is not blank, when a long value stands in one of them
@@ -562,7 +562,7 @@ find_secret() { # find_secret <text>: sets KIND to the kind of secret found, or 
     shopt -s nocasematch
     for ln in "${lines[@]}"; do
       if [[ $alone != 0 ]]; then case $ln in *[![:space:]\`]*)      # the line before was the name of a password and nothing else: is this one a value and nothing else?
-        hit=$alone; alone=0; if [[ $ln =~ $ONLY ]]; then v=${BASH_REMATCH[2]}; shopt -u nocasematch; [ "$hit" = 1 ] && hit=word || hit=""; typed_password "$v" "$hit" && { KIND="a password"; return; }; shopt -s nocasematch; fi ;;
+        hit=$alone; alone=0; if [[ $ln =~ $ONLY ]]; then v=${BASH_REMATCH[3]}; shopt -u nocasematch; [ "$hit" = 1 ] && hit=word || hit=""; typed_password "$v" "$hit" && { KIND="a password"; return; }; shopt -s nocasematch; fi ;;
       esac; fi      # set and unset only around a line that counts: in a build log of thousands the two cost more than the look
       case $ln in *pass*|*pwd*|*secret*|*token*|*key*|*credential*|*auth*|*verifier*|*salt*|*nonce*|*seed*) hit=0 ;; *pw*) [[ $ln =~ $KW ]]; hit=$? ;; *) hit=1 ;; esac      # the letters first: an expression is built anew for every line
       if [ "$hit" = 0 ]; then
