@@ -1,0 +1,25 @@
+name: experiment 355      # the deciding run, once: this file goes to .github/workflows/ on that branch for one push. BASE: the join after 0.2.138; 354 is put on it
+on:
+  push:
+    branches: ["koen/project-thread-9hm9ru"]
+env: {PYTHONUTF8: "1", BASE: "39bc209185c5a03ab670b6b0bd40cbcefe0d2b5a"}
+defaults: {run: {shell: bash}}
+jobs:
+  app:      # the real Claude Code, with a stand-in for the model's server; nothing is logged in
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2025, macos-15, ubuntu-24.04]
+        seed: [35501, 35502]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
+      - run: |      # b is BASE with the change of 354, v is b with variant.patch and has to be what is on this branch
+          git config core.autocrlf false; git config core.eol lf
+          for d in b v; do mkdir $d; git archive "$BASE" plugin | tar -x -C $d; git show HEAD:dev/drafts/front-matter/variant.patch | (cd $d && patch -s -p1); done; mkdir here; git archive HEAD plugin | tar -x -C here
+          git show HEAD:dev/drafts/agents-at-start/variant.patch | (cd v && patch -s -p1); diff -r v/plugin here/plugin
+      - run: npm install -g @anthropic-ai/claude-code@2.1.358 && claude --version
+      - run: python3 dev/drafts/agents-at-start/probe.py b/plugin v/plugin
+        env: {SEED: "${{ matrix.seed }}"}

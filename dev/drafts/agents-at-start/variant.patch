@@ -1,0 +1,108 @@
+diff --git a/plugin/hooks/lib/note.sh b/plugin/hooks/lib/note.sh
+index 36e27e2..c4f30d7 100644
+--- a/plugin/hooks/lib/note.sh
++++ b/plugin/hooks/lib/note.sh
+@@ -72,6 +72,7 @@ has_text() {  # has_text FILE: more in it than front matter, blanks and <!-- com
+   [ -n "$in" ] || [ "$front" = 1 ]      # without an end, both are text
+ }
+ 
++text_in() { [ -r "$1" ] && has_text "$1"; }
+ agents_md() {  # agents_md DIR, before the first CLAUDE.local.md there: with one, Claude Code no longer loads AGENTS.md by itself. AG = the lines that load it again, ABOVE = one in a folder further up
+   local d="$1" s re='"instructionFiles"[[:space:]]*:[[:space:]]*"([^"]*)"'
+   AG=(); ABOVE=""
+diff --git a/plugin/hooks/lib/session-start.sh b/plugin/hooks/lib/session-start.sh
+index e308776..02e8567 100644
+--- a/plugin/hooks/lib/session-start.sh
++++ b/plugin/hooks/lib/session-start.sh
+@@ -68,6 +68,42 @@ company_stale() {
+   return 0
+ }
+ 
++# ---------- AGENTS.md that a repo note keeps out ----------
++# With a CLAUDE.local.md in a session's folder or further up, Claude Code loads no AGENTS.md. The line @AGENTS.md that a new
++# one begins with is followed only by a session in that same folder, so in a subfolder and in a worktree the team's rules
++# would be gone (rows 102 and 109). They are given here instead: what Claude Code would load without the notes, and not when it has
++# another reason to leave them out. In a worktree inside the repo it passes over the main folder, except for the notes.
++AGENTS_MAX=5000      # characters in all: Claude Code cuts what a hook says at 10,000
++agents_back() {  # agents_back DIR
++  local d="$1" p s body cut hit="" lost=() rest="" left="$AGENTS_MAX" re='"instructionFiles"[[:space:]]*:[[:space:]]*"([^"]*)"'
++  while [ -n "$d" ]; do
++    text_in "$d/CLAUDE.local.md" && hit=1
++    for s in CLAUDE.md .claude/CLAUDE.md; do [ -f "$d/$s" ] && ! [ "$d/$s" -ef "$D/CLAUDE.md" ] && has_text "$d/$s" && return 0; done
++    for s in AGENTS.md .claude/AGENTS.md; do
++      [ -f "$d/$s" ] || continue
++      [ "$d" = "$1" ] && [ -f "$d/CLAUDE.local.md" ] && [[ $'\n'$(<"$d/CLAUDE.local.md")$'\n' == *$'\n'"@$s"[[:space:]]* ]] || lost+=("$d/$s")
++    done
++    if [ -f "$d/.git" ]; then
++      main_root "$d"
++      if [ "$R" != "$d" ]; then
++        p="$d"; while [[ $p == */* ]]; do p="${p%/*}"; [ -n "$p" ] || break; text_in "$p/CLAUDE.local.md" && hit=1; [ "$p" -ef "$R" ] && { d="$p"; break; }; done
++      fi
++    fi
++    [[ $d == */* ]] && d="${d%/*}" || break
++  done
++  [ -n "$hit" ] && [ "${#lost[@]}" -gt 0 ] || return 0
++  [ -f "$D/settings.json" ] && [[ $(<"$D/settings.json") =~ $re ]] && [ "${BASH_REMATCH[1]}" != claude-md-or-agents-md ] && return 0      # the user chose which files load
++  s="self-improve: this repo has rules in AGENTS.md that Claude Code leaves out here, because of the notes in a CLAUDE.local.md. They hold as if it had loaded them."
++  for p in "${lost[@]}"; do
++    body=""; cut=""; IFS= read -r -d '' -n $((AGENTS_MAX * 4 + 1)) body < "$p" && cut=1      # the bash of a Mac counts bytes here
++    [[ $body == *[![:space:]]* ]] || continue
++    if [ -n "$cut" ] || [ "${#body}" -gt "$left" ]; then rest+="${rest:+, }$p"; continue; fi
++    left=$((left - ${#body})); printf '%s\n\n[%s]\n%s\n' "$s" "$p" "$body"; s=""
++  done
++  [ -n "$rest" ] && printf '%s\n' "${s:+$s }Too long to show here, so read it before you start on the user's first request: $rest"
++  return 0
++}
++
+ # ---------- SessionStart ----------
+ mode_session_start() {
+   read_input
+@@ -131,6 +167,7 @@ mode_session_start() {
+   jfield transcript_path; own_memory "$DIR" "$V"
+   if [ "$AM" = on ] && ! repo_off "$DIR"; then printf '%s\n' "$AM_LINE"; fi
+   company_block "$msid"
++  agents_back "${DIR%/}"
+ 
+   if [ "$first_run" = 0 ]; then
+     jfield source
+diff --git a/plugin/hooks/win/si.ps1 b/plugin/hooks/win/si.ps1
+index c77c2dd..ae8dfa1 100644
+--- a/plugin/hooks/win/si.ps1
++++ b/plugin/hooks/win/si.ps1
+@@ -462,6 +462,28 @@ function Get-Welcome([string]$here) {      # on the first session: the settings
+     (Shared 'W1') + "`n$here`n" + (Shared 'W2') + "`n" + (Shared 'W3') +
+     "`n`nThe setting is already ``mode: ask`` in ~/.claude/self-improve/settings.md, " + (Shared 'WELCOME_ASK') + " " + (Shared 'WELCOME_ANSWER')
+ }
++function Agents-Back([string]$dir) {      # the AGENTS.md files that a CLAUDE.local.md keeps Claude Code from loading here: agents_back in lib/session-start.sh, with the same words
++  $dir = $dir.TrimEnd('/'); $d = $dir; $hit = $false; $lost = @(); $left = 5000; $mine = Norm (Real "$H/.claude/CLAUDE.md")
++  $text = { param($f) [IO.File]::Exists($f) -and $(try { Has-Text $f } catch { $false }) }; $up = { param($x) $k = $x.LastIndexOf('/'); if ($k -gt 0) { $x.Substring(0, $k) } else { '' } }
++  while ($d) {
++    if (& $text "$d/CLAUDE.local.md") { $hit = $true }
++    foreach ($s in 'CLAUDE.md', '.claude/CLAUDE.md') { if ([IO.File]::Exists("$d/$s") -and (Norm (Real "$d/$s")) -cne $mine -and $(try { Has-Text "$d/$s" } catch { $true })) { return } }
++    foreach ($s in 'AGENTS.md', '.claude/AGENTS.md') { if ([IO.File]::Exists("$d/$s") -and -not ($d -ceq $dir -and [IO.File]::Exists("$d/CLAUDE.local.md") -and [IO.File]::ReadAllText("$d/CLAUDE.local.md") -cmatch "(?m)^@$([regex]::Escape($s))\s")) { $lost += "$d/$s" } }
++    $main = Main-Of $d
++    if ($main) { $main = Norm (Real $main); $p = & $up $d; while ($p) { if (& $text "$p/CLAUDE.local.md") { $hit = $true }; if ((Norm (Real $p)) -ceq $main) { $d = $p; break }; $p = & $up $p } }
++    $d = & $up $d
++  }
++  if (-not $hit -or -not $lost.Count) { return }
++  if ([IO.File]::Exists("$H/.claude/settings.json") -and [IO.File]::ReadAllText("$H/.claude/settings.json") -cmatch '"instructionFiles"\s*:\s*"([^"]*)"' -and $Matches[1] -cne 'claude-md-or-agents-md') { return }
++  $s = 'self-improve: this repo has rules in AGENTS.md that Claude Code leaves out here, because of the notes in a CLAUDE.local.md. They hold as if it had loaded them.'; $rest = @(); $out = ''
++  foreach ($p in $lost) {
++    $body = try { [IO.File]::ReadAllText($p) } catch { '' }; if ($body -notmatch '\S') { continue }
++    if ($body.Length -gt $left) { $rest += $p; continue }
++    $left -= $body.Length; $out += "$s`n`n[$p]`n$body`n"; $s = ''
++  }
++  if ($rest.Count) { $out += "$(if ($s) { "$s " })Too long to show here, so read it before you start on the user's first request: $($rest -join ', ')" }
++  return $out
++}
+ function Invoke-SessionStart {
+   Read-Hook; if ($script:HOOK.Contains('"agent_id"')) { return }
+   $me = "$ROOT/hooks/win/si.ps1"
+@@ -475,6 +497,7 @@ Only note, history, undo, pause, resume, track, checked and try-skill are there
+   if ([IO.Directory]::Exists("$SI/fails")) { foreach ($f in [IO.Directory]::GetFiles("$SI/fails")) { if (([DateTime]::UtcNow - [IO.File]::GetLastWriteTimeUtc($f)).TotalDays -ge 8) { try { [IO.File]::Delete($f) } catch { } } } }      # marks of old sessions, as the bash script does
+   $w = Get-Welcome 'This computer has no Git Bash: saving, undo and the check for secrets work, the weekly digest and some other parts need Git for Windows.'
+   if ($w) { $text += "`n`n$w" }
++  $back = try { Agents-Back $(if ($env:CLAUDE_PROJECT_DIR) { $env:CLAUDE_PROJECT_DIR.Replace('\', '/') } else { Field 'cwd' }) } catch { '' }; if ($back) { $text += "`n`n$back" }
+   Say $text; Start-Track
+ }
+ function Came-Up([string]$m) {      # for the track record: which words of loaded topics the request M has. Which topics that makes is worked out when the turn ends (Topics-Of in track.ps1), so that nobody waits for it; the pattern in track.look is made there too
