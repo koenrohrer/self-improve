@@ -582,7 +582,7 @@ find_secret() { # find_secret <text>: sets KIND to the kind of secret found, or 
   # ... and a public key is not a secret: "public key", an age recipient (age1...), an SSH key line. ("public API key" is one.)
   local PUBLIC="(public|pub)[[:space:]]*\$" CALL="(^|[^A-Za-z0-9])[bfruBFRU]?[\"'\`][^\"'\`]*\$"
   # Words between the name and the value, "sets the token to x", "the token (now x)", "| token | x |": asked only where one of them stands, for the pattern costs time
-  local words=""; case $near in *" to "*|*"now "*|*"urrently "*|*" be "*|*" | "*)
+  local words=""; case $near in *" to "*|*" TO "*|*"now "*|*"NOW "*|*"urrently "*|*"URRENTLY "*|*" be "*|*" BE "*|*" | "*)
     words="$NAMES,?$Q*([[:blank:]]+(\\||is|was|has|been|got|\\(?now|\\(?currently|still|namely|set|reset|changed|rotated|updated|should|must|be|to|as)){1,5}[[:blank:]]+$Q*$VAL" ;; esac
   for re in "$NAMES[,)]?$Q*$GAP[[:blank:]]*$SEPS[[:space:]]*$Q*$VAL" \
             "$NAMES,?$Q*([[:blank:]]+\\([^)]{1,60}\\))?[[:blank:]]+$Q*$VAL" ${words:+"$words"}; do

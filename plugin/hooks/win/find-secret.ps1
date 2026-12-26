@@ -293,7 +293,7 @@ $GAP = "($BL+(\([^)]{1,60}\)[,]?|[^ \t\n\r\f\v:=]{0,39}[^ \t\n\r\f\v:=.;!?])){0,
 $SEPS = "(:|=|${BL}is$BL|$BL(--|->|-|=>|equals|holds|set$BL+to|stored$BL+as|saved$BL+as)$BL)"
 $KEYS = '(api|access|account|secret|private|auth|license|signing|encryption)[ _-]?'
 $NAMES = "(${KEYS}key|secret|token|passw(or)?d|passphrase|pwd|credentials?|$WS(key|pat))"
-$RNamed = @((Rx "$NAMES[,)]?$QU*$GAP$BL*$SEPS$WS*$QU*$VA" -i), (Rx "$NAMES,?$QU*($BL+\([^)]{1,60}\))?($BL+(\||is|was|has|been|got|\(?now|\(?currently|still|namely|set|reset|changed|rotated|updated|should|must|be|to|as)){0,5}$BL+$QU*$VA" -i))
+$RNamed = @((Rx "$NAMES[,)]?$QU*$GAP$BL*$SEPS$WS*$QU*$VA" -i), (Rx "$NAMES,?$QU*($BL+\([^)]{1,60}\))?$BL+$QU*$VA" -i), (Rx "$NAMES,?$QU*($BL+(\||is|was|has|been|got|\(?now|\(?currently|still|namely|set|reset|changed|rotated|updated|should|must|be|to|as)){1,5}$BL+$QU*$VA" -i))
 $RLast = Rx "^.*(:|=|${WS}is$WS|$WS(--|->|-|=>|equals|holds|set$WS+to|stored$WS+as|saved$WS+as)$WS|$WS|$QU)($VA)\z"
 $RAttr = Rx "^$WS*(($KEYS)?(key|token|credential)s?$BL+ids?|($KEYS)?(key|secret|token|passw(or)?d|passphrase|pwd|credential)s?$BL+(names?|types?|versions?|fingerprints?|thumbprints?|hash|length|policy|algorithm|provider|expiry|rotation|records?|owner))([^A-Za-z]|\z)" -i
 $RHolder = Rx "^$WS*($KEYS)?(key|secret|token|passw(or)?d|passphrase|pwd|credential)s?$BL+(vault|store|manager)([^A-Za-z]|\z)" -i
@@ -336,6 +336,7 @@ function Find-Secret([string]$t) {      # the kind of secret found, or ''
     }
   }
   foreach ($re in $RNamed) {
+    if ($re -eq $RNamed[2] -and $t -cnotmatch ' (to|TO|be|BE|\|) |(now|NOW|urrently|URRENTLY) ') { continue }      # words between the name and the value, as in the bash script
     $rest = $t
     while ($hasname -and ($x = $re.Match($rest)).Success) {
       if (Test-Late) { return $script:Late }
