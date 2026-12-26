@@ -68,7 +68,7 @@ It passes when all of these hold for every system, shell and seed.
 
 ## Result, 2026-12-26: passed
 
-Runs 51904021453 (the count, 24 of 24 jobs) and 51904021441 (the script checks, 18 of 18), both on d758c024. Judged once; no job was run again. Every condition and every single pair is in `count.txt`; the log of a job on GitHub has the rest.
+Runs 51904021453 (the count, 24 of 24 jobs) and 51904021441 (the script checks, 18 of 18), both on d758c024. Conditions 1 to 11 were judged once and no job of theirs was run again; **condition 12 was judged in two steps**, see below. Every condition and every single pair is in `count.txt`; the log of a job on GitHub has the rest.
 
 - **No line lost.** In 330 random series the change lost none and moved none without a word. 0.2.138 without the repairs of 328 lost some in every shell: in all 240 series on macOS and Linux, all 30 in Git Bash, 25 of 30 in PowerShell 5.1 and 23 of
   30 in PowerShell 7.
@@ -82,6 +82,19 @@ Runs 51904021453 (the count, 24 of 24 jobs) and 51904021441 (the script checks, 
 | the change, 20% slower on purpose, against itself | 1.163, 1.163, 1.156 | not run | 1.169, 1.173, 1.170 |
 
 - The time of a save, removal or undo: 0.979 to 1.011.
+
+**Condition 12 was completed after the count.** The `dev/test_windows.py` on the branch came from an older state than 0.2.138 and lacked two things that main's has: the check for row 101 (ask mode, a command that runs in the notes' folder and
+names only `rules/...`), and in the random series of "both" the corrections into words that the file has already. So the PowerShell checks beside the count asked less than they had to. This was noticed after the result was written, while
+the next change was being prepared, not by the count. Both were put back, `plugin/` stayed byte for byte that of d758c024, and `test_windows.py` ran once more, whole and once, in PowerShell 5.1 and 7:
+
+| Part | Run | Result |
+|---|---|---|
+| both 5.1, both 7 | 51909411121, on 4f27ffa8 | 832 of 832 each |
+| alone 5.1, alone 7 | 51909411121, on 4f27ffa8 | 570 of 570 each |
+| locks | 51909453395, on 1207a4d7 | 11 of 11 |
+
+No other test file was behind: against main, only `test_si.py` and `test_windows.py` were changed. Three lines of main are altered there, all on purpose. In each file the list of repos for a first note got cases with an empty `CLAUDE.md`, and
+keeps all of main's; the name of a count in `test_windows.py` says 7 where it said 4. `../worktree-agents/checks.patch` had the same fault, and is the corrected one now.
 
 This is the second attempt at what failed in 332, which stays recorded as failed. What was changed in between is the way a sync is timed, not the change, and not the limit. The change can go into the version after 0.2.138; its patches are
 `../worktree-agents/variant.patch` and `checks.patch`. They were counted on 0.2.138, so on a later join the script checks have to run again.
