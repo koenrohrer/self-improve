@@ -1329,6 +1329,26 @@ sv = "a7" + "Vq3Zk9Lm2Xw8" * 2 + "Q9"      # made up, and put together here
 for how, opts, fact in (("--remove", ("--remove", "api key"), ""), ("--replace", ("--replace", "api key"), "The key for sentry lives in the vault under ops/sentry")):
     sb = Box(); sb.write("rules/sentry.md", f"<!-- managed by self-improve -->\n# Sentry\n- the sentry api key: {sv} (2026-11, told by user)\n- releases are tagged by hand (2026-11, told by user)\n"); rc, out, err = note(sb, "sentry", fact, *opts)
     ok(f"note: {how} of a line with a secret leaves the value in no file and does not repeat it", sv not in out + err and "not repeated: the line looked like it contained" in out and "not repeated" in sb.read("self-improve/log.md") and not any(sv in f.read_text(errors="replace") for f in sb.root.rglob("*") if f.is_file()), out + err)
+# nor in what the plugin keeps beside the notes: the told lines for the prompt hook, the page, the words, the records (experiment 290)
+KEPT = ("told.cache", "notes.html", "related.txt", "track.keys", "track.tsv", "notes/.related", "notes/.keys")
+def with_copies(page="on", fact=f"the sentry console password: <{sv}>"):      # as an older guard let it in: the note, and all that the plugin made from it
+    kb = Box(); kb.steer_auto = True; kb.write("self-improve/settings.md", f"mode: auto\nsecret_guard: off\npage_refresh: {page}\nloaded_notes: 200\n"); note(kb, "sentry", fact, "--with", "log in to the sentry console / look at an alert")
+    for i in range(3): note(kb, "alerts", f"alerts of team {i} go to the channel ops-{i} and to nobody else at night", "--with", "who is woken up")
+    for f in kb.c.rglob("*"): older(f) if f.is_file() else None      # the older bash compares whole seconds
+    kb.run("page", str(kb.proj)); kb.hook("prompt", prompt="where is the password of the sentry console?"); kb.hook("page-refresh"); kb.write("self-improve/settings.md", kb.read("self-improve/settings.md").replace("secret_guard: off", "secret_guard: on"))
+    return kb, kb.c / ("rules/sentry.md" if (kb.c / "rules/sentry.md").exists() else "self-improve/notes/sentry.md")
+def holds(kb): return sorted(f.relative_to(kb.c).as_posix() for f in kb.c.rglob("*") if f.is_file() and sv.lower() in f.read_text(errors="replace").lower())
+kb, f = with_copies(); had = holds(kb); ok("a secret in a note is in the copies beside it, or the checks below show nothing", {"self-improve/told.cache", "self-improve/notes.html", "self-improve/related.txt", "self-improve/track.tsv", "self-improve/log.md", "self-improve/history.md"} <= set(had), str(had))
+for page in ("on", "off"):
+    kb, f = with_copies(page); note(kb, "sentry", "The sentry console password is in the vault", "--replace", "console password"); now = holds(kb); kb.hook("page-refresh")
+    ok(f"note: a secret that is replaced is out of every copy at once, and the page is built again (page_refresh {page})", now == [] and holds(kb) == [] and "is in the vault" in kb.read("self-improve/notes.html"), str((now, holds(kb))))
+kb, f = with_copies(); f.write_text(f.read_text().replace(f"<{sv}>", "in the vault")); kb.hook("page-refresh"); left = holds(kb)
+ok("a secret taken out of a note by hand is out of the told lines and the words at the end of the turn", not {"self-improve/told.cache", "self-improve/related.txt", "self-improve/track.keys", "self-improve/notes/.related", "self-improve/notes/.keys"} & set(left), str(left))
+for x in ("log.md", "history.md"): g = kb.c / "self-improve" / x; g.write_text(g.read_text().replace(f"<{sv}>", "in the vault"))
+kb.hook("page-refresh"); ok("and once the log and the history are clean too, it is in no file", holds(kb) == [], str(holds(kb)))
+kb, f = with_copies(); f.write_text(f.read_text().replace(f"<{sv}>", "in the vault")); kb.hook("session-start", source="startup"); ok("the told lines follow at the start of a session too, when the last turn was cut short", "self-improve/told.cache" not in holds(kb), str(holds(kb)))
+kb, f = with_copies(); [(kb.hook("page-refresh"), time.sleep(1.1)) for _ in range(2)]; t = {x: (kb.c / "self-improve" / x).stat().st_mtime_ns for x in KEPT if (kb.c / "self-improve" / x).exists()}; kb.hook("page-refresh")
+ok("a turn in which no note changed writes none of these files", len(t) >= 5 and t == {x: (kb.c / "self-improve" / x).stat().st_mtime_ns for x in t}, str(t))
 for off in ("off", "gone"):      # the guard switched off, or its file missing: what goes is still not copied, and what the log had from the save goes too (0.2.121)
     sb2 = Box(); plug = sb2.root / "plug"; shutil.copytree(PLUGIN, plug); sb2.write("self-improve/settings.md", "- secret_guard: off\n"); note(sb2, "sentry", f"the sentry api key: {sv}\nreleases are tagged by hand")
     if off == "gone": (plug / "hooks/secret-guard.sh").unlink()

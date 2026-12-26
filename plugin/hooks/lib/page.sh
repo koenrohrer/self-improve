@@ -162,8 +162,8 @@ refresh_page() {  # refresh_page DIR: rebuild quietly when needed; never complai
   [ -f "$PAGE" ] || return 0
   load_settings
   setting page_refresh on
-  [ "$V" = off ] && return 0
-  page_stale "$1" && build_page "$1"
+  [ "$V" = off ] && [ -s "$PAGE" ] && return 0      # an empty one is what forget in lib/history.sh leaves when a secret goes
+  { [ ! -s "$PAGE" ] || page_stale "$1"; } && build_page "$1"
   return 0
 }
 
