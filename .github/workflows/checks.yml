@@ -13,6 +13,34 @@ concurrency:
   group: checks-${{ github.ref }}
   cancel-in-progress: true
 jobs:
+  e358:
+    strategy: {fail-fast: false, matrix: {os: [ubuntu-26.04, macos-15, windows-2025], seed: [61, 62]}}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    env: {PYTHONUTF8: "1", SEED: "${{ matrix.seed }}", FORMS: "forms-trial.json"}
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
+      - shell: bash
+        run: |
+          mkdir ../r ../v
+          git archive -o ../r.tar a16e4c12 plugin
+          git archive -o ../v.tar 77f05fe9 plugin
+          tar -xf ../r.tar -C ../r
+          tar -xf ../v.tar -C ../v
+          test -f ../r/plugin/hooks/si.sh -a -f ../v/plugin/hooks/si.sh
+          if [ "$SEED" = 62 ]; then case "$OSTYPE" in darwin*) export LC_ALL=en_US.UTF-8 ;; *) export LC_ALL=C.UTF-8 ;; esac; fi
+          ${{ matrix.os == 'windows-2025' && 'python' || 'python3' }} -B dev/drafts/page-own/probe.py ../r/plugin ../v/plugin
+  unrepaired:
+    strategy: {fail-fast: false, matrix: {os: [macos-15, ubuntu-24.04]}}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
+      - run: |
+          git checkout -q a16e4c12 -- plugin
+          python3 dev/test_si.py | grep 'page edits\|passed' || true
   scope:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
