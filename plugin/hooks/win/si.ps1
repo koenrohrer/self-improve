@@ -462,6 +462,28 @@ function Get-Welcome([string]$here) {      # on the first session: the settings 
     (Shared 'W1') + "`n$here`n" + (Shared 'W2') + "`n" + (Shared 'W3') +
     "`n`nThe setting is already ``mode: ask`` in ~/.claude/self-improve/settings.md, " + (Shared 'WELCOME_ASK') + " " + (Shared 'WELCOME_ANSWER')
 }
+function Agents-Back([string]$dir) {      # the AGENTS.md files that a CLAUDE.local.md keeps Claude Code from loading here: agents_back in lib/session-start.sh, with the same words
+  $dir = $dir.TrimEnd('/'); $d = $dir; $hit = $false; $lost = @(); $left = 5000; $mine = Norm (Real "$H/.claude/CLAUDE.md")
+  $text = { param($f) [IO.File]::Exists($f) -and $(try { Has-Text $f } catch { $false }) }; $up = { param($x) $k = $x.LastIndexOf('/'); if ($k -gt 0) { $x.Substring(0, $k) } else { '' } }
+  while ($d) {
+    if (& $text "$d/CLAUDE.local.md") { $hit = $true }
+    foreach ($s in 'CLAUDE.md', '.claude/CLAUDE.md') { if ([IO.File]::Exists("$d/$s") -and (Norm (Real "$d/$s")) -cne $mine -and $(try { Has-Text "$d/$s" } catch { $true })) { return } }
+    foreach ($s in 'AGENTS.md', '.claude/AGENTS.md') { if ([IO.File]::Exists("$d/$s") -and -not ($d -ceq $dir -and [IO.File]::Exists("$d/CLAUDE.local.md") -and [IO.File]::ReadAllText("$d/CLAUDE.local.md") -cmatch "(?m)^@$([regex]::Escape($s))\s")) { $lost += "$d/$s" } }
+    $main = Main-Of $d
+    if ($main) { $main = Norm (Real $main); $p = & $up $d; while ($p) { if (& $text "$p/CLAUDE.local.md") { $hit = $true }; if ((Norm (Real $p)) -ceq $main) { $d = $p; break }; $p = & $up $p } }
+    $d = & $up $d
+  }
+  if (-not $hit -or -not $lost.Count) { return }
+  if ([IO.File]::Exists("$H/.claude/settings.json") -and [IO.File]::ReadAllText("$H/.claude/settings.json") -cmatch '"instructionFiles"\s*:\s*"([^"]*)"' -and $Matches[1] -cne 'claude-md-or-agents-md') { return }
+  $s = 'self-improve: this repo has rules in AGENTS.md that Claude Code leaves out here, because of the notes in a CLAUDE.local.md. They hold as if it had loaded them.'; $rest = @(); $out = ''
+  foreach ($p in $lost) {
+    $body = try { [IO.File]::ReadAllText($p) } catch { '' }; if ($body -notmatch '\S') { continue }
+    if ($body.Length -gt $left) { $rest += $p; continue }
+    $left -= $body.Length; $out += "$s`n`n[$p]`n$body`n"; $s = ''
+  }
+  if ($rest.Count) { $out += "$(if ($s) { "$s " })Too long to show here, so read it before you start on the user's first request: $($rest -join ', ')" }
+  return $out
+}
 function Invoke-SessionStart {
   Read-Hook; if ($script:HOOK.Contains('"agent_id"')) { return }
   $me = "$ROOT/hooks/win/si.ps1"
@@ -475,6 +497,7 @@ Only note, history, undo, pause, resume, track, checked and try-skill are there 
   if ([IO.Directory]::Exists("$SI/fails")) { foreach ($f in [IO.Directory]::GetFiles("$SI/fails")) { if (([DateTime]::UtcNow - [IO.File]::GetLastWriteTimeUtc($f)).TotalDays -ge 8) { try { [IO.File]::Delete($f) } catch { } } } }      # marks of old sessions, as the bash script does
   $w = Get-Welcome 'This computer has no Git Bash: saving, undo and the check for secrets work, the weekly digest and some other parts need Git for Windows.'
   if ($w) { $text += "`n`n$w" }
+  $back = try { Agents-Back $(if ($env:CLAUDE_PROJECT_DIR) { $env:CLAUDE_PROJECT_DIR.Replace('\', '/') } else { Field 'cwd' }) } catch { '' }; if ($back) { $text += "`n`n$back" }
   Say $text; Start-Track
 }
 function Came-Up([string]$m) {      # for the track record: which words of loaded topics the request M has. Which topics that makes is worked out when the turn ends (Topics-Of in track.ps1), so that nobody waits for it; the pattern in track.look is made there too
