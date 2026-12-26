@@ -6,7 +6,7 @@ import json, os, random, re, shutil, statistics, subprocess, sys, tempfile, time
 from pathlib import Path
 
 B, V = (Path(a).resolve() for a in sys.argv[1:3]); ROUNDS = int(sys.argv[3]) if len(sys.argv) > 3 else 20
-SEED = int(os.environ.get("SEED", "1")); MARK = "<!-- managed by self-improve -->"; WIN = os.name == "nt"
+SEED = int(os.environ.get("SEED", "1")); BASH = shutil.which("bash"); MARK = "<!-- managed by self-improve -->"; WIN = os.name == "nt"
 WORDS = "deploys gateway staging friday tokens budget alarm region cluster tags release owner queue ticket nightly mirror".split()
 bad, seen = {n: [] for n in range(1, 7)}, dict.fromkeys(("tail", "wrapped", "list", "bare", "tab", "crlf", "repo", "change", "remove", "undo", "command", "own list"), 0)
 short = lambda x: str(x)[:600]
@@ -14,7 +14,7 @@ short = lambda x: str(x)[:600]
 
 class Home:
     def __init__(self, plugin, files):
-        self.p, self.tmp = plugin, Path(tempfile.mkdtemp(prefix="long-")); self.repo = self.tmp / "work"; self.c = self.tmp / "home/.claude"; self.n = 0
+        self.p, self.tmp = plugin, Path(os.path.realpath(tempfile.mkdtemp(prefix="long-"))); self.repo = self.tmp / "work"; self.c = self.tmp / "home/.claude"; self.n = 0
         for d in (self.repo, self.c / "rules", self.c / "self-improve"): d.mkdir(parents=True)
         (self.c / "self-improve/settings.md").write_text("mode: auto\ncap: 99\nloaded_notes: 0\n")
         self.f = {k: (self.repo / "CLAUDE.local.md" if k == "repo" else self.c / f"rules/{k}.md") for k in files}
@@ -23,7 +23,7 @@ class Home:
     def run(self, *a, text=""):
         e = {k: v for k, v in os.environ.items() if not k.startswith("CLAUDE")}
         e.update(HOME=str(self.tmp / "home"), USERPROFILE=str(self.tmp / "home"), CLAUDE_PLUGIN_ROOT=self.p.as_posix(), SELF_IMPROVE_TODAY="2026-12-08")
-        return subprocess.run(["bash", (self.p / "hooks/si.sh").as_posix(), *a], cwd=self.repo, env=e, input=text.encode(), capture_output=True, timeout=300).stdout.decode("utf-8", "replace")
+        return subprocess.run([BASH, (self.p / "hooks/si.sh").as_posix(), *a], cwd=self.repo, env=e, input=text.encode(), capture_output=True, timeout=300).stdout.decode("utf-8", "replace")
 
     def page(self):      # what the page is given: file -> its notes, by the page's own rule
         self.run("page", self.repo.as_posix()); html = (self.c / "self-improve/notes.html").read_text(encoding="utf-8")

@@ -1,0 +1,67 @@
+# Experiment 366: a note that goes on in the next line is one note (row 120)
+
+A notes file can hold a note over several lines, when somebody edited it by hand, a formatter wrapped it, or Claude wrote into the file directly:
+
+    - Deploys go through the gateway (2026-11, told by user)
+      except on Fridays
+
+The notes page shows only the first line. Removed or changed there, or by Claude with the note command, the second line stays in the file and is still loaded. When the source stands on the last line, as a formatter leaves it, the command does not find the note at all.
+
+## What changes
+
+`variant.patch` (bash, 17 new lines, most of them one function) and `checks.patch`, on `BASE_47CCCBA`, the repair of row 121. It needs that one first.
+
+- Indented lines right behind a note belong to it. The page gets such a note as one line with its source at the end, so it shows all of it. The page's own code does not change.
+- When such a note is changed or removed, on the page or by Claude's command, it is made one line first. So all of it goes, and the history has all of it. **Undo is not touched:** it brings the whole note back, on one line.
+- Other notes of the file keep their lines. Looking at the page changes no file.
+- In a repo's `CLAUDE.local.md`, an indented list belongs only to a line that is a note itself. A list of the user's own stays theirs.
+
+## Compared with smaller and larger ways
+
+- **The page only says that the note goes on in the file, and refuses to change it there** (`alternative.patch`, 15 lines changed or added). Built and tried: nothing is left behind any more, but the page still hides the words, and the user has to open the file. It is about as long as the repair, so it saves nothing.
+- **Join all such notes when the page is built.** Shorter still, but it would rewrite the user's file because somebody looked at it.
+- **Undo gives the lines back as they were.** It needs a new kind of entry in the history and changes in undo, where 364 works. The words are the same; only the line breaks are lost.
+
+## Fit with 364
+
+364 rewrites undo in `history.sh` and `si.ps1`. This change is in `si.sh`, `note.sh`, `page.sh` and `page-edit.sh`. Both patches go onto `bf901fce` together, and the probe held there with seed 4 on Linux.
+
+## Seen before the plan
+
+On Linux, bash 5.2:
+
+- **The probe:** seeds 2, 3 and 4 held conditions 1 to 6. With 14 rounds, seed 3 drew only two notes without a source, where 3 are asked for, so the probe now runs 20. Without the change the first try left something behind or did nothing in 11 to 15 cases per seed.
+- **A first form** built the page 1.11 times as slowly. It now looks first whether a file has an indented line at all: 1.01 to 1.03 times.
+- **The alternative** with seed 5: it fails conditions 1 to 3, as it has to.
+- **Script checks:** `test_page_edit.py` 201 of 201, `test_page.py` 810 of 810, SCRIPTS. Of the six new checks in `test_page_edit.py` five fail without the change; the sixth asks that the page has no script errors.
+
+TRIAL
+
+## The count
+
+`run.yml` in this folder, once, on `koen/project-thread-siaqap`. b is the base, v is b with `variant.patch`. `probe.py` runs with seeds 36601 and 36602 on Windows (Git Bash), macOS and Linux. It works out by itself what each file should hold and compares every byte. The script checks run beside it on the commit with both patches, every job of `checks.yml`.
+
+## What follows, fixed beforehand
+
+It passes when all of these hold on every system and with every seed. `probe.py` judges 1 to 7.
+
+1. The page is given every note whole and nothing of the user's own in a repo's file. Building it changes no notes file.
+2. After a change or a removal, from the page or by the command with a part of the note's last line, the whole note is changed or gone and every other byte of the file is as it was.
+3. The undo of it brings the whole note back in its place, on one line, and every other byte is as it was.
+4. b leaves something behind or does nothing at least once.
+5. Files without such notes: the notes, the history, the log and every reply are the same in b and v.
+6. Building a page of 240 notes and replacing a note take at most 1.10 times as long, by the median of 40 pairs (12 on Windows), b first and v first by turns.
+7. Enough was seen: 3 of each kind of note (one line behind the source, wrapped by a formatter, a list, a tab, without a source), 3 files with Windows line ends, 3 changes, removals, undos, uses of the command, and files of a repo with a list of the user's own. If only this fails, the run counts for nothing, and a new seed needs a new plan.
+8. Every job of the script checks passes, except `docs`, which may fail by the number of checks in the changelog only. A crash of Git Bash itself (row 104) is excused once: only when a failed check of `test_sync.py` prints `no answer, exit code 2147483652`. That job is run again whole, once, and then has to pass.
+
+If one fails, 366 is not released and row 120 stays a named limit. It is judged once. A job that GitHub ends for a reason of its own is run again with the same seed. When it is joined with 364 or 360, the probe runs once more on the joined commit, with new seeds that are written down before.
+
+## Not tested, and what stays open
+
+- **Windows without Git Bash:** the PowerShell scripts are not changed. The page there still shows the first line only, and Claude's command still leaves the rest.
+- **A line that goes on without being indented, or behind a blank line,** is still taken for the user's own text: not shown, and it stays.
+- **A note that was saved and wrapped later:** the page can offer Undo for that save, and the plugin then refuses, because the line is not there as it was saved.
+- **Ask mode** protects a told line against shell commands and file edits by its single line. A second line of its own is not protected.
+- **Sync, the track record, the search for related notes and the counts on the home screen** still go by single lines.
+- **Undo gives back one line,** not the line breaks.
+- No session with a model, and no user's own files.
