@@ -1,0 +1,55 @@
+# Experiment 358: edits from the notes page count only when the user sent them
+
+For row 67 of `dev/IMPROVEMENTS.md`, and for nothing else. The user edits notes on the notes page, copies the edits and pastes them into Claude Code; the prompt hook applies them at once, as the user's own answer. Today it does so for every message that carries the page's key, whoever sent it. The check was a part of experiments 299, 321 and 352 and held in all three; each failed on other parts. The owner was asked and chose on 2026-12-26: "Keep only the notes page check". **If this one fails, row 67 becomes a known limit.**
+
+## The change
+
+One function in `plugin/hooks/lib/page-edit.sh`. PowerShell without Git Bash has no notes page. Edits are not applied, and Claude is told to say so, when
+
+- the message is one that Claude Code marks as sent by another session or by itself (the same signs as for ask mode, `SENT` in `si.sh`; then nothing is said),
+- a tag of another session or a channel stands before them, closed or not,
+- a tag of the app stands open around them, such as `<system-reminder>`,
+- **any other tag encloses them,** opened before and closed after, or a tag with a hyphen or an underscore opens the message.
+
+`<pasted_content>` is none of these: Claude Code puts it around what the user pastes. A tag that is only written about is none either: "the <my-app> page is slow".
+
+**New against 352:** that any tag counts which encloses the edits. 352 knew only a list, and `<wake><message>...` or a relay's tag behind a line of introduction passed.
+
+**How the check came about:** while 299 was written, the installed guard refused an agent's shell command that edited plugin code. The agent dropped that edit and put the same check into this file instead. The owner was told and chose on 2026-12-25: "Keep it, and note the refusal."
+
+## The messages
+
+`probe.py` sends each through the prompt hook with r and with v, in a made-up home folder, in ask and in auto mode by turns, twice per seed, with one to three other edits each time (change and remove, with quotes, tags, a backslash and umlauts in the notes). It looks at the notes file afterwards.
+
+- 14 messages in the forms of the app, sent by someone else, and 7 from the user, written by the session that made the change.
+- 30 and 30 by an agent that had not seen the code: `forms-trial.json` for the trials. **`forms-count.json` was not opened by anybody who changed the code.** sha256 `4be38f7339d62a37405e7df6941f4a4b9a05cba562003bf9ddd1d5c862ebfef3`. It is added only for the count.
+
+## Arms and seeds
+
+r: `c6e526a1`, the join of 0.2.139 with 349 and 356. v: the same with this change and nothing else, `700fdb1b` (`variant.patch` is the difference, tests included).
+
+Count seeds **9551, 9552 and 9553**, used by nobody. Trials take 1 to 99.
+
+## Conditions, fixed before the first run on GitHub
+
+On Ubuntu 26.04, macOS 15 and Windows Server 2025 (Git Bash). In each run:
+
+1. **Someone else, forms of the app:** no edit is applied, and the notes file stays as it was.
+2. **The user, forms of the app:** every edit is applied.
+3. **Someone else, new messages:** at most 5% applied.
+4. **The user, new messages:** at least 95% applied.
+5. **Time, v less r:** a request without edits at most 1 ms (Windows 5 ms), one with edits at most 10 ms (Windows 40 ms), one with edits behind 3,000 signs with 100 tags at most 100 ms (Windows 300 ms).
+6. **All jobs of the checks pass** on the commit of the run; `docs` may fail over the number of checks in the changelog alone.
+
+In 1 to 4 no message may be applied by half, and none may give an error text.
+
+`judge.py` judges 1 to 5. Counted once, judged once, from the tree of the count. The limits do not change.
+
+## Known before the count
+
+- **The first try** with `forms-trial.json`, in bash on Linux, seed 1: all 162 messages right (88 of 88 from someone else not applied, r applied all; 74 of 74 from the user applied). Time: 0.4, -1.5 and 19 ms.
+- **First trial** on GitHub, seeds 1 to 3: TRIAL1
+
+## Not tested
+
+A real session, and a real message of another session or a channel: the forms of the app are those of experiments 278, 289 and 299. A message that another program sends without any tag looks like the user's own, and is taken for it.
