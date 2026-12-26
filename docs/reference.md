@@ -40,7 +40,7 @@ To try it for one session without installing: `claude --plugin-dir <path-to-a-cl
 
 What you taught Claude stays, and Claude Code goes on using most of it without the plugin:
 
-- **Your notes** lie in two folders. Those in `~/.claude/rules` keep loading. Once you have more than about 3,000 characters of notes, the older topics lie in `~/.claude/self-improve/notes`, and `~/.claude/rules/self-improve-index.md` names them. **To keep them all, move the `.md` files from there into `~/.claude/rules` before you delete `~/.claude/self-improve`**, and delete the index.
+- **Your notes** lie in two folders. Those in `~/.claude/rules` keep loading. Once you have more than about 3,000 characters of notes, the older topics lie in `~/.claude/self-improve/notes`, and `~/.claude/rules/self-improve-index.md` names them. **To keep them all, move the `.md` files from there into `~/.claude/rules` before you delete `~/.claude/self-improve`**, and delete the index. If a file with the same name is there already, do not overwrite it: add the lines to it.
 - **Notes for one repo** are in the `CLAUDE.local.md` of that repo. `~/.claude/self-improve/repos.list` names those repos.
 - **Skills** it made are in `~/.claude/skills`; `~/.claude/self-improve/log.md` names them.
 - **Settings, log, backups and the notes page** are in `~/.claude/self-improve`.
