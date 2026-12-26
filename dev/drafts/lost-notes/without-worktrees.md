@@ -51,3 +51,35 @@ with the same seed; nothing else is repeated.
 ## Not tested
 
 What `plan.md` names, and the worktree part itself.
+
+## Result, 2026-12-26: passed
+
+Run 51886415946 on commit `86d5c9b9`, seeds 32811 to 32813, nine jobs, 15 pairs of shell and seed; its lines are in `count-without-worktrees.txt`. That commit holds the files of `f69d42b1` on `main` and the run file. Every condition held
+in every job: 117 lines, none of them a failure.
+
+| Condition | Result |
+|---|---|
+| 1. lines lost or moved without a word, errors | v: none, in 330 series with 10,928 commands |
+| 2. lines taken out on purpose | 10,262, all found, 28 or more per series on average in every shell |
+| 3. saves, removals and undos refused | none |
+| 4. other bytes where r loses nothing | none |
+| 5. time of a command, v over r | the median between 0.989 and 1.013; the limit is 1.10 |
+| 6. files closed to the user | v lost no line; r lost lines in 3 of 6 on Linux and macOS, in none on Windows |
+| 9. random series of two computers | none wrong, of 204, in v or r |
+| 10. time of such a series, v over r | the median between 0.981 and 1.037 |
+| 11. a lost first line | v kept the notes in all 72 pairs, r in none |
+
+In how many series r, the version without the repairs, lost something:
+
+| Seed | bash, Linux and macOS | Git Bash | PowerShell 5.1 | PowerShell 7 |
+|---|---|---|---|---|
+| 32811 | 40 of 40 | 10 of 10 | 1 of 10 | 6 of 10 |
+| 32812 | 40 of 40 | 10 of 10 | 6 of 10 | 5 of 10 |
+| 32813 | 40 of 40 | 10 of 10 | 4 of 10 | 3 of 10 |
+
+**What the numbers hide**
+
+- PowerShell shows little of the faults: r lost something in 1, 12 and 7 commands in 5.1 and in 7, 6 and 5 in 7, of about 310 each. Under the old second condition, 2 of 10 series, the first seed in 5.1 would have made the run count for
+  nothing. The condition was changed before the count, for that reason. So here the count shows that the repairs do no harm in PowerShell, and only in a few cases that they help.
+- Linux and macOS ran the same random series, so there are 210 different ones, not 330.
+- Since `fa59ff3c` the joined 0.2.138 has changed in `lib/try.sh`, `win/try.ps1` and a text of the notes page (seen at `c30915d`), not in the files of these repairs.

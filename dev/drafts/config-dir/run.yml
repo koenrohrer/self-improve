@@ -1,0 +1,58 @@
+name: experiment 329      # the deciding run, once. Copied to .github/workflows/ of the branch it runs on, and not for main
+on:
+  push:
+    branches: ["koen/project-thread-qgrafo"]
+    paths: [".github/workflows/run-329.yml"]
+permissions: {contents: read}
+env: {PYTHONUTF8: "1", BASE: "af2d719b", CHANGE: "8549c0fb", D: "dev/drafts/config-dir"}
+jobs:
+  scripts:      # condition 1
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: ubuntu-26.04, py: python3, with: ""}
+          - {os: macos-15, py: python3, with: ""}
+          - {os: windows-2025, py: python, with: ""}
+          - {os: windows-2025, py: python, with: "--powershell 5.1"}
+          - {os: windows-2025, py: python, with: "--powershell 7"}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    defaults: {run: {shell: bash}}
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
+      - run: git diff --exit-code "$CHANGE" HEAD -- plugin dev/test_config_dir.py
+      - run: ${{ matrix.py }} dev/test_config_dir.py ${{ matrix.with }}
+  without:      # condition 1: here it has to fail, for the save, the guard and the no in ask mode
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
+      - run: |
+          git worktree add -q --detach ../base "$BASE"; python3 dev/test_config_dir.py ../base/plugin > out.txt || true; cat out.txt      # it ends with 1 here, as it should, and GitHub's shell would stop at that
+          for x in 'a note is saved there and nowhere else' 'a made-up key is stopped, by file and by command' 'a yes that was not said removes nothing'; do echo "$x: $(grep -c "^FAIL .*$x" out.txt) failed"; grep -q "^FAIL .*$x" out.txt || exit 1; done
+  real:      # conditions 2 and 3
+    strategy:
+      fail-fast: false
+      matrix: {os: [ubuntu-26.04, macos-15]}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
+      - run: git diff --exit-code "$CHANGE" HEAD -- plugin
+      - run: npm install -g @anthropic-ai/claude-code && claude --version
+      - run: python3 $D/cost.py plugin
+      - if: always()
+        run: python3 $D/app.py plugin
+      - if: always()
+        run: python3 $D/loads.py "$PWD/plugin"
+      - if: always()
+        run: python3 $D/loads.py "$PWD/plugin" outside
+  cost-windows:      # told, not judged
+    runs-on: windows-2025
+    defaults: {run: {shell: bash}}
+    steps:
+      - uses: actions/checkout@v5
+      - run: python $D/cost.py plugin || true

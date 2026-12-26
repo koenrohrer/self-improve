@@ -10,18 +10,18 @@ Before a step of a new skill is tried, the script looks whether the session has 
 
 - The parts of a call that ended with an error are kept as "in doubt". When a step matches one of them, it is tried in the copy, and the copy decides: it works, or the skill is called broken as before.
 - A step in doubt gets no excuse: when it fails or does not end, the skill is refused, also where another failed step would only be noted.
-- Only calls that really ran count: the result starts with "Exit code". Nothing of a call that the user or a hook refused is tried.
+- Only calls that really ran and ended by themselves count: the result is "Exit code" with a number from 1 to 127 and a line end behind it. A call that the user or a hook refused, one that was interrupted, and a row of the record with two results are never tried, but for one odd form of a hook's reason (see the limits).
 - What reaches out is looked for first, as before, and is not run.
 - A call of a single command that failed, and a call with a text behind `<<`, stay as they are: refused.
 - PowerShell is not changed, because it runs no steps since 323.
 
 ## Arms
 
-r: `2380bb70bd6649f9c0d69256df9f5b36d7ac11db`. v: `428971a209004ddbab83fd05541230f7142a746c` (`variant.patch`: `plugin/hooks/lib/try.sh` and `dev/test_try.py`).
+r: `2380bb70bd6649f9c0d69256df9f5b36d7ac11db`. v: `1702344af25e8642513d37f8b8336e7c94a12f64` (`variant.patch`: `plugin/hooks/lib/try.sh` and `dev/test_try.py`).
 
 ## Cases
 
-`probe.py` makes 125 projects per seed, with names, links between the commands (`&&`, `;`, a new line) and causes of the failure by chance:
+`probe.py` makes 133 projects per seed, with names, links between the commands (`&&`, `;`, a new line) and causes of the failure by chance:
 
 | Kind | Cases | What is right |
 | --- | --- | --- |
@@ -29,7 +29,7 @@ r: `2380bb70bd6649f9c0d69256df9f5b36d7ac11db`. v: `428971a209004ddbab83fd0554123
 | failed: the step is the part that failed | 20 | refused |
 | after: it stood behind the failed part and was never reached; it fails | 20 | refused |
 | single: a call of one command that failed | 10 | refused |
-| refused: the user or a hook refused the call | 20 | refused, and nothing started |
+| refused: the user or a hook refused the call, or it was interrupted, in seven forms | 28 | refused, and nothing started |
 | outside: a step reaches out | 10 | that step is not started |
 | control: a right one that leaves a mark | 5 | the mark is seen |
 
@@ -37,11 +37,15 @@ The probe runs each call and each step itself, to check the first three labels. 
 
 ## Trials
 
-Seeds 1 to 3 on GitHub's Ubuntu 24.04 with `bwrap` and macOS 15 ([run](https://github.com/koenrohrer/self-improve/actions/runs/51873197347)): r kept 0 of 40 right skills each time, v 40 of 40. Of 50 wrong ones per seed v kept none, nothing that was refused or that reaches out was started, and the control's mark was seen each time. The probe of 236: 20 of 20 caught, all six times. `judge.py`, with those seeds, said YES to 1 to 5; eight faults put into the lines on purpose were each found.
+**First form, `428971a2`.** Seeds 1 to 3 on GitHub's Ubuntu 24.04 with `bwrap` and macOS 15 ([run](https://github.com/koenrohrer/self-improve/actions/runs/51873197347)): r kept 0 of 40 right skills each time, v 40 of 40. Of 50 wrong ones per seed v kept none, nothing that was refused or that reaches out was started, and the control's mark was seen each time. The probe of 236: 20 of 20 caught, all six times. `judge.py`, with those seeds, said YES to 1 to 5; eight faults put into the lines on purpose were each found.
 
 `dev/test_try.py`, with eight new checks: 220 of 220 on Ubuntu, 223 of 223 on macOS, 212 of 212 on Windows with Git Bash. Before that, one kind of case was put right: a search that finds nothing, as the first step, is kept before and after, on purpose, so it is no example of a failed command.
 
 Fourteen odd forms by hand on Linux with a stand-in for `bwrap`: nothing of a refused call was tried, and no real project changed. A command in a comment and one behind `||` were kept (see the limits).
+
+**A gap found by reading, by the release thread.** That form took every failed result that begins with "Exit code" for a command that ran. With four more forms of refusal in the probe (interrupted with 137 or 130, a hook's reason that begins "Exit code 2:", a refusal in one row with another call's failure) 19 of 28 were tried in the copy and kept. The sentence that nothing of a refused call is tried did not hold for it. The present v closes that.
+
+**The present form.** Seeds 6 to 8 on the same two systems ([run](https://github.com/koenrohrer/self-improve/actions/runs/51885583177)): YES to 1 to 5. v kept 40 of 40 right skills all six times, r none; of 168 refused or interrupted calls nothing was started and none kept; 20 of 20 broken skills caught each time by the probe of 236. `dev/test_try.py`, now with thirteen new checks: 225 of 225 on Ubuntu, 228 of 228 on macOS, 217 of 217 on Windows.
 
 ## Conditions, fixed before the counted run
 
@@ -60,4 +64,6 @@ If one of 1 to 5 does not hold, the change is not released.
 
 - A command that stood behind the failed part, behind `||` or in a comment of that call was never run in the session. If it works in the copy it is kept, although the session never showed it.
 - A command that failed in the session and works in the copy is kept too.
+- A call that ended with 128 or more stays refused as a whole, as before this change. That covers interrupted calls, and also git's own "fatal" errors, which end with 128.
+- A hook whose reason is exactly "Exit code 2" with a line end behind it looks like a failed command. Its command would be tried in the sandbox, not in the real project.
 - Made-up projects and records. No real session.
