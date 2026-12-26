@@ -29,15 +29,19 @@ def git(*a, cwd=None):
     q = subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@localhost", "-c", "init.defaultBranch=main", *map(str, a)], capture_output=True, text=True, cwd=cwd)
     return q.stdout.strip()
 
+CRASH, crashes = 0x80000004, []      # Windows ends Git Bash itself now and then, with this code and without a word (experiment 261, row 104)
 class Home:
     """A made-up computer: a home folder of its own, a clock of its own, and the folder it was told to use."""
     def __init__(self, root, name, today="2026-12-08", plugin=PLUGIN):
-        self.name = name; self.h = Path(root) / name; self.c = self.h / ".claude"; self.p = self.h / "proj"; self.p.mkdir(parents=True); self.today = today; self.plugin = plugin; self.folder = None; self.env = {}
+        self.name = name; self.h = Path(root) / name; self.c = self.h / ".claude"; self.p = self.h / "proj"; self.p.mkdir(parents=True); self.today = today; self.plugin = plugin; self.folder = None; self.env = {}; self.spare = None      # spare: only the series of killed syncs puts a list here, for the crashes it looks into itself
     def run(self, *a, stdin="", **env):
         e = {**os.environ, "HOME": str(self.h), "USERPROFILE": str(self.h), "SELF_IMPROVE_TODAY": self.today, "CLAUDE_PLUGIN_ROOT": self.plugin.as_posix(), **self.env, **env}
         q = subprocess.run([BASH, (self.plugin / "hooks/si.sh").as_posix(), *a], input=stdin.encode(), capture_output=True, cwd=self.p, env=e)
         self.rc = q.returncode; self.err = q.stderr.decode("utf-8", "replace")
-        return q.stdout.decode("utf-8", "replace").replace("\r\n", "\n")
+        o = q.stdout.decode("utf-8", "replace").replace("\r\n", "\n"); self.crashed = self.rc == CRASH and not o + self.err
+        if self.crashed and self.spare is None: ok("Git Bash itself did not crash", False, f"{' '.join(a)} on {self.name}: no answer, exit code {self.rc}")
+        elif not o + self.err and a[:2] == ("sync", "now") and "SHIM_AT" not in env and not self.crashed: ok("a sync gives an answer", False, f"none on {self.name}, exit code {self.rc}")      # SHIM_AT: it is killed on purpose
+        return o
     def note(self, topic, *facts, **kw): return self.run("note", topic, *kw.get("opt", ()), stdin="\n".join(facts) + "\n")
     def on(self, folder): self.folder = folder; return self.run("sync", "on", Path(folder).as_posix())
     def sync(self, *a, **env): return self.run("sync", *(a or ("now",)), **env)
@@ -87,7 +91,6 @@ def remote(h, *args):
     mark = subprocess.run(["git", "hash-object", "--stdin"], input=mine("remote", "get-url", "--push", "origin") + mine("remote", "get-url", "origin"), capture_output=True).stdout.decode().strip()
     f.write_bytes("\n".join([old[0], mark, *old[2:]]).encode())
 def own(h): f = h.c / "self-improve/sync/id"; return f.read_text().split(" ")[0] if f.exists() else "-"
-CRASH, crashes = 0x80000004, []      # Git Bash itself is ended by Windows now and then, with this code and without a word (git-for-windows/git, issue 6595; experiment 261)
 def half(h): return [l for v in h.files().values() for l in v.decode().split("\n") if l.startswith("- ") and not FACT.match(l)]
 def unlock(h, wait=False):
     """the locks a dead run left behind are taken over after a while: here that while has passed, or with wait it is waited for"""
@@ -99,7 +102,7 @@ def settle(a, b, carry):
     a.all = []
     for h in (a, b, a, b):
         carry(); o = h.sync()
-        if NT and h.rc == CRASH and not o + h.err: crashes.append(f"{h.name}: {half(h)}" if half(h) else ""); unlock(h, os.environ.get("SI_WAIT_LOCK")); o = h.sync()      # the notes are whole, and the next sync after it ends as if nothing had happened
+        if h.crashed and h.spare is not None: h.spare.append(half(h)); unlock(h, os.environ.get("SI_WAIT_LOCK")); o = h.sync()      # the notes are whole, and the next sync after it ends as if nothing had happened
         h.said = o; a.all.append(o + h.err or f"no answer, exit code {h.rc}")
     return a.said, b.said
 def key(line): return re.sub(r"\(20\d\d-\d\d, (?=told by user|found by Claude)", "(, ", line)
@@ -357,8 +360,9 @@ def main():
             def stop(x):
                 at, when = x; r = root / f"{at}{when}"; shutil.copytree(kept, r); two = [Home.__new__(Home) for _ in "ab"]
                 for h, old in zip(two, (a, b)): h.__dict__.update(old.__dict__); h.h = r / old.name; h.c = h.h / ".claude"; h.p = h.h / "proj"; h.setting("sync_folder", (r / "share").as_posix()); w = h.c / "self-improve/sync/where"; w.write_bytes(w.read_bytes().replace((root / "share").as_posix().encode(), (r / "share").as_posix().encode()))
-                y, z = two; cnt = r / "n"; z.sync(BASH_ENV=shim.as_posix(), SHIM_N=cnt.as_posix(), SHIM_AT=str(at), SHIM_HOW=when)
-                if not cnt.exists() or int(cnt.read_text()) < at: return None
+                y, z = two; y.spare = z.spare = crashes; cnt = r / "n"; z.sync(BASH_ENV=shim.as_posix(), SHIM_N=cnt.as_posix(), SHIM_AT=str(at), SHIM_HOW=when)
+                if z.crashed: crashes.append(half(z))      # one more way to end in the middle, told and counted like the others
+                elif not cnt.exists() or int(cnt.read_text()) < at: return None
                 for h in two: unlock(h)
                 torn = half(z); settle(y, z, c)
                 return "" if not torn and "no answer" not in str(y.all) and rest(z) == want and same(y, z) and forms(z) == wantc else f"{at} {when}: {torn} {z.lines()} {y.all}"
