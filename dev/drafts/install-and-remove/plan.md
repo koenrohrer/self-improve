@@ -23,6 +23,9 @@ it is left out, and runs in the ordinary checks before a release.
 
 Beside the count `walk.py` goes through the README in the real Claude Code, with a stand-in for the model's server: install by the one line, first session, "remember that", the next session, the guard, off, on, removed. Nobody had run Claude Code on Windows **with** Git Bash before. It has to pass with the variant too.
 
+The second trial (run 52018092487): the probe and the documents passed everywhere, the walk in five of six. In the sixth, with the released plugin, "remember that ..." was proposed and not saved. The cause is the stand-in: it answers at once, and then Claude Code has not yet written the user's message into the session's record, where ask mode reads it.
+`early.py` looks at that from outside: of 12 sessions with an answer at once 8 were not saved, of 12 with one after a second all were, and the message was in the record then. So the walk waits a second, as a model does at least. `early.py` runs beside the count with 0, 0.2, 0.5 and 1 second; it decides nothing about the variant.
+
 ## What follows, fixed beforehand
 
 It passes when on every system and seed

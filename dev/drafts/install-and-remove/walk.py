@@ -4,7 +4,10 @@ import re as _re
 from pathlib import Path as _P
 _repo = _P(__file__).resolve().parents[3]
 exec(compile((_repo / "dev/test_windows_app.py").read_text(encoding="utf-8").split("\ndef pass_(")[0].replace("Path(__file__).resolve().parent.parent", "_repo"), "server", "exec"))
-NT = os.name == "nt"
+import time
+_post = Server.do_POST
+def _slow(self): time.sleep(1); _post(self)      # as long as a model takes at least: a stand-in that answers at once is quicker than Claude Code writes down the user's message, see early.py
+Server.do_POST = _slow
 srv = ThreadingHTTPServer(("127.0.0.1", 0), Server); threading.Thread(target=srv.serve_forever, daemon=True).start()
 t = Path(tempfile.mkdtemp(prefix="walk ")).resolve(); home = t / "Zo\u00eb O'Neil"; proj = t / "my proj"; home.mkdir(); proj.mkdir(); R = home / ".claude/rules"
 src = t / "the repo"; src.mkdir(); shutil.copytree(REPO / "plugin", src / "plugin"); shutil.copytree(REPO / ".claude-plugin", src / ".claude-plugin")
