@@ -13,6 +13,9 @@ Begun on 2026-12-25 on `koen/project-thread-gzlx75`. It will be 0.2.138. It stan
 | 318 (row 79) | a word in quotes is no program in the trial of a new skill | `hooks/lib/try.sh`, `hooks/win/try.ps1` | withdrawn before its count, not joined; reasons in `dev/drafts/quoted-words/plan.md` at `615d7317`. Row 79 stays open, and the changelog keeps the sentence on commits left untried |
 | 319 (row 81) | two holes in the secret guard, and the faults and low-risk cuts from the audit of the code | `hooks/secret-guard.sh`, `hooks/win/find-secret.ps1`, `hooks/si.sh`, 17 files in `hooks/lib/`, the notes page | passed, joined (`e886a7ce`, counted as `ffcbc94b`). Closest value: a prompt took 4.4 ms longer on one of three Macs, 5 allowed. Texts: `dev/drafts/slop-bugs/texts.md` |
 | 323 | the trial of a new skill no longer writes into the real repository when a linked git worktree lies inside the project | the code that tries new skills | being made, not joined; 0.2.138 waits for it |
+| 340 | the search on the notes page finds a note by its words in any order | the notes page | passed, judged twice, joined. Texts: `dev/drafts/notes-page-find/texts.md` (its "not 0.2.138" no longer holds). `test_page.py` and `test_page_edit.py` still have to run on the join |
+| 327 (row 86) | the wait of five minutes on Windows when the plugin stops a program | `hooks/lib/stop.sh` | passed its count (run 51867784045), joined; the second judging is not known here yet. Open, no limit: on one of four machines 31 of 100 stops took over 30 seconds, and its thread is timing the parts. Texts: `dev/drafts/stop-late/texts.md` at `2a669656` |
+| row 101 | in ask mode without Git Bash a command run inside ~/.claude could delete notes | `hooks/win/secret-guard.ps1` | joined (`09260719`). A repair without a count of its own, and the changelog says so. Its entry in `docs/limits.md` goes, row 101 is done |
 
 ## Where the parts meet
 
