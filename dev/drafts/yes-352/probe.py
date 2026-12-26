@@ -57,10 +57,10 @@ with ThreadPoolExecutor(int(os.environ.get("POOL", "4"))) as pool: G = list(pool
 r, v = G[::2], G[1::2]; head = {"seed": SEED, "file": FORMS, "system": sys.platform, "shell": SH}
 for k in dict.fromkeys(j[1] for j in J):
     n = [i for i, j in enumerate(J) if j[1] == k]; print(json.dumps({"part": k, "may": J[n[0]][2], **head, "of": len(n), "r": sum(r[i][0] for i in n), "v": sum(v[i][0] for i in n), "otherwise": sum(r[i][0] != v[i][0] for i in n), "errors": sum(v[i][1] for i in n), "wrong": [ascii(J[i][5]) for i in n if v[i][0] != (r[i][0] if J[i][2] is None else J[i][2])][:30]}), flush=True)
-def times(name, f, *a):
+def times(name, f, *a, n=25):
     d = []
-    for i in range(int(os.environ.get("TIMES", "25"))): o = "rv" if i % 2 else "vr"; m = {x: f(x, f"t{name[:2]}{i}", *a)[2] for x in o}; d.append((m["r"], m["v"]))
+    for i in range(n): o = "rv" if i % 2 else "vr"; m = {x: f(x, f"t{name[:2]}{i}", *a)[2] for x in o}; d.append((m["r"], m["v"]))
     print(json.dumps({"part": "time", "what": name, **head, "r": round(statistics.median(x for x, _ in d), 1), "v_less_r": round(statistics.median(y - x for x, y in d), 2)}), flush=True)
 LONG = [x for i in range(150) for x in (user(f"step {i}: look at the logs again"), row("assistant", [{"type": "tool_use", "id": "t", "name": "Bash", "input": {"command": "ls"}}]), row("user", [{"tool_use_id": "t", "type": "tool_result", "content": "x" * 3000}]), says("Done. " * 40))]
-times("skill kept, long session", skill, [*LONG, says(SHOWN[2]), user("yes")]); times("skill kept, shown at the end of one", skill, [says(SHOWN[2]), user("yes")], "", LONG); times("undo, long session", back, [*LONG, says(TOOK[0]), user("bring it back")]); times("a request", lambda arm, i: page(arm, i, "run the tests"))
+times("skill kept, long session", skill, [*LONG, says(SHOWN[2]), user("yes")]); times("skill kept, shown at the end of one", skill, [says(SHOWN[2]), user("yes")], "", LONG); times("undo, long session", back, [*LONG, says(TOOK[0]), user("bring it back")]); times("a request", lambda arm, i: page(arm, i, "run the tests"), n=151)
 shutil.rmtree(ROOT, ignore_errors=True)

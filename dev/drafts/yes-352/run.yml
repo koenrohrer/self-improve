@@ -3,7 +3,7 @@
       fail-fast: false
       matrix: {os: [ubuntu-26.04, macos-15, windows-2025], seed: [9521, 9522, 9523]}
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 45
+    timeout-minutes: 60
     env: {PYTHONUTF8: "1", SEED: "${{ matrix.seed }}", FORMS: "forms-count.json"}
     steps:
       - uses: actions/checkout@v5
