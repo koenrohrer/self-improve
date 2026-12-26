@@ -41,6 +41,7 @@ with the same seed; nothing else is repeated.
 ## Seen before the plan
 
 - Run 51879336876 on Windows, seeds 21 and 22, with `d69d4447` and the old condition 2: every condition held in all three shells.
+- Run 51880750044 on Windows, seed 25, with `fa59ff3c`, `without-worktrees.patch` and this probe: every condition held in all three shells, and every line taken out on purpose was found.
 - On Linux here with `fa59ff3c`, seed 24, 16 series: every condition held; 515 lines taken out on purpose, 515 found.
 
 ## Not tested
