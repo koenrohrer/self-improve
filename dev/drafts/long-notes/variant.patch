@@ -1,8 +1,30 @@
 diff --git a/plugin/hooks/lib/note.sh b/plugin/hooks/lib/note.sh
-index 4cd5b8e..0fe713b 100644
+index 4cd5b8e..42e99ad 100644
 --- a/plugin/hooks/lib/note.sh
 +++ b/plugin/hooks/lib/note.sh
-@@ -262,18 +262,19 @@ mode_note() {
+@@ -49,6 +49,21 @@ fact_text() {  # fact_text LINE -> FT = the fact without its leading "- " and it
+   [[ $FT =~ $re ]] && FT="${BASH_REMATCH[1]}"
+   return 0
+ }
++whole_notes() {  # whole_notes [1]: in L, a note that goes on in indented lines right behind it becomes one line, its source at the end; TALL[i] = how many lines of the file entry i is, nothing for one. With 1, or BARE_NOTES set, every line with a dash is a note; otherwise an indented list belongs only to a line in the fact format, since the list may be the user's own
++  local BARE_NOTES="${1:-$BARE_NOTES}" l t n=-1 open=0 out=() src
++  TALL=(); printf -v t '%s\n' "${L[@]}"; [[ $t == *$'\n'[[:blank:]]* ]] || return 0      # nearly every file: no indented line, each entry is one line
++  for l in "${L[@]}"; do
++    if [ "$open" = 1 ] && [[ $l == [[:blank:]]*[![:space:]]* ]]; then
++      t="${l#"${l%%[![:space:]]*}"}"
++      if [[ $t != [-*+][[:space:]]* ]] || is_fact "${out[$n]}"; then
++        fact_text "${out[$n]}"; src="${out[$n]#"- $FT"}"; [ "$src" != "${out[$n]}" ] || src=""
++        out[$n]="${out[$n]%"$src"} ${t%"${t##*[![:space:]]}"}$src"; TALL[$n]=$((TALL[$n] + 1)); continue
++      fi
++    fi
++    n=$((n + 1)); out[$n]="$l"; TALL[$n]=1; open=0; [[ $l != -[[:space:]]*[![:space:]]* ]] || open=1
++  done
++  L=(${out[@]+"${out[@]}"})
++}
+ note_secret() {  # note_secret TEXT -> true when the secret guard would refuse it; KIND says what it looks like; 2 when the guard did not answer
+   KIND=""
+   local g="$ROOT/hooks/secret-guard.sh" out
+@@ -262,18 +277,19 @@ mode_note() {
    local cur=("${L[@]}") i hits=() n out=() said=() k low ops=()
    # --remove and --replace name a line by a part of it
    if [ -n "$remove$replace" ]; then
@@ -68,29 +90,3 @@ index 4421b43..0944b48 100644
        found=0; for line in "${L[@]}"; do is_fact "$line" && { found=1; break; }; done
        [ "$found" = 1 ] || continue                       # only the user's own text in that file
        shown+=("$r/CLAUDE.local.md")
-diff --git a/plugin/hooks/si.sh b/plugin/hooks/si.sh
-index 102f678..058c31e 100644
---- a/plugin/hooks/si.sh
-+++ b/plugin/hooks/si.sh
-@@ -374,6 +374,21 @@ is_fact() {  # true for a line in the fact format: "- text (2026-12, told by use
-   [ -n "$BARE_NOTES" ] && [[ $1 == -[[:space:]]*[![:space:]]* ]] && return 0
-   [[ $1 == "- "*"("*20[0-9][0-9]-[0-9][0-9]*", told by user"*")"* || $1 == "- "*"("*20[0-9][0-9]-[0-9][0-9]*", found by Claude"*")"* ]]
- }
-+whole_notes() {  # whole_notes [1]: in L, a note that goes on in indented lines right behind it becomes one line, its source at the end; TALL[i] = how many lines of the file entry i is, nothing for one. With 1, or BARE_NOTES set, every line with a dash is a note; otherwise an indented list belongs only to a line in the fact format, since the list may be the user's own
-+  local BARE_NOTES="${1:-$BARE_NOTES}" l t n=-1 open=0 out=() src
-+  TALL=(); printf -v t '%s\n' "${L[@]}"; [[ $t == *$'\n'[[:blank:]]* ]] || return 0      # nearly every file: no indented line, each entry is one line
-+  for l in "${L[@]}"; do
-+    if [ "$open" = 1 ] && [[ $l == [[:blank:]]*[![:space:]]* ]]; then
-+      t="${l#"${l%%[![:space:]]*}"}"
-+      if [[ $t != [-*+][[:space:]]* ]] || is_fact "${out[$n]}"; then
-+        fact_text "${out[$n]}"; src="${out[$n]#"- $FT"}"; [ "$src" != "${out[$n]}" ] || src=""
-+        out[$n]="${out[$n]%"$src"} ${t%"${t##*[![:space:]]}"}$src"; TALL[$n]=$((TALL[$n] + 1)); continue
-+      fi
-+    fi
-+    n=$((n + 1)); out[$n]="$l"; TALL[$n]=1; open=0; [[ $l != -[[:space:]]*[![:space:]]* ]] || open=1
-+  done
-+  L=(${out[@]+"${out[@]}"})
-+}
- has_notes() {  # true when at least one managed notes file exists
-   local f first
-   for f in "$RULES"/*.md "$COLD"/*.md; do
