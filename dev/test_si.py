@@ -2512,6 +2512,21 @@ lm.notes(); (lm.c / "self-improve/note.lock").mkdir(parents=True)
 rc, out, err = lm.run("note", "portkey", stdin="The gateway listens on 8787", path=f"{lbin}:{os.environ['PATH']}")
 ok("lock: a note waits for another session's lock and gives up, whatever mkdir answers", out.startswith("Not saved: another session") and "8787" not in lm.read("rules/portkey.md") and (lm.c / "self-improve/note.lock").is_dir(), out + err)
 
+# --- a one-shot session ends the Stop hook in the middle of its work (row 110): its own lock goes with it, another program's stays
+for whose in ("its own", "another program's"):
+    lk = Box(); lk.notes(); lk.run("note", "portkey", stdin="The gateway listens on 8787"); lock = lk.c / "self-improve/note.lock"; hit = lk.root / "hit"; shim = lk.root / "shim"
+    end = f'{{ [ ! -e "{lock.as_posix()}" ] || : > "{hit.as_posix()}"; [ ! -e "{hit.as_posix()}" ] || kill -TERM $$; }}'
+    shim.write_bytes((f'mv() {{ {end}; command mv "$@"; }}\n' if whose == "its own" else f'sleep() {{ {end}; command sleep "$@"; }}\n').encode())
+    if whose != "its own": lock.write_text("")
+    rc, out, err = lk.run("page-refresh", stdin=json.dumps({"session_id": "sess-1", "cwd": str(lk.proj)}), env={"BASH_ENV": shim.as_posix()})
+    ok(f"lock: a Stop hook that is ended meanwhile: {whose} lock {'is given back' if whose == 'its own' else 'stays'}", hit.exists() and lock.exists() == (whose != "its own") and out == "", f"held: {hit.exists()}, there: {lock.exists()}, {rc} {out} {err}")
+
+for how, said in (("page-refresh", json.dumps({"session_id": "sess-1", "cwd": "."})), ("note", "Retries are set to 3")):      # another program takes the lock at the moment it is given back, and just then the signal comes
+    lk = Box(); lk.notes(); lk.run("note", "portkey", stdin="The gateway listens on 8787"); lock = lk.c / "self-improve/note.lock"; shim = lk.root / "shim"
+    shim.write_bytes(f'rm() {{ command rm "$@"; case "$*" in *note.lock*) [ -n "$ONCE" ] || {{ ONCE=1; echo rival > "{lock.as_posix()}"; kill -TERM $$; }} ;; esac; }}\n'.encode())
+    rc, out, err = lk.run(how, *(["portkey"] if how == "note" else []), stdin=said, env={"BASH_ENV": shim.as_posix()})
+    ok(f"lock: {how}, ended while it gives its lock back, leaves the next program's lock alone", lock.exists() and lock.read_text() == "rival\n", f"there: {lock.exists()}, {rc} {out} {err}")
+
 # --- in ask mode a line the user told changes only after their answer (item 6): the note command, and files edited by hand
 TOLD = "The gateway address is in GATEWAY_URL"; FOUND = "Retries are set to 3"
 def ask_box(*turns, mode="ask", sid="s-1", told=TOLD):      # turns: what the user wrote, and in a pair what was replied to it
