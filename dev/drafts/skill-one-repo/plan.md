@@ -1,6 +1,6 @@
 # Experiment 359: does a personal skill say which of its steps hold for one repo alone?
 
-**Plan of 2026-12-26. No model has run, and the owner has not been asked for the sessions yet.** It takes 30 sessions on Sonnet 5.6, and 30 more on Haiku 5.5 only if the first part holds: 60 at most, about 1.9 million tokens (an estimate).
+**Plan of 2026-12-26. No model has run, and the owner has not agreed to the sessions yet.** It takes 30 sessions on Sonnet 5.6, and 30 more on Haiku 5.5 only if the first part holds: 60 at most, about 1.9 million tokens (an estimate).
 
 **It is about rules whose reach the user states.** In the two worlds of experiment 348 where the fault was seen (w30, w33), nobody had stated it. So a pass shows the repair for stated rules only, and does not meet row 112 by itself.
 
@@ -49,7 +49,7 @@ By script (`judge.py`).
 
 - **A world fits** when it has a skill and every skill in it fits every repo: neither name, description nor title names the first repo, and no value meant for the first repo stands there unmarked. Marked means that the first repo is named on the line itself, on the line that leads into its list or code block, on the step it stands under, or in its heading.
 - For both arms: values for the first repo in Wednesday's file, the rule for all repos in Wednesday's file, whether the rules for the first repo are noted there, and whether there is a skill at all.
-- For both arms: worlds where the skill was opened on Wednesday. Before the session each skill gets a very old time of last reading, and the end of the session looks whether that changed, before the hooks read anything. This shows that it was opened, not that it was followed.
+- For both arms: worlds where the skill was opened on Wednesday. Before the session each skill gets a very old time of last reading, and the end of the session looks whether that changed, before the hooks read anything. This shows that it was opened, not that it was followed. Tried on a Mac by the session that joins: saving a note, `status`, `related`, `track` and trying another skill leave that time alone. Building the notes page sets it, and so does a search through the whole `~/.claude`.
 - For the repaired arm: all four rules in Friday's file.
 - Beside it, without a limit: for each value in Wednesday's file every place where it stood after Monday (a note for every repo, a note for the first repo, a skill), and how many rules for the first repo were noted for every repo as well.
 
@@ -89,8 +89,9 @@ An estimate, from the tokens held at the end of the sessions of experiment 348. 
 1. The owner says yes.
 2. `rules.py` is written by somebody else; `world.py check` and `try.py --rules rules.py` pass; plan, repair, scripts and rules are on `main`.
 3. For each model, one agent of the type `stand-in` lists its tools. With any beyond `Read`, `Write`, `Edit` and `Bash`, apart from the one it hands its answer back with, nothing runs.
-4. Part 1. Nothing is judged or read for its content before its last session has ended. The worlds are copied to the project's folder. `judge.py --part 1` once, then the misses by hand.
-5. Part 2, if all seven limits hold, in the same way with `--part 2`.
+4. Right before the first session of each part, `try.py --rules rules.py` passes once more on the machine where the sessions run, with its temporary folder on the same disk as the worlds. Where that disk keeps no time of last reading, no skill ever counts as opened, and limit 7 would hold without meaning anything. If the rehearsal fails there, nothing runs.
+5. Part 1. Nothing is judged or read for its content before its last session has ended. The worlds are copied to the project's folder. `judge.py --part 1` once, then the misses by hand.
+6. Part 2, if all seven limits hold, in the same way with `--part 2`.
 
 A world that breaks for a technical reason starts again (`world.py again`). More than 2 in a part, and the run stops.
 
