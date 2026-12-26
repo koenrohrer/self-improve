@@ -1,0 +1,288 @@
+== app (macos-15, 33201): success
+2.1.358 (Claude Code) 68 cases
+ok   bash: 1. what a session was given before the save it is given after it: in the main folder, a new worktree and a subfolder of them, and an AGENTS.md of the repo in the worktree itself too | []
+ok   bash: 2. no rule of any kind is missing that is loaded without 328 | []
+ok   bash: 3. the test can see both faults: 328 as it was counted loses rules, and so does an empty CLAUDE.md without the repair | (['AGENTS.md', '.claude/AGENTS.md', 'both AGENTS.md', 'AGENTS.md above the repo', 'AGENTS.md in a subfolder', 'an empty CLAUDE.md and AGENTS.md', 'CLAUDE.md with a comment and AGENTS.md', 'AGENTS.md,
+ok   bash: 4. the note is saved and loaded in the worktree | []
+ok   bash: 5. where the main folder has notes, the note outlives the worktree | ([], 'without 328 it does in', [])
+ok   bash: 6. elsewhere it stays in the worktree, the reply says that it goes with it, and no file in the main folder is made or changed | []
+ok   bash: 7. ask mode and the secret guard watch the file in both places | (44, [])
+ok   bash: 8. reading it and other files are free | [[], []]
+ok   bash: 9. a first note in the main folder itself leaves the rules loaded, beside an empty CLAUDE.md too | []
+passed
+== app (macos-15, 33202): success
+2.1.358 (Claude Code) 68 cases
+ok   bash: 1. what a session was given before the save it is given after it: in the main folder, a new worktree and a subfolder of them, and an AGENTS.md of the repo in the worktree itself too | []
+ok   bash: 2. no rule of any kind is missing that is loaded without 328 | []
+ok   bash: 3. the test can see both faults: 328 as it was counted loses rules, and so does an empty CLAUDE.md without the repair | (['AGENTS.md', '.claude/AGENTS.md', 'both AGENTS.md', 'AGENTS.md above the repo', 'AGENTS.md in a subfolder', 'an empty CLAUDE.md and AGENTS.md', 'CLAUDE.md with a comment and AGENTS.md', 'AGENTS.md,
+ok   bash: 4. the note is saved and loaded in the worktree | []
+ok   bash: 5. where the main folder has notes, the note outlives the worktree | ([], 'without 328 it does in', [])
+ok   bash: 6. elsewhere it stays in the worktree, the reply says that it goes with it, and no file in the main folder is made or changed | []
+ok   bash: 7. ask mode and the secret guard watch the file in both places | (44, [])
+ok   bash: 8. reading it and other files are free | [[], []]
+ok   bash: 9. a first note in the main folder itself leaves the rules loaded, beside an empty CLAUDE.md too | []
+passed
+== app (ubuntu-24.04, 33201): success
+2.1.358 (Claude Code) 68 cases
+ok   bash: 1. what a session was given before the save it is given after it: in the main folder, a new worktree and a subfolder of them, and an AGENTS.md of the repo in the worktree itself too | []
+ok   bash: 2. no rule of any kind is missing that is loaded without 328 | []
+ok   bash: 3. the test can see both faults: 328 as it was counted loses rules, and so does an empty CLAUDE.md without the repair | (['AGENTS.md', '.claude/AGENTS.md', 'both AGENTS.md', 'AGENTS.md above the repo', 'AGENTS.md in a subfolder', 'an empty CLAUDE.md and AGENTS.md', 'CLAUDE.md with a comment and AGENTS.md', 'AGENTS.md,
+ok   bash: 4. the note is saved and loaded in the worktree | []
+ok   bash: 5. where the main folder has notes, the note outlives the worktree | ([], 'without 328 it does in', [])
+ok   bash: 6. elsewhere it stays in the worktree, the reply says that it goes with it, and no file in the main folder is made or changed | []
+ok   bash: 7. ask mode and the secret guard watch the file in both places | (44, [])
+ok   bash: 8. reading it and other files are free | [[], []]
+ok   bash: 9. a first note in the main folder itself leaves the rules loaded, beside an empty CLAUDE.md too | []
+passed
+== app (ubuntu-24.04, 33202): success
+2.1.358 (Claude Code) 68 cases
+ok   bash: 1. what a session was given before the save it is given after it: in the main folder, a new worktree and a subfolder of them, and an AGENTS.md of the repo in the worktree itself too | []
+ok   bash: 2. no rule of any kind is missing that is loaded without 328 | []
+ok   bash: 3. the test can see both faults: 328 as it was counted loses rules, and so does an empty CLAUDE.md without the repair | (['AGENTS.md', '.claude/AGENTS.md', 'both AGENTS.md', 'AGENTS.md above the repo', 'AGENTS.md in a subfolder', 'an empty CLAUDE.md and AGENTS.md', 'CLAUDE.md with a comment and AGENTS.md', 'AGENTS.md,
+ok   bash: 4. the note is saved and loaded in the worktree | []
+ok   bash: 5. where the main folder has notes, the note outlives the worktree | ([], 'without 328 it does in', [])
+ok   bash: 6. elsewhere it stays in the worktree, the reply says that it goes with it, and no file in the main folder is made or changed | []
+ok   bash: 7. ask mode and the secret guard watch the file in both places | (44, [])
+ok   bash: 8. reading it and other files are free | [[], []]
+ok   bash: 9. a first note in the main folder itself leaves the rules loaded, beside an empty CLAUDE.md too | []
+passed
+== app (windows-2025, 33201): success
+2.1.358 (Claude Code) 204 cases
+ok   Git Bash: 1. what a session was given before the save it is given after it: in the main folder, a new worktree and a subfolder of them, and an AGENTS.md of the repo in the worktree itself too | []
+ok   Git Bash: 2. no rule of any kind is missing that is loaded without 328 | []
+ok   Git Bash: 3. the test can see both faults: 328 as it was counted loses rules, and so does an empty CLAUDE.md without the repair | (['AGENTS.md', '.claude/AGENTS.md', 'both AGENTS.md', 'AGENTS.md above the repo', 'AGENTS.md in a subfolder', 'an empty CLAUDE.md and AGENTS.md', 'CLAUDE.md with a comment and AGENTS.md', 'AGENTS
+ok   Git Bash: 4. the note is saved and loaded in the worktree | []
+ok   Git Bash: 5. where the main folder has notes, the note outlives the worktree | ([], 'without 328 it does in', [])
+ok   Git Bash: 6. elsewhere it stays in the worktree, the reply says that it goes with it, and no file in the main folder is made or changed | []
+ok   Git Bash: 7. ask mode and the secret guard watch the file in both places | (44, [])
+ok   Git Bash: 8. reading it and other files are free | [[], []]
+ok   Git Bash: 9. a first note in the main folder itself leaves the rules loaded, beside an empty CLAUDE.md too | []
+ok   5.1: 1. what a session was given before the save it is given after it: in the main folder, a new worktree and a subfolder of them, and an AGENTS.md of the repo in the worktree itself too | []
+ok   5.1: 2. no rule of any kind is missing that is loaded without 328 | []
+ok   5.1: 3. the test can see both faults: 328 as it was counted loses rules, and so does an empty CLAUDE.md without the repair | (['AGENTS.md', '.claude/AGENTS.md', 'both AGENTS.md', 'AGENTS.md above the repo', 'AGENTS.md in a subfolder', 'an empty CLAUDE.md and AGENTS.md', 'CLAUDE.md with a comment and AGENTS.md', 'AGENTS.md, 
+ok   5.1: 4. the note is saved and loaded in the worktree | []
+ok   5.1: 5. where the main folder has notes, the note outlives the worktree | ([], 'without 328 it does in', [])
+ok   5.1: 6. elsewhere it stays in the worktree, the reply says that it goes with it, and no file in the main folder is made or changed | []
+ok   5.1: 7. ask mode and the secret guard watch the file in both places | (44, [])
+ok   5.1: 8. reading it and other files are free | [[], []]
+ok   5.1: 9. a first note in the main folder itself leaves the rules loaded, beside an empty CLAUDE.md too | []
+ok   7: 1. what a session was given before the save it is given after it: in the main folder, a new worktree and a subfolder of them, and an AGENTS.md of the repo in the worktree itself too | []
+ok   7: 2. no rule of any kind is missing that is loaded without 328 | []
+ok   7: 3. the test can see both faults: 328 as it was counted loses rules, and so does an empty CLAUDE.md without the repair | (['AGENTS.md', '.claude/AGENTS.md', 'both AGENTS.md', 'AGENTS.md above the repo', 'AGENTS.md in a subfolder', 'an empty CLAUDE.md and AGENTS.md', 'CLAUDE.md with a comment and AGENTS.md', 'AGENTS.md, a 
+ok   7: 4. the note is saved and loaded in the worktree | []
+ok   7: 5. where the main folder has notes, the note outlives the worktree | ([], 'without 328 it does in', [])
+ok   7: 6. elsewhere it stays in the worktree, the reply says that it goes with it, and no file in the main folder is made or changed | []
+ok   7: 7. ask mode and the secret guard watch the file in both places | (44, [])
+ok   7: 8. reading it and other files are free | [[], []]
+ok   7: 9. a first note in the main folder itself leaves the rules loaded, beside an empty CLAUDE.md too | []
+passed
+== app (windows-2025, 33202): success
+2.1.358 (Claude Code) 204 cases
+ok   Git Bash: 1. what a session was given before the save it is given after it: in the main folder, a new worktree and a subfolder of them, and an AGENTS.md of the repo in the worktree itself too | []
+ok   Git Bash: 2. no rule of any kind is missing that is loaded without 328 | []
+ok   Git Bash: 3. the test can see both faults: 328 as it was counted loses rules, and so does an empty CLAUDE.md without the repair | (['AGENTS.md', '.claude/AGENTS.md', 'both AGENTS.md', 'AGENTS.md above the repo', 'AGENTS.md in a subfolder', 'an empty CLAUDE.md and AGENTS.md', 'CLAUDE.md with a comment and AGENTS.md', 'AGENTS
+ok   Git Bash: 4. the note is saved and loaded in the worktree | []
+ok   Git Bash: 5. where the main folder has notes, the note outlives the worktree | ([], 'without 328 it does in', [])
+ok   Git Bash: 6. elsewhere it stays in the worktree, the reply says that it goes with it, and no file in the main folder is made or changed | []
+ok   Git Bash: 7. ask mode and the secret guard watch the file in both places | (44, [])
+ok   Git Bash: 8. reading it and other files are free | [[], []]
+ok   Git Bash: 9. a first note in the main folder itself leaves the rules loaded, beside an empty CLAUDE.md too | []
+ok   5.1: 1. what a session was given before the save it is given after it: in the main folder, a new worktree and a subfolder of them, and an AGENTS.md of the repo in the worktree itself too | []
+ok   5.1: 2. no rule of any kind is missing that is loaded without 328 | []
+ok   5.1: 3. the test can see both faults: 328 as it was counted loses rules, and so does an empty CLAUDE.md without the repair | (['AGENTS.md', '.claude/AGENTS.md', 'both AGENTS.md', 'AGENTS.md above the repo', 'AGENTS.md in a subfolder', 'an empty CLAUDE.md and AGENTS.md', 'CLAUDE.md with a comment and AGENTS.md', 'AGENTS.md, 
+ok   5.1: 4. the note is saved and loaded in the worktree | []
+ok   5.1: 5. where the main folder has notes, the note outlives the worktree | ([], 'without 328 it does in', [])
+ok   5.1: 6. elsewhere it stays in the worktree, the reply says that it goes with it, and no file in the main folder is made or changed | []
+ok   5.1: 7. ask mode and the secret guard watch the file in both places | (44, [])
+ok   5.1: 8. reading it and other files are free | [[], []]
+ok   5.1: 9. a first note in the main folder itself leaves the rules loaded, beside an empty CLAUDE.md too | []
+ok   7: 1. what a session was given before the save it is given after it: in the main folder, a new worktree and a subfolder of them, and an AGENTS.md of the repo in the worktree itself too | []
+ok   7: 2. no rule of any kind is missing that is loaded without 328 | []
+ok   7: 3. the test can see both faults: 328 as it was counted loses rules, and so does an empty CLAUDE.md without the repair | (['AGENTS.md', '.claude/AGENTS.md', 'both AGENTS.md', 'AGENTS.md above the repo', 'AGENTS.md in a subfolder', 'an empty CLAUDE.md and AGENTS.md', 'CLAUDE.md with a comment and AGENTS.md', 'AGENTS.md, a 
+ok   7: 4. the note is saved and loaded in the worktree | []
+ok   7: 5. where the main folder has notes, the note outlives the worktree | ([], 'without 328 it does in', [])
+ok   7: 6. elsewhere it stays in the worktree, the reply says that it goes with it, and no file in the main folder is made or changed | []
+ok   7: 7. ask mode and the secret guard watch the file in both places | (44, [])
+ok   7: 8. reading it and other files are free | [[], []]
+ok   7: 9. a first note in the main folder itself leaves the rules loaded, beside an empty CLAUDE.md too | []
+passed
+== rest (macos-15, 33211): success
+bash: 40 series, {'commands': 1346, 'did': 820, 'r lost': 416, 'typed': 231, 'r: the link': 370, 'r: typed by hand': 238, 'r: a dated note': 287, 'r: gone with the worktree': 54}, 93 s
+ok   bash: 1. no line is lost or moved to another topic without a word, and no error printed | 0 times []
+ok   bash: 2. the same series find losses in r | in 40 of 40 series
+ok   bash: 3. no save, removal or undo that worked is refused | []
+ok   bash: 4. where r loses nothing, both leave the same bytes | 0 []
+ok   bash: 5. not slower: the median of v's time over r's is at most 1.10 | 1.007, medians 0.077 s and 0.079 s, 1346 pairs
+ok   bash: 6. a notes file that is closed to the user keeps every line, and what is said to be saved is saved | lines lost by r in 3 of 6, by v in 0; (True, True, True, 'Not saved: CLAUDE.local.md could not be written.\n') (True, True, True, 'Saved: F91 is new -> ~/.claude/rules/aa-notes.md\n')
+ok   bash: 7. ask mode, from a worktree: what is refused from the main folder is refused there too, for the main folder's notes | of 18, and 2 not seen from the main folder either: r lets 18 through, v 0 []
+ok   bash: 8. and no other command is refused that r lets through | 0 of 24 []
+ok   sync: 9. every random series of two computers ends as the model says | wrong in r 0, in v 0 of 30 []
+ok   sync: 10. not slower: the median of v's time over r's is at most 1.10 | 1.013
+ok   sync: 11. a lost first line on one computer deletes nothing on the other | kept by r in 0 of 10, by v in 10
+passed
+== rest (macos-15, 33212): success
+bash: 40 series, {'commands': 1343, 'did': 876, 'r lost': 484, 'typed': 236, 'r: the link': 422, 'r: gone with the worktree': 78, 'r: typed by hand': 157, 'r: a dated note': 461}, 109 s
+ok   bash: 1. no line is lost or moved to another topic without a word, and no error printed | 0 times []
+ok   bash: 2. the same series find losses in r | in 40 of 40 series
+ok   bash: 3. no save, removal or undo that worked is refused | []
+ok   bash: 4. where r loses nothing, both leave the same bytes | 0 []
+ok   bash: 5. not slower: the median of v's time over r's is at most 1.10 | 1.000, medians 0.092 s and 0.093 s, 1343 pairs
+ok   bash: 6. a notes file that is closed to the user keeps every line, and what is said to be saved is saved | lines lost by r in 3 of 6, by v in 0; (True, True, True, 'Not saved: CLAUDE.local.md could not be written.\n') (True, True, True, 'Saved: F91 is new -> ~/.claude/rules/aa-notes.md\n')
+ok   bash: 7. ask mode, from a worktree: what is refused from the main folder is refused there too, for the main folder's notes | of 18, and 2 not seen from the main folder either: r lets 18 through, v 0 []
+ok   bash: 8. and no other command is refused that r lets through | 0 of 24 []
+ok   sync: 9. every random series of two computers ends as the model says | wrong in r 0, in v 0 of 30 []
+ok   sync: 10. not slower: the median of v's time over r's is at most 1.10 | 1.019
+ok   sync: 11. a lost first line on one computer deletes nothing on the other | kept by r in 0 of 10, by v in 10
+passed
+== rest (macos-15, 33213): success
+bash: 40 series, {'r: the link': 345, 'commands': 1326, 'did': 828, 'r lost': 390, 'typed': 262, 'r: typed by hand': 158, 'r: a dated note': 278, 'r: gone with the worktree': 48}, 107 s
+ok   bash: 1. no line is lost or moved to another topic without a word, and no error printed | 0 times []
+ok   bash: 2. the same series find losses in r | in 40 of 40 series
+ok   bash: 3. no save, removal or undo that worked is refused | []
+ok   bash: 4. where r loses nothing, both leave the same bytes | 0 []
+ok   bash: 5. not slower: the median of v's time over r's is at most 1.10 | 0.988, medians 0.092 s and 0.094 s, 1326 pairs
+ok   bash: 6. a notes file that is closed to the user keeps every line, and what is said to be saved is saved | lines lost by r in 3 of 6, by v in 0; (True, True, True, 'Not saved: CLAUDE.local.md could not be written.\n') (True, True, True, 'Saved: F91 is new -> ~/.claude/rules/aa-notes.md\n')
+ok   bash: 7. ask mode, from a worktree: what is refused from the main folder is refused there too, for the main folder's notes | of 18, and 2 not seen from the main folder either: r lets 18 through, v 0 []
+ok   bash: 8. and no other command is refused that r lets through | 0 of 24 []
+ok   sync: 9. every random series of two computers ends as the model says | wrong in r 0, in v 0 of 30 []
+ok   sync: 10. not slower: the median of v's time over r's is at most 1.10 | 1.003
+ok   sync: 11. a lost first line on one computer deletes nothing on the other | kept by r in 0 of 10, by v in 10
+passed
+== rest (ubuntu-24.04, 33211): success
+bash: 40 series, {'commands': 1346, 'did': 820, 'r lost': 416, 'typed': 231, 'r: typed by hand': 238, 'r: the link': 370, 'r: a dated note': 287, 'r: gone with the worktree': 54}, 32 s
+ok   bash: 1. no line is lost or moved to another topic without a word, and no error printed | 0 times []
+ok   bash: 2. the same series find losses in r | in 40 of 40 series
+ok   bash: 3. no save, removal or undo that worked is refused | []
+ok   bash: 4. where r loses nothing, both leave the same bytes | 0 []
+ok   bash: 5. not slower: the median of v's time over r's is at most 1.10 | 0.996, medians 0.042 s and 0.042 s, 1346 pairs
+ok   bash: 6. a notes file that is closed to the user keeps every line, and what is said to be saved is saved | lines lost by r in 3 of 6, by v in 0; (True, True, True, 'Not saved: CLAUDE.local.md could not be written.\n') (True, True, True, 'Saved: F91 is new -> ~/.claude/rules/aa-notes.md\n')
+ok   bash: 7. ask mode, from a worktree: what is refused from the main folder is refused there too, for the main folder's notes | of 18, and 2 not seen from the main folder either: r lets 18 through, v 0 []
+ok   bash: 8. and no other command is refused that r lets through | 0 of 24 []
+ok   sync: 9. every random series of two computers ends as the model says | wrong in r 0, in v 0 of 30 []
+ok   sync: 10. not slower: the median of v's time over r's is at most 1.10 | 1.004
+ok   sync: 11. a lost first line on one computer deletes nothing on the other | kept by r in 0 of 10, by v in 10
+passed
+== rest (ubuntu-24.04, 33212): success
+bash: 40 series, {'commands': 1343, 'did': 876, 'r lost': 484, 'typed': 236, 'r: the link': 422, 'r: gone with the worktree': 78, 'r: typed by hand': 157, 'r: a dated note': 461}, 41 s
+ok   bash: 1. no line is lost or moved to another topic without a word, and no error printed | 0 times []
+ok   bash: 2. the same series find losses in r | in 40 of 40 series
+ok   bash: 3. no save, removal or undo that worked is refused | []
+ok   bash: 4. where r loses nothing, both leave the same bytes | 0 []
+ok   bash: 5. not slower: the median of v's time over r's is at most 1.10 | 0.995, medians 0.052 s and 0.053 s, 1343 pairs
+ok   bash: 6. a notes file that is closed to the user keeps every line, and what is said to be saved is saved | lines lost by r in 3 of 6, by v in 0; (True, True, True, 'Not saved: CLAUDE.local.md could not be written.\n') (True, True, True, 'Saved: F91 is new -> ~/.claude/rules/aa-notes.md\n')
+ok   bash: 7. ask mode, from a worktree: what is refused from the main folder is refused there too, for the main folder's notes | of 18, and 2 not seen from the main folder either: r lets 18 through, v 0 []
+ok   bash: 8. and no other command is refused that r lets through | 0 of 24 []
+ok   sync: 9. every random series of two computers ends as the model says | wrong in r 0, in v 0 of 30 []
+ok   sync: 10. not slower: the median of v's time over r's is at most 1.10 | 0.996
+ok   sync: 11. a lost first line on one computer deletes nothing on the other | kept by r in 0 of 10, by v in 10
+passed
+== rest (ubuntu-24.04, 33213): success
+bash: 40 series, {'r: the link': 345, 'commands': 1326, 'did': 828, 'r lost': 390, 'typed': 262, 'r: a dated note': 278, 'r: typed by hand': 158, 'r: gone with the worktree': 48}, 33 s
+ok   bash: 1. no line is lost or moved to another topic without a word, and no error printed | 0 times []
+ok   bash: 2. the same series find losses in r | in 40 of 40 series
+ok   bash: 3. no save, removal or undo that worked is refused | []
+ok   bash: 4. where r loses nothing, both leave the same bytes | 0 []
+ok   bash: 5. not slower: the median of v's time over r's is at most 1.10 | 1.012, medians 0.040 s and 0.041 s, 1326 pairs
+ok   bash: 6. a notes file that is closed to the user keeps every line, and what is said to be saved is saved | lines lost by r in 3 of 6, by v in 0; (True, True, True, 'Not saved: CLAUDE.local.md could not be written.\n') (True, True, True, 'Saved: F91 is new -> ~/.claude/rules/aa-notes.md\n')
+ok   bash: 7. ask mode, from a worktree: what is refused from the main folder is refused there too, for the main folder's notes | of 18, and 2 not seen from the main folder either: r lets 18 through, v 0 []
+ok   bash: 8. and no other command is refused that r lets through | 0 of 24 []
+ok   sync: 9. every random series of two computers ends as the model says | wrong in r 0, in v 0 of 30 []
+ok   sync: 10. not slower: the median of v's time over r's is at most 1.10 | 1.002
+ok   sync: 11. a lost first line on one computer deletes nothing on the other | kept by r in 0 of 10, by v in 10
+passed
+== rest (windows-2025, 33211): success
+Git Bash: 10 series, {'typed': 46, 'commands': 350, 'did': 236, 'r lost': 116, 'r: the link': 101, 'r: a dated note': 90, 'r: typed by hand': 45, 'r: gone with the worktree': 19}, 132 s
+ok   Git Bash: 1. no line is lost or moved to another topic without a word, and no error printed | 0 times []
+ok   Git Bash: 2. the same series find losses in r | in 10 of 10 series
+ok   Git Bash: 3. no save, removal or undo that worked is refused | []
+ok   Git Bash: 4. where r loses nothing, both leave the same bytes | 0 []
+ok   Git Bash: 5. not slower: the median of v's time over r's is at most 1.10 | 0.993, medians 0.650 s and 0.584 s, 350 pairs
+ok   Git Bash: 6. a notes file that is closed to the user keeps every line, and what is said to be saved is saved | lines lost by r in 0 of 6, by v in 0; (True, True, True, 'Saved: F90 is new -> CLAUDE.local.md\nThe other notes in this file. If the new fa') (True, True, True, 'Saved: F91 is new -> ~/.claude/rules/aa.md\nThe othe
+ok   Git Bash: 7. ask mode, from a worktree: what is refused from the main folder is refused there too, for the main folder's notes | of 18, and 2 not seen from the main folder either: r lets 18 through, v 0 []
+ok   Git Bash: 8. and no other command is refused that r lets through | 0 of 24 []
+5.1: 10 series, {'commands': 311, 'did': 216, 'r lost': 24, 'r: gone with the worktree': 19, 'typed': 53, 'r: typed by hand': 3, 'r: the link': 4}, 243 s
+ok   5.1: 1. no line is lost or moved to another topic without a word, and no error printed | 0 times []
+ok   5.1: 2. the same series find losses in r | in 8 of 10 series
+ok   5.1: 3. no save, removal or undo that worked is refused | []
+ok   5.1: 4. where r loses nothing, both leave the same bytes | 0 []
+ok   5.1: 5. not slower: the median of v's time over r's is at most 1.10 | 1.003, medians 1.325 s and 1.338 s, 311 pairs
+ok   5.1: 6. a notes file that is closed to the user keeps every line, and what is said to be saved is saved | lines lost by r in 0 of 6, by v in 0; (True, True, True, 'Nothing changed: Exception calling "ReadAllBytes" with "1" argument(s): "Access ') (True, True, True, 'Nothing changed: Exception calling "ReadAllText" with "1" 
+ok   5.1: 7. ask mode, from a worktree: what is refused from the main folder is refused there too, for the main folder's notes | of 20, and 2 not seen from the main folder either: r lets 20 through, v 0 []
+ok   5.1: 8. and no other command is refused that r lets through | 0 of 24 []
+7: 10 series, {'commands': 307, 'did': 211, 'r lost': 30, 'typed': 60, 'r: typed by hand': 5, 'r: gone with the worktree': 23, 'r: the link': 5}, 287 s
+ok   7: 1. no line is lost or moved to another topic without a word, and no error printed | 0 times []
+ok   7: 2. the same series find losses in r | in 9 of 10 series
+ok   7: 3. no save, removal or undo that worked is refused | []
+ok   7: 4. where r loses nothing, both leave the same bytes | 0 []
+ok   7: 5. not slower: the median of v's time over r's is at most 1.10 | 0.997, medians 1.475 s and 1.449 s, 307 pairs
+ok   7: 6. a notes file that is closed to the user keeps every line, and what is said to be saved is saved | lines lost by r in 0 of 6, by v in 0; (True, True, True, 'Nothing changed: Exception calling "ReadAllBytes" with "1" argument(s): "Access ') (True, True, True, 'Nothing changed: Exception calling "ReadAllText" with "1" ar
+ok   7: 7. ask mode, from a worktree: what is refused from the main folder is refused there too, for the main folder's notes | of 20, and 2 not seen from the main folder either: r lets 20 through, v 0 []
+ok   7: 8. and no other command is refused that r lets through | 0 of 24 []
+ok   sync: 9. every random series of two computers ends as the model says | wrong in r 0, in v 0 of 8 []
+ok   sync: 10. not slower: the median of v's time over r's is at most 1.10 | 0.972
+ok   sync: 11. a lost first line on one computer deletes nothing on the other | kept by r in 0 of 4, by v in 4
+passed
+== rest (windows-2025, 33212): failure
+Git Bash: 10 series, {'commands': 346, 'did': 224, 'r lost': 85, 'typed': 50, 'r: the link': 74, 'r: typed by hand': 16, 'r: a dated note': 66, 'r: gone with the worktree': 12}, 91 s
+ok   Git Bash: 1. no line is lost or moved to another topic without a word, and no error printed | 0 times []
+ok   Git Bash: 2. the same series find losses in r | in 10 of 10 series
+ok   Git Bash: 3. no save, removal or undo that worked is refused | []
+ok   Git Bash: 4. where r loses nothing, both leave the same bytes | 0 []
+ok   Git Bash: 5. not slower: the median of v's time over r's is at most 1.10 | 0.999, medians 0.407 s and 0.409 s, 346 pairs
+ok   Git Bash: 6. a notes file that is closed to the user keeps every line, and what is said to be saved is saved | lines lost by r in 0 of 6, by v in 0; (True, True, True, 'Saved: F90 is new -> CLAUDE.local.md\nThe other notes in this file. If the new fa') (True, True, True, 'Saved: F91 is new -> ~/.claude/rules/aa.md\nThe othe
+ok   Git Bash: 7. ask mode, from a worktree: what is refused from the main folder is refused there too, for the main folder's notes | of 18, and 2 not seen from the main folder either: r lets 18 through, v 0 []
+ok   Git Bash: 8. and no other command is refused that r lets through | 0 of 24 []
+5.1: 10 series, {'commands': 304, 'did': 202, 'r lost': 25, 'r: the link': 1, 'typed': 59, 'r: gone with the worktree': 22, 'r: typed by hand': 2}, 182 s
+ok   5.1: 1. no line is lost or moved to another topic without a word, and no error printed | 0 times []
+ok   5.1: 2. the same series find losses in r | in 7 of 10 series
+ok   5.1: 3. no save, removal or undo that worked is refused | []
+ok   5.1: 4. where r loses nothing, both leave the same bytes | 0 []
+ok   5.1: 5. not slower: the median of v's time over r's is at most 1.10 | 1.003, medians 0.974 s and 0.975 s, 304 pairs
+ok   5.1: 6. a notes file that is closed to the user keeps every line, and what is said to be saved is saved | lines lost by r in 0 of 6, by v in 0; (True, True, True, 'Nothing changed: Exception calling "ReadAllBytes" with "1" argument(s): "Access ') (True, True, True, 'Nothing changed: Exception calling "ReadAllText" with "1" 
+ok   5.1: 7. ask mode, from a worktree: what is refused from the main folder is refused there too, for the main folder's notes | of 20, and 2 not seen from the main folder either: r lets 20 through, v 0 []
+ok   5.1: 8. and no other command is refused that r lets through | 0 of 24 []
+7: 10 series, {'commands': 314, 'did': 215, 'r lost': 23, 'typed': 50, 'r: the link': 5, 'r: gone with the worktree': 17, 'r: typed by hand': 1}, 203 s
+ok   7: 1. no line is lost or moved to another topic without a word, and no error printed | 0 times []
+ok   7: 2. the same series find losses in r | in 9 of 10 series
+ok   7: 3. no save, removal or undo that worked is refused | []
+ok   7: 4. where r loses nothing, both leave the same bytes | 0 []
+ok   7: 5. not slower: the median of v's time over r's is at most 1.10 | 1.012, medians 1.067 s and 1.084 s, 314 pairs
+ok   7: 6. a notes file that is closed to the user keeps every line, and what is said to be saved is saved | lines lost by r in 0 of 6, by v in 0; (True, True, True, 'Nothing changed: Exception calling "ReadAllBytes" with "1" argument(s): "Access ') (True, True, True, 'Nothing changed: Exception calling "ReadAllText" with "1" ar
+ok   7: 7. ask mode, from a worktree: what is refused from the main folder is refused there too, for the main folder's notes | of 20, and 2 not seen from the main folder either: r lets 20 through, v 0 []
+ok   7: 8. and no other command is refused that r lets through | 0 of 24 []
+ok   sync: 9. every random series of two computers ends as the model says | wrong in r 0, in v 0 of 8 []
+FAIL sync: 10. not slower: the median of v's time over r's is at most 1.10 | 1.134
+ok   sync: 11. a lost first line on one computer deletes nothing on the other | kept by r in 0 of 4, by v in 4
+NOT PASSED: ["sync: 10. not slower: the median of v's time over r's is at most 1.10"]
+== rest (windows-2025, 33213): success
+Git Bash: 10 series, {'typed': 59, 'commands': 337, 'did': 204, 'r lost': 110, 'r: the link': 96, 'r: a dated note': 145, 'r: typed by hand': 53, 'r: gone with the worktree': 17}, 113 s
+ok   Git Bash: 1. no line is lost or moved to another topic without a word, and no error printed | 0 times []
+ok   Git Bash: 2. the same series find losses in r | in 10 of 10 series
+ok   Git Bash: 3. no save, removal or undo that worked is refused | []
+ok   Git Bash: 4. where r loses nothing, both leave the same bytes | 0 []
+ok   Git Bash: 5. not slower: the median of v's time over r's is at most 1.10 | 1.000, medians 0.522 s and 0.520 s, 337 pairs
+ok   Git Bash: 6. a notes file that is closed to the user keeps every line, and what is said to be saved is saved | lines lost by r in 0 of 6, by v in 0; (True, True, True, 'Saved: F90 is new -> CLAUDE.local.md\nThe other notes in this file. If the new fa') (True, True, True, 'Saved: F91 is new -> ~/.claude/rules/aa.md\nThe othe
+ok   Git Bash: 7. ask mode, from a worktree: what is refused from the main folder is refused there too, for the main folder's notes | of 18, and 2 not seen from the main folder either: r lets 18 through, v 0 []
+ok   Git Bash: 8. and no other command is refused that r lets through | 0 of 24 []
+5.1: 10 series, {'typed': 53, 'commands': 324, 'did': 211, 'r lost': 21, 'r: the link': 5, 'r: gone with the worktree': 15, 'r: typed by hand': 4}, 248 s
+ok   5.1: 1. no line is lost or moved to another topic without a word, and no error printed | 0 times []
+ok   5.1: 2. the same series find losses in r | in 9 of 10 series
+ok   5.1: 3. no save, removal or undo that worked is refused | []
+ok   5.1: 4. where r loses nothing, both leave the same bytes | 0 []
+ok   5.1: 5. not slower: the median of v's time over r's is at most 1.10 | 1.011, medians 1.250 s and 1.264 s, 324 pairs
+ok   5.1: 6. a notes file that is closed to the user keeps every line, and what is said to be saved is saved | lines lost by r in 0 of 6, by v in 0; (True, True, True, 'Nothing changed: Exception calling "ReadAllBytes" with "1" argument(s): "Access ') (True, True, True, 'Nothing changed: Exception calling "ReadAllText" with "1" 
+ok   5.1: 7. ask mode, from a worktree: what is refused from the main folder is refused there too, for the main folder's notes | of 20, and 2 not seen from the main folder either: r lets 20 through, v 0 []
+ok   5.1: 8. and no other command is refused that r lets through | 0 of 24 []
+7: 10 series, {'commands': 297, 'did': 204, 'r lost': 23, 'typed': 70, 'r: gone with the worktree': 15, 'r: the link': 5, 'r: typed by hand': 4}, 275 s
+ok   7: 1. no line is lost or moved to another topic without a word, and no error printed | 0 times []
+ok   7: 2. the same series find losses in r | in 8 of 10 series
+ok   7: 3. no save, removal or undo that worked is refused | []
+ok   7: 4. where r loses nothing, both leave the same bytes | 0 []
+ok   7: 5. not slower: the median of v's time over r's is at most 1.10 | 0.993, medians 1.490 s and 1.499 s, 297 pairs
+ok   7: 6. a notes file that is closed to the user keeps every line, and what is said to be saved is saved | lines lost by r in 0 of 6, by v in 0; (True, True, True, 'Nothing changed: Exception calling "ReadAllBytes" with "1" argument(s): "Access ') (True, True, True, 'Nothing changed: Exception calling "ReadAllText" with "1" ar
+ok   7: 7. ask mode, from a worktree: what is refused from the main folder is refused there too, for the main folder's notes | of 20, and 2 not seen from the main folder either: r lets 20 through, v 0 []
+ok   7: 8. and no other command is refused that r lets through | 0 of 24 []
+ok   sync: 9. every random series of two computers ends as the model says | wrong in r 0, in v 0 of 8 []
+ok   sync: 10. not slower: the median of v's time over r's is at most 1.10 | 1.006
+ok   sync: 11. a lost first line on one computer deletes nothing on the other | kept by r in 0 of 4, by v in 4
+passed
