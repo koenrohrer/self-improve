@@ -1,0 +1,24 @@
+name: experiment 366      # the deciding run, once: this file goes to .github/workflows/ on that branch for one push
+on:
+  push:
+    branches: ["koen/project-thread-siaqap"]
+env: {PYTHONUTF8: "1", BASE: "47cccbadb1f15045ffccc8474a2ff1f8b5ea5949"}
+defaults: {run: {shell: bash}}
+jobs:
+  probe:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2025, macos-15, ubuntu-24.04]
+        seed: [36601, 36602]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
+      - run: |      # b is BASE, v is b with variant.patch
+          git config core.autocrlf false; git config core.eol lf
+          for d in b v; do mkdir $d; git archive "$BASE" plugin | tar -x -C $d; done
+          git show HEAD:dev/drafts/long-notes/variant.patch | (cd v && patch -s -p1); ! diff -rq b/plugin v/plugin
+      - run: python3 dev/drafts/long-notes/probe.py b/plugin v/plugin
+        env: {SEED: "${{ matrix.seed }}"}

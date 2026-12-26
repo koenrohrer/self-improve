@@ -1,0 +1,96 @@
+diff --git a/plugin/hooks/lib/note.sh b/plugin/hooks/lib/note.sh
+index 4cd5b8e..0fe713b 100644
+--- a/plugin/hooks/lib/note.sh
++++ b/plugin/hooks/lib/note.sh
+@@ -262,18 +262,19 @@ mode_note() {
+   local cur=("${L[@]}") i hits=() n out=() said=() k low ops=()
+   # --remove and --replace name a line by a part of it
+   if [ -n "$remove$replace" ]; then
+-    low="$remove$replace"
++    low="$remove$replace"; L=("${cur[@]}"); whole_notes; local all=("${L[@]}")
+     shopt -s nocasematch
+-    for (( i = 0; i < ${#cur[@]}; i++ )); do
+-      is_fact "${cur[$i]}" && [[ ${cur[$i]} == *"$low"* ]] && { [ "$exact" = 0 ] || [ "${cur[$i]}" = "$low" ]; } && hits+=("$i")
++    for (( i = 0; i < ${#all[@]}; i++ )); do
++      is_fact "${all[$i]}" && [[ ${all[$i]} == *"$low"* ]] && { [ "$exact" = 0 ] || [ "${all[$i]}" = "$low" ]; } && hits+=("$i")
+     done
+     shopt -u nocasematch
+     if [ "${#hits[@]}" != 1 ]; then
+       if [ "${#hits[@]}" = 0 ]; then echo "Not changed: no note in $shown contains \"$low\". Its notes:"; else echo "Not changed: ${#hits[@]} notes in $shown contain \"$low\". Give a part that only one of them has:"; fi
+-      for line in "${cur[@]}"; do is_fact "$line" && echo "  $line"; done
++      for line in "${all[@]}"; do is_fact "$line" && echo "  $line"; done
+       note_unlock; return 0
+     fi
+-    k="${hits[0]}"
++    k=0; for (( i = 0; i < hits[0]; i++ )); do k=$((k + ${TALL[$i]:-1})); done
++    cur=("${cur[@]:0:$k}" "${all[${hits[0]}]}" "${cur[@]:$((k + ${TALL[${hits[0]}]:-1}))}")      # the note that goes is one line from here on, so all of it goes, and undo brings all of it back
+     if [ "$mode" = ask ] && own_line "${cur[$k]}" && ! own_asked "$answer" "$sid" "${cur[$k]}" "$topic"; then
+       own_shown "${cur[$k]}"; echo "Not changed: the user told you this line, and in ask mode it changes only after their answer: \"$FT\" ($shown). $WHY"
+       note_unlock; return 0
+diff --git a/plugin/hooks/lib/page-edit.sh b/plugin/hooks/lib/page-edit.sh
+index cde166d..6be9a5a 100644
+--- a/plugin/hooks/lib/page-edit.sh
++++ b/plugin/hooks/lib/page-edit.sh
+@@ -68,7 +68,7 @@ edit_one() {  # edit_one I -> SAID, a line for the reply; WHY, the reason when i
+     [ -n "$old" ] && { [ "$op" = remove ] || [ -n "$new" ]; } || { WHY="The edit is not complete."; return 1; }
+     edit_file "$where" || { WHY="${WHY:-This file is not one of the notes files any more.}"; return 1; }
+     [ "$TOPIC" = repo ] && BARE_NOTES=""
+-    read_lines "$FILE"
++    read_lines "$FILE"; whole_notes
+     for l in "${L[@]}"; do
+       is_fact "$l" || continue
+       plain "$l"; [ "$P" = "$old" ] && { hits=$((hits + 1)); line="$l"; }
+diff --git a/plugin/hooks/lib/page.sh b/plugin/hooks/lib/page.sh
+index 4421b43..0944b48 100644
+--- a/plugin/hooks/lib/page.sh
++++ b/plugin/hooks/lib/page.sh
+@@ -29,12 +29,13 @@ build_page() {  # build_page DIR -> writes the page; on failure sets PAGE_ERR an
+     read_lines "$f"
+     [ "${#L[@]}" -gt 0 ] || continue
+     [[ ${L[0]} == *"$MARK"* ]] || continue
++    whole_notes 1
+     name="${f##*/}"; name="${name%.md}"
+     jlines; jstr "$name"; nj="$J"; jstr "$f"
+     files+="${files:+,}{\"name\":$nj,\"path\":$J,\"lines\":$JL}"
+   done
+   if [ -n "$dir" ] && [ -f "$dir/CLAUDE.local.md" ]; then
+-    read_lines "$dir/CLAUDE.local.md"
++    read_lines "$dir/CLAUDE.local.md"; whole_notes
+     jlines; jstr "${dir##*/}"; nj="$J"; jstr "$dir/CLAUDE.local.md"
+     repo="{\"name\":\"this-repo\",\"folder\":$nj,\"path\":$J,\"lines\":$JL}"
+   fi
+@@ -47,7 +48,7 @@ build_page() {  # build_page DIR -> writes the page; on failure sets PAGE_ERR an
+       r="${r%/}"
+       [ -n "$r" ] && [ -f "$r/CLAUDE.local.md" ] || continue
+       [ "$repo" != null ] && [ "$r/CLAUDE.local.md" -ef "$dir/CLAUDE.local.md" ] && continue      # the current one, perhaps by another way to it
+-      read_lines "$r/CLAUDE.local.md"
++      read_lines "$r/CLAUDE.local.md"; whole_notes
+       found=0; for line in "${L[@]}"; do is_fact "$line" && { found=1; break; }; done
+       [ "$found" = 1 ] || continue                       # only the user's own text in that file
+       shown+=("$r/CLAUDE.local.md")
+diff --git a/plugin/hooks/si.sh b/plugin/hooks/si.sh
+index 102f678..058c31e 100644
+--- a/plugin/hooks/si.sh
++++ b/plugin/hooks/si.sh
+@@ -374,6 +374,21 @@ is_fact() {  # true for a line in the fact format: "- text (2026-12, told by use
+   [ -n "$BARE_NOTES" ] && [[ $1 == -[[:space:]]*[![:space:]]* ]] && return 0
+   [[ $1 == "- "*"("*20[0-9][0-9]-[0-9][0-9]*", told by user"*")"* || $1 == "- "*"("*20[0-9][0-9]-[0-9][0-9]*", found by Claude"*")"* ]]
+ }
++whole_notes() {  # whole_notes [1]: in L, a note that goes on in indented lines right behind it becomes one line, its source at the end; TALL[i] = how many lines of the file entry i is, nothing for one. With 1, or BARE_NOTES set, every line with a dash is a note; otherwise an indented list belongs only to a line in the fact format, since the list may be the user's own
++  local BARE_NOTES="${1:-$BARE_NOTES}" l t n=-1 open=0 out=() src
++  TALL=(); printf -v t '%s\n' "${L[@]}"; [[ $t == *$'\n'[[:blank:]]* ]] || return 0      # nearly every file: no indented line, each entry is one line
++  for l in "${L[@]}"; do
++    if [ "$open" = 1 ] && [[ $l == [[:blank:]]*[![:space:]]* ]]; then
++      t="${l#"${l%%[![:space:]]*}"}"
++      if [[ $t != [-*+][[:space:]]* ]] || is_fact "${out[$n]}"; then
++        fact_text "${out[$n]}"; src="${out[$n]#"- $FT"}"; [ "$src" != "${out[$n]}" ] || src=""
++        out[$n]="${out[$n]%"$src"} ${t%"${t##*[![:space:]]}"}$src"; TALL[$n]=$((TALL[$n] + 1)); continue
++      fi
++    fi
++    n=$((n + 1)); out[$n]="$l"; TALL[$n]=1; open=0; [[ $l != -[[:space:]]*[![:space:]]* ]] || open=1
++  done
++  L=(${out[@]+"${out[@]}"})
++}
+ has_notes() {  # true when at least one managed notes file exists
+   local f first
+   for f in "$RULES"/*.md "$COLD"/*.md; do

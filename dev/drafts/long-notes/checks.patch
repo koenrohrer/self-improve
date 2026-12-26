@@ -1,0 +1,25 @@
+diff --git a/dev/test_page_edit.py b/dev/test_page_edit.py
+index faeb1bf..273b933 100644
+--- a/dev/test_page_edit.py
++++ b/dev/test_page_edit.py
+@@ -456,6 +456,20 @@ def _():
+     ok("not lost: with two texts in one message the reply says that only the first was used", h.facts(f)[0] == you("one b", "2026-12") and "only the first was used" in out, out); ok("not lost: and one text says nothing of the kind", "only the first" not in h.paste(copied(pg)), ""); quiet("not lost 2", pg); h.close()
+ 
+ 
++@scenario("long note")
++def _():
++    # a note that goes on in indented lines (row 120)
++    h = Home(); f = h.notes("tool", [you("Deploys go through the gateway"), "  except on Fridays", "- Tags start with v,", "  never with a date (2026-11, told by user)", you("last")]); m = h.repo / "CLAUDE.local.md"
++    m.write_text("- my own list\n  - " + you("a line below it")[2:] + "\n" + you("Fixtures stay") + "\n  - also the old ones\n"); own = m.read_text().split("\n")[:2]; pg = B.open(h.build()); first = f.read_text()
++    ok("long note: shown whole, its source at the end", [fact(pg, r) for r in ("#r0-0", "#r0-1", "#r1-0")] == ["Deploys go through the gateway except on Fridays", "Tags start with v, never with a date", "Fixtures stay - also the old ones"], text(pg, "#files"))
++    remove(pg, "#r0-0"); reword(pg, "#r0-1", "Tags start with a date"); remove(pg, "#r1-0"); out = h.paste(copied(pg)); renewed(pg)
++    ok("long note: changed and removed whole", f.read_text() == f"{MARK}\n# tool\n\n{you('Tags start with a date', '2026-12')}\n{you('last')}\n" and "Not saved" not in out, f.read_text() + out)
++    ok("long note: a list of the user's own in a repo's file is no part of a note", m.read_text().split("\n") == [*own, ""], m.read_text())
++    for n in "321": pg.click(f'#log [data-n="{n}"]')
++    h.paste(copied(pg)); ok("long note: undo brings all of it back, on one line", h.facts(f) == [you("Deploys go through the gateway except on Fridays"), you("Tags start with v, never with a date"), you("last")] and you("Fixtures stay - also the old ones") in m.read_text(), f.read_text() + m.read_text())
++    f.write_text(first); out = h.run("note", "tool", "--remove", "never with a date"); ok("long note: Claude's own command takes all of it as well", "Tags" not in f.read_text() and "never" not in f.read_text() and "except on Fridays" in f.read_text(), out + f.read_text()); quiet("long note", pg); h.close()
++
++
+ @scenario("private")
+ def _():
+     h = Home(); h.notes("tool", [you("one"), you("two")]); page = h.build()
