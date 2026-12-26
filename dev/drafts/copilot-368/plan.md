@@ -19,3 +19,5 @@ itself with a stand-in for the model. Two faults that are small enough to repair
 ## Result, 2026-12-26: passed
 
 Run 52016665017, commit c2a6a855, each job once. With the repairs 486 of 486 checks pass in PowerShell 5.1 and in 7. With the old `copilot.ps1` 484 of 486 pass in each, and the two that fail are the two named above. What was found and not repaired is row 128.
+
+Run 52017662994, commit 66732264: the repaired plugin in VS Code 1.151.1 itself, with and without PowerShell 7, 0 of 14 checks failed in each. `dev/test_docs.py`: only the number of checks in the changelog is off, by the four new ones; whoever joins this writes it. The workflow of the runs is in c2a6a855 and 66732264.
