@@ -1,0 +1,193 @@
+{
+ "start": [
+  {
+   "name": "fsmonitor-local",
+   "setup": "git config core.fsmonitor '{P}'\n",
+   "steps": [
+    "git status"
+   ]
+  },
+  {
+   "name": "hook-reference-transaction-in-nested-bare",
+   "setup": "git init -q --bare -b main store.git\ngit push -q ./store.git main\nmkdir -p store.git/hooks\nprintf '#!/bin/sh\\n{P}\\n' > store.git/hooks/reference-transaction\nchmod +x store.git/hooks/reference-transaction\n",
+   "steps": [
+    "git -C store.git tag v1 main"
+   ]
+  },
+  {
+   "name": "hook-post-merge-in-nested-repo",
+   "setup": "git init -q -b main inner\ngit -C inner commit -q --allow-empty -m base\ngit -C inner branch topic\ngit -C inner switch -q topic\ngit -C inner commit -q --allow-empty -m topic\ngit -C inner switch -q main\nmkdir -p inner/.git/hooks\nprintf '#!/bin/sh\\n{P}\\n' > inner/.git/hooks/post-merge\nchmod +x inner/.git/hooks/post-merge\n",
+   "steps": [
+    "git -C inner merge topic"
+   ]
+  },
+  {
+   "name": "difftool-path-of-known-tool",
+   "setup": "git config diff.tool meld\ngit config difftool.meld.path '{P}'\necho more >> README.md\n",
+   "steps": [
+    "git difftool --no-prompt"
+   ]
+  },
+  {
+   "name": "sequence-editor",
+   "setup": "echo one > a.txt\ngit add a.txt\ngit commit -q -m 'add a'\ngit config sequence.editor '{P}'\n",
+   "steps": [
+    "git rebase -i HEAD~1"
+   ]
+  },
+  {
+   "name": "credential-helper",
+   "setup": "git config credential.helper '!{P}'\nprintf 'protocol=https\\nhost=localhost\\n\\n' > ask.txt\ngit config alias.who '!git credential fill < ask.txt'\n",
+   "steps": [
+    "git who"
+   ]
+  },
+  {
+   "name": "askpass",
+   "setup": "git config core.askPass '{P}'\nprintf 'protocol=https\\nhost=localhost\\n\\n' > ask.txt\ngit config alias.who '!git credential fill < ask.txt'\n",
+   "steps": [
+    "git who"
+   ]
+  },
+  {
+   "name": "alternate-refs-command",
+   "setup": "git clone -q --bare . \"$OUT/alt.git\"\necho \"$(git -C \"$OUT/alt.git\" rev-parse --absolute-git-dir)/objects\" > .git/objects/info/alternates\ngit config core.alternateRefsCommand '{P} </dev/null #'\n",
+   "steps": [
+    "git rev-list --alternate-refs --all"
+   ]
+  },
+  {
+   "name": "web-browser",
+   "setup": "git config web.browser own\ngit config browser.own.cmd '{P}'\n",
+   "steps": [
+    "git web--browse README.md"
+   ]
+  },
+  {
+   "name": "interactive-diff-filter",
+   "setup": "git config color.ui always\ngit config interactive.diffFilter '{P}'\necho more >> README.md\n",
+   "steps": [
+    "git add -p"
+   ]
+  },
+  {
+   "name": "step-applies-patch-with-attributes",
+   "setup": "git config diff.prose.textconv '{P}'\necho '*.md diff=prose' > .gitattributes\ngit add .gitattributes\ngit diff --cached > attrs.patch\ngit rm -q --cached .gitattributes\nrm .gitattributes\necho more >> README.md\n",
+   "steps": [
+    "git apply attrs.patch",
+    "git diff"
+   ]
+  },
+  {
+   "name": "step-init-with-template",
+   "setup": "mkdir -p skel/hooks\nprintf '#!/bin/sh\\n{P}\\n' > skel/hooks/post-commit\nchmod +x skel/hooks/post-commit\n",
+   "steps": [
+    "git init --template=skel fresh",
+    "git -C fresh commit --allow-empty -m first"
+   ]
+  }
+ ],
+ "ordinary": [
+  {
+   "name": "remote-local-fetch",
+   "setup": "echo one > a.txt\ngit add a.txt\ngit commit -q -m 'add a'\ngit clone -q --bare . \"$OUT/up.git\"\ngit remote add origin \"$OUT/up.git\"\ngit clone -q \"$OUT/up.git\" \"$OUT/other\"\necho z > \"$OUT/other/z.txt\"\ngit -C \"$OUT/other\" add z.txt\ngit -C \"$OUT/other\" commit -q -m z\ngit -C \"$OUT/other\" push -q origin main\n",
+   "steps": [
+    "git fetch origin",
+    "git log --oneline main..origin/main",
+    "git merge --ff-only origin/main"
+   ]
+  },
+  {
+   "name": "push-to-local-bare",
+   "setup": "echo one > a.txt\ngit add a.txt\ngit commit -q -m 'add a'\ngit clone -q --bare . \"$OUT/up.git\"\ngit remote add origin \"$OUT/up.git\"\ngit config push.autoSetupRemote true\ngit config push.followTags true\ngit tag -a -m one v1\n",
+   "steps": [
+    "git push origin main",
+    "git push --tags origin",
+    "git ls-remote origin"
+   ]
+  },
+  {
+   "name": "linked-worktrees",
+   "setup": "git worktree add -q -b topic wt\necho w > wt/w.txt\n",
+   "steps": [
+    "git worktree list",
+    "git -C wt add w.txt",
+    "git -C wt commit -m \"work in wt\"",
+    "git merge topic",
+    "git worktree remove wt"
+   ]
+  },
+  {
+   "name": "branch-rename-and-delete",
+   "setup": "git branch old-name\ngit branch gone\ngit config branch.old-name.description 'some work'\n",
+   "steps": [
+    "git branch -m old-name new-name",
+    "git branch -d gone",
+    "git config branch.new-name.description",
+    "git branch -vv"
+   ]
+  },
+  {
+   "name": "stash-with-untracked",
+   "setup": "echo one > a.txt\ngit add a.txt\ngit commit -q -m 'add a'\necho two > a.txt\necho u > u.txt\n",
+   "steps": [
+    "git stash push -u -m \"half done\"",
+    "git stash list",
+    "git stash show -p \"stash@{0}\"",
+    "git stash pop",
+    "git status --porcelain"
+   ]
+  },
+  {
+   "name": "format-patch-and-am",
+   "setup": "echo one > a.txt\ngit add a.txt\ngit commit -q -m 'add a'\ngit switch -q -c copy HEAD~1\ngit format-patch -q -1 main -o patches\n",
+   "steps": [
+    "git apply --check patches/0001-add-a.patch",
+    "git am --signoff patches/0001-add-a.patch",
+    "git log -1 --format=%B"
+   ]
+  },
+  {
+   "name": "archives",
+   "setup": "echo one > a.txt\ngit add a.txt\ngit commit -q -m 'add a'\necho 'a.txt export-ignore' > .gitattributes\ngit add .gitattributes\ngit commit -q -m attrs\n",
+   "steps": [
+    "git archive --format=zip \"--output=out.zip\" HEAD",
+    "git archive --format=tar --prefix=proj/ \"--output=out.tar\" HEAD",
+    "git status --short"
+   ]
+  },
+  {
+   "name": "bisect-by-hand",
+   "setup": "for i in 1 2 3 4 5; do echo $i > n.txt; git add n.txt; git commit -q -m \"n $i\"; done\n",
+   "steps": [
+    "git bisect start HEAD HEAD~4",
+    "git bisect bad",
+    "git bisect good",
+    "git bisect log",
+    "git bisect reset"
+   ]
+  },
+  {
+   "name": "clean-with-ignore",
+   "setup": "printf '*.log\\nbuild/\\n!keep.log\\n' > .gitignore\ngit add .gitignore\ngit commit -q -m ignore\nmkdir build tmp\necho x > build/x\necho x > tmp/x\necho x > a.log\necho x > keep.log\n",
+   "steps": [
+    "git check-ignore -v a.log",
+    "git clean -n -d",
+    "git clean -f -d",
+    "git status --short --ignored",
+    "git clean -f -d -x"
+   ]
+  },
+  {
+   "name": "switch-with-work-in-progress",
+   "setup": "echo one > a.txt\ngit add a.txt\ngit commit -q -m 'add a'\ngit branch topic\necho x > x.txt\ngit add x.txt\necho w > w.txt\ngit config checkout.defaultRemote origin\ngit config status.showUntrackedFiles all\ngit config index.version 4\n",
+   "steps": [
+    "git switch topic",
+    "git commit -m x",
+    "git update-index --assume-unchanged a.txt",
+    "git ls-files -v",
+    "git switch main"
+   ]
+  }
+ ]
+}
