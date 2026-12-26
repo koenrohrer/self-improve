@@ -268,13 +268,14 @@ function Write-Undo($files, $say) {      # the files and the history as one (und
   Save-History "$HIST.next"; Write-Note "$SI/undo.to" ($to + 'end'); $script:WROTE = $false; [void](Mend-Undo $true)
 }
 function Drop-Undo { foreach ($d in @("$SI/undo.to", "$HIST.next") + [IO.Directory]::GetFiles($SI, 'undo.*')) { When-Free { [IO.File]::Delete($d) } } }
-function Mend-Undo([bool]$now) {      # undo_mend in lib/history.sh: with the lock, before anything is read. $now: by the undo itself
+function Mend-Undo([bool]$now) {      # undo_mend in lib/history.sh: with the lock, before anything is read. $now: by the undo itself. WAITS: the files that could not be written; the list stays for them
+  $script:WAITS = @()
   if (-not [IO.File]::Exists("$SI/undo.to")) { Drop-Undo; return }
-  $at = [IO.File]::GetLastWriteTimeUtc("$SI/undo.to"); $to = @(Lines "$SI/undo.to"); $bad = $null
+  $at = [IO.File]::GetLastWriteTimeUtc("$SI/undo.to"); $to = @(Lines "$SI/undo.to")
   if ($to.Count -lt 2 -or $to[-1] -cne 'end') { Drop-Undo; return }; $to = @($to | Select-Object -First ($to.Count - 1))
   for ($i = 0; $i -lt $to.Count; $i++) {
     if ($to[$i].StartsWith('s ', [StringComparison]::Ordinal)) { continue }
-    $f = (Where-Is $to[$i].Substring(2)).file; $tmp = "$SI/undo.$i"
+    $t = Where-Is $to[$i].Substring(2); $f = $t.file; $tmp = "$SI/undo.$i"
     if (-not $now -and [IO.File]::Exists($f) -and [IO.File]::GetLastWriteTimeUtc($f) -gt $at) { continue }      # changed by hand since the undo was stopped: that stays
     try {
       if ($to[$i].StartsWith('d ', [StringComparison]::Ordinal)) { When-Free { [IO.File]::Delete($f) }; $script:WROTE = $true; continue }
@@ -283,11 +284,11 @@ function Mend-Undo([bool]$now) {      # undo_mend in lib/history.sh: with the lo
       if (Is-Link $f) { $n = Read-Note $tmp; Write-Note $f $n.lines $n }
       else { When-Free { if (-not [IO.File]::Exists($f)) { [IO.File]::Move($tmp, $f) } else { try { [IO.File]::Replace($tmp, $f, [NullString]::Value) } catch { [IO.File]::Copy($tmp, $f, $true) } } } }
       $script:WROTE = $true; When-Free { [IO.File]::Delete($tmp) }
-    } catch { $bad = $_; if (-not $i) { Drop-Undo; if ($now) { throw $bad }; return } }      # the first one: nothing was done
+    } catch { $bad = $_; if (-not $i -and $now) { Drop-Undo; throw $bad }; $script:WAITS += $t }      # the first one: nothing was done
   }
-  if ([IO.File]::Exists("$HIST.next")) { Write-Note $HIST @(Lines "$HIST.next") }
-  if ($now -and -not $bad) { return }      # Invoke-Undo has more to do and drops it at its end
-  Drop-Undo; if ($bad) { if ($now) { throw $bad }; return "But not every file could be written: $($bad.Exception.Message)" }
+  if ([IO.File]::Exists("$HIST.next")) { Write-Note $HIST @(Lines "$HIST.next"); When-Free { [IO.File]::Delete("$HIST.next") } }
+  if ($now -or $script:WAITS.Count) { return }      # Invoke-Undo has more to do and drops it at its end
+  Drop-Undo
   return @($to | Where-Object { $_.StartsWith('s ', [StringComparison]::Ordinal) } | ForEach-Object { $_.Substring(2) })
 }
 
@@ -356,7 +357,8 @@ function Invoke-Note {
     # the lock may have been waited for: look again at what may have changed since
     if (-not $off) { $off = Test-Off $sid $dir; if ($off -and -not $asked) { return & $refuse $off } }
     Track-Write $dir      # what came up until now belongs to the notes as they are now
-    $t = Where-Is $topic; $n = Read-Note $t.file; $k = -1
+    $t = Where-Is $topic; if (@($script:WAITS | Where-Object { $_.file -ceq $t.file }).Count) { return "Not saved: $($t.shown) could not be written, and an undo still waits for it. Another program may hold it. Try again." }
+    $n = Read-Note $t.file; $k = -1
     if (-not [IO.File]::Exists($LOG)) { [IO.File]::WriteAllText($LOG, '') }
     $part = $o.remove + $o.replace
     if ($part) {
@@ -441,7 +443,8 @@ function Invoke-Undo {
   if ([string]$rest[0] -cnotmatch '^[0-9]{0,9}$') { return 'Use: undo, or undo <number> with a number that history shows.' }
   if (-not (Lock-Notes)) { return 'Not undone: another session is writing notes and did not finish. Try again.' }
   try {
-    $again = @(Mend-Undo); if ($again.Count -and -not $rest[0]) { return @("An undo that was cut short before is finished now. Nothing older was taken back; for that, undo is asked for again.") + $again }      # asked again after a stop: that undo is done now, and no older change goes with it
+    $again = @(Mend-Undo); if ($script:WAITS.Count) { return "Not undone: an undo before this one still waits for $(@($script:WAITS | ForEach-Object { $_.shown }) -join ', '), which could not be written. It is finished as soon as that works; until then nothing else is taken back. Say so in one line." }
+    if ($again.Count -and -not $rest[0]) { return @("An undo that was cut short before is finished now. Nothing older was taken back; for that, undo is asked for again.") + $again }      # asked again after a stop: that undo is done now, and no older change goes with it
     Read-History; $all = $script:E; $want = 0
     if ($rest[0]) { $want = [int]$rest[0] } else {
       for ($i = $all.Count - 1; $i -ge 0 -and -not $want; $i--) { if (-not $all[$i].undoes -and -not $script:GONE[$all[$i].id]) { $want = $all[$i].id } }
@@ -519,7 +522,8 @@ function Invoke-Undo {
     }
     if ($c.cut -and (Test-Emptied $c.t $c.n)) { $c.gone = $true; Add-Rest $c.n }
     Write-Undo $files $said; $logs | ForEach-Object { Add-Log $_ }; $said
-    Track-Write $here $ops -Tidy; Drop-Undo      # only now: stopped before this, undo asked again must not take back an older change
+    Track-Write $here $ops -Tidy; if ($script:WAITS.Count) { "But not yet in $(@($script:WAITS | ForEach-Object { $_.shown }) -join ', '): it could not be written, another program may hold it. The next save or undo finishes that; until then undo takes back nothing else. Say so in one line."; return }
+    Drop-Undo      # only now: stopped before this, undo asked again must not take back an older change
   } finally { Unlock-Notes }
 }
 function Invoke-Pause([string]$word) {

@@ -52,7 +52,7 @@ mode_old_notes() {  # old-notes [copy|leave]
   is_date "$T" || { echo "Nothing copied: the date could not be read."; return 1; }
   mkdir -p "$RULES" "$SI" 2>/dev/null
   note_lock || { echo "Nothing copied: another session is writing notes and did not finish. Try again."; return 1; }
-  trap note_unlock EXIT; undo_mend
+  trap note_unlock EXIT; undo_mend; [ -z "$WAITS" ] || { echo "Nothing copied: an undo still waits for$WAITS, which could not be written. Try again."; return 1; }
   old_look || { note_unlock; echo "No note lies in $OLD that is missing in $SHOW."; return 0; }
   files=("${OF[@]}"); hist_load; HMAX=$((HMAX + 1)); HNEW=(); [ -f "$LOG" ] || : > "$LOG"
   local BARE_NOTES=1

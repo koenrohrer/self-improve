@@ -42,6 +42,8 @@ It passes when all of these hold on every system and with every seed. `probe.py`
 
 If one fails, 361 is not released and row 97 stays a named limit. It is judged once. A job that GitHub ends for a reason of its own is run again with the same seed.
 
+**Then once more on the joined commit.** The parts change the same places: that of 360 in `history.sh` does not go in on top of 364 by itself. So the joined code is not what was counted. Before a release the probes of 360, 361 and 364, as far as each passed its count, and every script check run once more on the joined commit, with new seeds that are written down before, the same limits, and as b the joined commit without the part looked at. A part that fails there stays out, and what is left is joined and run again.
+
 When it passes, `limits.patch` goes with it.
 
 ## Not tested, and what stays open

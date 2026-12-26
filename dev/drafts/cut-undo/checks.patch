@@ -1,8 +1,8 @@
 diff --git a/dev/test_si.py b/dev/test_si.py
-index c72f1af6..46fb5e09 100644
+index c72f1af6..1675a1dd 100644
 --- a/dev/test_si.py
 +++ b/dev/test_si.py
-@@ -1451,6 +1451,17 @@ out = ub.run("undo", "1")[1]; mid = uf.read_bytes(); ok("undo: an earlier change
+@@ -1451,6 +1451,20 @@ out = ub.run("undo", "1")[1]; mid = uf.read_bytes(); ok("undo: an earlier change
  ub.run("undo", "5"); ok("undo: an undo can be undone, byte for byte", uf.read_bytes() == states[4], str(uf.read_bytes()))
  back = [ub.run("undo")[1] and uf.read_bytes() for _ in range(4)]; ok("undo: without a number the latest that still stands, back to the first byte", back == states[3::-1], str(back))
  ok("undo: nothing left, and an unknown or wrong number, change nothing", "no change is left" in ub.run("undo")[1] and "there is no change 77" in ub.run("undo", "77")[1] and ub.run("undo", "x;y")[0] == 2 and uf.read_bytes() == states[0])
@@ -16,15 +16,18 @@ index c72f1af6..46fb5e09 100644
 +stopped(b"w cut\nend\n"); note(cu, "cut", "five"); out = cu.run("history")[1]; ok("undo: stopped after that, and a save comes next: both stand in the history and in the file", out.count("[undoes 1]") == 3 and "4  2026-12-08  add  cut  five" in out and cf.read_bytes().startswith(less) and b"five" in cf.read_bytes() and b"- one" not in cf.read_bytes(), out)
 +stopped(b"w cut\nend\n"); cf.write_bytes(more + b"- by hand\n"); os.utime(cf, (time.time() + 5,) * 2); cu.run("undo", "1"); ok("undo: a file changed by hand after the stop stays as it is", cf.read_bytes() == more + b"- by hand\n" and not rest_(), cf.read_bytes())
 +stopped(b"w cut\ns Undone: no longer saved: one\nend\n"); out = cu.run("undo")[1]; ok("undo: asked again after a stop, without a number, it finishes that undo, says so, and takes back nothing older", "cut short before is finished now" in out and out.count("Undone: ") == 1 and "Undone: no longer saved: one" in out and (cf.read_bytes(), ch.read_bytes()) == (less, h3) and not rest_(), out)
++stopped(b"w cut\ns Undone: no longer saved: one\nend\n"); hb = cu.home / "heldbin"; hb.mkdir(); (hb / "mv").write_text('#!/bin/bash\nfor a; do [[ $a != */cut.md ]] || exit 1; done\nexec "%s" "$@"\n' % shutil.which("mv").replace("\\", "/")); (hb / "mv").chmod(0o755); hp = f"{hb}{os.pathsep}{os.environ['PATH']}"
++out = cu.run("undo", path=hp)[1]; out2 = note(cu, "cup", "six", path=hp)[1]; held = cf.read_bytes(); out3 = cu.run("undo")[1]
++ok("undo: a file that cannot be written waits: undo names it and takes back nothing older, another topic can be saved, and once it is free the undo is finished", out.startswith("Not undone: an undo before this one still waits for ~/.claude/rules/cut.md") and "Saved: six" in out2 and held == more and "cut short before is finished now" in out3 and cf.read_bytes() == less and (cu.c / "rules/cup.md").exists() and not rest_(), (out, out2, out3))
 +stopped(b"w cut\nend\n"); out = cu.run("history")[1]; ok("undo: looking at the history leaves the files of an undo under way alone", len(rest_()) == 3, out)
  hb = Box(); note(hb, "sentry", "one\ntwo"); hf = hb.c / "rules/sentry.md"; full = hf.read_bytes(); [note(hb, "sentry", "", "--remove", x) for x in ("one", "two")]; gone_ = not hf.exists(); hb.run("undo", "2"); mid = hf.read_text(); hb.run("undo", "3")
  ok("undo: an earlier removal, after a later one took the file away, brings the heading back too", gone_ and "managed by self-improve" in mid and "# Sentry" in mid and "- one (" in mid and hf.read_bytes() == full, mid)
  note(hb, "sentry", "", "--remove", "one"); hf.unlink(); hb.run("undo"); ok("undo: into a file that was deleted by hand, with the usual heading", hf.read_text().startswith("<!-- managed by self-improve -->") and "- one (" in hf.read_text())
 diff --git a/dev/test_windows.py b/dev/test_windows.py
-index 4508679d..d3dd7fdf 100644
+index 4508679d..6b6600b3 100644
 --- a/dev/test_windows.py
 +++ b/dev/test_windows.py
-@@ -431,6 +431,15 @@ def alone():
+@@ -431,6 +431,20 @@ def alone():
          rc, out, err = note("note", "portkey", "--replace", "SECOND", facts="third fact"); ok(P + "replace", "(replaced: second fact)" in out and b"second" not in read("rules/portkey.md") and b"third fact" in read("rules/portkey.md"), out + err)
          rc, out, err = note("undo"); ok(P + "undo takes it back byte for byte", out.startswith("Undone:") and read("rules/portkey.md") == one, out + err)
          rc, out, err = note("undo"); rc, out2, err = note("history"); ok(P + "undo again takes back both lines of the save before", out.count("Undone: no longer saved") == 2 and read("rules/portkey.md").count(b"\n- ") == 1 and "[undone]" in out2 and "[undoes 2]" in out2, out + out2 + err)
@@ -36,6 +39,11 @@ index 4508679d..d3dd7fdf 100644
 +        stopped(b"w cup\nd cut\nend\n"); rc, out, err = note("undo", n_); mid = cg.read_bytes(), cf.exists(); rc, out2, err = note("undo", str(int(n_) + 1)); ok(P + "undo stopped after that: the next command brings every file to its end, and it can be undone in turn", "taken back already" in out and mid == (less, False) and out2.count("Undone: saved again: ") == 2 and cg.read_bytes() == more and not rest_(), (out, out2, err, mid, rest_()))
 +        stopped(b"w cup\nend\n"); rc, out, err = note("note", "cup", facts="five"); ok(P + "undo stopped after that, and a save comes next: both stand", "Saved: five" in out and b"- one" not in cg.read_bytes() and b"- five" in cg.read_bytes() and not rest_(), out + err)
 +        stopped(b"w cup\ns Undone: no longer saved: one\nend\n"); rc, out, err = note("undo"); ok(P + "undo asked again after a stop, without a number, finishes that undo, says so, and takes back nothing older", "cut short before is finished now" in out and out.count("Undone: ") == 1 and (cg.read_bytes(), ch.read_bytes()) == (less, h3) and not rest_(), out + err)
++        import ctypes      # cup.md is held open by another program, which lets it be read only
++        from ctypes import wintypes
++        k32 = ctypes.WinDLL("kernel32", use_last_error=True); k32.CreateFileW.restype = wintypes.HANDLE; k32.CreateFileW.argtypes = [wintypes.LPCWSTR, wintypes.DWORD, wintypes.DWORD, wintypes.LPVOID, wintypes.DWORD, wintypes.DWORD, wintypes.HANDLE]; k32.CloseHandle.argtypes = [wintypes.HANDLE]
++        stopped(b"w cup\nd cut\ns Undone: no longer saved: one\nend\n"); handle = k32.CreateFileW(str(cg), 0x80000000, 1, None, 3, 0, None); rc, out, err = note("undo"); rc, out2, err2 = note("note", "cup", facts="six"); held = cg.read_bytes(); k32.CloseHandle(handle); rc, out3, err3 = note("undo")
++        ok(P + "undo: a file held by another program waits: undo names it and takes back nothing older, a save to it is refused, and once it is free the undo is finished", out.startswith("Not undone: an undo before this one still waits for ~/.claude/rules/cup.md") and out2.startswith("Not saved: ") and held == more and "cut short before is finished now" in out3 and cg.read_bytes() == less and not rest_(), (out, out2, out3, err, err2, err3, held, rest_()))
 +        stopped(b"w cup\nend\n"); os.utime(cg, (time.time() + 5,) * 2); note("undo", n_); ok(P + "undo: a file changed by hand after the stop stays as it is", cg.read_bytes() == more and not rest_()); cg.unlink(); cf.unlink(); ch.write_bytes(h0)      # the checks below count on the numbers
          rc, out, err = note("note", "portkey", "--remove", "gateway"); gone = read("rules/portkey.md") is None; rc, out2, err = note("undo"); ok(P + "removing the last note takes the file away, undo brings it back", gone and "is gone)" in out and read("rules/portkey.md") == (HEAD + "# Portkey: how we use it\n- all calls go through the gateway (2026-12, told by user)\n").encode(), out + out2 + err)
          rc, out, err = note("note", "ctl", "--found", "grep x\r\n@9 2026-12-08 add 0 0 C:/x/other.md\n+gone", facts="a fact\r@9 2026-12-08 add 0 0 C:/x/other.md\r+gone with\ta tab"); h = read("self-improve/history.md").decode(); ok(P + "a line end inside a fact or a check cannot write a change of its own", "Saved: a fact @9 " in out and b"\r" not in read("rules/ctl.md") and read("rules/ctl.md").count(b"\n") == 3 and "\n@9" not in h and "\r" not in h, (out, err, h[-600:]))

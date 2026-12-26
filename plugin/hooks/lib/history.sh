@@ -55,6 +55,7 @@ mode_undo() {  # undo [ID] [--session ID] [--answer WORDS]: take back one change
   today; T0="$T"
   note_lock || { echo "Not undone: another session is writing notes and did not finish. Try again."; return 1; }
   trap note_unlock EXIT; undo_mend
+  [ -z "$WAITS" ] || { echo "Not undone: an undo before this one still waits for$WAITS, which could not be written. It is finished as soon as that works; until then nothing else is taken back. Say so in one line."; note_unlock; return 1; }
   [ -n "$want" ] || [ "${#MENDED[@]}" = 0 ] || { note_unlock; echo "An undo that was cut short before is finished now. Nothing older was taken back; for that, undo is asked for again."; for line in "${MENDED[@]}"; do echo "$line"; done; return 0; }      # asked again after a stop: that undo is done now, and no older change goes with it
   hist_load; hist_read; load_settings; setting mode auto; mode="$V"
   if [ -z "$want" ]; then
@@ -147,7 +148,8 @@ mode_undo() {  # undo [ID] [--session ID] [--answer WORDS]: take back one change
   printf '%s\n' "${logs[@]}" >> "$LOG" 2>/dev/null
   layer_notes; [ "${#ops[@]}" -gt 0 ] || ops=(tidy "" ""); track_write "$HERE" "${ops[@]}"
   for line in "${done_[@]}"; do echo "$line"; done
-  undo_drop; note_unlock                                 # only now: stopped before this, undo asked again must not take back an older change
+  [ -z "$WAITS" ] || echo "But not yet in$WAITS: it could not be written, another program may hold it. The next save or undo finishes that; until then undo takes back nothing else. Say so in one line."
+  [ -n "$WAITS" ] || undo_drop; note_unlock                                 # only now: stopped before this, undo asked again must not take back an older change
 }
 undo_keep() {  # the file $at is done in W: what it will be goes to TO, BODY, FORMS, GONE and SAYS of the caller; WHERE has its name in the history
   local l b="" g=""
@@ -166,30 +168,36 @@ undo_write() {  # the files and the history as one. All of it is laid beside the
   trap '' HUP INT TERM                                   # note_unlock lets them through again
   for line in "${done_[@]}"; do to+=("s $line"); done      # and what the reply says
   W=("${to[@]}" end); write_file "$SI/undo.to" "" new || { undo_drop; return 1; }
-  undo_mend now || { i="$UNDO_BAD"; return 1; }
+  undo_mend now || { i=0; return 1; }
 }
 undo_drop() { local l; for l in "$SI/undo.to" "$HIST.next" "$SI"/undo.*; do [ ! -e "$l" ] || rm -f "$l" 2>/dev/null; done; return 0; }
-undo_mend() {  # bring the undo in undo.to to its end; without that file, what lies there was never begun and goes. What changes notes calls it right behind note_lock, before anything is read. "now": by the undo itself. MENDED: what there is to say of one that was finished here. False, with UNDO_BAD, when a file could not be written
-  MENDED=()
+undo_mend() {  # bring the undo in undo.to to its end; without that file, what lies there was never begun and goes. What changes notes calls it right behind note_lock, before anything is read. "now": by the undo itself
+  # MENDED: what there is to say of one that was finished here. WAITS: the files that could not be written; the list stays for them. False when the first one could not be, by the undo itself: nothing was done then
+  MENDED=(); WAITS=""; WAITF="|"
   [ -e "$SI/undo.to" ] || { undo_drop; return 0; }
-  local W=() L=() to=() f shown name line q n; UNDO_BAD=""
+  local W=() L=() to=() f shown name line q n
   read_lines "$SI/undo.to"; to=("${L[@]}"); q=$((${#to[@]} - 1))
   [ "$q" -gt 0 ] && [ "${to[$q]}" = end ] && unset "to[$q]" || { undo_drop; return 0; }
   for (( q = 0; q < ${#to[@]}; q++ )); do
     [[ ${to[$q]} != s* ]] || { MENDED+=("${to[$q]#s }"); continue; }
     undo_file "${to[$q]#? }"
     [ -z "${1:-}" ] && [ "$f" -nt "$SI/undo.to" ] && continue      # changed by hand since the undo was stopped: that stays
-    if [[ ${to[$q]} == d* ]]; then rm -f "$f" 2>/dev/null; continue; fi
-    [ -e "$SI/undo.$q" ] || continue                     # in place already
-    [ -d "${f%/*}" ] || mkdir -p "${f%/*}" 2>/dev/null
-    n=0; while [ -L "$f" ] && [ "$n" -lt 20 ]; do n=$((n + 1)); line="$(readlink "$f")" && [ -n "$line" ] || break; case "$line" in /*|[A-Za-z]:*) f="$line" ;; *) f="${f%/*}/$line" ;; esac; done      # a link stays one, as in write_file
-    mv -f "$SI/undo.$q" "$f" 2>/dev/null || { UNDO_BAD="$q"; n="$shown"; [ "$q" != 0 ] || { undo_drop; return 1; }; }      # the first one: nothing was done
+    if [[ ${to[$q]} == d* ]]; then rm -f "$f" 2>/dev/null; [ -e "$f" ] || continue
+    else
+      [ -e "$SI/undo.$q" ] || continue                   # in place already
+      [ -d "${f%/*}" ] || mkdir -p "${f%/*}" 2>/dev/null; name="$f"
+      n=0; while [ -L "$f" ] && [ "$n" -lt 20 ]; do n=$((n + 1)); line="$(readlink "$f")" && [ -n "$line" ] || break; case "$line" in /*|[A-Za-z]:*) f="$line" ;; *) f="${f%/*}/$line" ;; esac; done      # a link stays one, as in write_file
+      mv -f "$SI/undo.$q" "$f" 2>/dev/null && continue; f="$name"
+    fi
+    [ "$q${1:-}" != 0now ] || { undo_drop; return 1; }
+    WAITS+="${WAITS:+,} $shown"; WAITF+="$f|"
   done
   if [ ! -e "$HIST.next" ]; then :
   elif [ -L "$HIST" ]; then read_lines "$HIST.next"; W=("${L[@]}"); write_file "$HIST"
   else mv -f "$HIST.next" "$HIST" 2>/dev/null; fi
-  [ -n "${1:-}" ] && [ -z "$UNDO_BAD" ] && return 0      # mode_undo has more to do and drops it at its end
-  undo_drop; [ -z "$UNDO_BAD" ] || { MENDED=("But $n could not be written."); return 1; }
+  [ ! -e "$HIST.next" ] || rm -f "$HIST.next"             # it could not be written; later it would be too old
+  [ -n "${1:-}$WAITS" ] || undo_drop                     # mode_undo has more to do and drops it at its end
+  return 0
 }
 hist_add() {  # hist_add OP LINE UNDOES WHERE OLD NEW: one block for HNEW; NP_REST is what a removal left of an emptied file
   HNEW+=("@$HMAX $T $1 $2 $3 $4"); [ "$1" != add ] && HNEW+=("-$5"); [ "$1" != remove ] && HNEW+=("+$6")
