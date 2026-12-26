@@ -54,15 +54,15 @@ index 67b0db6..efe73d7 100644
      done
      if [ -f "$INDEX" ]; then body="$(<"$INDEX")"; total=$((total + ${#body})); fi
 diff --git a/plugin/hooks/lib/note.sh b/plugin/hooks/lib/note.sh
-index 159be91..73b817b 100644
+index 5f4671c..43f70c1 100644
 --- a/plugin/hooks/lib/note.sh
 +++ b/plugin/hooks/lib/note.sh
-@@ -247,7 +247,7 @@ mode_note() {
+@@ -258,7 +258,7 @@ mode_note() {
      n="$NP_N"; HNEW=(); hist_load; HMAX=$((HMAX + 1)); old_line "${cur[$k]}"; hist_add remove "$k" 0 "${topic:-$f}" "$OLD" ""; hist_save
      printf '%s\n' "- $T $name: removed \"$OLD\"" >> "$LOG" 2>/dev/null
      fact_text "$OLD"
--    echo "Removed: $FT -> $shown$([ "$n" = 0 ] && [ "$shown" != CLAUDE.local.md ] && echo ' (the file held nothing else and is gone)')"
-+    echo "Removed: $FT -> $shown$([ "$n" = 0 ] && [ ! -e "$f" ] && echo ' (the file held nothing else and is gone)')"
+-    echo "Removed: $FT -> $shown$([ "$n" = 0 ] && [ "$shown" != CLAUDE.local.md ] && echo ' (the file held nothing else and is gone)')${twin:+ (this one stays: $twin)}"
++    echo "Removed: $FT -> $shown$([ "$n" = 0 ] && [ ! -e "$f" ] && echo ' (the file held nothing else and is gone)')${twin:+ (this one stays: $twin)}"
      layer_notes; track_write "$dir" tidy "" ""; note_unlock; return 0
    fi
    if [ ! -f "$f" ] && [ "$shown" != CLAUDE.local.md ]; then
@@ -173,7 +173,7 @@ index 56e9c18..eba8e12 100644
    [ -e "$tmp" ] && rm -f "$tmp" 2>/dev/null
    return $rc
 diff --git a/plugin/hooks/win/si.ps1 b/plugin/hooks/win/si.ps1
-index 1159fad..f1432d5 100644
+index e8f758e..015d891 100644
 --- a/plugin/hooks/win/si.ps1
 +++ b/plugin/hooks/win/si.ps1
 @@ -35,6 +35,7 @@ function Read-Note([string]$f) {      # the lines of a note file, and its form:

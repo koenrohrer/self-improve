@@ -4,7 +4,8 @@ Every command of a random series runs twice from the same files: once with r, th
 No model; made-up homes, repos, notes and keys. It judges its conditions itself and ends with 1 when one does not hold. The conditions stand in plan.md.
 
 A line is lost when it is gone from every notes file and the answer does not name it, or when it is the user's own.
-With TREES=0 the worktree part of the change is not asked: a note taught in a worktree may go with it, and conditions 7 and 8 are left out (without-worktrees.md).
+With TREES=0 the worktree part of the change is not asked: a note taught in a worktree may go with it, and conditions 7 and 8 are left out. Condition 2 then takes
+losses put in on purpose: a told line is taken out of the files after a command, and the same comparison has to find it (without-worktrees.md).
 A line has moved when it lies in another topic's file and the answer does not name it; asked of v alone."""
 import collections, contextlib, json, os, random, re, shutil, statistics, subprocess, sys, tempfile, time
 from concurrent.futures import ThreadPoolExecutor
@@ -47,6 +48,18 @@ class World:
         else: _, out, err = tw.si(shell, ARMS[arm], self.env(arm), at, *a, facts=facts)
         return out.replace("\r", ""), err, time.perf_counter() - t
 
+def gone(was, now, out): return [l for l in (was - now) if "told by user" not in l or not (m := re.search(r"\bF\d+ ", l)) or m[0] not in out]
+def plant(w, was, out, r):      # a line that was there before the command is taken out by hand: -> is it found missing? None when there is no such line
+    ls = sorted(l for l in set(was) & set(w.seen()) if re.search(r"\bF\d+ ", l) and l not in gone(was, w.seen(), out) and re.search(r"\bF\d+ ", l)[0] not in out)
+    if not ls: return None
+    l = r.choice(ls); keep = {f: f.read_bytes() for f in w.files()}
+    for f, b in keep.items():
+        if l.encode() in b: f.write_bytes(b"\n".join(x for x in b.split(b"\n") if l.encode() not in x))
+    found = l in gone(was, w.seen(), out)
+    for f, b in keep.items():
+        if f.read_bytes() != b: f.write_bytes(b)
+    return found
+
 DID = re.compile(r"^(Saved|Removed|Undone)\b", re.M)
 def series(shell, seed):      # -> what happened, counted, and what is wrong
     r = random.Random(f"{shell} {seed}"); w = World(f"{shell} {seed}".replace(" ", "-")); C = collections.Counter(); bad = []; secs = []; n = 0
@@ -73,7 +86,7 @@ def series(shell, seed):      # -> what happened, counted, and what is wrong
             out, err, s = w.si(shell, arm, at, *a, facts=facts)
             if tree:      # Claude Code takes a clean worktree away when its session ends
                 git(w.repo, "worktree", "remove", "--force", ".claude/worktrees/x")
-            now = w.seen(); lost = [l for l in (was - now) if "told by user" not in l or not (m := re.search(r"\bF\d+ ", l)) or m[0] not in out]
+            now = w.seen(); lost = gone(was, now, out)
             if TREES and tree and DID.search(out) and not any(f"F{n} " in l for l in now): lost.append(f"F{n}, gone with the worktree")
             moved = [] if tree else [f"{l}, no longer in {t}" for t, l in (place - w.where()) if now[l] >= was[l] and not ((m := re.search(r"\bF\d+ ", l)) and m[0] in out)]
             if link and not (w.c / "rules/linked.md").is_symlink(): lost.append("the link")
@@ -81,6 +94,7 @@ def series(shell, seed):      # -> what happened, counted, and what is wrong
             got[arm] = dict(out=out, err=err, s=s, did=bool(DID.search(out)), lost=lost, moved=moved, files=w.bytes())
         if order[1] == "r": rm(w.t / "old"); w.now.rename(w.t / "old"); (w.t / "v").rename(w.now)
         for x in ("r", "old"): rm(w.t / x)
+        if not TREES and (seen := plant(w, was, got["v"]["out"], random.Random(f"plant {seed} {step}"))) is not None: C["put in"] += 1; C["put in and found"] += seen
         R, V = got["r"], got["v"]; C.update("r: " + ("the link" if x == "the link" else "gone with the worktree" if x.endswith("worktree") else "typed by hand" if "told by user" not in x else "a dated note") for x in set(R["lost"])); C["commands"] += 1; C["did"] += V["did"]; C["r lost"] += bool(R["lost"]); C["v lost"] += bool(V["lost"]); secs.append((R["s"], V["s"])); note = f"seed {seed} step {step} {a}"
         if V["lost"] or V["moved"] or V["err"]: bad.append(("lost", note, V["lost"] + V["moved"], V["out"][:300], V["err"][:300]))
         if R["did"] and not R["lost"] and not V["did"]: bad.append(("refused", note, V["out"][:300]))
@@ -128,7 +142,7 @@ with ThreadPoolExecutor(WORKERS) as ex:
         t0 = time.time(); got = list(ex.map(lambda i: series(sh, SEED * 1000 + i), range(SERIES))); C = sum((c for c, _, _ in got), collections.Counter()); bad = [b for _, _, x in got for b in x]; secs = [s for _, x, _ in got for s in x]; hit = sum(c["r lost"] > 0 for c, _, _ in got)
         print(f"{sh}: {SERIES} series, {dict(C)}, {round(time.time() - t0)} s", flush=True); of = lambda k: [b[1:] for b in bad if b[0] == k]
         hold(f"{sh}: 1. no line is lost or moved to another topic without a word, and no error printed", not of("lost"), f"{len(of('lost'))} times {of('lost')[:3]}")
-        hold(f"{sh}: 2. the same series find losses in r", hit >= SERIES // 4, f"in {hit} of {SERIES} series")
+        hold(f"{sh}: 2. the same series find losses in r", (hit >= SERIES // 4 if TREES or "ash" in sh else True) and (TREES or C["put in"] >= 10 * SERIES and C["put in"] == C["put in and found"]), f"in {hit} of {SERIES} series" + ("" if TREES else f"; put in on purpose {C['put in']}, found {C['put in and found']}"))
         hold(f"{sh}: 3. no save, removal or undo that worked is refused", not of("refused"), of("refused")[:3])
         hold(f"{sh}: 4. where r loses nothing, both leave the same bytes", not of("other files"), f"{len(of('other files'))} {of('other files')[:2]}")
         ratio = statistics.median(v / r for r, v in secs); hold(f"{sh}: 5. not slower: the median of v's time over r's is at most 1.10", ratio <= 1.10, f"{ratio:.3f}, medians {statistics.median(r for r, _ in secs):.3f} s and {statistics.median(v for _, v in secs):.3f} s, {len(secs)} pairs")

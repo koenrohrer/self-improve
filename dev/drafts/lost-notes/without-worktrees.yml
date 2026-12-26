@@ -2,7 +2,7 @@ name: experiment 328, without worktrees      # once: this file goes to .github/w
 on:
   push:
     branches: ["koen/project-thread-9hm9ru"]
-env: {PYTHONUTF8: "1", JOIN: "d69d4447"}
+env: {PYTHONUTF8: "1", JOIN: "fa59ff3cd8a628e1fab43ae28d058d4108413e86"}
 jobs:
   probe:
     strategy:
