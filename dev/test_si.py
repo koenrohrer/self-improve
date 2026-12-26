@@ -2552,6 +2552,12 @@ for words, said in (("no, keep it", "keep it"), ("No, don't do that", "do that")
     b = ask_box(ASKED, words); o = change(b, "--ok", "--answer", said); ok(f"own lines: no consent in: {words[:30]}", o.startswith("Not changed:") and TOLD in b.read("rules/gateway.md"), o)
 for words, said in (("no problem, do it", "do it"), ("Yes, but leave the rest", "Yes, but leave the rest"), ("Ja, bitte", "ja"), ("1", "1"), ("👍 klar", "klar"), ("👍 do that", "\ufffd do that"), ("はい", "はい")):
     b = ask_box(ASKED, words); o = change(b, "--ok", "--answer", said); ok(f"own lines: consent in: {words[:30]}", o.startswith("Saved:"), o)
+got = []
+for words, may in (("the note is fine", 0), ("yes. The note is right", 0), ("yes. give me a minute", 0), ("ask me again next week", 0), ("yes. Forget it", 0), ("I misread the ticket, it's another server", 0), ("Yes, you can do that now, I'm just grabbing a coffee", 1), ("I don't mind, go ahead", 1), ("you may", 1), ("\U0001f44d\U0001f44d", 1), ("yes, it moved last month", 1), ("Right, yes, please take care of it", 1)):
+    b = ask_box(ASKED, words); o = change(b, "--ok", "--answer", words); o.startswith("Saved:" if may else "Not changed:") or got.append((words, o))
+for words, may in (("let me double check", 0), ("the note is right", 0), ("I was mistaken", 0), (", but only that one", 1), (", it moved last month", 1)):
+    b = ask_box("forget the note about the gateway address" + (words if words[0] == "," else ". " + words)); o = change(b, "--ok"); o.startswith("Saved:" if may else "Not changed:") or got.append((words, o))
+ok("own lines: an answer goes through when all of it is known: a yes, a reason, other work", not got, str(got)[:3000])
 b = ask_box("clean up my notes", {"Replace GATEWAY_URL by GATEWAY_BASE_URL?": "Replace it"}); o = change(b, "--ok", "--answer", "by gateway base url"); o2 = change(b, "--ok", "--answer", "Replace it"); ok("own lines: an answer in the question dialog counts, the question's own words do not", o.startswith("Not changed:") and o2.startswith("Saved:"), o + o2)
 b = ask_box("clean up my notes", {"Replace GATEWAY_URL by GATEWAY_BASE_URL?": "Keep it"}); o = change(b, "--ok", "--answer", "Keep it"); ok("own lines: nor does a no picked there", o.startswith("Not changed:"), o)
 b = ask_box("clean up my notes", {"Which lines?": ["GATEWAY_URL", "none else"]}); o = change(b, "--ok", "--answer", "GATEWAY_URL none else"); ok("own lines: several picked at once", o.startswith("Saved:"), o)
@@ -3104,6 +3110,6 @@ ok("last byte: no pattern ends a text with [^[:space:]]", not [f.name for f in [
 
 bad = [r for r in results if not r[1]]
 for name, good, detail in bad:
-    print("FAIL", name, "\n    ", detail.strip()[:600])
+    print("FAIL", name, "\n    ", str(detail).strip()[:600])
 print(f"{len(results) - len(bad)}/{len(results)} passed, prompt hook about {ms:.0f} ms per call, large page build {page_ms:.0f} ms")
 sys.exit(1 if bad else 0)
