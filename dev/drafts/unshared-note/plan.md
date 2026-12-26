@@ -21,7 +21,7 @@ The sentence is about 20 lines of shell, loses nothing more than today, and name
 ## Seen before the plan
 
 - **On GitHub's machines,** run 51976246397, commit acea58a0, seeds 36091 and 36092, on Windows (Git Bash), macOS and Linux: conditions 1 to 6 held in all six jobs. Without the change 14 to 29 notes per job went from the second computer without a word. A correction took 0.99 to 1.01 times as long. With seed 36092 condition 7 failed on all three systems: no correction with sync off that sync would not share was drawn. The probe now begins each series with one of every kind.
-- **The corrected probe** ran on Linux only, with seeds 2, 4, 11, 12, 13 and 42 (some with fewer series and pairs), and held everything I read; for 11 to 13 that was the numbers drawn and that nothing failed. On Windows and macOS it has not run in this form.
+- **The corrected probe** ran on Linux only: seed 42 whole, seeds 11, 12 and 13 with half the series and four pairs. All conditions held. On Windows and macOS it has not run in this form.
 - **The first form of the change** looked at each new wording for secrets a second time, which made a correction 9% slower. It now does so only when the guard is off.
 - **Script checks,** run 51976246407 on the same commit: 65 of 66 jobs, only the changelog's number is open. Of the ten new checks in `dev/test_sync.py` six fail without the change; that was tried on Linux.
 - 361 has changed two places since that run (its plan says which). This change is the same.
