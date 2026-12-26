@@ -17,7 +17,7 @@ By an agent that had not seen the guard or any older sentence: 24 with a secret 
 
 ## Arms and seeds
 
-r: `0def6774`, 0.2.138 with the faster check of experiment 326, which goes out in the same version. v: the same with this change and nothing else, `51f50e21` (`variant.patch` is the difference, tests included).
+r: `0def6774`, 0.2.138 with the faster check of experiment 326, which goes out in the same version. v: the same with this change and nothing else, `b5f24745` (`variant.patch` is the difference, tests included).
 
 Count seeds **9491, 9492 and 9493**; for condition 7 seed **9494**. Used by nobody. Trials take 1 to 99.
 
