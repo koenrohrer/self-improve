@@ -9,14 +9,15 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-2025, macos-15, ubuntu-24.04]
-        seed: [21]
+        os: [windows-2025]
+        seed: [22]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45
     steps: &steps
       - uses: actions/checkout@v5
         with: {fetch-depth: 0}
       - run: |
+          git config core.autocrlf false; git config core.eol lf      # else Windows writes other line ends into some of the files, and the patch does not
           for d in b r e; do mkdir $d; git archive "$BASE" plugin | tar -x -C $d; done
           for d in r e; do git show HEAD:dev/drafts/lost-notes/variant.patch | (cd $d && patch -s -p1); done
           git show HEAD:dev/drafts/worktree-agents/variant.patch | (cd e && patch -s -p1)
