@@ -1331,6 +1331,31 @@ rc, out, err = note(nb, "portkey", "", "--remove", "x-team")
 ok("note: --remove takes out the line and logs it", "X-Team" not in nb.read("rules/portkey.md") and out.startswith("Removed: Webhooks return 401") and 'removed "- Webhooks return 401' in nb.read("self-improve/log.md"), out)
 note(nb, "portkey", "", "--remove", "never call providers"); rc, out, err = note(nb, "portkey", "", "--remove", "gateway_url")
 ok("note: removing the last note removes the file", nb.read("rules/portkey.md") is None and "the file held nothing else and is gone" in out, out)
+# what the user typed into a notes file stays when notes in it come and go
+kw = Box(); kw.write("rules/portkey.md", "<!-- managed by self-improve -->\n# Portkey\n- One (2026-12, told by user)\n- typed by hand\n\nA paragraph of mine\n"); rc, out, err = note(kw, "portkey", "", "--remove", "One")
+ok("own words: removing the last note leaves them, and the reply does not say the file is gone", kw.read("rules/portkey.md") == "<!-- managed by self-improve -->\n# Portkey\n- typed by hand\n\nA paragraph of mine\n" and "is gone" not in out, out)
+note(kw, "portkey", "Two"); rc, out, err = kw.run("undo"); ok("own words: undo of the only note leaves them too", "typed by hand" in (kw.read("rules/portkey.md") or "") and "Two" not in kw.read("rules/portkey.md"), out)
+kw.write("self-improve/notes/portkey.md", "<!-- managed by self-improve -->\n# Portkey\n- Three (2026-12, told by user)\n- typed there\n"); note(kw, "other", "Four"); got = kw.read("rules/portkey.md") or ""
+ok("own words: a topic in both folders becomes one file with all of them", all(got.count(x) == 1 for x in ("Three", "typed there", "typed by hand", "A paragraph of mine")) and kw.read("self-improve/notes/portkey.md") is None, got)
+if not NT:      # a notes file that is a link into the user's own dotfiles
+    kw = Box(); real = kw.root / "dotfiles/portkey.md"; real.parent.mkdir(); real.write_text("<!-- managed by self-improve -->\n# Portkey\n- One (2026-12, told by user)\n"); lk = kw.c / "rules/portkey.md"; lk.parent.mkdir(parents=True); lk.symlink_to("../../../dotfiles/portkey.md")
+    note(kw, "portkey", "Two"); ok("link: a save goes into the file the link leads to, and the link stays", lk.is_symlink() and "Two" in real.read_text(), real.read_text())
+    kw.run("note", "portkey", "--remove", "One"); rc, out, err = kw.run("note", "portkey", "--remove", "Two"); ok("link: the removal of its last note is written into that file, and the link stays", lk.is_symlink() and "told by user" not in real.read_text() and "is gone" not in out, (out, real.read_text())); note(kw, "portkey", "Two")
+    kw.write("self-improve/settings.md", "mode: auto\nloaded_notes: 10\n"); note(kw, "other", "Three"); ok("link: a linked topic is not moved out of the loaded notes, where its link would lead nowhere", lk.exists() and "Two" in lk.read_text() and "other.md" in str(list((kw.c / "self-improve/notes").glob("*.md"))), str(list(kw.c.rglob("*.md"))))
+    if os.geteuid():      # nothing is unreadable to root
+        kw = Box(); f = kw.proj / "CLAUDE.local.md"; f.write_text("my own text\n"); f.chmod(0); rc, out, err = note(kw, "repo", "One"); f.chmod(0o600)
+        ok("a file that cannot be read is not replaced", f.read_text() == "my own text\n" and out.startswith("Not saved:"), out + f.read_text())
+# a worktree inside the repo's main folder is thrown away with all that git ignores
+kw = Box(); git(kw.proj, "init", "-q"); git(kw.proj, "-c", "user.name=t", "-c", "user.email=t@example.com", "commit", "-q", "--allow-empty", "-m", "one"); git(kw.proj, "worktree", "add", "-q", ".claude/worktrees/x"); git(kw.proj, "worktree", "add", "-q", "../beside")
+top = kw.proj; kw.proj = top / ".claude/worktrees/x"; rc, out, err = note(kw, "repo", "Deploys need the VPN"); git(top, "worktree", "remove", ".claude/worktrees/x"); ok("worktree: a repo note taught in one inside the repo outlives it", "Deploys need the VPN" in ((top / "CLAUDE.local.md").read_text() if (top / "CLAUDE.local.md").exists() else "") and not (top / ".claude/worktrees/x").exists() and "CLAUDE.local.md" not in git(top, "status", "--short").stdout, out)
+kw.proj = top.parent / "beside"; rc, out, err = note(kw, "repo", "Here only"); ok("worktree: in one beside the repo the note stays where Claude Code loads it", "Here only" in ((kw.proj / "CLAUDE.local.md").read_text() if (kw.proj / "CLAUDE.local.md").exists() else ""), out)
+# in ask mode the notes in the main folder are watched from its worktree too, where they come from
+kw.proj = top; git(top, "worktree", "add", "-q", ".claude/worktrees/y"); kw.proj = top / ".claude/worktrees/y"; kw.write("self-improve/settings.md", "mode: ask\n"); m_ = top.as_posix()
+by_shell = lambda c: kw.run("own-edit", "0", stdin=json.dumps({"session_id": "s-1", "cwd": kw.proj.as_posix(), "hook_event_name": "PreToolUse", "tool_name": "Bash", "tool_input": {"command": c}}))[1]
+got = {c: by_shell(c) for c in (f"rm {m_}/CLAUDE.local.md", "rm ../../../CLAUDE.local.md", f"sed -i 1,9d '{m_}/CLAUDE.local.md'", f"mv {m_}/CLAUDE.local.md /tmp/x", f"echo x > {m_}/CLAUDE.local.md", f'cd {m_} && printf x > CLAUDE.local.md')}
+ok("worktree, ask mode: a shell command that would lose a told line in the main folder is refused", all("the user told you this line" in x for x in got.values()), got)
+got = {c: by_shell(c) for c in (f"cat {m_}/CLAUDE.local.md", f"rm {m_}/README.md", f"sed -i s/a/b/ {m_}/app.py", f"mv {m_}/a.md {m_}/b.md", f"echo x > {m_}/notes.txt", f"grep VPN {m_}/CLAUDE.local.md > out.txt", f"echo x >> {m_}/CLAUDE.md", "git status")}
+ok("worktree, ask mode: reading it, and commands on the main folder's other files, go through", not any(got.values()), got)
 # a line that holds a secret goes for good: not into the log, not into the reply (0.2.120)
 sv = "a7" + "Vq3Zk9Lm2Xw8" * 2 + "Q9"      # made up, and put together here
 for how, opts, fact in (("--remove", ("--remove", "api key"), ""), ("--replace", ("--replace", "api key"), "The key for sentry lives in the vault under ops/sentry")):
@@ -1385,10 +1410,10 @@ rc, out, err = b.run("undo"); ok("undo: a line that looks like it holds a secret
 # a removal that empties a file keeps its other lines in the history: they come back with the note, or neither does. "later": they stand in a later change
 for way, notes_, n_ in (("the same change", ("only",), "1"), ("a later change", ("first", "second"), "1")):
     for bad_ in (False, True):
-        b = Box(); body = "<!-- managed by self-improve -->\n# CI\nset up by hand\n" + "".join(f"- {x} (2026-11, told by user)\n" for x in notes_); b.write("rules/ci.md", body)
+        b = Box(); body = "<!-- managed by self-improve -->\n# CI\n# set up by hand\n" + "".join(f"- {x} (2026-11, told by user)\n" for x in notes_); b.write("rules/ci.md", body)
         for x in notes_: note(b, "ci", "", "--remove", x)
-        gone_ = b.read("rules/ci.md") is None; h_ = b.read("self-improve/history.md"); assert h_.count("\n set up by hand\n") == 1, h_
-        if bad_: b.write("self-improve/history.md", h_.replace("\n set up by hand\n", f"\n api key: {sv}\n"))
+        gone_ = b.read("rules/ci.md") is None; h_ = b.read("self-improve/history.md"); assert h_.count("\n # set up by hand\n") == 1, h_
+        if bad_: b.write("self-improve/history.md", h_.replace("\n # set up by hand\n", f"\n api key: {sv}\n"))
         rc, out, err = b.run("undo", n_); now_ = b.read("rules/ci.md")
         if bad_: ok(f"undo: a file whose other lines look like they hold a secret does not come back, and the reply says that the note did not either ({way})", gone_ and now_ is None and out.startswith("Not undone: the note itself did not come back either, because another line of its file looks like it contains") and sv not in out, out.replace(sv, "<value>") + err)
         else: ok(f"undo: a file that went comes back with its other lines ({way})", gone_ and out.startswith("Undone: saved again: ") and now_ == body.replace("- second (2026-11, told by user)\n", ""), out + err + str(now_))

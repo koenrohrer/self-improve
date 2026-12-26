@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """A correction one person merged reaches another person's next session (lib/team.sh). Run: python3 dev/test_team.py
 Two made-up people, throwaway home folders, a remote on this disk; the hooks run as hooks.json registers them. PLUGIN=<folder> checks another copy of the plugin, WAIT=2 does not wait long for what never comes."""
-import calendar, http.server, json, os, shutil, socket, subprocess, sys, tempfile, threading, time
+import calendar, http.server, json, os, re, shutil, socket, subprocess, sys, tempfile, threading, time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 NT = os.name == "nt"; BASH = "/bin/bash" if not NT else os.environ.get("TEST_BASH", r"C:\Program Files\Git\bin\bash.exe")
@@ -98,6 +98,9 @@ def case(c):
     same = w.own() == had and (not more.get("stray") or (w.team / "draft.md").read_text() == "my draft\n")
     return name, got, same, bad, o
 with ThreadPoolExecutor(4) as ex: ran = list(ex.map(case, CASES))      # each in a world of its own
+long_ = lambda w: "".join(f"- rule {i} for the {w} of things\n" for i in range(1500))      # a change too long to be read to its end
+w = World({"conventions.md": "- one\n", "a.md": long_("build"), "b.md": "- deploy on Friday\n", "zz.md": "- ask Kim\n"}); w.start("s1"); w.done("s1"); w.ask("s1"); w.merge({"a.md": long_("making"), "b.md": "- deploy on Monday\n", "zz.md": "- ask Lee\n"}); w.start("s2"); w.done("s2"); o = w.ask("s2")
+ok("behind a very long change every changed file is still named", all(re.search(rf"among it: .*\b{x}\.md", o) for x in ("a", "b", "zz")) and not w.bad, o[-600:] + w.bad)
 for name, got, same, bad, o in ran:
     ok(f"reaches the next session: {name}", got, (bad, o)); ok(f"Sam's own notes and files are as they were: {name}", same)
 o = ran[0][4]

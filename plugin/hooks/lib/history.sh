@@ -146,10 +146,10 @@ hist_add() {  # hist_add OP LINE UNDOES WHERE OLD NEW: one block for HNEW; NP_RE
   local l; if [ "$1" = remove ]; then for l in "${NP_REST[@]}"; do HNEW+=(" $l"); done; [ -z "$NP_FORM" ] || HNEW+=("=$NP_FORM"); fi
   NP_REST=(); NP_FORM=""
 }
-note_put() {  # note_put FILE SHOWN: write W; a topic file with no note left goes away, and what it held besides stands in NP_REST
+note_put() {  # note_put FILE SHOWN: write W; a topic file with nothing left but its title goes away, and that stands in NP_REST. Words of the user's own keep it, and a link stays: its file would keep the note
   local l; NP_REST=(); NP_FORM=""; NP_N=0
   for l in "${W[@]}"; do is_fact "$l" && NP_N=$((NP_N + 1)); done
-  if [ "$NP_N" = 0 ] && [ "$2" != CLAUDE.local.md ]; then NP_REST=("${W[@]}"); NP_FORM="$FORM"; rm -f "$1" 2>/dev/null; return 0; fi
+  if [ "$NP_N" = 0 ] && [ "$2" != CLAUDE.local.md ] && [ ! -L "$1" ] && ! own_words "${W[@]}"; then NP_REST=("${W[@]}"); NP_FORM="$FORM"; rm -f "$1" 2>/dev/null; return 0; fi
   write_file "$1" "$FORM"
 }
 old_line() {  # old_line LINE -> OLD: a line that goes, for the log and the reply; one that looks like it holds a secret is not repeated.

@@ -311,13 +311,18 @@ load_state() {
   done
 }
 write_file() {  # write_file FILE [FORM]: replace FILE with the lines in array W, through a temp file in the plugin folder; FORM as file_form gives it
-  local line tmp="$SI/write.tmp.$$" rc cr="" end=$'\n' bom=""
+  local line tmp="$SI/write.tmp.$$" rc cr="" end=$'\n' bom="" f="$1" to n=0
+  [ ! -e "$1" ] || [ -r "$1" ] || return 1                       # it could not be read, so what W holds is not what was in it
+  while [ -L "$f" ] && [ "$n" -lt 20 ]; do n=$((n + 1))          # a link into the user's own dotfiles stays one. macOS before 12.3 has no `readlink -f`
+    to="$(readlink "$f")" && [ -n "$to" ] || break
+    case "$to" in /*|[A-Za-z]:*) f="$to" ;; *) f="${f%/*}/$to" ;; esac
+  done
   case "${2:-}" in *c*) cr=$'\r' ;; esac; case "${2:-}" in *n*) end="" ;; esac; case "${2:-}" in *b*) bom=$'\xef\xbb\xbf' ;; esac
   [ -d "$SI" ] || mkdir -p "$SI" 2>/dev/null
   { { if [ -z "${2:-}" ]; then for line in "${W[@]}"; do printf '%s\n' "$line"; done
         elif [ "${#W[@]}" -gt 0 ]; then
           printf '%s%s' "$bom" "${W[0]}"; for line in "${W[@]:1}"; do printf '%s\n%s' "$cr" "$line"; done; [ -z "$end" ] || printf '%s\n' "$cr"
-        fi; } > "$tmp"; } 2>/dev/null && mv -f "$tmp" "$1" 2>/dev/null
+        fi; } > "$tmp"; } 2>/dev/null && mv -f "$tmp" "$f" 2>/dev/null
   rc=$?
   [ -e "$tmp" ] && rm -f "$tmp" 2>/dev/null
   return $rc
