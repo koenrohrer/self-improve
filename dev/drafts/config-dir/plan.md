@@ -1,4 +1,4 @@
-# Experiment 329, draft plan: the plugin works in the folder CLAUDE_CONFIG_DIR names (row 87)
+# Experiment 329, plan: the plugin works in the folder CLAUDE_CONFIG_DIR names (row 87)
 
 It goes to `main` before the deciding run, which is judged once. The looks below are not that run. It is for the version after 0.2.138. It stands on af2d719b, the join of 0.2.138 with 323 in it. The count waits
 until 323 is judged: if 323 fails, its commit is taken back and this change moves once more. The change is 8549c0fb with the two commits
