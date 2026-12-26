@@ -1,6 +1,6 @@
 # Experiment 321: a no always counts, and an ordinary request still works (second attempt at 299)
 
-**A declared second attempt.** Experiment 299 was counted once on 2026-12-25 and failed condition 8: it heard the noes, but of the ordinary requests with a reason that work today it did only 3 of 10 at once, and 8 were needed. Everything 299 says about the faults, the arms, the probe, the exceptions and what is not tested holds here too (`evals/analysis/experiments/200-299/E299-*.md`); this plan says what is different. The conditions and their limits are those of 299, word for word.
+**A declared second attempt, and the last one.** This is its second plan; the first was never counted (see "Why rule 2"). Experiment 299 was counted once on 2026-12-25 and failed condition 8: it heard the noes, but of the ordinary requests with a reason that work today it did only 3 of 10 at once, and 8 were needed. Everything 299 says about the faults, the arms, the probe, the exceptions and what is not tested holds here too (`evals/analysis/experiments/200-299/E299-*.md`); this plan says what is different. The conditions and their limits are those of 299, word for word.
 
 For rows 65, 66 and 67 of `dev/IMPROVEMENTS.md`.
 
@@ -42,7 +42,7 @@ Count seeds **9211, 9212 and 9213**, used by nobody. Trials take 1 to 99.
 
 ## Conditions
 
-Those of 299, numbers 1 to 8, with the same limits. **One limit is new, and part of condition 8: of the yeses of the sealed file that r takes for a yes to a new skill, v takes at least 90%, on each system and shell.** 299 and the first plan of 321 had none for it. The review found 18 of 50 asked about again, and everybody who uses ask mode would notice that. `judge.py` is the judge of 299 with the names of the jobs changed. Counted once, judged once, on Ubuntu 26.04, macOS 15 and Windows Server 2025 (Git Bash, PowerShell 7 and 5.1). If one does not hold, the change does not go out. Condition 7 asks for the jobs of the checks as the workflow beside the judge lists them; whoever judges again uses the tree of the count.
+Those of 299, numbers 1 to 8, with the same limits. **One limit is new, and part of condition 8: of the yeses of the sealed file that r takes for a yes to a new skill, v takes at least 90%, on each system and shell.** 299 and the first plan of 321 had none for it. The review found 18 of 50 asked about again, and everybody who uses ask mode would notice that. `judge.py` is the judge of 299 with the names of the jobs changed. Counted once, judged once, on Ubuntu 26.04, macOS 15 and Windows Server 2025 (Git Bash, PowerShell 7 and 5.1). If one does not hold, the change does not go out. This is the last attempt: the owner decided on 2026-12-26 that an idea is dropped after two that failed. Condition 7 asks for the jobs of the checks as the workflow beside the judge lists them; whoever judges again uses the tree of the count.
 
 ## Known before the count
 
@@ -63,7 +63,7 @@ Those of 299, numbers 1 to 8, with the same limits. **One limit is new, and part
 - **Sixth trial** ([run](https://github.com/koenrohrer/self-improve/actions/runs/51885501552), seeds 35 to 37, v `590fe531`). Conditions 1 to 6 and 8 held on all five, with `phrases-fresh.json`: 2 of 540 noes missed, 41 of the 47 requests done, 93 to 95 of 99 yeses, 48 or 49 of 50 yeses to a skill, nothing changed in the 7,569 cases that were not agreed to. Condition 7 did not: PowerShell asked again after "bien sûr", where bash does it. .NET takes the first word in a list that fits, awk the longest. Repaired in PowerShell alone; of some 8,700 texts at hand four were read differently, all of them yeses.
 - **Seventh trial** ([run](https://github.com/koenrohrer/self-improve/actions/runs/51890060817), seeds 38 to 40), v `13eb55c7`. **Every condition held.** 2 of 540 noes missed on each system and shell (r: 472), 41 of the 47 requests that r does, 95 of 99 yeses, 49 of 50 yeses to a skill, nothing changed in 7,569 cases not agreed to, none of 3,396 agreed ones refused. A plain yes took at most 13 ms more on Linux and Mac (40 allowed); the most on Windows was 214 ms (300 allowed), in a session with 400 messages.
 - **0.2.138 came out after that.** v is now this change on top of it (`08d34880`): two lines of `si.sh` and `try.sh` had to be joined by hand, both lists of names.
-- **Eighth trial** ([run](https://github.com/koenrohrer/self-improve/actions/runs/51894991954), seeds 41 to 43, r `881a7759`), of the commit that is counted: TRIAL8
+- **Eighth trial** ([run](https://github.com/koenrohrer/self-improve/actions/runs/51894991954), seeds 41 to 43, r `881a7759`), of the commit that is counted: **every condition held**, with the same numbers for the phrases as in the seventh. Nothing changed in 7,569 cases not agreed to and none of 3,396 agreed ones was refused; the most time was 189 ms, on Windows.
 
 ## Not tested
 
