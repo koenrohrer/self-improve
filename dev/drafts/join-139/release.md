@@ -1,6 +1,6 @@
 # Draft of the changelog for 0.2.139, and what else the release changes
 
-Written on 2026-12-26. 326, 341, 344, 345, 354 and 355 have passed; row 107 is a small repair without a count, and so is the one between 344 and 345. `<350>` marks what waits for that experiment: if it does not pass, there is no release yet. 348 and 349 get a section of their own if they have passed by then. 357 will not be in this version.
+Written on 2026-12-26. 326, 341, 344, 345, 349, 354 and 355 have passed; row 107 is a small repair without a count, and so is the one between 344 and 345. `<350>` marks what waits for that experiment: if it does not pass, there is no release yet. 348 and 356 get a section of their own if they have passed by then. 357 will not be in this version.
 
 ## 0.2.139
 <350: the opening line. It closes a gap in the sandbox of 0.2.138, so it comes first.>
@@ -12,6 +12,7 @@ Written on 2026-12-26. 326, 341, 344, 345, 354 and 355 have passed; row 107 is a
 - The reply to a repo's first note says where the team's `AGENTS.md` is no longer loaded, and which setting brings it back.
 - The search on the notes page shows the nearest notes when none has all of your words.
 - The check for secrets takes about half the time on long text full of quotes.
+- The secret guard stops more passwords in round brackets.
 - The plugin's log no longer says that a new skill was tried when it was not.
 
 ### <350>
@@ -54,6 +55,12 @@ Written on 2026-12-26. 326, 341, 344, 345, 354 and 355 have passed; row 107 is a
 - **The evidence.** Experiment 326, the third attempt; two before it failed on other parts. The answers are the same for 12,000 made-up texts on macOS and Linux. In Git Bash that was compared after the count, on this version: 0 of 24,000 texts with another answer.
 - **Not touched:** the check without Git Bash, which is one of its own.
 
+### The secret guard stops more passwords in round brackets
+- **What was wrong.** `password: (...)` was stopped only when the value stood alone in one pair of brackets, right behind the sign.
+- **Now** the guard also stops it with extra blanks, a second bracket, quotes or more words beside it, such as `password: (..., for prod)`.
+- **The evidence.** Experiment 349, on Windows with and without Git Bash, macOS and Linux, with made-up values: 1,430 of 1,440 stopped, 120 before. No harmless text was refused that passed before, of 1,440 remarks, 1,200 ids and 27,756 lines of this repo. None of 3,795 secrets that were stopped before gets through. A note takes at most 0.35 ms longer.
+- **What stays.** `password (x)` without a sign, a bracket behind a dash or in bold letters, and a key of hex signs with words beside it still pass. Texts in other languages than English were not tried.
+
 ### The log says when a new skill was not tried
 - **What was wrong.** Since 0.2.138 no step of a new skill is run without a sandbox. You were told so, but `log.md` still said "tried in a copy, 1 commands not tried".
 - **Now** the log says "not tried" and why. The same holds when no copy could be made. Old lines in the log stay as they are.
@@ -63,9 +70,9 @@ Script checks: <1595 with 355, on GitHub's Ubuntu in run 51938935646, the count 
 
 ## What else the release commit changes
 
-- **Done on this branch already:** `docs/limits.md` for 341, 344, 345, 354 and 355, `docs/reference.md` for 345, rows 74, 87, 88, 94, 103, 105 and 107 of `dev/IMPROVEMENTS.md` as "waits for the version after 0.2.138", which become done with 0.2.139. Rows 102 and 109 stay "told, not repaired".
+- **Done on this branch already:** `docs/limits.md` for 341, 344, 345, 349, 354 and 355, `docs/reference.md` for 345, rows 68, 74, 87, 88, 94, 103, 105 and 107 of `dev/IMPROVEMENTS.md` as "waits for the version after 0.2.138", which become done with 0.2.139. Rows 102 and 109 stay "told, not repaired".
 - **Under `plugin/`, in no counted patch,** to be named in the release: the words on the nearest notes in `skills/notes-page/SKILL.md`, the comment on subagents in `hooks/lib/rules.sh`, row 107 in `hooks/lib/try.sh` and `hooks/win/try.ps1`, and the repair between 344 and 345 in `hooks/lib/note.sh` and `hooks/win/si.ps1`.
-- **`evals/data/results.json`:** E326, E341, E344, E345, E354, E355 (and 329 and 332, which failed) and `<350>`. Then `evals/build.py` and the README's pictures, where matplotlib and fonttools are there.
+- **`evals/data/results.json`:** E326, E341, E344, E345, E349, E354, E355 (and 329 and 332, which failed) and `<350>`. Then `evals/build.py` and the README's pictures, where matplotlib and fonttools are there.
 - **`dev/SCOREBOARD.md`:** 341, first words 53 of 60, with the 43 and 10 of 60 beside it.
-- **`dev/HANDOFF.md`, `dev/ROADMAP.md`, `evals/analysis/README.md`:** the lines that say "the next version" about 326, 341, 344, 345, 354 and 355.
-- **Drafts** of the released experiments, `slow-checks`, `notes-page-nearest`, `worktree-agents`, `worktree-second`, `config-dir`, `front-matter` and `agents-said`, move to `evals/analysis/experiments/` with their records. 347 was not run and stays a draft.
+- **`dev/HANDOFF.md`, `dev/ROADMAP.md`, `evals/analysis/README.md`:** the lines that say "the next version" about 326, 341, 344, 345, 349, 354 and 355.
+- **Drafts** of the released experiments, `slow-checks`, `notes-page-nearest`, `worktree-agents`, `worktree-second`, `config-dir`, `front-matter`, `agents-said` and `round-349`, move to `evals/analysis/experiments/` with their records. 347 was not run and stays a draft.
