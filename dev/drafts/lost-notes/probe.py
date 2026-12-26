@@ -4,6 +4,7 @@ Every command of a random series runs twice from the same files: once with r, th
 No model; made-up homes, repos, notes and keys. It judges its conditions itself and ends with 1 when one does not hold. The conditions stand in plan.md.
 
 A line is lost when it is gone from every notes file and the answer does not name it, or when it is the user's own.
+With TREES=0 the worktree part of the change is not asked: a note taught in a worktree may go with it, and conditions 7 and 8 are left out (without-worktrees.md).
 A line has moved when it lies in another topic's file and the answer does not name it; asked of v alone."""
 import collections, contextlib, json, os, random, re, shutil, statistics, subprocess, sys, tempfile, time
 from concurrent.futures import ThreadPoolExecutor
@@ -11,7 +12,7 @@ from pathlib import Path
 DEV = Path(__file__).resolve().parents[2]; ARMS = dict(zip("rv", (Path(x).resolve() for x in sys.argv[1:3]))); SEED = int(os.environ.get("SEED", "1")); NT = os.name == "nt"; sys.argv = sys.argv[:1]; sys.path.insert(0, str(DEV))
 import test_sync as ts, test_windows as tw
 SERIES = int(os.environ.get("SERIES", "10" if NT else "40")); STEPS = 40; SYNCS = int(os.environ.get("SYNCS", "8" if NT else "30")); FIRST = 4 if NT else 10; SHELLS = ["Git Bash", "5.1", "7"] if NT else ["bash"]
-WORKERS = max(2, os.cpu_count() or 2); HEAD = "<!-- managed by self-improve -->\n"; wrong = []; top = Path(tempfile.mkdtemp(prefix="lost ")).resolve()
+TREES = os.environ.get("TREES", "1") != "0"; WORKERS = max(2, os.cpu_count() or 2); HEAD = "<!-- managed by self-improve -->\n"; wrong = []; top = Path(tempfile.mkdtemp(prefix="lost ")).resolve()
 def hold(what, good, told):
     print(("ok   " if good else "FAIL ") + f"{what} | {str(told)[:1500]}", flush=True); good or wrong.append(what)
 def git(at, *a): return subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@example.com", *a], cwd=at, capture_output=True, check=True).stdout
@@ -73,7 +74,7 @@ def series(shell, seed):      # -> what happened, counted, and what is wrong
             if tree:      # Claude Code takes a clean worktree away when its session ends
                 git(w.repo, "worktree", "remove", "--force", ".claude/worktrees/x")
             now = w.seen(); lost = [l for l in (was - now) if "told by user" not in l or not (m := re.search(r"\bF\d+ ", l)) or m[0] not in out]
-            if tree and DID.search(out) and not any(f"F{n} " in l for l in now): lost.append(f"F{n}, gone with the worktree")
+            if TREES and tree and DID.search(out) and not any(f"F{n} " in l for l in now): lost.append(f"F{n}, gone with the worktree")
             moved = [] if tree else [f"{l}, no longer in {t}" for t, l in (place - w.where()) if now[l] >= was[l] and not ((m := re.search(r"\bF\d+ ", l)) and m[0] in out)]
             if link and not (w.c / "rules/linked.md").is_symlink(): lost.append("the link")
             if tree: w.grow()
@@ -133,6 +134,7 @@ with ThreadPoolExecutor(WORKERS) as ex:
         ratio = statistics.median(v / r for r, v in secs); hold(f"{sh}: 5. not slower: the median of v's time over r's is at most 1.10", ratio <= 1.10, f"{ratio:.3f}, medians {statistics.median(r for r, _ in secs):.3f} s and {statistics.median(v for _, v in secs):.3f} s, {len(secs)} pairs")
         if NT or os.geteuid() != 0:
             x = list(ex.map(lambda i: shut(sh, i), range(6))); hold(f"{sh}: 6. a notes file that is closed to the user keeps every line, and what is said to be saved is saved", all(y["v"][0] and y["v"][1] and y["v"][2] for y in x), f"lines lost by r in {sum(not y['r'][1] for y in x)} of 6, by v in {sum(not y['v'][1] for y in x)}; {x[0]['v']} {x[1]['v']}")
+        if not TREES: continue
         many, miss, calm, much, gaps = lock(sh); hold(f"{sh}: 7. ask mode, from a worktree: what is refused from the main folder is refused there too, for the main folder's notes", not miss["v"] and gaps <= 4, f"of {many}, and {gaps} not seen from the main folder either: r lets {len(miss['r'])} through, v {len(miss['v'])} {miss['v'][:4]}"); hold(f"{sh}: 8. and no other command is refused that r lets through", not much, f"{len(much)} of {calm} {much[:4]}")
     def one(i):
         out = {}

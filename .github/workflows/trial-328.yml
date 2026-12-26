@@ -1,0 +1,25 @@
+name: trial 328 without worktrees
+on:
+  push:
+    branches: ["koen/project-thread-9hm9ru"]
+env: {PYTHONUTF8: "1", JOIN: "d69d4447"}
+jobs:
+  probe:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2025]
+        seed: [21, 22]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    defaults: {run: {shell: bash}}
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
+      - run: |      # v is the joined commit; r is the same without the six repairs, and nothing else
+          git config core.autocrlf false; git config core.eol lf
+          git fetch -q origin "+refs/heads/*:refs/remotes/origin/*"
+          for d in r v; do mkdir $d; git archive "$JOIN" plugin | tar -x -C $d; done
+          git show HEAD:dev/drafts/lost-notes/without-worktrees.patch | (cd r && patch -R -p1)
+      - run: python3 dev/drafts/lost-notes/probe.py r/plugin v/plugin
+        env: {SEED: "${{ matrix.seed }}", TREES: "0"}
