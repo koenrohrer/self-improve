@@ -57,3 +57,24 @@ On Ubuntu 26.04, macOS 15 and Windows Server 2025, there in Git Bash, PowerShell
 ## Not tested
 
 A real session, a real Copilot chat, Windows 10 and 11, texts in other languages than English.
+
+## Result, 2026-12-26: passed
+
+Counted once and judged once, from the tree of the count, commit `ecc12f0b` ([run](https://github.com/koenrohrer/self-improve/actions/runs/51942050637)). No job was run again. The lines of the judge are in `count.txt`.
+
+| Condition | Held | Result |
+|---|---|---|
+| 1. Caught, at least 95% | yes | 1,430 of 1,440 (today 120), at least 97.9% in each run and shell |
+| 2. Nothing harmless refused | yes | 0 of 1,440 remarks, 1,200 ids, 1,680 harmless texts of the guard's own test and 27,756 lines of this repo |
+| 3. The ids of row 69 as before | yes | 0 of 1,200 judged otherwise |
+| 4. Nothing looser | yes | 0 of 3,795 secrets that are stopped today get through |
+| 5. Time | yes | a note at most 0.17 ms more on the Mac, 0.07 on Linux (limit 1) and 0.35 on Windows (limit 5); 200 KB at most 16, 11 and 63 ms more, each within its limit |
+| 6. CredData | yes | no line decided otherwise in either half |
+| 7. 200 KB on the quiet Mac | yes | slowest text 871 ms (limit 1,500), slowest note 12.3 ms (limit 15). Measured by the release session, once, seed 9494, load 1.36 to 1.5 |
+| 8. All jobs of the checks | yes | all 72 jobs of the run, `docs` too |
+
+**The ten misses** are two values of one sentence, "~ old {s}, still accepted: (({v}))", with seed 9491, the same two in all five shells. Looked at afterwards, on Linux with 72 new values: in that sentence, with words between the name and the value, passwords of 12 signs, and those of 16 with a "!", pass without any bracket too, today as well as with the change. So brackets are not the cause.
+
+**Read by the session that joins,** before the count, with 97 lines of its own in bash 3.2: nothing looser, none of 45 harmless lines refused. It did not try PowerShell with them.
+
+The change can go into the next version: `variant.patch` for the plugin and its checks, `limits.patch` for `docs/limits.md`. For the changelog: "The secret guard also stops a password in round brackets when there are extra blanks, a second bracket, quotes or more words beside it, such as `password: (..., for prod)`."
