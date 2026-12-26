@@ -10,7 +10,7 @@
 
 That was built and tried first, with all lines of an import under one number (commit 2a6f966ccc10097c27f2f8473e6930c4a9c0b011 on `koen/project-thread-9hm9ru`). It is left out:
 
-- **Cut short halfway, it can't be finished.** Undo writes the notes after each line and the history only at the end. The release thread stopped an undo of 200 lines from 5 files after about 20: with one number all 179 other lines were stuck, with a number for each file only 20. To repair that, undo has to be rewritten (row 114), for an import that is rarely that large.
+- **Cut short halfway, it can't be finished.** Undo writes the notes after each line and the history only at the end. The release thread stopped an undo of 200 lines from 5 files after about 20: with one number all 179 other lines were stuck, with a number for each file only 20. To repair that, undo has to be rewritten (row 118), for an import that is rarely that large.
 - **It is all or nothing.** When one imported line was corrected since, nothing goes until the correction is taken back. With a number for each file the other files' lines go all the same.
 - **It took more each time it was looked at:** a lock that is kept fresh, and a text on what to do when undo refuses.
 
@@ -49,5 +49,5 @@ When it passes, `limits.patch` goes with it.
 - Whether Claude passes the sentence on and runs every undo: no model takes part.
 - In a later session the sentence is gone. "Show the history of my notes" lists the changes, each with its number.
 - When the history cannot be written, the sentence names undos that will not work.
-- An undo cut short halfway (row 114) can still leave one file's lines stuck.
+- An undo cut short halfway (row 118) can still leave one file's lines stuck.
 - A user's own Windows computer.
