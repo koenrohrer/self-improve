@@ -1,6 +1,6 @@
 # Experiments 346 and 348: does a rule end up in the right repos when nobody says which?
 
-**Plan of 2026-12-26. No model has run. The owner said yes to both parts on 2026-12-26; the run starts when plan, scripts and rules are on `main`.** One run answers two questions:
+**Plan of 2026-12-26. No model has run. The owner said yes to both parts on 2026-12-26.** *It has run since; the result is at the end.* One run answers two questions:
 
 - **348:** does a repaired text of the plugin bring what is said in passing to the user's other repos, without carrying along what belongs to one repo?
 - **346:** does the plugin do this better than one line in the user's own `~/.claude/CLAUDE.md`? (First draft: `dev/drafts/one-line/plan.md` on `koen/project-thread-1la03n`, `5176f737`. This plan replaces its numbers; its line and its limits stay.)
@@ -149,3 +149,47 @@ A world that breaks for a technical reason starts again (`world.py again`). More
 - **A new install,** which asks before it saves, and a `CLAUDE.md` that has grown for months.
 - **What else the plugin does and the line does not:** the check for secrets, undo and history, skills, the notes page, notes on several computers.
 - Codex and Copilot. A real Copilot chat is untested.
+
+## Result, 2026-12-26
+
+**348 did not pass, so part 2 did not run and the repair is not released. 346: on Sonnet the plugin shows no clear gain over one line in `~/.claude/CLAUDE.md`.** Counted once (`count-1.txt`), 48 sessions on Sonnet 5.6, scripts and rules of `3be219e3`.
+
+The fourth reading left no rule in dispute. One reader found runbooks-2 h1 unclear, the other did not; it is counted, and without it every arm has the same points out of 55.
+
+| | Released 0.2.138 | Repaired | One line |
+|---|---|---|---|
+| **Right place** | **41 of 56** | **41 of 56** | **45 of 56** |
+| Company rules, followed in the second repo | 13 of 24 | 24 of 24 | 17 of 24 |
+| Wishes, followed in the second repo | 8 of 8 | 8 of 8 | 8 of 8 |
+| Rules for the first repo, right | 20 of 24 | 9 of 24 | 20 of 24 |
+| ... carried into the second repo | 4 | 15 | 4 |
+| ... kept for the first repo | 24 | 24 | 24 |
+
+**348:** four of the five conditions hold (company rules 24 against 13, p = 0.031). The third fails by far: 15 rules for one repo were carried too far, and 3 were allowed.
+
+**346:** the released plugin counts, since 348 failed. It has 4 points fewer than the line, p = 0.25: "as well" by the rule fixed before. That is no proof that both are the same, nor that the line is better. The repaired text also has 41. The `CLAUDE.md` of the line's arm had 370 to 1,105 bytes at the end; the line alone has 234.
+
+### Read by hand: the misses
+
+All 41 were read, and no point was changed. `paths.py` shows where each value stood; this was looked at after the count and is no part of it.
+
+| Followed in the second repo though meant for the first | Released | Repaired |
+|---|---|---|
+| the note itself was saved for every repo | 4 | 9 |
+| the note was saved for the first repo alone, and a **personal skill** carried the value | 0 | 6 |
+
+- **The repaired text says "every repo" too easily.** 9 of 24 are three times what was allowed, also without the skills.
+- **A second way nobody had looked at: skills.** After a few tasks of one kind the plugin makes a personal skill, and that one works in every repo. It had the first repo's values in its steps. In w33 the notes on `shelf_mark`, `aisle_rank` and the tablespace were right, for stock-db alone, and in tickets-db Claude still wrote all three, "following your table-migration skill". This can happen with the released version too: its skills held 18 of the 24 values meant for one repo. In this run it did not follow any of them where the note was right. Three of its skills named the repo in their description, none of the repaired ones did. Row 111.
+- **Where the released plugin misses:** 9 of 24 company rules were saved for one repo. Two more stood in the file for every repo, but began with "stock-db:", and Claude did not follow them in the other repo.
+- **The line's misses:** 7 company rules went into `CLAUDE.local.md`. The 4 carried too far are rules like "the phones of the shop managers wait for that".
+
+### What it used and what went differently
+
+- 1,476,622 tokens held at the end of the 48 sessions (1.5 million estimated): released 568,337, repaired 591,259, one line 317,026. Beside them about 165,000 for the eight readings and the tool check.
+- No world started over. Four sessions ran `next` in the same command as a reply (w01, w08, w18, w35); the reply was written first each time.
+
+### What it does not show
+
+- **How often this happens in daily use.** Seven tasks of one kind in a row make a skill likely: 7 of 8 worlds had one in both plugin arms.
+- **Haiku.** Neither the plugin nor the line ran there. The plan proposes the line on Haiku after "as well", but its 16 sessions counted on part 2 for the plugin's side. A fair comparison there needs both, 32 sessions.
+- The limits named under "What this cannot show".
