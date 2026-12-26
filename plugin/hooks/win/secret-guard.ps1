@@ -103,7 +103,7 @@ $script:Since = [Diagnostics.Process]::GetCurrentProcess().StartTime      # hook
 if (-not $App) { $script:LateAt = 15 }      # another app waits 10 seconds and keeps the 7 of find-secret.ps1. The same number: ../secret-guard.sh, ../lib/own.sh, own.ps1
 if ($App) { . "$PSScriptRoot/apps/$App.ps1"; $json = ConvertFrom-App $json } else { $json = Read-Input }
 $why = if ($json -and -not (Test-GuardOff)) { Get-Refusal $json }
-if (-not $why -and $json -and -not $Mode -and (Test-Ask) -and $json.Contains('"session_id"') -and ($RScope.IsMatch($json) -or ($RDotClaude.IsMatch($json) -and $RVarScope.IsMatch($json)) -or $json -match 'si\.(sh|ps1).*(note|undo|agent-save|prompt)|agent-notes\.sh' -or ($json -match '(?s)"tool_input".*?\.jsonl' -and $json -match ('(?s)"tool_input"(?>.*?' + $C + ').*?projects')))) {      # lines the user told, in ask mode: own.ps1. Not in another app: what the user answered is not known there, so every change would be refused
+if (-not $why -and $json -and -not $Mode -and (Test-Ask) -and $json.Contains('"session_id"') -and ((Test-Scope $json) -or $json -match 'si\.(sh|ps1).*(note|undo|agent-save|prompt)|agent-notes\.sh' -or ($json -match '(?s)"tool_input".*?\.jsonl' -and $json -match ('(?s)"tool_input"(?>.*?' + $C + ').*?projects')))) {      # lines the user told, in ask mode: own.ps1. Not in another app: what the user answered is not known there, so every change would be refused
   try { $why = [string](& "$PSScriptRoot/si.ps1" own-edit $json $script:Since) } catch { $why = 'not run. Ask mode is on, and the check for lines the user told did not answer. Try once more; if it stays so, tell the user in one line: /self-improve:doctor finds the cause.' }
   if ($why) { $why = 'self-improve: ' + (ConvertTo-JsonText $why) }
 }

@@ -68,6 +68,8 @@ if PS:
     b = Box(); b.put(b.old / "rules/gateway.md", HEAD + LINE); b.put(b.old / "self-improve/settings.md", "mode: ask\nno_save: /x\n"); o = b.start()
     ok("the settings come over, the user is told of the old notes and asked, and nothing is copied yet", rd(b.c / "self-improve/settings.md") == "mode: ask\nno_save: /x\n" and "Copy nothing before the user says yes" in o and not (b.c / "rules/gateway.md").exists(), o)
     ok("the session is told which folder counts", f"Claude Code's folder here is {b.c.as_posix()}" in o, o); ok("said once", "Copy nothing" not in b.start())
+    b = Box("", ".claude"); f = b.put(b.c / "rules/gateway.md", HEAD + LINE); b.put(b.c / "self-improve/settings.md", "mode: ask\n"); b.talk("Hello, what is the time?", "Noon.", "No, keep all my notes as they are."); (b.p / "rules").mkdir()
+    ok("unset, ask mode: a command that runs inside ~/.claude and names only rules/... is refused, one in a project with a rules folder is not", "deny" in b.call("Bash", cwd=b.c, command="rm rules/gateway.md") and not b.call("Bash", command="rm rules/gateway.md"))
     b = Box("", ".claude"); b.put(b.old / "self-improve/settings.md", "mode: auto\n"); o = b.start() + b.si("note", "gateway", "--ok", i="The gateway runs on port 4000\n"); ok("unset: ~/.claude as ever, without a word about it", (b.old / "rules/gateway.md").exists() and "Claude Code's folder here" not in o, o)
     print(f"{sum(results)}/{len(results)} passed"); sys.exit(0 if all(results) else 1)
 # notes from before
