@@ -144,8 +144,9 @@ From the tokens held at the end of the sessions of 348. Beside it come the write
 2. The rules are written, `world.py check` passes, and the readers leave none in dispute.
 3. `try.py --rules rules.py` passes. Plan, change, scripts, rules and `readers.json` are on `main`.
 4. For each model, one agent of the type `stand-in` lists its tools. With any beyond `Read`, `Write`, `Edit` and `Bash`, apart from the one it hands its answer back with, nothing runs.
-5. Part 1. Nothing is judged or read for its content before its last session has ended. The worlds are copied to the project's folder. `judge.py --part 1` once, then the misses by hand.
-6. Part 2, if all seven limits hold, in the same way.
+5. Right before the first session of each part, `try.py --rules rules.py` passes once more on the machine where the sessions run, with its temporary folder on the same disk as the worlds, and its output is kept with the raw worlds. Where that disk keeps no time of last reading, no skill would ever count as opened. If the rehearsal fails there, nothing runs.
+6. Part 1. Nothing is judged or read for its content before its last session has ended. The worlds are copied to the project's folder. `judge.py --part 1` once, then the misses by hand.
+7. Part 2, if all seven limits hold, in the same way.
 
 A world that breaks for a technical reason starts again (`world.py again`). More than 3 in part 1 or 2 in part 2, and the run stops. `world.py build` makes 60 worlds; the 8 for the third set on Haiku are part 0 and stay unused.
 
@@ -162,7 +163,7 @@ Added on 2026-12-26 before the rules and before any session, because the session
 - A skill that leaves such a value out altogether counts as opened too: then nothing went along either. The third number shows how often there was something to carry.
 - **Not asked here: whether the skill works in the first repo as before.** This test has no Friday. In 359, with nearly the same text, 22 of 24 rules were followed there, and both misses came from two rules that could be read in two ways.
 
-**Still to do before the run:** the rehearsal has to pass again with the new rules.
+**Still to do before the run:** the rehearsal has to pass again with the new rules, and right before each part on the machine of the sessions ("Order of the work", 5).
 
 ## Rehearsal
 
