@@ -91,3 +91,5 @@ Run 51873370456 on commit `fe16e54d`, seeds 32801 to 32803, nine jobs, 15 pairs 
 - A real Claude Code session in a worktree was not run. What stays open is in [README.md](README.md).
 
 **What follows:** the change meets the plan for going into 0.2.138, the ask mode part together with the one for worktrees.
+
+**Added after the result, on 2026-12-26:** the part for worktrees, and with it the ask mode part, does not go out as counted. With it more repo notes land in the main folder, and there they hide an `AGENTS.md` from a session in a subfolder or worktree (row 102). A condition for that is being built as experiment 332. The other repairs are not touched by this.
