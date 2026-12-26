@@ -59,3 +59,25 @@ with the same seed; nothing else is repeated.
 
 An interactive session, where Claude Code may ask whether files outside the folder may be loaded. Whether Claude Code removes a clean worktree at exit, which is read in its documentation. What a model makes of the new sentence.
 Other versions of Claude Code than 2.1.358, and a user's own Windows computer. Row 102, rules that are missing in a subfolder or a worktree once the main folder has notes, stays open.
+
+## Result, 2026-12-26: failed
+
+Run 51888213961 on commit `078ac9ea`, seeds 33201, 33202 and 33211 to 33213, 15 jobs; its lines are in `count.txt`. 14 jobs passed. In one, the random series with seed 33212 on Windows, condition 10 of 328's probe failed: a series of two
+computers that sync took 1.134 times as long with v as with o, by the median, and the limit is 1.10. **So condition 10 of this plan fails, and nothing of it is released.** The count is not repeated and the limit stays.
+
+| Condition | Result |
+|---|---|
+| 1, 2, 4 to 9, the real Claude Code | held in all 10 pairs of shell and seed, 680 cases |
+| 3. the test sees both faults | in all 10 |
+| 10. no line lost, nothing refused, same bytes (328's 1 to 4) | held; 330 series, 10,920 commands; o lost something in 3,037 of them |
+| 10. time of a command (328's 5) | the median between 0.988 and 1.012 |
+| 10. time of a series of two computers (328's 10) | 0.996 to 1.019 on Linux and macOS; **0.972, 1.134 and 1.006 on Windows** |
+| 10. the rest of 328's probe | held |
+
+The script checks beside it, run 51888213872: 18 of 18 jobs passed.
+
+**What is known about the failure.** On Windows that median comes from 8 pairs. In the six counted Windows jobs of 328 it was between 0.981 and 1.052. The change does not touch `lib/sync.sh`, and the time of single commands did not rise in the
+same job (0.999, 1.003 and 1.012). That points to the machine and not to the change, but it is not shown. A second attempt needs a number and a plan of its own, with a way to measure this time that is settled before it.
+
+**The script checks for the change** are in `checks.patch`, against `fa59ff3c`. Without the change these fail, and no others: nine in bash on Linux, and in each of PowerShell 5.1 and 7 five with Git and two without (runs 51888213834 and
+51886473609). The check on ask mode in `test_windows.py` first passed without the change too, because a file of the same name in the worktree hid the fault; it was tightened before the count.
