@@ -23,7 +23,7 @@ note_off() {  # note_off SESSION DIR ASKED -> false, with the line for Claude pr
 lock_take() { ( set -C; : > "$SI/note.lock" ) 2>/dev/null; }      # bash creates the file itself, and only if nothing has that name
 lock_drop() { rm -f "$SI/note.lock" 2>/dev/null || rmdir "$SI/note.lock" 2>/dev/null; }      # a folder: the lock of 0.2.112 and before
 note_lock() {  # note_lock [TRIES]: the lock is a file, not a folder: the mkdir of Ubuntu 26.04 (uutils) can succeed for two at once; wait up to about 6 seconds (TRIES tenths of a second), and take over one that is older than a minute
-  local i=0 max="${1:-60}"
+  local i=0 max="${1:-60}" me="${BASHPID:-$(exec sh -c 'echo $PPID')}"      # macOS: its bash 3.2 has no BASHPID, and $$ is another process when the lock is taken in ( )
   mkdir -p "$SI" 2>/dev/null
   while ! lock_take; do
     i=$((i + 1))
@@ -33,10 +33,15 @@ note_lock() {  # note_lock [TRIES]: the lock is a file, not a folder: the mkdir 
     fi
     sleep 0.1 2>/dev/null || sleep 1
   done
-  NOTE_LOCKED=1
+  NOTE_LOCKED="$me"
   return 0
 }
-note_unlock() { [ "${NOTE_LOCKED:-0}" = 1 ] && lock_drop; NOTE_LOCKED=0; }
+note_unlock() {  # only the process that took the lock gives it back, and only once: when a signal comes, a child that is just starting runs its parent's trap too, and the lock may be the next program's by then
+  [ "${NOTE_LOCKED:-0}" != 0 ] || return 0
+  trap '' HUP INT TERM                                         # a signal waits meanwhile, so that no lock stays; no caller has a trap of its own on these three
+  [ "$NOTE_LOCKED" = "${BASHPID:-$(exec sh -c 'echo $PPID')}" ] && { NOTE_LOCKED=0; lock_drop; }
+  NOTE_LOCKED=0; trap - HUP INT TERM
+}
 fact_text() {  # fact_text LINE -> FT = the fact without its leading "- " and its closing "(2026-12, told by user)"
   FT="${1#- }"
   local re='^(.*'"$INK"')[[:space:]]*\(20[0-9][0-9]-[0-9][0-9], (told by user[^)]*|found by Claude[^)]*)\)[[:space:]]*$'
