@@ -98,6 +98,8 @@ def fuzz():      # many texts in one process, old against new
     if not len(o) == len(v) == N: say("STOP no answer for each text:", len(o), len(v), N)
     for l, a, b in zip(lines, o, v):
         if a and not b: say("STOP a text passes that 0.2.138 stops:", a, "|", re.sub(r"[A-Za-z0-9]{8,}", lambda m: m[0][:3] + "..", l)[:300])
+    print("REFUSED BY V", ",".join(str(i) for i, b in enumerate(v) if b))      # to compare two shells: the same seed makes the same texts everywhere
+    if os.environ.get("SHOW"): [print("TEXT", i, repr(v[int(i)]), json.loads('"' + lines[int(i)] + '"')) for i in os.environ["SHOW"].split(",")]      # made-up keys only
     COUNT.update(texts=N, refused_by_o=sum(map(bool, o)), refused_by_v=sum(map(bool, v)))
 
 def git(d, *a): subprocess.run(["git", *a], cwd=d, check=True, capture_output=True, env=env(T))

@@ -8,8 +8,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        on: [{os: ubuntu-24.04, sh: bash}, {os: macos-15, sh: bash}, {os: windows-2025, sh: bash}, {os: windows-2025, sh: "5.1"}, {os: windows-2025, sh: "7"}]
-        part: [guard, notes, "fuzz 1", "fuzz 2", "fuzz 3", "lock 1", "lock 2", "lock 3"]
+        on: [{os: windows-2025, sh: "5.1"}, {os: windows-2025, sh: "7"}]      # for this push only: which text do bash and PowerShell judge differently? All systems and parts: 8ee261ae
+        part: ["fuzz 1", "fuzz 2"]
     name: ${{ matrix.on.os }} ${{ matrix.on.sh }} ${{ matrix.part }}
     runs-on: ${{ matrix.on.os }}
     timeout-minutes: 40
