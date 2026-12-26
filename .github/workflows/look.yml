@@ -1,0 +1,19 @@
+name: look at 329      # a trial, not counted, and not for main: the new check in the Python 3.9 that a Mac has
+on:
+  push:
+    branches: ["koen/project-thread-qgrafo"]
+    paths: [".github/workflows/look.yml"]
+permissions: {contents: read}
+env: {PYTHONUTF8: "1"}
+jobs:
+  look:
+    strategy:
+      fail-fast: false
+      matrix:
+        include: [{os: macos-15, py: /usr/bin/python3}, {os: windows-2025, py: python}]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - run: ${{ matrix.py }} --version
+      - run: ${{ matrix.py }} dev/test_config_dir.py
