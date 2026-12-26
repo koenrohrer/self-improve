@@ -243,7 +243,7 @@ mode_note() {
   fi
 
   note_lock || { echo "Not saved: another session is writing notes and did not finish. Try again."; return 1; }
-  trap note_unlock EXIT
+  trap note_unlock EXIT; undo_mend                       # an undo that was stopped halfway comes first (lib/history.sh)
   # The lock may have been waited for, and saving may have been paused or switched off in the meantime: look again
   # now that it is held. Pausing takes the same lock, so nothing is written after a pause has been confirmed.
   if [ -z "$otherwise" ]; then

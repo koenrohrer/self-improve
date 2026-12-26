@@ -9,7 +9,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        on: [{os: windows-2025, sh: "7"}, {os: macos-15, sh: ""}, {os: ubuntu-24.04, sh: "7"}]
+        on: [{os: windows-2025, sh: ""}, {os: windows-2025, sh: "5.1"}, {os: windows-2025, sh: "7"}, {os: macos-15, sh: ""}, {os: ubuntu-24.04, sh: ""}, {os: ubuntu-24.04, sh: "7"}]
     runs-on: ${{ matrix.on.os }}
     timeout-minutes: 60
     steps:
@@ -20,12 +20,12 @@ jobs:
           for d in b v; do mkdir $d; git archive "$BASE" plugin | tar -x -C $d; done; mkdir here; git archive HEAD plugin | tar -x -C here
           git show HEAD:dev/drafts/cut-undo/variant.patch | (cd v && patch -s -p1); diff -r v/plugin here/plugin
       - run: python3 dev/drafts/cut-undo/probe.py b/plugin v/plugin
-        env: {SEED: "36492", SHELL_ONLY: "${{ matrix.on.sh }}"}
+        env: {SEED: "36493", SHELL_ONLY: "${{ matrix.on.sh }}"}
   checks:
     strategy:
       fail-fast: false
       matrix:
-        part: [alone 5.1, alone 7]
+        part: [both 5.1, both 7, locks, alone 5.1, alone 7]
     runs-on: windows-2025
     timeout-minutes: 40
     steps:
@@ -38,3 +38,9 @@ jobs:
           if (Test-Path $wsl) { takeown /f $wsl | Out-Null; icacls $wsl /grant 'Administrators:F' | Out-Null; Rename-Item $wsl 'bash.exe.away' }
       - shell: pwsh
         run: python dev/test_windows.py ${{ matrix.part }}
+  mac:
+    runs-on: macos-15
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+      - run: python3 dev/test_si.py

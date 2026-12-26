@@ -7,27 +7,26 @@
 `variant.patch` and `checks.patch`, on the released 0.2.139 at `BASE_139`; in bash (`lib/history.sh`) and PowerShell (`win/si.ps1`).
 
 - Undo works out everything in memory first: the check for secrets of every line that goes, then each file as it will be.
-- It writes the new files and the new history beside the old ones, as `undo.0`, `undo.1` and `history.md.next`. Then it moves the files into place, and the history right behind them.
-- When it was stopped, the next command that holds the lock sees it. While `undo.0` still waits, nothing was done, and what lies there is thrown away. When it is in place, the undo was done, and the new history takes effect.
+- It lays the new files and the new history beside the old ones, as `undo.0`, `undo.1` and `history.md.next`, and then a short list, `undo.to`: which file goes where, and which one goes away. With the last line of that list, "end", the undo holds. Then the files are moved into place, the history after them, and the list goes.
+- When it was stopped, the next command that changes notes (a save, an undo, a sync, a copy of old notes) looks there first, right after it has the lock. Without a whole list nothing was done, and what lies there is thrown away. With it, the rest is brought to its end.
+- A file that was changed by hand after the stop stays as it is.
 
 ## Compared with smaller ways
 
 - **Write the history after each line.** The moment between the two writes stays, only shorter, and every line costs one more write of the whole history.
-- **Write each file once, and the history right after it.** This was the first idea. It is shorter than today, but a stop between the two still leaves the notes and the history apart. The two names beside the files close that gap, for about ten lines more.
+- **Write each file once, and the history right after it.** This was the first idea. It is shorter than today, but a stop between the two still leaves the notes and the history apart. The list closes that gap.
+- **Without the list,** the first file in place as the sign that the undo holds. This was built and tried first. The thread that joins the next version found that an undo over several files, stopped between two of them, then leaves the others for good, and "undo" says that nothing is left to take back.
 - **Only say it better.** An undo that finds a line missing can't know whether another session removed it or a stopped undo did.
 
 ## Seen before the plan
 
-- **On Linux, in bash,** with the join before the release (`a16e4c12`): the last form was stopped at about 600 places, most of them right before a single command while it writes, and left all or nothing each time; it could be finished, and undone in turn. The version before left a half in 9 or 10 of 24 stops.
-- **A fault of its own, found by the probe and repaired:** with a notes file that is a link, lines could come back twice. The link is now followed first, and one move does the rest.
-- **Time on Linux:** one line takes 1.07 to 1.13 times as long, 60 lines 0.70 to 0.76 times.
-- `test_si.py` passed 1604 of 1604. Without the change three of its four new checks fail; the fourth asks that nothing is left lying there.
-- `E202-probe.py`, the test of experiment 202, one run: 20 of 20 sequences back byte for byte, 178 of 178 replies the same.
+- **The fault is in the released form too, and larger over several files.** On Linux, with the join before the release (`a16e4c12`): an undo of three topics under one number was stopped 42 times; 32 times a half stayed that the same undo could not finish. With the change 0 of 42.
+- **The form of this plan, in bash on Linux,** one run with the sizes of the count: 522 stops right before a single command and 72 at random moments left all or nothing, could be finished, and undone in turn. Over three topics 96 of 152 stops left a half on the disk, and the next command, the same undo or a save, made it whole each time. b left a half in 17 of 48 stops, and could not finish 12 of 12 over three topics.
+- **Time on Linux:** one line takes 1.07 to 1.10 times as long, 60 lines 0.72 to 0.73 times.
+- **Script checks on Linux:** `test_si.py` 1605 of 1605, `test_import.py` 235 of 235, `test_first_note.py` 157 of 157, `test_sync.py` 157 of 157 in its two halves.
+- **The form without the list, on GitHub's machines,** runs 51989276563 and 51992823233: over one file no stopped undo left a half, in bash on Windows, macOS and Linux and in PowerShell 5.1 and 7. Seven of the 17 jobs failed, by faults of the tests: a program that had ended by itself, a child that outlived its parent on macOS, files that PowerShell 7 keeps for itself, too few lines undone in the short runs, and new script checks that moved the change numbers a later check counts on. All are repaired. On macOS one of 72 random stops could not be judged for that reason.
 
-- **On GitHub's machines,** run 51989276563, seed 36491, on `a16e4c12`. In every job where the probe came to its end no stopped undo left a half, and all could be finished and undone: bash on Linux (587 stops) and Windows (178), PowerShell 5.1 and 7 on Windows and 7 on Linux (36 each). The version before left a half in 13 of 48, 9 of 24, 4 of 24, 2 of 24 and 4 of 24 stops. One line took 1.01 to 1.11 times as long, 60 lines 0.63 to 0.88 times.
-- **Five of its 12 jobs failed, by faults of the tests:** on macOS the probe could not kill a program that had ended by itself; with PowerShell 7 it compared a file that PowerShell keeps for its own start; and the new script checks moved the change numbers that a later check without Git Bash counts on. These are repaired, the plugin is unchanged. PowerShell also gets more stops now, since 2 halves of 24 was close to none.
-
-TRIAL364B: the second trial, of what failed, comes here.
+TRIAL364C: the trial of this form on GitHub comes here.
 
 ## The count
 
@@ -38,11 +37,11 @@ TRIAL364B: the second trial, of what failed, comes here.
 It passes when all of these hold on every system and with every seed. `probe.py` judges 1 to 6.
 
 1. v: an undo is killed at random moments, and in bash also right before single commands of the part that writes. The notes are as before or as after the undo, never in between. The same undo asked for again ends where one that was not stopped ends, byte for byte, history included. The undo of it gives back what was there.
-2. b: the same kills leave a half at least once.
+2. b: the same kills leave a half at least once, and over three topics one that the same undo cannot finish.
 3. Undo stays as exact as in experiment 202: in random series of saves, corrections, removals, undos and undos of a number, every reply and every byte in the home and the repo is the same in b and v.
-4. A change of two topics under one number: it goes whole when it is not stopped. Stopped while it writes, no command after it fails.
+4. A change of three topics under one number, two of whose files go away: stopped at random moments, and in bash before single commands, the next command finishes it. After the same undo everything is as after one that was not stopped, history included, and the undo of it gives all back. After a save either nothing or all of it was taken back, and the history says the same. In bash, a file changed by hand after the stop keeps those words.
 5. The undo of one line takes at most 1.25 times as long, that of 60 lines at most 1.05 times, as the median of pairs that start with b and v by turns.
-6. Enough was seen: 3 undos stopped before and 3 after the change took effect, 20 lines undone, 3 undos refused, 20 saves, 60 stops before a single command in bash, and each kind of change. If only this fails, the run counts for nothing, and a new seed needs a new plan.
+6. Enough was seen: 3 undos stopped before and 3 after the change took effect, 20 lines undone, 3 undos refused, 20 saves, 60 stops before a single command in bash and 3 that left several topics half done on the disk, 3 saves right after a stop, and each kind of change. If only this fails, the run counts for nothing, and a new seed needs a new plan.
 7. Every job of the script checks passes, except `docs`, which may fail by the number of checks in the changelog only. A crash of Git Bash itself (row 104) is excused once: only when a failed check of `test_sync.py` prints `no answer, exit code 2147483652`. That job is run again whole, once, and then has to pass.
 
 If one fails, 364 is not released and row 118 stays a named limit. It is judged once. A job that GitHub ends for a reason of its own is run again with the same seed.
@@ -51,7 +50,8 @@ When it passes, the entry of row 118 in `docs/limits.md` says from which version
 
 ## Not tested, and what stays open
 
-- **A change of several topics under one number,** which only the copy of a moved settings folder makes: stopped between two files, some topics are taken back and the others are not, and the history says that all were. Undoing the undo then finds lines missing.
+- **Until the next command that changes notes,** a stop between two files leaves a half on the disk, and a new session loads that. "Show the history of my notes" does not list the undo yet.
+- **A file changed by hand after such a stop** stays as it is, so its lines are not taken back, though the history says so.
 - **A notes file on another drive, or in PowerShell behind a link:** the move is a copy there, and a stop during it can leave part of a file.
 - **An undo longer than 5 seconds from the notes page** now does nothing instead of a half. Pasting it again does not help; asking for the undo in the chat does. By reading, not played through the hook.
 - **An undo that an older version left halfway** is not mended.

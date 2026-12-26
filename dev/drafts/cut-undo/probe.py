@@ -4,9 +4,9 @@ b is the plugin without the repair, v has it. SHELL_ONLY=5.1 or 7 runs the Power
 
 1 v: an undo is killed at a random moment (SIGKILL; on Windows the process is ended), and in bash also right before single commands of the part that writes, drawn all through it. After it the notes are as before or as after the undo,
   never in between. The same undo asked for again ends where one that was not stopped ends, byte for byte, history included; and the undo of it gives back what was there
-2 b: the same kills leave a half
+2 b: the same kills leave a half, and over several topics one that the same undo cannot finish
 3 random series of saves, corrections, removals, undos, undos of a number and the history: every reply and every byte in the home and the repo is the same in b and v
-4 a change of two topics under one number (a moved settings folder makes such): not killed it goes whole; killed while it writes, at least one of the topics is done and no command after it fails
+4 a change of three topics under one number (a moved settings folder makes such), stopped while it writes: the next command, the same undo or a save, finds or makes it whole, history included, and what was changed by hand after the stop stays
 5 the undo of one line takes at most 1.25 times as long, that of 60 lines at most 1.05 times, as the median of pairs that start with b and v by turns
 6 enough of each was seen"""
 import collections, os, random, re, shutil, statistics, subprocess, sys, tempfile, time
@@ -14,17 +14,17 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 ARMS = dict(zip("bv", (Path(x).resolve() for x in sys.argv[1:3]))); SEED = int(os.environ.get("SEED", "1")); NT = os.name == "nt"; PS = os.environ.get("SHELL_ONLY", "")
 BASH = os.environ.get("TEST_BASH", r"C:\Program Files\Git\bin\bash.exe" if NT else "/bin/bash"); WORKERS = max(2, os.cpu_count() or 2); SMALL = NT or PS
-SERIES = int(os.environ.get("SERIES", "6" if SMALL else "12")); STEPS = int(os.environ.get("STEPS", "14")); KILLS = int(os.environ.get("KILLS", "36" if SMALL else "72")); PAIRS = int(os.environ.get("PAIRS", "12" if SMALL else "30"))
+SERIES = int(os.environ.get("SERIES", "12" if SMALL else "12")); STEPS = int(os.environ.get("STEPS", "14")); KILLS = int(os.environ.get("KILLS", "36" if SMALL else "72")); PAIRS = int(os.environ.get("PAIRS", "12" if SMALL else "30"))
 top = Path(tempfile.mkdtemp(prefix="cut ")).resolve(); wrong = []; MARK = "<!-- managed by self-improve -->"
 def hold(what, good, told=""):
     print(("ok   " if good else "FAIL ") + f"{what} | {str(told)[:1500]}", flush=True); good or wrong.append(what)
 # a copy of v that ends itself right before the CUT-th command of the part that writes
 if not PS:
-    cutter = top / "cutter"; shutil.copytree(ARMS["v"], cutter); f = cutter / "hooks/lib/history.sh"; t = f.read_text(encoding="utf-8"); assert t.count("\n  local f line n\n  for (( i = 0; i < ${#TO[@]}") == 1
-    f.write_bytes(t.replace("\n  local f line n\n  for (( i = 0; i < ${#TO[@]}", """
+    cutter = top / "cutter"; shutil.copytree(ARMS["v"], cutter); f = cutter / "hooks/lib/history.sh"; t = f.read_text(encoding="utf-8"); assert t.count("\n  local line to=()\n  for (( i = 0; i < ${#TO[@]}") == 1
+    f.write_bytes(t.replace("\n  local line to=()\n  for (( i = 0; i < ${#TO[@]}", """
   CUTS=0; set -T; trap 'CUTS=$((CUTS + 1)); [ "${CUT:-0}" != 0 ] || echo $CUTS > "$HOME/../cuts"; [ "$CUTS" != "${CUT:-0}" ] || kill -9 $$' DEBUG
-  local f line n
-  for (( i = 0; i < ${#TO[@]}""").replace("\n  undo_mend\n}\nundo_mend() {", "\n  undo_mend; trap - DEBUG\n}\nundo_mend() {").encode()); ARMS["c"] = cutter
+  local line to=()
+  for (( i = 0; i < ${#TO[@]}""").replace("\n  undo_mend now || {", "\n  undo_mend now; line=$?; trap - DEBUG; [ $line = 0 ] || {").encode()); ARMS["c"] = cutter
 
 class World:
     def __init__(self, name, r, form=("", "")):
@@ -48,14 +48,20 @@ class World:
         else:
             try: os.killpg(p.pid, 9)
             except (ProcessLookupError, PermissionError): pass      # it had ended by itself: macOS says "not permitted" then
-        p.wait(30); p.stdout.close(); p.stderr.close(); self.free()
+        p.wait(30); p.stdout.close(); p.stderr.close()
+        for i in range(0 if NT else 200):      # until nothing of it is left: on macOS a child outlived the first signal and took the lock later
+            try: os.killpg(p.pid, 9)
+            except ProcessLookupError: break
+            except PermissionError: pass
+            time.sleep(.02)
+        self.free()
     def free(self): (self.c / "self-improve/note.lock").unlink(missing_ok=True)      # a lock that a killed command left is taken over after a minute, by rules this experiment is not about
     def notes(self):
         got = {f.name: f.read_bytes() for d in (self.c / "rules", self.c / "self-improve/notes") if d.exists() for f in d.glob("*.md") if not f.name.startswith("self-improve-")}; f = self.proj / "CLAUDE.local.md"
         if f.exists() and f.read_bytes().strip(): got["repo"] = f.read_bytes()
         return got
     def hist(self): f = self.c / "self-improve/history.md"; return f.read_bytes() if f.exists() else b""
-    def all(self): return {f.relative_to(self.now).as_posix(): f.read_bytes() for f in sorted(self.now.rglob("*")) if f.is_file() and ".git/" not in f.as_posix() and not f.name.startswith("StartupProfileData")}      # but for what PowerShell 7 keeps for its own start
+    def all(self): return {f.relative_to(self.now).as_posix(): f.read_bytes() for f in sorted(self.now.rglob("*")) if f.is_file() and ".git/" not in f.as_posix() and "/.cache/" not in f.as_posix() and "/AppData/" not in f.as_posix()}      # but for what PowerShell 7 keeps for itself
     def keep(self, name): shutil.rmtree(self.t / name, True); shutil.copytree(self.now, self.t / name, symlinks=True)
     def back(self, name): shutil.rmtree(self.now); shutil.copytree(self.t / name, self.now, symlinks=True)
 
@@ -81,14 +87,14 @@ def series(seed):
     shutil.rmtree(w.t, True); return C, bad
 
 def setup(seed, two=False):      # a home with a change to be undone: lines saved, a correction, a removal, or the undo of a save
-    r = random.Random(f"kill {seed}"); w = World(f"k{seed}{two}", r, None if seed % 4 == 0 else ("", "")); (w.c / "self-improve/settings.md").write_bytes(b"mode: auto\n"); n = r.choice([2, 3, 8]) if seed % 3 else 20; where = r.choice(["aa", "aa", "bb", "repo"]); kind = ["save", "save", "undone", "replace", "remove", "save"][seed % 6]
+    r = random.Random(f"kill {seed}"); w = World(f"k{seed}{two}", r, None if seed % 4 == 0 else ("", "")); (w.c / "self-improve/settings.md").write_bytes(b"mode: auto\n"); n = r.choice([2, 3, 8]) if seed % 3 else 20; where = r.choice(["aa", "aa", "bb", "repo"]); kind = ["save", "first", "undone", "replace", "remove", "save"][seed % 6]
     lines = "".join(f"K{i} stands\n" for i in range(n)); w.si("b", "note", where, "--ok", "--asked", facts=lines if kind != "save" or seed % 12 else "Z first\n")
     if kind == "save": w.si("b", "note", where, "--ok", "--asked", facts=lines.replace("K", "M"))
     if kind == "replace": w.si("b", "note", where, "--ok", "--asked", "--replace", "K1 stands", facts="K1 stands corrected")
     if kind == "remove": w.si("b", "note", where, "--ok", "--asked", "--remove", "K1 stands")
     if two:
-        w.si("b", "note", "dd", "--ok", "--asked", facts=lines.replace("K", "D")); f = w.c / "self-improve/history.md"; ids = [int(x) for x in re.findall(rb"(?m)^@(\d+) ", f.read_bytes())]
-        f.write_bytes(re.sub(rb"(?m)^@%d " % max(ids), b"@%d " % (max(ids) - 1), f.read_bytes()))
+        w.si("b", "note", "dd", "--ok", "--asked", facts=lines.replace("K", "D")); w.si("b", "note", "ee", "--ok", "--asked", facts="E stands\n"); f = w.c / "self-improve/history.md"; ids = [int(x) for x in re.findall(rb"(?m)^@(\d+) ", f.read_bytes())]
+        f.write_bytes(re.sub(rb"(?m)^@(%d|%d) " % (max(ids), max(ids) - 1), b"@%d " % (max(ids) - 2), f.read_bytes()))
     want = str(max(int(x) for x in re.findall(rb"(?m)^@(\d+) ", w.hist())))
     if kind == "undone" and not two: w.si("b", "undo", want); want = str(int(want) + 1)
     return w, want, kind
@@ -115,14 +121,29 @@ def kills(seed):
         w.back("start"); w.kill("b", (.3 + .65 * r.random()) * took, "undo", want); n = w.notes(); C["b kills"] += 1; C["b left a half"] += n not in (was, done)
     shutil.rmtree(w.t, True); return C, bad
 
-def pairs(seed):      # one number, two topics
-    w, want, kind = setup(seed * 12 + 1, True); C = collections.Counter(); bad = []; was = w.notes(); w.keep("start"); w.si("b", "undo", want); done = w.notes(), w.hist(); w.back("start"); o = w.si("v", "undo", want)
+def several(seed):      # one number, three topics; the last two files go away with the undo
+    w, want, kind = setup(seed * 12 + 1, True); r = w.r; C = collections.Counter(); bad = []; was = w.notes(); w.keep("start"); w.si("b", "undo", want); done = w.notes(), w.hist()
+    w.back("start"); t = time.time(); o = w.si("v", "undo", want); took = time.time() - t
     if (w.notes(), w.hist()) != done or not o.startswith("Undone: "): bad.append(("4 whole", seed, o))
-    if not PS: w.back("start"); w.si("c", "undo", want); N = int((w.now / "cuts").read_text()); (w.now / "cuts").unlink()
-    for cut in range(max(1, N - 45), N + 1, 1 if not NT else 4) if not PS else ():
-        w.back("start"); w.si("c", "undo", want, cut=cut); w.free(); n = w.notes()
-        C["two topics, cut"] += 1; C["one topic of two done"] += n != was; o = w.si("v", "undo", want); e = w.notes()
-        if n == was and e != done[0] or n != was and "already" not in o: bad.append(("4 cut", seed, cut, o))
+    if PS: stops = [("random", (.4 + .6 * r.random()) * took) for _ in range(16)]
+    else: w.back("start"); w.si("c", "undo", want); N = int((w.now / "cuts").read_text()); (w.now / "cuts").unlink(); stops = [("cut", c) for c in range(max(1, N - 75), N + 1, 1 if not NT else 4)]
+    for how, at in stops:
+        w.back("start"); w.kill("v", at, "undo", want) if how == "random" else (w.si("c", "undo", want, cut=at), w.free()); n = w.notes(); C["several topics, stopped"] += 1; C["several topics, half on the disk"] += n not in (was, done[0])
+        if at == stops[-1][1] or r.random() < .7:      # the same undo again ends as one that was not stopped, and the undo of it gives all back
+            o = w.si("v", "undo", want); e = w.notes(), w.hist(); w.si("v", "undo", str(int(want) + 1)); a = w.notes()
+            if e != done or a != was: bad.append(("4 stopped", seed, how, at, o, e[0] == done[0], e[1] == done[1], a == was))
+        else:      # a save comes next: all or nothing is there, and the new line
+            o = w.si("v", "note", "zz", "--ok", "--asked", facts="Next one\n"); a = w.notes(); z = a.pop("zz.md", b""); undone = w.hist().count(b" %s " % want.encode() + b"dd\n") > 0; C["several topics, a save next"] += 1
+            if b"- Next one" not in z or a not in (was, done[0]) or (a == done[0]) != undone: bad.append(("4 save next", seed, how, at, o, a == was, a == done[0], undone))
+    for i in range(6):      # b: the same undo again does not finish it
+        w.back("start"); w.kill("b", (.3 + .6 * r.random()) * took, "undo", want); w.si("b", "undo", want); C["several topics, b"] += 1; C["several topics, b stuck"] += w.notes() != done[0]
+    # changed by hand after the stop: those words stay
+    if not PS:
+        for cut in range(max(1, N - 60), N, 12):
+            w.back("start"); w.si("c", "undo", want, cut=cut); w.free(); f = w.c / "rules/dd.md"
+            if not f.exists(): continue
+            f.write_bytes(f.read_bytes() + b"- by hand\n"); os.utime(f, (time.time() + 5,) * 2); w.si("v", "note", "zz", "--ok", "--asked", facts="Next one\n"); C["by hand after the stop"] += 1
+            if not f.exists() or b"- by hand" not in f.read_bytes(): bad.append(("4 by hand", seed, cut))
     shutil.rmtree(w.t, True); return C, bad
 
 def pace(n):
@@ -134,12 +155,12 @@ def pace(n):
 try:
     one, many = pace(1), pace(60)
     with ThreadPoolExecutor(WORKERS) as ex:
-        S = list(ex.map(series, range(SEED * 1000, SEED * 1000 + SERIES))); K = list(ex.map(kills, range(SEED * 1000 - SEED * 1000 % 12, SEED * 1000 - SEED * 1000 % 12 + KILLS // 3))); Q = list(ex.map(pairs, range(SEED, SEED + 2)))
+        S = list(ex.map(series, range(SEED * 1000, SEED * 1000 + SERIES))); K = list(ex.map(kills, range(SEED * 1000 - SEED * 1000 % 12, SEED * 1000 - SEED * 1000 % 12 + KILLS // 3))); Q = list(ex.map(several, range(SEED, SEED + 2)))
     C = sum((c for c, _ in S + K + Q), collections.Counter()); bad = [x for _, b in S + K + Q for x in b]; print(f"seed {SEED}:", {str(k): v for k, v in sorted(C.items(), key=str)})
-    for n, what in ((1, "v: a stopped undo leaves all or nothing, can be finished, and undone in turn"), (3, "random series: b and v say and write the same"), (4, "two topics under one number")):
+    for n, what in ((1, "v: a stopped undo leaves all or nothing, can be finished, and undone in turn"), (3, "random series: b and v say and write the same"), (4, "several topics under one number: finished by the next command")):
         x = [y for y in bad if y[0].startswith(str(n))]; hold(f"{n} {what}", not x, f"{len(x)} wrong {x[:2] if x else ''}")
-    hold("2 b: the same kills leave a half", C["b left a half"] > 0, f"{C['b left a half']} of {C['b kills']}")
+    hold("2 b: the same kills leave a half, and one over several topics cannot be finished", C["b left a half"] > 0 and C["several topics, b stuck"] > 0, f"{C['b left a half']} of {C['b kills']}, {C['several topics, b stuck']} of {C['several topics, b']}")
     hold("5 how long it takes", one[0] <= 1.25 and many[0] <= 1.05, f"{one[1]}; {many[1]}")
-    hold("6 enough of each was seen", C[("stopped before",)] >= 3 and C[("stopped after",)] >= 3 and C["undone lines"] >= 20 and C["refused undos"] >= 3 and C["note"] >= 20 and (PS or C["cuts"] >= 60) and all(C[k] for k in ("save", "undone", "replace", "remove")), "")
+    hold("6 enough of each was seen", C[("stopped before",)] >= 3 and C[("stopped after",)] >= 3 and C["undone lines"] >= 20 and C["refused undos"] >= 3 and C["note"] >= 20 and (PS or C["cuts"] >= 60) and C["several topics, half on the disk"] >= (0 if PS else 3) and C["several topics, a save next"] >= 3 and all(C[k] for k in ("save", "first", "undone", "replace", "remove")), "")
 finally: shutil.rmtree(top, True)
 sys.exit(bool(wrong))
