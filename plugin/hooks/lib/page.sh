@@ -29,12 +29,13 @@ build_page() {  # build_page DIR -> writes the page; on failure sets PAGE_ERR an
     read_lines "$f"
     [ "${#L[@]}" -gt 0 ] || continue
     [[ ${L[0]} == *"$MARK"* ]] || continue
+    whole_notes 1
     name="${f##*/}"; name="${name%.md}"
     jlines; jstr "$name"; nj="$J"; jstr "$f"
     files+="${files:+,}{\"name\":$nj,\"path\":$J,\"lines\":$JL}"
   done
   if [ -n "$dir" ] && [ -f "$dir/CLAUDE.local.md" ]; then
-    read_lines "$dir/CLAUDE.local.md"
+    read_lines "$dir/CLAUDE.local.md"; whole_notes
     jlines; jstr "${dir##*/}"; nj="$J"; jstr "$dir/CLAUDE.local.md"
     repo="{\"name\":\"this-repo\",\"folder\":$nj,\"path\":$J,\"lines\":$JL}"
   fi
@@ -47,7 +48,7 @@ build_page() {  # build_page DIR -> writes the page; on failure sets PAGE_ERR an
       r="${r%/}"
       [ -n "$r" ] && [ -f "$r/CLAUDE.local.md" ] || continue
       [ "$repo" != null ] && [ "$r/CLAUDE.local.md" -ef "$dir/CLAUDE.local.md" ] && continue      # the current one, perhaps by another way to it
-      read_lines "$r/CLAUDE.local.md"
+      read_lines "$r/CLAUDE.local.md"; whole_notes
       found=0; for line in "${L[@]}"; do is_fact "$line" && { found=1; break; }; done
       [ "$found" = 1 ] || continue                       # only the user's own text in that file
       shown+=("$r/CLAUDE.local.md")
