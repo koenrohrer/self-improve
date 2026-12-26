@@ -6,8 +6,8 @@
 
 ## What is different from 329
 
-- The plugin's change is the same, moved onto the join for the version after 0.2.138 (dfe7483f), because that is what would be released. Five commits, only to go out together: ee0b8bbd (saving, loading, old notes),
-  2d6f811f (guard, ask mode, hook filters), 4676105e (the trial of a skill), 58e3674e and 4cec9dd5 (tests, and one line of `docs/limits.md`; nothing under `plugin/`). Two files clashed in four lines each: the join's new line for the
+- The plugin's change is the same, moved onto the join for the version after 0.2.138 (dfe7483f), because that is what would be released. Six commits, only to go out together: ee0b8bbd (saving, loading, old notes),
+  2d6f811f (guard, ask mode, hook filters), 4676105e (the trial of a skill), 58e3674e, 4cec9dd5 and 00863014 (tests, and one line of `docs/limits.md`; nothing under `plugin/`). Two files clashed in four lines each: the join's new line for the
   log (row 107) stays, with the folder's name from this change. If later parts of that version touch the same files, whoever joins them settles it, and every script check runs again on the joined commit.
 - `test_hook_text.py` knows the ten hook texts that are for the folder the variable names. With the variable set to a made-up folder, each has to stop a made-up key written there; with it unset, each has to end without a word.
   The other texts are held to what they were held to before. This test failed in 329 because it did not know them.
@@ -21,10 +21,17 @@ code and Git Bash's handling of signals in its title is open to read at git-for-
 
 The rule, fixed before the count, the same with the change and without it, and built into `test_sync.py`:
 
-- It counts as a crash of Git Bash only if a sync in the section "faults" ends on Windows with exactly this code and prints nothing at all. Any other sync there that says nothing now fails; before, it passed when the notes came out right.
-- After a crash no note may be torn. The lock it left is made old, that computer syncs once more, and then both computers have to hold what they hold without a crash.
-- **At most one crash in the count.** Two, or one with a note torn or missing after it, and 345 does not pass. The number is told in the result.
-- Everywhere else a failed check is a failure, whatever ended the program.
+- It counts as a crash of Git Bash only if a sync ends with exactly this code and prints nothing at all.
+- It is forgiven at one place only: in the series of the section "faults" that kills a sync at each of its moves and lets both computers sync again. There no note may be torn after it, the lock it left is made old, that computer
+  syncs once more, and then both computers have to hold what they hold without a crash.
+- **At most one crash in that series.** Two, or one with a note torn or missing after it, and 345 does not pass. The number is told in the result.
+- Everywhere else a crash is a failed check that shows the code: in every other section, and in the rest of "faults", its git part too. A `sync now` that says nothing for any other reason is a failed check everywhere,
+  unless the test killed it itself; before, it passed when the notes came out right.
+- In every other test file a failed check is a failure, whatever ended the program.
+
+Tried with planted crashes on Linux (`plant.py`): a sync is really killed at its first move, so that its lock stays, and then answers as a crashed one does. In the series one crash passes and is told, also when it hits the sync that is to be
+killed; two fail; one with a note cut in half fails; one whose repeat crashes too fails; one that ends with another code fails. One crash outside the series fails, tried in the first and in the git part of "faults" and in all nine other sections.
+The first version of this check (4cec9dd5) forgave a crash in every section and counted it in one; a second reader found that before anything was counted.
 
 What a crash leaves behind was watched and not only read in the code (run 51904369093, five Windows machines, the lock really waited out): in 128 runs of the section Git Bash crashed three times, twice without the change and once with it. Each
 time the notes were whole, the next sync went through once the lock was over five minutes old, and both computers held what they should. Both looks under load together: 4 crashes in 104 runs without the change, 2 in 104 with it.
@@ -34,7 +41,7 @@ time the notes were whole, the next sync went through once the lock was over fiv
 - On Linux: `test_config_dir.py` 100 of 100, `test_si.py` 1,552 of 1,552, `test_try.py` 212 of 212, `test_secret_guard.py` 492 of 492, `test_hook_text.py` 76 of 76, `app.py` ok everywhere, `loads.py` 4 of 4 inside and outside the
   home folder, `cost.py` 0.0 ms more than an empty shell with the variable unset.
 - Every script check on GitHub's machines (run 51899104325, on 58e3674e's files): 65 of 66 jobs passed, among them all parts of `test_sync.py` and `test_hook_text.py` on Linux, macOS and Windows. The one that failed is the number of
-  checks in the changelog, which is written at the release (it says 1,552, 1,554 ran). The same on the released 0.2.138 (run 51897320997). `test_sync.py` was changed after that: on 4cec9dd5 all seven parts passed on macOS and Windows (run 51911199173), without a crash, and 155 of 155 on Linux.
+  checks in the changelog, which is written at the release (it says 1,552, 1,554 ran). The same on the released 0.2.138 (run 51897320997). `test_sync.py` was changed after that: on 00863014 all seven parts passed on macOS and Windows (run 51914655089), without a crash, and 155 of 155 on Linux.
 
 ## The count
 
