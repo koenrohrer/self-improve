@@ -1,0 +1,132 @@
+diff --git a/plugin/hooks/lib/history.sh b/plugin/hooks/lib/history.sh
+index e9b32629..81b5d8e1 100644
+--- a/plugin/hooks/lib/history.sh
++++ b/plugin/hooks/lib/history.sh
+@@ -49,7 +49,7 @@ undo_counts() {  # does change j, made after change i in the same file, still co
+   [ "${HWHERE[$j]}" = "${HWHERE[$i]}" ] && [ "${HUND[$j]}" -le "$want" ] && [[ $HGONE != *" ${HID[$j]} "* ]]
+ }
+ mode_undo() {  # undo [ID] [--session ID] [--answer WORDS]: take back one change; the undo is a change of its own, so it can be undone as well
+-  local want="" given="" sid="" answer="" mode i j k pos f shown name line n=-1 T0 ids=() cur=() done_=() old new ops=()
++  local want="" given="" sid="" answer="" mode i j k pos f shown name line n=-1 T0 ids=() cur=() done_=() old new ops=() UNSENT=""
+   while [ $# -gt 0 ]; do case "$1" in --session) sid="${2:-}"; shift ;; --answer) answer="${2:-}"; shift ;; "") ;; *) want="$1"; given="$1" ;; esac; shift; done
+   [[ $want =~ ^[0-9]*$ ]] || { echo "Use: undo, or undo <number> with a number that history shows."; return 2; }
+   today; T0="$T"
+@@ -118,7 +118,7 @@ mode_undo() {  # undo [ID] [--session ID] [--answer WORDS]: take back one change
+         for (( j = i - 1; j >= 0; j-- )); do [ "${HID[$j]}" = "$line" ] && [ "$line" != 0 ] && { n=$((-n)); line="${HUND[$j]}"; }; done
+         ops+=("$n" "$new" "$old")
+         write_file "$f" "$FORM" || { echo "Not undone: $shown could not be written."; note_unlock; return 1; }
+-        hist_add replace "$k" "$want" "${HWHERE[$i]}" "$OLD" "$old" ;;
++        hist_add replace "$k" "$want" "${HWHERE[$i]}" "$OLD" "$old"; sync_gone "${HWHERE[$i]}" "$OLD" "$old" ;;
+       remove)
+         if [ ! -f "$f" ] && [ "$shown" != CLAUDE.local.md ]; then      # a removal emptied the file and took it away: this one or a later one, which kept what else was in it
+           k=-1; for (( j = i; j < ${#HID[@]}; j++ )); do [ -n "${HREST[$j]}" ] && undo_counts && k="$j"; done
+@@ -139,7 +139,7 @@ mode_undo() {  # undo [ID] [--session ID] [--answer WORDS]: take back one change
+     printf '%s\n' "- $T0 $name: undid change $want ($n)" >> "$LOG" 2>/dev/null
+   done
+   hist_save; layer_notes; [ "${#ops[@]}" -gt 0 ] || ops=(tidy "" ""); track_write "$HERE" "${ops[@]}"; note_unlock
+-  for line in "${done_[@]}"; do echo "$line"; done
++  for line in "${done_[@]}"; do echo "$line"; done; printf %s "$UNSENT"
+ }
+ hist_add() {  # hist_add OP LINE UNDOES WHERE OLD NEW: one block for HNEW; NP_REST is what a removal left of an emptied file
+   HNEW+=("@$HMAX $T $1 $2 $3 $4"); [ "$1" != add ] && HNEW+=("-$5"); [ "$1" != remove ] && HNEW+=("+$6")
+diff --git a/plugin/hooks/lib/note.sh b/plugin/hooks/lib/note.sh
+index aa01745b..0b1a62c4 100644
+--- a/plugin/hooks/lib/note.sh
++++ b/plugin/hooks/lib/note.sh
+@@ -61,6 +61,31 @@ note_secret() {  # note_secret TEXT -> true when the secret guard would refuse i
+   return 0
+ }
+ unproven() { note_secret "$1" || [ $? = 2 ]; }      # for what is only shown: a secret, or the guard did not answer
++SY_AT='@([~/\]|[A-Za-z]:|.*\.\.[/\])'
++sync_fact() {  # a note that may leave or come in: in the note format, not endless, and without signs that cannot be seen: control signs, those that turn the direction of writing, and those that can hold a hidden text.
++  # Nor with an @ in front of a path that leads out of the notes: Claude Code loads the file that such a line names, into every session and without asking
++  is_fact "$1" && [[ ! $1 =~ $SY_AT ]] || return 1
++  local LC_ALL=C
++  [ "${#1}" -le 4000 ] && [[ ${1//$'\t'/} != *[[:cntrl:]]* && $1 != *$'\xc2'[$'\x80'-$'\x9f'$'\xad']* && $1 != *$'\xe2\x80'[$'\x8b'$'\x8e'$'\x8f'$'\xa8'-$'\xae']* && $1 != *$'\xe2\x81'[$'\xa0'-$'\xaf']* && \
++    $1 != *$'\xef\xb8'[$'\x80'-$'\x8d']* && $1 != *$'\xef\xbb\xbf'* && $1 != *$'\xf3\xa0'* ]]
++}
++sync_name() {  # a topic whose file every system can hold: con.md and the like are devices on Windows
++  [[ $1 =~ ^[a-z0-9][a-z0-9-]*$ && ${#1} -le 60 && ! $1 =~ ^(con|prn|aux|nul|com[0-9]|lpt[0-9])$ ]]
++}
++sync_gone() {  # sync_gone TOPIC OLD NEW -> adds to UNSENT, for the reply, when sync may share OLD and not NEW, which takes its place: on the user's other computers the note then goes without a word
++  local BARE_NOTES="" why
++  setting sync_folder off; [ "$V" != off ] && sync_name "$1" && sync_fact "$2" || return 0
++  if ! sync_fact "$3"; then
++    if ! is_fact "$3"; then why="has no date and source"
++    elif [[ $3 =~ $SY_AT ]]; then why="has an @ in front of a path"
++    elif (LC_ALL=C; [ "${#3}" -gt 4000 ]); then why="is longer than 4,000 characters"
++    else why="holds signs that cannot be seen"; fi
++  else      # with the guard on, NEW has been through it already
++    setting secret_guard on; [ "$V" = off ] || return 0
++    local -x SECRET_GUARD_IGNORE_SETTINGS=1; unproven "$3" || return 0; why="looks like it contains a secret, or could not be checked for one"
++  fi
++  UNSENT+="Say so in one sentence: sync is on, and the old line goes from the user's other computers too, but the new one stays on this one, because it $why. Worded without that, it gets there."$'\n'
++}
+ has_text() {  # has_text FILE: more in it than front matter, blanks and <!-- comments -->? Claude Code passes over a CLAUDE.md without, as if it were not there. A file that cannot be read counts as one with text
+   local l in="" front=""      # front: 1 from a first line --- to the next ---, wherever in a line that stands
+   [ -r "$1" ] || return 0
+@@ -311,7 +336,7 @@ mode_note() {
+   if [ ! -f "$f" ] && [ "$shown" != CLAUDE.local.md ]; then
+     note_head "$name"; cur=("${HEADING[@]}")
+   fi
+-  local AG=() ABOVE="" FAR="" tree=""
++  local AG=() UNSENT="" ABOVE="" FAR="" tree=""
+   if [ ! -e "$f" ] && [ "$shown" = CLAUDE.local.md ]; then main_root "${f%/*}"; [ "$R" = "${f%/*}" ] || tree="$R"; agents_md "${f%/*}"; [ "${#AG[@]}" -gt 0 ] && cur=("${AG[@]}" ""); fi
+   W=("${cur[@]}"); HNEW=(); hist_load; HMAX=$((HMAX + 1)); RNEW=()
+   [ -n "$topic" ] || with=""      # a repo's own notes are always loaded there
+@@ -330,7 +355,7 @@ mode_note() {
+       old_line "${W[$k]}"
+       printf '%s\n' "- $T $name: replaced \"$OLD\" with \"$line\"${from:+ (from $from)}" >> "$LOG" 2>/dev/null
+       fact_text "$OLD"; said+=("Saved: $low -> $shown (replaced: $FT)")
+-      hist_add replace "$k" 0 "${topic:-$f}" "$OLD" "$line"
++      hist_add replace "$k" 0 "${topic:-$f}" "$OLD" "$line"; [ -z "$topic" ] || sync_gone "$topic" "$OLD" "$line"
+       ops=(1 "${W[$k]}" "$line"); W[$k]="$line"
+     else
+       hist_add add "${#W[@]}" 0 "${topic:-$f}" "" "$line"
+@@ -353,7 +378,7 @@ mode_note() {
+       shown="$SHOW/self-improve/notes/$mv.md"
+     fi
+   done
+-  for line in "${said[@]}"; do echo "$line"; done
++  for line in "${said[@]}"; do echo "$line"; done; printf %s "$UNSENT"
+   [ "${#AG[@]}" -gt 0 ] && echo "Say so in half a sentence: CLAUDE.local.md is new, and with one Claude Code no longer loads this repo's AGENTS.md by itself. Its first line, ${AG[*]}, loads it as before, but not in a session started in a subfolder or in a worktree inside the repo. In /config, Project instructions (instructionFiles): claude-md-and-agents-md loads it there too; that setting holds for all of the user's repos."
+   [ -n "$ABOVE" ] && echo "Say so in one sentence: this repo now has a CLAUDE.local.md, and with one Claude Code no longer loads $ABOVE here. In /config, Project instructions (instructionFiles): claude-md-and-agents-md loads both; that setting holds for all of the user's repos."
+   [ -n "$FAR" ] && echo "Say so in one sentence: this repo now has a CLAUDE.local.md, and with one Claude Code no longer loads $FAR in a session started there. In /config, Project instructions (instructionFiles): claude-md-and-agents-md loads both; that setting holds for all of the user's repos."
+diff --git a/plugin/hooks/lib/page-edit.sh b/plugin/hooks/lib/page-edit.sh
+index 0a1f2d98..7f1064a7 100644
+--- a/plugin/hooks/lib/page-edit.sh
++++ b/plugin/hooks/lib/page-edit.sh
+@@ -92,7 +92,7 @@ edit_one() {  # edit_one I -> SAID, a line for the reply; WHY, the reason when i
+     "Not changed: "*[0-9]" notes "*) WHY="More than one note in the file has these words." ;;
+     *) WHY="The file could not be written, or another session was writing. Copy the edit again." ;;
+   esac
+-  while IFS= read -r l; do [[ $l == Moved:* ]] && MOVED+="${l%% Say so in one line*}"$'\n'; done <<< "$out"
++  while IFS= read -r l; do [[ $l == Moved:* ]] && MOVED+="${l%% Say so in one line*}"$'\n'; [[ $l != "Say so in one sentence: sync is on,"* || $out == Undone:* ]] || MOVED+="$l"$'\n'; done <<< "$out"
+   [ -z "$WHY" ]
+ }
+ edit_do() {  # edit_do I: one edit, and what came of it, for the page and for the reply
+diff --git a/plugin/hooks/lib/sync.sh b/plugin/hooks/lib/sync.sh
+index 58a72bd7..11b14840 100644
+--- a/plugin/hooks/lib/sync.sh
++++ b/plugin/hooks/lib/sync.sh
+@@ -20,20 +20,9 @@ SY="$SI/sync"
+ SY_STATE="$SY/state.txt"
+ SY_ID='[0-9]{7}-[0-9a-f]{12}'
+ SY_RE="^($SY_ID) ([ckrv]|[+] ($SY_ID) (-|$SY_ID(,$SY_ID){0,49}) ([a-z0-9][a-z0-9-]*) (- .*))\$"
+-SY_AT='@([~/\]|[A-Za-z]:|.*\.\.[/\])'
+ SY_KEY='^(.*\()20[0-9][0-9]-[0-9][0-9](, (told by user|found by Claude).*)$'
+ 
+ sync_key() { if [[ $1 =~ $SY_KEY ]]; then KEY="${BASH_REMATCH[1]}${BASH_REMATCH[2]}"; else KEY="$1"; fi; }      # the same fact saved in another month (a clock that is off, say) is the same note
+-sync_fact() {  # a note that may leave or come in: in the note format, not endless, and without signs that cannot be seen: control signs, those that turn the direction of writing, and those that can hold a hidden text.
+-  # Nor with an @ in front of a path that leads out of the notes: Claude Code loads the file that such a line names, into every session and without asking
+-  is_fact "$1" && [[ ! $1 =~ $SY_AT ]] || return 1
+-  local LC_ALL=C
+-  [ "${#1}" -le 4000 ] && [[ ${1//$'\t'/} != *[[:cntrl:]]* && $1 != *$'\xc2'[$'\x80'-$'\x9f'$'\xad']* && $1 != *$'\xe2\x80'[$'\x8b'$'\x8e'$'\x8f'$'\xa8'-$'\xae']* && $1 != *$'\xe2\x81'[$'\xa0'-$'\xaf']* && \
+-    $1 != *$'\xef\xb8'[$'\x80'-$'\x8d']* && $1 != *$'\xef\xbb\xbf'* && $1 != *$'\xf3\xa0'* ]]
+-}
+-sync_name() {  # a topic whose file every system can hold: con.md and the like are devices on Windows
+-  [[ $1 =~ ^[a-z0-9][a-z0-9-]*$ && ${#1} -le 60 && ! $1 =~ ^(con|prn|aux|nul|com[0-9]|lpt[0-9])$ ]]
+-}
+ sync_fold() {  # sync_fold FILE...: all lines of these files -> one entry per note, by topic and place, in EID EPOS EPAR ETOP ETXT EDEAD EVIS; MARKS = the c, k and r lines; RT RA RB = where each topic begins and ends
+   local line last="" dead="" vis=0 plus="" i top="" pos id d v par text
+   EID=(); EPOS=(); EPAR=(); ETOP=(); ETXT=(); EDEAD=(); EVIS=(); MARKS=(); RT=(); RA=(); RB=()
