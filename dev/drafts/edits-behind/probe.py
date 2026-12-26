@@ -13,7 +13,7 @@ def line(kind):
     if kind == "log": return f"2026-12-{R.randrange(1, 29)} 09:{R.randrange(10, 60)} <warn> cache miss for key={R.randrange(9999)} in C:\\tmp\\x"
     return R.choice(["Größe zählt, und zwar überall", "Voilà, déjà vu à l'école", "日本語のテキストです", "Привет, как дела?", "ok 👍🏽 passt"])
 esc = lambda t: len(json.dumps(t, ensure_ascii=False)) - 2
-wide = lambda t: esc(t) + sum(ord(c) > 0xFFFF for c in t)      # as Git Bash counts: an emoji is two signs there
+wide = lambda t: len(json.dumps(t, ensure_ascii=False).encode()) - 2      # as bash counts without a UTF-8 locale, in Git Bash on GitHub's Windows for one: in bytes
 def filler(n, count=esc):      # up to n signs as they stand in the hook's JSON
     out, size, kind = [], 0, R.choice(["docs", "code", "log", "letters", "mixed"])
     while True:
