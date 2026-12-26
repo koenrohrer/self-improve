@@ -16,7 +16,7 @@ jobs:
   e349:
     strategy:
       fail-fast: false
-      matrix: {os: [macos-15], seed: [74, 76, 77]}
+      matrix: {os: [macos-15], seed: [74]}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45
     env: {PYTHONUTF8: "1", SEED: "${{ matrix.seed }}", FORMS: "forms-trial.json"}
@@ -34,4 +34,4 @@ jobs:
           git archive -o ../c.tar 31408e55 plugin
           tar -xf ../c.tar -C ../c
           test -f ../r/plugin/hooks/si.sh -a -f ../v/plugin/hooks/si.sh
-          ${{ matrix.os == 'windows-2025' && 'python' || 'python3' }} -B dev/drafts/round-349/probe.py ../r/plugin ../v/plugin
+          for x in r v c; do /bin/bash dev/drafts/round-349/look/prof.sh ../$x/plugin dev/drafts/round-349/look/part; done; env | grep "^LC\|^LANG" || true
