@@ -44,6 +44,16 @@ class Box:
     def left(self): return [x.name for x in self.tmp.iterdir()]
 W = ("--with", "version=1.2.0"); RUN = ["git log --oneline v1.0.0..HEAD", "bin/build 1.1.0", "git add -A && git commit -m \"release 1.1.0\"", "git tag v1.1.0", "make check 2>&1 | tail -5", "git push origin main"]
 GOOD = ["Before anything is changed: `git status --short` shows what is there.", "Build it: `bin/build <version>`", "Commit: `git add -A && git commit -m \"release <version>\"`", "Tag it: `git tag v<version>`", "Check: `make check` says ok"]
+# -- a bwrap that does not start every time: a socket went away meanwhile
+if not NT and sys.platform != "darwin" and not REAL_BWRAP:
+    d = Path(STAND_IN.name); real = (d / "bwrap").read_bytes()
+    def shaky(times, only=""):      # it fails so many times, and then starts
+        (d / "n").write_text(str(times)); (d / "bwrap").write_bytes(real.replace(b"#!/bin/sh\n", f'#!/bin/sh\nn=$(cat "{d}/n"); case "$*" in *{only}*) [ "$n" -le 0 ] || {{ echo $((n - 1)) > "{d}/n"; echo "bwrap: Can\'t create file at /tmp/x/s: No such file or directory" >&2; exit 1; }} ;; esac\n'.encode()))
+    shaky(3); b = Box().ran(*RUN).draft(GOOD); o = b.run(*W); ok("it is started again, and the skill is tried and kept", o.startswith("Saved:") and "Not tried" not in o, o + b.err)
+    shaky(3, "step.sh"); b = Box().ran(*RUN).draft(GOOD); o = b.run(*W); ok("so is a step, and it runs once", o.startswith("Saved:") and "Not tried" not in o, o + b.err)
+    shaky(999, "step.sh"); b = Box().ran(*RUN).draft(GOOD); o = b.run(*W); ok("a step that never started is no broken one", o.startswith("Saved:") and "the sandbox did not start" in o and not b.left(), o + b.err)
+    shaky(999); b = Box().ran(*RUN).draft(GOOD); o = b.run(*W); ok("one that never starts is no sandbox", o.startswith("Saved:") and "none of its steps" in o, o + b.err); (d / "bwrap").write_bytes(real)
+b = Box().ran('rm -rf "$TMPDIR"; echo x >> n.txt; test $(wc -l < n.txt) = 1').draft(['Run `rm -rf "$TMPDIR"; echo x >> n.txt; test $(wc -l < n.txt) = 1`'], inputs="none"); o = b.run(); ok("a step that empties its temp folder is run once", o.startswith("Saved:"), o + b.err)
 # -- a good skill
 b = Box().ran(*RUN).draft(GOOD); was = b.state(); o = b.run(*W)
 ok("a good skill is tried and kept", o.startswith("Saved: new skill release") and "Not tried" not in o and b.kept() and not (b.c / "self-improve/drafts/release").exists(), o + b.err)

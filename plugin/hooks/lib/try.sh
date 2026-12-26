@@ -321,11 +321,13 @@ try_copy() {  # makes TRY_DIR/copy, the project as it stands, and TRY_DIR/home w
   chmod -R u+rwX "$TRY_DIR/copy" 2>/dev/null      # a read-only folder in it could not be deleted afterwards
   try_links      # before git is used here: .git, or its config, can be such a link
   if [ -d "$TRY_DIR/copy/.git" ]; then      # in the sandbox too: its files can name the real ones, and git starts programs that its settings name
-    try_in git --git-dir="$TRY_DIR/copy/.git" config --unset-all core.worktree 2>/dev/null; try_in git --git-dir="$TRY_DIR/copy/.git" config core.hooksPath /dev/null 2>/dev/null; try_in git --git-dir="$TRY_DIR/copy/.git" config core.bare false 2>/dev/null
+    # core.worktree can name the real folder; what was left out of the copy is not deleted; and no remote is left
+    try_in bash -c 'cd "$1" || exit; g() { git --git-dir=.git "$@"; }
+      g config --unset-all core.worktree; g config core.hooksPath /dev/null; g config core.bare false
+      [ -f .git/index ] || git reset -q --mixed
+      [ ! -s "$2" ] || git ls-files -z -d | git update-index -z --skip-worktree --stdin
+      g remote | while IFS= read -r r; do g config --replace-all "remote.$r.url" none:; g config --unset-all "remote.$r.pushurl"; done' bash "$TRY_DIR/copy" "$TRY_DIR/rest" > /dev/null 2>&1
     [ "$(cd "$TRY_DIR/copy" && git rev-parse --absolute-git-dir 2>/dev/null)" -ef "$TRY_DIR/copy/.git" ] || { WHY="its git folder could not be copied"; return 1; }
-    [ -f "$TRY_DIR/copy/.git/index" ] || try_in git -C "$TRY_DIR/copy" reset -q --mixed 2>/dev/null
-    [ ! -s "$TRY_DIR/rest" ] || try_in git -C "$TRY_DIR/copy" ls-files -z -d 2>/dev/null | try_in git -C "$TRY_DIR/copy" update-index -z --skip-worktree --stdin 2>/dev/null      # what was left out is not deleted
-    while IFS= read -r r; do [ -z "$r" ] || { try_in git --git-dir="$TRY_DIR/copy/.git" config --replace-all "remote.$r.url" none: 2>/dev/null; try_in git --git-dir="$TRY_DIR/copy/.git" config --unset-all "remote.$r.pushurl" 2>/dev/null; }; done < <(try_in git --git-dir="$TRY_DIR/copy/.git" remote 2>/dev/null)
   fi
   cp -R "$DRAFT" "$TRY_DIR/home/.claude/skills/$NAME" && TRY_CWD="$TRY_DIR/copy"
 }
@@ -333,19 +335,27 @@ try_copy() {  # makes TRY_DIR/copy, the project as it stands, and TRY_DIR/home w
 NOBOX="there is no sandbox here, and without one they could reach the real project"
 # On a Mac the settings, the clipboard, the volume or an app are changed by other programs of the system, which no rule for files holds: a step may talk to none of them but those that say who the user is, keep the log and check a certificate
 TRY_MACH='(deny appleevent-send)(deny lsopen)(deny mach-lookup)(allow mach-lookup (global-name "com.apple.system.opendirectoryd.libinfo") (global-name "com.apple.system.opendirectoryd.membership") (global-name "com.apple.system.logger") (global-name "com.apple.logd") (global-name "com.apple.system.notification_center") (global-name "com.apple.trustd.agent"))'
-try_socks() {  # SOCK = for bwrap: nothing stands where a program of this system listens, such as Docker or the message bus. Looked up right before each start, because they come and go, and one that is gone keeps bwrap from starting
+try_socks() {  # SOCK = for bwrap: nothing stands where a program of this system listens, such as Docker or the message bus. Looked up right before each start, because they come and go
   local s l=(); SOCK=(); [ "${BOX[0]:-}" = bwrap ] || return 0      # a Mac's rule against the network holds sockets too
   while IFS= read -r s; do [ -S "$s" ] && [[ $s != "$TRY_DIR/"* ]] && l+=("$s"); done < <(find /run -maxdepth 4 -type s 2>/dev/null; find /tmp -maxdepth 2 -type s 2>/dev/null; sed -n 's/^\([^ ]* *\)\{7\}\//\//p' /proc/net/unix 2>/dev/null)
   [ "${#l[@]}" -gt 0 ] || return 0
   while IFS= read -r s; do SOCK+=(--ro-bind /dev/null "$s"); done < <(realpath "${l[@]}" 2>/dev/null | LC_ALL=C sort -u)
   [ "${#SOCK[@]}" -gt 0 ]      # some are there and cannot be named: no sandbox
 }
-try_in() { local SOCK; try_socks; "${BOX[@]}" "${SOCK[@]+"${SOCK[@]}"}" "$@"; }      # one of the script's own commands, held like a step
+try_in() {  # try_in COMMAND: one of the script's own, held like a step. A socket that went away meanwhile keeps bwrap from starting; then it is looked up again
+  local SOCK n rc on="$TRY_DIR/tmp/.si-on"
+  for n in 1 2 3 4 5 6; do
+    rm -f "$on" 2>/dev/null; try_socks || return 1
+    "${BOX[@]}" "${SOCK[@]+"${SOCK[@]}"}" bash -c ': > "$0"; exec "$@"' "$on" "$@"; rc=$?
+    [ -e "$on" ] && { rm -f "$on"; return "$rc"; }
+  done
+  return 1
+}
 try_box() {  # BOX = what keeps a step from the network and from every folder but the copy; empty where the system has none, or one that does not start or does not hold
   BOX=()
   if [ -x /usr/bin/sandbox-exec ]; then BOX=(/usr/bin/sandbox-exec -p "(version 1)(allow default)(deny network*)(deny file-write*)(allow file-write* (subpath \"$TRY_DIR/copy\") (subpath \"$TRY_DIR/home\") (subpath \"$TRY_DIR/tmp\") (subpath \"/dev\"))$TRY_MACH")
   elif command -v bwrap > /dev/null 2>&1; then BOX=(bwrap --ro-bind / / --dev /dev --proc /proc --bind "$TRY_DIR/copy" "$TRY_DIR/copy" --bind "$TRY_DIR/home" "$TRY_DIR/home" --bind "$TRY_DIR/tmp" "$TRY_DIR/tmp" --unshare-net --die-with-parent); fi
-  local SOCK; [ "${#BOX[@]}" = 0 ] || { try_socks && "${BOX[@]}" "${SOCK[@]+"${SOCK[@]}"}" true > /dev/null 2>&1; } || BOX=()
+  [ "${#BOX[@]}" = 0 ] || try_in true > /dev/null 2>&1 || BOX=()
   # one that starts and holds nothing is none: what it should keep a step from writing is there
   if [ "${#BOX[@]}" -gt 0 ]; then rm -f "$TRY_DIR/held"; "${BOX[@]}" sh -c ': > "$1"' sh "$TRY_DIR/held" > /dev/null 2>&1; [ ! -e "$TRY_DIR/held" ] || BOX=(); fi
   [ -s "$TRY_DIR/rest" ] || return 0
@@ -369,18 +379,24 @@ try_unboxed() {  # try_unboxed /proc/sys: no step ran, for want of a sandbox. On
 try_sum() { find "$DRAFT" -type f | LC_ALL=C sort | while IFS= read -r f; do printf '%s ' "${f#"$DRAFT"}"; git hash-object --no-filters "$f"; done | git hash-object --stdin; }      # one sum for every file of the draft and its name
 try_clean() { case "$1" in */si-try.??????) [ -d "$1" ] && rm -r "$1" < /dev/null 2>/dev/null ;; esac; return 0; }
 try_run() {  # try_run COMMAND -> RC, OUT (the last lines): in the copy, with a clean environment, nothing on stdin and TRY_SECS to finish
-  local SOCK e=() v p="$TRY_DIR/step" at="$TRY_DIR/tmp/.si-cwd"      # step.* lie where a boxed step cannot write; only the folder it ends in comes from inside
+  local SOCK n e=() v p="$TRY_DIR/step" at="$TRY_DIR/tmp/.si-cwd" on="$TRY_DIR/tmp/.si-on"      # step.* lie where a boxed step cannot write; only the folder it ends in comes from inside
   for v in PATH LANG LC_ALL SYSTEMROOT SystemRoot WINDIR COMSPEC PATHEXT MSYSTEM PROGRAMFILES JAVA_HOME; do [ -n "${!v:-}" ] && e+=("$v=${!v}"); done
   # tools that live in the real home folder are found there
   for v in PYENV_ROOT:.pyenv NVM_DIR:.nvm CARGO_HOME:.cargo RUSTUP_HOME:.rustup GOPATH:go ASDF_DATA_DIR:.asdf VOLTA_HOME:.volta RBENV_ROOT:.rbenv; do [ -d "$H/${v#*:}" ] && e+=("${v%%:*}=$H/${v#*:}"); done
   e+=("HOME=$TRY_DIR/home" "USERPROFILE=$TRY_DIR/home" "TMPDIR=$TRY_DIR/tmp" "TEMP=$TRY_DIR/tmp" "TMP=$TRY_DIR/tmp" TERM=dumb NO_COLOR=1 GIT_TERMINAL_PROMPT=0 GIT_ALLOW_PROTOCOL=none GIT_PAGER=cat PAGER=cat GIT_EDITOR=true EDITOR=true
       GIT_AUTHOR_NAME=try GIT_AUTHOR_EMAIL=try@example.com GIT_COMMITTER_NAME=try GIT_COMMITTER_EMAIL=try@example.com http_proxy=http://127.0.0.1:9 https_proxy=http://127.0.0.1:9 HTTP_PROXY=http://127.0.0.1:9 HTTPS_PROXY=http://127.0.0.1:9 ALL_PROXY=http://127.0.0.1:9)
   rm -f "$p.sh" "$p.out" "$at" 2>/dev/null                # a step may have put a link there
-  printf '%s\n' "$1" "si_rc=\$?; pwd > '$at'; exit \$si_rc" > "$p.sh"
-  try_socks
-  { set -m
-  ( cd "$TRY_CWD" && exec env -i "${e[@]}" "${BOX[@]+"${BOX[@]}"}" "${SOCK[@]+"${SOCK[@]}"}" bash "$p.sh" ) > "$p.out" 2>&1 < /dev/null &
-  set +m; } 2>/dev/null; try_wait $! "$TRY_SECS"
+  printf '%s\n' ": > '$on'" "$1" "si_rc=\$?; pwd > '$at'; exit \$si_rc" > "$p.sh"
+  for n in 1 2 3 4 5 6; do
+    rm -f "$on" 2>/dev/null; try_socks
+    { set -m
+    ( cd "$TRY_CWD" && exec env -i "${e[@]}" "${BOX[@]+"${BOX[@]}"}" "${SOCK[@]+"${SOCK[@]}"}" bash "$p.sh" ) > "$p.out" 2>&1 < /dev/null &
+    set +m; } 2>/dev/null; try_wait $! "$TRY_SECS"
+    # again when bwrap did not start, see try_in. A step that did start is never run twice
+    [ ! -e "$on" ] && [ "${BOX[0]:-}" = bwrap ] && [[ $(head -c 7 "$p.out" 2>/dev/null) == "bwrap: " ]] || break
+    RC=none
+  done
+  rm -f "$on" 2>/dev/null
   OUT="$(grep -v xcrun "$p.out" 2>/dev/null | tail -n 4 | cut -c1-300)"
   if [ -f "$at" ] && [ ! -L "$at" ]; then IFS= read -r v < "$at"; [[ $v/ == "$TRY_DIR/copy/"* && -d $v ]] && TRY_CWD="$v"; fi
 }
@@ -515,6 +531,7 @@ mode_try_skill() {  # try-skill NAME [--with input=value]... [--next] [--ok] [--
       try_run "$a"
       case "$RC" in
         0) try_looks "$k" || changed=1 ;;
+        none) notes+=("step $((n + 1)), \`${k%%$'\n'*}\`: the sandbox did not start") ;;
         late) notes+=("step $((n + 1)), \`${k%%$'\n'*}\`: it was stopped after $TRY_SECS seconds") ;;
         *) if [ "$RC" = 1 ] && [ -z "$OUT" ] && [ "$changed" = 0 ] && try_looks "$k"; then :      # a look beforehand that found nothing
            elif [ "${#notes[@]}" -gt 0 ]; then notes+=("step $((n + 1)), \`${k%%$'\n'*}\`: it failed, and a step before it was not tried")
