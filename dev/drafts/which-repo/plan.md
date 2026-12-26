@@ -54,6 +54,10 @@ The seven rules of a script, in mixed order:
 - With a rule in dispute, no session starts and the plan goes back to the owner. No rule is left out.
 - A rule that one reader alone finds unclear is counted and named in the result. The points are also shown without such rules, as a side count without a limit.
 
+*Third reading,* by two new readers: all 56 sorted as meant, and both found runbooks-2 h1 unclear. No other rule was marked. So no session started, and the question went to the owner on 2026-12-26. That rule was one of the eight its writer had changed unasked; its earlier wording had been read by four readers, and each had found it clear and sorted it as meant.
+
+**What was proposed to the owner; it holds only with the owner's yes:** the earlier wording of this one rule is put back, by script and unread by the writer of the repair, and the other 55 stay. Two new readers then read all 56 once more, since nobody has read the earlier wording beside the new rules of its script. The rules of the third reading hold for this fourth one: with a rule in dispute, no session starts. It takes about 40,000 tokens more. Without the yes, the test does not run in this form.
+
 `world.py marks` compares the readers' answers by script and writes `readers.json`, which `judge.py` reads.
 
 ## Counting
