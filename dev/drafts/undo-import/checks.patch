@@ -1,0 +1,22 @@
+diff --git a/dev/test_import.py b/dev/test_import.py
+index 5ed2b671..127dec00 100644
+--- a/dev/test_import.py
++++ b/dev/test_import.py
+@@ -122,7 +122,16 @@ o = b.save("t", "2,4-5, 4"); ok("single numbers and a range, each once", "Chosen
+ ok("the note says which file it came from, and so does the log", "found by Claude, check: `.cursorrules`)" in b.notes("rules/t.md") and "(from .cursorrules)" in b.notes("self-improve/log.md"), b.notes("rules/t.md") + b.notes("self-improve/log.md"))
+ o = b.save("t", "all"); n = b.notes("rules/t.md"); ok("all: what is saved already is left out", "Chosen: 3. Saved: 3." in o and "Already" not in o and n.count("\n- ") == 6, o + n)
+ ok("a file name with brackets does not break the note", "- Six (2026-12, found by Claude, check: `.cursor/rules/?a? b.mdc`)" in n, n)
+-o = b.run("undo"); ok("undo takes back one file's lines", re.findall(r"^- (\w+) ", b.notes("rules/t.md"), re.M) == ["One", "Three", "Four", "Six"], o)
++was = n; o = b.run("undo"); ok("one undo takes back the whole import, from two files, and nothing older", re.findall(r"^- (\w+) ", b.notes("rules/t.md"), re.M) == ["One", "Three", "Four"], o)
++o = b.run("undo", "3"); ok("the undo of it brings all of it back", b.notes("rules/t.md") == was, o + b.notes("rules/t.md")); b.run("undo", "4"); b.run("undo"); ok("undone in full, the topic is gone", not b.notes("rules/t.md"), b.notes("rules/t.md"))
++b.list(); o = b.save("t", "all"); was = b.notes("rules/t.md"); ok("one change: nothing more is said", "in between" not in o and "@" not in o, o); b.run("note", "t", "--ok", "--replace", "Two", stdin="Two, reworded\n"); n = b.notes("rules/t.md")
++top = lambda: b.run("history", "1").split(" ")[0]; k = int(top()); o = b.run("undo", str(k - 1)); ok("a line corrected since: the import stays whole, and undo says which line", o.startswith('Not undone: "Two" is not in ') and b.notes("rules/t.md") == n, o)
++b.run("undo"); o = b.run("undo"); ok("with the correction taken back first it goes whole", o.count("Undone: ") == 6 and not b.notes("rules/t.md"), o)
++# another session saves between two files of an import: a copy of the plugin does so itself, once the first file is through
++mid = Path(tempfile.mkdtemp(dir=TOP)) / "plugin"; shutil.copytree(PLUGIN, mid); p = mid / "hooks/lib/import.sh"; t = p.read_text(encoding="utf-8"); at = '--session "$sid" --dir "$R")"\n'
++ok("the place between two files is found", t.count(at) == 1); p.write_bytes(t.replace(at, at + '    [ -e "$SI/once" ] || { : > "$SI/once"; echo "From another session" | (unset IMP_ID; mode_note "$where" --ok) > /dev/null; }\n').encode())
++c = Box({**RULES, ".github/copilot-instructions.md": "- Seven\n"}, plugin=mid); c.list(); o = c.save("t", "all"); ok("another session in between: the answer names both changes", "Saved: 7." in o and "one undo does not take back all of it. These do: undo 3, undo 1.\n" in o, o)
++c.run("undo", "3"); c.run("undo", "1"); ok("and those two take back the import, and only that", re.findall(r"^- (.*?) \(", c.notes("rules/t.md"), re.M) == ["From another session"], c.notes("rules/t.md"))
+ b.put(b.proj / ".cursorrules", "- New\n- One\n"); o = b.save("t", "1"); ok("a file that changed since the list: nothing is saved", "the files changed" in o and "New" not in b.notes("rules/t.md"), o)
+ 
+ # ---- the switches of the note command hold

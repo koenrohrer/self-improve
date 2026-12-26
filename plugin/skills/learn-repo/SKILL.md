@@ -71,4 +71,4 @@ bash "${CLAUDE_PLUGIN_ROOT}/hooks/si.sh" import save <topic|repo> <1,3,5-8|all> 
 
 A file that Claude Code loads by itself needs no copy for this repo. Lines from it are worth a note only when they should hold in other repos too; offer that, and do not press it.
 
-What the list names but does not number (code, tables, a text that is too long) can still become a note: when the user asks for one, read those lines, word one line from them, show it, and save it after their yes the way capture-knowledge describes, with `--found "<file>:<line>"`. The same when they want a line worded differently. "Undo that" takes back one file's lines at a time (`si.sh undo`, once for each file).
+What the list names but does not number (code, tables, a text that is too long) can still become a note: when the user asks for one, read those lines, word one line from them, show it, and save it after their yes the way capture-knowledge describes, with `--found "<file>:<line>"`. The same when they want a line worded differently. "Undo that" takes back all lines that one `import save` wrote (`si.sh undo`).

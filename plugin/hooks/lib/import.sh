@@ -314,7 +314,7 @@ imp_list() {  # the list, and a count that adds up to the lines read
 }
 
 mode_import() {
-  local save=0 where="" pick="" key="" okd=0 sid="" asked="" dir="$HERE" i j a b chosen=() want=" " facts out name saved=0 twice="" n=0
+  local save=0 where="" pick="" key="" okd=0 sid="" asked="" dir="$HERE" i j a b chosen=() want=" " facts out name saved=0 twice="" n=0 IMP_ID="" ids=""      # IMP_ID: the change in the history that this import is, for mode_note
   [ "${1:-}" = save ] && { save=1; where="${2:-}"; pick="${3:-}"; shift 3 2>/dev/null || shift $#; }
   while [ "$#" -gt 0 ]; do
     case "$1" in
@@ -355,11 +355,13 @@ mode_import() {
     name="${F_NAME[$i]//[\`(),;&|<>\$\"\'\\!*\{\}#]/?}"      # it stands in the note as its check: nothing in it may read as a command or as the mark of who said it
     local OWN_APP=1      # the user chose from the list: no question about each line (lib/own.sh)
     out="$(printf '%s\n' "${facts[@]}" | mode_note "$where" --found "$name" --from "$name" --ok $asked --session "$sid" --dir "$R")"
+    [[ $out == @* ]] && { a="${out%%$'\n'*}"; out="${out#*$'\n'}"; [ "$a" = "@$IMP_ID" ] || { IMP_ID="${a#@}"; ids="undo $IMP_ID${ids:+, $ids}"; }; }
     while IFS= read -r a; do [[ $a == Saved:* ]] && saved=$((saved + 1)); done <<< "$out"
     [ -n "${F_LOAD[$i]}" ] && [[ $out == *Saved:* ]] && twice+="${twice:+, }${F_NAME[$i]}"
   done
   [ -n "$out" ] && echo "$out"
   echo "Chosen: $n. Saved: $saved."
+  [[ $ids == *,* ]] && echo "Say so in your reply: another session changed notes in between, so this import is more than one change, and one undo does not take back all of it. These do: $ids."
   [ -n "$twice" ] && echo "Say so in your reply: these lines are now in the notes and in $twice, which Claude Code loads as well. In this repo they load twice."
   return 0
 }
