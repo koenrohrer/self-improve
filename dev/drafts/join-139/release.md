@@ -1,6 +1,6 @@
 # Draft of the changelog for 0.2.139, and what else the release changes
 
-Written on 2026-12-26. 326, 341, 344, 345 and 354 have passed; row 107 is a small repair without a count, and so is the one between 344 and 345. `<350>` marks what waits for that experiment: if it does not pass, there is no release yet. 348 and 357 get a section of their own if they have passed by then.
+Written on 2026-12-26. 326, 341, 344, 345, 354 and 355 have passed; row 107 is a small repair without a count, and so is the one between 344 and 345. `<350>` marks what waits for that experiment: if it does not pass, there is no release yet. 348 and 349 get a section of their own if they have passed by then. 357 will not be in this version.
 
 ## 0.2.139
 <350: the opening line. It closes a gap in the sandbox of 0.2.138, so it comes first.>
@@ -9,6 +9,7 @@ Written on 2026-12-26. 326, 341, 344, 345 and 354 have passed; row 107 is a smal
 - With `CLAUDE_CONFIG_DIR` set, notes, skills and the secret guard work in the folder Claude Code really uses.
 - A repo note you teach in a worktree is kept in the main folder, when that has notes already.
 - An `AGENTS.md` stays loaded beside an empty `CLAUDE.md`, or one with only front matter, when the first repo note is saved.
+- The reply to a repo's first note says where the team's `AGENTS.md` is no longer loaded, and which setting brings it back.
 - The search on the notes page shows the nearest notes when none has all of your words.
 - The check for secrets takes about half the time on long text full of quotes.
 - The plugin's log no longer says that a new skill was tried when it was not.
@@ -33,6 +34,14 @@ Written on 2026-12-26. 326, 341, 344, 345 and 354 have passed; row 107 is a smal
 - **Front matter** is experiment 354: beside 69 forms of a `CLAUDE.md`, the team's `AGENTS.md` was lost in 20 after the first note before, and in none now, on the same systems. Still wrong, all named in `docs/limits.md`: beside a `CLAUDE.local.md` that holds only a comment or front matter, with a no-break space in such a file, and without Git Bash with a byte order mark before a comment or a home folder written in its short form.
 - **Not tested:** an interactive session, whether Claude Code really removes a clean worktree at the end, and a user's own Windows computer.
 
+### The reply says where `AGENTS.md` is no longer loaded
+- **What was wrong.** Once a repo has a `CLAUDE.local.md`, Claude Code loads no `AGENTS.md` by itself. The plugin's line `@AGENTS.md` helps in the main folder only. In a session started in a subfolder, or in a worktree inside the repo, the team's rules were gone after the first repo note, and nothing said so.
+- **Now** the reply to the first repo note says it, names the file, and names the setting that brings the rules back: `claude-md-and-agents-md` in `/config`, Project instructions. That setting holds for all of your repos. For a note taught in a worktree beside a main folder with a `CLAUDE.md`, the new file also gets its line `@AGENTS.md`.
+- **What stays.** The rules are still not loaded there until you set it. A repo that has a notes file already gets no such sentence, and a few rare cases are not found; `docs/limits.md` names them.
+- **The evidence.** Experiment 355, in the real Claude Code 2.1.358 with a stand-in for the model, on Windows with and without Git Bash, macOS and Linux, with 40 random repos for each of two seeds: the first note took an `AGENTS.md` from some session in 22 of 40. The reply was silent in 12 and 16 of these before and in none now, and it never spoke of a loss where there was none.
+- **What it costs.** The first note of a repo takes longer, once. In a repo of 20,000 files that was 17 ms on Linux, up to 63 on macOS, up to 250 in PowerShell and up to 456 in Git Bash.
+- **Not tested:** whether Claude passes the sentence on, and what the setting is called on the `/config` screen. The new line `@AGENTS.md` for such a worktree came up in no random repo of the count; script checks hold it in every shell.
+
 ### The search on the notes page shows the nearest notes
 - **What was wrong.** Every word you typed had to be in the note. With one word that is not in it, or a whole question, the page showed nothing.
 - **Now** it shows up to five notes that have some of the words, the nearest first, under a line that says that none has them all. What found something before finds the same.
@@ -50,13 +59,13 @@ Written on 2026-12-26. 326, 341, 344, 345 and 354 have passed; row 107 is a smal
 - **Now** the log says "not tried" and why. The same holds when no copy could be made. Old lines in the log stay as they are.
 - **The evidence.** A repair without an experiment of its own. Two script checks in bash and four in PowerShell fail without it. The scripted test week with 0.2.138 found the fault (experiment 343).
 
-Script checks: <1579 with 344, 345 and 354, on GitHub's Ubuntu in run 51933945942; count again with 350>.
+Script checks: <1595 with 355, on GitHub's Ubuntu in run 51938935646, the count of 355; count again with 350>.
 
 ## What else the release commit changes
 
-- **Done on this branch already:** `docs/limits.md` for 341, 344, 345 and 354, `docs/reference.md` for 345, rows 74, 87, 88, 94, 103, 105 and 107 of `dev/IMPROVEMENTS.md` as "waits for the version after 0.2.138", which become done with 0.2.139.
+- **Done on this branch already:** `docs/limits.md` for 341, 344, 345, 354 and 355, `docs/reference.md` for 345, rows 74, 87, 88, 94, 103, 105 and 107 of `dev/IMPROVEMENTS.md` as "waits for the version after 0.2.138", which become done with 0.2.139. Rows 102 and 109 stay "told, not repaired".
 - **Under `plugin/`, in no counted patch,** to be named in the release: the words on the nearest notes in `skills/notes-page/SKILL.md`, the comment on subagents in `hooks/lib/rules.sh`, row 107 in `hooks/lib/try.sh` and `hooks/win/try.ps1`, and the repair between 344 and 345 in `hooks/lib/note.sh` and `hooks/win/si.ps1`.
-- **`evals/data/results.json`:** E326, E341, E344, E345, E354 (and 329 and 332, which failed) and `<350>`. Then `evals/build.py` and the README's pictures, where matplotlib and fonttools are there.
+- **`evals/data/results.json`:** E326, E341, E344, E345, E354, E355 (and 329 and 332, which failed) and `<350>`. Then `evals/build.py` and the README's pictures, where matplotlib and fonttools are there.
 - **`dev/SCOREBOARD.md`:** 341, first words 53 of 60, with the 43 and 10 of 60 beside it.
-- **`dev/HANDOFF.md`, `dev/ROADMAP.md`, `evals/analysis/README.md`:** the lines that say "the next version" about 326, 341, 344, 345 and 354.
-- **Drafts** of the released experiments, `slow-checks`, `notes-page-nearest`, `worktree-agents`, `worktree-second`, `config-dir` and `front-matter`, move to `evals/analysis/experiments/` with their records. 347 was not run and stays a draft.
+- **`dev/HANDOFF.md`, `dev/ROADMAP.md`, `evals/analysis/README.md`:** the lines that say "the next version" about 326, 341, 344, 345, 354 and 355.
+- **Drafts** of the released experiments, `slow-checks`, `notes-page-nearest`, `worktree-agents`, `worktree-second`, `config-dir`, `front-matter` and `agents-said`, move to `evals/analysis/experiments/` with their records. 347 was not run and stays a draft.
