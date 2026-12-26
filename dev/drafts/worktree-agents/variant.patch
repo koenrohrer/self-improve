@@ -1,0 +1,155 @@
+diff --git a/plugin/hooks/lib/note.sh b/plugin/hooks/lib/note.sh
+index 43f70c1..b53b8e8 100644
+--- a/plugin/hooks/lib/note.sh
++++ b/plugin/hooks/lib/note.sh
+@@ -56,12 +56,26 @@ note_secret() {  # note_secret TEXT -> true when the secret guard would refuse i
+   return 0
+ }
+ unproven() { note_secret "$1" || [ $? = 2 ]; }      # for what is only shown: a secret, or the guard did not answer
++has_text() {  # has_text FILE: more in it than blanks and <!-- comments -->? Claude Code passes over a CLAUDE.md without, as if it were not there. A file that cannot be read counts as one with text
++  local l in=""
++  [ -r "$1" ] || return 0
++  while IFS= read -r l || [ -n "$l" ]; do
++    while :; do
++      if [ -n "$in" ]; then [[ $l == *'-->'* ]] || break; l="${l#*-->}"; in=""; fi
++      [[ $l == *[![:space:]]* ]] || break
++      l="${l#"${l%%[![:space:]]*}"}"; [[ $l == '<!--'* ]] || return 0
++      l="${l#<!--}"; in=1
++    done
++  done < "$1"
++  [ -n "$in" ]      # a comment without an end is text
++}
++
+ agents_md() {  # agents_md DIR, before the first CLAUDE.local.md there: with one, Claude Code no longer loads AGENTS.md by itself. AG = the lines that load it again, ABOVE = one in a folder further up
+   local d="$1" s re='"instructionFiles"[[:space:]]*:[[:space:]]*"([^"]*)"'
+   AG=(); ABOVE=""
+   while :; do
+     for s in CLAUDE.md .claude/CLAUDE.md CLAUDE.local.md; do      # one of these: it was not loaded before either. ~/.claude/CLAUDE.md does not count
+-      [ -f "$d/$s" ] && ! [ "$d/$s" -ef "$D/CLAUDE.md" ] && { AG=(); ABOVE=""; return 0; }
++      [ -f "$d/$s" ] && ! [ "$d/$s" -ef "$D/CLAUDE.md" ] && has_text "$d/$s" && { AG=(); ABOVE=""; return 0; }
+     done
+     for s in AGENTS.md .claude/AGENTS.md; do
+       [ -f "$d/$s" ] || continue
+@@ -264,8 +278,8 @@ mode_note() {
+   if [ ! -f "$f" ] && [ "$shown" != CLAUDE.local.md ]; then
+     note_head "$name"; cur=("${HEADING[@]}")
+   fi
+-  local AG=() ABOVE=""
+-  if [ ! -e "$f" ] && [ "$shown" = CLAUDE.local.md ]; then agents_md "${f%/*}"; [ "${#AG[@]}" -gt 0 ] && cur=("${AG[@]}" ""); fi
++  local AG=() ABOVE="" tree=""
++  if [ ! -e "$f" ] && [ "$shown" = CLAUDE.local.md ]; then main_root "${f%/*}"; [ "$R" = "${f%/*}" ] || tree="$R"; agents_md "${f%/*}"; [ "${#AG[@]}" -gt 0 ] && cur=("${AG[@]}" ""); fi
+   W=("${cur[@]}"); HNEW=(); hist_load; HMAX=$((HMAX + 1)); RNEW=()
+   [ -n "$topic" ] || with=""      # a repo's own notes are always loaded there
+   for line in "${new[@]}"; do
+@@ -309,6 +323,7 @@ mode_note() {
+   for line in "${said[@]}"; do echo "$line"; done
+   [ "${#AG[@]}" -gt 0 ] && echo "Say so in half a sentence: CLAUDE.local.md is new, and with one Claude Code no longer loads this repo's AGENTS.md by itself. Its first line, ${AG[*]}, loads it as before."
+   [ -n "$ABOVE" ] && echo "Say so in one sentence: this repo now has a CLAUDE.local.md, and with one Claude Code no longer loads $ABOVE here. In /config, Project instructions: claude-md-and-agents-md loads both."
++  [ -n "$tree" ] && echo "Say so in one sentence: this note is kept in this worktree and goes when the worktree is removed; a repo note saved in $tree itself stays."
+   [ -n "$otherwise" ] && echo "$otherwise"
+   for mv in "${MOVED_OUT[@]}"; do
+     echo "Moved: $mv.md -> ~/.claude/self-improve/notes/$mv.md. The notes that load in every session passed $LAYER_BUDGET characters, so this topic is now read only when a task is about it. Say so in one line of your reply and give this place, not the old one: a \`Saved:\` line printed earlier for $mv.md shows the old place, so where your reply repeats such a line, write it with the new place. A line \`pin: $mv\` in the settings keeps a topic loaded."
+diff --git a/plugin/hooks/lib/own.sh b/plugin/hooks/lib/own.sh
+index 708d634..c8184f7 100644
+--- a/plugin/hooks/lib/own.sh
++++ b/plugin/hooks/lib/own.sh
+@@ -371,7 +371,8 @@ mode_own_edit() {  # mode_own_edit SECONDS-GONE, the hook's JSON in INPUT: print
+         own_deny "not run. Ask mode is on. In Claude Code notes are changed with \"si.sh note\", without env, CLAUDECODE or CLAUDE_CODE_SESSION_ID in front, and not the way other apps save."; return 0
+       fi
+       [ -n "$sid" ] && own_record "$cmd" && { own_deny "$record"; return 0; }
+-      hook_dir; repo_root "$DIR"; files=("$RULES"/*.md "$COLD"/*.md "$DIR/CLAUDE.local.md"); [ "$R" -ef "$DIR" ] || files+=("$R/CLAUDE.local.md") ;;
++      hook_dir; repo_root "$DIR"; files=("$RULES"/*.md "$COLD"/*.md "$DIR/CLAUDE.local.md"); [ "$R" -ef "$DIR" ] || files+=("$R/CLAUDE.local.md")
++      f="$R"; main_root "$f"; [ "$R" = "$f" ] || files+=("$R/CLAUDE.local.md") ;;      # a worktree's repo notes lie in the main folder: mode_repo_notes
+     *) jfield file_path; files=("${V//\\\\//}")
+       shopt -s nocasematch; [[ -n $sid && $files == */.claude/projects/*/"$sid".jsonl ]]; i=$?; shopt -u nocasematch
+       [ "$i" = 0 ] && { own_deny "$record"; return 0; } ;;
+diff --git a/plugin/hooks/lib/switches.sh b/plugin/hooks/lib/switches.sh
+index 6d2c80e..e2bb487 100644
+--- a/plugin/hooks/lib/switches.sh
++++ b/plugin/hooks/lib/switches.sh
+@@ -32,6 +32,10 @@ mode_repo_notes() { # repo-notes [DIR]: may CLAUDE.local.md be written in this r
+     echo "CLAUDE.local.md: OK to write. This folder is not a git repository, so there is nothing to ignore; write the file in $dir."
+     return 0
+   fi
++  # A worktree inside the repo's main folder (.claude/worktrees/x) is thrown away with everything git ignores, and Claude Code loads the main folder's file there as well.
++  main_root "$top"
++  # Only where that file has text in it: a new one there would end the loading of the AGENTS.md files in the repo, in its other worktrees too.
++  if [[ $top == "$R"/* && ! -e $top/CLAUDE.local.md ]] && [ -r "$R/CLAUDE.local.md" ] && has_text "$R/CLAUDE.local.md"; then top="$R"; fi
+   if git -C "$top" ls-files --error-unmatch CLAUDE.local.md > /dev/null 2>&1; then
+     echo "CLAUDE.local.md: TRACKED. Git tracks this file in $top, so it is a repo file: do not write to it. Show the line and wait for the user's OK."
+     return 0
+diff --git a/plugin/hooks/si.sh b/plugin/hooks/si.sh
+index eba8e12..352f229 100644
+--- a/plugin/hooks/si.sh
++++ b/plugin/hooks/si.sh
+@@ -534,7 +534,7 @@ case "${1:-}" in
+   status)                          load status memory ;;
+   pause|resume)                    load switches note ;;
+   try-skill)                       load try try-commit stop note switches ;;
+-  repo-off|repo-on|repo-notes)     load switches ;;
++  repo-off|repo-on|repo-notes)     load switches note ;;
+   own-memory)                      load memory ;;
+   told)                            load told note ;;
+   team-update)                     load team stop ;;
+diff --git a/plugin/hooks/win/own.ps1 b/plugin/hooks/win/own.ps1
+index 1e9ec9e..10cd320 100644
+--- a/plugin/hooks/win/own.ps1
++++ b/plugin/hooks/win/own.ps1
+@@ -288,6 +288,7 @@ function Own-Edit([string]$json) {      # the reason to refuse the call in the h
+     if ($dir) {
+       $files += "$dir/CLAUDE.local.md"; $top = $dir.TrimEnd('/'); while ($top -and -not (Test-Path -LiteralPath "$top/.git")) { $k = $top.LastIndexOf('/'); $top = if ($k -gt 0) { $top.Substring(0, $k) } }
+       if ($top -and $top -ne $dir.TrimEnd('/')) { $files += "$top/CLAUDE.local.md" }
++      if ($top -and [IO.File]::Exists("$top/.git") -and [IO.File]::ReadAllText("$top/.git").Replace('\', '/') -match '^gitdir: (.+?)/\.git/worktrees/') { $files += "$($Matches[1])/CLAUDE.local.md" }      # a worktree's repo notes lie in the main folder: Get-RepoFile
+     }
+   } else {
+     $files = @((& $at $json 'file_path').Replace('\\', '/'))
+diff --git a/plugin/hooks/win/si.ps1 b/plugin/hooks/win/si.ps1
+index 015d891..656c8fc 100644
+--- a/plugin/hooks/win/si.ps1
++++ b/plugin/hooks/win/si.ps1
+@@ -137,6 +137,7 @@ function Test-Off([string]$sid, [string]$dir) {
+   if (Test-Paused $sid) { return @('saving is paused for this session', 'Saving is otherwise paused.') }
+   if (Off-Repo $dir) { return @('saving is switched off for this repo', 'Saving is otherwise off in this repo.') }
+ }
++function Main-Of([string]$top) { if ([IO.File]::Exists("$top/.git") -and [IO.File]::ReadAllText("$top/.git").Replace('\', '/') -match '^gitdir: (.+?)/\.git/worktrees/') { return $Matches[1] } }      # the main folder that a worktree belongs to
+ function Get-RepoFile([string]$dir) {      # the CLAUDE.local.md of this repo, which git is made to ignore; or a line that says why not
+   $git = @(Get-Command git -CommandType Application -ErrorAction SilentlyContinue)[0]
+   $top = $dir.TrimEnd('/'); $p = $dir; while ($p -and -not (Test-Path -LiteralPath "$p/.git")) { $p = [IO.Path]::GetDirectoryName($p) }
+@@ -147,6 +148,8 @@ function Get-RepoFile([string]$dir) {      # the CLAUDE.local.md of this repo, w
+     try {
+       $top = ([string](& $git -C $dir rev-parse --show-toplevel 2>$null)).TrimEnd('/')
+       if (-not $top) { return @{ no = 'Not saved: git gives no answer for this repository, so it cannot be checked whether it tracks CLAUDE.local.md.' } }
++      $main = Main-Of $top      # a worktree inside the repo's main folder goes away with all that git ignores: see mode_repo_notes in lib/switches.sh. Only where that file has text in it: a new one would end the loading of the repo's AGENTS.md files
++      if ($main -and -not [IO.File]::Exists("$top/CLAUDE.local.md") -and $top.StartsWith("$main/", [StringComparison]::OrdinalIgnoreCase) -and $(try { Has-Text "$main/CLAUDE.local.md" } catch { $false })) { $top = $main }
+       if (& $git -C $top ls-files CLAUDE.local.md 2>$null) { return @{ no = "Not saved: git tracks CLAUDE.local.md in this repo, so it is the team's file. Show the user the line and wait for their OK before writing it there." } }
+       [void](& $git -C $top check-ignore -q CLAUDE.local.md 2>$null)
+       if ($LASTEXITCODE -ne 0) {
+@@ -162,10 +165,11 @@ function Get-RepoFile([string]$dir) {      # the CLAUDE.local.md of this repo, w
+   return @{ file = "$top/CLAUDE.local.md" }
+ }
+ 
++function Has-Text([string]$f) { return [regex]::Replace([IO.File]::ReadAllText($f), '(?s)\A\s*(<!--.*?-->\s*)+', '') -match '\S' }      # more than blanks and comments (has_text in lib/note.sh)
+ function Get-AgentsMd([string]$dir) {      # before the first CLAUDE.local.md in DIR: with one, Claude Code no longer loads AGENTS.md by itself (agents_md in lib/note.sh). The lines that load it again, and one in a folder further up
+   $ag = @(); $above = ''; $mine = Norm (Real "$H/.claude/CLAUDE.md"); $d = $dir
+   while ($d) {
+-    foreach ($s in 'CLAUDE.md', '.claude/CLAUDE.md', 'CLAUDE.local.md') { if ([IO.File]::Exists("$d/$s") -and (Norm (Real "$d/$s")) -cne $mine) { return @{ lines = @(); above = '' } } }      # one of these: it was not loaded before either
++    foreach ($s in 'CLAUDE.md', '.claude/CLAUDE.md', 'CLAUDE.local.md') { if ([IO.File]::Exists("$d/$s") -and (Norm (Real "$d/$s")) -cne $mine -and $(try { Has-Text "$d/$s" } catch { $true })) { return @{ lines = @(); above = '' } } }      # one of these: it was not loaded before either
+     foreach ($s in 'AGENTS.md', '.claude/AGENTS.md') { if ([IO.File]::Exists("$d/$s")) { if ($d -ceq $dir) { $ag += "@$s" } elseif (-not $above) { $above = "$d/$s" } } }
+     $k = $d.LastIndexOf('/'); $d = if ($k -gt 0) { $d.Substring(0, $k) }
+   }
+@@ -313,6 +317,7 @@ function Invoke-Note {
+     }
+     if (-not [IO.File]::Exists($t.file) -and -not $t.repo) { $n.lines = Heading $t.name }
+     $ag = if ($t.repo -and -not (Test-Path -LiteralPath $t.file)) { Get-AgentsMd ($t.file -creplace '/[^/]*\z', '') } else { @{ lines = @(); above = '' } }
++    $tree = if ($t.repo -and -not (Test-Path -LiteralPath $t.file)) { Main-Of ($t.file -creplace '/[^/]*\z', '') }
+     if ($ag.lines.Count) { $n.lines = @($ag.lines) + '' }
+     $said = @(); $logged = @(); $ops = @(); $from = if ($o.from) { " (from $($o.from))" } else { '' }
+     foreach ($l in $new) {
+@@ -332,6 +337,7 @@ function Invoke-Note {
+   $said
+   if ($ag.lines.Count) { "Say so in half a sentence: CLAUDE.local.md is new, and with one Claude Code no longer loads this repo's AGENTS.md by itself. Its first line, $($ag.lines -join ' '), loads it as before." }
+   if ($ag.above) { "Say so in one sentence: this repo now has a CLAUDE.local.md, and with one Claude Code no longer loads $($ag.above) here. In /config, Project instructions: claude-md-and-agents-md loads both." }
++  if ($tree) { "Say so in one sentence: this note is kept in this worktree and goes when the worktree is removed; a repo note saved in $tree itself stays." }
+   if ($off) { $off[1] }
+   $all = @($n.lines | Where-Object { Test-Fact $_ })
+   if ($all.Count -gt [int]$cap) { "Note for your reply: $($t.shown) now holds $($all.Count) notes, over the cap of $cap. Say so in the Saved line and mention the notes check." }
