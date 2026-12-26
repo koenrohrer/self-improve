@@ -71,7 +71,7 @@ class World:
         self.t = Path(tempfile.mkdtemp(prefix="qp-")).resolve(); self.h = self.t / "home"; self.d = self.t / top / name; self.d.mkdir(parents=True); (self.h / ".claude/self-improve").mkdir(parents=True); (self.h / ".claude/rules").mkdir()
         (self.h / ".claude/self-improve/settings.md").write_bytes(b"mode: ask\n"); (self.d / "sub d").mkdir(); (self.d / "sub d/a.txt").write_bytes(b"one\n"); (self.d / "app.txt").write_bytes(b"b 1 2 3\na 5\n"); self.f = self.d / "CLAUDE.local.md"; self.f.write_bytes(LINE.encode())
         keep = {k: v for k, v in os.environ.items() if k.upper() not in ("HOME", "PSMODULEPATH") and not k.startswith(("CLAUDE", "SELF_IMPROVE"))}      # as dev/test_windows.py does: with a short list of them PowerShell 5.1 never came to an end
-        self.e = {**keep, "HOME": str(self.h), "USERPROFILE": str(self.h), "LANG": "en_US.UTF-8", "LOCALAPPDATA": str(self.h), "APPDATA": str(self.h), "GIT_CONFIG_NOSYSTEM": "1", "POWERSHELL_TELEMETRY_OPTOUT": "1", "PSModuleAnalysisCachePath": str(Path(tempfile.gettempdir()) / "qp-modules")}      # one list of modules for all: PowerShell needs long to make it in each new home
+        self.e = {**keep, "HOME": str(self.h), "USERPROFILE": str(self.h), "LANG": "en_US.UTF-8", "GIT_CONFIG_NOSYSTEM": "1", "POWERSHELL_TELEMETRY_OPTOUT": "1", "PSModuleAnalysisCachePath": str(Path(tempfile.gettempdir()) / "qp-modules")}      # one list of modules for all: PowerShell needs long to make it in each new home
         subprocess.run(["git", "init", "-q"], cwd=self.d, env=self.e, capture_output=True)
 
 def ask(way, plugin, w, cmd):
