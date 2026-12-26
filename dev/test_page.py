@@ -756,6 +756,7 @@ def _():
     os.utime(path, (old, old)); p.settings(page_refresh="off"); f.write_text(f.read_text() + you("A rule added while refresh is off") + "\n")
     p.run("page-refresh", stdin=hook)
     pg = B.open(path); ok("refresh: with page_refresh off the page stays as it was", "while refresh is off" not in pg.inner_text("body"), ""); pg.context.close()
+    pg = B.open(p.build()); t = pg.text_content("body"); ok("refresh: the page says when it is not rebuilt by itself", "keeps itself current" not in t and "Not with page_refresh: off" in t, ""); pg.context.close()
     p.settings(); other = p.tmp / "work" / "second"; other.mkdir(parents=True); p.repo_notes([you("A rule of the second repo")], other)
     p.run("page-refresh", stdin=json.dumps({"session_id": "s2", "cwd": str(other), "hook_event_name": "Stop"}))
     pg = B.open(path); t = pg.inner_text("body")
