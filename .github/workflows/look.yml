@@ -1,0 +1,45 @@
+name: trial of run-356      # not counted, and not for main
+on:
+  push:
+    branches: ["koen/project-thread-qgrafo"]
+    paths: [".github/workflows/look.yml"]
+permissions: {contents: read}
+env: {PYTHONUTF8: "1", BASE: "ecc9705d", CHANGE: "bee62c3b", S: "dev/drafts/lock-left/sweep.py"}
+jobs:
+  sweep:      # conditions 1 to 3; Windows is told, not judged
+    strategy: {fail-fast: false, matrix: {include: [{os: ubuntu-26.04, py: python3, to: 100}, {os: macos-15, py: python3, to: 100}, {os: windows-2025, py: python, to: 800}]}}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    defaults: {run: {shell: bash}}
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
+      - run: git diff --exit-code "$CHANGE" HEAD -- plugin dev/test_si.py "$S" && git worktree add -q --detach ../base "$BASE" && npm install -g @anthropic-ai/claude-code@2.1.358 && claude --version
+      - run: for v in ../base .; do echo "== $v"; ${{ matrix.py }} "$S" $v/plugin 60 ${{ matrix.to }} 4; done
+  rival:      # condition 4: no lock of another program is taken away, by any command that gives the lock back
+    strategy: {fail-fast: false, matrix: {include: [{os: ubuntu-26.04}, {os: macos-15}]}}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
+      - run: |
+          git diff --exit-code "$CHANGE" HEAD -- plugin dev/drafts/lock-left/rival.py && git worktree add -q --detach ../base "$BASE"; bad=0
+          for w in page-refresh "page-refresh group" note "note group" undo checked sync; do python3 dev/drafts/lock-left/rival.py plugin 200 $w || bad=1; done
+          echo "== without the change, told"; for w in page-refresh note undo checked sync; do python3 dev/drafts/lock-left/rival.py ../base/plugin 30 $w || true; done; exit $bad
+  without:      # condition 5: the checks have to fail without the change
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
+      - run: |
+          git checkout -q "$BASE" -- plugin; python3 dev/check.py --si > out.txt 2>&1 || true; grep -A1 "^ *FAIL" out.txt; tail -3 out.txt
+          [ "$(grep "FAIL" out.txt | sort -u | wc -l)" = 2 ] && grep -q "FAIL.*its own lock is given back" out.txt && grep -q "FAIL.*note, ended while it gives its lock back" out.txt
+  aim:      # only in the trial: the version before (3296fdc5) lost a rival's lock now and then on this system; how often, and this one?
+    strategy: {fail-fast: false, matrix: {part: [1, 2, 3]}}
+    runs-on: ubuntu-26.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
+      - run: git worktree add -q --detach ../old 3296fdc587390fb7e19c3ef2c466b9b0cb3654d0; for i in 1 2; do for v in ../old .; do for w in "page-refresh group" "note group" "undo group" "checked group"; do echo "$v $(python3 dev/drafts/lock-left/rival.py $v/plugin 200 $w || true)"; done; done; done
