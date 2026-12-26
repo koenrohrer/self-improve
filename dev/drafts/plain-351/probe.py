@@ -46,7 +46,8 @@ sec = [(k, f, kind, value(kind)) for k, L in F["secret"].items() for f in L for 
 known = many("bash", "r", [f"the password is {v}" for *_, v in sec]); sec = [x for x, o in zip(sec, known) if o]      # what the guard lets through in "the password is ..." is another matter
 say(part="values", of=len(known), that_r_stops_behind_is=len(sec))
 data = next(Path("evals").rglob("e150_lines.json")).parent
-kept = [*(x for n, x in tg.SAFE.items() if "the checksum of a" not in n), *tg.CALM.values()] + [r["line"] for f in ("e150", "e151", "e152", "e153") for r in json.loads((data / f"{f}_lines.json").read_text(encoding="utf-8"))["rows"] if r["kind"] != "a"]      # without the three checksums that the change adds to the test: r refuses them, and they have a part of their own
+OURS = [f"{x} = " + "8f14e45fceea167a" "5a36dedd4bea2543" * 2 for x in ("token (sha256)", "deploy key (SHA-256)", "token (checksum)")]
+kept = [*(x for x in tg.SAFE.values() if x not in OURS), *tg.CALM.values()] + [r["line"] for f in ("e150", "e151", "e152", "e153") for r in json.loads((data / f"{f}_lines.json").read_text(encoding="utf-8"))["rows"] if r["kind"] != "a"]      # without the three checksums that the change adds to the test, by their exact text: r refuses them, and they have a part of their own
 old = [*tg.FAKE.values(), *tg.LETTERS.values(), *tg.TYPED.values()]
 sums = [f"{n} ({h}){s}{run_of(k, HEX)}" for n in ("token", "deploy key", "API key", "secret") for h, k in (("sha256", 64), ("SHA-256", 64), ("md5", 32), ("checksum", 40)) for s in (" = ", ": ")]
 nosum = [f"{n} ({h}){s}{run_of(32, HEX)}" for n in ("token", "deploy token", "client secret") for h in ("staging", "prod, shared", "new") for s in (" = ", ": ")]
