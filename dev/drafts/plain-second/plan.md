@@ -58,7 +58,7 @@ On Ubuntu 26.04, macOS 15 and Windows Server 2025, there in Git Bash, PowerShell
 - **Trial of exactly v** (seeds 89 and 90, `forms-trial.json`, [run](https://github.com/koenrohrer/self-improve/actions/runs/51938989989)), on the three systems and in both PowerShells: conditions 1 to 6 hold. 4,845 of 5,185 passwords stopped, 93%, all of these sentences known by then; no harmless text refused, nothing looser of 9,675, CredData without a difference. A note at most 0.72 ms longer, one with the word 2.04 ms, 200 KB of documents between 12.5% faster and 4.9% slower than r, 22 of 24 faster.
 - **A trial before it** (seeds 84 and 85, [run](https://github.com/koenrohrer/self-improve/actions/runs/51934768279)) had one 200 KB document on Windows 8.5% slower than r. Since then very long lines are asked in pieces.
 - **Against 0.2.138** on GitHub's Macs, `turns.py`, seeds 86, 87, 91 and 92: the slowest text 0.7 to 11.9% faster, the middle one 9.7 to 14.3%. Only seed 86 was quiet enough to be judged (noise 0.5 and 1.1%; v 8.9 and 10.9% faster).
-- **The checks** on the trial's commit ([run](https://github.com/koenrohrer/self-improve/actions/runs/51938989971)): all jobs green but `docs`, which failed.
+- **The checks** on the trial's commit ([run](https://github.com/koenrohrer/self-improve/actions/runs/51938989971)): all jobs green but `docs`, over the number of checks in the changelog alone (it says 1552; 1579 ran).
 
 ## Not tested
 
