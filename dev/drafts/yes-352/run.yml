@@ -12,7 +12,7 @@
         run: |
           mkdir ../r ../v
           git archive -o ../r.tar 111f07cb plugin
-          git archive -o ../v.tar bd284a6d plugin
+          git archive -o ../v.tar 520fb074 plugin
           tar -xf ../r.tar -C ../r
           tar -xf ../v.tar -C ../v
           test -f ../r/plugin/hooks/si.sh -a -f ../v/plugin/hooks/si.sh

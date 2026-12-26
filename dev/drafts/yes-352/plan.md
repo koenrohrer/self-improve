@@ -22,7 +22,7 @@ By agents that had not seen the code, its lists or each other's sentences: a yes
 
 ## Arms and seeds
 
-r: `111f07cb`, the next version without this change. v: `bd284a6d`, the same with it.
+r: `111f07cb`, the next version without this change. v: `520fb074`, the same with it.
 
 Count seeds **9521, 9522 and 9523**. Trials take 1 to 99.
 
@@ -49,7 +49,9 @@ On Ubuntu 26.04, macOS 15 and Windows Server 2025, there in Git Bash, PowerShell
 - **Time** on Linux: a request 0.2 to 0.4 ms, keeping a skill about 50 ms, undo about 43 ms.
 - **First trial** on GitHub, seeds 81 to 83, `forms-trial3.json`, with `feb05084`: 1 to 6 held in every shell: 15 of 1,140 skills kept without a yes, 435 of 450 yeses heard, all 90 when shown again, 0 of 630 notes back unasked, 390 of 450 wishes and all 90 yeses to the offer heard, 0 of 63 foreign page edits applied and all 54 of the user's own, 0 of 938 other cases decided otherwise. **7 did not hold:** keeping a skill took 108 to 127 ms more on the Mac (limit 100) and 677 to 724 ms in Git Bash (limit 300), undo 441 to 469 ms there.
 - **The repair:** most of that time went into starting `sed` and `tr` for texts of a few words. A text of up to 600 characters is now made plain in bash itself: 3,600 made-up and awkward texts gave the same words both ways. Keeping a skill starts 10 more programs than r now, not 35, undo 9, not 19. The probe times one case more, a skill shown at the end of a long session; the old case stays, with its limit.
-- **Second trial** on GitHub, seeds 84 to 86: TRIAL2
+- **Second trial** on GitHub, seeds 84 to 86, with `bd284a6d`: the same numbers in 1 to 6. **7 did not hold in one place:** keeping a skill in a long session took 114 ms more in one of three Mac runs (90 and 95 in the others; limit 100), and 299 ms in Git Bash (limit 300). A new script check failed on Windows, because it handed its texts over as arguments; it reads them from stdin now.
+- **The second repair:** of a long session, a reply's text is taken out of its row only when it stands before the last message, and a message is compared with what the app sends only when it begins like that (40,000 made-up beginnings: no difference, also in bash 3.2). About a third less on Linux, and the same decisions.
+- **Third trial** on GitHub, seeds 87 to 89: TRIAL3
 
 ## Not tested
 
