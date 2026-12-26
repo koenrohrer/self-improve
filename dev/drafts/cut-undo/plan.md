@@ -35,7 +35,7 @@
 
 - **The form of this plan, on GitHub's machines,** run 52009576580, seed 36495, on `a16e4c12`: 11 of 12 jobs passed: the probe in bash on macOS and Linux, in PowerShell 5.1 and 7 on Windows and in 7 on Linux, and all six script checks. In each PowerShell on Windows 12 undos were stopped between two files, and 12 and 14 left a half on the disk; the next undo finished each. One line took 1.03 to 1.07 times as long, 60 lines 0.75 to 0.86 times. The job with Git Bash broke off by a fault of the probe: a child of the killed program still had the folder open while the probe cleared it. That is repaired, and the probe draws more plain undos in PowerShell, since exactly the 3 asked for were seen there.
 
-TRIAL364F: Git Bash, and PowerShell once more, with the repaired probe.
+- **Git Bash, and PowerShell 7 once more, with the repaired probe,** run 52014097038, seeds 36496 and 36497: all five jobs passed. In Git Bash 16 and 14 of 48 stops over three topics left a half on the disk, and the next command finished each; condition 7 held with files another program really held open. One line took 1.03 to 1.06 times as long, 60 lines 0.69 to 0.92 times. Two of the five jobs undid only 27 and 30 lines in their random series, where 20 are asked for, so the count runs 16 series in place of 12 on Windows and in PowerShell.
 
 ## The count
 

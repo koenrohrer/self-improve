@@ -16,7 +16,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 ARMS = dict(zip("bv", (Path(x).resolve() for x in sys.argv[1:3]))); SEED = int(os.environ.get("SEED", "1")); NT = os.name == "nt"; PS = os.environ.get("SHELL_ONLY", "")
 BASH = os.environ.get("TEST_BASH", r"C:\Program Files\Git\bin\bash.exe" if NT else "/bin/bash"); WORKERS = max(2, os.cpu_count() or 2); SMALL = NT or PS
-SERIES = int(os.environ.get("SERIES", "12" if SMALL else "12")); STEPS = int(os.environ.get("STEPS", "14")); KILLS = int(os.environ.get("KILLS", "36" if SMALL else "72")); PAIRS = int(os.environ.get("PAIRS", "12" if SMALL else "30"))
+SERIES = int(os.environ.get("SERIES", "16" if SMALL else "12")); STEPS = int(os.environ.get("STEPS", "14")); KILLS = int(os.environ.get("KILLS", "36" if SMALL else "72")); PAIRS = int(os.environ.get("PAIRS", "12" if SMALL else "30"))
 top = Path(tempfile.mkdtemp(prefix="cut ")).resolve(); wrong = []; MARK = "<!-- managed by self-improve -->"
 def hold(what, good, told=""):
     print(("ok   " if good else "FAIL ") + f"{what} | {str(told)[:1500]}", flush=True); good or wrong.append(what)
