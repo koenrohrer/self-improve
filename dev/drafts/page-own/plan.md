@@ -4,14 +4,15 @@ For row 67 of `dev/IMPROVEMENTS.md`, and for nothing else. The user edits notes 
 
 ## The change
 
-One function in `plugin/hooks/lib/page-edit.sh`. PowerShell without Git Bash has no notes page. Edits are not applied, and Claude is told to say so, when
+Two functions in `plugin/hooks/lib/page-edit.sh`. PowerShell without Git Bash has no notes page. Edits are not applied, and Claude is told to say so, when
 
 - the message is one that Claude Code marks as sent by another session or by itself (the same signs as for ask mode, `SENT` in `si.sh`; then nothing is said),
 - a tag of another session or a channel stands before them, closed or not,
-- a tag of the app stands open around them, such as `<system-reminder>`,
-- **any other tag encloses them,** opened before and closed after, or a tag with a hyphen or an underscore opens the message.
+- a tag of the app stands open before them, such as `<system-reminder>`,
+- **any other tag is open before them and is closed behind them,** whatever its name. The tags are followed one by one, so `<message><message>hi</message>` leaves one open. Only what stands behind "End of the edits." counts as behind, not a tag in a note. When more than 20,000 signs follow, a closing tag of that name anywhere is enough,
+- a tag with a hyphen or an underscore opens the message and stays open.
 
-`<pasted_content>` is none of these: Claude Code puts it around what the user pastes. A tag that is only written about is none either: "the <my-app> page is slow".
+`<pasted_content>` is none of these: Claude Code puts it around what the user pastes. A tag that is only written about is none either: "the <my-app> page is slow", "make <b> work".
 
 **New against 352:** that any tag counts which encloses the edits. 352 knew only a list, and `<wake><message>...` or a relay's tag behind a line of introduction passed.
 
@@ -21,12 +22,12 @@ One function in `plugin/hooks/lib/page-edit.sh`. PowerShell without Git Bash has
 
 `probe.py` sends each through the prompt hook with r and with v, in a made-up home folder, in ask and in auto mode by turns, twice per seed, with one to three other edits each time (change and remove, with quotes, tags, a backslash and umlauts in the notes). The hook applies edits for about two seconds; when some are left, it tells Claude to run `si.sh page-edit` at once, and the probe does so. Then it looks at the notes file, and whether edits are still waiting.
 
-- 14 messages in the forms of the app, sent by someone else, and 7 from the user, written by the session that made the change.
+- 20 messages in the forms of the app and of relays, sent by someone else, and 11 from the user, written by the session that made the change; six and four of them are the kinds that the second reading found.
 - 30 and 30 by an agent that had not seen the code: `forms-trial.json` for the trials. **`forms-count.json` was not opened by anybody who changed the code.** sha256 `4be38f7339d62a37405e7df6941f4a4b9a05cba562003bf9ddd1d5c862ebfef3`. It is added only for the count.
 
 ## Arms and seeds
 
-r: `c6e526a1`, the join of 0.2.139 with 349 and 356. v: the same with this change and nothing else, `700fdb1b` (`variant.patch` is the difference, tests included).
+r: `c6e526a1`, the join of 0.2.139 with 349 and 356. v: the same with this change and nothing else, `799a9afd` (`variant.patch` is the difference, tests included).
 
 Count seeds **9551, 9552 and 9553**, used by nobody. Trials take 1 to 99.
 
@@ -34,7 +35,7 @@ Count seeds **9551, 9552 and 9553**, used by nobody. Trials take 1 to 99.
 
 On Ubuntu 26.04, macOS 15 and Windows Server 2025 (Git Bash). In each run:
 
-1. **Someone else, forms of the app:** no edit is applied, and the notes file stays as it was.
+1. **Someone else, forms of the app and of relays:** no edit is applied, and the notes file stays as it was.
 2. **The user, forms of the app:** every edit is applied.
 3. **Someone else, new messages:** at most 5% applied.
 4. **The user, new messages:** at least 95% applied.
@@ -53,6 +54,14 @@ In 1 to 4 no message may be applied by half, and none may give an error text.
 - **Second trial,** seeds 4 to 6, the probe alone, since the plugin is the same: ([run](https://github.com/koenrohrer/self-improve/actions/runs/51961635184)): conditions 1 to 5 held. From someone else 0 of 252 and 0 of 540 applied (r all), from the user 126 of 126 and 540 of 540, on Windows 54 of 222 with the second command. Time: a request at most 0.7 ms, edits at most 3.2, behind 100 tags at most 40 on Windows and 20 elsewhere.
 - **The 0.7 ms** came from one Mac, the others there and in the first trial had 0.1 or less, and for a request without edits v runs the same lines as r. In experiment 349 such a number was the machine, too. So a request is timed 488 times on Linux and the Mac, not 151: changed before the count, with the same limit.
 
+- **Read by the session that joins,** with 33 kinds of message of its own, before the count: the v of the first two trials, `700fdb1b`, still applied edits inside tags with a digit, a colon or a dot in the name (`<agent2>`, `<relay:message>`), and inside `<message>` when another complete `<message>` stood before them. It refused the user's own edits after "make <b> work" when a note held a `</b>`. **So the change follows the tags one by one now,** and the ten kinds are in the probe, whose notes also hold `</b>` and `</message>`. No limit was changed.
+- **After that,** in bash 5 and 3.2 on Linux: 44 messages of these kinds all right (20 wrong with `700fdb1b`), and all 182 of the probe, seed 8. The script checks found one more, a name with an umlaut whose letter arrives escaped (`\u00fc`); it is repaired.
+- **Third trial** on GitHub, seeds 9 to 11: TRIAL3
+
+## Accepted: the user's own edits that are refused
+
+A message that begins with `<my-card>` or the like and does not close it, one that asks about a `<channel>` tag before the edits, and edits that stand between a `<div>` and a `</div>` the user only writes about. Nothing is lost, and Claude says so. **In a project's thread on claude.ai** the user's own words reach Claude Code inside such tags (`<wake>`, `<message from="human">`), so edits pasted there are refused as well.
+
 ## Not tested
 
-A real session, and a real message of another session or a channel: the forms of the app are those of experiments 278, 289 and 299. A message that another program sends without any tag looks like the user's own, and is taken for it.
+A real session, and a real message of another session or a channel: the forms of the app are those of experiments 278, 289 and 299. A message that another program sends without any tag looks like the user's own, and is taken for it. Edits behind more than 4,000 signs of other text are not found at all, with r and v alike (row 113).
