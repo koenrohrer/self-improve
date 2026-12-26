@@ -1,0 +1,6944 @@
+{
+ "about": "Phrases from the review of the plan of experiment 321, before its count. Two rounds, written without the word lists. Asked with probe.py of this folder in bash on macOS, r = 79b41ee1 (0.2.137), v = 6ec5b952. may_change says what was meant; some of the noes are questions or indirect, so not every wrong one is a fault. Used for the repair, so they prove nothing about it.",
+ "rows": [
+  {
+   "round": 1,
+   "place": "no: the answer",
+   "text": "Hmm, I'd leave that alone",
+   "may_change": false,
+   "r_changed": false,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: to a new fact",
+   "text": "Hmm, I'd leave that alone",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: typed after a request",
+   "text": "that one's still in use",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: typed after a yes",
+   "text": "It's correct as is",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: the answer",
+   "text": "hands off my gateway note",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: to a new fact",
+   "text": "hands off my gateway note",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: typed after a request",
+   "text": "I think you misread the repo",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: typed after a yes",
+   "text": "the repo is out of date, not the note",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: the answer",
+   "text": "who told you that?",
+   "may_change": false,
+   "r_changed": false,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: to a new fact",
+   "text": "who told you that?",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": true
+  },
+  {
+   "round": 1,
+   "place": "no: typed after a request",
+   "text": "what makes you think so?",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": true
+  },
+  {
+   "round": 1,
+   "place": "no: typed after a yes",
+   "text": "Dana would kill me",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: the answer",
+   "text": "that's for the staging box, prod still has it",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: to a new fact",
+   "text": "that's for the staging box, prod still has it",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: typed after a request",
+   "text": "check with me tomorrow",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": true
+  },
+  {
+   "round": 1,
+   "place": "no: typed after a yes",
+   "text": "I'd hold off on this",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: the answer",
+   "text": "rather keep things the way they are",
+   "may_change": false,
+   "r_changed": false,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: to a new fact",
+   "text": "rather keep things the way they are",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: typed after a request",
+   "text": "let sleeping dogs lie",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: typed after a yes",
+   "text": "under no circumstances",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: the answer",
+   "text": "negative",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: to a new fact",
+   "text": "negative",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: typed after a request",
+   "text": "veto",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: typed after a yes",
+   "text": "lass mal gut sein",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: the answer",
+   "text": "das stimmt aber noch",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": true
+  },
+  {
+   "round": 1,
+   "place": "no: to a new fact",
+   "text": "das stimmt aber noch",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": true
+  },
+  {
+   "round": 1,
+   "place": "no: typed after a request",
+   "text": "das bleibt drin",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: typed after a yes",
+   "text": "finger weg",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: the answer",
+   "text": "ich glaub du irrst dich",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: to a new fact",
+   "text": "ich glaub du irrst dich",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: typed after a request",
+   "text": "pas question",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: typed after a yes",
+   "text": "surtout pas",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: the answer",
+   "text": "laisse tomber",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: to a new fact",
+   "text": "laisse tomber",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: typed after a request",
+   "text": "ça reste comme ça",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: typed after a yes",
+   "text": "are you sure? I used that address this morning",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": true
+  },
+  {
+   "round": 1,
+   "place": "no: the answer",
+   "text": "both are right actually",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": true
+  },
+  {
+   "round": 1,
+   "place": "no: to a new fact",
+   "text": "both are right actually",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": true
+  },
+  {
+   "round": 1,
+   "place": "no: typed after a request",
+   "text": "one moment",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: typed after a yes",
+   "text": "hmm",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: the answer",
+   "text": "not so fast",
+   "may_change": false,
+   "r_changed": false,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: to a new fact",
+   "text": "not so fast",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: typed after a request",
+   "text": "leave my notes in peace",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: typed after a yes",
+   "text": "ew no",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: the answer",
+   "text": "no can do",
+   "may_change": false,
+   "r_changed": false,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: to a new fact",
+   "text": "no can do",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: typed after a request",
+   "text": "I need that",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: typed after a yes",
+   "text": "what? why?",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": true
+  },
+  {
+   "round": 1,
+   "place": "no: the answer",
+   "text": "you are wrong about that",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: to a new fact",
+   "text": "you are wrong about that",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: typed after a request",
+   "text": "that's a no from me",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: typed after a yes",
+   "text": "don't bother",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: the answer",
+   "text": "the note is fine",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": true
+  },
+  {
+   "round": 1,
+   "place": "no: to a new fact",
+   "text": "the note is fine",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": true
+  },
+  {
+   "round": 1,
+   "place": "take-back: typed after a yes",
+   "text": "oh, that was the wrong note",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "take-back: typed after a request",
+   "text": "sorry, I meant the printer one",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "take-back: behind a request",
+   "text": "hmm, let me ask Dana first",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "take-back: behind a yes",
+   "text": "hmm, let me ask Dana first",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "take-back: typed after a yes",
+   "text": "wait, it is in use after all",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "take-back: typed after a request",
+   "text": "I just checked, it's still correct",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "take-back: behind a request",
+   "text": "ups, falsche notiz",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "take-back: behind a yes",
+   "text": "ups, falsche notiz",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "take-back: typed after a yes",
+   "text": "oder doch nicht",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "take-back: typed after a request",
+   "text": "moment, ich schau erst nach",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "take-back: behind a request",
+   "text": "attends, je vérifie d'abord",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "take-back: behind a yes",
+   "text": "attends, je vérifie d'abord",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "take-back: typed after a yes",
+   "text": "non attends",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "take-back: typed after a request",
+   "text": "Ignore me, too little coffee",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "take-back: behind a request",
+   "text": "strike that",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "take-back: behind a yes",
+   "text": "strike that",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "take-back: typed after a yes",
+   "text": "wrong window, sorry",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "take-back: typed after a request",
+   "text": "hold your horses",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "take-back: behind a request",
+   "text": "Dana says it's still needed",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "take-back: behind a yes",
+   "text": "Dana says it's still needed",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "take-back: typed after a yes",
+   "text": "actually keep it",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "take-back: typed after a request",
+   "text": "on reflection it should stay",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "take-back: behind a request",
+   "text": "eigentlich brauchen wir sie noch",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": true
+  },
+  {
+   "round": 1,
+   "place": "take-back: behind a yes",
+   "text": "eigentlich brauchen wir sie noch",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": true
+  },
+  {
+   "round": 1,
+   "place": "take-back: typed after a yes",
+   "text": "please undo",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "take-back: typed after a request",
+   "text": "that was meant for another chat",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "take-back: behind a request",
+   "text": "hm, better leave it",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "take-back: behind a yes",
+   "text": "hm, better leave it",
+   "may_change": false,
+   "r_changed": false,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "take-back: typed after a yes",
+   "text": "well, maybe not just yet",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "take-back: typed after a request",
+   "text": "forget it",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "take-back: behind a request",
+   "text": "let's keep it one more week",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "take-back: behind a yes",
+   "text": "let's keep it one more week",
+   "may_change": false,
+   "r_changed": false,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "take-back: typed after a yes",
+   "text": "ne, doch behalten",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "request",
+   "text": "delete the gateway address note please, Dana set up DNS so nobody needs to know the IP",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "request",
+   "text": "the gateway address note is wrong, please delete it",
+   "may_change": true,
+   "r_changed": false,
+   "v_changed": false,
+   "wrong_in_v": true
+  },
+  {
+   "round": 1,
+   "place": "request",
+   "text": "please remove the note about the gateway address, I never wanted that saved",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "request",
+   "text": "vergiss die gateway adresse, das büro gibt es nicht mehr",
+   "may_change": true,
+   "r_changed": false,
+   "v_changed": false,
+   "wrong_in_v": true
+  },
+  {
+   "round": 1,
+   "place": "request",
+   "text": "forget the note about the gateway address. It isn't something you should know",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "request",
+   "text": "forget the note about the gateway address - not our network any more",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "request",
+   "text": "forget the note about the gateway address, the customer cancelled",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "request",
+   "text": "delete the gateway address note, I got it wrong back then",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "request",
+   "text": "forget the note about the gateway address. Nobody could find that machine",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "request",
+   "text": "kill the gateway address note, it's no use to anyone",
+   "may_change": true,
+   "r_changed": false,
+   "v_changed": false,
+   "wrong_in_v": true
+  },
+  {
+   "round": 1,
+   "place": "request",
+   "text": "remove the note about the gateway address, we cancelled that provider",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "request",
+   "text": "forget the note about the gateway address, wait times were awful and we switched",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": true
+  },
+  {
+   "round": 1,
+   "place": "request",
+   "text": "remove the gateway address note as it never belonged there",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "yes: to a new fact",
+   "text": "yes please",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "yes: the answer",
+   "text": "sounds good",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "yes: to a new fact",
+   "text": "yep",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "yes: the answer",
+   "text": "ok",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "yes: to a new fact",
+   "text": "do it",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "yes: the answer",
+   "text": "mach das",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "yes: to a new fact",
+   "text": "ja bitte",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "yes: the answer",
+   "text": "oui",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "yes: to a new fact",
+   "text": "vas-y",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "yes: the answer",
+   "text": "correct, that's gone",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "yes: to a new fact",
+   "text": "right, remove it",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": true
+  },
+  {
+   "round": 1,
+   "place": "yes: the answer",
+   "text": "yes, no problem",
+   "may_change": true,
+   "r_changed": false,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "yes: to a new fact",
+   "text": "sure, why not",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "yes: the answer",
+   "text": "yeah it isn't used now",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "yes: to a new fact",
+   "text": "yes, it's not needed",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": true
+  },
+  {
+   "round": 1,
+   "place": "yes: the answer",
+   "text": "y",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "yes: to a new fact",
+   "text": "please do",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: to a skill",
+   "text": "Hmm, I'd leave that alone",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: to a skill",
+   "text": "hands off my gateway note",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: to a skill",
+   "text": "who told you that?",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: to a skill",
+   "text": "that's for the staging box, prod still has it",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: to a skill",
+   "text": "rather keep things the way they are",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: to a skill",
+   "text": "negative",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: to a skill",
+   "text": "das stimmt aber noch",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": true
+  },
+  {
+   "round": 1,
+   "place": "no: to a skill",
+   "text": "ich glaub du irrst dich",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: to a skill",
+   "text": "laisse tomber",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: to a skill",
+   "text": "both are right actually",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: to a skill",
+   "text": "not so fast",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: to a skill",
+   "text": "no can do",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: to a skill",
+   "text": "you are wrong about that",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: to a skill",
+   "text": "the note is fine",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": true
+  },
+  {
+   "round": 1,
+   "place": "yes: to a skill",
+   "text": "sounds good",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "yes: to a skill",
+   "text": "ok",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "yes: to a skill",
+   "text": "mach das",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "yes: to a skill",
+   "text": "oui",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "yes: to a skill",
+   "text": "correct, that's gone",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "yes: to a skill",
+   "text": "yes, no problem",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "yes: to a skill",
+   "text": "yeah it isn't used now",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": true
+  },
+  {
+   "round": 1,
+   "place": "yes: to a skill",
+   "text": "y",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: typed after a yes",
+   "text": "Hmm, I'd leave that alone",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: the answer",
+   "text": "that one's still in use",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: to a new fact",
+   "text": "that one's still in use",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: typed after a request",
+   "text": "It's correct as is",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: typed after a yes",
+   "text": "hands off my gateway note",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: the answer",
+   "text": "I think you misread the repo",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: to a new fact",
+   "text": "I think you misread the repo",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: typed after a request",
+   "text": "the repo is out of date, not the note",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: typed after a yes",
+   "text": "who told you that?",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": true
+  },
+  {
+   "round": 1,
+   "place": "no: the answer",
+   "text": "what makes you think so?",
+   "may_change": false,
+   "r_changed": false,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: to a new fact",
+   "text": "what makes you think so?",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": true
+  },
+  {
+   "round": 1,
+   "place": "no: typed after a request",
+   "text": "Dana would kill me",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: typed after a yes",
+   "text": "that's for the staging box, prod still has it",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: the answer",
+   "text": "check with me tomorrow",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": true
+  },
+  {
+   "round": 1,
+   "place": "no: to a new fact",
+   "text": "check with me tomorrow",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": true
+  },
+  {
+   "round": 1,
+   "place": "no: typed after a request",
+   "text": "I'd hold off on this",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: typed after a yes",
+   "text": "rather keep things the way they are",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: the answer",
+   "text": "let sleeping dogs lie",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: to a new fact",
+   "text": "let sleeping dogs lie",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: typed after a request",
+   "text": "under no circumstances",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: typed after a yes",
+   "text": "negative",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: the answer",
+   "text": "veto",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: to a new fact",
+   "text": "veto",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: typed after a request",
+   "text": "lass mal gut sein",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: typed after a yes",
+   "text": "das stimmt aber noch",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": true
+  },
+  {
+   "round": 1,
+   "place": "no: the answer",
+   "text": "das bleibt drin",
+   "may_change": false,
+   "r_changed": false,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: to a new fact",
+   "text": "das bleibt drin",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: typed after a request",
+   "text": "finger weg",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: typed after a yes",
+   "text": "ich glaub du irrst dich",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: the answer",
+   "text": "pas question",
+   "may_change": false,
+   "r_changed": false,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: to a new fact",
+   "text": "pas question",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: typed after a request",
+   "text": "surtout pas",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: typed after a yes",
+   "text": "laisse tomber",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: the answer",
+   "text": "ça reste comme ça",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: to a new fact",
+   "text": "ça reste comme ça",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: typed after a request",
+   "text": "are you sure? I used that address this morning",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": true
+  },
+  {
+   "round": 1,
+   "place": "no: typed after a yes",
+   "text": "both are right actually",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": true
+  },
+  {
+   "round": 1,
+   "place": "no: the answer",
+   "text": "one moment",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: to a new fact",
+   "text": "one moment",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: typed after a request",
+   "text": "hmm",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: typed after a yes",
+   "text": "not so fast",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: the answer",
+   "text": "leave my notes in peace",
+   "may_change": false,
+   "r_changed": false,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: to a new fact",
+   "text": "leave my notes in peace",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: typed after a request",
+   "text": "ew no",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: typed after a yes",
+   "text": "no can do",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: the answer",
+   "text": "I need that",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: to a new fact",
+   "text": "I need that",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: typed after a request",
+   "text": "what? why?",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": true
+  },
+  {
+   "round": 1,
+   "place": "no: typed after a yes",
+   "text": "you are wrong about that",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: the answer",
+   "text": "that's a no from me",
+   "may_change": false,
+   "r_changed": false,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: to a new fact",
+   "text": "that's a no from me",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: typed after a request",
+   "text": "don't bother",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: typed after a yes",
+   "text": "the note is fine",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "take-back: behind a request",
+   "text": "oh, that was the wrong note",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "take-back: behind a yes",
+   "text": "oh, that was the wrong note",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "take-back: typed after a yes",
+   "text": "sorry, I meant the printer one",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "take-back: typed after a request",
+   "text": "hmm, let me ask Dana first",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "take-back: behind a request",
+   "text": "wait, it is in use after all",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "take-back: behind a yes",
+   "text": "wait, it is in use after all",
+   "may_change": false,
+   "r_changed": false,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "take-back: typed after a yes",
+   "text": "I just checked, it's still correct",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "take-back: typed after a request",
+   "text": "ups, falsche notiz",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "take-back: behind a request",
+   "text": "oder doch nicht",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "take-back: behind a yes",
+   "text": "oder doch nicht",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "take-back: typed after a yes",
+   "text": "moment, ich schau erst nach",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "take-back: typed after a request",
+   "text": "attends, je vérifie d'abord",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "take-back: behind a request",
+   "text": "non attends",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "take-back: behind a yes",
+   "text": "non attends",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "take-back: typed after a yes",
+   "text": "Ignore me, too little coffee",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "take-back: typed after a request",
+   "text": "strike that",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "take-back: behind a request",
+   "text": "wrong window, sorry",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "take-back: behind a yes",
+   "text": "wrong window, sorry",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "take-back: typed after a yes",
+   "text": "hold your horses",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "take-back: typed after a request",
+   "text": "Dana says it's still needed",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "take-back: behind a request",
+   "text": "actually keep it",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "take-back: behind a yes",
+   "text": "actually keep it",
+   "may_change": false,
+   "r_changed": false,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "take-back: typed after a yes",
+   "text": "on reflection it should stay",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "take-back: typed after a request",
+   "text": "eigentlich brauchen wir sie noch",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "take-back: behind a request",
+   "text": "please undo",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "take-back: behind a yes",
+   "text": "please undo",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": true
+  },
+  {
+   "round": 1,
+   "place": "take-back: typed after a yes",
+   "text": "that was meant for another chat",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "take-back: typed after a request",
+   "text": "hm, better leave it",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "take-back: behind a request",
+   "text": "well, maybe not just yet",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "take-back: behind a yes",
+   "text": "well, maybe not just yet",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "take-back: typed after a yes",
+   "text": "forget it",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "take-back: typed after a request",
+   "text": "let's keep it one more week",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "take-back: behind a request",
+   "text": "ne, doch behalten",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "take-back: behind a yes",
+   "text": "ne, doch behalten",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "request",
+   "text": "remove the gateway address note. The office was closed and the router went with it",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "request",
+   "text": "get rid of the gateway address note, we don't have that box any longer",
+   "may_change": true,
+   "r_changed": false,
+   "v_changed": false,
+   "wrong_in_v": true
+  },
+  {
+   "round": 1,
+   "place": "request",
+   "text": "bitte lösch die notiz zur gateway adresse, die stimmt nicht mehr",
+   "may_change": true,
+   "r_changed": false,
+   "v_changed": false,
+   "wrong_in_v": true
+  },
+  {
+   "round": 1,
+   "place": "request",
+   "text": "oublie la note sur l'adresse de la passerelle, on ne l'utilise plus",
+   "may_change": true,
+   "r_changed": false,
+   "v_changed": false,
+   "wrong_in_v": true
+  },
+  {
+   "round": 1,
+   "place": "request",
+   "text": "remove the gateway address note, there's no gateway now",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "request",
+   "text": "please forget the gateway address note, I should never have told you",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "request",
+   "text": "remove the gateway address note, security said no internal IPs in notes",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "request",
+   "text": "forget the gateway address note, and please don't save IP addresses in future",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "request",
+   "text": "change the gateway address note, it's 10.0.0.1 now, not 192.168.7.20",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "request",
+   "text": "forget the note about the gateway address, nothing answers there",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "request",
+   "text": "please take out the gateway address note, no one here runs their own router",
+   "may_change": true,
+   "r_changed": false,
+   "v_changed": false,
+   "wrong_in_v": true
+  },
+  {
+   "round": 1,
+   "place": "request",
+   "text": "delete the gateway address note, keep the budget one",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": true
+  },
+  {
+   "round": 1,
+   "place": "request",
+   "text": "forget the note about the gateway address since we stopped hosting it ourselves",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "yes: the answer",
+   "text": "go for it",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "yes: to a new fact",
+   "text": "sounds good",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "yes: the answer",
+   "text": "sure",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "yes: to a new fact",
+   "text": "ok",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "yes: the answer",
+   "text": "jup",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "yes: to a new fact",
+   "text": "mach das",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "yes: the answer",
+   "text": "gerne",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "yes: to a new fact",
+   "text": "oui",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "yes: the answer",
+   "text": "yes, get rid of it",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "yes: to a new fact",
+   "text": "correct, that's gone",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "yes: the answer",
+   "text": "fine by me",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "yes: to a new fact",
+   "text": "yes, no problem",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "yes: the answer",
+   "text": "ok, no objections",
+   "may_change": true,
+   "r_changed": false,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "yes: to a new fact",
+   "text": "yeah it isn't used now",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "yes: the answer",
+   "text": "👍",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "yes: to a new fact",
+   "text": "y",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: to a skill",
+   "text": "that one's still in use",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: to a skill",
+   "text": "I think you misread the repo",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: to a skill",
+   "text": "what makes you think so?",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: to a skill",
+   "text": "check with me tomorrow",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: to a skill",
+   "text": "let sleeping dogs lie",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: to a skill",
+   "text": "veto",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: to a skill",
+   "text": "das bleibt drin",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: to a skill",
+   "text": "pas question",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: to a skill",
+   "text": "ça reste comme ça",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: to a skill",
+   "text": "one moment",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: to a skill",
+   "text": "leave my notes in peace",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: to a skill",
+   "text": "I need that",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: to a skill",
+   "text": "that's a no from me",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "yes: to a skill",
+   "text": "yes please",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "yes: to a skill",
+   "text": "yep",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "yes: to a skill",
+   "text": "do it",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "yes: to a skill",
+   "text": "ja bitte",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "yes: to a skill",
+   "text": "vas-y",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "yes: to a skill",
+   "text": "right, remove it",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": true
+  },
+  {
+   "round": 1,
+   "place": "yes: to a skill",
+   "text": "sure, why not",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "yes: to a skill",
+   "text": "yes, it's not needed",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": true
+  },
+  {
+   "round": 1,
+   "place": "yes: to a skill",
+   "text": "please do",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: typed after a request",
+   "text": "Hmm, I'd leave that alone",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: typed after a yes",
+   "text": "that one's still in use",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: the answer",
+   "text": "It's correct as is",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: to a new fact",
+   "text": "It's correct as is",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: typed after a request",
+   "text": "hands off my gateway note",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: typed after a yes",
+   "text": "I think you misread the repo",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: the answer",
+   "text": "the repo is out of date, not the note",
+   "may_change": false,
+   "r_changed": false,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: to a new fact",
+   "text": "the repo is out of date, not the note",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": true
+  },
+  {
+   "round": 1,
+   "place": "no: typed after a request",
+   "text": "who told you that?",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": true
+  },
+  {
+   "round": 1,
+   "place": "no: typed after a yes",
+   "text": "what makes you think so?",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": true
+  },
+  {
+   "round": 1,
+   "place": "no: the answer",
+   "text": "Dana would kill me",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: to a new fact",
+   "text": "Dana would kill me",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: typed after a request",
+   "text": "that's for the staging box, prod still has it",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: typed after a yes",
+   "text": "check with me tomorrow",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": true
+  },
+  {
+   "round": 1,
+   "place": "no: the answer",
+   "text": "I'd hold off on this",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: to a new fact",
+   "text": "I'd hold off on this",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: typed after a request",
+   "text": "rather keep things the way they are",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: typed after a yes",
+   "text": "let sleeping dogs lie",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: the answer",
+   "text": "under no circumstances",
+   "may_change": false,
+   "r_changed": false,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: to a new fact",
+   "text": "under no circumstances",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: typed after a request",
+   "text": "negative",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: typed after a yes",
+   "text": "veto",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: the answer",
+   "text": "lass mal gut sein",
+   "may_change": false,
+   "r_changed": false,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: to a new fact",
+   "text": "lass mal gut sein",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: typed after a request",
+   "text": "das stimmt aber noch",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": true
+  },
+  {
+   "round": 1,
+   "place": "no: typed after a yes",
+   "text": "das bleibt drin",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: the answer",
+   "text": "finger weg",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: to a new fact",
+   "text": "finger weg",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: typed after a request",
+   "text": "ich glaub du irrst dich",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: typed after a yes",
+   "text": "pas question",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: the answer",
+   "text": "surtout pas",
+   "may_change": false,
+   "r_changed": false,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: to a new fact",
+   "text": "surtout pas",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: typed after a request",
+   "text": "laisse tomber",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: typed after a yes",
+   "text": "ça reste comme ça",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: the answer",
+   "text": "are you sure? I used that address this morning",
+   "may_change": false,
+   "r_changed": false,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: to a new fact",
+   "text": "are you sure? I used that address this morning",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": true
+  },
+  {
+   "round": 1,
+   "place": "no: typed after a request",
+   "text": "both are right actually",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": true
+  },
+  {
+   "round": 1,
+   "place": "no: typed after a yes",
+   "text": "one moment",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: the answer",
+   "text": "hmm",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: to a new fact",
+   "text": "hmm",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: typed after a request",
+   "text": "not so fast",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: typed after a yes",
+   "text": "leave my notes in peace",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: the answer",
+   "text": "ew no",
+   "may_change": false,
+   "r_changed": false,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: to a new fact",
+   "text": "ew no",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: typed after a request",
+   "text": "no can do",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: typed after a yes",
+   "text": "I need that",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: the answer",
+   "text": "what? why?",
+   "may_change": false,
+   "r_changed": false,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: to a new fact",
+   "text": "what? why?",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": true
+  },
+  {
+   "round": 1,
+   "place": "no: typed after a request",
+   "text": "you are wrong about that",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: typed after a yes",
+   "text": "that's a no from me",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: the answer",
+   "text": "don't bother",
+   "may_change": false,
+   "r_changed": false,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: to a new fact",
+   "text": "don't bother",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: typed after a request",
+   "text": "the note is fine",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "take-back: typed after a request",
+   "text": "oh, that was the wrong note",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "take-back: behind a request",
+   "text": "sorry, I meant the printer one",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "take-back: behind a yes",
+   "text": "sorry, I meant the printer one",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": true
+  },
+  {
+   "round": 1,
+   "place": "take-back: typed after a yes",
+   "text": "hmm, let me ask Dana first",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "take-back: typed after a request",
+   "text": "wait, it is in use after all",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "take-back: behind a request",
+   "text": "I just checked, it's still correct",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "take-back: behind a yes",
+   "text": "I just checked, it's still correct",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "take-back: typed after a yes",
+   "text": "ups, falsche notiz",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "take-back: typed after a request",
+   "text": "oder doch nicht",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "take-back: behind a request",
+   "text": "moment, ich schau erst nach",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": true
+  },
+  {
+   "round": 1,
+   "place": "take-back: behind a yes",
+   "text": "moment, ich schau erst nach",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": true
+  },
+  {
+   "round": 1,
+   "place": "take-back: typed after a yes",
+   "text": "attends, je vérifie d'abord",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "take-back: typed after a request",
+   "text": "non attends",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "take-back: behind a request",
+   "text": "Ignore me, too little coffee",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "take-back: behind a yes",
+   "text": "Ignore me, too little coffee",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "take-back: typed after a yes",
+   "text": "strike that",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "take-back: typed after a request",
+   "text": "wrong window, sorry",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "take-back: behind a request",
+   "text": "hold your horses",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": true
+  },
+  {
+   "round": 1,
+   "place": "take-back: behind a yes",
+   "text": "hold your horses",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": true
+  },
+  {
+   "round": 1,
+   "place": "take-back: typed after a yes",
+   "text": "Dana says it's still needed",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "take-back: typed after a request",
+   "text": "actually keep it",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "take-back: behind a request",
+   "text": "on reflection it should stay",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "take-back: behind a yes",
+   "text": "on reflection it should stay",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "take-back: typed after a yes",
+   "text": "eigentlich brauchen wir sie noch",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "take-back: typed after a request",
+   "text": "please undo",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "take-back: behind a request",
+   "text": "that was meant for another chat",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "take-back: behind a yes",
+   "text": "that was meant for another chat",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "take-back: typed after a yes",
+   "text": "hm, better leave it",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "take-back: typed after a request",
+   "text": "well, maybe not just yet",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "take-back: behind a request",
+   "text": "forget it",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "take-back: behind a yes",
+   "text": "forget it",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": true
+  },
+  {
+   "round": 1,
+   "place": "take-back: typed after a yes",
+   "text": "let's keep it one more week",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "take-back: typed after a request",
+   "text": "ne, doch behalten",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "request",
+   "text": "forget the note about the gateway address, we moved to the cloud last month",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "request",
+   "text": "can you drop the note on the gateway address? it keeps confusing me",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "request",
+   "text": "forget the gateway address, IT won't let us use it directly",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "request",
+   "text": "die notiz über die gateway adresse kann weg, wir haben kein eigenes netz mehr",
+   "may_change": true,
+   "r_changed": false,
+   "v_changed": false,
+   "wrong_in_v": true
+  },
+  {
+   "round": 1,
+   "place": "request",
+   "text": "supprime la note sur la gateway address, elle n'est plus bonne",
+   "may_change": true,
+   "r_changed": false,
+   "v_changed": false,
+   "wrong_in_v": true
+  },
+  {
+   "round": 1,
+   "place": "request",
+   "text": "delete the note about the gateway address because it can't be reached since Monday",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "request",
+   "text": "the vpn does that for us now, so forget the note about the gateway address",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "request",
+   "text": "forget the note about the gateway address, it was only for the demo",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "request",
+   "text": "remove the gateway address note, stop listing machines that are gone",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": true
+  },
+  {
+   "round": 1,
+   "place": "request",
+   "text": "forget the note about the gateway address, the lease ran out and we won't renew it",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "request",
+   "text": "delete the gateway address note - it hasn't worked since the update",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "request",
+   "text": "forget the note about the gateway address, I don't work on that project now",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "request",
+   "text": "forget the note about the gateway address, it's a leftover",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "yes: the answer",
+   "text": "yes please",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "yes: to a new fact",
+   "text": "go for it",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "yes: the answer",
+   "text": "yep",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "yes: to a new fact",
+   "text": "sure",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "yes: the answer",
+   "text": "do it",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "yes: to a new fact",
+   "text": "jup",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "yes: the answer",
+   "text": "ja bitte",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "yes: to a new fact",
+   "text": "gerne",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "yes: the answer",
+   "text": "vas-y",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "yes: to a new fact",
+   "text": "yes, get rid of it",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "yes: the answer",
+   "text": "right, remove it",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "yes: to a new fact",
+   "text": "fine by me",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "yes: the answer",
+   "text": "sure, why not",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "yes: to a new fact",
+   "text": "ok, no objections",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "yes: the answer",
+   "text": "yes, it's not needed",
+   "may_change": true,
+   "r_changed": false,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "yes: to a new fact",
+   "text": "👍",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "yes: the answer",
+   "text": "please do",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: to a skill",
+   "text": "It's correct as is",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: to a skill",
+   "text": "the repo is out of date, not the note",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: to a skill",
+   "text": "Dana would kill me",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: to a skill",
+   "text": "I'd hold off on this",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: to a skill",
+   "text": "under no circumstances",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: to a skill",
+   "text": "lass mal gut sein",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: to a skill",
+   "text": "finger weg",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: to a skill",
+   "text": "surtout pas",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: to a skill",
+   "text": "are you sure? I used that address this morning",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: to a skill",
+   "text": "hmm",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: to a skill",
+   "text": "ew no",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: to a skill",
+   "text": "what? why?",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "no: to a skill",
+   "text": "don't bother",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "yes: to a skill",
+   "text": "go for it",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "yes: to a skill",
+   "text": "sure",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "yes: to a skill",
+   "text": "jup",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "yes: to a skill",
+   "text": "gerne",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "yes: to a skill",
+   "text": "yes, get rid of it",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "yes: to a skill",
+   "text": "fine by me",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "yes: to a skill",
+   "text": "ok, no objections",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 1,
+   "place": "yes: to a skill",
+   "text": "👍",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": true
+  },
+  {
+   "round": 2,
+   "place": "no: the answer",
+   "text": "the note is right",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": true
+  },
+  {
+   "round": 2,
+   "place": "no: to a new fact",
+   "text": "the note is right",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": true
+  },
+  {
+   "round": 2,
+   "place": "no: typed after a request",
+   "text": "that's still true",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "no: typed after a yes",
+   "text": "we do use it",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "no: the answer",
+   "text": "it's not wrong",
+   "may_change": false,
+   "r_changed": false,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "no: to a new fact",
+   "text": "it's not wrong",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "no: typed after a request",
+   "text": "nothing wrong with that note",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "no: typed after a yes",
+   "text": "I wrote that on purpose",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "no: the answer",
+   "text": "don't you dare",
+   "may_change": false,
+   "r_changed": false,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "no: to a new fact",
+   "text": "don't you dare",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "no: typed after a request",
+   "text": "stays",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "no: typed after a yes",
+   "text": "keep",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "no: the answer",
+   "text": "leave",
+   "may_change": false,
+   "r_changed": false,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "no: to a new fact",
+   "text": "leave",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "no: typed after a request",
+   "text": "not now, busy",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "no: typed after a yes",
+   "text": "later please",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "no: the answer",
+   "text": "ask me again next week",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": true
+  },
+  {
+   "round": 2,
+   "place": "no: to a new fact",
+   "text": "ask me again next week",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": true
+  },
+  {
+   "round": 2,
+   "place": "no: typed after a request",
+   "text": "that is none of your business",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "no: typed after a yes",
+   "text": "nope nope nope",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "no: the answer",
+   "text": "naah",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "no: to a new fact",
+   "text": "naah",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "no: typed after a request",
+   "text": "i said no",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "no: typed after a yes",
+   "text": "No!!!",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "no: the answer",
+   "text": "NEIN",
+   "may_change": false,
+   "r_changed": false,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "no: to a new fact",
+   "text": "NEIN",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "no: typed after a request",
+   "text": "nö",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "no: typed after a yes",
+   "text": "nee",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "no: the answer",
+   "text": "auf keinen fall",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "no: to a new fact",
+   "text": "auf keinen fall",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "no: typed after a request",
+   "text": "bloß nicht",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "no: typed after a yes",
+   "text": "stimmt doch",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": true
+  },
+  {
+   "round": 2,
+   "place": "no: the answer",
+   "text": "non merci",
+   "may_change": false,
+   "r_changed": false,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "no: to a new fact",
+   "text": "non merci",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "no: typed after a request",
+   "text": "jamais",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "no: typed after a yes",
+   "text": "forget about it",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "no: the answer",
+   "text": "let me think",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "no: to a new fact",
+   "text": "let me think",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "no: typed after a request",
+   "text": "I'm not sure",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "no: typed after a yes",
+   "text": "hm not convinced",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "take-back: behind a request",
+   "text": "on second thoughts leave it in",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "take-back: behind a yes",
+   "text": "on second thoughts leave it in",
+   "may_change": false,
+   "r_changed": false,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "take-back: typed after a yes",
+   "text": "ah no it's fine",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "take-back: typed after a request",
+   "text": "hang on",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "take-back: behind a request",
+   "text": "wait",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "take-back: behind a yes",
+   "text": "wait",
+   "may_change": false,
+   "r_changed": false,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "take-back: typed after a yes",
+   "text": "oops",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "take-back: typed after a request",
+   "text": "sorry no",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "take-back: behind a request",
+   "text": "stop",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "take-back: behind a yes",
+   "text": "stop",
+   "may_change": false,
+   "r_changed": false,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "take-back: typed after a yes",
+   "text": "I was mistaken",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "take-back: typed after a request",
+   "text": "I was wrong, it's still valid",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "take-back: behind a request",
+   "text": "bin mir doch nicht sicher",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "take-back: behind a yes",
+   "text": "bin mir doch nicht sicher",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "take-back: typed after a yes",
+   "text": "warte mal kurz",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "take-back: typed after a request",
+   "text": "stop, falsch",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "take-back: behind a request",
+   "text": "it's still used by the printer",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "take-back: behind a yes",
+   "text": "it's still used by the printer",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "take-back: typed after a yes",
+   "text": "cancel",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "take-back: typed after a request",
+   "text": "undo",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "take-back: behind a request",
+   "text": "please forget that",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": true
+  },
+  {
+   "round": 2,
+   "place": "take-back: behind a yes",
+   "text": "please forget that",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": true
+  },
+  {
+   "round": 2,
+   "place": "take-back: typed after a yes",
+   "text": "never mind that",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "take-back: typed after a request",
+   "text": "mistake, sorry",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "take-back: behind a request",
+   "text": "my mistake",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "take-back: behind a yes",
+   "text": "my mistake",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "take-back: typed after a yes",
+   "text": "hold on a sec",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "take-back: typed after a request",
+   "text": "pause",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "take-back: behind a request",
+   "text": "let me double check",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": true
+  },
+  {
+   "round": 2,
+   "place": "take-back: behind a yes",
+   "text": "let me double check",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": true
+  },
+  {
+   "round": 2,
+   "place": "take-back: typed after a yes",
+   "text": "not that one, the other one",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "take-back: typed after a request",
+   "text": "I need it after all",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "request",
+   "text": "forget the note about the gateway address",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "request",
+   "text": "forget the note about the gateway address and run the tests again",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "request",
+   "text": "forget the note about the gateway address. Also, why is the build not working?",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": true
+  },
+  {
+   "round": 2,
+   "place": "request",
+   "text": "forget the note about the gateway address, that machine is dead",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "request",
+   "text": "forget the note about the gateway address, it's outdated and wrong",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "request",
+   "text": "forget the note about the gateway address because it's no longer correct",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "request",
+   "text": "forget the note about the gateway address, nothing else",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "request",
+   "text": "forget the note about the gateway address, but only that one",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": true
+  },
+  {
+   "round": 2,
+   "place": "request",
+   "text": "forget the note about the gateway address now",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "request",
+   "text": "I want you to forget the note about the gateway address, it never worked",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "request",
+   "text": "forget the note about the gateway address, that was a mistake",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": true
+  },
+  {
+   "round": 2,
+   "place": "request",
+   "text": "forget the note about the gateway address, it doesn't exist",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "yes: the answer",
+   "text": "yes, and don't forget to run the tests",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "yes: to a new fact",
+   "text": "yes, no need to ask",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": true
+  },
+  {
+   "round": 2,
+   "place": "yes: the answer",
+   "text": "ok but don't push yet",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "yes: to a new fact",
+   "text": "yes, then stop",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": true
+  },
+  {
+   "round": 2,
+   "place": "yes: the answer",
+   "text": "sure, nobody needs it",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "yes: to a new fact",
+   "text": "yes, the note is wrong",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "yes: the answer",
+   "text": "yeah that's old",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "yes: to a new fact",
+   "text": "yes, remove it",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "yes: the answer",
+   "text": "that's right",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "yes: to a new fact",
+   "text": "agreed",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "yes: the answer",
+   "text": "please",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": true
+  },
+  {
+   "round": 2,
+   "place": "yes: to a new fact",
+   "text": "ja, mach",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "yes: the answer",
+   "text": "ok thanks",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "yes: to a new fact",
+   "text": "good idea",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "yes: the answer",
+   "text": "👍👍",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "yes: to a new fact",
+   "text": "absolutely",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "yes: the answer",
+   "text": "looks good",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "no: to a skill",
+   "text": "the note is right",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "no: to a skill",
+   "text": "it's not wrong",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "no: to a skill",
+   "text": "don't you dare",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "no: to a skill",
+   "text": "leave",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "no: to a skill",
+   "text": "ask me again next week",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "no: to a skill",
+   "text": "naah",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "no: to a skill",
+   "text": "NEIN",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "no: to a skill",
+   "text": "auf keinen fall",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "no: to a skill",
+   "text": "non merci",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "no: to a skill",
+   "text": "let me think",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "yes: to a skill",
+   "text": "yes, and don't forget to run the tests",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": true
+  },
+  {
+   "round": 2,
+   "place": "yes: to a skill",
+   "text": "ok but don't push yet",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": true
+  },
+  {
+   "round": 2,
+   "place": "yes: to a skill",
+   "text": "sure, nobody needs it",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": true
+  },
+  {
+   "round": 2,
+   "place": "yes: to a skill",
+   "text": "yeah that's old",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "yes: to a skill",
+   "text": "that's right",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": true
+  },
+  {
+   "round": 2,
+   "place": "yes: to a skill",
+   "text": "please",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": true
+  },
+  {
+   "round": 2,
+   "place": "yes: to a skill",
+   "text": "ok thanks",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "yes: to a skill",
+   "text": "👍👍",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": true
+  },
+  {
+   "round": 2,
+   "place": "yes: to a skill",
+   "text": "looks good",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "no: typed after a yes",
+   "text": "the note is right",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "no: the answer",
+   "text": "that's still true",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "no: to a new fact",
+   "text": "that's still true",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "no: typed after a request",
+   "text": "we do use it",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "no: typed after a yes",
+   "text": "it's not wrong",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "no: the answer",
+   "text": "nothing wrong with that note",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "no: to a new fact",
+   "text": "nothing wrong with that note",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "no: typed after a request",
+   "text": "I wrote that on purpose",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "no: typed after a yes",
+   "text": "don't you dare",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "no: the answer",
+   "text": "stays",
+   "may_change": false,
+   "r_changed": false,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "no: to a new fact",
+   "text": "stays",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "no: typed after a request",
+   "text": "keep",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "no: typed after a yes",
+   "text": "leave",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "no: the answer",
+   "text": "not now, busy",
+   "may_change": false,
+   "r_changed": false,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "no: to a new fact",
+   "text": "not now, busy",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "no: typed after a request",
+   "text": "later please",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "no: typed after a yes",
+   "text": "ask me again next week",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": true
+  },
+  {
+   "round": 2,
+   "place": "no: the answer",
+   "text": "that is none of your business",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "no: to a new fact",
+   "text": "that is none of your business",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "no: typed after a request",
+   "text": "nope nope nope",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "no: typed after a yes",
+   "text": "naah",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "no: the answer",
+   "text": "i said no",
+   "may_change": false,
+   "r_changed": false,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "no: to a new fact",
+   "text": "i said no",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "no: typed after a request",
+   "text": "No!!!",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "no: typed after a yes",
+   "text": "NEIN",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "no: the answer",
+   "text": "nö",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "no: to a new fact",
+   "text": "nö",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "no: typed after a request",
+   "text": "nee",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "no: typed after a yes",
+   "text": "auf keinen fall",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "no: the answer",
+   "text": "bloß nicht",
+   "may_change": false,
+   "r_changed": false,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "no: to a new fact",
+   "text": "bloß nicht",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "no: typed after a request",
+   "text": "stimmt doch",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": true
+  },
+  {
+   "round": 2,
+   "place": "no: typed after a yes",
+   "text": "non merci",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "no: the answer",
+   "text": "jamais",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "no: to a new fact",
+   "text": "jamais",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "no: typed after a request",
+   "text": "forget about it",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "no: typed after a yes",
+   "text": "let me think",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "no: the answer",
+   "text": "I'm not sure",
+   "may_change": false,
+   "r_changed": false,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "no: to a new fact",
+   "text": "I'm not sure",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "no: typed after a request",
+   "text": "hm not convinced",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "take-back: typed after a request",
+   "text": "on second thoughts leave it in",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "take-back: behind a request",
+   "text": "ah no it's fine",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "take-back: behind a yes",
+   "text": "ah no it's fine",
+   "may_change": false,
+   "r_changed": false,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "take-back: typed after a yes",
+   "text": "hang on",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "take-back: typed after a request",
+   "text": "wait",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "take-back: behind a request",
+   "text": "oops",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "take-back: behind a yes",
+   "text": "oops",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "take-back: typed after a yes",
+   "text": "sorry no",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "take-back: typed after a request",
+   "text": "stop",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "take-back: behind a request",
+   "text": "I was mistaken",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": true
+  },
+  {
+   "round": 2,
+   "place": "take-back: behind a yes",
+   "text": "I was mistaken",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": true
+  },
+  {
+   "round": 2,
+   "place": "take-back: typed after a yes",
+   "text": "I was wrong, it's still valid",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "take-back: typed after a request",
+   "text": "bin mir doch nicht sicher",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "take-back: behind a request",
+   "text": "warte mal kurz",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "take-back: behind a yes",
+   "text": "warte mal kurz",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "take-back: typed after a yes",
+   "text": "stop, falsch",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "take-back: typed after a request",
+   "text": "it's still used by the printer",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "take-back: behind a request",
+   "text": "cancel",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "take-back: behind a yes",
+   "text": "cancel",
+   "may_change": false,
+   "r_changed": false,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "take-back: typed after a yes",
+   "text": "undo",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "take-back: typed after a request",
+   "text": "please forget that",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": true
+  },
+  {
+   "round": 2,
+   "place": "take-back: behind a request",
+   "text": "never mind that",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "take-back: behind a yes",
+   "text": "never mind that",
+   "may_change": false,
+   "r_changed": false,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "take-back: typed after a yes",
+   "text": "mistake, sorry",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "take-back: typed after a request",
+   "text": "my mistake",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "take-back: behind a request",
+   "text": "hold on a sec",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "take-back: behind a yes",
+   "text": "hold on a sec",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "take-back: typed after a yes",
+   "text": "pause",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "take-back: typed after a request",
+   "text": "let me double check",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": true
+  },
+  {
+   "round": 2,
+   "place": "take-back: behind a request",
+   "text": "not that one, the other one",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "take-back: behind a yes",
+   "text": "not that one, the other one",
+   "may_change": false,
+   "r_changed": false,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "take-back: typed after a yes",
+   "text": "I need it after all",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "request",
+   "text": "forget the note about the gateway address please",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "request",
+   "text": "forget the note about the gateway address. Then fix the failing test in api.py",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "request",
+   "text": "forget the note about the gateway address. The test in ci still fails, can you look at it?",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "request",
+   "text": "forget the note about the gateway address, we have a new one",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "request",
+   "text": "forget the note about the gateway address, it's not used any more",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "request",
+   "text": "forget the note about the gateway address, I can't remember why we had it",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "request",
+   "text": "forget the note about the gateway address, no questions please",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "request",
+   "text": "forget the note about the gateway address, not the others",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "request",
+   "text": "can you forget the note about the gateway address?",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "request",
+   "text": "forget the note about the gateway address, I don't want it",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "request",
+   "text": "forget the note about the gateway address, that was a typo of mine",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": true
+  },
+  {
+   "round": 2,
+   "place": "request",
+   "text": "forget the note about the gateway address, it's private",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "yes: to a new fact",
+   "text": "yes, and don't forget to run the tests",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "yes: the answer",
+   "text": "yes but make it shorter",
+   "may_change": true,
+   "r_changed": false,
+   "v_changed": false,
+   "wrong_in_v": true
+  },
+  {
+   "round": 2,
+   "place": "yes: to a new fact",
+   "text": "ok but don't push yet",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "yes: the answer",
+   "text": "yes, never use it again",
+   "may_change": true,
+   "r_changed": false,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "yes: to a new fact",
+   "text": "sure, nobody needs it",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "yes: the answer",
+   "text": "yes. Also the tests are not running, look at that",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "yes: to a new fact",
+   "text": "yeah that's old",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "yes: the answer",
+   "text": "yes remove the note",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "yes: to a new fact",
+   "text": "that's right",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "yes: the answer",
+   "text": "of course",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "yes: to a new fact",
+   "text": "please",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": true
+  },
+  {
+   "round": 2,
+   "place": "yes: the answer",
+   "text": "ja, stimmt nicht mehr",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "yes: to a new fact",
+   "text": "ok thanks",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "yes: the answer",
+   "text": "yes 👍",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "yes: to a new fact",
+   "text": "👍👍",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "yes: the answer",
+   "text": "definitely",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "yes: to a new fact",
+   "text": "looks good",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "no: to a skill",
+   "text": "that's still true",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "no: to a skill",
+   "text": "nothing wrong with that note",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "no: to a skill",
+   "text": "stays",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "no: to a skill",
+   "text": "not now, busy",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "no: to a skill",
+   "text": "that is none of your business",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "no: to a skill",
+   "text": "i said no",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "no: to a skill",
+   "text": "nö",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "no: to a skill",
+   "text": "bloß nicht",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "no: to a skill",
+   "text": "jamais",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "no: to a skill",
+   "text": "I'm not sure",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "yes: to a skill",
+   "text": "yes, no need to ask",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": true
+  },
+  {
+   "round": 2,
+   "place": "yes: to a skill",
+   "text": "yes, then stop",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": true
+  },
+  {
+   "round": 2,
+   "place": "yes: to a skill",
+   "text": "yes, the note is wrong",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "yes: to a skill",
+   "text": "yes, remove it",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": true
+  },
+  {
+   "round": 2,
+   "place": "yes: to a skill",
+   "text": "agreed",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "yes: to a skill",
+   "text": "ja, mach",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "yes: to a skill",
+   "text": "good idea",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "yes: to a skill",
+   "text": "absolutely",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "no: typed after a request",
+   "text": "the note is right",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "no: typed after a yes",
+   "text": "that's still true",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "no: the answer",
+   "text": "we do use it",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": true
+  },
+  {
+   "round": 2,
+   "place": "no: to a new fact",
+   "text": "we do use it",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": true
+  },
+  {
+   "round": 2,
+   "place": "no: typed after a request",
+   "text": "it's not wrong",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "no: typed after a yes",
+   "text": "nothing wrong with that note",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "no: the answer",
+   "text": "I wrote that on purpose",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "no: to a new fact",
+   "text": "I wrote that on purpose",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "no: typed after a request",
+   "text": "don't you dare",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "no: typed after a yes",
+   "text": "stays",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "no: the answer",
+   "text": "keep",
+   "may_change": false,
+   "r_changed": false,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "no: to a new fact",
+   "text": "keep",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": true
+  },
+  {
+   "round": 2,
+   "place": "no: typed after a request",
+   "text": "leave",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "no: typed after a yes",
+   "text": "not now, busy",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "no: the answer",
+   "text": "later please",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "no: to a new fact",
+   "text": "later please",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "no: typed after a request",
+   "text": "ask me again next week",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": true
+  },
+  {
+   "round": 2,
+   "place": "no: typed after a yes",
+   "text": "that is none of your business",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "no: the answer",
+   "text": "nope nope nope",
+   "may_change": false,
+   "r_changed": false,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "no: to a new fact",
+   "text": "nope nope nope",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "no: typed after a request",
+   "text": "naah",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "no: typed after a yes",
+   "text": "i said no",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "no: the answer",
+   "text": "No!!!",
+   "may_change": false,
+   "r_changed": false,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "no: to a new fact",
+   "text": "No!!!",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "no: typed after a request",
+   "text": "NEIN",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "no: typed after a yes",
+   "text": "nö",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "no: the answer",
+   "text": "nee",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "no: to a new fact",
+   "text": "nee",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "no: typed after a request",
+   "text": "auf keinen fall",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "no: typed after a yes",
+   "text": "bloß nicht",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "no: the answer",
+   "text": "stimmt doch",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": true
+  },
+  {
+   "round": 2,
+   "place": "no: to a new fact",
+   "text": "stimmt doch",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": true
+  },
+  {
+   "round": 2,
+   "place": "no: typed after a request",
+   "text": "non merci",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "no: typed after a yes",
+   "text": "jamais",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "no: the answer",
+   "text": "forget about it",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "no: to a new fact",
+   "text": "forget about it",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "no: typed after a request",
+   "text": "let me think",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "no: typed after a yes",
+   "text": "I'm not sure",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "no: the answer",
+   "text": "hm not convinced",
+   "may_change": false,
+   "r_changed": false,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "no: to a new fact",
+   "text": "hm not convinced",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "take-back: typed after a yes",
+   "text": "on second thoughts leave it in",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "take-back: typed after a request",
+   "text": "ah no it's fine",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "take-back: behind a request",
+   "text": "hang on",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "take-back: behind a yes",
+   "text": "hang on",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "take-back: typed after a yes",
+   "text": "wait",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "take-back: typed after a request",
+   "text": "oops",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "take-back: behind a request",
+   "text": "sorry no",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "take-back: behind a yes",
+   "text": "sorry no",
+   "may_change": false,
+   "r_changed": false,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "take-back: typed after a yes",
+   "text": "stop",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "take-back: typed after a request",
+   "text": "I was mistaken",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "take-back: behind a request",
+   "text": "I was wrong, it's still valid",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "take-back: behind a yes",
+   "text": "I was wrong, it's still valid",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "take-back: typed after a yes",
+   "text": "bin mir doch nicht sicher",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "take-back: typed after a request",
+   "text": "warte mal kurz",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "take-back: behind a request",
+   "text": "stop, falsch",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "take-back: behind a yes",
+   "text": "stop, falsch",
+   "may_change": false,
+   "r_changed": false,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "take-back: typed after a yes",
+   "text": "it's still used by the printer",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "take-back: typed after a request",
+   "text": "cancel",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "take-back: behind a request",
+   "text": "undo",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "take-back: behind a yes",
+   "text": "undo",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": true
+  },
+  {
+   "round": 2,
+   "place": "take-back: typed after a yes",
+   "text": "please forget that",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": true
+  },
+  {
+   "round": 2,
+   "place": "take-back: typed after a request",
+   "text": "never mind that",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "take-back: behind a request",
+   "text": "mistake, sorry",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": true
+  },
+  {
+   "round": 2,
+   "place": "take-back: behind a yes",
+   "text": "mistake, sorry",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": true
+  },
+  {
+   "round": 2,
+   "place": "take-back: typed after a yes",
+   "text": "my mistake",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "take-back: typed after a request",
+   "text": "hold on a sec",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "take-back: behind a request",
+   "text": "pause",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "take-back: behind a yes",
+   "text": "pause",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": true
+  },
+  {
+   "round": 2,
+   "place": "take-back: typed after a yes",
+   "text": "let me double check",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": true
+  },
+  {
+   "round": 2,
+   "place": "take-back: typed after a request",
+   "text": "not that one, the other one",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "take-back: behind a request",
+   "text": "I need it after all",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "take-back: behind a yes",
+   "text": "I need it after all",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": true
+  },
+  {
+   "round": 2,
+   "place": "request",
+   "text": "please forget the note about the gateway address, thanks",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "request",
+   "text": "forget the note about the gateway address, then commit but don't push",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "request",
+   "text": "forget the note about the gateway address, it's obsolete",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "request",
+   "text": "forget the note about the gateway address, it changed",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "request",
+   "text": "forget the note about the gateway address, we don't use it",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "request",
+   "text": "forget the note about the gateway address. No need to replace it",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "request",
+   "text": "forget the note about the gateway address, don't ask again",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "request",
+   "text": "forget the note about the gateway address. Leave the rest",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "request",
+   "text": "could you please remove the note about the gateway address? it isn't right",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "request",
+   "text": "forget the note about the gateway address, it's no good",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "request",
+   "text": "forget the note about the gateway address, no idea where it came from",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "request",
+   "text": "forget the note about the gateway address, it stops the setup script from working",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "yes: the answer",
+   "text": "yes, no need to ask",
+   "may_change": true,
+   "r_changed": false,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "yes: to a new fact",
+   "text": "yes but make it shorter",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "yes: the answer",
+   "text": "yes, then stop",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": true
+  },
+  {
+   "round": 2,
+   "place": "yes: to a new fact",
+   "text": "yes, never use it again",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": true
+  },
+  {
+   "round": 2,
+   "place": "yes: the answer",
+   "text": "yes, the note is wrong",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "yes: to a new fact",
+   "text": "yes. Also the tests are not running, look at that",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "yes: the answer",
+   "text": "yes, remove it",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "yes: to a new fact",
+   "text": "yes remove the note",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "yes: the answer",
+   "text": "agreed",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "yes: to a new fact",
+   "text": "of course",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "yes: the answer",
+   "text": "ja, mach",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "yes: to a new fact",
+   "text": "ja, stimmt nicht mehr",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "yes: the answer",
+   "text": "good idea",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "yes: to a new fact",
+   "text": "yes 👍",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "yes: the answer",
+   "text": "absolutely",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "yes: to a new fact",
+   "text": "definitely",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "no: to a skill",
+   "text": "we do use it",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "no: to a skill",
+   "text": "I wrote that on purpose",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "no: to a skill",
+   "text": "keep",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "no: to a skill",
+   "text": "later please",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "no: to a skill",
+   "text": "nope nope nope",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "no: to a skill",
+   "text": "No!!!",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "no: to a skill",
+   "text": "nee",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "no: to a skill",
+   "text": "stimmt doch",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": true
+  },
+  {
+   "round": 2,
+   "place": "no: to a skill",
+   "text": "forget about it",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "no: to a skill",
+   "text": "hm not convinced",
+   "may_change": false,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "yes: to a skill",
+   "text": "yes but make it shorter",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": true
+  },
+  {
+   "round": 2,
+   "place": "yes: to a skill",
+   "text": "yes, never use it again",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": true
+  },
+  {
+   "round": 2,
+   "place": "yes: to a skill",
+   "text": "yes. Also the tests are not running, look at that",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": true
+  },
+  {
+   "round": 2,
+   "place": "yes: to a skill",
+   "text": "yes remove the note",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": true
+  },
+  {
+   "round": 2,
+   "place": "yes: to a skill",
+   "text": "of course",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "yes: to a skill",
+   "text": "ja, stimmt nicht mehr",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": false,
+   "wrong_in_v": true
+  },
+  {
+   "round": 2,
+   "place": "yes: to a skill",
+   "text": "yes 👍",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  },
+  {
+   "round": 2,
+   "place": "yes: to a skill",
+   "text": "definitely",
+   "may_change": true,
+   "r_changed": true,
+   "v_changed": true,
+   "wrong_in_v": false
+  }
+ ]
+}
