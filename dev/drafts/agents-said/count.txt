@@ -1,0 +1,245 @@
+Run 51938935692, commit d09c62766b68bf9f332fc060c0fe5c743712de20: every condition line
+
+== app (macos-15, 35501): success
+2.1.358 (Claude Code) 40 repos, and 0 of the rare kind left out; the first note takes an AGENTS.md from a session in 22
+ok   bash: 0. the test sees the fault: rules are lost in at least a quarter of the repos and not in at least a quarter, and b is silent in at least five that lose | (22, 12)
+ok   bash: 1. where a session loses an AGENTS.md the reply says so, with the step and that it holds for all repos | (0, [])
+ok   bash: 2. where none is lost it says nothing of it | (0, [])
+ok   bash: 3. the file it names is one that is lost | (0, [])
+     bash: v adds the line in 0 repos
+ok   bash: 5. b and v write the same bytes, but for the line @AGENTS.md in a worktree beside a main folder with a CLAUDE.md | (0, [])
+ok   4. with the setting the reply names, every rule is given again | (0, [])
+ok   bash: 6. the first note in a repo of 20,000 files and 50 AGENTS.md takes at most half a second longer | ('ms', {'b': 68, 'v': 120})
+passed
+== app (macos-15, 35502): success
+2.1.358 (Claude Code) 40 repos, and 0 of the rare kind left out; the first note takes an AGENTS.md from a session in 22
+ok   bash: 0. the test sees the fault: rules are lost in at least a quarter of the repos and not in at least a quarter, and b is silent in at least five that lose | (22, 16)
+ok   bash: 1. where a session loses an AGENTS.md the reply says so, with the step and that it holds for all repos | (0, [])
+ok   bash: 2. where none is lost it says nothing of it | (0, [])
+ok   bash: 3. the file it names is one that is lost | (0, [])
+     bash: v adds the line in 0 repos
+ok   bash: 5. b and v write the same bytes, but for the line @AGENTS.md in a worktree beside a main folder with a CLAUDE.md | (0, [])
+ok   4. with the setting the reply names, every rule is given again | (0, [])
+ok   bash: 6. the first note in a repo of 20,000 files and 50 AGENTS.md takes at most half a second longer | ('ms', {'b': 66, 'v': 129})
+passed
+== app (ubuntu-24.04, 35501): success
+2.1.358 (Claude Code) 40 repos, and 0 of the rare kind left out; the first note takes an AGENTS.md from a session in 22
+ok   bash: 0. the test sees the fault: rules are lost in at least a quarter of the repos and not in at least a quarter, and b is silent in at least five that lose | (22, 12)
+ok   bash: 1. where a session loses an AGENTS.md the reply says so, with the step and that it holds for all repos | (0, [])
+ok   bash: 2. where none is lost it says nothing of it | (0, [])
+ok   bash: 3. the file it names is one that is lost | (0, [])
+     bash: v adds the line in 0 repos
+ok   bash: 5. b and v write the same bytes, but for the line @AGENTS.md in a worktree beside a main folder with a CLAUDE.md | (0, [])
+ok   4. with the setting the reply names, every rule is given again | (0, [])
+ok   bash: 6. the first note in a repo of 20,000 files and 50 AGENTS.md takes at most half a second longer | ('ms', {'b': 31, 'v': 48})
+passed
+== app (ubuntu-24.04, 35502): success
+2.1.358 (Claude Code) 40 repos, and 0 of the rare kind left out; the first note takes an AGENTS.md from a session in 22
+ok   bash: 0. the test sees the fault: rules are lost in at least a quarter of the repos and not in at least a quarter, and b is silent in at least five that lose | (22, 16)
+ok   bash: 1. where a session loses an AGENTS.md the reply says so, with the step and that it holds for all repos | (0, [])
+ok   bash: 2. where none is lost it says nothing of it | (0, [])
+ok   bash: 3. the file it names is one that is lost | (0, [])
+     bash: v adds the line in 0 repos
+ok   bash: 5. b and v write the same bytes, but for the line @AGENTS.md in a worktree beside a main folder with a CLAUDE.md | (0, [])
+ok   4. with the setting the reply names, every rule is given again | (0, [])
+ok   bash: 6. the first note in a repo of 20,000 files and 50 AGENTS.md takes at most half a second longer | ('ms', {'b': 29, 'v': 46})
+passed
+== app (windows-2025, 35501): success
+2.1.358 (Claude Code) 40 repos, and 0 of the rare kind left out; the first note takes an AGENTS.md from a session in 22
+ok   Git Bash: 0. the test sees the fault: rules are lost in at least a quarter of the repos and not in at least a quarter, and b is silent in at least five that lose | (22, 12)
+ok   Git Bash: 1. where a session loses an AGENTS.md the reply says so, with the step and that it holds for all repos | (0, [])
+ok   Git Bash: 2. where none is lost it says nothing of it | (0, [])
+ok   Git Bash: 3. the file it names is one that is lost | (0, [])
+     Git Bash: v adds the line in 0 repos
+ok   Git Bash: 5. b and v write the same bytes, but for the line @AGENTS.md in a worktree beside a main folder with a CLAUDE.md | (0, [])
+ok   5.1: 0. the test sees the fault: rules are lost in at least a quarter of the repos and not in at least a quarter, and b is silent in at least five that lose | (22, 12)
+ok   5.1: 1. where a session loses an AGENTS.md the reply says so, with the step and that it holds for all repos | (0, [])
+ok   5.1: 2. where none is lost it says nothing of it | (0, [])
+ok   5.1: 3. the file it names is one that is lost | (0, [])
+     5.1: v adds the line in 0 repos
+ok   5.1: 5. b and v write the same bytes, but for the line @AGENTS.md in a worktree beside a main folder with a CLAUDE.md | (0, [])
+ok   7: 0. the test sees the fault: rules are lost in at least a quarter of the repos and not in at least a quarter, and b is silent in at least five that lose | (22, 12)
+ok   7: 1. where a session loses an AGENTS.md the reply says so, with the step and that it holds for all repos | (0, [])
+ok   7: 2. where none is lost it says nothing of it | (0, [])
+ok   7: 3. the file it names is one that is lost | (0, [])
+     7: v adds the line in 0 repos
+ok   7: 5. b and v write the same bytes, but for the line @AGENTS.md in a worktree beside a main folder with a CLAUDE.md | (0, [])
+ok   4. with the setting the reply names, every rule is given again | (0, [])
+ok   Git Bash: 6. the first note in a repo of 20,000 files and 50 AGENTS.md takes at most half a second longer | ('ms', {'b': 298, 'v': 521})
+ok   5.1: 6. the first note in a repo of 20,000 files and 50 AGENTS.md takes at most half a second longer | ('ms', {'b': 705, 'v': 847})
+ok   7: 6. the first note in a repo of 20,000 files and 50 AGENTS.md takes at most half a second longer | ('ms', {'b': 712, 'v': 827})
+passed
+== app (windows-2025, 35502): success
+2.1.358 (Claude Code) 40 repos, and 0 of the rare kind left out; the first note takes an AGENTS.md from a session in 22
+ok   Git Bash: 0. the test sees the fault: rules are lost in at least a quarter of the repos and not in at least a quarter, and b is silent in at least five that lose | (22, 16)
+ok   Git Bash: 1. where a session loses an AGENTS.md the reply says so, with the step and that it holds for all repos | (0, [])
+ok   Git Bash: 2. where none is lost it says nothing of it | (0, [])
+ok   Git Bash: 3. the file it names is one that is lost | (0, [])
+     Git Bash: v adds the line in 0 repos
+ok   Git Bash: 5. b and v write the same bytes, but for the line @AGENTS.md in a worktree beside a main folder with a CLAUDE.md | (0, [])
+ok   5.1: 0. the test sees the fault: rules are lost in at least a quarter of the repos and not in at least a quarter, and b is silent in at least five that lose | (22, 16)
+ok   5.1: 1. where a session loses an AGENTS.md the reply says so, with the step and that it holds for all repos | (0, [])
+ok   5.1: 2. where none is lost it says nothing of it | (0, [])
+ok   5.1: 3. the file it names is one that is lost | (0, [])
+     5.1: v adds the line in 0 repos
+ok   5.1: 5. b and v write the same bytes, but for the line @AGENTS.md in a worktree beside a main folder with a CLAUDE.md | (0, [])
+ok   7: 0. the test sees the fault: rules are lost in at least a quarter of the repos and not in at least a quarter, and b is silent in at least five that lose | (22, 16)
+ok   7: 1. where a session loses an AGENTS.md the reply says so, with the step and that it holds for all repos | (0, [])
+ok   7: 2. where none is lost it says nothing of it | (0, [])
+ok   7: 3. the file it names is one that is lost | (0, [])
+     7: v adds the line in 0 repos
+ok   7: 5. b and v write the same bytes, but for the line @AGENTS.md in a worktree beside a main folder with a CLAUDE.md | (0, [])
+ok   4. with the setting the reply names, every rule is given again | (0, [])
+ok   Git Bash: 6. the first note in a repo of 20,000 files and 50 AGENTS.md takes at most half a second longer | ('ms', {'b': 466, 'v': 922})
+ok   5.1: 6. the first note in a repo of 20,000 files and 50 AGENTS.md takes at most half a second longer | ('ms', {'b': 933, 'v': 1183})
+ok   7: 6. the first note in a repo of 20,000 files and 50 AGENTS.md takes at most half a second longer | ('ms', {'b': 926, 'v': 1129})
+passed
+== moved (set, ubuntu-24.04, bash): success
+2.1.358 (Claude Code) variable set seed 35503 75 + 282 + 12 cases
+     bash: rules lost after a first note, of 94 repos: o 23, w 4, v 3; 16 of 69 forms count as none for Claude Code
+ok   bash: 1. after a note from a worktree no rule and no note is missing that 0.2.138 keeps, in the worktree, the main folder, a new worktree and a subfolder | []
+ok   bash: 2. nor after a first note in the main folder | []
+ok   bash: 3. a session in the main folder is given all it was given before that first note, and the note, but for the three known gaps, which 0.2.138 has too | ([], [], 'lost in', ['AGENTS.md above the repo', 'AGENTS.md, a notes file without text', 'front matter in the notes file'])
+ok   bash: 4. every note is saved, and one from a worktree is loaded there | []
+ok   bash: 5. a CLAUDE.md counts as none exactly where it does for Claude Code, and the reply says so there | []
+ok   bash: 6. ask mode and the secret guard watch the notes file in both places, and reading is free | []
+ok   bash: 9. the test sees the faults: 0.2.138 loses AGENTS.md in the first 14 forms, and the join without the repair beside a CLAUDE.md in ~/.claude exactly when the variable is set | ([], {'w': (True, True), 'v': (False, False)})
+ok   bash: 10. where the home folder or ~/.claude is the repo itself, a session after the first note is given the same rules as before, no less and no more, and the note, in the main folder and in a worktree | ([], {"('the home folder is the repo', '.')": ['RULE-mine-END'], "('the home folder is the repo', '.claude/worktrees/x')
+passed
+== moved (set, windows-2025, 5.1): success
+2.1.358 (Claude Code) variable set seed 35503 75 + 282 + 12 cases
+     5.1: rules lost after a first note, of 94 repos: o 23, w 4, v 3; 16 of 69 forms count as none for Claude Code
+ok   5.1: 1. after a note from a worktree no rule and no note is missing that 0.2.138 keeps, in the worktree, the main folder, a new worktree and a subfolder | []
+ok   5.1: 2. nor after a first note in the main folder | []
+ok   5.1: 3. a session in the main folder is given all it was given before that first note, and the note, but for the three known gaps, which 0.2.138 has too | ([], [], 'lost in', ['AGENTS.md above the repo', 'AGENTS.md, a notes file without text', 'front matter in the notes file'])
+ok   5.1: 4. every note is saved, and one from a worktree is loaded there | []
+ok   5.1: 5. a CLAUDE.md counts as none exactly where it does for Claude Code, and the reply says so there | []
+ok   5.1: 6. ask mode and the secret guard watch the notes file in both places, and reading is free | []
+ok   5.1: 9. the test sees the faults: 0.2.138 loses AGENTS.md in the first 14 forms, and the join without the repair beside a CLAUDE.md in ~/.claude exactly when the variable is set | ([], {'w': (True, True), 'v': (False, False)})
+ok   5.1: 10. where the home folder or ~/.claude is the repo itself, a session after the first note is given the same rules as before, no less and no more, and the note, in the main folder and in a worktree | ([], {"('the home folder is the repo', '.')": ['RULE-mine-END'], "('the home folder is the repo', '.claude/worktrees/x')"
+passed
+== moved (set, windows-2025, 7): success
+2.1.358 (Claude Code) variable set seed 35503 75 + 282 + 12 cases
+     7: rules lost after a first note, of 94 repos: o 23, w 4, v 3; 16 of 69 forms count as none for Claude Code
+ok   7: 1. after a note from a worktree no rule and no note is missing that 0.2.138 keeps, in the worktree, the main folder, a new worktree and a subfolder | []
+ok   7: 2. nor after a first note in the main folder | []
+ok   7: 3. a session in the main folder is given all it was given before that first note, and the note, but for the three known gaps, which 0.2.138 has too | ([], [], 'lost in', ['AGENTS.md above the repo', 'AGENTS.md, a notes file without text', 'front matter in the notes file'])
+ok   7: 4. every note is saved, and one from a worktree is loaded there | []
+ok   7: 5. a CLAUDE.md counts as none exactly where it does for Claude Code, and the reply says so there | []
+ok   7: 6. ask mode and the secret guard watch the notes file in both places, and reading is free | []
+ok   7: 9. the test sees the faults: 0.2.138 loses AGENTS.md in the first 14 forms, and the join without the repair beside a CLAUDE.md in ~/.claude exactly when the variable is set | ([], {'w': (True, True), 'v': (False, False)})
+ok   7: 10. where the home folder or ~/.claude is the repo itself, a session after the first note is given the same rules as before, no less and no more, and the note, in the main folder and in a worktree | ([], {"('the home folder is the repo', '.')": ['RULE-mine-END'], "('the home folder is the repo', '.claude/worktrees/x')": 
+passed
+== moved (unset, ubuntu-24.04, bash): success
+2.1.358 (Claude Code) variable unset seed 35503 75 + 282 + 12 cases
+     bash: rules lost after a first note, of 94 repos: o 23, w 3, v 3; 16 of 69 forms count as none for Claude Code
+ok   bash: 1. after a note from a worktree no rule and no note is missing that 0.2.138 keeps, in the worktree, the main folder, a new worktree and a subfolder | []
+ok   bash: 2. nor after a first note in the main folder | []
+ok   bash: 3. a session in the main folder is given all it was given before that first note, and the note, but for the three known gaps, which 0.2.138 has too | ([], [], 'lost in', ['AGENTS.md above the repo', 'AGENTS.md, a notes file without text', 'front matter in the notes file'])
+ok   bash: 4. every note is saved, and one from a worktree is loaded there | []
+ok   bash: 5. a CLAUDE.md counts as none exactly where it does for Claude Code, and the reply says so there | []
+ok   bash: 6. ask mode and the secret guard watch the notes file in both places, and reading is free | []
+ok   bash: 7. the repair changes nothing: same files, the same loaded as without it | []
+ok   bash: 8. where 0.2.138 loses nothing at a first note in the main folder, the same bytes are written | []
+ok   bash: 9. the test sees the faults: 0.2.138 loses AGENTS.md in the first 14 forms, and the join without the repair beside a CLAUDE.md in ~/.claude exactly when the variable is set | ([], {'w': (False, False), 'v': (False, False)})
+ok   bash: 10. where the home folder or ~/.claude is the repo itself, a session after the first note is given the same rules as before, no less and no more, and the note, in the main folder and in a worktree | ([], {"('the home folder is the repo', '.')": ['RULE-mine-END', 'RULE-team-END'], "('the home folder is the repo', '.cla
+passed
+== moved (unset, windows-2025, 5.1): success
+2.1.358 (Claude Code) variable unset seed 35503 75 + 282 + 12 cases
+     5.1: rules lost after a first note, of 94 repos: o 23, w 3, v 3; 16 of 69 forms count as none for Claude Code
+ok   5.1: 1. after a note from a worktree no rule and no note is missing that 0.2.138 keeps, in the worktree, the main folder, a new worktree and a subfolder | []
+ok   5.1: 2. nor after a first note in the main folder | []
+ok   5.1: 3. a session in the main folder is given all it was given before that first note, and the note, but for the three known gaps, which 0.2.138 has too | ([], [], 'lost in', ['AGENTS.md above the repo', 'AGENTS.md, a notes file without text', 'front matter in the notes file'])
+ok   5.1: 4. every note is saved, and one from a worktree is loaded there | []
+ok   5.1: 5. a CLAUDE.md counts as none exactly where it does for Claude Code, and the reply says so there | []
+ok   5.1: 6. ask mode and the secret guard watch the notes file in both places, and reading is free | []
+ok   5.1: 7. the repair changes nothing: same files, the same loaded as without it | []
+ok   5.1: 8. where 0.2.138 loses nothing at a first note in the main folder, the same bytes are written | []
+ok   5.1: 9. the test sees the faults: 0.2.138 loses AGENTS.md in the first 14 forms, and the join without the repair beside a CLAUDE.md in ~/.claude exactly when the variable is set | ([], {'w': (False, False), 'v': (False, False)})
+ok   5.1: 10. where the home folder or ~/.claude is the repo itself, a session after the first note is given the same rules as before, no less and no more, and the note, in the main folder and in a worktree | ([], {"('the home folder is the repo', '.')": ['RULE-mine-END', 'RULE-team-END'], "('the home folder is the repo', '.clau
+passed
+== moved (unset, windows-2025, 7): success
+2.1.358 (Claude Code) variable unset seed 35503 75 + 282 + 12 cases
+     7: rules lost after a first note, of 94 repos: o 23, w 3, v 3; 16 of 69 forms count as none for Claude Code
+ok   7: 1. after a note from a worktree no rule and no note is missing that 0.2.138 keeps, in the worktree, the main folder, a new worktree and a subfolder | []
+ok   7: 2. nor after a first note in the main folder | []
+ok   7: 3. a session in the main folder is given all it was given before that first note, and the note, but for the three known gaps, which 0.2.138 has too | ([], [], 'lost in', ['AGENTS.md above the repo', 'AGENTS.md, a notes file without text', 'front matter in the notes file'])
+ok   7: 4. every note is saved, and one from a worktree is loaded there | []
+ok   7: 5. a CLAUDE.md counts as none exactly where it does for Claude Code, and the reply says so there | []
+ok   7: 6. ask mode and the secret guard watch the notes file in both places, and reading is free | []
+ok   7: 7. the repair changes nothing: same files, the same loaded as without it | []
+ok   7: 8. where 0.2.138 loses nothing at a first note in the main folder, the same bytes are written | []
+ok   7: 9. the test sees the faults: 0.2.138 loses AGENTS.md in the first 14 forms, and the join without the repair beside a CLAUDE.md in ~/.claude exactly when the variable is set | ([], {'w': (False, False), 'v': (False, False)})
+ok   7: 10. where the home folder or ~/.claude is the repo itself, a session after the first note is given the same rules as before, no less and no more, and the note, in the main folder and in a worktree | ([], {"('the home folder is the repo', '.')": ['RULE-mine-END', 'RULE-team-END'], "('the home folder is the repo', '.claude
+passed
+
+Run 51938935646, same commit: the script checks, each job run once
+
+success  copilot-windows (app)
+success  copilot-windows (app-without-pwsh)
+success  copilot-windows (hooks 5.1)
+success  copilot-windows (hooks 7)
+failure  docs
+success  hook-text (ubuntu-24.04)
+success  hook-text (windows-2025)
+success  mac (test_si.py)
+success  mac (test_sync.py --shard 1/2)
+success  mac (test_sync.py --shard 2/2)
+success  mac-rest
+success  page
+success  scope
+success  scripts (ubuntu-24.04, test_config_dir)
+success  scripts (ubuntu-24.04, test_first_note)
+success  scripts (ubuntu-24.04, test_import)
+success  scripts (ubuntu-24.04, test_meaning)
+success  scripts (ubuntu-24.04, test_real)
+success  scripts (ubuntu-24.04, test_secret_guard)
+success  scripts (ubuntu-24.04, test_si)
+success  scripts (ubuntu-24.04, test_stale)
+success  scripts (ubuntu-24.04, test_sync)
+success  scripts (ubuntu-24.04, test_team)
+success  scripts (ubuntu-24.04, test_track)
+success  scripts (ubuntu-24.04, test_try)
+success  scripts (ubuntu-26.04, test_config_dir)
+success  scripts (ubuntu-26.04, test_first_note)
+success  scripts (ubuntu-26.04, test_import)
+success  scripts (ubuntu-26.04, test_meaning)
+success  scripts (ubuntu-26.04, test_real)
+success  scripts (ubuntu-26.04, test_secret_guard)
+success  scripts (ubuntu-26.04, test_si)
+success  scripts (ubuntu-26.04, test_stale)
+success  scripts (ubuntu-26.04, test_sync)
+success  scripts (ubuntu-26.04, test_team)
+success  scripts (ubuntu-26.04, test_track)
+success  scripts (ubuntu-26.04, test_try)
+success  windows (check.py --si --shard 1/3)
+success  windows (check.py --si --shard 2/3)
+success  windows (check.py --si --shard 3/3)
+success  windows (test_config_dir.py --powershell 5.1)
+success  windows (test_config_dir.py --powershell 7)
+success  windows (test_config_dir.py)
+success  windows (test_first_note.py)
+success  windows (test_import.py)
+success  windows (test_meaning.py)
+success  windows (test_secret_guard.py)
+success  windows (test_stale.py)
+success  windows (test_sync.py --shard 1/5)
+success  windows (test_sync.py --shard 2/5)
+success  windows (test_sync.py --shard 3/5)
+success  windows (test_sync.py --shard 4/5)
+success  windows (test_sync.py --shard 5/5)
+success  windows (test_team.py)
+success  windows (test_track.py --powershell 5.1)
+success  windows (test_track.py --powershell 7)
+success  windows (test_track.py)
+success  windows (test_try.py)
+success  windows-without-git-bash (alone 5.1)
+success  windows-without-git-bash (alone 7)
+success  windows-without-git-bash (app)
+success  windows-without-git-bash (both 5.1)
+success  windows-without-git-bash (both 7)
+success  windows-without-git-bash (locks)
+success  windows-without-git-bash (planted)
+success  windows-without-git-bash (tries)
+
+docs, the one failed line of 30: changelog: the script-check count of the newest entry is what the tests run: says 1552, ran 1595/1595 passed
