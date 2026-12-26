@@ -33,7 +33,7 @@ own_short() {  # own_short TEXT: own_plain for a short one, without starting a p
   for (( k = 0; k < 26; k++ )); do [[ $N != *"${u:k:1}"* ]] || N="${N//${u:k:1}/${l:k:1}}"; done
 }
 own_plain() { if [ "${#1}" -le 600 ]; then own_short "$1"; else N="$(set -o pipefail; printf '%s' "$1" | LC_ALL=C sed 's/\\[nrt]/ /g' | LC_ALL=C tr 'A-Z' 'a-z' | LC_ALL=C tr -s '[:punct:][:space:]' ' ')" || N=no; fi; N=" $N "; while [[ $N == *"  "* ]]; do N="${N//  / }"; done; while [[ $N == "  "* ]]; do N="${N# }"; done; while [[ $N == *"  " ]]; do N="${N% }"; done; }      # N = its words, one space around each: a quote may differ in its commas. What cannot be read is a no
-own_sent() { [[ $1 =~ ^$SENT || $1 == *"$SENT_END" ]]; }      # own_sent TEXT: sent by Claude Code or another session, not by the user
+own_sent() { case "$1" in [\\\ \<\[A]*) [[ $1 =~ ^$SENT ]] && return 0 ;; esac; [[ $1 == *"$SENT_END" ]]; }      # own_sent TEXT: sent by Claude Code or another session, not by the user
 # Of a tool's result only what the user said with their no (then the row has holdsPersonsWords: any such no counts) or their yes (a text behind the result; the texts inside a result are the tool's)
 OWN_SAID='/"tool_use_id"/{
 /"holdsPersonsWords":true/{
@@ -62,7 +62,7 @@ own_rows() {  # own_rows FILE [FROM]: the rows of a record that count, from byte
   [ "${r% *}" = 0 ] && return "${r#* }"; return 2
 }
 own_talk() {  # own_talk SESSION [FROM: only what stands behind this byte] -> TK_N messages of the user's, TK_LAST the latest, TK_SAID what was replied between the last two; TK_Q and TK_A the questions and answers when it came from the question dialog, TK_ASK what was offered there, TK_PICK what was picked beside a reply of their own, TK_NOTE the notes they added to their answers, and what they said since when they refused or allowed a tool; 1 without a record, 2 when it cannot be read to its end: then what was read so far is no answer
-  local f INPUT V said="" a q w o p r n t re='"content"[[:space:]]*:[[:space:]]*"(([^"\\]|\\.)*)"' qa='^,?("([^"\\]|\\.)*"):("([^"\\]|\\.)*"|\[("([^"\\]|\\.)*"(,"([^"\\]|\\.)*")*)?\])' qu='"question":("([^"\\]|\\.)*")' rp=',"response":"(([^"\\]|\\.)*)"' nt='[{,]"notes":"(([^"\\]|\\.)+)"' tx='"text"[[:space:]]*:[[:space:]]*"(([^"\\]|\\.)*)"'
+  local f INPUT V said=() last=() a q w o p r n t re='"content"[[:space:]]*:[[:space:]]*"(([^"\\]|\\.)*)"' qa='^,?("([^"\\]|\\.)*"):("([^"\\]|\\.)*"|\[("([^"\\]|\\.)*"(,"([^"\\]|\\.)*")*)?\])' qu='"question":("([^"\\]|\\.)*")' rp=',"response":"(([^"\\]|\\.)*)"' nt='[{,]"notes":"(([^"\\]|\\.)+)"' tx='"text"[[:space:]]*:[[:space:]]*"(([^"\\]|\\.)*)"'
   TK_N=0; TK_LAST=""; TK_SAID=""; TK_Q=(); TK_A=(); TK_ASK=""; TK_PICK=""; TK_NOTE=""
   for f in "$D"/projects/*/"$1".jsonl; do [ -f "$f" ] && break; done
   [ -f "$f" ] || { for f in "$D"/projects "$D"/projects/*/; do [ ! -d "$f" ] || { [ -r "$f" ] && [ -x "$f" ]; } || return 2; done; return 1; }
@@ -83,7 +83,7 @@ own_talk() {  # own_talk SESSION [FROM: only what stands behind this byte] -> TK
       '"allowed"'*) a="$INPUT"; while [[ $a =~ $tx ]]; do own_past "$a"; a="$REST"; V="${BASH_REMATCH[1]}"; [[ $V =~ ^\<[a-z]+[-_][a-z_-]*\> ]] || own_sent "$V" || TK_NOTE+=" $V"; done      # not what the app adds ("<system-reminder>...")
         [[ $a == '}]}'* ]] || TK_NOTE+=" no"; continue ;;      # not closed behind the last one: it is cut, and may go on with a no
     esac
-    if [[ $INPUT == *'"role":"assistant"'* ]]; then jfield text; said+=" $V"; continue; fi
+    if [[ $INPUT == *'"role":"assistant"'* ]]; then said+=("$INPUT"); continue; fi      # its text is read below, and only what stands before the last message
     q=(); w=(); o=""; p=""; n=""
     if [[ $INPUT == *'"toolUseResult":{"questions"'* ]]; then      # answered in Claude Code's question dialog: only what was picked or typed, not the question
       p="${INPUT##*\"toolUseResult\":\{\"questions\"}"; o="${p%%\"answers\":\{*}"; r=""
@@ -92,7 +92,7 @@ own_talk() {  # own_talk SESSION [FROM: only what stands behind this byte] -> TK
       while [[ $a =~ $qa ]]; do V+=" ${BASH_REMATCH[3]}"; q+=("${BASH_REMATCH[1]}"); w+=("${BASH_REMATCH[3]}"); a="${a:${#BASH_REMATCH[0]}}"; done
       # closed with a reply of the user's own: that is the message, like a typed one, and what they had picked can only stop it. It stands behind the answers: a question can be called "response" too. Answers that cannot be read to their end, or a row that is cut, may go on with a no
       [[ $a == "}"* && $a =~ $rp ]] && r=" ${BASH_REMATCH[1]}"; [[ $a == "}"*'}"' ]] || r+=" no"
-      if [ -z "$r$n" ]; then said+=" $p"; else said+=" $o"; fi; p=""
+      if [ -z "$r$n" ]; then said+=("=$p"); else said+=("=$o"); fi; p=""
       a="$o"; while [[ $a =~ $qu ]]; do own_past "$a"; a="$REST"; [[ ${q[*]} == *"${BASH_REMATCH[1]}"* ]] || { q+=("${BASH_REMATCH[1]}"); w+=('""'); }; done      # one left open has no answer there
       V="${V//[\[\]]/ }"; [ -z "$r" ] || { p="$V "; V="$r"; q=(); w=(); }; V="${V:-${n:+ }}"
     elif [[ $INPUT =~ $re ]]; then V="${BASH_REMATCH[1]}"; own_sent "$V" && continue
@@ -104,8 +104,9 @@ own_talk() {  # own_talk SESSION [FROM: only what stands behind this byte] -> TK
       done; [ -n "$V" ] || TK_NOTE+="$n"
     fi
     case "$V" in "<command-"*) ;; ""|"<"*|"[Request interrupted"*|"Caveat:"*|"This session is being continued"*) continue ;; esac
-    TK_N=$((TK_N + 1)); TK_LAST="$V"; TK_SAID="$said"; said=""; TK_Q=("${q[@]}"); TK_A=("${w[@]}"); TK_ASK="$o"; TK_PICK="$p"; TK_NOTE="$n"
+    TK_N=$((TK_N + 1)); TK_LAST="$V"; last=("${said[@]}"); said=(); TK_Q=("${q[@]}"); TK_A=("${w[@]}"); TK_ASK="$o"; TK_PICK="$p"; TK_NOTE="$n"
   done
+  for INPUT in "${last[@]}"; do case "$INPUT" in "="*) TK_SAID+=" ${INPUT:1}" ;; *) jfield text; TK_SAID+=" $V" ;; esac; done
   return 0
 }
 own_kw() {  # own_kw LINE FILE -> KW = the telling words of the line and its topic
