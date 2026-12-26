@@ -1532,13 +1532,22 @@ def repo_box(files, home=()):
     return b
 SET = '{"pluginConfigs": {"cc-plugin-agents-md@builtin": {"options": {"instructionFiles": "%s"}}}}'
 for name, files, home, first in (("AGENTS.md", {"AGENTS.md": "- x\n"}, (), "@AGENTS.md\n\n- one ("), (".claude/AGENTS.md too", {"AGENTS.md": "- x\n", ".claude/AGENTS.md": "- y\n"}, (("CLAUDE.md", "- mine\n"),), "@AGENTS.md\n@.claude/AGENTS.md\n\n- one ("),
-                                 ("a CLAUDE.md beside it", {"AGENTS.md": "- x\n", "CLAUDE.md": "- y\n"}, (), "- one ("), *((f"a CLAUDE.md with {w}", {"AGENTS.md": "- x\n", "CLAUDE.md": t}, (), f) for w, t, f in (("nothing in it", "", "@AGENTS.md\n\n- one ("), ("blanks and comments", " \r\n<!-- a\nb -->\n  <!-- c -->\n", "@AGENTS.md\n\n- one ("), ("text after a comment", "<!-- a --> y\n", "- one ("), ("a comment without an end", "<!-- a\n", "- one ("))), ("a .claude/CLAUDE.md beside it", {"AGENTS.md": "- x\n", ".claude/CLAUDE.md": "- y\n"}, (), "- one ("), ("no AGENTS.md", {"README.md": "x\n"}, (), "- one ("),
+                                 ("a CLAUDE.md beside it", {"AGENTS.md": "- x\n", "CLAUDE.md": "- y\n"}, (), "- one ("), *((f"a CLAUDE.md with {w}", {"AGENTS.md": "- x\n", "CLAUDE.md": t}, (), f) for w, t, f in (("nothing in it", "", "@AGENTS.md\n\n- one ("), ("blanks and comments", " \r\n<!-- a\nb -->\n  <!-- c -->\n", "@AGENTS.md\n\n- one ("), ("text after a comment", "<!-- a --> y\n", "- one ("), ("a comment without an end", "<!-- a\n", "- one ("), ("only front matter", "---\npaths: x\n---  \n\n<!-- a -->\n", "@AGENTS.md\n\n- one ("), ("front matter and text", "---\na: b\n---\ny\n", "- one ("), ("front matter without an end", "---\na: b\n", "- one ("))), ("a .claude/CLAUDE.md beside it", {"AGENTS.md": "- x\n", ".claude/CLAUDE.md": "- y\n"}, (), "- one ("), ("no AGENTS.md", {"README.md": "x\n"}, (), "- one ("),
                                  ("the default, written down", {"AGENTS.md": "- x\n"}, (("settings.json", SET % "claude-md-or-agents-md"),), "@AGENTS.md\n\n- one ("), ("the user wants no AGENTS.md", {"AGENTS.md": "- x\n"}, (("settings.json", SET % "claude-md"),), "- one ("), ("the user has both loaded", {"AGENTS.md": "- x\n"}, (("settings.json", SET % "claude-md-and-agents-md"),), "- one (")):
     b = repo_box(files, home); rc, out, err = note(b, "repo", "one"); x = (b.proj / "CLAUDE.local.md").read_text()
     ok(f"note repo: {name}: the new file starts as it has to", x.startswith(first) and ("loads it as before" in out) == first.startswith("@") and "Saved: one -> CLAUDE.local.md" in out, out + x)
     rc, out, err = note(b, "repo", "two"); ok(f"note repo: {name}: the second note adds nothing but itself", (b.proj / "CLAUDE.local.md").read_text() == x + x[x.index("- one"):].replace("- one", "- two") and "AGENTS.md" not in out, out)
 b = repo_box({"AGENTS.md": "- x\n"}); note(b, "repo", "one"); b.run("undo"); x = (b.proj / "CLAUDE.local.md").read_text(); ok("note repo: after an undo AGENTS.md is still loaded", x.strip() == "@AGENTS.md", x)
-b = repo_box({}); (b.proj.parent / "AGENTS.md").write_text("- up\n"); rc, out, err = note(b, "repo", "one"); ok("note repo: an AGENTS.md further up is named, with the setting that brings it back", "/AGENTS.md here" in out and "claude-md-and-agents-md" in out and (b.proj / "CLAUDE.local.md").read_text().startswith("- one"), out)
+b = repo_box({}); (b.proj.parent / "AGENTS.md").write_text("- up\n"); rc, out, err = note(b, "repo", "one"); ok("note repo: an AGENTS.md further up is named, with the setting that brings it back", "/AGENTS.md here" in out and "claude-md-and-agents-md" in out and "all of the user's repos" in out and (b.proj / "CLAUDE.local.md").read_text().startswith("- one"), out)
+for z in (None, "- z\n"):      # a session in a worktree inside the repo passes over the main folder's CLAUDE.md
+    kw = tree_box(**{"AGENTS.md": "- x\n"}); (kw.main / "CLAUDE.md").write_text("- y\n"); z and (kw.proj / "CLAUDE.md").write_text(z); rc, out, err = note(kw, "repo", "one"); ok(f"worktree: beside a main folder with a CLAUDE.md, {'one' if z else 'none'} in the worktree: AGENTS.md {'needs no line' if z else 'gets its line'}", local(kw.proj).startswith("- one" if z else "@AGENTS.md\n\n- one") and not err, out + err + local(kw.proj))
+T = ".claude/worktrees/x/"      # an AGENTS.md that only a session in a subfolder or in a worktree loses is named (experiment 355)
+for name, files, far in (("in a subfolder", {"p/AGENTS.md": "- x\n"}, "/p/AGENTS.md in a"), ("in .claude of one, and a second", {"p/.claude/AGENTS.md": "- x\n", "q/AGENTS.md": "- x\n"}, "/p/.claude/AGENTS.md (and 1 more) in a"), ("in a worktree whose branch has no CLAUDE.md", {"CLAUDE.md": "- y\n", "AGENTS.md": "- x\n", T + "AGENTS.md": "- x\n"}, T + "AGENTS.md in a"),
+                         ("in a worktree in .worktrees", {"CLAUDE.md": "- y\n", ".worktrees/z/AGENTS.md": "- x\n"}, ".worktrees/z/AGENTS.md in a"), ("beside a CLAUDE.md there", {"p/AGENTS.md": "- x\n", "p/CLAUDE.md": "- y\n"}, ""), ("under a CLAUDE.md", {"CLAUDE.md": "- y\n", "p/AGENTS.md": "- x\n"}, ""), ("in a worktree with a CLAUDE.md", {"CLAUDE.md": "- y\n", T + "AGENTS.md": "- x\n", T + "CLAUDE.md": "- y\n"}, "")):
+    b = repo_box(files)
+    for w in (T, ".worktrees/z", ""): [git(b.proj / w, *a) for a in (("init", "-q"), ("add", "-A", "--", ".", ":!.claude/worktrees", ":!.worktrees")) if (b.proj / w).is_dir()]
+    rc, out, err = note(b, "repo", "one"); ok(f"note repo: an AGENTS.md {name} is {'named' if far else 'not named'}", (far + " session started there. In /config" in out and "all of the user's repos" in out if far else "AGENTS.md" not in out) and not err, out + err)
+    rc, out, err = note(b, "repo", "two"); ok(f"note repo: an AGENTS.md {name}: the second note says nothing of it", "AGENTS.md" not in out, out)
 # ---- two layers of notes (0.2.40)
 def fill(box, topic, n=8, text="must follow the platform standard for alerting zones and owners"):
     return note(box, topic, "".join(f"{topic}: item {i} of the {topic} checklist {text}\n" for i in range(n)))
@@ -2511,6 +2520,26 @@ lm = Box(); lbin = lm.root / "bin"; lbin.mkdir(); (lbin / "mkdir").write_text('#
 lm.notes(); (lm.c / "self-improve/note.lock").mkdir(parents=True)
 rc, out, err = lm.run("note", "portkey", stdin="The gateway listens on 8787", path=f"{lbin}:{os.environ['PATH']}")
 ok("lock: a note waits for another session's lock and gives up, whatever mkdir answers", out.startswith("Not saved: another session") and "8787" not in lm.read("rules/portkey.md") and (lm.c / "self-improve/note.lock").is_dir(), out + err)
+
+# --- a one-shot session ends the Stop hook in the middle of its work (row 110): its own lock goes with it, another program's stays
+for whose in ("its own", "another program's"):
+    lk = Box(); lk.notes(); lk.run("note", "portkey", stdin="The gateway listens on 8787"); lock = lk.c / "self-improve/note.lock"; hit = lk.root / "hit"; shim = lk.root / "shim"
+    end = f'{{ [ ! -e "{lock.as_posix()}" ] || : > "{hit.as_posix()}"; [ ! -e "{hit.as_posix()}" ] || kill -TERM $$; }}'
+    shim.write_bytes((f'mv() {{ {end}; command mv "$@"; }}\n' if whose == "its own" else f'sleep() {{ {end}; command sleep "$@"; }}\n').encode())
+    if whose != "its own": lock.write_text("")
+    rc, out, err = lk.run("page-refresh", stdin=json.dumps({"session_id": "sess-1", "cwd": str(lk.proj)}), env={"BASH_ENV": shim.as_posix()})
+    ok(f"lock: a Stop hook that is ended meanwhile: {whose} lock {'is given back' if whose == 'its own' else 'stays'}", hit.exists() and lock.exists() == (whose != "its own") and out == "", f"held: {hit.exists()}, there: {lock.exists()}, {rc} {out} {err}")
+
+for how, said in (("page-refresh", json.dumps({"session_id": "sess-1", "cwd": "."})), ("note", "Retries are set to 3")):      # another program takes the lock at the moment it is given back, and just then the signal comes
+    lk = Box(); lk.notes(); lk.run("note", "portkey", stdin="The gateway listens on 8787"); lock = lk.c / "self-improve/note.lock"; shim = lk.root / "shim"
+    shim.write_bytes(f'rm() {{ command rm "$@"; case "$*" in *note.lock*) [ -n "$ONCE" ] || {{ ONCE=1; echo rival > "{lock.as_posix()}"; kill -TERM $$; }} ;; esac; }}\n'.encode())
+    rc, out, err = lk.run(how, *(["portkey"] if how == "note" else []), stdin=said, env={"BASH_ENV": shim.as_posix()})
+    ok(f"lock: {how}, ended while it gives its lock back, leaves the next program's lock alone", lock.exists() and lock.read_text() == "rival\n", f"there: {lock.exists()}, {rc} {out} {err}")
+
+lk = Box(); lk.notes(); lk.run("note", "portkey", stdin="The gateway listens on 8787"); lock = lk.c / "self-improve/note.lock"; seen = lk.root / "seen"; shim = lk.root / "shim"
+shim.write_bytes(f'mv() {{ [ ! -e "{lock.as_posix()}" ] || {{ ( note_unlock ); [ -e "{lock.as_posix()}" ] && echo there || echo gone; }} >> "{seen.as_posix()}"; command mv "$@"; }}\n'.encode())
+lk.run("page-refresh", stdin=json.dumps({"session_id": "sess-1", "cwd": str(lk.proj)}), env={"BASH_ENV": shim.as_posix()})
+ok("lock: a child of the program that holds it does not give it back, the program itself does", seen.exists() and set(seen.read_text().split()) == {"there"} and not lock.exists(), seen.read_text() if seen.exists() else "no mv under the lock")
 
 # --- in ask mode a line the user told changes only after their answer (item 6): the note command, and files edited by hand
 TOLD = "The gateway address is in GATEWAY_URL"; FOUND = "Retries are set to 3"

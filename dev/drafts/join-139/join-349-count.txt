@@ -1,0 +1,8 @@
+condition 1: yes, of 1440 secrets in the near forms r stops 120, v 1430, at least 97.9% in each run
+condition 2: yes, harmless, refused by v and not by r: remarks 0 of 1440, ids 0 of 1200, the guard's own test 0 of 1680, lines of this repo 0 of 28863
+condition 3: yes, ids in the five forms of row 69 decided otherwise than by r: 0 of 1200
+condition 4: yes, of 3765 secrets that r stops v lets pass 0, and of those in the near forms 0
+condition 5: yes, v less r, at most: ubuntu-26.04 a note 0.06 ms, ubuntu-26.04 200 KB 16.75 ms, macos-15 a note 0.15 ms, macos-15 200 KB 4.94 ms, windows-2025 a note 0.27 ms, windows-2025 200 KB 61.87 ms
+condition 6: yes, CredData, held: 0 lines differ, tune: 0 lines differ
+condition 7, the 200 KB on a quiet Mac, and condition 8, the jobs of the checks: see the plan
+1 TO 6 HOLD
