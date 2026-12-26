@@ -4,7 +4,7 @@ Once there is a `CLAUDE.local.md`, Claude Code loads no `AGENTS.md`. The line `@
 
 ## What changes
 
-`variant.patch`, `checks.patch` with the script checks and `limits.patch` for `docs/limits.md`, on the join after 0.2.138 at `834833cb09adbf2b4ddfa32a02946f01a9d3726a`, which holds 344, 345, 354 and the repair for a moved settings folder. When the first note of a repo makes a `CLAUDE.local.md`, and only then:
+`variant.patch`, `checks.patch` with the script checks and `limits.patch` for `docs/limits.md`, on the join after 0.2.138 at `62099860f93d97e11be4abb4d9d2ed3e4e5e816c`, which holds 344, 345, 354 and the repair for a moved settings folder. When the first note of a repo makes a `CLAUDE.local.md`, and only then:
 
 - **`AGENTS.md` in the main folder:** the sentence that is there already goes on: "..., loads it as before, but not in a session started in a subfolder or in a worktree inside the repo. In /config, Project instructions (instructionFiles): claude-md-and-agents-md loads it there too; that setting holds for all of the user's repos."
 - **`AGENTS.md` only in a subfolder, or in a worktree in `.claude/worktrees/` or `.worktrees/` whose branch has no `CLAUDE.md`:** "Say so in one sentence: this repo now has a CLAUDE.local.md, and with one Claude Code no longer loads <file> in a session started there. In /config, Project instructions (instructionFiles): claude-md-and-agents-md loads both; that setting holds for all of the user's repos." The first file is named, further ones are counted.
@@ -73,6 +73,7 @@ When it passes, `limits.patch` goes with it.
 - The setting in a repo's own settings files does nothing in Claude Code, so the plugin does not look there.
 - The label "Project instructions" on the `/config` screen: nobody has looked at it.
 - **Notes files that exist already get no such sentence.** It comes only with the first note of a repo. Who has one from an earlier version learns of it from `docs/limits.md` alone.
+- **A `CLAUDE.local.md` that is there already with only a comment or front matter in it:** the first note added to it ends the loading of `AGENTS.md`, in the main folder too, and the reply says nothing of it, because no new file is made. It is so in 0.2.138, stands in `docs/limits.md`, and this change neither repairs nor tells it.
 - A worktree made after the first note, on a branch without a `CLAUDE.md`, is not looked at when the main folder has one.
 - An `AGENTS.md` that git does not track, except in the main folder and above it, and worktrees inside the repo elsewhere than in `.claude/worktrees/` and `.worktrees/`, are not found.
 - Whether Claude passes the sentence on, and whether the user then sets it, was not tried: no model takes part.

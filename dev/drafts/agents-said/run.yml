@@ -2,7 +2,7 @@ name: experiment 355      # the deciding run, once: this file goes to .github/wo
 on:
   push:
     branches: ["koen/project-thread-9hm9ru"]
-env: {PYTHONUTF8: "1", BASE: "834833cb09adbf2b4ddfa32a02946f01a9d3726a"}
+env: {PYTHONUTF8: "1", BASE: "62099860f93d97e11be4abb4d9d2ed3e4e5e816c"}
 defaults: {run: {shell: bash}}
 jobs:
   app:      # the real Claude Code, with a stand-in for the model's server; nothing is logged in
