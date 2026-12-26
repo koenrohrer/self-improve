@@ -50,7 +50,7 @@ Written on 2026-12-26. 326, 341, 344, 345 and 354 have passed; row 107 is a smal
 - **Now** the log says "not tried" and why. The same holds when no copy could be made. Old lines in the log stay as they are.
 - **The evidence.** A repair without an experiment of its own. Two script checks in bash and four in PowerShell fail without it. The scripted test week with 0.2.138 found the fault (experiment 343).
 
-Script checks: <1579 with 344, 345 and 354, on GitHub's Ubuntu in run 51925543708; count again with 350>.
+Script checks: <1579 with 344, 345 and 354, on GitHub's Ubuntu in run 51933945942; count again with 350>.
 
 ## What else the release commit changes
 
