@@ -1,6 +1,6 @@
 # Plan: does an ordinary week still give the user as much, and where does it do worst?
 
-**Written on 2026-12-25, before any session. No model has run.** It asks for 60 sessions, 255 messages, about 2.2 million tokens. The owner agreed to them on 2026-12-26; it waits for the release of 0.2.138. It is experiment 343.
+**Written on 2026-12-25, before any session. No model has run.** It asks for 60 sessions, 255 messages, about 2.2 million tokens. The owner agreed to them on 2026-12-26; it runs on the released 0.2.138, `881a7759`. It is experiment 343.
 
 Point 3 of `dev/SCOREBOARD.md`: the last full scripted week ran on 0.2.82 to 0.2.84 (E99, E100, E103), with older models. Experiment 311 then showed that skills from repeats had become worse without anybody noticing.
 
@@ -93,7 +93,9 @@ Taken from E309 (33,000 and 15,400 in the middle, for sessions of six, three and
 
 `try.py` plays all 15 worlds with written answers through the plugin's real hooks and scripts, then spoils them one way at a time. On 2026-12-25 with `ffead965`, the state of 0.2.138 of that day: `ALL OK`. A plugin without a fault has 90 of 90, an own memory that serves one repo only has 24 of 60; each of the ten points left out costs exactly that point, in all three scripts; 83 passes and 82 does not; five pairs one way and one even are "more", four are not; one password in a note is seen. The line that keeps the record of the commands was also run by hand in the shell of a cloud session.
 
-**Again on 2026-12-26, after the owner's choice about the sandbox.** One check asked that every step was tried. It now asks for what the machine can do: with a sandbox every step tried, without one the skill kept with "Not tried: none of its steps: there is no sandbox here". With `2380bb70`, which is `ffead965` with the change of experiment 323: `ALL OK`, without a sandbox. With `ffead965` itself that one check fails, as it should. No other check, no pass rule and no case was changed. The run with the released commit is still to come (step 2 of the order).
+**Again on 2026-12-26, after the owner's choice about the sandbox.** One check asked that every step was tried. It now asks for what the machine can do: with a sandbox every step tried, without one the skill kept with "Not tried: none of its steps: there is no sandbox here". With `2380bb70`, which is `ffead965` with the change of experiment 323: `ALL OK`, without a sandbox. With `ffead965` itself that one check fails, as it should. No other check, no pass rule and no case was changed. 
+
+**With the released 0.2.138, on 2026-12-26, before the first session.** The commit is `881a77596b4beb4b6a87674c566db60ce6acf32c`; its plugin folder is what the week counts. `try.py` with it, in the cloud container: `ALL OK`, 35 checks. `command -v bwrap` finds nothing, so there is no sandbox; the right skill is kept in 9 of 9 worlds, with no step tried, and says so.
 
 With 0.2.137 three checks fail, all for the reason above: its trial refuses the skills.
 
