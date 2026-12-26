@@ -456,6 +456,18 @@ def _():
     ok("not lost: with two texts in one message the reply says that only the first was used", h.facts(f)[0] == you("one b", "2026-12") and "only the first was used" in out, out); ok("not lost: and one text says nothing of the kind", "only the first" not in h.paste(copied(pg)), ""); quiet("not lost 2", pg); h.close()
 
 
+@scenario("exact name")
+def _():
+    # --exact takes a file's name as it is: only of a file that is there, and never a way out of the notes folders
+    h = Home(); h.notes("My_Tool", [you("one"), you("two")]); (h.home / "evil.md").write_text(f"{MARK}\n{you('mine')}\n"); (h.c / "projects.md").write_text(f"{MARK}\n{you('mine')}\n"); h.build()
+    files = lambda: {p.relative_to(h.tmp).as_posix(): p.read_bytes() for p in h.tmp.rglob("*") if p.is_file()}; before = files(); said = []
+    for name in ("../../evil", "../../new", "../projects", "../self-improve/settings", "..\\..\\evil", "..\\self-improve\\settings", str(h.home / "evil"), "sub/x", "not-there", ".."):
+        said += [h.run("note", name, "--exact", "--ok", stdin="a new line"), h.run("note", name, "--exact", "--ok", "--replace", you("mine"), stdin="changed"), h.run("note", name, "--exact", "--ok", "--remove", you("mine"))]
+    now = files(); ok("exact name: a name that leads elsewhere or that no file has changes, adds and removes nothing", now == before, [k for k in {**now, **before} if now.get(k) != before.get(k)])
+    ok("exact name: and the answer says so", all(s.startswith("Not changed: no notes file") for s in said), said); ok("exact name: so there is nothing to undo", "no change is left" in h.run("undo") and files().keys() == before.keys(), "")
+    out = h.run("note", "My_Tool", "--exact", "--ok", "--remove", you("one")); back = h.run("undo"); ok("exact name: a file that is there is changed, and undo brings the note back into it", "Removed: one" in out and "saved again: one" in back and h.facts(h.c / "rules/My_Tool.md") == [you("one"), you("two")] and not (h.c / "rules/my-tool.md").exists(), out + back); h.close()
+
+
 @scenario("private")
 def _():
     h = Home(); h.notes("tool", [you("one"), you("two")]); page = h.build()
