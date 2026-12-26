@@ -17,7 +17,7 @@ By an agent that had not seen the guard or any older sentence: 24 with a secret 
 
 ## Arms and seeds
 
-r: `0def6774`, 0.2.138 with the faster check of experiment 326, which goes out in the same version. v: the same with this change and nothing else, `e53d8640` (`variant.patch` is the difference, tests included).
+r: `0def6774`, 0.2.138 with the faster check of experiment 326, which goes out in the same version. v: the same with this change and nothing else, `51f50e21` (`variant.patch` is the difference, tests included).
 
 Count seeds **9491, 9492 and 9493**; for condition 7 seed **9494**. Used by nobody. Trials take 1 to 99.
 
@@ -42,6 +42,8 @@ On Ubuntu 26.04, macOS 15 and Windows Server 2025, there in Git Bash, PowerShell
 - **Found on the way and repaired:** "see workspace/id, the token is Qw7h..." passed with the first form of the change. That is why the value has to look like an id.
 - **Time,** seen before the plan ([run](https://github.com/koenrohrer/self-improve/actions/runs/51899961714), the first form of the change): `timing.py` of experiment 281 on two of GitHub's Macs, twice each by turns. The slowest of 16 texts of 200 KB took 1,456 to 1,766 ms with 0.2.138, 1,400 to 1,824 with r and 1,407 to 1,755 with v; the middle one 1,185 to 1,556, 1,187 to 1,564 and 1,192 to 1,301. So v shows no cost there, and these machines are too uneven for the limit of condition 7. On Linux v and r differ by less than 2% on each of the texts.
 - **CredData** in the same run: of 25,114 and 35,884 lines none was decided otherwise.
+- **First trial** ([run](https://github.com/koenrohrer/self-improve/actions/runs/51903864865), seeds 71 to 73, v `e53d8640`): 1,420 of 1,440 secrets caught (r 115), nothing harmless refused by v alone, nothing looser, no line of CredData decided otherwise, times within the limits. **Condition 3 failed in PowerShell alone:** 246 of 480 ids stayed refused there. The file had a second pattern named `$RIdValue` further down, and PowerShell takes the later one. The pattern has a name of its own now, and `dev/test_secret_guard.py` looks for such double names.
+- **Second trial,** seeds 74 to 76, of the commit that is counted: TRIAL2
 
 ## Not tested
 
