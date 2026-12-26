@@ -2527,6 +2527,11 @@ for how, said in (("page-refresh", json.dumps({"session_id": "sess-1", "cwd": ".
     rc, out, err = lk.run(how, *(["portkey"] if how == "note" else []), stdin=said, env={"BASH_ENV": shim.as_posix()})
     ok(f"lock: {how}, ended while it gives its lock back, leaves the next program's lock alone", lock.exists() and lock.read_text() == "rival\n", f"there: {lock.exists()}, {rc} {out} {err}")
 
+lk = Box(); lk.notes(); lk.run("note", "portkey", stdin="The gateway listens on 8787"); lock = lk.c / "self-improve/note.lock"; seen = lk.root / "seen"; shim = lk.root / "shim"
+shim.write_bytes(f'mv() {{ [ ! -e "{lock.as_posix()}" ] || {{ ( note_unlock ); [ -e "{lock.as_posix()}" ] && echo there || echo gone; }} >> "{seen.as_posix()}"; command mv "$@"; }}\n'.encode())
+lk.run("page-refresh", stdin=json.dumps({"session_id": "sess-1", "cwd": str(lk.proj)}), env={"BASH_ENV": shim.as_posix()})
+ok("lock: a child of the program that holds it does not give it back, the program itself does", seen.exists() and set(seen.read_text().split()) == {"there"} and not lock.exists(), seen.read_text() if seen.exists() else "no mv under the lock")
+
 # --- in ask mode a line the user told changes only after their answer (item 6): the note command, and files edited by hand
 TOLD = "The gateway address is in GATEWAY_URL"; FOUND = "Retries are set to 3"
 def ask_box(*turns, mode="ask", sid="s-1", told=TOLD):      # turns: what the user wrote, and in a pair what was replied to it
