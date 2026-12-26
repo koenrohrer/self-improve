@@ -2523,7 +2523,7 @@ for whose in ("its own", "another program's"):
 
 for how, said in (("page-refresh", json.dumps({"session_id": "sess-1", "cwd": "."})), ("note", "Retries are set to 3")):      # another program takes the lock at the moment it is given back, and just then the signal comes
     lk = Box(); lk.notes(); lk.run("note", "portkey", stdin="The gateway listens on 8787"); lock = lk.c / "self-improve/note.lock"; shim = lk.root / "shim"
-    shim.write_bytes(f'rm() {{ command rm "$@"; case "$*" in *note.lock*) echo rival > "{lock.as_posix()}"; kill -TERM $$ ;; esac; }}\n'.encode())
+    shim.write_bytes(f'rm() {{ command rm "$@"; case "$*" in *note.lock*) [ -n "$ONCE" ] || {{ ONCE=1; echo rival > "{lock.as_posix()}"; kill -TERM $$; }} ;; esac; }}\n'.encode())
     rc, out, err = lk.run(how, *(["portkey"] if how == "note" else []), stdin=said, env={"BASH_ENV": shim.as_posix()})
     ok(f"lock: {how}, ended while it gives its lock back, leaves the next program's lock alone", lock.exists() and lock.read_text() == "rival\n", f"there: {lock.exists()}, {rc} {out} {err}")
 
