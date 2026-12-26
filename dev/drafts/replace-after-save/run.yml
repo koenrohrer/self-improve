@@ -14,6 +14,6 @@
         with: {fetch-depth: 0}
       - shell: bash
         run: |
-          mkdir ../r ../v && git archive d516a09b plugin dev | tar -x -C ../r && git archive d516a09b plugin dev | tar -x -C ../v
+          mkdir ../r ../v && git archive 5be11a2f plugin dev | tar -x -C ../r && git archive 5be11a2f plugin dev | tar -x -C ../v
           (cd ../v && git apply --unsafe-paths "$GITHUB_WORKSPACE/dev/drafts/replace-after-save/variant.patch")
           ${{ matrix.os == 'windows-2025' && 'python' || 'python3' }} -B dev/drafts/replace-after-save/probe.py ../r/plugin ../v/plugin

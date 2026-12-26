@@ -3,7 +3,8 @@
 Every command of a random series runs twice from the same files: once with r, the joined 0.2.138 without the repairs, and once with v, which has them. The series goes on from what v left.
 No model; made-up homes, repos, notes and keys. It judges its conditions itself and ends with 1 when one does not hold. The conditions stand in plan.md.
 
-A line is lost when it is gone from every notes file and the answer does not name it, or when it is the user's own."""
+A line is lost when it is gone from every notes file and the answer does not name it, or when it is the user's own.
+A line has moved when it lies in another topic's file and the answer does not name it; asked of v alone."""
 import collections, contextlib, json, os, random, re, shutil, statistics, subprocess, sys, tempfile, time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -31,6 +32,10 @@ class World:
     def seen(self):      # every line and how often, wherever it lies now
         n = collections.Counter()
         for f in self.files(): n.update(l for l in f.read_bytes().decode().replace("\r", "").split("\n") if l.strip() and l != HEAD.strip() and not l.startswith("# "))
+        return n
+    def where(self):      # the same, with the topic a line lies in; <topic>-notes.md and the two folders are one topic
+        n = collections.Counter()
+        for f in self.files(): n.update(("repo's own" if f.parent == self.repo else f.stem.removesuffix("-notes"), l) for l in f.read_bytes().decode().replace("\r", "").split("\n") if l.strip() and l != HEAD.strip() and not l.startswith("# "))
         return n
     def bytes(self): return {f.relative_to(self.now).as_posix(): f.read_bytes() for f in self.files()}
     def env(self, arm): return {**{k: v for k, v in os.environ.items() if not k.startswith("CLAUDE") and k.upper() not in ("HOME", "PSMODULEPATH")}, "HOME": self.h.as_posix(), "USERPROFILE": str(self.h), "CLAUDE_PLUGIN_ROOT": ARMS[arm].as_posix(), "SELF_IMPROVE_TODAY": "2026-12-08"}
@@ -60,7 +65,7 @@ def series(shell, seed):      # -> what happened, counted, and what is wrong
             continue
         elif "ash" in shell: w.set("auto", r.choice([0, 400, 3000]), r.choice(["", "pin: aa\n"])); a = ("session-start",); facts = json.dumps({"session_id": "s", "cwd": w.repo.as_posix()})
         if not a: continue
-        was = w.seen(); link = (w.c / "rules/linked.md").is_symlink(); before = w.t / "before"; rm(before); shutil.copytree(w.now, before, symlinks=True); got = {}
+        was = w.seen(); place = w.where(); link = (w.c / "rules/linked.md").is_symlink(); before = w.t / "before"; rm(before); shutil.copytree(w.now, before, symlinks=True); got = {}
         order = "rv" if r.random() < .5 else "vr"
         for i, arm in enumerate(order):
             if i: w.now.rename(w.t / order[0]); before.rename(w.now)
@@ -69,13 +74,14 @@ def series(shell, seed):      # -> what happened, counted, and what is wrong
                 git(w.repo, "worktree", "remove", "--force", ".claude/worktrees/x")
             now = w.seen(); lost = [l for l in (was - now) if "told by user" not in l or not (m := re.search(r"\bF\d+ ", l)) or m[0] not in out]
             if tree and DID.search(out) and not any(f"F{n} " in l for l in now): lost.append(f"F{n}, gone with the worktree")
+            moved = [] if tree else [f"{l}, no longer in {t}" for t, l in (place - w.where()) if now[l] >= was[l] and not ((m := re.search(r"\bF\d+ ", l)) and m[0] in out)]
             if link and not (w.c / "rules/linked.md").is_symlink(): lost.append("the link")
             if tree: w.grow()
-            got[arm] = dict(out=out, err=err, s=s, did=bool(DID.search(out)), lost=lost, files=w.bytes())
+            got[arm] = dict(out=out, err=err, s=s, did=bool(DID.search(out)), lost=lost, moved=moved, files=w.bytes())
         if order[1] == "r": rm(w.t / "old"); w.now.rename(w.t / "old"); (w.t / "v").rename(w.now)
         for x in ("r", "old"): rm(w.t / x)
         R, V = got["r"], got["v"]; C.update("r: " + ("the link" if x == "the link" else "gone with the worktree" if x.endswith("worktree") else "typed by hand" if "told by user" not in x else "a dated note") for x in set(R["lost"])); C["commands"] += 1; C["did"] += V["did"]; C["r lost"] += bool(R["lost"]); C["v lost"] += bool(V["lost"]); secs.append((R["s"], V["s"])); note = f"seed {seed} step {step} {a}"
-        if V["lost"] or V["err"]: bad.append(("lost", note, V["lost"], V["out"][:300], V["err"][:300]))
+        if V["lost"] or V["moved"] or V["err"]: bad.append(("lost", note, V["lost"] + V["moved"], V["out"][:300], V["err"][:300]))
         if R["did"] and not R["lost"] and not V["did"]: bad.append(("refused", note, V["out"][:300]))
         if not R["lost"] and not R["err"] and R["files"] != V["files"]: bad.append(("other files", note, {k: (R["files"].get(k), V["files"].get(k)) for k in {**R["files"], **V["files"]} if R["files"].get(k) != V["files"].get(k)}))
     return C, secs, bad
@@ -120,7 +126,7 @@ with ThreadPoolExecutor(WORKERS) as ex:
     for sh in SHELLS:
         t0 = time.time(); got = list(ex.map(lambda i: series(sh, SEED * 1000 + i), range(SERIES))); C = sum((c for c, _, _ in got), collections.Counter()); bad = [b for _, _, x in got for b in x]; secs = [s for _, x, _ in got for s in x]; hit = sum(c["r lost"] > 0 for c, _, _ in got)
         print(f"{sh}: {SERIES} series, {dict(C)}, {round(time.time() - t0)} s", flush=True); of = lambda k: [b[1:] for b in bad if b[0] == k]
-        hold(f"{sh}: 1. no line is lost, and no error printed", not of("lost"), f"{len(of('lost'))} times {of('lost')[:3]}")
+        hold(f"{sh}: 1. no line is lost or moved to another topic without a word, and no error printed", not of("lost"), f"{len(of('lost'))} times {of('lost')[:3]}")
         hold(f"{sh}: 2. the same series find losses in r", hit >= SERIES // 4, f"in {hit} of {SERIES} series")
         hold(f"{sh}: 3. no save, removal or undo that worked is refused", not of("refused"), of("refused")[:3])
         hold(f"{sh}: 4. where r loses nothing, both leave the same bytes", not of("other files"), f"{len(of('other files'))} {of('other files')[:2]}")

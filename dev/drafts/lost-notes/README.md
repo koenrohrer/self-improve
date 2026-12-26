@@ -26,6 +26,9 @@ no shell command (`rm`, `sed -i`, `mv`, `>`), although it stops the same command
 
 - **A worktree beside the repo** (`../x`): a repo note stays there and goes with it, because Claude Code does not load the main folder's file there. The same for a worktree that already has a `CLAUDE.local.md`,
   one copied by `.worktreeinclude` for instance. A way out would be to write the note into both folders.
+- **Worktrees the repair does not know** (found at the join, by hand on a Mac): one that git made with relative paths (`worktree.useRelativePaths`, git 2.48 and later), and a worktree of a submodule. The note stays in
+  the worktree there, as before.
+- **Where the main folder's file cannot take the note**, because git tracks it there, the folder is closed, or it is a link to a folder that is not there, the answer is now "Not saved". Before, the note went into the worktree and was gone with it.
 - **Sync: a note that is corrected into something that is not shared** (over 4,000 characters, an `@` in front of a path, a secret) disappears on the other computers. The computer that changed it says
   that one note is not shared, not that the old one goes elsewhere.
 - **`undo` after an import from several files** takes back the notes of the last file only; each file is a change of its own. The answer lists what it took back.

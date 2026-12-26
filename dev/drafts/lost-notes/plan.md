@@ -15,7 +15,7 @@ In PowerShell the same holds for the worktree, the user's own lines and ask mode
 
 ## Seen before the plan
 
-Trials on Linux here and in two runs on GitHub's machines. Two conditions, the sixth and the seventh, were worded anew after them; the others and all numbers are as in the first draft.
+Trials on Linux here and in two runs on GitHub's machines. Two conditions, the sixth and the seventh, were worded anew after them, and the first was made stricter when the plan was joined; the others and all numbers are as in the first draft.
 
 - Run 51864120943, seeds 11 and 12 on all three systems. Every condition held but the sixth in Git Bash: the bash of a Windows administrator, which GitHub's user is, reads and writes a file that is closed to them. So the note was saved
   and no line was lost, and the probe had asked for an untouched file. It now asks that every line is still there and that "Saved" is true. In Git Bash the sixth condition therefore cannot show the fault.
@@ -42,7 +42,7 @@ A line counts as lost when it is in no notes file any more and the answer does n
 
 It is released when all of these hold for every system, shell and seed. The probe judges them itself.
 
-1. v loses no line and prints no error.
+1. v loses no line, moves none to another topic's file without naming it, and prints no error.
 2. In at least a quarter of the series r loses something. If not, the probe did not test the faults, and the run counts for nothing.
 3. No save, removal or undo that r did without a loss is refused by v.
 4. Where r loses nothing, both leave the same bytes in every notes file.
