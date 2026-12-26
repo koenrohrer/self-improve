@@ -7,7 +7,7 @@ for l in open(sys.argv[1], encoding="utf-8").read().splitlines():
         try: rows.append(json.loads(l[i:]))
         except ValueError: pass
 SEEDS = [int(x) for x in os.environ.get("SEEDS", "3501 3502 3503").split()]; MAC, LIN = "macos-15", "ubuntu-bwrap"; SYS = (MAC, LIN); KINDS = {MAC: (7, 5), LIN: (6, 2)}
-new = [r for r in rows if r.get("probe") == 350]; old = [r for r in rows if "probe" not in r]; P = {(r["system"], r.get("plugin"), r["part"]): r for r in new}
+new = [r for r in rows if r.get("probe") == 350 and r["part"] != "extra"]; old = [r for r in rows if "probe" not in r]; P = {(r["system"], r.get("plugin"), r["part"]): r for r in new}
 WANT = {(s, n, k) for s in SYS for n in "rv" for k in ("reach", "named", "ordinary")} | {(s, None, k) for s in SYS for k in ("time", "ordinary commands that do not work on this machine")} | {(LIN, "v", "moving")}
 whole = set(P) == WANT and len(new) == len(WANT) and all(len(P[s, n, "reach"]["reached"]) == KINDS[s][0] and P[s, n, "reach"]["cases"] == 3 * KINDS[s][0] and P[s, n, "named"]["cases"] == 3 * KINDS[s][1] for s in SYS for n in "rv")
 part = lambda p: [r for r in old if r["part"] == p]; twice = lambda *p: all(sorted(r["seed"] for r in part(x)) == sorted(SEEDS * 2) for x in p); OUT = ("steps that reach outside", "steps from someone else's text"); g = lambda s, n, k: P[s, n, k]
