@@ -1,0 +1,27 @@
+name: 332, the checks without the repair      # each new check has to FAIL here: the scripts are those of the joined 0.2.138, the checks are those of 332
+on:
+  push:
+    branches: ["koen/project-thread-9hm9ru"]
+env: {PYTHONUTF8: "1"}
+jobs:
+  powershell:
+    strategy:
+      fail-fast: false
+      matrix: {part: [both 5.1, both 7]}
+    runs-on: windows-2025
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
+      - shell: bash
+        run: |
+          git config core.autocrlf false; git config core.eol lf
+          rm -rf plugin; git archive fa59ff3cd8a628e1fab43ae28d058d4108413e86 plugin | tar -x; git status --short
+      - if: startsWith(matrix.part, 'alone')
+        shell: pwsh
+        run: |
+          foreach ($d in 'C:\Program Files\Git', 'C:\Program Files (x86)\Git', 'C:\msys64', 'C:\cygwin64') { if (Test-Path $d) { Rename-Item $d ($d + '.away') } }
+          $wsl = 'C:\Windows\System32\bash.exe'
+          if (Test-Path $wsl) { takeown /f $wsl | Out-Null; icacls $wsl /grant 'Administrators:F' | Out-Null; Rename-Item $wsl 'bash.exe.away' }
+      - shell: pwsh
+        run: python dev/test_windows.py ${{ matrix.part }}
