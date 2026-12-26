@@ -240,6 +240,17 @@ mode_note() {
       fi
     fi
   fi
+  # --replace with words that another line of the file has already, as after a save: that line stays and the old one goes. Not where a told line would leave only a found one, nor for an edit on the notes page
+  local twin=""
+  if [ -n "$replace" ] && [ "$from" != "the notes page" ]; then
+    shopt -s nocasematch
+    for (( i = 0; i < ${#cur[@]}; i++ )); do
+      [ "$i" != "$k" ] && is_fact "${cur[$i]}" || continue
+      fact_text "${cur[$i]}"; [[ $FT == "${facts[0]}" ]] && { own_line "${cur[$i]}" || ! own_line "${cur[$k]}"; } && twin="$FT"
+    done
+    shopt -u nocasematch
+    [ -n "$twin" ] && { remove="$replace"; RNEW=(); [ -z "$with" ] || [ -z "$topic" ] || related_add "${name%.md}" "$with" "$twin"; }      # layer_notes keeps the words with the line that stays
+  fi
   if [ -n "$remove" ]; then
     W=()
     for (( i = 0; i < ${#cur[@]}; i++ )); do [ "$i" = "$k" ] || W+=("${cur[$i]}"); done
@@ -247,7 +258,7 @@ mode_note() {
     n="$NP_N"; HNEW=(); hist_load; HMAX=$((HMAX + 1)); old_line "${cur[$k]}"; hist_add remove "$k" 0 "${topic:-$f}" "$OLD" ""; hist_save
     printf '%s\n' "- $T $name: removed \"$OLD\"" >> "$LOG" 2>/dev/null
     fact_text "$OLD"
-    echo "Removed: $FT -> $shown$([ "$n" = 0 ] && [ ! -e "$f" ] && echo ' (the file held nothing else and is gone)')"
+    echo "Removed: $FT -> $shown$([ "$n" = 0 ] && [ ! -e "$f" ] && echo ' (the file held nothing else and is gone)')${twin:+ (this one stays: $twin)}"
     layer_notes; track_write "$dir" tidy "" ""; note_unlock; return 0
   fi
   if [ ! -f "$f" ] && [ "$shown" != CLAUDE.local.md ]; then
