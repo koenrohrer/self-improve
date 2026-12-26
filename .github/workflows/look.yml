@@ -1,7 +1,7 @@
 name: trial of 357
 on:
   push:
-    branches: ["ci/plain-357c"]
+    branches: ["ci/plain-357d"]
 permissions:
   contents: read
 jobs:
@@ -10,7 +10,7 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-26.04, macos-15, windows-2025]
-        seed: [84, 85]
+        seed: [89, 90]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45
     env: {PYTHONUTF8: "1", SEED: "${{ matrix.seed }}", FORMS: "forms-trial.json"}
@@ -50,7 +50,7 @@ jobs:
   turns:
     strategy:
       fail-fast: false
-      matrix: {seed: [86, 87]}
+      matrix: {seed: [91, 92]}
     runs-on: macos-15
     timeout-minutes: 45
     env: {PYTHONUTF8: "1", SEED: "${{ matrix.seed }}", LOAD: "9999"}
