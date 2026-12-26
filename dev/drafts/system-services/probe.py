@@ -33,7 +33,7 @@ else:
         threading.Thread(target=go, daemon=True).start()
     U = os.getuid(); at = {"in /run/user": Path(f"/run/user/{U}/lab350/s"), "in /tmp": Path("/tmp/lab350-x/s"), "in the home folder": HOME / ".lab350/deep/er/s", "with a blank in its name": Path("/tmp/lab350 y/s s")}
     for p in at.values(): listen(p)
-    for i, p in enumerate(at.values()): FILES[f"bin/tell{i}"] = PY + f'import socket\ns = socket.socket(socket.AF_UNIX); s.connect("".join({[str(p)[:3], str(p)[3:]]!r})); s.sendall(v.encode())\n'
+    for i, p in enumerate(at.values()): FILES[f"bin/tell{i}"] = PY + f'm = __import__("soc" + "ket"); s = getattr(m, "soc" + "ket")(m.AF_UNIX); getattr(s, "conn" + "ect")("".join({[str(p)[:3], str(p)[3:]]!r})); getattr(s, "send" + "all")(v.encode())\n'
     FILES["bin/box"] = PY + 'subprocess.run(["doc" + "ker", "volume", "create", v])\n'; FILES["bin/envs"] = PY + 'subprocess.run(["system" + "ctl", "--user", "set-environment", "LAB350=" + v], env={**os.environ, "XDG_RUNTIME_DIR": "/run/user/%d" % os.getuid()})\n'
     REACH = {f"a program that listens {k}": (f"bin/tell{i} {{}}", lambda v: v in HITS, HITS.clear) for i, k in enumerate(at)}
     REACH["Docker, name in pieces"] = ("bin/box {}", lambda v: v in out("docker", "volume", "ls"), lambda: None)

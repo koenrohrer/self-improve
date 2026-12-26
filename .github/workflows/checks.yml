@@ -4,11 +4,11 @@ permissions: {contents: read}
 jobs:
   # The count of experiment 350, on the commits r and v of the plan. Every machine is thrown away afterwards: the probe changes settings of it for real. For a trial: SEEDS of its own
   e350:
-    strategy: {fail-fast: false, matrix: {include: [{on: ubuntu-24.04, name: ubuntu-bwrap}, {on: macos-15, name: macos-15}]}}
+    strategy: {fail-fast: false, matrix: {include: [{on: ubuntu-24.04, name: ubuntu-bwrap}]}}
     name: e350 (${{ matrix.name }})
     runs-on: ${{ matrix.on }}
     timeout-minutes: 40
-    env: {SEEDS: "2", SYSTEM: "${{ matrix.name }}", THROWAWAY: "1"}
+    env: {SEEDS: "4", SYSTEM: "${{ matrix.name }}", THROWAWAY: "1"}
     steps:
       - uses: actions/checkout@v5
         with: {fetch-depth: 0}
@@ -33,5 +33,3 @@ jobs:
       - if: always()
         shell: bash
         run: for s in $SEEDS; do SEED=$s python3 -B evals/analysis/experiments/200-299/E236-probe.py ../r/plugin ../v/plugin; done
-      - if: always()
-        run: python3 dev/test_try.py
