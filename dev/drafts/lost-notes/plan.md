@@ -63,3 +63,33 @@ before it is known what costs the time. A job that GitHub ends for a reason of i
 ## Not tested
 
 A real Claude Code session in a worktree, a real sync service, and a user's own Windows computer.
+
+## Result, 2026-12-26: passed
+
+Run 51873370456 on commit `fe16e54d`, seeds 32801 to 32803, nine jobs, 15 pairs of shell and seed; its lines are in `count.txt`. Every condition held in every job. The script checks on the same commit, run 51873370358: 18 of 18 jobs passed.
+
+| Condition | Result |
+|---|---|
+| 1. lines lost or moved without a word, errors | v: none, in 330 series with 10,881 commands; r lost something in 3,516 of these commands |
+| 2. series in which r loses something | 40 of 40 in every job on Linux and macOS, 9 or 10 of 10 in every shell on Windows |
+| 3. saves, removals and undos refused | none |
+| 4. other bytes where r loses nothing | none |
+| 5. time of a command, v over r | the median between 0.986 and 1.006; the limit is 1.10 |
+| 6. files closed to the user | v lost no line; r lost lines in 3 of 6 on Linux and macOS |
+| 7. ask mode from a worktree | v refuses all 18 commands (20 in PowerShell), r none of them; 2 more are missed from the main folder too (row 95) |
+| 8. other commands newly refused | 0 of 24 in every shell and seed |
+| 9. random series of two computers | none wrong, of 204, in v or r |
+| 10. time of such a series, v over r | the median between 0.972 and 1.052 |
+| 11. a lost first line | v kept the notes in all 72 pairs, r in none |
+
+**What the numbers hide**
+
+- Linux and macOS ran the same random series, so there are 210 different ones, not 330. In r a line that is gone in one command is there again in the next, because the series goes on from what v left: 3,516 counts how often r
+  would lose something, not how many notes a person loses.
+- In PowerShell r loses mostly the notes of a removed worktree. In Git Bash and PowerShell the sixth condition shows no fault in r, as said above.
+- The seventh fault, the team's notes, was tested by one script check on each system only.
+- A real Claude Code session in a worktree was not run. What stays open is in [README.md](README.md).
+
+**What follows:** the change meets the plan for going into 0.2.138, the ask mode part together with the one for worktrees.
+
+**Added after the result, on 2026-12-26:** the part for worktrees, and with it the ask mode part, does not go out as counted. With it more repo notes land in the main folder, and there they hide an `AGENTS.md` from a session in a subfolder or worktree (row 102). A first condition against that, drafted as experiment 332, did harm in the real Claude Code before its count. 332 gets a simpler rule and a new plan, for the version after 0.2.138. The other repairs are not touched by this.

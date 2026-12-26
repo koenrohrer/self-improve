@@ -63,3 +63,20 @@ It is released when all of these hold, and otherwise stays out:
 - Whether a real sync or a real update of the team's notes has ever waited like this.
 - A Windows laptop with a virus scanner or with rules of a company. Where Windows does not let the list be read, it stays as it was.
 - A program that Windows starts in the place of the parent, so that another parent is named for it, is not found.
+
+## Result (2026-12-26, run 51867784045, commit 81fbd79b on `ci/stop-late-327`)
+
+**It passed: all five limits hold.** None of the eleven jobs was run again.
+
+1. Holds: of 300 trials with the change none took over 30 seconds, the longest 5.4; with the join 28 of 300 did (8, 7, 5 and 8 of 75), about 302 seconds each.
+2. Holds: no stranger was ended in 400 stops. 47,304 began beside a stop, 19,651 of them in a number that a job had had before, 9 in one of the job that was being stopped; 541 times the ended parent of a stranger had had the
+   number of a program of the job. The two faults put in on purpose were seen: the careless stop ended 3 strangers in 10 stops, the one with the gap 65 in 40.
+3. Holds: at the median 1.38, 1.42, 1.85 and 1.52 seconds, against 1.48, 1.31, 1.75 and 1.47 with the join; at most 0.11 longer.
+4. Holds: 0 of 120 over 30 seconds, and all ended as they should.
+5. Holds: 60 of 61 jobs of the script checks passed (run 51867784005). The one that failed is the number of checks in the changelog, 1,540 written and 1,539 run.
+
+**Seen beside it, and not judged by a limit:** on one of the four machines for strangers 31 of 100 stops took over 30 seconds, on another 1, on two none. That time holds everything: thirty programs that begin, up to twenty-five
+strangers a second beside them, the stop and the wait. The run did not write down which part it was. The whole job took 50 minutes for 100 stops, so most of them cannot have been waits of five minutes, but single ones cannot be ruled out.
+`strangers.py` now writes the parts down, and a look at that follows.
+
+The folder of row 85 stayed behind in 3 of 300 trials with the change and 6 of 300 with the join. This change was not made for that; 326 has the repair.

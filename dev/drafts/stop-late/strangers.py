@@ -27,8 +27,8 @@ WINDOW = r'''while [ ! -e "$1/end" ]; do ( exit 7 ); [ $? = 7 ] || echo "a progr
 windows = [subprocess.Popen([BASH, "-c", WINDOW, "x", d.as_posix(), str(i)], **QUIET) for i in range(3)]
 JOB = r'''. "$0"; note="$1"
 powershell.exe() { echo "$SI_STOP" >> "$note"; command powershell.exe "$@"; }
-set -m; ( for i in {1..30}; do sleep 1000 & done; while :; do ( : ); /usr/bin/true; done ) > /dev/null 2>&1 & p=$!; set +m; sleep 2; win_stop "$p"; wait "$p"; echo stopped'''
-orphans(150); time.sleep(1); wrong = []; slow = 0; begun = 0; parents = 0; took_over = 0; at_once = 0; ours = set(); began_beside = []; here = pings(); print(len(here), "strangers whose parent has ended", flush=True); assert len(here) >= 140
+set -m; ( for i in {1..30}; do sleep 1000 & done; while :; do ( : ); /usr/bin/true; done ) > /dev/null 2>&1 & p=$!; set +m; sleep 2; a=$EPOCHREALTIME; win_stop "$p"; b=$EPOCHREALTIME; wait "$p"; echo "$a $b $EPOCHREALTIME" > "$note.times"; echo stopped'''
+orphans(150); time.sleep(1); wrong = []; parts = []; slow = 0; begun = 0; parents = 0; took_over = 0; at_once = 0; ours = set(); began_beside = []; here = pings(); print(len(here), "strangers whose parent has ended", flush=True); assert len(here) >= 140
 for n in range(STOPS):
     note = d / f"numbers{n}"; done = threading.Event(); beside = []
     def crowd():      # begins strangers for as long as the stop takes
@@ -36,6 +36,8 @@ for n in range(STOPS):
             beside.append(subprocess.Popen(f"cmd /c ping -n {100000 if len(beside) % 10 == 0 else 5} 127.0.0.1", **QUIET)); time.sleep(.04)      # the cmd ends when its ping does: with 0 after four seconds, with something else when one of the two was ended
     t = threading.Thread(target=crowd); t.start(); s = time.time()
     r = subprocess.run([BASH, "-c", JOB, stop.as_posix(), note.as_posix()], stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, timeout=600); done.set(); t.join(); slow += time.time() - s > 30
+    whole = time.time() - s; a, b, c = (float(x.replace(",", ".")) for x in Path(f"{note}.times").read_text().split()); parts.append((whole, b - a, c - b))
+    if whole > 30: print(f"stop {n}: {whole:.0f} s in all, {b - a:.0f} in win_stop, {c - b:.0f} waiting for the job after it", flush=True)
     numbers = set(note.read_text().split()[1:]) if note.exists() else set(); ours |= numbers
     if r.stdout.strip() != b"stopped" or not numbers: wrong.append(f"stop {n}: the job was not stopped: {r.stdout!r} {numbers}")
     time.sleep(.2); now = pings(); gone = here - now; wrong += [f"stop {n}: stranger {g} is gone; the job had {sorted(numbers)}" for g in gone]; here -= gone
@@ -50,6 +52,7 @@ for n in range(STOPS):
 subprocess.run(["taskkill", "/F", "/IM", "PING.EXE"], **QUIET)
 for w in wrong[:20]: print("WRONG", w)
 print(f"{STOPS} stops, {slow} over 30 seconds; {len(here)} strangers stood by at the end, {begun} began beside a stop, {took_over} of them in a number a job had had before, {at_once} in one of the job that was being stopped; {parents} times a stranger's ended parent had had the number of a program of the job; {len(wrong)} wrong")
+print("seconds, middle and highest: " + "; ".join(f"{k} {sorted(x)[len(x) // 2]:.1f} {max(x):.1f}" for k, x in zip(("in all", "in win_stop", "waiting after it"), zip(*parts))))
 ended = sum("stranger" in w or "was ended" in w for w in wrong)
 if "--careless" in sys.argv or "--gap" in sys.argv: print("as it has to be here, strangers were ended:", ended); sys.exit(not ended)
 sys.exit(bool(wrong))
