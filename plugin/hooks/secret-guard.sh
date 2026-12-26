@@ -435,12 +435,12 @@ typed_password() { # typed_password VALUE [word]: true when the word that stands
   if [[ $v =~ ^[A-Za-z]*[a-z][A-Za-z]*[0-9]{2,}[A-Za-z]*$ ]]; then [[ -n ${2:-} || $v =~ [0-9][A-Za-z]{3,}$ ]]; return; fi
   [[ ! $v =~ ^([A-Z]{0,2}[a-z]{2,}|[A-Z]{2,}|[0-9]+[A-Za-z]?|[-_.:])+$ ]]
 }
-SAID_P="(^|[^A-Za-z0-9_-])(passw(or)?d|passphrase)$Q*"; SAID_W="([[:blank:]]+[(]?[A-Za-z][A-Za-z0-9'-]{0,19}[)]?)"
+SAID_P="(^|[^A-Za-z0-9_-])(passw(or)?d|passphrase)$Q*"; SAID_W="([[:blank:]]+[(]?[A-Za-z0-9][A-Za-z0-9'-]{0,19}[)]?)"
 # a word that says that the sentence is about something else than the password itself
 SAID_ELSE='(^|[^A-Za-z])(ids?|uuid|guid|hash|checksum|digest|commit|ticket|issue|build|version|policy|rule|manager|vault|store|length|type|name|algorithm|provider|expiry|rotation|field|hint|link|url|path|file|column|variable|line|title|subject|heading|chapter|section|screen|page|dialog|button|message|mail|flow|form|view|route|tests?|api|step|errors?|rate|time|modal|menu|matrix|policie)(s|es)?([^A-Za-z]|$)'
 # the same, but a word that may stand in front of the name ("X is the workshop password"), so it counts only behind it
 SAID_MORE='(^|[^A-Za-z])(banner|footer|header|logo|icon|background|wallpaper|theme|design|layout|widget|popup|bug|fix|story|epic|task|audit|review|workshop|training|course|lesson|talk|meeting|campaign|contest|quiz|poster|flyer|leaflet|event|report|statistic|stats|article|guide|manual|tutorial|video|module|plugin|library|package|generator|checker|standard|guideline|change|encryption|hashing|storage|strength|meter|prompt|reset|history|sync|help|hotline|desk|box|tool|job|newsletter|survey|month|tip|idea|agenda|summary|advice|changelog)(s|es)?([^A-Za-z]|$)'
-SAID_FILL='^([[:blank:]]+(was|is|has|have|had|been|get|got|gets|gotten|just|now|again|temporarily|finally|already|recently|also|currently|actually|then|today|once|only|simply|still|inside|should|will|must|be|to))*[[:blank:]]*$'      # words between the name and "changed to" or "reads" that name nothing
+SAID_FILL='^([[:blank:]]+(was|is|has|have|had|been|get|got|gets|gotten|just|now|again|temporarily|finally|already|recently|also|currently|actually|then|today|once|only|simply|still|inside|should|will|must|be|to))*[[:blank:]]*-?$'      # words between the name and "changed to" or "reads" that name nothing
 SAID_NOT='(^|[^A-Za-z])(ids?|hash|commit|ticket|issue|reset|forgot|forgotten|change|changed|rotate|rotated|no|not|without|missing|wrong|weak)([^A-Za-z]|$)'      # the same in front of the name, in a line that is only a title
 said_password() { # said_password LINE: sets KIND when it tells a password in a plain way with no ":", "=" or "is" before the value (experiment 351):
   # "the password was changed to X", "the password reads X", "password [X]", "X is the password". Each is asked for only where its own letters stand
@@ -450,9 +450,9 @@ said_password() { # said_password LINE: sets KIND when it tells a password in a 
     said "$t" "$re" 4 9 bare && return ;;
   esac
   case $t in *[\"\'\`*DdEe]\[*|*[\"\'\`*DdEeSs[:blank:]][[:blank:]]\[*) re="$SAID_P([[:blank:]]+is)?[[:blank:]]*\\[$Q*([^][[:space:]\"'\`*]{6,})$Q*\\]([^(]|\$)"; said "$t" "$re" 4 5 && return ;; esac
-  case $t in *[[:blank:]][Ii][Ss][[:blank:]]*[Pp][Aa][Ss][Ss][WwPp]*|*[[:blank:]][Ww][Aa][Ss][[:blank:]]*[Pp][Aa][Ss][Ss][WwPp]*|*[[:blank:]][Bb][Ee][[:blank:]]*[Pp][Aa][Ss][Ss][WwPp]*)
-    re="(^|[[:space:]\"'\`*(])($NQ{6,})$Q*[[:blank:]]+(is|was|will[[:blank:]]+be)[[:blank:]]+((now|still|again|currently|also|just|always|actually)[[:blank:]]+)?(the|our|my|a|your)($SAID_W{0,3})[[:blank:]]+(passw(or)?d|passphrase)([[:blank:]]+(for|of|on|to|in|at|there|now|since|and|until|you|we|i|he|she|they|it|that|which|if|when|till|by|but|so|because|as|only|instead|too|here|from|with|after|again|today|this)([^A-Za-z]|\$)|[^A-Za-z0-9_[:blank:]-]|[[:blank:]]*\$)"
-    said "$t" "$re" 7 2 word && return ;;
+  case $t in *[[:blank:]][Ii][Ss][[:blank:]]*[Pp][Aa][Ss][Ss][WwPp]*|*[[:blank:]][Ww][Aa][Ss][[:blank:]]*[Pp][Aa][Ss][Ss][WwPp]*|*[[:blank:]][BbAa][EeSs][[:blank:]]*[Pp][Aa][Ss][Ss][WwPp]*|*[Tt]\'[Ss][[:blank:]]*[Pp][Aa][Ss][Ss][WwPp]*)
+    re="(^|[[:space:]\"'\`*(])($NQ{6,})$Q*([[:blank:]]+-)?[[:blank:]]+(is|was|will[[:blank:]]+be|as|that's|that[[:blank:]]+is)[[:blank:]]+((now|still|again|currently|also|just|always|actually)[[:blank:]]+)?(the|our|my|a|your)($SAID_W{0,3})[[:blank:]]+(passw(or)?d|passphrase)([[:blank:]]+(for|of|on|to|in|at|there|now|since|and|until|you|we|i|he|she|they|it|that|which|if|when|till|by|but|so|because|as|only|instead|too|here|from|with|after|again|today|this)([^A-Za-z]|\$)|[^A-Za-z0-9_[:blank:]-]|[[:blank:]]*\$)"
+    said "$t" "$re" 8 2 word && return ;;
   esac
 }
 said() { # said LINE EXPRESSION WORDS VALUE [word|bare]: does the line say it so, and is the value one? WORDS and VALUE are the numbers of the brackets that hold them. A word with a number at its end
@@ -554,7 +554,7 @@ find_secret() { # find_secret <text>: sets KIND to the kind of secret found, or 
   # large file costs little. A very long line is looked at in pieces.
   local ln piece lines named near=$t pend="" alone=0 hit v KW='pass|pwd|secret|token|key|credential|auth|verifier|salt|nonce|seed|(^|[^a-z])pw'
   local ONLY="^[[:space:]]*(([-*>]+|•)[[:blank:]]+|[0-9]+[.)][[:blank:]]+)?$Q*($NQ{6,})$Q*([[:blank:]]+\\([^)]*\\))?[[:space:]]*\$"
-  local ALONE="^[[:space:]]*([-*>#]+[[:blank:]]+|•[[:blank:]]+|[0-9]+[.)][[:blank:]]+)?$Q*(([A-Za-z][A-Za-z0-9'-]*[[:blank:]]+){0,5})([Pp][Aa][Ss][Ss][Ww]([Oo][Rr])?[Dd]|[Pp][Aa][Ss][Ss][Pp][Hh][Rr][Aa][Ss][Ee])$Q*,?(([[:blank:]]+[(]?[A-Za-z][A-Za-z0-9'-]*[),]?|[[:blank:]]+[(][^()]*[)]){0,6})$Q*[[:blank:]]*[-:]?$Q*[[:space:]]*\$"
+  local ALONE="^[[:space:]]*([-*>#]+[[:blank:]]+|•[[:blank:]]+|[0-9]+[.)][[:blank:]]+)?$Q*(([A-Za-z][A-Za-z0-9'-]*[[:blank:]]+){0,5})([Pp][Aa][Ss][Ss][Ww]([Oo][Rr])?[Dd]|[Pp][Aa][Ss][Ss][Pp][Hh][Rr][Aa][Ss][Ee])$Q*,?(([[:blank:]]+[(]?[A-Za-z][A-Za-z0-9'-]*[),]?|[[:blank:]]+[(][^()]*[)]|[[:blank:]]+-){0,6})$Q*[[:blank:]]*[-:]?$Q*[[:space:]]*\$"
   named=1; [ "$word" = 0 ] || { shopt -s nocasematch; case $t in *pass*|*pwd*|*secret*|*token*|*key*|*credential*|*auth*|*verifier*|*salt*|*nonce*|*seed*) named=0 ;; *pw*) [[ $t =~ $KW ]]; named=$? ;; esac; shopt -u nocasematch; }
   if [ "$named" = 0 ]; then
     near=""      # for the last two rules: only the lines that can hold a match: one with a name and the next one that is not blank, when a long value stands in one of them
