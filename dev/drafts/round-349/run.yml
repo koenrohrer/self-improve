@@ -3,7 +3,7 @@
       fail-fast: false
       matrix: {os: [ubuntu-26.04, macos-15, windows-2025], seed: [9491, 9492, 9493]}
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 45
+    timeout-minutes: 60
     env: {PYTHONUTF8: "1", SEED: "${{ matrix.seed }}", FORMS: "forms-count.json"}
     steps:
       - uses: actions/checkout@v5
@@ -12,7 +12,7 @@
         run: |
           mkdir ../r ../v      # a file and a line for each step: in a chain of && the shell goes on without a word when one that is not the last fails
           git archive -o ../r.tar 0def6774 plugin
-          git archive -o ../v.tar f1a14239 plugin
+          git archive -o ../v.tar 0260568b plugin
           tar -xf ../r.tar -C ../r
           tar -xf ../v.tar -C ../v
           test -f ../r/plugin/hooks/si.sh -a -f ../v/plugin/hooks/si.sh
@@ -29,7 +29,7 @@
       - run: |
           mkdir ../r ../v      # a file and a line for each step: in a chain of && the shell goes on without a word when one that is not the last fails
           git archive -o ../r.tar 0def6774 plugin
-          git archive -o ../v.tar f1a14239 plugin
+          git archive -o ../v.tar 0260568b plugin
           tar -xf ../r.tar -C ../r
           tar -xf ../v.tar -C ../v
           test -f ../r/plugin/hooks/si.sh -a -f ../v/plugin/hooks/si.sh

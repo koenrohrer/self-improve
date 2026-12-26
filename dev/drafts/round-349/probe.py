@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Near forms of a password in round brackets, and ids in a pair (rows 68 and 69): what do two versions of the guard say?  probe.py <plugin r> <plugin v>, from the top of the repo, with SEED and FORMS
+"""Near forms of a password in round brackets, and ids in a pair (row 68), and harmless ids (row 69): what do two versions of the guard say?  probe.py <plugin r> <plugin v>, from the top of the repo, with SEED and FORMS
 
 FORMS is the file of sentences beside this one: forms-trial.json while the change is made, forms-count.json for the count. Made-up values only. Prints counts and sentences, no values.
 In bash, and on Windows also in both PowerShells. One line of JSON per part, shell and version."""
@@ -46,6 +46,14 @@ ident = [(t, fill(t, i=rnd.choice(IDS), u=uuid(), w=rnd.choice(WHY))) for t in F
 # What the guard stops today has to stay stopped: secrets beside a path, a pair or an option that holds an id, in a note and in a command; and all of its own test's
 KEEP = [("Bash", f"cd ~/.claude/rules && ./put {x} '{rnd.choice(SEC)}: {value(16)}' notes.md") for x in ("--uuid 5", "id/uuid", "/srv/id/uuid", "--build-id to", "ab3_id_9.md", "-i workspace-id-prod") for _ in range(5)]
 KEEP += [("Write", x) for _ in range(10) for x in (f"- see workspace/id, the {rnd.choice(SEC)} is {value(20)}", f"- {rnd.choice(SEC)}: ({value(16)})", f"the {rnd.choice(SEC)} is ({value(24)})", f"{rnd.choice(SEC)} = ({uuid()})")] + [("Write", x) for x in (*tg.FAKE.values(), *tg.LETTERS.values(), *tg.TYPED.values())]
+# also keys made of hex signs, and uuids: beside an id (the six lines that let them through in the first form of this change), and in round brackets with whatever may stand beside them
+hexed = lambda n: "".join(rnd.choice(HEX) for _ in range(n))
+KEEP += [("Write", x) for _ in range(5) for x in (f"- the workspace/id is on the card, the token is {hexed(32)}", f"- workspace-id-prod uses the token {hexed(32)}", f"- the id/uuid service has the api key {hexed(40)}", f"- use --client-id for the app, the client secret is {hexed(32)}", f"- tenant/id token {uuid()}", f"- private key id/uuid: the key is {hexed(40)}")]
+AROUND = [("(", ")"), ("(", ")"), ("(`", "`)"), ("( ", " )"), ("((", "))"), ("(\"", "\")"), ("(see ", ")"), ("(", ", for prod)"), ("(", "; ask Mia)"), ("(`", "`, old)"), ("(<", ">)"), ("[(", ")]"), ("(\n", "\n)")]
+def mixed():      # a name, a sign, a bracket and a value by chance: most are stopped by both, and none may be stopped by r alone
+    a, z = rnd.choice(AROUND); v = rnd.choice((lambda: hexed(32), lambda: hexed(40), lambda: hexed(16), uuid, lambda: hexed(32).upper(), lambda: value(12), lambda: value(24), lambda: value(16, "!")))()
+    return rnd.choice(("", "- ", "# Notes\n\n", "Text (a) and ")) + rnd.choice((*SEC, "key id", "workspace/id token")) + rnd.choice((":", " =", " is", "=", ":\n", " (prod):", ": the new one is", "")) + rnd.choice((" ", "", "  ")) + a + v + rnd.choice(("", "", "", ".", "/")) + z + rnd.choice(("", " and more", "\nnext line (x)"))
+KEEP += [("Write", mixed()) for _ in range(150)]
 old = [("Write", x) for x in [*tg.SAFE.values(), *tg.CALM.values()]]
 for e in ["bash"] + (["powershell", "pwsh"] if NT else []):
     for part, items in (("round", round_), ("remark", remark), ("id", ident)):
@@ -75,7 +83,7 @@ while len(prose) < 3:      # 200 KB of the repo's own documents, from three plac
     k = docs.index("\n", rnd.randrange(len(docs) - 210_000)) + 1; t = docs[k:docs.index("\n", k + 195_000)]
     if not ask("bash", ARMS["r"], "Write", t)[0]: prose.append(t)
 NOTE = "- Alerts go to the channel ops-alerts (owner: Dana) (2027-04, told by user)\n"
-for name, text, n in [("a note", NOTE, 61), ("a note with a remark", "- Wallboard password: (see 1Password, item 4) (2027-04, told by user)\n", 61), ("a note with an id", f"- Workspace id used when the token expired: {uuid()}\n", 61), *((f"200 KB of documents, {i}", t, 9) for i, t in enumerate(prose, 1))]:
+for name, text, n in [("a note", NOTE, 61), ("a note with a remark", "- Wallboard password: (see 1Password, item 4) (2027-04, told by user)\n", 61), ("a note with an id", f"- Workspace id used when the token expired: {uuid()}\n", 61), *((f"200 KB of documents, {i}", t, 41) for i, t in enumerate(prose, 1))]:
     ms = {"r": [], "v": []}
     for i in range(n):
         for a in ("rv" if i % 2 else "vr"): ms[a].append(cost(a, text))

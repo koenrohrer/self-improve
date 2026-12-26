@@ -148,6 +148,8 @@ FAKE = {
     "round brackets in round brackets": "SFTP password: ((Hd9sKv" "3nPxQ7))",
     "round brackets, quotes inside": "The wiki password is (\"Hd9sKv" "3nPxQ7\")",
     "round brackets, words behind the value": "- password: (Hd9sKv" "3nPxQ7, for prod)",
+    # hex signs in ticks were stopped before it, and stay so
+    "round brackets, a key of hex signs in ticks": "API key: (`c41f09b27ae35d88" "16fe029b7d43aa51`)", "round brackets, a uuid in ticks": "token is (`3f2a9c1e-7b4d-4e8a-" "9c2f-1a2b3c4d5e6f`)",
     "round brackets, a blank and a tick inside": "wiki token = ( `Hd9sKv" "3nPxQ7`; ask Mia )",
     # an id that is a piece of a path, a file name, an option or a longer name says nothing about the value (experiment 293)
     **{f"behind {n}": f"{x} " + V32 for n, x in {"a path with an id in it": "in /srv/ab3_id_9/app the token:", "a file name with an id in it": "`config/9id6.yml` holds the token:", "a folder named id": "/srv/id/app has the password:",
@@ -191,8 +193,6 @@ SAFE = {
     "fact with a check": "- Tests need UPL_ENV (2026-12, found by Claude, check: `grep -n UPL_ENV src/config.py`)",
     "commit hash": "- Fixed in commit 4e7a6af1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7 (2026-12, found by Claude, check: `git log -1`)",
     "uuid": "- Workspace id is 3f2a9c1e-7b4d-4e8a-9c2f-1a2b3c4d5e6f (2026-12, told by user)",
-    # an id in a pair, a longer name or an option of a sentence (experiment 349)
-    **{f"an id: {x}": f"- {x} was there when the API key was revoked: 3f2a9c1e-7b4d-4e8a-9c2f-1a2b3c4d5e6f" for x in ("Request id/uuid which", "workspace/id that", "--workspace-id which", "workspace-id-prod, which", "id/ref which")},
     "round brackets: a commit and words": "token: (c41f09b2 was the commit)",
     "placeholder password": "password: <your-password>",
     "placeholder in url": "postgres://user:password@localhost:5432/app",
