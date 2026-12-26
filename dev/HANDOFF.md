@@ -1,5 +1,23 @@
 # Handoff: continuing the self-improve loop
 
+## The goal
+
+> **Every day you work with Claude, it gets better at working with you.**
+>
+> Today, every new session starts with a brilliant stranger. You explain your company again, your preferences again, the mistake from last week again.
+>
+> self-improve turns that stranger into a colleague who knows how you work. Say something once, in your own words, and it is there in the next session and the next project. Correct a mistake and it stays corrected. Do something often and Claude learns to do it your way.
+>
+> And it stays yours. You can see everything it has learned. Your no is a no, your secrets stay out, and one sentence takes anything back.
+>
+> It is for everyone who works with Claude Code, on Mac, Linux or Windows, expert or not.
+>
+> We are there when people install it in a minute, feel the difference in their first week, and never want to work without it again.
+
+The owner chose this on 2026-12-26. It is an ambition, not a claim: the README promises only what has been shown.
+
+## For a new session
+
 For a new session (person or model) that picks up the work. Read this, then `dev/PRINCIPLES.md`,
 `dev/RELEASING.md` and the work list in `dev/IMPROVEMENTS.md`. Last updated 2026-12-25 at 0.2.137, after experiment 317.
 
