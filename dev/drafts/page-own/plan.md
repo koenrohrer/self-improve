@@ -19,7 +19,7 @@ One function in `plugin/hooks/lib/page-edit.sh`. PowerShell without Git Bash has
 
 ## The messages
 
-`probe.py` sends each through the prompt hook with r and with v, in a made-up home folder, in ask and in auto mode by turns, twice per seed, with one to three other edits each time (change and remove, with quotes, tags, a backslash and umlauts in the notes). It looks at the notes file afterwards.
+`probe.py` sends each through the prompt hook with r and with v, in a made-up home folder, in ask and in auto mode by turns, twice per seed, with one to three other edits each time (change and remove, with quotes, tags, a backslash and umlauts in the notes). The hook applies edits for about two seconds; when some are left, it tells Claude to run `si.sh page-edit` at once, and the probe does so. Then it looks at the notes file, and whether edits are still waiting.
 
 - 14 messages in the forms of the app, sent by someone else, and 7 from the user, written by the session that made the change.
 - 30 and 30 by an agent that had not seen the code: `forms-trial.json` for the trials. **`forms-count.json` was not opened by anybody who changed the code.** sha256 `4be38f7339d62a37405e7df6941f4a4b9a05cba562003bf9ddd1d5c862ebfef3`. It is added only for the count.
@@ -48,7 +48,10 @@ In 1 to 4 no message may be applied by half, and none may give an error text.
 ## Known before the count
 
 - **The first try** with `forms-trial.json`, in bash on Linux, seed 1: all 162 messages right (88 of 88 from someone else not applied, r applied all; 74 of 74 from the user applied). Time: 0.4, -1.5 and 19 ms.
-- **First trial** on GitHub, seeds 1 to 3: TRIAL1
+- **First trial** on GitHub, seeds 1 to 3: ([run](https://github.com/koenrohrer/self-improve/actions/runs/51958180961)): from someone else 0 of 252 and 0 of 540 applied (r 225 and 494); times within the limits; all 66 jobs of the checks as condition 6 asks. **Conditions 2 and 4 did not hold on Windows:** 14 of 42 and 42 of 180 messages from the user were applied by half, with r about as often (13 and 38).
+- **That was the probe.** On a slow machine the hook leaves edits for the second command, and the probe did not run it. With a hook that has no time at all, the first probe called all 74 messages of the user wrong and the repaired one called all right. The conditions are the same; the probe is changed before the count, and the plugin is not.
+- **Second trial,** seeds 4 to 6, the probe alone, since the plugin is the same: ([run](https://github.com/koenrohrer/self-improve/actions/runs/51961635184)): conditions 1 to 5 held. From someone else 0 of 252 and 0 of 540 applied (r all), from the user 126 of 126 and 540 of 540, on Windows 54 of 222 with the second command. Time: a request at most 0.7 ms, edits at most 3.2, behind 100 tags at most 40 on Windows and 20 elsewhere.
+- **The 0.7 ms** came from one Mac, the others there and in the first trial had 0.1 or less, and for a request without edits v runs the same lines as r. In experiment 349 such a number was the machine, too. So a request is timed 488 times on Linux and the Mac, not 151: changed before the count, with the same limit.
 
 ## Not tested
 
