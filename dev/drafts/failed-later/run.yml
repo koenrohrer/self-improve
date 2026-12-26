@@ -21,8 +21,8 @@
       - shell: bash
         run: |
           mkdir ../r ../v
-          git archive -o ../r.tar 2380bb70bd6649f9c0d69256df9f5b36d7ac11db plugin
-          git archive -o ../v.tar 1702344af25e8642513d37f8b8336e7c94a12f64 plugin
+          git archive -o ../r.tar 881a77596b4beb4b6a87674c566db60ce6acf32c plugin
+          git archive -o ../v.tar 9e0aa7f8931a015a311e1136a6d57796f1a95a39 plugin
           tar -xf ../r.tar -C ../r
           tar -xf ../v.tar -C ../v
           for s in $SEEDS; do
