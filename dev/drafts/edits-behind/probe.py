@@ -13,10 +13,11 @@ def line(kind):
     if kind == "log": return f"2026-12-{R.randrange(1, 29)} 09:{R.randrange(10, 60)} <warn> cache miss for key={R.randrange(9999)} in C:\\tmp\\x"
     return R.choice(["Größe zählt, und zwar überall", "Voilà, déjà vu à l'école", "日本語のテキストです", "Привет, как дела?", "ok 👍🏽 passt"])
 esc = lambda t: len(json.dumps(t, ensure_ascii=False)) - 2
-def filler(n):      # up to n signs as they stand in the hook's JSON
+wide = lambda t: esc(t) + sum(ord(c) > 0xFFFF for c in t)      # as Git Bash counts: an emoji is two signs there
+def filler(n, count=esc):      # up to n signs as they stand in the hook's JSON
     out, size, kind = [], 0, R.choice(["docs", "code", "log", "letters", "mixed"])
     while True:
-        l = line(kind if kind != "mixed" else R.choice(["docs", "code", "log", "letters"])); size += esc(l + "\n")
+        l = line(kind if kind != "mixed" else R.choice(["docs", "code", "log", "letters"])); size += count(l + "\n")
         if size > n: return kind, "\n".join(out) + "\n"
         out.append(l)
 NOTES = ["The gateway address is 192.168.7.20", "Dana owns the budget", "Prefer List<String> over arrays & sets"]
@@ -34,7 +35,7 @@ def ask(arm, i, mk, mode="ask"):      # (edits applied, notes as they were, what
     res = "gateway is green" in now and "Dana" not in now and NOTES[2] in now, note.read_bytes() == old, said, bad, ms; shutil.rmtree(h, ignore_errors=True); return res
 J = []      # (kind, what has to happen: applied, long (not applied, and said), tag (refused, and said) or "" (nothing, and nothing said), message, what the text was)
 def add(kind, want, n, make):
-    k, f = filler(n); J.append((kind, want, lambda e, f=f: make(f, e), f"{k} {esc(f)}"))
+    k, f = filler(n, esc if n > 20500 else wide); J.append((kind, want, lambda e, f=f: make(f, e), f"{k} {esc(f)}"))
 for _ in range(16): add("up to 4,000 signs", "applied", R.randrange(0, 3400), lambda f, e: f + e())
 for _ in range(40): add("4,000 to 19,000", "applied", R.randrange(4200, 19000), lambda f, e: f + e() + R.choice(["", "\nthanks"]))
 for _ in range(24): add("20,500 to 60,000", "long", R.randrange(21500, 60000), lambda f, e: f + "x" * max(0, 20500 - esc(f)) + "\n" + e())
