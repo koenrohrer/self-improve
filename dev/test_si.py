@@ -1544,7 +1544,7 @@ T = ".claude/worktrees/x/"      # an AGENTS.md that only a session in a subfolde
 for name, files, far in (("in a subfolder", {"p/AGENTS.md": "- x\n"}, "/p/AGENTS.md in a"), ("in .claude of one, and a second", {"p/.claude/AGENTS.md": "- x\n", "q/AGENTS.md": "- x\n"}, "/p/.claude/AGENTS.md (and 1 more) in a"), ("in a worktree whose branch has no CLAUDE.md", {"CLAUDE.md": "- y\n", "AGENTS.md": "- x\n", T + "AGENTS.md": "- x\n"}, T + "AGENTS.md in a"),
                          ("beside a CLAUDE.md there", {"p/AGENTS.md": "- x\n", "p/CLAUDE.md": "- y\n"}, ""), ("under a CLAUDE.md", {"CLAUDE.md": "- y\n", "p/AGENTS.md": "- x\n"}, ""), ("in a worktree with a CLAUDE.md", {"CLAUDE.md": "- y\n", T + "AGENTS.md": "- x\n", T + "CLAUDE.md": "- y\n"}, "")):
     b = repo_box(files)
-    for w in (T, ""): [git(b.proj / w, *a) for a in (("init", "-q"), ("add", "-A", "--", ".")) if (b.proj / w).is_dir()]
+    for w in (T, ""): [git(b.proj / w, *a) for a in (("init", "-q"), ("add", "-A", "--", ".", ":!.claude/worktrees")) if (b.proj / w).is_dir()]
     rc, out, err = note(b, "repo", "one"); ok(f"note repo: an AGENTS.md {name} is {'named' if far else 'not named'}", (far + " session started there. In /config" in out if far else "AGENTS.md" not in out) and not err, out + err)
     rc, out, err = note(b, "repo", "two"); ok(f"note repo: an AGENTS.md {name}: the second note says nothing of it", "AGENTS.md" not in out, out)
 # ---- two layers of notes (0.2.40)

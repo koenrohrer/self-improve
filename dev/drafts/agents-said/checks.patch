@@ -1,5 +1,5 @@
 diff --git a/dev/test_si.py b/dev/test_si.py
-index d072532..67d4da5 100644
+index d072532..c41bb75 100644
 --- a/dev/test_si.py
 +++ b/dev/test_si.py
 @@ -1538,6 +1538,15 @@ for name, files, home, first in (("AGENTS.md", {"AGENTS.md": "- x\n"}, (), "@AGE
@@ -12,14 +12,14 @@ index d072532..67d4da5 100644
 +for name, files, far in (("in a subfolder", {"p/AGENTS.md": "- x\n"}, "/p/AGENTS.md in a"), ("in .claude of one, and a second", {"p/.claude/AGENTS.md": "- x\n", "q/AGENTS.md": "- x\n"}, "/p/.claude/AGENTS.md (and 1 more) in a"), ("in a worktree whose branch has no CLAUDE.md", {"CLAUDE.md": "- y\n", "AGENTS.md": "- x\n", T + "AGENTS.md": "- x\n"}, T + "AGENTS.md in a"),
 +                         ("beside a CLAUDE.md there", {"p/AGENTS.md": "- x\n", "p/CLAUDE.md": "- y\n"}, ""), ("under a CLAUDE.md", {"CLAUDE.md": "- y\n", "p/AGENTS.md": "- x\n"}, ""), ("in a worktree with a CLAUDE.md", {"CLAUDE.md": "- y\n", T + "AGENTS.md": "- x\n", T + "CLAUDE.md": "- y\n"}, "")):
 +    b = repo_box(files)
-+    for w in (T, ""): [git(b.proj / w, *a) for a in (("init", "-q"), ("add", "-A", "--", ".")) if (b.proj / w).is_dir()]
++    for w in (T, ""): [git(b.proj / w, *a) for a in (("init", "-q"), ("add", "-A", "--", ".", ":!.claude/worktrees")) if (b.proj / w).is_dir()]
 +    rc, out, err = note(b, "repo", "one"); ok(f"note repo: an AGENTS.md {name} is {'named' if far else 'not named'}", (far + " session started there. In /config" in out if far else "AGENTS.md" not in out) and not err, out + err)
 +    rc, out, err = note(b, "repo", "two"); ok(f"note repo: an AGENTS.md {name}: the second note says nothing of it", "AGENTS.md" not in out, out)
  # ---- two layers of notes (0.2.40)
  def fill(box, topic, n=8, text="must follow the platform standard for alerting zones and owners"):
      return note(box, topic, "".join(f"{topic}: item {i} of the {topic} checklist {text}\n" for i in range(n)))
 diff --git a/dev/test_windows.py b/dev/test_windows.py
-index 8d411d6..0cdcc1a 100644
+index 8d411d6..2666362 100644
 --- a/dev/test_windows.py
 +++ b/dev/test_windows.py
 @@ -359,6 +359,15 @@ def kept():      # notes that were lost up to 0.2.137 (experiment 328). Beside b
@@ -34,7 +34,7 @@ index 8d411d6..0cdcc1a 100644
 +                                  ("beside a CLAUDE.md there", {"p/AGENTS.md": "x", "p/CLAUDE.md": "y"}, ""), ("under a CLAUDE.md", {"CLAUDE.md": "y", "p/AGENTS.md": "x"}, ""), ("in a worktree with a CLAUDE.md", {"CLAUDE.md": "y", T_ + "AGENTS.md": "x", T_ + "CLAUDE.md": "y"}, "")):
 +            d = r2.parent / ("far " + re.sub(r"\W", "-", name)); d.mkdir()
 +            for k, v in files_.items(): (d / k).parent.mkdir(parents=True, exist_ok=True); (d / k).write_text(v)
-+            [subprocess.run(["git", "-c", "core.autocrlf=false", *a], cwd=d / w, check=True, capture_output=True) for w in (T_, "") if (d / w).is_dir() for a in (("init", "-q"), ("add", "-A", "--", "."))]; rc, out, err = si(sh, plug, e, d, "note", "repo", facts="here we squash"); ok(P + f"the first note for a repo with an AGENTS.md {name}", (far + " session started there. In /config" in out if far else "AGENTS.md" not in out) and out.startswith("Saved") and not err, (out, err))
++            [subprocess.run(["git", "-c", "core.autocrlf=false", *a], cwd=d / w, check=True, capture_output=True) for w in (T_, "") if (d / w).is_dir() for a in (("init", "-q"), ("add", "-A", "--", ".", ":!.claude/worktrees"))]; rc, out, err = si(sh, plug, e, d, "note", "repo", facts="here we squash"); ok(P + f"the first note for a repo with an AGENTS.md {name}", (far + " session started there. In /config" in out if far else "AGENTS.md" not in out) and out.startswith("Saved") and not err, (out, err))
          # and ask mode watches it there from the worktree, for shell commands too; the main folder's other files are no matter. No blank in the path: a write into a quoted path with one is not seen from any folder (row 95)
          (h / ".claude/self-improve/settings.md").write_bytes(b"mode: ask\n"); m_ = r.as_posix(); F_ = r / "CLAUDE.local.md"; w_ = r / ".claude/worktrees/x"; (w_ / "CLAUDE.local.md").unlink(missing_ok=True)      # a file of that name in the worktree would be watched by itself
          def by_shell(c): return hook(sh, GUARD, {"session_id": "s-1", "cwd": str(w_), "hook_event_name": "PreToolUse", "tool_name": "PowerShell", "tool_input": {"command": c}}, e, w_)
