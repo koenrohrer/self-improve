@@ -1,21 +1,17 @@
-name: look at row 104      # not counted, and not for main: the sync without an answer on Windows, under more load, with the change of 345 and without it
+name: look at the changed sync test      # not counted, and not for main
 on:
   push:
     branches: ["koen/project-thread-qgrafo"]
     paths: [".github/workflows/look.yml"]
 permissions: {contents: read}
-env: {PYTHONUTF8: "1", SI_WAIT_LOCK: "1"}
+env: {PYTHONUTF8: "1"}
 jobs:
   sync:
-    strategy: {fail-fast: false, matrix: {part: [1, 2, 3, 4, 5]}}
-    runs-on: windows-2025
-    timeout-minutes: 75
+    strategy: {fail-fast: false, matrix: {include: [{os: macos-15, py: python3, s: 1/2}, {os: macos-15, py: python3, s: 2/2}, {os: windows-2025, py: python, s: 1/5}, {os: windows-2025, py: python, s: 2/5}, {os: windows-2025, py: python, s: 3/5}, {os: windows-2025, py: python, s: 4/5}, {os: windows-2025, py: python, s: 5/5}]}}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
     defaults: {run: {shell: bash}}
     steps:
       - uses: actions/checkout@v5
         with: {fetch-depth: 0}
-      - run: |
-          git worktree add -q --detach ../base dfe7483f; cp dev/test_sync.py ../base/dev/
-          end=$((SECONDS + 2400)); n=0
-          one() { (cd "$1" && python dev/test_sync.py faults 2>&1 | grep -E "FAIL|passed|crashed" -A1 | cut -c1-3500 | sed "s|^|$n $1: |" || true); }
-          while [ $SECONDS -lt $end ]; do n=$((n + 1)); one . & one ../base & one . & one ../base & wait; done
+      - run: git diff --exit-code 4cec9dd5 HEAD -- plugin dev && ${{ matrix.py }} dev/test_sync.py --shard ${{ matrix.s }}
