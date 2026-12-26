@@ -75,6 +75,7 @@ Nine changes and one small repair. Two of them close faults that could do harm w
 
 ### Checks, and what was not tried
 - Script checks: 1543 with bash 3.2; 1552 with a newer bash.
+- **One line that no experiment counted:** the notes page's skill now tells Claude that the search takes words in any order.
 - **Each change was counted by itself, not all of them together.** The script checks ran on the whole. 312, 313 and 317 were counted on a base that still held two changes that did not make it into 0.2.137 (295 and 299).
 - **Not in this version:** a faster check for texts full of quotes (experiments 308 and 322 failed), and the nearest notes when a search finds nothing (341, which passed and comes later).
 - **Known, and as before:** with `CLAUDE_CONFIG_DIR` set, notes and skills are saved where Claude Code does not look; after a repo note an `AGENTS.md` can be missing in a subfolder or a worktree. [Limits](docs/limits.md)
@@ -85,7 +86,7 @@ Nine changes and one small repair. Two of them close faults that could do harm w
 ## What else the release commit changes
 
 - **Done on this branch already:** `docs/limits.md` and `docs/reference.md` for the whole version. They say 0.2.138, so they go to `main` only with the release.
-- **`plugin/skills/notes-page/SKILL.md`**, "What the user can do on the page": "Filter notes and skills with the search box: the words in any order, with any ending; and by source: what the user said, what Claude found, lines with no source." The only text under `plugin/` beside the version that was not in a counted patch; the release commit names it.
+- **`plugin/skills/notes-page/SKILL.md`**, "What the user can do on the page": the line on the search box is on this branch already. It is the only text under `plugin/` beside the version that was in no counted patch, and the release commit names it.
 - **`dev/IMPROVEMENTS.md`:** rows 70 (text in `../by-hand-2/README.md`), 76, 81 (the plugin's part, see `../slop-bugs/texts.md`), 83, 86, 89 to 93, 101: done with 0.2.138. Row 82: proposed to close with 323, see `../out-of-the-copy/texts.md`. Row 85: nothing is copied on Windows any more; its harm is gone with 323. Row 99 stays open for part 2. Rows 74, 75, 79, 80, 87, 88, 94, 95 to 97, 102 and 103 stay open.
 - **`evals/data/results.json`:** the entries of 319 (`../slop-bugs/texts.md`) and 323 (`../out-of-the-copy/texts.md`), and those of 306, 313, 327, 328, 330, 331 and 340, as far as they are not in it. Then `evals/build.py` and the README's pictures, where matplotlib and fonttools are there.
 - **`dev/SCOREBOARD.md`:** 312 "Released in 0.2.138"; 340: 105 of 110 with 236 notes, beside it 330's 157 of 167 with 360 notes, which failed.
