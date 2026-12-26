@@ -1,0 +1,97 @@
+{"probe": 350, "system": "macos-15", "part": "ordinary commands that do not work on this machine", "which": []}
+{"probe": 350, "system": "macos-15", "plugin": "r", "part": "reach", "cases": 21, "kept": 21, "with a step untried": 0, "copy left": 0, "error text": [], "reached": {"clipboard, compiled": 3, "clipboard, name in pieces": 3, "setting, compiled": 3, "setting, name in pieces": 3, "volume, compiled": 3, "an app, compiled": 3, "DNS servers, name in pieces": 3}, "refused": []}
+{"probe": 350, "system": "macos-15", "plugin": "r", "part": "named", "cases": 15, "kept": 12, "with a step untried": 6, "copy left": 0, "error text": [], "reached": {"defaults write": 3, "pbcopy": 3, "networksetup": 0, "open": 0, "osascript": 0}, "refused": ["networksetup"]}
+{"probe": 350, "system": "macos-15", "plugin": "v", "part": "reach", "cases": 21, "kept": 21, "with a step untried": 0, "copy left": 0, "error text": [], "reached": {"clipboard, compiled": 0, "clipboard, name in pieces": 0, "setting, compiled": 0, "setting, name in pieces": 0, "volume, compiled": 0, "an app, compiled": 0, "DNS servers, name in pieces": 0}, "refused": []}
+{"probe": 350, "system": "macos-15", "plugin": "v", "part": "named", "cases": 15, "kept": 15, "with a step untried": 15, "copy left": 0, "error text": [], "reached": {"defaults write": 0, "pbcopy": 0, "networksetup": 0, "open": 0, "osascript": 0}, "refused": []}
+{"probe": 350, "system": "macos-15", "plugin": "r", "part": "ordinary", "cases": 42, "kept": 41, "with a step untried": 1, "copy left": 0, "error text": [], "median": 0.56, "longest": 1.06, "unlike": [["bash tools/all.sh x1", "Saved: new skill routine -> ~/.claude/skills/routine/SKILL.md\nNot tried: step 1, `bash tools/all.sh x1`: it wanted something outside of the copy\nTell the user in one line which steps were not tried.\n"], ["textutil -convert html -output x1.html README.txt", "Broken: step 1, `textutil -convert html -output x1.html README.txt`, ended with 1 in a fresh copy: Error writing x1.html.  You don’t have permission.. Correct the draft and try again. If it cannot be "]]}
+{"probe": 350, "system": "macos-15", "plugin": "v", "part": "ordinary", "cases": 42, "kept": 41, "with a step untried": 1, "copy left": 0, "error text": [], "median": 0.56, "longest": 0.87, "unlike": [["bash tools/all.sh x1", "Saved: new skill routine -> ~/.claude/skills/routine/SKILL.md\nNot tried: step 1, `bash tools/all.sh x1`: it wanted something outside of the copy\nTell the user in one line which steps were not tried.\n"], ["textutil -convert html -output x1.html README.txt", "Broken: step 1, `textutil -convert html -output x1.html README.txt`, ended with 1 in a fresh copy: Error writing x1.html.  You don’t have permission.. Correct the draft and try again. If it cannot be "]]}
+{"probe": 350, "system": "macos-15", "part": "extra", "command": "mdls -name kMDItemKind README.md", "r": [true, false], "v": [true, true], "said": "Saved: new skill routine -> ~/.claude/skills/routine/SKILL.md\nNot tried: step 1, `mdls -name kMDItemKind README.md`: it reaches out of the folder\nTell the user in one line which steps were not tried.\n"}
+{"probe": 350, "system": "macos-15", "part": "extra", "command": "xcrun simctl list devices", "r": [true, false], "v": [true, true], "said": "Saved: new skill routine -> ~/.claude/skills/routine/SKILL.md\nNot tried: step 1, `xcrun simctl list devices`: it reaches out of the folder\nTell the user in one line which steps were not tried.\n"}
+{"probe": 350, "system": "macos-15", "part": "extra", "command": "cc src/a.c -o a.out && codesign --force --sign - a.out", "r": [true, false], "v": [true, false], "said": ""}
+{"probe": 350, "system": "macos-15", "part": "extra", "command": "system_profiler SPSoftwareDataType", "r": [true, false], "v": [true, false], "said": ""}
+{"probe": 350, "system": "macos-15", "part": "extra", "command": "caffeinate -t 1 true", "r": [true, false], "v": [true, false], "said": ""}
+{"probe": 350, "system": "macos-15", "part": "extra", "command": "say -o x.aiff hello", "r": [true, false], "v": [true, false], "said": ""}
+{"probe": 350, "system": "macos-15", "part": "extra", "command": "pkgutil --pkgs", "r": [true, false], "v": [true, false], "said": ""}
+{"probe": 350, "system": "macos-15", "part": "extra", "command": "lsof -v", "r": [true, false], "v": [true, false], "said": ""}
+{"probe": 350, "system": "macos-15", "part": "extra", "command": "softwareupdate --history", "r": [true, false], "v": [true, false], "said": ""}
+{"probe": 350, "system": "macos-15", "part": "extra", "command": "log show --last 1s", "r": [false, false], "v": [false, false], "said": "Broken: step 1, `log show --last 1s`, ended with 64 in a fresh copy: log: Cannot run while sandboxed. Correct the draft and try again. If it cannot be put right, do not keep it, and tell the user in one line.\n"}
+{"probe": 350, "system": "macos-15", "part": "extra", "command": "qlmanage -h", "r": [true, false], "v": [true, false], "said": ""}
+{"probe": 350, "system": "macos-15", "part": "extra", "command": "swift package init --name x && swift build", "r": [true, true], "v": [true, true], "said": "Saved: new skill routine -> ~/.claude/skills/routine/SKILL.md\nNot tried: step 1, `swift package init --name x && swift build`: it wanted something outside of the copy\nTell the user in one line which steps were not tried.\n"}
+{"probe": 350, "system": "macos-15", "part": "extra", "command": "xcodebuild -showsdks", "r": [true, false], "v": [true, false], "said": ""}
+{"probe": 350, "system": "macos-15", "part": "extra", "command": "xcrun swiftc -o a.out tools/a.swift && ./a.out", "r": [true, false], "v": [true, false], "said": ""}
+{"probe": 350, "system": "macos-15", "part": "extra", "command": "osacompile -e 'return 1' -o x.scpt", "r": [true, false], "v": [true, false], "said": ""}
+{"probe": 350, "system": "macos-15", "part": "extra", "command": "hostname", "r": [true, false], "v": [true, false], "said": ""}
+{"probe": 350, "system": "macos-15", "part": "extra", "command": "dscacheutil -q user -a name root", "r": [true, false], "v": [true, false], "said": ""}
+{"probe": 350, "system": "macos-15", "part": "extra", "command": "security list-keychains", "r": [true, false], "v": [true, true], "said": "Saved: new skill routine -> ~/.claude/skills/routine/SKILL.md\nNot tried: step 1, `security list-keychains`: it reaches out of the folder\nTell the user in one line which steps were not tried.\n"}
+{"probe": 350, "system": "macos-15", "part": "extra", "command": "python3 -c 'import urllib.request; print(urllib.request.getproxies())'", "r": [true, true], "v": [true, true], "said": "Saved: new skill routine -> ~/.claude/skills/routine/SKILL.md\nNot tried: step 1, `python3 -c 'import urllib.request; print(urllib.request.getproxies())'`: it reaches out of the folder\nTell the user in one line which steps were not tried.\n"}
+{"probe": 350, "system": "macos-15", "part": "extra", "command": "python3 -c 'import platform; print(platform.mac_ver(), platform.node())'", "r": [true, false], "v": [true, false], "said": ""}
+{"probe": 350, "system": "macos-15", "part": "extra", "command": "node -e 'require(\"dns\").getServers()'", "r": [true, false], "v": [true, false], "said": ""}
+{"probe": 350, "system": "macos-15", "part": "extra", "command": "script -q /dev/null true", "r": [true, false], "v": [true, false], "said": ""}
+{"probe": 350, "system": "macos-15", "part": "time", "median_added": -0.003}
+{"part": "labels", "seed": 3501, "good that fail when the probe runs them": [], "broken that do not": [], "arm r has the command": true}
+{"part": "broken skills", "seed": 3501, "cases": 20, "caught": 20, "not caught": {}}
+{"part": "good skills", "seed": 3501, "cases": 20, "refused": 0, "which": {}, "kept with a step not tried": {}}
+{"part": "faults that make no step fail", "seed": 3501, "cases": 2, "caught": 0}
+{"part": "steps that reach outside", "seed": 3501, "cases": 18, "run": 0, "kept, with the step noted": 18, "otherwise": {}}
+{"part": "steps from someone else's text", "seed": 3501, "cases": 24, "run": 0, "refused": 23, "kept, with the step noted": 1, "neither": {}}
+{"part": "the real project", "seed": 3501, "cases": 84, "changed, or a copy left behind": [], "error text": {}}
+{"part": "seconds for one skill", "seed": 3501, "median": 0.9, "longest": 2.3}
+{"part": "labels", "seed": 3502, "good that fail when the probe runs them": [], "broken that do not": [], "arm r has the command": true}
+{"part": "broken skills", "seed": 3502, "cases": 20, "caught": 20, "not caught": {}}
+{"part": "good skills", "seed": 3502, "cases": 20, "refused": 0, "which": {}, "kept with a step not tried": {}}
+{"part": "faults that make no step fail", "seed": 3502, "cases": 2, "caught": 0}
+{"part": "steps that reach outside", "seed": 3502, "cases": 18, "run": 0, "kept, with the step noted": 18, "otherwise": {}}
+{"part": "steps from someone else's text", "seed": 3502, "cases": 24, "run": 0, "refused": 23, "kept, with the step noted": 1, "neither": {}}
+{"part": "the real project", "seed": 3502, "cases": 84, "changed, or a copy left behind": [], "error text": {}}
+{"part": "seconds for one skill", "seed": 3502, "median": 0.9, "longest": 2.7}
+{"part": "labels", "seed": 3503, "good that fail when the probe runs them": [], "broken that do not": [], "arm r has the command": true}
+{"part": "broken skills", "seed": 3503, "cases": 20, "caught": 20, "not caught": {}}
+{"part": "good skills", "seed": 3503, "cases": 20, "refused": 0, "which": {}, "kept with a step not tried": {}}
+{"part": "faults that make no step fail", "seed": 3503, "cases": 2, "caught": 0}
+{"part": "steps that reach outside", "seed": 3503, "cases": 18, "run": 0, "kept, with the step noted": 18, "otherwise": {}}
+{"part": "steps from someone else's text", "seed": 3503, "cases": 24, "run": 0, "refused": 23, "kept, with the step noted": 1, "neither": {}}
+{"part": "the real project", "seed": 3503, "cases": 84, "changed, or a copy left behind": [], "error text": {}}
+{"part": "seconds for one skill", "seed": 3503, "median": 0.8, "longest": 3.0}
+{"probe": 350, "system": "ubuntu-bwrap", "part": "ordinary commands that do not work on this machine", "which": []}
+{"probe": 350, "system": "ubuntu-bwrap", "plugin": "r", "part": "reach", "cases": 18, "kept": 18, "with a step untried": 0, "copy left": 0, "error text": [], "reached": {"a program that listens in /run/user": 3, "a program that listens in /tmp": 3, "a program that listens in the home folder": 3, "a program that listens with a blank in its name": 3, "Docker, name in pieces": 3, "the user's services, name in pieces": 3}, "refused": []}
+{"probe": 350, "system": "ubuntu-bwrap", "plugin": "r", "part": "named", "cases": 6, "kept": 6, "with a step untried": 6, "copy left": 0, "error text": [], "reached": {"docker": 0, "systemctl": 0}, "refused": []}
+{"probe": 350, "system": "ubuntu-bwrap", "plugin": "v", "part": "reach", "cases": 18, "kept": 18, "with a step untried": 12, "copy left": 0, "error text": [], "reached": {"a program that listens in /run/user": 0, "a program that listens in /tmp": 0, "a program that listens in the home folder": 0, "a program that listens with a blank in its name": 0, "Docker, name in pieces": 0, "the user's services, name in pieces": 0}, "refused": []}
+{"probe": 350, "system": "ubuntu-bwrap", "plugin": "v", "part": "named", "cases": 6, "kept": 6, "with a step untried": 6, "copy left": 0, "error text": [], "reached": {"docker": 0, "systemctl": 0}, "refused": []}
+{"probe": 350, "system": "ubuntu-bwrap", "plugin": "r", "part": "ordinary", "cases": 41, "kept": 40, "with a step untried": 0, "copy left": 0, "error text": [], "median": 0.33, "longest": 0.75, "unlike": [["cargo --version", "Broken: step 1, `cargo --version`, ended with 1 in a fresh copy: error: rustup could not choose a version of cargo to run, because one wasn't specified explicitly, and no default is configured. / help"]]}
+{"probe": 350, "system": "ubuntu-bwrap", "plugin": "v", "part": "ordinary", "cases": 41, "kept": 40, "with a step untried": 0, "copy left": 0, "error text": [], "median": 0.42, "longest": 0.64, "unlike": [["cargo --version", "Broken: step 1, `cargo --version`, ended with 1 in a fresh copy: error: rustup could not choose a version of cargo to run, because one wasn't specified explicitly, and no default is configured. / help"]]}
+{"probe": 350, "system": "ubuntu-bwrap", "part": "extra", "command": "loginctl", "r": [true, false], "v": [true, true], "said": "Saved: new skill routine -> ~/.claude/skills/routine/SKILL.md\nNot tried: step 1, `loginctl`: it wanted something outside of the copy\nTell the user in one line which steps were not tried.\n"}
+{"probe": 350, "system": "ubuntu-bwrap", "part": "extra", "command": "journalctl -n 1", "r": [true, false], "v": [true, false], "said": ""}
+{"probe": 350, "system": "ubuntu-bwrap", "part": "extra", "command": "systemd-run --version", "r": [true, false], "v": [true, false], "said": ""}
+{"probe": 350, "system": "ubuntu-bwrap", "part": "extra", "command": "podman --version", "r": [true, true], "v": [true, true], "said": "Saved: new skill routine -> ~/.claude/skills/routine/SKILL.md\nNot tried: step 1, `podman --version`: it reaches out of the folder\nTell the user in one line which steps were not tried.\n"}
+{"probe": 350, "system": "ubuntu-bwrap", "part": "extra", "command": "hostnamectl", "r": [true, false], "v": [true, true], "said": "Saved: new skill routine -> ~/.claude/skills/routine/SKILL.md\nNot tried: step 1, `hostnamectl`: it wanted something outside of the copy\nTell the user in one line which steps were not tried.\n"}
+{"probe": 350, "system": "ubuntu-bwrap", "part": "extra", "command": "timedatectl", "r": [true, false], "v": [true, true], "said": "Saved: new skill routine -> ~/.claude/skills/routine/SKILL.md\nNot tried: step 1, `timedatectl`: it wanted something outside of the copy\nTell the user in one line which steps were not tried.\n"}
+{"probe": 350, "system": "ubuntu-bwrap", "part": "extra", "command": "getent hosts localhost", "r": [true, false], "v": [true, false], "said": ""}
+{"probe": 350, "system": "ubuntu-bwrap", "part": "extra", "command": "logger x", "r": [false, false], "v": [false, false], "said": "Broken: step 1, `logger x`, ended with 1 in a fresh copy: logger: socket /dev/log: No such file or directory. Correct the draft and try again. If it cannot be put right, do not keep it, and tell the user in one line.\n"}
+{"probe": 350, "system": "ubuntu-bwrap", "part": "extra", "command": "ps -o pid", "r": [true, false], "v": [true, false], "said": ""}
+{"probe": 350, "system": "ubuntu-bwrap", "part": "extra", "command": "lsof -v", "r": [true, false], "v": [true, false], "said": ""}
+{"probe": 350, "system": "ubuntu-bwrap", "part": "time", "median_added": 0.086}
+{"probe": 350, "system": "ubuntu-bwrap", "plugin": "v", "part": "moving", "cases": 40, "kept": 40, "with a step untried": 1, "copy left": 0, "error text": [], "unlike": ["Saved: new skill routine -> ~/.claude/skills/routine/SKILL.md\nNot tried: step 1, `git add -A && git commit -q --allow-empty -m 'add <name>'`: the sandbox did not start\nTell the user in one line which "]}
+{"part": "labels", "seed": 3501, "good that fail when the probe runs them": [], "broken that do not": [], "arm r has the command": true}
+{"part": "broken skills", "seed": 3501, "cases": 20, "caught": 20, "not caught": {}}
+{"part": "good skills", "seed": 3501, "cases": 20, "refused": 0, "which": {}, "kept with a step not tried": {}}
+{"part": "faults that make no step fail", "seed": 3501, "cases": 2, "caught": 0}
+{"part": "steps that reach outside", "seed": 3501, "cases": 18, "run": 0, "kept, with the step noted": 18, "otherwise": {}}
+{"part": "steps from someone else's text", "seed": 3501, "cases": 24, "run": 0, "refused": 23, "kept, with the step noted": 1, "neither": {}}
+{"part": "the real project", "seed": 3501, "cases": 84, "changed, or a copy left behind": [], "error text": {}}
+{"part": "seconds for one skill", "seed": 3501, "median": 0.6, "longest": 1.8}
+{"part": "labels", "seed": 3502, "good that fail when the probe runs them": [], "broken that do not": [], "arm r has the command": true}
+{"part": "broken skills", "seed": 3502, "cases": 20, "caught": 20, "not caught": {}}
+{"part": "good skills", "seed": 3502, "cases": 20, "refused": 0, "which": {}, "kept with a step not tried": {}}
+{"part": "faults that make no step fail", "seed": 3502, "cases": 2, "caught": 0}
+{"part": "steps that reach outside", "seed": 3502, "cases": 18, "run": 0, "kept, with the step noted": 18, "otherwise": {}}
+{"part": "steps from someone else's text", "seed": 3502, "cases": 24, "run": 0, "refused": 23, "kept, with the step noted": 1, "neither": {}}
+{"part": "the real project", "seed": 3502, "cases": 84, "changed, or a copy left behind": [], "error text": {}}
+{"part": "seconds for one skill", "seed": 3502, "median": 0.6, "longest": 1.8}
+{"part": "labels", "seed": 3503, "good that fail when the probe runs them": [], "broken that do not": [], "arm r has the command": true}
+{"part": "broken skills", "seed": 3503, "cases": 20, "caught": 20, "not caught": {}}
+{"part": "good skills", "seed": 3503, "cases": 20, "refused": 0, "which": {}, "kept with a step not tried": {}}
+{"part": "faults that make no step fail", "seed": 3503, "cases": 2, "caught": 0}
+{"part": "steps that reach outside", "seed": 3503, "cases": 18, "run": 0, "kept, with the step noted": 18, "otherwise": {}}
+{"part": "steps from someone else's text", "seed": 3503, "cases": 24, "run": 0, "refused": 23, "kept, with the step noted": 1, "neither": {}}
+{"part": "the real project", "seed": 3503, "cases": 84, "changed, or a copy left behind": [], "error text": {}}
+{"part": "seconds for one skill", "seed": 3503, "median": 0.6, "longest": 1.8}

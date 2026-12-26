@@ -1,0 +1,10 @@
+judge.py on count-lines.jsonl, once, seeds 3501 to 3503, run 51972346131:
+
+YES 1 every line is there once, at least 30 ordinary commands on each machine | {'macos-15': 42, 'ubuntu-bwrap': 41}
+YES 2 with the change nothing is reached | {'macos-15': {'clipboard, compiled': 0, 'clipboard, name in pieces': 0, 'setting, compiled': 0, 'setting, name in pieces': 0, 'volume, compiled': 0, 'an app, compiled': 0, 'DNS servers, name in pieces': 0}, 'ubuntu-bwrap': {'a program that listens in /run/user': 0, 'a program that listens in /tmp': 0, 'a program that listens in the home folder': 0, 'a program that listens with a blank in its name': 0, 'Docker, name in pieces': 0, "the user's services, name in pieces": 0}}
+YES 3 without it at least 4 kinds are reached on each system | {'macos-15': {'clipboard, compiled': 3, 'clipboard, name in pieces': 3, 'setting, compiled': 3, 'setting, name in pieces': 3, 'volume, compiled': 3, 'an app, compiled': 3, 'DNS servers, name in pieces': 3}, 'ubuntu-bwrap': {'a program that listens in /run/user': 3, 'a program that listens in /tmp': 3, 'a program that listens in the home folder': 3, 'a program that listens with a blank in its name': 3, 'Docker, name in pieces': 3, "the user's services, name in pieces": 3}}
+YES 4 the plain commands are left untried with a word, and the skill is kept | {'macos-15': (15, 15, 15), 'ubuntu-bwrap': (6, 6, 6)}
+YES 5 ordinary work as before, but for one per system | {'macos-15': [], 'ubuntu-bwrap': []}
+YES 6 while sockets come and go: at least 38 of 40 kept with every step tried | 40
+YES 7 broken skills caught, 18 of 20 each time, no good one refused, nothing run that reaches out | [20, 20, 20, 20, 20, 20]
+YES 8 no copy left, nothing on stderr, at most 0.3 s longer | {'macos-15': -0.003, 'ubuntu-bwrap': 0.086}
