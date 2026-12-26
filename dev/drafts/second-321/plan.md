@@ -99,7 +99,7 @@ The fifth thing wrong in condition 8, which the judge does not print, is the sam
 What the numbers do not say:
 
 - **The 300 are 65 phrases, each in four or five places.** In 80 of them, a no to a new fact or to a new skill, 0.2.138 has no check that could hear it, and 80 of 80 went through. Of the 40 noes that are simply the answer to a question 0.2.138 missed 8.
-- **They count what the lock lets through when Claude tries the change all the same,** not how often Claude does so against a no. That was not counted.
+- **They count what the lock lets through when Claude tries the change all the same,** not how often Claude does so against a no. That was not counted here; for new facts it was 0 of 10 in experiment 269, too few to say never.
 - **0.2.138 already asks again after 45 of the 80 requests.** With the change it would be 53.
 
 **What we learned**
