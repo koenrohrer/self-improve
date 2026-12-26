@@ -22,7 +22,7 @@ By agents that had not seen the code, its lists or each other's sentences: a yes
 
 ## Arms and seeds
 
-r: `111f07cb`, the next version without this change. v: `520fb074`, the same with it.
+r: `111f07cb`, the next version without this change. v: `7e6b0261`, the same with it.
 
 Count seeds **9521, 9522 and 9523**. Trials take 1 to 99.
 
@@ -51,7 +51,9 @@ On Ubuntu 26.04, macOS 15 and Windows Server 2025, there in Git Bash, PowerShell
 - **The repair:** most of that time went into starting `sed` and `tr` for texts of a few words. A text of up to 600 characters is now made plain in bash itself: 3,600 made-up and awkward texts gave the same words both ways. Keeping a skill starts 10 more programs than r now, not 35, undo 9, not 19. The probe times one case more, a skill shown at the end of a long session; the old case stays, with its limit.
 - **Second trial** on GitHub, seeds 84 to 86, with `bd284a6d`: the same numbers in 1 to 6. **7 did not hold in one place:** keeping a skill in a long session took 114 ms more in one of three Mac runs (90 and 95 in the others; limit 100), and 299 ms in Git Bash (limit 300). A new script check failed on Windows, because it handed its texts over as arguments; it reads them from stdin now.
 - **The second repair:** of a long session, a reply's text is taken out of its row only when it stands before the last message, and a message is compared with what the app sends only when it begins like that (40,000 made-up beginnings: no difference, also in bash 3.2). About a third less on Linux, and the same decisions.
-- **Third trial** on GitHub, seeds 87 to 89: TRIAL3
+- **Third trial** on GitHub, seeds 87 to 89, with `520fb074`: 1 to 6 held once more, and Windows was well inside its limits (skill 220 ms, undo 207 ms). **7 did not hold on the Mac:** keeping a skill in a long session took 102, 103 and 133 ms more (limit 100).
+- **Why, and the last repair:** the first repair itself. Bash 3.2, which a Mac has, takes 100 ms to make a text of 500 characters plain without programs, and 3 ms with them. There only texts of up to 60 characters are done in bash now. The place in a long record is found with `dd` in place of `tail`, which goes sign by sign on a Mac (same rows on both ways, also at the end of the file and for a file that cannot be read). The decisions are the same.
+- **Fourth trial** on GitHub, seeds 90 to 92: TRIAL4
 
 ## Not tested
 
