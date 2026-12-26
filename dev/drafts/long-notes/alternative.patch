@@ -1,6 +1,8 @@
---- a/plugin/hooks/lib/note.sh	2026-12-26 22:16:06.000000000 +0000
-+++ b/plugin/hooks/lib/note.sh	2026-12-26 22:19:58.026383273 +0000
-@@ -274,6 +274,7 @@
+diff --git a/plugin/hooks/lib/note.sh b/plugin/hooks/lib/note.sh
+index 97a2828..ab7364c 100644
+--- a/plugin/hooks/lib/note.sh
++++ b/plugin/hooks/lib/note.sh
+@@ -278,6 +278,7 @@ mode_note() {
        note_unlock; return 0
      fi
      k="${hits[0]}"
@@ -8,9 +10,11 @@
      if [ "$mode" = ask ] && own_line "${cur[$k]}" && ! own_asked "$answer" "$sid" "${cur[$k]}" "$topic"; then
        own_shown "${cur[$k]}"; echo "Not changed: the user told you this line, and in ask mode it changes only after their answer: \"$FT\" ($shown). $WHY"
        note_unlock; return 0
---- a/plugin/hooks/lib/page-edit.sh	2026-12-26 22:16:06.000000000 +0000
-+++ b/plugin/hooks/lib/page-edit.sh	2026-12-26 22:19:58.026295750 +0000
-@@ -68,6 +68,7 @@
+diff --git a/plugin/hooks/lib/page-edit.sh b/plugin/hooks/lib/page-edit.sh
+index cde166d..abb2b49 100644
+--- a/plugin/hooks/lib/page-edit.sh
++++ b/plugin/hooks/lib/page-edit.sh
+@@ -68,6 +68,7 @@ edit_one() {  # edit_one I -> SAID, a line for the reply; WHY, the reason when i
      [ -n "$old" ] && { [ "$op" = remove ] || [ -n "$new" ]; } || { WHY="The edit is not complete."; return 1; }
      edit_file "$where" || { WHY="${WHY:-This file is not one of the notes files any more.}"; return 1; }
      [ "$TOPIC" = repo ] && BARE_NOTES=""
@@ -18,9 +22,11 @@
      read_lines "$FILE"
      for l in "${L[@]}"; do
        is_fact "$l" || continue
---- a/plugin/hooks/lib/page.sh	2026-12-26 22:16:06.000000000 +0000
-+++ b/plugin/hooks/lib/page.sh	2026-12-26 22:19:58.026238880 +0000
-@@ -29,12 +29,13 @@
+diff --git a/plugin/hooks/lib/page.sh b/plugin/hooks/lib/page.sh
+index 4421b43..9d8df06 100644
+--- a/plugin/hooks/lib/page.sh
++++ b/plugin/hooks/lib/page.sh
+@@ -29,12 +29,13 @@ build_page() {  # build_page DIR -> writes the page; on failure sets PAGE_ERR an
      read_lines "$f"
      [ "${#L[@]}" -gt 0 ] || continue
      [[ ${L[0]} == *"$MARK"* ]] || continue
@@ -35,7 +41,7 @@
      jlines; jstr "${dir##*/}"; nj="$J"; jstr "$dir/CLAUDE.local.md"
      repo="{\"name\":\"this-repo\",\"folder\":$nj,\"path\":$J,\"lines\":$JL}"
    fi
-@@ -47,7 +48,7 @@
+@@ -47,7 +48,7 @@ build_page() {  # build_page DIR -> writes the page; on failure sets PAGE_ERR an
        r="${r%/}"
        [ -n "$r" ] && [ -f "$r/CLAUDE.local.md" ] || continue
        [ "$repo" != null ] && [ "$r/CLAUDE.local.md" -ef "$dir/CLAUDE.local.md" ] && continue      # the current one, perhaps by another way to it
@@ -44,9 +50,11 @@
        found=0; for line in "${L[@]}"; do is_fact "$line" && { found=1; break; }; done
        [ "$found" = 1 ] || continue                       # only the user's own text in that file
        shown+=("$r/CLAUDE.local.md")
---- a/plugin/hooks/si.sh	2026-12-26 22:16:06.000000000 +0000
-+++ b/plugin/hooks/si.sh	2026-12-26 22:19:58.026112698 +0000
-@@ -374,6 +374,9 @@
+diff --git a/plugin/hooks/si.sh b/plugin/hooks/si.sh
+index 102f678..d4bde7a 100644
+--- a/plugin/hooks/si.sh
++++ b/plugin/hooks/si.sh
+@@ -374,6 +374,9 @@ is_fact() {  # true for a line in the fact format: "- text (2026-12, told by use
    [ -n "$BARE_NOTES" ] && [[ $1 == -[[:space:]]*[![:space:]]* ]] && return 0
    [[ $1 == "- "*"("*20[0-9][0-9]-[0-9][0-9]*", told by user"*")"* || $1 == "- "*"("*20[0-9][0-9]-[0-9][0-9]*", found by Claude"*")"* ]]
  }

@@ -1,5 +1,5 @@
 diff --git a/plugin/hooks/lib/note.sh b/plugin/hooks/lib/note.sh
-index 4cd5b8e..42e99ad 100644
+index 97a2828..ae5f410 100644
 --- a/plugin/hooks/lib/note.sh
 +++ b/plugin/hooks/lib/note.sh
 @@ -49,6 +49,21 @@ fact_text() {  # fact_text LINE -> FT = the fact without its leading "- " and it
@@ -24,7 +24,7 @@ index 4cd5b8e..42e99ad 100644
  note_secret() {  # note_secret TEXT -> true when the secret guard would refuse it; KIND says what it looks like; 2 when the guard did not answer
    KIND=""
    local g="$ROOT/hooks/secret-guard.sh" out
-@@ -262,18 +277,19 @@ mode_note() {
+@@ -266,18 +281,19 @@ mode_note() {
    local cur=("${L[@]}") i hits=() n out=() said=() k low ops=()
    # --remove and --replace name a line by a part of it
    if [ -n "$remove$replace" ]; then

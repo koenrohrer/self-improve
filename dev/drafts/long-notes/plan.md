@@ -9,7 +9,7 @@ The notes page shows only the first line. Removed or changed there, or by Claude
 
 ## What changes
 
-`variant.patch` (bash, 17 new lines, most of them one function) and `checks.patch`, on `47cccba`, the repair of row 121. It needs that one first.
+`variant.patch` (bash, 17 new lines, most of them one function) and `checks.patch`, on `9d78b225`, the repairs of rows 121 and 122. It needs those first. The first patches stood on `47cccba`; there `--exact` could lead out of the notes folders, which `8aa4d3fa` closes. The patches are the same, only on the new lines around them. Rows 121 and 122 go to main together with this one.
 
 - Indented lines right behind a note belong to it. The page gets such a note as one line with its source at the end, so it shows all of it. The page's own code does not change.
 - When such a note is changed or removed, on the page or by Claude's command, it is made one line first. So all of it goes, and the history has all of it. **Undo is not touched:** it brings the whole note back, on one line.
@@ -24,7 +24,7 @@ The notes page shows only the first line. Removed or changed there, or by Claude
 
 ## Fit with 364
 
-364 rewrites undo in `history.sh` and `si.ps1`. This change is in `note.sh`, `page.sh` and `page-edit.sh`. 47cccba and this patch go onto `bf901fce` without a conflict. On Linux an earlier draw of the probe held conditions 1 to 6 there with seeds 4 and 7.
+364 rewrites undo in `history.sh` and `si.ps1`. This change is in `note.sh`, `page.sh` and `page-edit.sh`. 47cccba and the first form of this patch go onto `bf901fce` without a conflict. On Linux an earlier draw of the probe held conditions 1 to 6 there with seeds 4 and 7.
 
 ## Seen before the plan
 
@@ -34,14 +34,15 @@ On Linux, bash 5.2:
 - **What the probe got wrong first:** it drew too few notes without a source, did not find Git Bash on Windows, and once expected Claude's command to find a note without a source, which it does not do in b either. The last one failed conditions 2 and 3 on all three systems with seed 36693 (run 52018429253). All three are repaired in the probe; the change is the same.
 - **A fault that is there without the change too:** the last note of a file goes, a blank line stands before it, and the file has no line end after its last line. Undo then brings the note back without that blank line, and with a line end (seed 36694, run 52019031555; seen in b by hand). No word is lost. The probe no longer draws such files, and this change leaves it as it is.
 - **A first form** built the page 1.11 times as slowly. It now looks first whether a file has an indented line at all: 1.01 to 1.05 times.
+- **On the repaired commit** (8aa4d3fa): the probe as it stands here, 24 rounds, seed 36695, held all seven conditions, the page 1.00 and replacing 1.03 times as long; "long note" passed 6 of 6, and 1 of 6 without the change. The release thread read the first form and ran it on a Mac with 24 rounds and a seed of its own: all seven held.
 - **The alternative** with seed 5: it fails conditions 1 to 3, as it has to.
-- **Script checks:** `test_page_edit.py` 201 of 201, `test_page.py` 810 of 810, `test_si.py` 1603 of 1603, `test_sync.py` 155 of 155, `test_team.py` 64 of 64, `test_import.py` 235 of 235. The first form made `si.sh` longer than the 600 lines a check allows, so the function stands in `note.sh`. Of the six new checks in `test_page_edit.py` five fail without the change; the sixth asks that the page has no script errors.
+- **Script checks** (on 47cccba): `test_page_edit.py` 201 of 201, `test_page.py` 810 of 810, `test_si.py` 1603 of 1603, `test_sync.py` 155 of 155, `test_team.py` 64 of 64, `test_import.py` 235 of 235. The first form made `si.sh` longer than the 600 lines a check allows, so the function stands in `note.sh`. Of the six new checks in `test_page_edit.py` five fail without the change; the sixth asks that the page has no script errors.
 
-On GitHub's machines, run 52019596284, seeds 36696 and 36697: all seven conditions held in all six jobs, on Windows (Git Bash), macOS (bash 3.2) and Linux. Building the page took 0.99 to 1.03 times as long, replacing a note 1.00 to 1.02 times. The full script checks have not run on macOS and Windows with this change; that is condition 8.
+On GitHub's machines, run 52019596284 (on 47cccba), seeds 36696 and 36697: all seven conditions held in all six jobs, on Windows (Git Bash), macOS (bash 3.2) and Linux. Building the page took 0.99 to 1.03 times as long, replacing a note 1.00 to 1.02 times. The full script checks have not run on macOS and Windows with this change; that is condition 8.
 
 ## The count
 
-`run.yml` in this folder, once, on `koen/project-thread-siaqap`. b is the base, v is b with `variant.patch`. `probe.py` runs with seeds 36601 and 36602 on Windows (Git Bash), macOS and Linux. It makes 24 pairs of files per seed, 20 in the trial, and works out by itself what each file should hold and compares every byte. The script checks run beside it on the commit with both patches, every job of `checks.yml`.
+`run.yml` in this folder, once, on `koen/project-thread-siaqap`. **BASE** is `9d78b2251fcdfe0afa033d5e9d4f13e380ed560e` for now. It is set to the repairs on top of the released commit of 0.2.139 before the count, after every job of `checks.yml` has passed there. b is BASE, v is b with `variant.patch`. `probe.py` runs with seeds 36601 and 36602 on Windows (Git Bash), macOS and Linux. It makes 24 pairs of files per seed, 20 in the trial, and works out by itself what each file should hold and compares every byte. The script checks run beside it, by a copy of `checks.yml` in which only the name, the trigger, the group and `scope` (always everything) differ. They run on **the same commit as `run.yml`**: BASE with `variant.patch` and `checks.patch` applied, plus plans and the two workflow files. The first job of `run.yml` checks that the plugin, the checks in `dev/` and `checks.yml` are exactly that; if not, nothing is measured.
 
 ## What follows, fixed beforehand
 
@@ -54,7 +55,7 @@ It passes when all of these hold on every system and with every seed. `probe.py`
 5. Files without such notes: the notes, the history, the log and every reply are the same in b and v.
 6. Building a page of 240 notes and replacing a note take at most 1.10 times as long, by the median of 40 pairs (12 on Windows), b first and v first by turns.
 7. Enough was seen: 3 of each kind of note (one line behind the source, wrapped by a formatter, a list, a tab, without a source), 3 files with Windows line ends, 3 changes, removals, undos, uses of the command, and files of a repo with a list of the user's own. If only this fails, the run counts for nothing, and a new seed needs a new plan.
-8. Every job of the script checks passes, except `docs`, which may fail by the number of checks in the changelog only. A crash of Git Bash itself (row 104) is excused once: only when a failed check of `test_sync.py` prints `no answer, exit code 2147483652`. That job is run again whole, once, and then has to pass.
+8. On that commit every job of the script checks passes, except `docs`, which may fail by the number of checks in the changelog only. A crash of Git Bash itself (row 104) is excused once: only when a failed check of `test_sync.py` prints `no answer, exit code 2147483652`. That job is run again whole, once, and then has to pass.
 
 If one fails, 366 is not released and row 120 stays a named limit. It is judged once. A job that GitHub ends for a reason of its own is run again with the same seed. When it is joined with 364 or 360, the probe runs once more on the joined commit, with new seeds that are written down before.
 
@@ -63,7 +64,8 @@ If one fails, 366 is not released and row 120 stays a named limit. It is judged 
 - **Windows without Git Bash:** the PowerShell scripts are not changed. The page there still shows the first line only, and Claude's command still leaves the rest.
 - **A line that goes on without being indented, or behind a blank line,** is still taken for the user's own text: not shown, and it stays.
 - **A note that was saved and wrapped later:** the page can offer Undo for that save, and the plugin then refuses, because the line is not there as it was saved.
-- **Ask mode** protects a told line against shell commands and file edits by its single line. A second line of its own is not protected.
+- **Ask mode, the user's own words under a note "found by Claude".** When such words have no source, they now go when Claude removes that note with `--ok`, without an answer from the user. Before, they stayed behind in the file. The reply names all the words, and undo brings them back. When the second line itself says "told by user", the note command now asks for the user's answer first, which it did not before. Both seen by script.
+- **Ask mode against shell commands and file edits** still goes by the single line: a second line without a source is not protected there.
 - **Sync, the track record, the search for related notes and the counts on the home screen** still go by single lines.
 - **Undo gives back one line,** not the line breaks.
 - No session with a model, and no user's own files.
