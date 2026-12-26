@@ -1,0 +1,32 @@
+name: ask mode without a temporary file      # only on this branch, not for main
+on:
+  push:
+    branches: ["side/ask-no-temp"]
+    paths: [".github/workflows/ask-no-temp.yml"]
+permissions: {contents: read}
+env: {PYTHONUTF8: "1", BASE: "db3a552d74acb5f07fbf276ad10863feb3363d4e"}
+jobs:
+  same:
+    strategy: {fail-fast: false, matrix: {include: [{os: ubuntu-26.04, n: 400}, {os: ubuntu-24.04, n: 400}, {os: macos-15, n: 400}, {os: windows-2025, n: 120}]}}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    defaults: {run: {shell: bash}}
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
+      - run: |
+          mkdir ../r
+          git archive -o ../r.tar "$BASE" plugin
+          tar -xf ../r.tar -C ../r
+          bash --version | head -1
+          ${{ matrix.os == 'windows-2025' && 'python' || 'python3' }} -B dev/drafts/ask-no-temp/same.py ../r/plugin plugin 5301 ${{ matrix.n }}
+  without:      # the new checks have to fail without the repair, on a real bash 3.2 too
+    strategy: {fail-fast: false, matrix: {os: [ubuntu-26.04, macos-15]}}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
+      - run: |
+          git checkout -q "$BASE" -- plugin; python3 dev/test_si.py > out.txt 2>&1 || true; grep FAIL out.txt | cut -c1-200; tail -1 out.txt
+          [ "$(grep FAIL out.txt | cut -c1-80 | sort -u | wc -l)" = 2 ] && [ "$(grep FAIL out.txt | grep -v "ask mode without a temporary file" | wc -l)" = 0 ]
