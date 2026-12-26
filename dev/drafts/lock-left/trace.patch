@@ -1,0 +1,15 @@
+--- plugin/hooks/lib/note.sh	2026-12-26 09:49:00.352311959 +0000
++++ plugin/hooks/lib/note.sh	2026-12-26 10:21:26.680022063 +0000
+@@ -33,10 +33,11 @@
+     fi
+     sleep 0.1 2>/dev/null || sleep 1
+   done
+-  NOTE_LOCKED=1
++  NOTE_LOCKED=1; echo "$EPOCHREALTIME locked pid=$BASHPID main=$$" >> "$HOME/tr"
+   return 0
+ }
+ note_unlock() {  # the mark goes before the file: bash can be ended at any point here and then calls this again from a trap, and the lock may be the next program's by then. A signal waits meanwhile, so that no lock stays
++  echo "$EPOCHREALTIME unlock pid=$BASHPID main=$$ sub=$BASH_SUBSHELL mark=${NOTE_LOCKED:-0} from=${FUNCNAME[*]} cmd=$BASH_COMMAND" >> "$HOME/tr"
+   [ "${NOTE_LOCKED:-0}" = 1 ] && { trap '' HUP INT TERM; NOTE_LOCKED=0; lock_drop; trap - HUP INT TERM; }      # no caller has a trap of its own on these three
+   NOTE_LOCKED=0
+ }
