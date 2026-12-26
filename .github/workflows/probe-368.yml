@@ -3,7 +3,7 @@ on: {push: {branches: [koen/project-thread-qh8xsb], paths: ['.github/workflows/p
 permissions: {contents: read}
 jobs:
   app:
-    strategy: {fail-fast: false, matrix: {ids: ["fixture", "gpt-5-codex,gpt-5.5", "codex-mini-latest,gpt-5.3-codex", "claude-opus-5,gpt-4.1"]}}
+    strategy: {fail-fast: false, matrix: {ids: ["fixture", "gpt-5-codex", "gpt-5.5", "gpt-5.3-codex"]}}
     runs-on: windows-2025
     timeout-minutes: 20
     steps:

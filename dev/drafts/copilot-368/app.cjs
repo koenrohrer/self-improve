@@ -3,8 +3,10 @@
 // to the next, and which ways to write a patch the app takes. A hook of the made-up user's own writes down every tool call as it arrives. All keys are fake.
 const fs = require('node:fs'), os = require('node:os'), path = require('node:path'), Module = require('node:module');
 const file = path.resolve(__dirname, '../../test_copilot_app.cjs'), m = new Module(file, null); m.filename = file; m.paths = Module._nodeModulePaths(path.dirname(file));
-m._compile(fs.readFileSync(file, 'utf8').replace(/\nmain\(\.\.\.process[^\n]*\n?$/, '\nmodule.exports = {editor};\n').replace("models: [{id: 'fixture', name: 'Stand-in',", "models: [{id: process.env.MODEL_ID || 'fixture', name: 'Stand-in',"), file);
-const {editor} = m.exports, [code, from] = process.argv.slice(2), plugin = path.resolve(from), say = (k, v) => console.log(JSON.stringify({case: k, ...v}).slice(0, 2500));
+m._compile(fs.readFileSync(file, 'utf8').replace(/\nmain\(\.\.\.process[^\n]*\n?$/, '\nmodule.exports = {editor};\n').replace("t => t.function.name", "t => (t.function || t.custom).name").replace("m.seen.push({messages: body.messages, tools});", "m.seen.push({messages: body.messages, tools, raw: body.tools});")
+    .replace("tool_calls: [{index: 0, id: 'call_' + m.before + '_' + n, type: 'function', function: {name: use[0], arguments: JSON.stringify(use[1])}}]", "tool_calls: [{index: 0, id: 'call_' + m.before + '_' + n, ...(body.tools.find(t => t.custom?.name === use[0]) ? {type: 'custom', custom: {name: use[0], input: use[1]}} : {type: 'function', function: {name: use[0], arguments: JSON.stringify(use[1])}})}]")
+    .replace("models: [{id: 'fixture', name: 'Stand-in',", "models: [{id: process.env.MODEL_ID || 'fixture', name: 'Stand-in',"), file);
+const {editor} = m.exports, [code, from] = process.argv.slice(2), plugin = path.resolve(from), say = (k, v) => console.log(JSON.stringify({case: k, ...v}).slice(0, 6000));
 (async () => {
     const KEY = 'ghp' + '_a1B2c3D4e5F6g7H8i9J0k1L2m3N4o5P6q7R8', HEAD = '<!-- managed by self-improve -->\n# T\n';
     for (const id of (process.env.IDS || 'fixture').split(',')) {
@@ -15,7 +17,7 @@ const {editor} = m.exports, [code, from] = process.argv.slice(2), plugin = path.
         fs.writeFileSync(path.join(home, '.copilot/hooks/log.json'), JSON.stringify({version: 1, hooks: {sessionStart: [{type: 'command', bash: ':', powershell: write}], preToolUse: [{type: 'command', bash: ':', powershell: write}]}}));
         let ed; try {
             ed = await editor({code, lab, plugin}); const shell = command => ['powershell', {command, description: 'x'}], n = f => path.join(rules, f), patch = (h, ...l) => ['apply_patch', ['*** Begin Patch', h, ...l, '*** End Patch'].join('\n')];
-            say('installed', {plugins: ed.installed.map(x => ({name: x.name, version: x.version, source: x.source, marketplace: x.marketplace, enabled: x.enabled}))}); let r = await ed.session([['Hello', []]]); say('tools', {model: id, tools: r.tools});
+            say('installed', {plugins: ed.installed.map(x => ({name: x.name, version: x.version, source: x.source, marketplace: x.marketplace, enabled: x.enabled}))}); let r = await ed.session([['Hello', []]]); say('tools', {model: id, tools: r.tools}); const raw = ed.model.seen[0].raw; say('schemas', {model: id, tools: raw.filter(t => /^(powershell|local_shell|apply_patch|edit|create|write_agent)$/.test((t.function || t.custom).name)).map(t => t.custom ? {custom: t.custom.name, format: t.custom.format?.type, grammar: t.custom.format?.grammar?.definition} : {name: t.function.name, parameters: t.function.parameters?.properties})});
             if (id === 'fixture') {
                 const plan = [shell('Set-Location "$HOME\\.claude"; (Get-Location).Path'), shell('(Get-Location).Path'), shell(`'- ${KEY}' > rules\\cd.md; Test-Path rules\\cd.md`),
                     ['create', {path: '~/.claude/rules/tilde.md', file_text: HEAD}], ['create', {path: '..\\Zoë Ü\\.claude\\rules\\rel.md', file_text: HEAD + KEY}]];
