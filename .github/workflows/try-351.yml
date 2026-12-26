@@ -1,0 +1,27 @@
+name: trial of the probe of 351      # not for main
+on:
+  push:
+    branches: ["ci/try-351-spellings"]
+permissions: {contents: read}
+jobs:
+  e351:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-26.04, macos-15, windows-2025]
+        seed: [33]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    env: {PYTHONUTF8: "1", SEED: "${{ matrix.seed }}", FORMS: "forms-second.json"}
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
+      - shell: bash
+        run: |
+          mkdir ../r ../v
+          git archive -o ../r.tar dad63c24 plugin
+          git archive -o ../v.tar 6c833b64 plugin
+          tar -xf ../r.tar -C ../r
+          tar -xf ../v.tar -C ../v
+          test -f ../r/plugin/hooks/si.sh -a -f ../v/plugin/hooks/si.sh
+          ${{ matrix.os == 'windows-2025' && 'python' || 'python3' }} -B dev/drafts/plain-351/probe.py ../r/plugin ../v/plugin
