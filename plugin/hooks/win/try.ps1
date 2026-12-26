@@ -480,7 +480,7 @@ function Try-Keep([string]$draft, $notes) {      # the draft becomes the skill, 
   }
   Write-Note "$draft/SKILL.md" ($n.lines + $end) $n; [void][IO.Directory]::CreateDirectory("$CONF/skills")
   When-Free { [IO.Directory]::Move($draft, "$CONF/skills/$($TRY.name)") }
-  if ([IO.File]::Exists($TRY.state)) { [IO.File]::Delete($TRY.state) }; Add-Log "- $TODAY new skill $($TRY.name): tried in a copy, $($notes.Count) commands not tried"
+  if ([IO.File]::Exists($TRY.state)) { [IO.File]::Delete($TRY.state) }; $last = @($notes)[-1]; Add-Log "- $TODAY new skill $($TRY.name): $(if ($last -cmatch '\A(none|the rest) of its steps: ') { "not tried: $last" } else { "tried in a copy, $($notes.Count) commands not tried" })"
   "Saved: new skill $($TRY.name) -> $CONF_SHOWN/skills/$($TRY.name)/SKILL.md"
   foreach ($x in $notes) { "Not tried: $x" }
   if ($notes.Count) { 'Tell the user in one line which steps were not tried.' }

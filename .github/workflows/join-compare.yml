@@ -1,0 +1,19 @@
+name: join 139, the log line      # not for main: do the new checks of row 107 fail in PowerShell without the repair?
+on:
+  push:
+    branches: ["koen/project-thread-gzlx75"]
+    paths: [".github/workflows/join-compare.yml"]
+permissions: {contents: read}
+jobs:
+  run:
+    strategy: {fail-fast: false, matrix: {repair: ["with", "without"]}}
+    runs-on: windows-2025
+    timeout-minutes: 40
+    env: {PYTHONUTF8: "1"}
+    defaults: {run: {shell: bash}}
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
+      - if: matrix.repair == 'without'
+        run: git checkout 881a7759 -- plugin/hooks/win/try.ps1
+      - run: python dev/test_windows.py tries

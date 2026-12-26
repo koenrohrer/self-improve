@@ -34,9 +34,10 @@ mode_rules() {  # SessionStart: print the standing rules, the short ones or the 
 }
 
 # ---------- SubagentStart ----------
-# A subagent starts without the conversation, and the prompt hook does not speak to it. Whether Claude Code loads the
-# user's rules folder in a subagent is not documented, so the line works either way. The search agents get nothing:
-# Claude Code leaves the instruction files out for them too.
+# A subagent starts without the conversation, and the prompt hook does not speak to it. Claude Code 2.1.296 to
+# 2.1.358 gives the general-purpose agent and a user's own agents the files in ~/.claude/rules by itself; an agent with
+# omitClaudeMd gets none, by its documentation, and the hook is not told which one it is, so the line works either way.
+# The search agents get nothing: Claude Code leaves the instruction files out for them too.
 mode_subagent() {
   read_input
   local sid text
