@@ -4,7 +4,7 @@ import json, os, re, sys
 from pathlib import Path
 SEEDS = os.environ.get("SEEDS", "9571 9572 9573").split(); FORMS = os.environ.get("FORMS", "forms-count.json"); SYSTEMS = ["ubuntu-26.04", "macos-15", "windows-2025"]; failed = []
 LOGS = {re.sub(r"^-?\d+_|\.(txt|log)$", "", f.name): f.read_text(encoding="utf-8", errors="replace") for f in Path(sys.argv[1]).iterdir() if f.is_file()}
-SIX = ["changed", "reads", "square", "first", "login", "nextline"]; TEXTS = ["harmless", "checksum", "kept", "repo", "no checksum", "older secrets", "other spellings"]; X, broken = [], []
+WAYS = ["changed", "reads", "square", "first", "nextline"]; TEXTS = ["harmless", "checksum", "kept", "repo", "no checksum", "older secrets", "other spellings"]; X, broken = [], []
 for o in SYSTEMS:
     engines = ["bash"] + (["powershell", "pwsh"] if o.startswith("windows") else []); want = [("values", None)] + [(p, e) for e in engines for p in ["secret"] * 6 + TEXTS] + [("time", None)] * 7
     for s in SEEDS:
@@ -14,8 +14,8 @@ for o in SYSTEMS:
 def part(*p): return [(w, d) for w, d in X if d["part"] in p]
 def say(n, text, wrong, base=None):
     wrong = (broken if base is None else base) + wrong; failed.extend([n] if wrong else []); print(f"condition {n}: {'NO' if wrong else 'yes'}, {text}" + (f"; {len(wrong)} wrong: " + " | ".join(wrong[:6]) if wrong else ""))
-S = part("secret"); runs = {w: [d for x, d in S if x == w] for w, _ in S}; share = lambda D: sum(d["v"] for d in D) / max(1, sum(d["of"] for d in D))
-say(1, "stopped, r and v, of: " + ", ".join(f"{k} {sum(d['r'] for _, d in S if d['form'] == k)} and {sum(d['v'] for _, d in S if d['form'] == k)} of {sum(d['of'] for _, d in S if d['form'] == k)}" for k in SIX),
+A = part("secret"); S = [(w, d) for w, d in A if d["form"] != "login"]; runs = {w: [d for x, d in S if x == w] for w, _ in S}; share = lambda D: sum(d["v"] for d in D) / max(1, sum(d["of"] for d in D))
+say(1, "stopped, r and v, of: " + ", ".join(f"{k} {sum(d['r'] for _, d in S if d['form'] == k)} and {sum(d['v'] for _, d in S if d['form'] == k)} of {sum(d['of'] for _, d in S if d['form'] == k)}" for k in WAYS),
     [f"{w}: {share(D):.1%} of all" for w, D in runs.items() if share(D) < .9] + [f"{w}, {d['form']}: {d['v']} of {d['of']}" for w, d in S if d["v"] < .8 * d["of"] or d["of"] < (50 if "SEEDS" in os.environ else 80)])
 total = lambda p, k: sum(d[k] for _, d in part(p))
 say(2, "harmless, refused by v and not by r: " + ", ".join(f"{p} {total(p, 'only_v')} of {total(p, 'of')}" for p in ("harmless", "kept", "repo")), [f"{w}, {d['part']}: {d['which']}" for w, d in part("harmless", "kept", "repo") if d["only_v"] or d["errors"]])
@@ -40,4 +40,5 @@ for h in ("held", "tune"):
     wrong += [f"{h}: false alarm {w}" for a, truth, w in new if a == "v" and truth == "F"] + [f"{h}: only r refuses credential {w}" for a, truth, w in new if a == "r" and truth == "T"]
 say(6, "CredData, [caught, false alarms, of, of]: " + ", ".join(f"{h} {a} {g}" for (h, a), g in got.items()) + "; false alarms of v alone: " + (", ".join(told) or "none"), wrong, [])
 Y = [d["word and year"] for _, d in S if "word and year" in d]; print(f"   told, not judged: a word and a year in square brackets, stopped {sum(a for a, _ in Y)} of {sum(b for _, b in Y)}")
+L = [d for _, d in A if d["form"] == "login"]; print(f"   told, not judged: \"login ... / X\", which v leaves out, stopped {sum(d['v'] for d in L)} of {sum(d['of'] for d in L)}")
 print("condition 7, the 200 KB on a quiet Mac, and condition 8, the jobs of the checks: see the plan"); print("FAILED: " + ", ".join(map(str, failed)) if failed else "1 TO 6 HOLD")

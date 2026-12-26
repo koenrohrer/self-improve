@@ -1,4 +1,4 @@
-# The jobs of the count, for the end of a workflow of their own on the branch of the count, with forms-count.json beside probe.py. Commits: r 26ffd02b, v f09b119d
+# The jobs of the count, for the end of a workflow of their own on the branch of the count, with forms-count.json beside probe.py. Commits: r 26ffd02b, v baf37006
   e357:
     strategy:
       fail-fast: false
@@ -15,7 +15,7 @@
         run: |
           mkdir ../r ../v
           git archive -o ../r.tar 26ffd02b plugin
-          git archive -o ../v.tar f09b119d plugin
+          git archive -o ../v.tar baf37006 plugin
           tar -xf ../r.tar -C ../r
           tar -xf ../v.tar -C ../v
           test -f ../r/plugin/hooks/si.sh -a -f ../v/plugin/hooks/si.sh
@@ -32,7 +32,7 @@
       - run: |
           mkdir ../r ../v
           git archive -o ../r.tar 26ffd02b plugin
-          git archive -o ../v.tar f09b119d plugin
+          git archive -o ../v.tar baf37006 plugin
           tar -xf ../r.tar -C ../r
           tar -xf ../v.tar -C ../v
           test -f ../r/plugin/hooks/si.sh -a -f ../v/plugin/hooks/si.sh
