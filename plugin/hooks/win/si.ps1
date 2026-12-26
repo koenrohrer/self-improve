@@ -148,7 +148,7 @@ function Get-RepoFile([string]$dir) {      # the CLAUDE.local.md of this repo, w
       $top = ([string](& $git -C $dir rev-parse --show-toplevel 2>$null)).TrimEnd('/')
       if (-not $top) { return @{ no = 'Not saved: git gives no answer for this repository, so it cannot be checked whether it tracks CLAUDE.local.md.' } }
       if ([IO.File]::Exists("$top/.git") -and -not [IO.File]::Exists("$top/CLAUDE.local.md") -and [IO.File]::ReadAllText("$top/.git").Replace('\', '/') -match '^gitdir: (.+?)/\.git/worktrees/') {      # a worktree inside the repo's main folder goes away with all that git ignores: see mode_repo_notes in lib/switches.sh
-        $main = $Matches[1]; if ($top.StartsWith("$main/", [StringComparison]::OrdinalIgnoreCase)) { $top = $main }
+        $main = $Matches[1]; if ($top.StartsWith("$main/", [StringComparison]::OrdinalIgnoreCase) -and -not @($top, $main | Where-Object { $a = Get-AgentsMd $_; $a.lines.Count -or $a.above }).Count) { $top = $main }      # not where an AGENTS.md is loaded by itself
       }
       if (& $git -C $top ls-files CLAUDE.local.md 2>$null) { return @{ no = "Not saved: git tracks CLAUDE.local.md in this repo, so it is the team's file. Show the user the line and wait for their OK before writing it there." } }
       [void](& $git -C $top check-ignore -q CLAUDE.local.md 2>$null)

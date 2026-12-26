@@ -534,7 +534,7 @@ case "${1:-}" in
   status)                          load status memory ;;
   pause|resume)                    load switches note ;;
   try-skill)                       load try try-commit stop note switches ;;
-  repo-off|repo-on|repo-notes)     load switches ;;
+  repo-off|repo-on|repo-notes)     load switches note ;;
   own-memory)                      load memory ;;
   told)                            load told note ;;
   team-update)                     load team stop ;;

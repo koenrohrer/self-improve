@@ -1,0 +1,51 @@
+diff --git a/plugin/hooks/lib/switches.sh b/plugin/hooks/lib/switches.sh
+index 2dcb706..b96936c 100644
+--- a/plugin/hooks/lib/switches.sh
++++ b/plugin/hooks/lib/switches.sh
+@@ -26,7 +26,7 @@ mode_pause() {  # mode_pause paused|resumed SESSION
+ mode_repo_notes() { # repo-notes [DIR]: may CLAUDE.local.md be written in this repo? Makes git ignore it. One line of output.
+   # A fixed check with a fixed answer. Left to Claude, two git commands run together were misread
+   # once ("git ls-files; git check-ignore" printed the name, and the file was taken for tracked).
+-  local dir="${1:-$HERE}" top excl last
++  local dir="${1:-$HERE}" top excl last AG=() ABOVE=""
+   if ! command -v git > /dev/null 2>&1 || ! top=$(git -C "$dir" rev-parse --show-toplevel 2> /dev/null) || [ -z "$top" ]; then
+     note_repo "$dir"
+     echo "CLAUDE.local.md: OK to write. This folder is not a git repository, so there is nothing to ignore; write the file in $dir."
+@@ -34,7 +34,10 @@ mode_repo_notes() { # repo-notes [DIR]: may CLAUDE.local.md be written in this r
+   fi
+   # A worktree inside the repo's main folder (.claude/worktrees/x) is thrown away with everything git ignores, and Claude Code loads the main folder's file there as well.
+   main_root "$top"
+-  if [[ $top == "$R"/* && ! -e $top/CLAUDE.local.md ]]; then top="$R"; fi
++  # Not where an AGENTS.md is loaded by itself: the file ends that, and the line in it that loads AGENTS.md again counts in the main folder only.
++  if [[ $top == "$R"/* && ! -e $top/CLAUDE.local.md ]]; then
++    agents_md "$top"; last="${AG[*]}$ABOVE"; agents_md "$R"; [ -n "$last${AG[*]}$ABOVE" ] || top="$R"
++  fi
+   if git -C "$top" ls-files --error-unmatch CLAUDE.local.md > /dev/null 2>&1; then
+     echo "CLAUDE.local.md: TRACKED. Git tracks this file in $top, so it is a repo file: do not write to it. Show the line and wait for the user's OK."
+     return 0
+diff --git a/plugin/hooks/si.sh b/plugin/hooks/si.sh
+index eba8e12..352f229 100644
+--- a/plugin/hooks/si.sh
++++ b/plugin/hooks/si.sh
+@@ -534,7 +534,7 @@ case "${1:-}" in
+   status)                          load status memory ;;
+   pause|resume)                    load switches note ;;
+   try-skill)                       load try try-commit stop note switches ;;
+-  repo-off|repo-on|repo-notes)     load switches ;;
++  repo-off|repo-on|repo-notes)     load switches note ;;
+   own-memory)                      load memory ;;
+   told)                            load told note ;;
+   team-update)                     load team stop ;;
+diff --git a/plugin/hooks/win/si.ps1 b/plugin/hooks/win/si.ps1
+index d153550..670e062 100644
+--- a/plugin/hooks/win/si.ps1
++++ b/plugin/hooks/win/si.ps1
+@@ -148,7 +148,7 @@ function Get-RepoFile([string]$dir) {      # the CLAUDE.local.md of this repo, w
+       $top = ([string](& $git -C $dir rev-parse --show-toplevel 2>$null)).TrimEnd('/')
+       if (-not $top) { return @{ no = 'Not saved: git gives no answer for this repository, so it cannot be checked whether it tracks CLAUDE.local.md.' } }
+       if ([IO.File]::Exists("$top/.git") -and -not [IO.File]::Exists("$top/CLAUDE.local.md") -and [IO.File]::ReadAllText("$top/.git").Replace('\', '/') -match '^gitdir: (.+?)/\.git/worktrees/') {      # a worktree inside the repo's main folder goes away with all that git ignores: see mode_repo_notes in lib/switches.sh
+-        $main = $Matches[1]; if ($top.StartsWith("$main/", [StringComparison]::OrdinalIgnoreCase)) { $top = $main }
++        $main = $Matches[1]; if ($top.StartsWith("$main/", [StringComparison]::OrdinalIgnoreCase) -and -not @($top, $main | Where-Object { $a = Get-AgentsMd $_; $a.lines.Count -or $a.above }).Count) { $top = $main }      # not where an AGENTS.md is loaded by itself
+       }
+       if (& $git -C $top ls-files CLAUDE.local.md 2>$null) { return @{ no = "Not saved: git tracks CLAUDE.local.md in this repo, so it is the team's file. Show the user the line and wait for their OK before writing it there." } }
+       [void](& $git -C $top check-ignore -q CLAUDE.local.md 2>$null)

@@ -26,7 +26,7 @@ mode_pause() {  # mode_pause paused|resumed SESSION
 mode_repo_notes() { # repo-notes [DIR]: may CLAUDE.local.md be written in this repo? Makes git ignore it. One line of output.
   # A fixed check with a fixed answer. Left to Claude, two git commands run together were misread
   # once ("git ls-files; git check-ignore" printed the name, and the file was taken for tracked).
-  local dir="${1:-$HERE}" top excl last
+  local dir="${1:-$HERE}" top excl last AG=() ABOVE=""
   if ! command -v git > /dev/null 2>&1 || ! top=$(git -C "$dir" rev-parse --show-toplevel 2> /dev/null) || [ -z "$top" ]; then
     note_repo "$dir"
     echo "CLAUDE.local.md: OK to write. This folder is not a git repository, so there is nothing to ignore; write the file in $dir."
@@ -34,7 +34,10 @@ mode_repo_notes() { # repo-notes [DIR]: may CLAUDE.local.md be written in this r
   fi
   # A worktree inside the repo's main folder (.claude/worktrees/x) is thrown away with everything git ignores, and Claude Code loads the main folder's file there as well.
   main_root "$top"
-  if [[ $top == "$R"/* && ! -e $top/CLAUDE.local.md ]]; then top="$R"; fi
+  # Not where an AGENTS.md is loaded by itself: the file ends that, and the line in it that loads AGENTS.md again counts in the main folder only.
+  if [[ $top == "$R"/* && ! -e $top/CLAUDE.local.md ]]; then
+    agents_md "$top"; last="${AG[*]}$ABOVE"; agents_md "$R"; [ -n "$last${AG[*]}$ABOVE" ] || top="$R"
+  fi
   if git -C "$top" ls-files --error-unmatch CLAUDE.local.md > /dev/null 2>&1; then
     echo "CLAUDE.local.md: TRACKED. Git tracks this file in $top, so it is a repo file: do not write to it. Show the line and wait for the user's OK."
     return 0
