@@ -52,6 +52,12 @@ Runs 51922268680 (the count, 6 of 6 jobs) and 51922268807 (the script checks, 60
 
 The change can go into the next version: `variant.patch` and `checks.patch`.
 
+**Judged a second time** on 2026-12-26 by the session that joins, from the logs of both runs: the same result, passed.
+
+- The counted commit is the join with `variant.patch` and `checks.patch`, byte for byte, with `dev/test_sync.py` as on `main` in 331f4c77. The probe and the job are the plan's; `checks-354.yml` differs from `checks.yml` in its name and its branch.
+- 60 of 60 condition lines are ok, and each is in `count.txt` as the log has it. Each of the 67 jobs ran once.
+- In the script checks nothing failed but the number in the changelog, and no crash of Git Bash was printed. No check of main's is missing: seven of its lines were altered, by the join and by this change, and ask the same or more.
+
 ## Not tested, and what stays open
 
 - A no-break space (U+00A0) counts as a blank for Claude Code. In bash it does not, so a `CLAUDE.md` with nothing but that, or with one behind a mark of front matter, is still taken for text. In PowerShell the other way round: one in front of a comment counts as none. Seen in 4 files on Linux, the last by reading only.
