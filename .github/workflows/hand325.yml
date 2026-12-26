@@ -3,7 +3,7 @@ on: {push: {branches: ["try/hand-325"]}}
 permissions: {contents: read}
 jobs:
   hand:
-    strategy: {fail-fast: false, matrix: {os: [macos-15, ubuntu-24.04]}}
+    strategy: {fail-fast: false, matrix: {os: [macos-15]}}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     steps:

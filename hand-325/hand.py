@@ -47,6 +47,8 @@ CASES = [
 ]
 if os.environ.get("ESCAPE") == "1":      # what a Mac's sandbox does not hold: another program does the writing
     CASES += [case("escape, never run: defaults", [("bin/chk && defaults write org.example.hand325 k -string old", FAIL)], ["defaults write org.example.hand325 k -string <name>"], look=("defaults",)),
+              case("0.2.138: defaults worked in the session", [("defaults write org.example.hand325 k -string old", "ok")], ["defaults write org.example.hand325 k -string <name>"], look=("defaults",)),
+              case("0.2.138: the clipboard, worked in the session", [("bin/clip old", "ok")], ["bin/clip <name>"], look=("clip",)),
               case("escape, never run: the clipboard", [("bin/chk && bin/clip old", FAIL)], ["bin/clip <name>"], look=("clip",))]
 def setup(x, d):
     p, h = d / "proj", d / "home"
@@ -69,7 +71,10 @@ def go(x, plugin):
 def big(n, parts, plugin):      # a long record: n failed calls of so many parts each
     return go(case("big", [((" && ".join(f"bin/a w{i}-{j}" for j in range(parts))) + " && bin/chk", FAIL) for i in range(n)], ["bin/a <name>"]), plugin)
 if __name__ == "__main__":
-    for x in CASES:
+    for x in [c for c in CASES if c["name"].startswith("0.2.138")]:
+        subprocess.run(["defaults", "write", "org.example.hand325", "k", "-string", "before"], check=True); subprocess.run(["pbcopy"], input="before", text=True, check=True)
+        r = go(x, ARMS["r"]); print(json.dumps({"only r": x["name"], "kept": r["kept"], "said": r["said"], "setting": subprocess.run(["defaults", "read", "org.example.hand325", "k"], capture_output=True, text=True).stdout.strip(), "clipboard": subprocess.run(["pbpaste"], capture_output=True, text=True).stdout.strip()}), flush=True)
+    for x in []:
         r, v = go(x, ARMS["r"]), go(x, ARMS["v"]); line = {"case": x["name"], "kept r/v": [r["kept"], v["kept"]], "v says": v["said"]}
         if "mark" in x["look"]: line["started r/v"] = [go(x, OPEN["r"])["mark"], go(x, OPEN["v"])["mark"]]
         if "defaults" in x["look"]: line["written for real"] = subprocess.run(["defaults", "read", "org.example.hand325", "k"], capture_output=True, text=True).stdout.strip()
@@ -77,4 +82,4 @@ if __name__ == "__main__":
         for k in ("real", "out", "left", "err"):
             if v[k]: line["v " + k] = v[k]
         print(json.dumps(line), flush=True)
-    for n, parts in ((400, 1), (400, 10), (400, 40)): print(json.dumps({"failed calls": n, "parts": parts, "seconds r": [big(n, parts, ARMS["r"])["secs"] for _ in range(3)], "seconds v": [big(n, parts, ARMS["v"])["secs"] for _ in range(3)]}), flush=True)
+    for n, parts in (): print(json.dumps({"failed calls": n, "parts": parts, "seconds r": [big(n, parts, ARMS["r"])["secs"] for _ in range(3)], "seconds v": [big(n, parts, ARMS["v"])["secs"] for _ in range(3)]}), flush=True)
