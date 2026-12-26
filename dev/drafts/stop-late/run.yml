@@ -1,0 +1,28 @@
+name: experiment 327      # the deciding run, once. The branch this runs on is BASE with the patch applied, and this folder
+on:
+  push:
+    branches: ["ci/stop-late-327"]
+env: {PYTHONUTF8: "1", BASE: "ffead965"}
+jobs:
+  run:
+    strategy:
+      fail-fast: false
+      max-parallel: 5      # so that other counts get machines too; what is counted is the same
+      matrix:
+        part: [wait 1, wait 2, wait 3, wait 4, strangers 1, strangers 2, strangers 3, strangers 4, careless, gap, network]
+    runs-on: windows-2025
+    timeout-minutes: 90
+    defaults: {run: {shell: bash}}
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
+      - run: git diff "$BASE" HEAD -- plugin dev/test_team.py dev/test_try.py | diff --strip-trailing-cr - dev/drafts/stop-late/variant.patch      # what runs is the base with the patch and nothing else
+      - run: |
+          git worktree add -q --detach ../base "$BASE"; D=dev/drafts/stop-late
+          case "${{ matrix.part }}" in
+            wait*) python3 $D/look_wait.py --judge 75 4 ../base/plugin plugin ;;                 # conditions 1 and 3
+            strangers*) python3 $D/strangers.py 100 plugin/hooks/lib/stop.sh ;;                  # condition 2
+            careless) python3 $D/strangers.py 10 plugin/hooks/lib/stop.sh --careless ;;      # condition 2: here a stranger has to be ended, or it fails
+            gap) python3 $D/strangers.py 40 plugin/hooks/lib/stop.sh --gap ;;                # the same
+            network) python3 $D/network.py 40 plugin ;;                                          # condition 4
+          esac
