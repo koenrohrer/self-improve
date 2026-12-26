@@ -62,3 +62,7 @@ The other script checks run beside it on the same commit. They are told and not 
 "the same command in another form: a message of words" was refused, because `git add -A && git commit` said "nothing to commit" in the copy. The same file passed 205 of 205 on the same commit in the run that is judged. The guard has
 no part in what git finds changed. A guess, not looked into: the test changes a file to another text of the same length right after a commit, and git goes by size and time, so that it misses the change when all of it falls into
 one second. It has to pass, or be explained, before a version goes out.
+
+**Before a version goes out with it:** `compare_guard.py` also runs in Git Bash on Windows, on the join, with new seeds. In a bash of version 5 the patch changes one place, how the pieces between quotes are read, and Git Bash's bash is
+that of Cygwin, which has sorted single bytes in its own way before (the byte a0 in `plain_signs`). The 492 checks passed there, but no made-up text was compared. This is a check of the join and does not judge 326 anew; one text with
+another answer stops the release. The script needs the path of Git Bash and of its programs first.
