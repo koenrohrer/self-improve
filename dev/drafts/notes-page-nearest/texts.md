@@ -1,0 +1,11 @@
+# Texts for the release. Experiment 341 passed
+
+After or together with 340 (`../notes-page-find/texts.md`), never without it. Order of the patches: the page of 0.2.138, `../notes-page-find/variant.patch` and `tests.patch`, then `variant.patch` and `tests.patch` from here. `variant.patch` also changes `dev/build.py`, which writes small functions of the page the short way. The page then has 130,638 bytes, 130,734 are allowed: the next change to the page has 96 left. Count the script checks again: 810 in `dev/test_page.py`, 169 in `dev/test_page_edit.py`, as run here.
+
+**Changelog.** When no note has all the words you type into the search of the notes page, it shows up to five notes that have some of them, the nearest first, and says so. Whole questions work too. Counted by a script, not with people, with 240 notes: with the first three words of a request the note comes on the screen in 53 of 60 searches, 7 before, and with the whole question in 51 of 60, 0 before (experiment 341). For something that was never saved it can show notes that have nothing to do with it: three words did that in 43 of 60 searches, a whole question in 10 of 60.
+
+**docs/limits.md**, in the paragraph that 340 adds. Its sentence "A whole question, or a word the note does not have, finds nothing: with two words of which one may be missing it was 29 of 118" goes out, because it is no longer true. In its place: "When no note has all the words you typed, the page shows up to five that have some of them. One ordinary word such as `with` or `when` can be enough for that, so these notes may have nothing to do with what you look for. Counted by a script (experiment 341), three words about something that no note covers showed notes in 43 of 60 searches, a whole question in 10 of 60. A word of up to three letters, or one that many notes have, does not bring up a note by itself."
+
+**plugin/skills/notes-page/SKILL.md**, behind the line that 340 changes: "When no note has all the words, up to five that have some of them are shown under a line that says so." Not in `variant.patch`; the release commit names it as text beside what was counted.
+
+**dev/SCOREBOARD.md**, when it is out: first words 53 of 60, 0.2.N, E341, with the 43 and 10 of 60 beside it.

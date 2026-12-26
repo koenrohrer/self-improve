@@ -120,3 +120,32 @@ The limits were set after a trial. `test_page.py` 810 of 810 and `test_page_edit
 - **An ordinary word of four letters or more still makes notes near.** "walrus with" or "when saffron" shows the notes that have "with" or "when", as long as few notes have it. A review of this plan found that in about 40% of its tries, 21% with 6 notes and 49% with 120. Tried again by script on the practice notes, "walrus" beside each of 70 such words: 14 with 6 notes, 20 with 30, 33 with 120, 42 with 240. No condition looks at it: the common words of condition 4 are those that many of the notes have. A list of such words is not worth it here: 33 different ones did it with 120 notes, and 96 bytes are left for about seven.
 - **A short word alone does not lead to a note:** "api walrus" shows nothing, although a note may be about the API. The same for a word that many notes have.
 - One word that no note has: there is nothing near it, so nothing is shown.
+
+## Result
+
+Counted once on 2026-12-26, on Linux, after the plan was on `main` (`e3ef6ddd`). r is the plugin of `ffead965` with the change of 340, v the same with `variant.patch`; both are the files the trial ran on.
+
+```
+condition 1: yes, first words: 245 desktop 7 -> 54 of 60; 245 phone 7 -> 45 of 60; 245+50 desktop 7 -> 53 of 60; 245+50 phone 7 -> 42 of 60 | whole question: 245 desktop 0 -> 48 of 60; 245 phone 0 -> 47 of 60; 245+50 desktop 0 -> 51 of 60; 245+50 phone 0 -> 49 of 60
+condition 2: yes, one wrong word: 245 desktop 1 -> 118 of 120; 245 phone 1 -> 110 of 120; 50 desktop 0 -> 113 of 120; 50 phone 0 -> 103 of 120; 245+50 desktop 1 -> 232 of 240; 245+50 phone 1 -> 205 of 240
+condition 3: yes, searches that find something in r and look different in v: 0 of 2986 []
+condition 4: yes, where r shows nothing: more than 5 notes, or notes without the heading, or the heading without notes, in 0 of 2358; of 544 searches whose words are nowhere, small or in many notes, 0 show something []
+condition 5: yes, one wrong word, found, changed or removed, and right in the files: r 0, v 53 of 60; Enter opened the note at once in 44; wrong files 0
+condition 6: yes, one input, median ms: desktop, 1 words 26 -> 25; desktop, 20 words 46 -> 48; phone, 1 words 33 -> 34; phone, 20 words 60 -> 61
+condition 7: yes, questions that no note answers and that show notes all the same: 10 of 60, 10 of 60
+no condition: three words about something no note covers show notes all the same in 43 of 60, 43 of 60
+no condition: any words: 245 desktop 14 -> 47 of 60; 245 phone 14 -> 39 of 60; 245+50 desktop 14 -> 43 of 60; 245+50 phone 14 -> 34 of 60
+1 TO 7 HOLD
+```
+
+Condition 8: `test_page.py` with both `tests.patch` files 810 of 810 and `test_page_edit.py` 169 of 169, on v.
+
+**All eight conditions hold: the change can go into a release after or together with 340's**, with every check of `dev/RELEASING.md` on that commit. What the release needs is in [texts.md](texts.md).
+
+**To be read with it:**
+
+- **Notes where none belongs:** a whole question that no note answers showed notes in 10 of 60 searches, its first three words in 43 of 60. The second number has no condition, and it is high: somebody who looks for a thing that was never saved mostly sees some notes, under the line that says none has all the words.
+- **Notes, but not the right one,** with 240 notes on a desktop: first words 7 of 60, whole question 2 of 60 (7 more showed nothing), one wrong word 7 of 240.
+- **On a phone it is weaker:** 42 instead of 53 of 60 with first words. Six of the seven that did not go the whole way were there, all because the note was not on the screen.
+- The requests come from one set, E245, that 340 had used with other phrases for the most part. The notes of E50 were new to the page.
+- A script did the searching, not a person.
