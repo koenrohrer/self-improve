@@ -35,5 +35,5 @@ for k in dict.fromkeys(k for k, _ in J):
 def times(name, t, n):
     m = [{a: ask(a, f"t{i}", t, "ask")[3] for a in ("rv" if i % 2 else "vr")} for i in range(n)]
     print(json.dumps({"part": "time", "what": name, **head, "pairs": n, "r": round(statistics.median(x["r"] for x in m), 1), "v_less_r": round(statistics.median(x["v"] - x["r"] for x in m), 2)}), flush=True)
-times("a request", "run the tests", 151); times("edits", "please save this:\n{}", 41); times("edits behind 3,000 signs with 100 tags", "".join(f"<b>row {i}</b> <br> and <i>x</i>\n" for i in range(50))[:3000] + "\n{}", 41)
+times("a request", "run the tests", 151 if NT else 488); times("edits", "please save this:\n{}", 41); times("edits behind 3,000 signs with 100 tags", "".join(f"<b>row {i}</b> <br> and <i>x</i>\n" for i in range(50))[:3000] + "\n{}", 41)
 shutil.rmtree(ROOT, ignore_errors=True)
