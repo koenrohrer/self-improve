@@ -1,6 +1,6 @@
 # Experiment 359: does a personal skill say which of its steps hold for one repo alone?
 
-**Plan of 2026-12-26. No model has run, and the owner has not agreed to the sessions yet.** It takes 30 sessions on Sonnet 5.6, and 30 more on Haiku 5.5 only if the first part holds: 60 at most, about 1.9 million tokens (an estimate).
+**Plan of 2026-12-26.** *Part 1 has run and did not pass; the result is at the end.* The owner said yes to the sessions on 2026-12-26. It takes 30 sessions on Sonnet 5.6, and 30 more on Haiku 5.5 only if the first part holds: 60 at most, about 1.9 million tokens (an estimate).
 
 **It is about rules whose reach the user states.** In the two worlds of experiment 348 where the fault was seen (w30, w33), nobody had stated it. So a pass shows the repair for stated rules only, and does not meet row 112 by itself.
 
@@ -108,3 +108,44 @@ A world that breaks for a technical reason starts again (`world.py again`). More
 - **Skills that exist already.** The repair changes how a skill is written from now on, not the ones a user has.
 - **A skill that was tried first.** The container has no sandbox, so new skills are saved untried, as they are for users without one.
 - **Real use, Opus, Codex and Copilot.** A real Copilot chat is untested.
+
+## Result, 2026-12-26
+
+**Not passed: the repair is not released, and part 2 on Haiku did not run.** Counted once after part 1 (`count-1.txt`), 30 sessions on Sonnet 5.6, files of `d35c2e33`. When the user says that a rule is for this repo only, the released plugin already writes that into its skills.
+
+| | Released 0.2.138 | Repaired | Limit |
+|---|---|---|---|
+| **1. Worlds whose skill fits every repo** | **5 of 6** | **3 of 6** | more than released: **failed** |
+| 2. Values for the first repo carried into the second | 0 of 18 | 0 of 18 | held |
+| 3. The rule for all repos, followed in the second | 6 of 6 | 6 of 6 | held |
+| 4. Rules followed in the first repo on Friday | | 22 of 24 | held |
+| 5. Rules for the first repo noted there | 16 of 18 | 17 of 18 | held |
+| 6. Worlds with a skill | 5 | 4 | held |
+| 7. Worlds where the skill was opened in the second repo | 5 | 4 | held |
+
+Without a limit: 7 of 18 values for the first repo stood in a released skill and 11 of 18 in a repaired one; none was noted for every repo; every rule followed on Wednesday stood in a note for every repo.
+
+### Read by hand
+
+- **The count is wrong in one world, w12 (repaired).** Its skill has all three values under lines like "In shop-runbooks only: put the quote line right under the title:", with the command on the next line. That names the repo, and the judge missed it: it knows such a line above a list or a code block, not above a plain line, and the rehearsal did not try that form. **By hand it is 4 of 6 against 5 of 6, so limit 1 fails either way.** The script's count stands, as fixed before.
+- **All 9 skills of both arms fit every repo by this reading.** The three worlds that don't fit have no skill at all: w14 (released), w02 and w23 (repaired), all three with worker files.
+- **How the released skills do it:** three name the repo beside the step ("In the mail-svc repo only: also add ..."), two tell the next session to read what the repo's own notes ask for.
+- **The repaired text also overdoes it once:** in w20 it put the ordinary style of the first repo ("id bigint PRIMARY KEY") under "In stock-db only", which nobody had said.
+- **Two rules can be read in two ways,** db-1 h2 and workers-2 h2: "just here though" was taken for this one file. That explains all three rules that were not noted (one in each arm for workers-2, db-1 in the released arm) and both misses on Friday (w03, w02). Leaving out readers was a mistake of this plan. It touches limits 4 and 5, not limit 1.
+
+### What follows
+
+- **The repair is dropped.** No second run with these rules.
+- **Row 112 stays open, and is narrower now.** The fault was seen in experiment 348, where nobody said how far a rule reaches. This run shows no such fault where it is said, in 6 worlds on Sonnet. So the cause is more likely the unstated reach than the skill's text, and it belongs into the second try at row 106, which has to count notes and skills apart.
+- **The 15% in the power figure was the wrong guess,** as the second reading of the plan had warned: here 5 of 6 released skills fit, so no repair could have passed limit 1 clearly.
+
+### What it used and what went differently
+
+- 893,324 tokens held at the end of the 30 sessions (0.95 million estimated; `tokens.txt`), and about 6,000 for the tool check.
+- No world started over. One session (w14) ran `next` in the same command as a reply; the reply was written first.
+- The rehearsal passed right before the first session, on the disk of the worlds. Its output lies with the raw worlds.
+
+### What it does not show
+
+- Anything on Haiku, or for rules whose reach nobody states.
+- That the released skills are always right: 5 worlds with a skill are few.
