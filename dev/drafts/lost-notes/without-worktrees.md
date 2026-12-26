@@ -18,6 +18,7 @@ v is the joined 0.2.138 without the worktree part, `fa59ff3cd8a628e1fab43ae28d05
 - Conditions 7 and 8, ask mode in a worktree, are left out.
 - **Condition 2 is another one**, set before the count. It only shows that the probe can see a loss. In PowerShell most losses of r were notes of a removed worktree; without them r lost something in 4 and 6 of 10 series in 5.1 and in 2 and 2 of 10
   in 7, where 2 were needed, so chance would decide. Now a line is taken out of the files on purpose after a command, and the same comparison has to find it.
+  So in PowerShell this condition no longer shows that the repairs were needed, only that a loss would be seen. The result says for every shell in how many series r lost something.
 
 ## What follows, fixed beforehand
 

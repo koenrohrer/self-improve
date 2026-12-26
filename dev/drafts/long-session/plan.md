@@ -1,6 +1,6 @@
-# Plan: is a saved rule still followed late in a long session?
+# Experiment 342: is a saved rule still followed late in a long session?
 
-**Written on 2026-12-25, before any session. No model has run, and it waits for the owner's yes.** It asks for 12 sessions of 24 messages, about 1 million tokens. The number is given when the result is recorded. It uses the harness of `dev/drafts/ordinary-week/`, which has to be on the same commit.
+**Written on 2026-12-25, before any session. No model has run, and it waits for the owner's yes.** It asks for 12 sessions of 24 messages, about 1 million tokens. The number, 342, was given when the result was recorded. It uses the harness of `dev/drafts/ordinary-week/`, which has to be on the same commit.
 
 ## Question
 
