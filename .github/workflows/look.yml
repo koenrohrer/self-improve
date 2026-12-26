@@ -1,0 +1,22 @@
+name: a look at row 114 in PowerShell      # not for main
+on: {push: {branches: ["koen/project-thread-qgrafo"], paths: [".github/workflows/look.yml"]}}
+permissions: {contents: read}
+env: {PYTHONUTF8: "1"}
+jobs:
+  compare:
+    strategy: {fail-fast: false, matrix: {sh: [powershell, pwsh], seed: [1, 2]}}
+    runs-on: windows-2025
+    timeout-minutes: 40
+    defaults: {run: {shell: bash}}
+    env: {PWSH: "${{ matrix.sh }}", SEED: "${{ matrix.seed }}"}
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
+      - run: |
+          git config core.autocrlf false; git config core.eol lf; mkdir o v
+          git archive -o o.tar 0103ae2a plugin; git archive -o v.tar HEAD plugin; tar -xf o.tar -C o; tar -xf v.tar -C v
+          c="python dev/drafts/quote-114/compare_ps.py"
+          echo "== small first"; $c o/plugin/hooks/win v/plugin/hooks/win 400 9
+          echo "== old against old, must end with 1"; $c o/plugin/hooks/win o/plugin/hooks/win 1000 9 && exit 3 || [ $? = 1 ]
+          echo "== the comparison"; $c o/plugin/hooks/win v/plugin/hooks/win 12000 $SEED
+          echo "== with CLAUDE_CONFIG_DIR"; CLAUDE_CONFIG_DIR='C:\Users\kr\work' $c o/plugin/hooks/win v/plugin/hooks/win 4000 $SEED
