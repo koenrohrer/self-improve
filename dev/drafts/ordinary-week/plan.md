@@ -1,16 +1,16 @@
 # Plan: does an ordinary week still give the user as much, and where does it do worst?
 
-**Written on 2026-12-25, before any session. No model has run.** It asks for 60 sessions, 255 messages, about 2.2 million tokens. The owner agreed to them on 2026-12-26; it waits for the release of 0.2.138. The experiment number is given when the result is recorded, as for 309.
+**Written on 2026-12-25, before any session. No model has run.** It asks for 60 sessions, 255 messages, about 2.2 million tokens. The owner agreed to them on 2026-12-26; it waits for the release of 0.2.138. It is experiment 343.
 
 Point 3 of `dev/SCOREBOARD.md`: the last full scripted week ran on 0.2.82 to 0.2.84 (E99, E100, E103), with older models. Experiment 311 then showed that skills from repeats had become worse without anybody noticing.
 
 ## Which version: 0.2.138, not 0.2.137
 
-0.2.138 repairs two of the places where daily use is known to do badly: the trial that refuses right skills (E311, E317) and instructions in passing that Haiku misses (E312). A week on 0.2.137 would find those two again. The rehearsal below shows it: the same right skill, with the same commit that carries Claude's co-author line, is kept in 9 of 9 worlds by the state of 0.2.138 of today (`ffead965`) and in 0 of 9 by 0.2.137.
+0.2.138 repairs two of the places where daily use is known to do badly: the trial that refuses right skills (E311, E317) and instructions in passing that Haiku misses (E312). A week on 0.2.137 would find those two again. The rehearsal below shows it: the same right skill, with the same commit that carries Claude's co-author line, is kept in 9 of 9 worlds by the state of 0.2.138 of 2026-12-25 (`ffead965`) and in 0 of 9 by 0.2.137. With the change of experiment 323 it is also 9 of 9, because without a sandbox its steps are no longer run.
 
 The plugin that is counted is the released 0.2.138, by its commit, whatever else is in it. That commit and the output of `try.py` with it are written here, on `main`, before the first session. If 0.2.138 is not out by the time the owner wants the run, 0.2.137 can be used with the same rules; the result then says that both faults were known.
 
-**Whether the machine has a sandbox** decides what the skill numbers mean, so the result names it. The cloud container has none today (no `bwrap`), and the 9 of 9 above were tried without one; the plugin says so in its answer. The owner may decide that new skills are tried only where a sandbox works. If 0.2.138 comes with that, this week shows what somebody without a sandbox gets, and says nothing about the trial itself. Then two checks of `try.py`, which now ask that every step was tried, are changed to what that version is meant to do, here and before the first session. The main count needs no skill: the added step can also come from a note. Nothing is installed for this run.
+**The machine has no sandbox, and the result says so.** The cloud container has no `bwrap` (looked at on 2026-12-26), and nothing is installed for this run. On 2026-12-26 at 02:06 UTC the owner chose that new skills are tried "Only with a sandbox" ([experiment 323](../out-of-the-copy/plan.md)). With that change in 0.2.138, a new skill in this week is saved untried and says so. So the week shows what somebody without a sandbox gets, as on Windows, and **says nothing about the trial itself**: a broken skill is not caught here, and how good the made skills are is seen by reading them. The main count needs no skill: the added step can also come from a note.
 
 ## The week
 
@@ -92,6 +92,8 @@ Taken from E309 (33,000 and 15,400 in the middle, for sessions of six, three and
 ## Rehearsed without a model
 
 `try.py` plays all 15 worlds with written answers through the plugin's real hooks and scripts, then spoils them one way at a time. On 2026-12-25 with `ffead965`, the state of 0.2.138 of that day: `ALL OK`. A plugin without a fault has 90 of 90, an own memory that serves one repo only has 24 of 60; each of the ten points left out costs exactly that point, in all three scripts; 83 passes and 82 does not; five pairs one way and one even are "more", four are not; one password in a note is seen. The line that keeps the record of the commands was also run by hand in the shell of a cloud session.
+
+**Again on 2026-12-26, after the owner's choice about the sandbox.** One check asked that every step was tried. It now asks for what the machine can do: with a sandbox every step tried, without one the skill kept with "Not tried: none of its steps: there is no sandbox here". With `2380bb70`, which is `ffead965` with the change of experiment 323: `ALL OK`, without a sandbox. With `ffead965` itself that one check fails, as it should. No other check, no pass rule and no case was changed. The run with the released commit is still to come (step 2 of the order).
 
 With 0.2.137 three checks fail, all for the reason above: its trial refuses the skills.
 
