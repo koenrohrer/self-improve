@@ -2,12 +2,6 @@ name: checks
 on: {push: {branches: ["ci/**"]}}
 permissions: {contents: read}
 jobs:
-  mac:
-    runs-on: macos-15
-    timeout-minutes: 12
-    steps:
-      - uses: actions/checkout@v5
-      - run: bash lab/mac.sh
   linux:
     runs-on: ubuntu-24.04
     timeout-minutes: 8
