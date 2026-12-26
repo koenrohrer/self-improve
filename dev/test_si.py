@@ -1356,17 +1356,6 @@ if not NT:      # a notes file that is a link into the user's own dotfiles
     if os.geteuid():      # nothing is unreadable to root
         kw = Box(); f = kw.proj / "CLAUDE.local.md"; f.write_text("my own text\n"); f.chmod(0); rc, out, err = note(kw, "repo", "One"); f.chmod(0o600)
         ok("a file that cannot be read is not replaced", f.read_text() == "my own text\n" and out.startswith("Not saved:"), out + f.read_text())
-# a worktree inside the repo's main folder is thrown away with all that git ignores
-kw = Box(); git(kw.proj, "init", "-q"); git(kw.proj, "-c", "user.name=t", "-c", "user.email=t@example.com", "commit", "-q", "--allow-empty", "-m", "one"); git(kw.proj, "worktree", "add", "-q", ".claude/worktrees/x"); git(kw.proj, "worktree", "add", "-q", "../beside")
-top = kw.proj; kw.proj = top / ".claude/worktrees/x"; rc, out, err = note(kw, "repo", "Deploys need the VPN"); git(top, "worktree", "remove", ".claude/worktrees/x"); ok("worktree: a repo note taught in one inside the repo outlives it", "Deploys need the VPN" in ((top / "CLAUDE.local.md").read_text() if (top / "CLAUDE.local.md").exists() else "") and not (top / ".claude/worktrees/x").exists() and "CLAUDE.local.md" not in git(top, "status", "--short").stdout, out)
-kw.proj = top.parent / "beside"; rc, out, err = note(kw, "repo", "Here only"); ok("worktree: in one beside the repo the note stays where Claude Code loads it", "Here only" in ((kw.proj / "CLAUDE.local.md").read_text() if (kw.proj / "CLAUDE.local.md").exists() else ""), out)
-# in ask mode the notes in the main folder are watched from its worktree too, where they come from
-kw.proj = top; git(top, "worktree", "add", "-q", ".claude/worktrees/y"); kw.proj = top / ".claude/worktrees/y"; kw.write("self-improve/settings.md", "mode: ask\n"); m_ = top.as_posix()
-by_shell = lambda c: kw.run("own-edit", "0", stdin=json.dumps({"session_id": "s-1", "cwd": kw.proj.as_posix(), "hook_event_name": "PreToolUse", "tool_name": "Bash", "tool_input": {"command": c}}))[1]
-got = {c: by_shell(c) for c in (f"rm {m_}/CLAUDE.local.md", "rm ../../../CLAUDE.local.md", f"sed -i 1,9d '{m_}/CLAUDE.local.md'", f"mv {m_}/CLAUDE.local.md /tmp/x", f"echo x > {m_}/CLAUDE.local.md", f'cd {m_} && printf x > CLAUDE.local.md')}
-ok("worktree, ask mode: a shell command that would lose a told line in the main folder is refused", all("the user told you this line" in x for x in got.values()), got)
-got = {c: by_shell(c) for c in (f"cat {m_}/CLAUDE.local.md", f"rm {m_}/README.md", f"sed -i s/a/b/ {m_}/app.py", f"mv {m_}/a.md {m_}/b.md", f"echo x > {m_}/notes.txt", f"grep VPN {m_}/CLAUDE.local.md > out.txt", f"echo x >> {m_}/CLAUDE.md", "git status")}
-ok("worktree, ask mode: reading it, and commands on the main folder's other files, go through", not any(got.values()), got)
 # a line that holds a secret goes for good: not into the log, not into the reply (0.2.120)
 sv = "a7" + "Vq3Zk9Lm2Xw8" * 2 + "Q9"      # made up, and put together here
 for how, opts, fact in (("--remove", ("--remove", "api key"), ""), ("--replace", ("--replace", "api key"), "The key for sentry lives in the vault under ops/sentry")):

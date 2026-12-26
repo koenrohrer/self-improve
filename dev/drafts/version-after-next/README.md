@@ -15,9 +15,9 @@ Begun on 2026-12-25 on `koen/project-thread-gzlx75`. It will be 0.2.138. It stan
 | 323 | the trial of a new skill no longer writes into the real repository when a linked git worktree lies inside the project | the code that tries new skills | being made, not joined; 0.2.138 waits for it |
 | 340 | the search on the notes page finds a note by its words in any order | the notes page | passed, judged twice, joined. Texts: `dev/drafts/notes-page-find/texts.md` (its "not 0.2.138" no longer holds). `test_page.py` and `test_page_edit.py` still have to run on the join |
 | 327 (row 86) | the wait of five minutes on Windows when the plugin stops a program | `hooks/lib/stop.sh` | passed its count (run 51867784045), judged twice, joined. Open, no limit: on one of four machines 31 of 100 stops took over 30 seconds, and its thread is timing the parts. Texts: `dev/drafts/stop-late/texts.md` at `2a669656` |
-| 328 (rows 88 to 94) | seven ways to lose a note, or to change one without a word | `hooks/si.sh`, seven files in `hooks/lib/`, `hooks/win/own.ps1`, `hooks/win/si.ps1` | passed its count (run 51873370456), judged twice, joined with its script checks. Its worktree part (a repo note taught in a worktree goes to the main folder, with the lines in `own.sh` and `own.ps1`) is not ready to go out: in a repo that has only an AGENTS.md the note would make the team's rules disappear in the worktree. Its thread writes a condition for it (332). It stands in the commit "The worktree part of 328"; `git revert` of that commit gives `d69d4447`, 328 without it, on which the Linux checks pass. Texts: `dev/drafts/lost-notes/README.md` at `af8f0613` |
+| 328 (rows 88 to 94) | seven ways to lose a note, or to change one without a word | `hooks/si.sh`, seven files in `hooks/lib/`, `hooks/win/own.ps1`, `hooks/win/si.ps1` | passed its count (run 51873370456), judged twice, joined with its script checks. Its worktree part (a repo note taught in a worktree goes to the main folder, with the lines in `own.sh` and `own.ps1`) is out: in a repo that has only an AGENTS.md the note would make the team's rules disappear in the worktree. It stood in `12b05831` and is taken out by a revert of it. A simpler rule comes in the version after (332). The changelog leaves this first of the seven cases out. Texts: `dev/drafts/lost-notes/README.md` at `af8f0613` |
 | row 101 | in ask mode without Git Bash a command run inside ~/.claude could delete notes | `hooks/win/secret-guard.ps1` | joined (`09260719`). A repair without a count of its own, and the changelog says so. Its entry in `docs/limits.md` goes, row 101 is done |
-| 331 (row 99) | a line that is replaced right after a save really goes | `hooks/lib/note.sh`, `hooks/win/si.ps1` | part 1 passed its count (run 51876661391), joined; the second judging is not known here yet. It was counted on 328 with the worktree part. Not run: part 2, 24 sessions with a model, which waits for the owner. Text: the end of `dev/drafts/replace-after-save/plan.md` at `0a753924` |
+| 331 (row 99) | a line that is replaced right after a save really goes | `hooks/lib/note.sh`, `hooks/win/si.ps1` | part 1 passed its count (run 51876661391), judged twice, joined. It was counted on 328 with the worktree part. Not run: part 2, 24 sessions with a model, which waits for the owner. Text: the end of `dev/drafts/replace-after-save/plan.md` at `0a753924` |
 
 ## Where the parts meet
 
@@ -28,6 +28,10 @@ Begun on 2026-12-25 on `koen/project-thread-gzlx75`. It will be 0.2.138. It stan
 ## Tried on GitHub's Linux, Mac and Windows
 
 313, 312 and 317 on the released 0.2.137, commit `65251440`, run 51844466700: 58 of 59 jobs passed. `docs` failed over the number of script checks in the changelog, which is written at the release. With 319 the plugin is exactly the one that was counted for it, `ffcbc94b`, on which 60 of 61 jobs passed (run 51846435114, `docs` for the same reason). When 323 or 322 is joined, all of it has to run again.
+
+The join with 340, 327, row 101 and all of 328, worktree part included, commit `12b05831`, uncounted run 51877670859: 60 of 61 jobs passed on Linux, Mac and Windows, among them the two checks of the notes page in a browser. `docs` for the same reason. 331 was not in it yet, and the worktree part has been taken out since, so all of it runs again when 323 is in.
+
+The list was closed on 2026-12-26: 312, 313, 317, 319, 327, 328 without its worktree part, 331, 340, row 101, and what the owner chooses for 323.
 
 ## Tried here, on Linux, with the older base
 
