@@ -1,4 +1,4 @@
-name: trial of 362, not judged      # only on this branch, not for main
+name: trial of 362, not judged      # only on this branch, not for main (again, with one list of modules for PowerShell)
 on:
   push:
     branches: ["koen/project-thread-jp2q2e"]
