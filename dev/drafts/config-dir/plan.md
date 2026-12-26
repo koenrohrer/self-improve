@@ -22,20 +22,28 @@ folder, and since 0.2.132 the note command in ask mode did not find the record o
 - `app.py`: 24 of 24. With the variable a made-up key was stopped in four of four kinds of folder, and with it or without it an edit of any other file starts no hook.
 - `cost.py`: with the variable unset an edit in a folder named `rules` starts one more shell, 1.3 ms, as long as an empty one; with it set 8.3 ms. In this repo 19 of 2,135 files lie in such folders, among the
   93,303 files of the programs on the test computer 499 (307 of them rules of ESLint).
-- **Not run at all: the PowerShell scripts.** There is no PowerShell on that computer.
+- On a Mac (run 51862642660): `test_config_dir.py` 99 of 99, `test_try.py` 207 of 207, `test_secret_guard.py` 492 of 492.
+- On Windows (runs 51862642660, 51866602332 and 51868086215): with Git Bash `test_config_dir.py` 85 of 85 after one check for something that is not there on Windows was left out, `test_try.py` 198 of 198,
+  `test_secret_guard.py` 492 of 492. `test_windows.py both` 1,641 of 1,641, `tries` 163 of 163, `locks` 11 of 11 after its frame got the new variable. `test_config_dir.py` 76 of 76 in PowerShell 5.1 and in 7, after the repair below.
+- Found on the way, and so in every version whose ask mode works without Git Bash: a command that runs inside `~/.claude` and names only `rules/...` was not looked at there, so `rm rules/gateway.md` went through in ask mode, with
+  or without the variable. Git Bash's script refuses it. One line in `win/secret-guard.ps1` asks the same question as bash now, and a check holds it.
 
 ## The count
 
-On GitHub's machines, on the join: `test_config_dir.py` on Linux, macOS and Windows, and with `--powershell 5.1` and `7`; `app.py`, `loads.py` (also with `outside`) and `cost.py` on Linux and macOS; `cost.py` on Windows with
-Git Bash, told and not judged; every script check.
+On GitHub's machines, on the join, once. A job that ends by a fault of the machine, before it has measured anything, is run again; nothing else is.
+
+- `test_config_dir.py` on Linux, macOS and Windows, and on Windows with `--powershell 5.1` and `7`; and once on Linux against the plugin without the change.
+- `app.py`, `loads.py` (also with `outside`) and `cost.py` on Linux and macOS. `cost.py` on Windows with Git Bash is told and not judged.
+- Every script check, `test_windows.py` in all its parts included.
 
 ## What follows, fixed beforehand
 
 It is released when all of these hold, and otherwise stays out:
 
-1. every check of `test_config_dir.py` passes everywhere, and without the change at least one fails for each of: the save, the guard, the no in ask mode;
-2. `app.py` says ok in 24 of 24 on both systems, and `loads.py` finds the note in the main session and in the subagent, with the variable and without;
-3. `cost.py`: with the variable unset the hook takes at most 2 ms longer than an empty shell at the median;
+1. every check of `test_config_dir.py` passes on all five, and without the change at least one fails for each of: the save, the guard, the no in ask mode. If none fails there, the run did not put the repair to the test, and
+   the limit does not hold;
+2. `app.py` says ok in 24 of 24 on both systems, and `loads.py` finds the note in the main session and in the subagent, with the variable and without, inside and outside the home folder;
+3. `cost.py`: with the variable unset the hook takes at most 2 ms longer than an empty shell at the median, on both systems;
 4. every script check passes. Only the number of checks in the changelog may be off: it is written at the release.
 
 ## What it cannot show
