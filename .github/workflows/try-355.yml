@@ -1,0 +1,20 @@
+name: try 355      # a look, not a count, and not for main: do the added line and the first note take rules from another worktree?
+on:
+  push:
+    branches: ["koen/try-355"]
+permissions: {contents: read}
+env: {PYTHONUTF8: "1"}
+defaults: {run: {shell: bash}}
+jobs:
+  look:
+    strategy: {fail-fast: false, matrix: {os: [ubuntu-24.04, macos-15, windows-2025], seed: [11, 12]}}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
+      - run: |
+          git config core.autocrlf false; git config core.eol lf
+          for d in b v; do mkdir $d; git archive 39bc2091 plugin | tar -x -C $d; git show HEAD:dev/drafts/front-matter/variant.patch | (cd $d && patch -s -p1); done; git show HEAD:dev/drafts/agents-said/variant.patch | (cd v && patch -s -p1)
+          npm install -g @anthropic-ai/claude-code@2.1.358 && claude --version
+          WORLDS=70 SEED=${{ matrix.seed }} python3 dev/drafts/agents-said/trees.py b/plugin v/plugin
