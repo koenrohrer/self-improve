@@ -75,7 +75,7 @@ while len(prose) < 3:      # 200 KB of the repo's own documents, from three plac
     k = docs.index("\n", rnd.randrange(len(docs) - 210_000)) + 1; t = docs[k:docs.index("\n", k + 195_000)]
     if not ask("bash", ARMS["r"], "Write", t)[0]: prose.append(t)
 NOTE = "- Alerts go to the channel ops-alerts (owner: Dana) (2027-04, told by user)\n"
-for name, text, n in [("a note", NOTE, 61), ("a note with a remark", "- Wallboard password: (see 1Password, item 4) (2027-04, told by user)\n", 61), ("a note with an id", f"- Workspace id used when the token expired: {uuid()}\n", 61), *((f"200 KB of documents, {i}", t, 9) for i, t in enumerate(prose, 1))]:
+for name, text, n in [("a note", NOTE, 61), ("a note with a remark", "- Wallboard password: (see 1Password, item 4) (2027-04, told by user)\n", 61), ("a note with an id", f"- Workspace id used when the token expired: {uuid()}\n", 61), *((f"200 KB of documents, {i}", t, 41) for i, t in enumerate(prose, 1))]:
     ms = {"r": [], "v": []}
     for i in range(n):
         for a in ("rv" if i % 2 else "vr"): ms[a].append(cost(a, text))
