@@ -1,8 +1,8 @@
-name: experiments 360 and 361      # the deciding run of both, once: this file goes to .github/workflows/ on that branch for one push. BASE: the join of 0.2.139
+name: experiment 361      # the deciding run, once: this file goes to .github/workflows/ on that branch for one push. BASE: the released 0.2.139
 on:
   push:
     branches: ["koen/project-thread-9hm9ru"]
-env: {PYTHONUTF8: "1", BASE: "c6e526a1885e606dae9f3c42fc123d78074efbd1"}
+env: {PYTHONUTF8: "1", BASE: "BASE_139"}
 defaults: {run: {shell: bash}}
 jobs:
   probes:
@@ -10,18 +10,15 @@ jobs:
       fail-fast: false
       matrix:
         os: [windows-2025, macos-15, ubuntu-24.04]
-        probe: [unshared-note, undo-import]
-        seed: [36001, 36002]
+        seed: [36101, 36102]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v5
         with: {fetch-depth: 0}
-      - run: |      # b is BASE, v is b with the patches of both and has to be what is on this branch
+      - run: |      # b is BASE, v is b with variant.patch and has to be what is on this branch
           git config core.autocrlf false; git config core.eol lf
           for d in b v; do mkdir $d; git archive "$BASE" plugin docs | tar -x -C $d; done; mkdir here; git archive HEAD plugin | tar -x -C here
-          for p in unshared-note undo-import; do git show HEAD:dev/drafts/$p/variant.patch | (cd v && patch -s -p1); done; diff -r v/plugin here/plugin
-      - run: python3 dev/drafts/${{ matrix.probe }}/probe.py b/plugin v/plugin
+          git show HEAD:dev/drafts/undo-import/variant.patch | (cd v && patch -s -p1); diff -r v/plugin here/plugin
+      - run: python3 dev/drafts/undo-import/probe.py b/plugin v/plugin
         env: {SEED: "${{ matrix.seed }}"}
-      - if: matrix.probe == 'undo-import'
-        run: python3 dev/drafts/undo-import/big.py b/plugin v/plugin

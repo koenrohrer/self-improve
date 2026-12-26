@@ -4,7 +4,7 @@ With sync on, a note that is corrected into something sync does not share (over 
 
 ## What changes
 
-`variant.patch` and `checks.patch`, on the join of 0.2.139 at `c6e526a1885e606dae9f3c42fc123d78074efbd1`. When a correction, an undo or an edit from the notes page puts a wording that sync does not share in the place of one that it does share, the reply has one more sentence: "Say so in one sentence: sync is on, and the old line goes from the user's other computers too, but the new one stays on this one, because it <reason>. Worded without that, it gets there." With sync off, or for a repo's own note, nothing is said. The rule for what is shared is the one sync itself uses; it moved from `lib/sync.sh` to `lib/note.sh`, so that both ask the same code.
+`variant.patch` and `checks.patch`, on the released 0.2.139 at `BASE_139`. When a correction, an undo or an edit from the notes page puts a wording that sync does not share in the place of one that it does share, the reply has one more sentence: "Say so in one sentence: sync is on, and the old line goes from the user's other computers too, but the new one stays on this one, because it <reason>. Worded without that, it gets there." With sync off, or for a repo's own note, nothing is said. The rule for what is shared is the one sync itself uses; it moved from `lib/sync.sh` to `lib/note.sh`, so that both ask the same code.
 
 PowerShell has no sync, so nothing changes there.
 
@@ -24,11 +24,11 @@ The sentence is about 20 lines of shell, loses nothing more than today, and name
 - **The corrected probe** ran on Linux only: seed 42 whole, seeds 11, 12 and 13 with half the series and four pairs. All conditions held. On Windows and macOS it has not run in this form.
 - **The first form of the change** looked at each new wording for secrets a second time, which made a correction 9% slower. It now does so only when the guard is off.
 - **Script checks,** run 51976246407 on the same commit: 65 of 66 jobs, only the changelog's number is open. Of the ten new checks in `dev/test_sync.py` six fail without the change; that was tried on Linux.
-- 361 has changed two places since that run (its plan says which). This change is the same.
+- That run was on the join before the release, `c6e526a1`, together with the first form of 361. The base is the released commit now, and 361 has a run of its own.
 
 ## The count
 
-One run for 360 and 361, on the same code: `dev/drafts/undo-import/run.yml`, once, on `koen/project-thread-9hm9ru`. b is the join, v is b with the variants of both; the run first checks that v is what lies on the branch. `probe.py` of this folder runs with seeds 36001 and 36002 on Windows (Git Bash), macOS and Linux. Two made-up computers sync through a folder. In each series random commands run on the first one, in b and in v from the same files, and what happened on the second is read from its notes files, not from the script. The script checks run beside it on the same commit, every job of `checks.yml`, copied to `checks-360.yml` for that push.
+`run.yml` in this folder, once, on `koen/project-thread-9hm9ru`. b is the base, v is b with `variant.patch`; the run first checks that v is what lies on the branch. `probe.py` of this folder runs with seeds 36001 and 36002 on Windows (Git Bash), macOS and Linux. Two made-up computers sync through a folder. In each series random commands run on the first one, in b and in v from the same files, and what happened on the second is read from its notes files, not from the script. The script checks run beside it on the same commit, every job of `checks.yml`, copied to `checks-360.yml` for that push.
 
 ## What follows, fixed beforehand
 
@@ -43,13 +43,14 @@ It passes when all of these hold on every system and with every seed. `probe.py`
 7. Enough was seen: at least 8 notes lost, one of them by an undo, each of the four reasons, 8 corrections that are shared, 5 commands out of step, a repo's note and one with sync off. If only this fails, the run counts for nothing, and a new seed needs a new plan.
 8. Every job of the script checks passes, except `docs`, which may fail by the number of checks in the changelog only. A crash of Git Bash itself (row 104) is excused once: only when a failed check of `test_sync.py` prints `no answer, exit code 2147483652`. That job is run again whole, once, and then has to pass.
 
-If one fails, 360 is not released and row 96 stays a named limit. It is judged once. A job that GitHub ends for a reason of its own is run again with the same seed. If only one of 360 and 361 passes, that one is counted again without the other before it is released, because the code would not be what was counted.
+If one fails, 360 is not released and row 96 stays a named limit. It is judged once. A job that GitHub ends for a reason of its own is run again with the same seed.
 
-`dev/drafts/undo-import/limits.patch` has the text of both for `docs/limits.md`.
+When it passes, `limits.patch` goes with it.
 
 ## Not tested, and what stays open
 
 - Whether Claude passes the sentence on: no model takes part.
+- In ask mode the sentence comes only after the user's yes: it stands in the reply to the save, not in the question before it. An undo of that save brings the old line back everywhere.
 - A line changed in the file itself, by hand, still goes on the other computers without a word, and so does one that is removed and then saved anew. Both stand in `docs/limits.md`.
 - The sentence goes by what sync may share. If the old line had not reached another computer yet, or its file is one that sync leaves alone (a capital in its name), it says too much.
 - The probe syncs through a folder, not through git. What is shared is decided before that.

@@ -4,7 +4,7 @@
 Twenty made-up repos that differ in form. For each, by hand: the notes that must be offered, word for word, and how many lines are
 part of them, named with a reason, or empty. The list is then checked against the files line by line, without the script's own count:
 every line that is not empty must stand in the list once and only once."""
-import atexit, os, re, shutil, subprocess, sys, tempfile, threading, time
+import atexit, os, re, shutil, subprocess, sys, tempfile, time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 NT = os.name == "nt"; BASH = os.environ.get("TEST_BASH", r"C:\Program Files\Git\bin\bash.exe") if NT else os.environ.get("TEST_BASH", "/bin/bash")
@@ -122,25 +122,7 @@ o = b.save("t", "2,4-5, 4"); ok("single numbers and a range, each once", "Chosen
 ok("the note says which file it came from, and so does the log", "found by Claude, check: `.cursorrules`)" in b.notes("rules/t.md") and "(from .cursorrules)" in b.notes("self-improve/log.md"), b.notes("rules/t.md") + b.notes("self-improve/log.md"))
 o = b.save("t", "all"); n = b.notes("rules/t.md"); ok("all: what is saved already is left out", "Chosen: 3. Saved: 3." in o and "Already" not in o and n.count("\n- ") == 6, o + n)
 ok("a file name with brackets does not break the note", "- Six (2026-12, found by Claude, check: `.cursor/rules/?a? b.mdc`)" in n, n)
-was = n; o = b.run("undo"); ok("one undo takes back the whole import, from two files, and nothing older", re.findall(r"^- (\w+) ", b.notes("rules/t.md"), re.M) == ["One", "Three", "Four"], o)
-o = b.run("undo", "3"); ok("the undo of it brings all of it back", b.notes("rules/t.md") == was, o + b.notes("rules/t.md")); b.run("undo", "4"); b.run("undo"); ok("undone in full, the topic is gone", not b.notes("rules/t.md"), b.notes("rules/t.md"))
-b.list(); o = b.save("t", "all"); was = b.notes("rules/t.md"); ok("one change: nothing more is said", "in between" not in o and "@" not in o, o); b.run("note", "t", "--ok", "--replace", "Two", stdin="Two, reworded\n"); n = b.notes("rules/t.md")
-top = lambda: b.run("history", "1").split(" ")[0]; k = int(top()); o = b.run("undo", str(k - 1)); ok("a line corrected since: the import stays whole, and undo says which line", o.startswith('Not undone: "Two" is not in ') and b.notes("rules/t.md") == n, o); ok("and what the user can do: the later change first, then the import", "every note is as it was" in o and f"the later change too: undo {k}, then undo {k - 1}.\n" in o and "- Only some lines gone: " in o, o)
-b.run("undo"); o = b.run("undo"); ok("with the correction taken back first it goes whole", o.count("Undone: ") == 6 and not b.notes("rules/t.md"), o)
-# another session saves between two files of an import: a copy of the plugin does so itself, once the first file is through
-mid = Path(tempfile.mkdtemp(dir=TOP)) / "plugin"; shutil.copytree(PLUGIN, mid); p = mid / "hooks/lib/import.sh"; t = p.read_text(encoding="utf-8"); at = '--session "$sid" --dir "$R")"\n'
-ok("the place between two files is found", t.count(at) == 1); p.write_bytes(t.replace(at, at + '    [ -e "$SI/once" ] || { : > "$SI/once"; echo "From another session" | (unset IMP_ID; mode_note "$where" --ok) > /dev/null; }\n').encode())
-c = Box({**RULES, ".github/copilot-instructions.md": "- Seven\n"}, plugin=mid); c.list(); o = c.save("t", "all"); ok("another session in between: the answer names both changes", "Saved: 7." in o and "one undo does not take back all of it. These do: undo 3, undo 1.\n" in o, o)
-c.run("undo", "3"); c.run("undo", "1"); ok("and those two take back the import, and only that", re.findall(r"^- (.*?) \(", c.notes("rules/t.md"), re.M) == ["From another session"], c.notes("rules/t.md"))
-# a long undo keeps its lock fresh: a copy of the plugin with a slow guard, and one second in place of ten
-slow = Path(tempfile.mkdtemp(dir=TOP)) / "plugin"; shutil.copytree(PLUGIN, slow); p = slow / "hooks/lib/note.sh"; t = p.read_text(encoding="utf-8"); at = "-lt 10 ] || { HELD_AT="
-ok("the place where the lock is kept is found", t.count(at) == 1); p.write_bytes(t.replace(at, at.replace("10", "1")).encode())
-c = Box({".cursorrules": "".join(f"- Rule {i}\n" for i in range(9))}, plugin=slow); c.list(); c.save("t", "all"); p = slow / "hooks/secret-guard.sh"; t = p.read_text(encoding="utf-8").split("\n", 1); p.write_bytes((t[0] + "\nsleep 0.5\n" + t[1]).encode()); times = set(); lock = c.home / ".claude/self-improve/note.lock"; over = threading.Event()
-def look():
-    while not over.wait(.05):
-        try: times.add(lock.stat().st_mtime)
-        except OSError: pass
-w = threading.Thread(target=look); w.start(); o = c.run("undo"); over.set(); w.join(); ok("a long undo gives its lock a new time as it goes, so that no other session takes it over", o.count("Undone: ") == 9 and len(times) >= 3 and not lock.exists(), f"{sorted(times)} {o}")
+o = b.run("undo"); ok("undo takes back one file's lines", re.findall(r"^- (\w+) ", b.notes("rules/t.md"), re.M) == ["One", "Three", "Four", "Six"], o)
 b.put(b.proj / ".cursorrules", "- New\n- One\n"); o = b.save("t", "1"); ok("a file that changed since the list: nothing is saved", "the files changed" in o and "New" not in b.notes("rules/t.md"), o)
 
 # ---- the switches of the note command hold

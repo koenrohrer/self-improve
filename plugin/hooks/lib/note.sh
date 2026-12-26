@@ -36,9 +36,6 @@ note_lock() {  # note_lock [TRIES]: the lock is a file, not a folder: the mkdir 
   NOTE_LOCKED="$me"
   return 0
 }
-note_hold() {  # in long work, for each line: the lock gets a new time every 10 seconds, so that no other session takes it for one left behind
-  [ $((SECONDS - ${HELD_AT:=$SECONDS})) -lt 10 ] || { HELD_AT=$SECONDS; touch -c "$SI/note.lock" 2>/dev/null; }
-}
 note_unlock() {  # only the process that took the lock gives it back, and only once: when a signal comes, a child that is just starting runs its parent's trap too, and the lock may be the next program's by then
   [ "${NOTE_LOCKED:-0}" != 0 ] || return 0
   trap '' HUP INT TERM                                         # a signal waits meanwhile, so that no lock stays; no caller has a trap of its own on these three
@@ -341,7 +338,7 @@ mode_note() {
   fi
   local AG=() UNSENT="" ABOVE="" FAR="" tree=""
   if [ ! -e "$f" ] && [ "$shown" = CLAUDE.local.md ]; then main_root "${f%/*}"; [ "$R" = "${f%/*}" ] || tree="$R"; agents_md "${f%/*}"; [ "${#AG[@]}" -gt 0 ] && cur=("${AG[@]}" ""); fi
-  W=("${cur[@]}"); HNEW=(); hist_load; [ "$HMAX" = "${IMP_ID:-}" ] || HMAX=$((HMAX + 1)); RNEW=()      # the next file of an import goes on in the change of the one before, unless another session saved in between
+  W=("${cur[@]}"); HNEW=(); hist_load; HMAX=$((HMAX + 1)); RNEW=()
   [ -n "$topic" ] || with=""      # a repo's own notes are always loaded there
   for line in "${new[@]}"; do
     fact_text "$line"; low="$FT"
@@ -369,7 +366,7 @@ mode_note() {
   done
   write_file "$f" "$FORM" || { echo "Not saved: $shown could not be written."; note_unlock; return 1; }
   n=0; for line in "${W[@]}"; do is_fact "$line" && n=$((n + 1)); done
-  [ "${#HNEW[@]}" -gt 0 ] && { cur=("${W[@]}"); hist_save; W=("${cur[@]}"); [ -z "${IMP_ID+x}" ] || echo "@$HMAX"; }      # mode_import reads the number and takes the line out
+  [ "${#HNEW[@]}" -gt 0 ] && { cur=("${W[@]}"); hist_save; W=("${cur[@]}"); }
   layer_notes
   [ "${#ops[@]}" -gt 0 ] && track_write "$dir" "${ops[@]}"
   note_unlock

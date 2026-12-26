@@ -48,14 +48,6 @@ undo_file() {  # undo_file WHERE -> f, shown, name of the caller: the file a cha
 undo_counts() {  # does change j, made after change i in the same file, still count? One that was taken back since, and the undo of it, cancel out (i, j and want of the caller)
   [ "${HWHERE[$j]}" = "${HWHERE[$i]}" ] && [ "${HUND[$j]}" -le "$want" ] && [[ $HGONE != *" ${HID[$j]} "* ]]
 }
-undo_way() {  # what the user can do when one of several lines saved together was changed since (i, want and ids of the caller): the later changes of that line, the newest first, and then the whole
-  local j line="${HADD[$i]}" way=""
-  for (( j = i + 1; j < ${#HID[@]}; j++ )); do undo_counts && [ "${HOLD[$j]}" = "$line" ] && { way="undo ${HID[$j]}, then $way"; line="${HADD[$j]}"; }; done
-  echo "Tell the user in plain words: these ${#ids[@]} lines were saved together, so they are taken back together. One of them was changed or removed afterwards, so nothing was taken back, and every note is as it was. Then ask which they want:"
-  if [ -n "$way" ]; then echo "- All of it gone, the later change too: ${way}undo $want."
-  else echo "- The line was changed in the file itself, not by the plugin. When it stands there again word for word as it was saved, undo $want takes back all of it."; fi
-  echo "- Only some lines gone: they name them, and each is removed by itself. The rest stays."
-}
 mode_undo() {  # undo [ID] [--session ID] [--answer WORDS]: take back one change; the undo is a change of its own, so it can be undone as well
   local want="" given="" sid="" answer="" mode i j k pos f shown name line n=-1 T0 ids=() cur=() done_=() old new ops=() UNSENT=""
   while [ $# -gt 0 ]; do case "$1" in --session) sid="${2:-}"; shift ;; --answer) answer="${2:-}"; shift ;; "") ;; *) want="$1"; given="$1" ;; esac; shift; done
@@ -76,7 +68,7 @@ mode_undo() {  # undo [ID] [--session ID] [--answer WORDS]: take back one change
     [ "${HOP[$i]}" = remove ] && continue
     undo_file "${HWHERE[$i]}"; read_lines "$f"; k=0
     for line in "${L[@]}"; do [ "$line" = "${HADD[$i]}" ] && k=1; done
-    [ "$k" = 1 ] || { fact_text "${HADD[$i]}"; echo "Not undone: \"$FT\" is not in $shown any more as it was saved. It was changed or removed since; history shows what came after change $want."; [ "${#ids[@]}" = 1 ] || undo_way; note_unlock; return 0; }
+    [ "$k" = 1 ] || { fact_text "${HADD[$i]}"; echo "Not undone: \"$FT\" is not in $shown any more as it was saved. It was changed or removed since; history shows what came after change $want."; note_unlock; return 0; }
     # in ask mode a session takes back what the user told only when they said so. Typed by the user in a terminal, there is no session
     if [ "$mode" = ask ] && [ -n "$sid${CLAUDE_CODE_SESSION_ID:-}${CLAUDECODE:-}" ] && own_line "${HADD[$i]}"; then
       own_asked "$answer" "$sid" "${HADD[$i]}" "${name%.md}" undo "$given" || { own_shown "${HADD[$i]}"; echo "Not undone: the user told you this line, and in ask mode it goes only when they say so: \"$FT\" ($shown). $WHY"; note_unlock; return 0; }
@@ -84,7 +76,7 @@ mode_undo() {  # undo [ID] [--session ID] [--answer WORDS]: take back one change
   done
   for i in "${ids[@]}"; do                               # what comes back is checked like a new fact, and so is what else was in a file that is gone
     [ -n "${HOLD[$i]}" ] || continue
-    note_hold; cur=("${HOLD[$i]}"); undo_file "${HWHERE[$i]}"
+    cur=("${HOLD[$i]}"); undo_file "${HWHERE[$i]}"
     if [ "${HOP[$i]}" = remove ] && [ ! -f "$f" ]; then
       for (( j = i; j < ${#HID[@]}; j++ )); do [ -n "${HREST[$j]}" ] && undo_counts && cur[1]="${HREST[$j]}"; done
     fi
@@ -101,7 +93,7 @@ mode_undo() {  # undo [ID] [--session ID] [--answer WORDS]: take back one change
   HNEW=(); HMAX=$((HMAX + 1))
   track_write "$HERE"
   for i in "${ids[@]}"; do                               # the last line of the command first
-    note_hold; undo_file "${HWHERE[$i]}"
+    undo_file "${HWHERE[$i]}"
     # where the line stands now: later changes to the same file have moved it
     pos="${HLINE[$i]}"
     for (( j = i + 1; j < ${#HID[@]}; j++ )); do
