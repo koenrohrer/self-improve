@@ -1388,6 +1388,13 @@ ok("ask mode: reading it, adding to it, and a text that shows such a command go 
 got = {c: bool(by_shell(c, "PowerShell")) == no_ for c, no_ in ((f"'x' > '{m_}'", True), (f"@'\nit's new\n'@ > \"{m_}\"", True), (f'"$(\'x\' > \'{m_}\')"', True), (f"@'\nit's {w_}\n'@ > a.md", False), (f"echo \"a `\" {w_}\"", False), (f"Get-Content '{m_}' > out.txt", False))}
 ok("ask mode: the same for a command in PowerShell", all(got.values()), got)
 t0 = time.time(); o = by_shell("echo 'a b' \"c > d\"\n" * 2000 + f'echo "{w_}"'); ok("ask mode: a long command that shows such a write in a text is looked through in time", not o and time.time() - t0 < 10, (o, time.time() - t0))
+# a full disk: bash cannot make the temporary file it wants for <<<, as the bash of a Mac does for every one, and a newer one for a long text or when told to be 5.0. No file may grow here, which comes to the same
+if not NT:
+    kw = Box(); kw.write("self-improve/settings.md", "mode: ask\n"); kw.write("rules/ci.md", "<!-- managed by self-improve -->\n# CI\n- builds run at night (2026-12, told by user)\n"); f = f"{kw.c}/rules/ci.md"; long_ = "echo 'some text of a long command'\n" * 3000
+    def by_full(c, compat): r = subprocess.run([BASH, "-c", "trap '' XFSZ; ulimit -f 0; exec \"$0\" \"$1\" own-edit 0", BASH, str(SI)], input=json.dumps({"session_id": "s-1", "cwd": str(kw.proj), "tool_name": "Bash", "tool_input": {"command": c}}), capture_output=True, text=True, cwd=kw.proj, env={"HOME": str(kw.home), "PATH": os.environ["PATH"], "CLAUDE_PLUGIN_ROOT": str(PLUGIN), **compat}); return r.stdout + r.stderr
+    got = {(c[-60:], *k): by_full(c, k) for k in ({"BASH_COMPAT": "50"}, {}) for c in (f"rm {f}", f"echo x > '{f}'", f"rm {kw.c}/rules/c*.md", f"sed -i 2d \"{f}\"", f"{long_}rm {f}")}
+    ok("ask mode without a temporary file: a shell command that would lose a told line is refused", all("the user told you this line" in x for x in got.values()), {c: x for c, x in got.items() if "the user told you this line" not in x})
+    got = {(c[-60:], *k): by_full(c, k) for k in ({"BASH_COMPAT": "50"}, {}) for c in (f"cat {f}", f"{long_}cat '{f}'", "git status")}; ok("ask mode without a temporary file: reading goes through, with no error text", not any(got.values()), got)
 # a line that holds a secret goes for good: not into the log, not into the reply (0.2.120)
 sv = "a7" + "Vq3Zk9Lm2Xw8" * 2 + "Q9"      # made up, and put together here
 for how, opts, fact in (("--remove", ("--remove", "api key"), ""), ("--replace", ("--replace", "api key"), "The key for sentry lives in the vault under ops/sentry")):
