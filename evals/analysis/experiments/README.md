@@ -10,15 +10,24 @@ This list is built by `evals/experiments_page.py`.
 
 | | What was asked | Released |
 |---|---|---|
-| [317](300-399/E317-a-repeat-becomes-a-skill-again.md) | Does a repeated request become a skill again, with the repair of the trial? | no |
+| [340](300-399/E340-finding-a-note-on-the-page-again.md) | The search on the notes page, second attempt | 0.2.138 |
+| [331](300-399/E331-a-line-replaced-right-after-a-save.md) | A line replaced right after a save really goes | 0.2.138 |
+| [330](300-399/E330-finding-a-note-on-the-page.md) | Does somebody who looks for a note find it on the notes page, and change or remove it? | no |
+| [328](300-399/E328-notes-lost-without-a-word.md) | Notes that were lost or changed without a word | 0.2.138 |
+| [327](300-399/E327-no-wait-of-five-minutes-on-windows.md) | A program that is stopped on Windows is no longer waited for five minutes | 0.2.138 |
+| [323](300-399/E323-a-trial-does-not-reach-the-real-project.md) | The trial of a new skill does not reach the real project | 0.2.138 |
+| [319](300-399/E319-two-gaps-in-the-secret-guard.md) | Two gaps in the secret guard, and the other bugs that the audit found in the plugin | 0.2.138 |
+| [317](300-399/E317-a-repeat-becomes-a-skill-again.md) | Does a repeated request become a skill again, with the repair of the trial? | 0.2.138 |
 | [316](300-399/E316-three-names.md) | Does a session find the right note more often when the hook gives the three nearest topics? | no |
 | [315](300-399/E315-many-topics.md) | Is the right note still named when there are many topics, and where is it lost? | no |
 | [314](300-399/E314-the-session-s-own-commit.md) | The trial of a new skill knows the session's own commit again | no |
-| [312](300-399/E312-second-sentence-again.md) | The second try: does Haiku keep more of what is said in passing, without saving what the task itself changes? | no |
+| [313](300-399/E313-a-removed-value-leaves-the-track-record-again.md) | A value taken out of a note by hand leaves the track record with that turn, second attempt | 0.2.138 |
+| [312](300-399/E312-second-sentence-again.md) | The second try: does Haiku keep more of what is said in passing, without saving what the task itself changes? | 0.2.138 |
 | [311](300-399/E311-is-a-repeat-still-a-skill.md) | Do sessions still make a skill from a repeated request, now that it has to be tried first? | no |
 | [310](300-399/E310-second-sentence.md) | Does Haiku keep more of what is said in passing when the hook asks about every task with a second sentence? | no |
 | [309](300-399/E309-in-the-next-repo.md) | Is what somebody said in one repo followed in the next, and more often than with Claude Code's own memory? | no |
 | [307](300-399/E307-a-try-never-copies-the-users-own-folder-again.md) | A try of a new skill never copies ~/.claude, second attempt | 0.2.137 |
+| [306](300-399/E306-a-removed-value-leaves-the-track-record.md) | A value taken out of a note by hand leaves the track record with that turn | no |
 | [305](300-399/E305-the-guard-looks-for-15-seconds.md) | The secret guard looks for up to 15 seconds, not 7 | 0.2.137 |
 | [304](300-399/E304-a-password-in-round-brackets-again.md) | A password in round brackets is caught, second attempt | 0.2.137 |
 | [303](300-399/E303-kept-in-passing.md) | Is an instruction kept when it is given in passing, and more often than by Claude Code's own memory? | no |

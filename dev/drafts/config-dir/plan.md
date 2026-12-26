@@ -59,3 +59,18 @@ It is released when all of these hold, and otherwise stays out:
   macOS. So whether the new filters in `hooks.json` match a Windows path there is not known: if they did not, a made-up key written by a file edit into that folder would go through. The known limits say so at the release.
 - Any real user's two setups side by side.
 - Whether a real model asks about the old notes in the words it is given.
+
+## The result: it did not pass (2026-12-26, commit b4722244, runs 51889876628 and 51889874727, each once)
+
+**Condition 4 failed, so the change stays out.** Conditions 1 to 3 hold. Nothing was run again.
+
+1. Holds. `test_config_dir.py`: 100 of 100 on Linux and on macOS, 86 of 86 on Windows with Git Bash, 76 of 76 in PowerShell 5.1 and in 7. Without the change 71 of 100 failed, 8 of them for the save, 9 for the guard, 8 for the no in ask mode.
+2. Holds. `app.py` 24 of 24 and `loads.py` 4 of 4 inside and outside the home folder, on Linux and on macOS, Claude Code 2.1.358.
+3. Holds. With the variable unset the hook took 0.9 ms on Linux and 7.5 on macOS, an empty shell 1.0 and 7.6. Told only: 23.6 and 24.0 on Windows with Git Bash.
+4. **Does not hold.** Of the script checks, two failed besides the number in the changelog (it says 1,540, 1,554 ran), which was allowed:
+   - `test_hook_text.py`, on Linux, macOS and Windows. It writes a made-up key into `~/.claude` and wants every hook text for a file edit to stop it. The new text is for the folder the variable names and ends at once when the
+     variable is unset, as planned, and the test does not set it. The other texts stopped the key. So the test did not know the new text. It had not been run before the count, and should have been.
+   - `test_sync.py`, part 3 of 5 on Windows: one of 18 places where a sync is killed in the middle. The notes on the computer that is shown were whole; the last of the four syncs that follow gave no answer at all, not even an error.
+     The cause is not known. Five runs of that section on Linux with the change and five without it passed, 27 of 27 each.
+
+What failed is not judged anew here. A second count needs a plan of its own, before it runs.

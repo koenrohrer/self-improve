@@ -1,4 +1,6 @@
-# Experiment 331: a line replaced right after a save really goes (row 99)
+# Experiment 331: A line replaced right after a save really goes
+
+**Released in 0.2.138.** The plan came to `main` as `d73a8894`, before the count, then in `dev/drafts/replace-after-save/plan.md`. Its scripts and the patch now lie in `E331-set/`, as they were; where they name a path, it is the old one.
 
 **Written on 2026-12-25, before any count.** Part 1 needs no model. Part 2 is 24 sessions with a model and starts only after the owner's yes.
 

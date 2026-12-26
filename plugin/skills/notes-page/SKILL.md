@@ -7,7 +7,7 @@ description: >
   the self-improve plugin has saved (notes per tool, repo-only notes, personal skills,
   recent changes) and opens it.
 metadata:
-  version: "0.2.137"
+  version: "0.2.138"
 ---
 
 # Notes page
@@ -78,7 +78,7 @@ The hook rebuilds the page after a turn that changed something, and writes the n
 
 ## What the user can do on the page
 
-- Filter notes and skills with the search box, and by source: what the user said, what Claude found, lines with no source.
+- Filter notes and skills with the search box: the words in any order, with any ending; and by source: what the user said, what Claude found, lines with no source.
 - See how full each file is against the line cap, and where each note came from. Notes kept in other repos have their own sections.
 - See the plugin's status (mode, next notes check, next digest) and the workflows seen once, which become skills when asked for again.
 - See each personal skill with its description, and whether the change log shows that the plugin created or fixed it. Open a skill for its path and the latest log line about it.

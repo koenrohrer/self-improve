@@ -48,7 +48,7 @@ It passes when all of these hold for every system, shell and seed. The probes ju
 7. Ask mode and the secret guard refuse each of 44 changes to the notes file, in the worktree and in the main folder: `rm`, `sed -i`, `mv` and `>` by full and relative path, and a write, an edit and a shell command with a made-up key.
 8. Reading the file, and commands on other files, are not refused.
 9. A first note in the main folder itself leaves the rules loaded, beside an empty `CLAUDE.md` too; beside a `CLAUDE.md` with text all is as in b.
-10. All conditions of 328's probe hold in `rest.py`, with the limits in `dev/drafts/lost-notes/plan.md`.
+10. All conditions of 328's probe hold in `rest.py`, with the limits in `evals/analysis/experiments/300-399/E328-notes-lost-without-a-word.md`.
 
 Beside it, on the same commit: `test_si`, `test_sync` and `test_team` on macOS and in Git Bash, and `test_windows.py` "both", "alone" and "locks" in both PowerShells. Each has to pass.
 
@@ -76,8 +76,22 @@ computers that sync took 1.134 times as long with v as with o, by the median, an
 
 The script checks beside it, run 51888213872: 18 of 18 jobs passed.
 
-**What is known about the failure.** On Windows that median comes from 8 pairs. In the six counted Windows jobs of 328 it was between 0.981 and 1.052. The change does not touch `lib/sync.sh`, and the time of single commands did not rise in the
-same job (0.999, 1.003 and 1.012). That points to the machine and not to the change, but it is not shown. A second attempt needs a number and a plan of its own, with a way to measure this time that is settled before it.
+The count did not write down its single pairs, so what happened in that job cannot be looked up.
+
+### Where the 1.134 comes from: a diagnosis, not a count
+
+Two runs on GitHub's Windows machines, with the same three versions. They do not change the result.
+
+1. **Is the change slower?** Run 51890879013, `sync_time.py`: 64 series, half of them the eight that failed, each with every version in random order. v over o: 0.997 by the median, 95% range 0.988 to 1.008. On the eight that failed, four times:
+   0.991, 0.991, 1.012 and 1.028.
+2. **What does the measurement of the count do by itself?** Run 51893768019, `sync_layout.py`: the same 8 pairs in the same layout, over and over, seeds 33211 to 33213, v against o 19 times and v against v 16 times.
+   - The layout is skewed. The last series run while the other cores are idle, and whichever version comes second there looks fast: with v on both sides, one or two of the 8 pairs stand at 1.37 to 1.47 in every round of seeds 33211 and 33212,
+     by the median of the place. So two more disturbed pairs are enough to move the median of 8.
+   - v over o passed 1.10 in 2 of 19 rounds (1.146 and 1.109), v over v in none of 16 (at most 1.044). In these rounds single pairs lie far off in both directions, down to 0.72.
+   - With the skew of each place taken out, v over o is 1.000 over all 152 pairs, and 1.005 over the rounds, 95% range 0.995 to 1.010.
+
+**So the change does not make a sync slower, and 8 pairs in this layout can fail a change that is not slower.** What is not shown: that the same version against itself passes 1.10. It did not in 16 rounds and 8 blocks; against 2 of 19 that
+difference can be chance (one-sided 0.29). A second attempt needs a plan of its own, in which every series runs in both orders, so that the place cancels out, and in which the single pairs are written down.
 
 **The script checks for the change** are in `checks.patch`, against `fa59ff3c`. Without the change these fail, and no others: nine in bash on Linux, and in each of PowerShell 5.1 and 7 five with Git and two without (runs 51888213834 and
 51886473609). The check on ask mode in `test_windows.py` first passed without the change too, because a file of the same name in the worktree hid the fault; it was tightened before the count.

@@ -498,7 +498,7 @@ def main():
 
     # ---- what the plugin does besides: the text of conflicts, the track record, ask mode, the team's notes, Windows without Git Bash
     if section("first line lost"):
-        with tempfile.TemporaryDirectory(prefix="sync-", ignore_cleanup_errors=True) as root:
+        with tempfile.TemporaryDirectory(prefix="sync-", **({"ignore_cleanup_errors": True} if sys.version_info >= (3, 10) else {})) as root:
             a, b, carry = pair(root, "folder"); a.note("portkey", "one", "two"); a.note("jira", "three"); settle(a, b, carry); before = b.lines()
             f = a.path("portkey.md"); f.write_bytes(f.read_bytes().split(b"\n", 1)[1]); o = a.sync(); b.sync()
             ok("a notes file that lost its first line is not a removal", b.lines() == before and len(before["portkey"]) == 2 and "Left alone" in o and "portkey" in o, o + str(b.lines()))

@@ -1,6 +1,8 @@
-# Experiment 313: a value taken out of a note by hand leaves the use record with that turn, second attempt
+# Experiment 313: A value taken out of a note by hand leaves the track record with that turn, second attempt
 
-Written on 2026-12-25, before its counted run. A declared second attempt of [experiment 306](../by-hand/plan.md), which holds the question, the faults found and the change in bash. Row 70 of `dev/IMPROVEMENTS.md`.
+**Released in 0.2.138.** The plan came to `main` as `fb534db6`, before the count, then in `dev/drafts/by-hand-2/plan.md`. Its scripts and the patch now lie in `E313-set/`, as they were; where they name a path, it is the old one.
+
+Written on 2026-12-25, before its counted run. A declared second attempt of [experiment 306](E306-a-removed-value-leaves-the-track-record.md), which holds the question, the faults found and the change in bash. Row 70 of `dev/IMPROVEMENTS.md`.
 
 ## Why again
 

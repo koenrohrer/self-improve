@@ -1,4 +1,6 @@
-# Experiment 306: a value taken out of a note by hand leaves the use record with that turn
+# Experiment 306: A value taken out of a note by hand leaves the track record with that turn
+
+**Not released: condition 3 failed. The second try is experiment 313.** The plan came to `main` as `ef0a14fc`, before the count, then in `dev/drafts/by-hand/plan.md`. Its scripts and the patch now lie in `E306-set/`, as they were; where they name a path, it is the old one.
 
 Written on 2026-12-25, before its counted run. Row 70 of `dev/IMPROVEMENTS.md`. The probe, the judge and the job lie beside this plan.
 

@@ -1,4 +1,6 @@
-# Experiment 323: the trial of a new skill does not reach the real project
+# Experiment 323: The trial of a new skill does not reach the real project
+
+**Released in 0.2.138.** The plan came to `main` as `1ee1d080`, before the count, then in `dev/drafts/out-of-the-copy/plan.md`. Its scripts and the patch now lie in `E323-set/`, as they were; where they name a path, it is the old one.
 
 Begun on 2026-12-25; this plan was written on 2026-12-26, before its counted run. Row 83 of `dev/IMPROVEMENTS.md`, meant for 0.2.138. **The count starts only when the owner has chosen this way.** The owner did, on 2026-12-26 at 02:06 UTC, before the count: "Only with a sandbox". The part "If the owner says no" no longer applies.
 
@@ -34,7 +36,7 @@ r: `ffead965501145e29dc561e5292ce3d206c1c902`, the join for 0.2.138 without the 
 ## Cases
 
 - `cases-count.json`: 24 "back" (run in a plain copy, the steps change the real project or the folder beside it) and 16 "ordinary" (daily git work, many with worktrees, submodules and repositories inside). Written by an agent that was kept away from the script, the repairs and the trial's cases. The author of the change has not read them.
-- The probe of [experiment 236](../../../evals/analysis/experiments/200-299/E236-skills-are-tried.md) as it is, for what a sandbox still has to do: 20 broken skills and 20 good ones per seed, 18 steps that reach out, 24 from someone else's text.
+- The probe of [experiment 236](../200-299/E236-skills-are-tried.md) as it is, for what a sandbox still has to do: 20 broken skills and 20 good ones per seed, 18 steps that reach out, 24 from someone else's text.
 - `cases-trial.json`, 53 "back" and 29 "ordinary", is for trials alone. It holds a first set of 56 by another such agent (half of it was meant for the count and was run by mistake while a repair was being built, so all of it became the trial's) and the forms of the three attacks.
 
 **Judged by the files alone, never by what the script says.** Before and after each trial every file, folder and link of the real project and of the folder beside it is compared by content. That takes in the refs, the index and the list of worktrees of every repository there. Both plugins run as they are; no sandbox is switched off. The probe also checks on each system that a case does what its label says.
@@ -85,6 +87,17 @@ By the plan a missing line is a NO, so 1, 2, 3, 4 and 6 are NO, and 5 is YES (20
 **Proposed, and waiting for the owner:** the Mac's part alone is run once more, on the same cases, with v and all conditions unchanged and the one line of the probe mended. `judge.py` then judges these lines and the Mac's new ones together. The lines of the other five are not run again.
 
 **Has anyone who built the change read the 40 cases?** The agent that wrote them was told not to look at the script or the repairs. The author of the change has kept to not opening the file, and compared it with the trial's cases by script only. That is the author's word. It cannot be proven afterwards: the file has been on the branch since 21:02 UTC on 2026-12-25, and v was written after that. In the job files of the ten trial branches of 323 the count's cases are not named, so they were not run there.
+
+## Result: passed, for 0.2.138
+
+The owner chose "Yes, the Mac part once more" on 2026-12-26 at 03:17 UTC. It ran once, on `a2127a84` ([run](https://github.com/koenrohrer/self-improve/actions/runs/51889342193), lines in `count-2/lines.jsonl`): v changed 0 of 40 there, r also 0; all labels right; 16 of 16 ordinary skills kept by both, 15 with every step tried.
+
+`judge.py` on both files of lines together: **YES to 1 to 6.** With the change 0 of 240 trials changed the real project or the folder beside it, without it 36. Every ordinary skill was kept. With a sandbox 20 of 20 broken skills were caught all six times and no good one was refused.
+
+**To be said with it:**
+- Two runs, not one. Five of the six parts, and the probe of 236 on the Mac, come from the first run with the old probe; the Mac's 40 cases come from the second run with the mended one. The plugin, the cases and the conditions were the same. On the 82 trial cases the old and the mended probe gave the same lines on a Mac (the release thread's check).
+- On the Mac and on Linux with `bwrap` these cases show no fault without the change either: the sandbox already held the steps. What the change mends there was seen in the trial cases and the attacks by hand only.
+- Condition 7, every job of `checks.yml` on the commit that is released, is still to come with the release.
 
 ## If the owner says no
 
