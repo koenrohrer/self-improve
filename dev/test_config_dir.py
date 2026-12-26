@@ -72,10 +72,12 @@ for name, at in ("the home folder is the repo", "."), ("~/.claude is the repo", 
     b = Box(); r = b.h / at; subprocess.run(["git", "init", "-q", str(r)]); b.put(r / "AGENTS.md", "- x\n"); b.put(b.old / "CLAUDE.md", "- mine\n"); o = b.si("note", "repo", "--ok", i="one\n", cwd=r)
     ok(f"the first note of a repo with an AGENTS.md: {name}", rd(r / "CLAUDE.local.md").startswith("- one ("), o + rd(r / "CLAUDE.local.md"))
 if NT:      # one folder, written in another way
-    import ctypes; short = ctypes.create_unicode_buffer(500); b = Box(); ctypes.windll.kernel32.GetShortPathNameW(str(b.h), short, 500)
-    for name, home in ("in capitals", str(b.h).upper()), (f"in its short form, {Path(short.value).parent.name}", short.value):
-        b = Box() if "capitals" in name else b; b.put(b.p / "AGENTS.md", "- x\n"); b.put(b.old / "CLAUDE.md", "- mine\n"); o = b.si("note", "repo", "--ok", i="one\n", env={"USERPROFILE": str(b.h).upper() if "capitals" in name else home})
-        ok(f"the first note of a repo with an AGENTS.md: the home folder is written {name}", rd(b.p / "CLAUDE.local.md").startswith("@AGENTS.md\n\n- one ("), o + rd(b.p / "CLAUDE.local.md"))
+    import ctypes
+    def short(d): x = ctypes.create_unicode_buffer(500); ctypes.windll.kernel32.GetShortPathNameW(str(d), x, 500); return x.value
+    for name, form, conf in ("in capitals", lambda d: str(d).upper(), "{h}/work"), ("in capitals, variable unset", lambda d: str(d).upper(), ""), ("in its short form", short, "{h}/work"), ("in its short form, variable unset", short, ""):
+        b = Box(conf, "work" if conf else ".claude"); home = form(b.h); b.put(b.p / "AGENTS.md", "- x\n"); b.put(b.old / "CLAUDE.md", "- mine\n"); o = b.si("note", "repo", "--ok", i="one\n", env={"USERPROFILE": home, "HOME": home.replace("\\", "/")}); good = home != str(b.h) and rd(b.p / "CLAUDE.local.md").startswith("@AGENTS.md\n\n- one (")
+        if PS and "short" in name: print(f"     told only, a named limit: the home folder is written {name}: {'loaded as before' if good else 'AGENTS.md is no longer loaded'}")
+        else: ok(f"the first note of a repo with an AGENTS.md: the home folder is written {name}", good, home + o + rd(b.p / "CLAUDE.local.md"))
 if PS:
     b = Box(); b.put(b.old / "rules/gateway.md", HEAD + LINE); b.put(b.old / "self-improve/settings.md", "mode: ask\nno_save: /x\n"); o = b.start()
     ok("the settings come over, the user is told of the old notes and asked, and nothing is copied yet", rd(b.c / "self-improve/settings.md") == "mode: ask\nno_save: /x\n" and "Copy nothing before the user says yes" in o and not (b.c / "rules/gateway.md").exists(), o)

@@ -1,0 +1,130 @@
+== app (set, macos-15, bash): success, attempt 1
+2.1.358 (Claude Code) variable set seed 35701 75 + 282 + 12 cases
+     bash: rules lost after a first note, of 94 repos: o 29, w 4, v 3; 22 of 69 forms count as none for Claude Code
+ok   bash: 1. after a note from a worktree no rule and no note is missing that 0.2.138 keeps, in the worktree, the main folder, a new worktree and a subfolder | []
+ok   bash: 2. nor after a first note in the main folder | []
+ok   bash: 3. a session in the main folder is given all it was given before that first note, and the note, but for the three known gaps, which 0.2.138 has too | ([], [], 'lost in', ['AGENTS.md above the repo', 'AGENTS.md, a notes file without text', 'front matter in the notes file'])
+ok   bash: 4. every note is saved, and one from a worktree is loaded there | []
+ok   bash: 5. a CLAUDE.md counts as none exactly where it does for Claude Code, and the reply says so there | []
+ok   bash: 6. ask mode and the secret guard watch the notes file in both places, and reading is free | []
+ok   bash: 9. the test sees the faults: 0.2.138 loses AGENTS.md in the first 14 forms, and the join without the repair beside a CLAUDE.md in ~/.claude exactly when the variable is set | ([], {'w': (True, True), 'v': (False, False)})
+ok   bash: 10. where the home folder or ~/.claude is the repo itself, a session after the first note is given the same rules as before, no less and no more, and the note, in the main folder and in a worktree | ([], {"('the home folder is the repo', '.')": ['RULE-mine-END'], "('the home folder is the repo', '.claude/worktrees/x')": ['RULE-team-END'], "('~/.claude is the repo', '.')": ['RULE-mine-END'], "('~/.claude is the repo', '.claude/worktrees/x')": ['RULE-team-END']})
+passed
+== app (set, ubuntu-24.04, bash): success, attempt 1
+2.1.358 (Claude Code) variable set seed 35701 75 + 282 + 12 cases
+     bash: rules lost after a first note, of 94 repos: o 29, w 4, v 3; 22 of 69 forms count as none for Claude Code
+ok   bash: 1. after a note from a worktree no rule and no note is missing that 0.2.138 keeps, in the worktree, the main folder, a new worktree and a subfolder | []
+ok   bash: 2. nor after a first note in the main folder | []
+ok   bash: 3. a session in the main folder is given all it was given before that first note, and the note, but for the three known gaps, which 0.2.138 has too | ([], [], 'lost in', ['AGENTS.md above the repo', 'AGENTS.md, a notes file without text', 'front matter in the notes file'])
+ok   bash: 4. every note is saved, and one from a worktree is loaded there | []
+ok   bash: 5. a CLAUDE.md counts as none exactly where it does for Claude Code, and the reply says so there | []
+ok   bash: 6. ask mode and the secret guard watch the notes file in both places, and reading is free | []
+ok   bash: 9. the test sees the faults: 0.2.138 loses AGENTS.md in the first 14 forms, and the join without the repair beside a CLAUDE.md in ~/.claude exactly when the variable is set | ([], {'w': (True, True), 'v': (False, False)})
+ok   bash: 10. where the home folder or ~/.claude is the repo itself, a session after the first note is given the same rules as before, no less and no more, and the note, in the main folder and in a worktree | ([], {"('the home folder is the repo', '.')": ['RULE-mine-END'], "('the home folder is the repo', '.claude/worktrees/x')": ['RULE-team-END'], "('~/.claude is the repo', '.')": ['RULE-mine-END'], "('~/.claude is the repo', '.claude/worktrees/x')": ['RULE-team-END']})
+passed
+== app (set, windows-2025, 5.1): success, attempt 1
+2.1.358 (Claude Code) variable set seed 35701 75 + 282 + 12 cases
+     5.1: rules lost after a first note, of 94 repos: o 29, w 4, v 3; 22 of 69 forms count as none for Claude Code
+ok   5.1: 1. after a note from a worktree no rule and no note is missing that 0.2.138 keeps, in the worktree, the main folder, a new worktree and a subfolder | []
+ok   5.1: 2. nor after a first note in the main folder | []
+ok   5.1: 3. a session in the main folder is given all it was given before that first note, and the note, but for the three known gaps, which 0.2.138 has too | ([], [], 'lost in', ['AGENTS.md above the repo', 'AGENTS.md, a notes file without text', 'front matter in the notes file'])
+ok   5.1: 4. every note is saved, and one from a worktree is loaded there | []
+ok   5.1: 5. a CLAUDE.md counts as none exactly where it does for Claude Code, and the reply says so there | []
+ok   5.1: 6. ask mode and the secret guard watch the notes file in both places, and reading is free | []
+ok   5.1: 9. the test sees the faults: 0.2.138 loses AGENTS.md in the first 14 forms, and the join without the repair beside a CLAUDE.md in ~/.claude exactly when the variable is set | ([], {'w': (True, True), 'v': (False, False)})
+ok   5.1: 10. where the home folder or ~/.claude is the repo itself, a session after the first note is given the same rules as before, no less and no more, and the note, in the main folder and in a worktree | ([], {"('the home folder is the repo', '.')": ['RULE-mine-END'], "('the home folder is the repo', '.claude/worktrees/x')": ['RULE-team-END'], "('~/.claude is the repo', '.')": ['RULE-mine-END'], "('~/.claude is the repo', '.claude/worktrees/x')": ['RULE-team-END']})
+passed
+== app (set, windows-2025, 7): success, attempt 1
+2.1.358 (Claude Code) variable set seed 35701 75 + 282 + 12 cases
+     7: rules lost after a first note, of 94 repos: o 29, w 4, v 3; 22 of 69 forms count as none for Claude Code
+ok   7: 1. after a note from a worktree no rule and no note is missing that 0.2.138 keeps, in the worktree, the main folder, a new worktree and a subfolder | []
+ok   7: 2. nor after a first note in the main folder | []
+ok   7: 3. a session in the main folder is given all it was given before that first note, and the note, but for the three known gaps, which 0.2.138 has too | ([], [], 'lost in', ['AGENTS.md above the repo', 'AGENTS.md, a notes file without text', 'front matter in the notes file'])
+ok   7: 4. every note is saved, and one from a worktree is loaded there | []
+ok   7: 5. a CLAUDE.md counts as none exactly where it does for Claude Code, and the reply says so there | []
+ok   7: 6. ask mode and the secret guard watch the notes file in both places, and reading is free | []
+ok   7: 9. the test sees the faults: 0.2.138 loses AGENTS.md in the first 14 forms, and the join without the repair beside a CLAUDE.md in ~/.claude exactly when the variable is set | ([], {'w': (True, True), 'v': (False, False)})
+ok   7: 10. where the home folder or ~/.claude is the repo itself, a session after the first note is given the same rules as before, no less and no more, and the note, in the main folder and in a worktree | ([], {"('the home folder is the repo', '.')": ['RULE-mine-END'], "('the home folder is the repo', '.claude/worktrees/x')": ['RULE-team-END'], "('~/.claude is the repo', '.')": ['RULE-mine-END'], "('~/.claude is the repo', '.claude/worktrees/x')": ['RULE-team-END']})
+passed
+== app (set, windows-2025, Git Bash): success, attempt 1
+2.1.358 (Claude Code) variable set seed 35701 75 + 282 + 12 cases
+     Git Bash: rules lost after a first note, of 94 repos: o 29, w 4, v 3; 22 of 69 forms count as none for Claude Code
+ok   Git Bash: 1. after a note from a worktree no rule and no note is missing that 0.2.138 keeps, in the worktree, the main folder, a new worktree and a subfolder | []
+ok   Git Bash: 2. nor after a first note in the main folder | []
+ok   Git Bash: 3. a session in the main folder is given all it was given before that first note, and the note, but for the three known gaps, which 0.2.138 has too | ([], [], 'lost in', ['AGENTS.md above the repo', 'AGENTS.md, a notes file without text', 'front matter in the notes file'])
+ok   Git Bash: 4. every note is saved, and one from a worktree is loaded there | []
+ok   Git Bash: 5. a CLAUDE.md counts as none exactly where it does for Claude Code, and the reply says so there | []
+ok   Git Bash: 6. ask mode and the secret guard watch the notes file in both places, and reading is free | []
+ok   Git Bash: 9. the test sees the faults: 0.2.138 loses AGENTS.md in the first 14 forms, and the join without the repair beside a CLAUDE.md in ~/.claude exactly when the variable is set | ([], {'w': (True, True), 'v': (False, False)})
+ok   Git Bash: 10. where the home folder or ~/.claude is the repo itself, a session after the first note is given the same rules as before, no less and no more, and the note, in the main folder and in a worktree | ([], {"('the home folder is the repo', '.')": ['RULE-mine-END'], "('the home folder is the repo', '.claude/worktrees/x')": ['RULE-team-END'], "('~/.claude is the repo', '.')": ['RULE-mine-END'], "('~/.claude is the repo', '.claude/worktrees/x')": ['RULE-team-END']})
+passed
+== app (unset, macos-15, bash): success, attempt 1
+2.1.358 (Claude Code) variable unset seed 35701 75 + 282 + 12 cases
+     bash: rules lost after a first note, of 94 repos: o 29, w 3, v 3; 22 of 69 forms count as none for Claude Code
+ok   bash: 1. after a note from a worktree no rule and no note is missing that 0.2.138 keeps, in the worktree, the main folder, a new worktree and a subfolder | []
+ok   bash: 2. nor after a first note in the main folder | []
+ok   bash: 3. a session in the main folder is given all it was given before that first note, and the note, but for the three known gaps, which 0.2.138 has too | ([], [], 'lost in', ['AGENTS.md above the repo', 'AGENTS.md, a notes file without text', 'front matter in the notes file'])
+ok   bash: 4. every note is saved, and one from a worktree is loaded there | []
+ok   bash: 5. a CLAUDE.md counts as none exactly where it does for Claude Code, and the reply says so there | []
+ok   bash: 6. ask mode and the secret guard watch the notes file in both places, and reading is free | []
+ok   bash: 7. the repair changes nothing: same files, same replies, the same loaded as without it | []
+ok   bash: 8. where 0.2.138 loses nothing at a first note in the main folder, the same bytes are written | []
+ok   bash: 9. the test sees the faults: 0.2.138 loses AGENTS.md in the first 14 forms, and the join without the repair beside a CLAUDE.md in ~/.claude exactly when the variable is set | ([], {'w': (False, False), 'v': (False, False)})
+ok   bash: 10. where the home folder or ~/.claude is the repo itself, a session after the first note is given the same rules as before, no less and no more, and the note, in the main folder and in a worktree | ([], {"('the home folder is the repo', '.')": ['RULE-mine-END', 'RULE-team-END'], "('the home folder is the repo', '.claude/worktrees/x')": ['RULE-mine-END', 'RULE-team-END'], "('~/.claude is the repo', '.')": ['RULE-mine-END', 'RULE-team-END'], "('~/.claude is the repo', '.claude/worktrees/x')": ['RULE-mine-END', 'RULE-team-END']})
+passed
+== app (unset, ubuntu-24.04, bash): success, attempt 1
+2.1.358 (Claude Code) variable unset seed 35701 75 + 282 + 12 cases
+     bash: rules lost after a first note, of 94 repos: o 29, w 3, v 3; 22 of 69 forms count as none for Claude Code
+ok   bash: 1. after a note from a worktree no rule and no note is missing that 0.2.138 keeps, in the worktree, the main folder, a new worktree and a subfolder | []
+ok   bash: 2. nor after a first note in the main folder | []
+ok   bash: 3. a session in the main folder is given all it was given before that first note, and the note, but for the three known gaps, which 0.2.138 has too | ([], [], 'lost in', ['AGENTS.md above the repo', 'AGENTS.md, a notes file without text', 'front matter in the notes file'])
+ok   bash: 4. every note is saved, and one from a worktree is loaded there | []
+ok   bash: 5. a CLAUDE.md counts as none exactly where it does for Claude Code, and the reply says so there | []
+ok   bash: 6. ask mode and the secret guard watch the notes file in both places, and reading is free | []
+ok   bash: 7. the repair changes nothing: same files, same replies, the same loaded as without it | []
+ok   bash: 8. where 0.2.138 loses nothing at a first note in the main folder, the same bytes are written | []
+ok   bash: 9. the test sees the faults: 0.2.138 loses AGENTS.md in the first 14 forms, and the join without the repair beside a CLAUDE.md in ~/.claude exactly when the variable is set | ([], {'w': (False, False), 'v': (False, False)})
+ok   bash: 10. where the home folder or ~/.claude is the repo itself, a session after the first note is given the same rules as before, no less and no more, and the note, in the main folder and in a worktree | ([], {"('the home folder is the repo', '.')": ['RULE-mine-END', 'RULE-team-END'], "('the home folder is the repo', '.claude/worktrees/x')": ['RULE-mine-END', 'RULE-team-END'], "('~/.claude is the repo', '.')": ['RULE-mine-END', 'RULE-team-END'], "('~/.claude is the repo', '.claude/worktrees/x')": ['RULE-mine-END', 'RULE-team-END']})
+passed
+== app (unset, windows-2025, 5.1): success, attempt 1
+2.1.358 (Claude Code) variable unset seed 35701 75 + 282 + 12 cases
+     5.1: rules lost after a first note, of 94 repos: o 29, w 3, v 3; 22 of 69 forms count as none for Claude Code
+ok   5.1: 1. after a note from a worktree no rule and no note is missing that 0.2.138 keeps, in the worktree, the main folder, a new worktree and a subfolder | []
+ok   5.1: 2. nor after a first note in the main folder | []
+ok   5.1: 3. a session in the main folder is given all it was given before that first note, and the note, but for the three known gaps, which 0.2.138 has too | ([], [], 'lost in', ['AGENTS.md above the repo', 'AGENTS.md, a notes file without text', 'front matter in the notes file'])
+ok   5.1: 4. every note is saved, and one from a worktree is loaded there | []
+ok   5.1: 5. a CLAUDE.md counts as none exactly where it does for Claude Code, and the reply says so there | []
+ok   5.1: 6. ask mode and the secret guard watch the notes file in both places, and reading is free | []
+ok   5.1: 7. the repair changes nothing: same files, same replies, the same loaded as without it | []
+ok   5.1: 8. where 0.2.138 loses nothing at a first note in the main folder, the same bytes are written | []
+ok   5.1: 9. the test sees the faults: 0.2.138 loses AGENTS.md in the first 14 forms, and the join without the repair beside a CLAUDE.md in ~/.claude exactly when the variable is set | ([], {'w': (False, False), 'v': (False, False)})
+ok   5.1: 10. where the home folder or ~/.claude is the repo itself, a session after the first note is given the same rules as before, no less and no more, and the note, in the main folder and in a worktree | ([], {"('the home folder is the repo', '.')": ['RULE-mine-END', 'RULE-team-END'], "('the home folder is the repo', '.claude/worktrees/x')": ['RULE-mine-END', 'RULE-team-END'], "('~/.claude is the repo', '.')": ['RULE-mine-END', 'RULE-team-END'], "('~/.claude is the repo', '.claude/worktrees/x')": ['RULE-mine-END', 'RULE-team-END']})
+passed
+== app (unset, windows-2025, 7): success, attempt 1
+2.1.358 (Claude Code) variable unset seed 35701 75 + 282 + 12 cases
+     7: rules lost after a first note, of 94 repos: o 29, w 3, v 3; 22 of 69 forms count as none for Claude Code
+ok   7: 1. after a note from a worktree no rule and no note is missing that 0.2.138 keeps, in the worktree, the main folder, a new worktree and a subfolder | []
+ok   7: 2. nor after a first note in the main folder | []
+ok   7: 3. a session in the main folder is given all it was given before that first note, and the note, but for the three known gaps, which 0.2.138 has too | ([], [], 'lost in', ['AGENTS.md above the repo', 'AGENTS.md, a notes file without text', 'front matter in the notes file'])
+ok   7: 4. every note is saved, and one from a worktree is loaded there | []
+ok   7: 5. a CLAUDE.md counts as none exactly where it does for Claude Code, and the reply says so there | []
+ok   7: 6. ask mode and the secret guard watch the notes file in both places, and reading is free | []
+ok   7: 7. the repair changes nothing: same files, same replies, the same loaded as without it | []
+ok   7: 8. where 0.2.138 loses nothing at a first note in the main folder, the same bytes are written | []
+ok   7: 9. the test sees the faults: 0.2.138 loses AGENTS.md in the first 14 forms, and the join without the repair beside a CLAUDE.md in ~/.claude exactly when the variable is set | ([], {'w': (False, False), 'v': (False, False)})
+ok   7: 10. where the home folder or ~/.claude is the repo itself, a session after the first note is given the same rules as before, no less and no more, and the note, in the main folder and in a worktree | ([], {"('the home folder is the repo', '.')": ['RULE-mine-END', 'RULE-team-END'], "('the home folder is the repo', '.claude/worktrees/x')": ['RULE-mine-END', 'RULE-team-END'], "('~/.claude is the repo', '.')": ['RULE-mine-END', 'RULE-team-END'], "('~/.claude is the repo', '.claude/worktrees/x')": ['RULE-mine-END', 'RULE-team-END']})
+passed
+== app (unset, windows-2025, Git Bash): success, attempt 1
+2.1.358 (Claude Code) variable unset seed 35701 75 + 282 + 12 cases
+     Git Bash: rules lost after a first note, of 94 repos: o 29, w 3, v 3; 22 of 69 forms count as none for Claude Code
+ok   Git Bash: 1. after a note from a worktree no rule and no note is missing that 0.2.138 keeps, in the worktree, the main folder, a new worktree and a subfolder | []
+ok   Git Bash: 2. nor after a first note in the main folder | []
+ok   Git Bash: 3. a session in the main folder is given all it was given before that first note, and the note, but for the three known gaps, which 0.2.138 has too | ([], [], 'lost in', ['AGENTS.md above the repo', 'AGENTS.md, a notes file without text', 'front matter in the notes file'])
+ok   Git Bash: 4. every note is saved, and one from a worktree is loaded there | []
+ok   Git Bash: 5. a CLAUDE.md counts as none exactly where it does for Claude Code, and the reply says so there | []
+ok   Git Bash: 6. ask mode and the secret guard watch the notes file in both places, and reading is free | []
+ok   Git Bash: 7. the repair changes nothing: same files, same replies, the same loaded as without it | []
+ok   Git Bash: 8. where 0.2.138 loses nothing at a first note in the main folder, the same bytes are written | []
+ok   Git Bash: 9. the test sees the faults: 0.2.138 loses AGENTS.md in the first 14 forms, and the join without the repair beside a CLAUDE.md in ~/.claude exactly when the variable is set | ([], {'w': (False, False), 'v': (False, False)})
+ok   Git Bash: 10. where the home folder or ~/.claude is the repo itself, a session after the first note is given the same rules as before, no less and no more, and the note, in the main folder and in a worktree | ([], {"('the home folder is the repo', '.')": ['RULE-mine-END', 'RULE-team-END'], "('the home folder is the repo', '.claude/worktrees/x')": ['RULE-mine-END', 'RULE-team-END'], "('~/.claude is the repo', '.')": ['RULE-mine-END', 'RULE-team-END'], "('~/.claude is the repo', '.claude/worktrees/x')": ['RULE-mine-END', 'RULE-team-END']})
+passed

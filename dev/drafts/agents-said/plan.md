@@ -4,15 +4,18 @@ Once there is a `CLAUDE.local.md`, Claude Code loads no `AGENTS.md`. The line `@
 
 ## What changes
 
-`variant.patch`, and `checks.patch` with the script checks, on the join `39bc2091` with the change of 354. When the first note of a repo makes a `CLAUDE.local.md`, and only then:
+`variant.patch`, `checks.patch` with the script checks and `limits.patch` for `docs/limits.md`, on the join after 0.2.138 at `834833cb09adbf2b4ddfa32a02946f01a9d3726a`, which holds 344, 345, 354 and the repair for a moved settings folder. When the first note of a repo makes a `CLAUDE.local.md`, and only then:
 
-- **`AGENTS.md` in the main folder:** the sentence that is there already goes on: "..., loads it as before, but not in a session started in a subfolder or in a worktree inside the repo. In /config, Project instructions: claude-md-and-agents-md loads it there too."
-- **`AGENTS.md` only in a subfolder, or in a worktree whose branch has no `CLAUDE.md`:** "Say so in one sentence: this repo now has a CLAUDE.local.md, and with one Claude Code no longer loads <file> in a session started there. In /config, Project instructions: claude-md-and-agents-md loads both." The first file is named, further ones are counted.
+- **`AGENTS.md` in the main folder:** the sentence that is there already goes on: "..., loads it as before, but not in a session started in a subfolder or in a worktree inside the repo. In /config, Project instructions (instructionFiles): claude-md-and-agents-md loads it there too; that setting holds for all of the user's repos."
+- **`AGENTS.md` only in a subfolder, or in a worktree in `.claude/worktrees/` or `.worktrees/` whose branch has no `CLAUDE.md`:** "Say so in one sentence: this repo now has a CLAUDE.local.md, and with one Claude Code no longer loads <file> in a session started there. In /config, Project instructions (instructionFiles): claude-md-and-agents-md loads both; that setting holds for all of the user's repos." The first file is named, further ones are counted.
+- **`AGENTS.md` above the repo:** the sentence that is there names the key and says that the setting holds for all repos, too.
 - **A note taught in a worktree inside the repo:** the plugin took a `CLAUDE.md` of the main folder for one that counts there. Claude Code passes over it, so the `AGENTS.md` of such a branch was lost in the worktree itself, and the sentence above would have been wrong. Now the notes file gets its line `@AGENTS.md`.
+
+Which `CLAUDE.md` counts is asked in one place now (`ends_agents`, `Test-EndsAgents`), with the join's narrower rule for that of `~/.claude`, for the old search and the new one.
 
 Where nothing is lost, nothing is said. When the user has set which files load, nothing is said either.
 
-**It is more than two lines:** net 22 lines more in each shell (28 and 27 new, 6 and 5 gone). The first point alone is one line in each shell. The rest is the search for the files, so that the reply names a file only when it is really lost.
+**It is more than two lines:** net 27 lines more in each shell (36 and 34 new, 9 and 7 gone). The first point alone is one line in each shell. The rest is the search for the files, so that the reply names a file only when it is really lost.
 
 ## Which step helps
 
@@ -24,7 +27,7 @@ Tried in the real Claude Code 2.1.358 on Linux, in three kinds of repo, sessions
 | A link `CLAUDE.md` to `AGENTS.md` | everywhere, but it hides an `AGENTS.md` further down that has no such link, and has to be made for each branch |
 | The setting `claude-md-and-agents-md` in `/config` | everywhere |
 
-So the reply names the setting. Its price: it holds for all repos of the user, and one with a `CLAUDE.md` then loads its `AGENTS.md` too.
+So the reply names the setting, by its key as well (`instructionFiles`), because nobody has looked at the label on the `/config` screen. Its price: it holds for all repos of the user, which the reply says, and one with a `CLAUDE.md` then loads its `AGENTS.md` too.
 
 ## Compared with giving the rules at the start of a session
 
@@ -32,39 +35,45 @@ A larger repair was built and tried under this number: the plugin gives the miss
 
 ## Seen before the plan
 
-- Linux, `probe.py` with seeds 35592, 35593 and 35595: all conditions held in 50, 60 and 60 random repos. Earlier runs found three faults, all repaired: the worktree above, a sentence for a file that was not lost, and a file only further down in a worktree.
-- One rare kind stays wrong and is a limit: an `AGENTS.md` above a repo that has a `CLAUDE.md`, lost only in a worktree without one. Nothing is said there. The probe leaves such repos out and prints how many.
-- Run 51926646471, commit 19086154, seed 35594, on Windows (Git Bash, PowerShell 5.1 and 7), macOS and Linux: all conditions held; the first note took up to 248 ms longer in Git Bash, 195 and 118 in the PowerShells, 61 on macOS. `test_si.py` passed on macOS and in Git Bash, `test_windows.py` in all its parts.
-- That run's two jobs without the change passed, although they should fail: the new PowerShell checks stood in a part of `test_windows.py` that has no git, and never ran. They were moved to "both". In run 51928096566 (commit b96fb0ba) "both" passes in each PowerShell (839 checks), and without the change exactly the four checks that should fail do, in each PowerShell (835 of 839), as in bash (1585 of 1589).
+- **The first form of this change,** on an older base: run 51926646471 (seed 35594, Windows with Git Bash, PowerShell 5.1 and 7, macOS and Linux) held all conditions. Its new PowerShell checks stood in a part of `test_windows.py` without git and never ran; they were moved to "both". The release thread tried it with random repos and four worktrees on Linux, macOS and Windows (Git Bash): it took no rule from anywhere, and gave some back in 10 and 13 of 70 repos.
+- **This form,** on Linux: `probe.py` with seeds 35582 and 35583 held all conditions, and the release thread's script with seed 71 found in 36 repos no rule taken, none added, no loss without a word and no false word (that before `.worktrees/` was added).
+- With one seed the first form of the probe drew too few repos where nothing is lost and failed condition 0. It now draws more repos with few files, and a worktree in `.worktrees/`.
+- Run 51933359421, commit 52df3ea2, seed 35585, on Windows (Git Bash, PowerShell 5.1 and 7), macOS and Linux: all conditions of `probe.py` held, with `.worktrees/`; the first note took 266 ms longer in Git Bash, 166 and 131 in the PowerShells, 49 on macOS. `test_si.py` passed on macOS and in Git Bash, "both" and "alone" in each PowerShell. Without the change exactly the five checks that should fail do, in each PowerShell (835 of 840). The base has moved since, in documents and `dev/test_config_dir.py`; the plugin is the same.
+- "moved" held all rules in that run with the variable set. With it unset only its rule 7 failed, in all three shells: it compares the replies as well. With the replies taken out, as in the count, it passed on Linux; in PowerShell that form was not run.
+- One rare kind stays silent and is a limit: an `AGENTS.md` above a repo that has a `CLAUDE.md`, lost only in a worktree without one. The probe leaves such repos out and prints how many.
 
 ## The count
 
-`run.yml` in this folder, once, on `koen/project-thread-9hm9ru`. b is the join with 354, v is b with `variant.patch`; the run first checks that v is what lies on the branch. Homes, repos and notes are made up; nothing is logged in and no model takes part.
+`run.yml` in this folder, once, on `koen/project-thread-9hm9ru`. b is the join, v is b with `variant.patch`; the run first checks that v is what lies on the branch. Homes, repos and notes are made up; nothing is logged in and no model takes part.
 
-- **app**, seeds 35501 and 35502, on Windows (Git Bash, PowerShell 5.1 and 7), macOS and Linux: `probe.py`. 40 repos drawn with the seed, with `AGENTS.md` and `CLAUDE.md` in up to seven folders, the note taught in the main folder, a subfolder or a worktree, and sessions in eight places before and after it.
-- **Script checks:** every job of `.github/workflows/checks.yml` beside it, on the same commit, copied to `checks-355.yml` for that push with this branch in `push`, and with `dev/test_sync.py` as on `main` in 331f4c77.
+- **app**, seeds 35501 and 35502, on Windows (Git Bash, PowerShell 5.1 and 7), macOS and Linux: `probe.py`. 40 repos drawn with the seed, with `AGENTS.md` and `CLAUDE.md` in up to eight folders, the note taught in the main folder, a subfolder or a worktree, and sessions in nine places before and after it.
+- **moved**, seed 35503, on Linux and in both PowerShells, with `CLAUDE_CONFIG_DIR` set and without: `dev/drafts/join-139/probe.py` of the join, because this change rewrites the code its rules are about. Its rule 7 says that nothing changes when the variable is unset; the replies are taken out of that comparison (`run.yml`), because this change alters them on purpose.
+- **Script checks:** every job of `.github/workflows/checks.yml` beside it, on the same commit, copied to `checks-355.yml` for that push with this branch in `push`, and with `dev/test_sync.py` as in the join.
 
 ## What follows, fixed beforehand
 
-It passes when all of these hold for every system, shell and seed. 0 to 6 are judged by `probe.py`.
+It passes when all of these hold for every system, shell and seed. 0 to 6 are judged by `probe.py`, 7 by the join's probe.
 
 0. The test sees the fault: an `AGENTS.md` is lost in at least a quarter of the repos and none in at least a quarter, and b is silent in at least five that lose one. If not, the run counts for nothing.
-1. Where a session loses an `AGENTS.md`, the reply says so and names the step.
+1. Where a session loses an `AGENTS.md`, the reply says so, names the step, and says that the setting holds for all of the user's repos.
 2. Where none is lost, it says nothing of it.
 3. A file that it names is one that is lost.
-4. With the setting that the reply names, every rule is given again, in all eight places.
+4. With the setting that the reply names, every rule is given again, in all nine places.
 5. b and v write the same bytes, but for the line `@AGENTS.md` in a worktree beside a main folder with a `CLAUDE.md`.
 6. In a repo of 20,000 files with 50 `AGENTS.md`, the first note takes at most half a second longer, by the median of 16 pairs. Later notes don't search.
-7. Every job of the script checks passes, except `docs`, which may fail by the number of checks in the changelog only. A crash of Git Bash itself (row 104) is excused once: only when a failed check of `test_sync.py` prints `no answer, exit code 2147483652`. That job is run again whole, once, and then has to pass.
+7. The join's rules for the first repo note hold in all six jobs of "moved".
+8. Every job of the script checks passes, except `docs`, which may fail by the number of checks in the changelog only. A crash of Git Bash itself (row 104) is excused once: only when a failed check of `test_sync.py` prints `no answer, exit code 2147483652`. That job is run again whole, once, and then has to pass.
 
 If one fails, nothing is released and both rows stay named limits. It is judged once. A job that GitHub ends for a reason of its own is run again with the same seed; nothing else is repeated.
 
-When it passes and is joined, the two entries on `AGENTS.md` in `docs/limits.md` say what the reply now tells, and keep that the rules stay out until the user sets it.
+When it passes, `limits.patch` goes with it.
 
 ## Not tested, and what stays open
 
+- The setting in a repo's own settings files does nothing in Claude Code, so the plugin does not look there.
+- The label "Project instructions" on the `/config` screen: nobody has looked at it.
 - **Notes files that exist already get no such sentence.** It comes only with the first note of a repo. Who has one from an earlier version learns of it from `docs/limits.md` alone.
 - A worktree made after the first note, on a branch without a `CLAUDE.md`, is not looked at when the main folder has one.
-- An `AGENTS.md` that git does not track, except in the main folder and above it, and worktrees elsewhere than in `.claude/worktrees/`, are not found.
+- An `AGENTS.md` that git does not track, except in the main folder and above it, and worktrees inside the repo elsewhere than in `.claude/worktrees/` and `.worktrees/`, are not found.
 - Whether Claude passes the sentence on, and whether the user then sets it, was not tried: no model takes part.
 - An interactive session, other versions of Claude Code, and a user's own Windows computer.
