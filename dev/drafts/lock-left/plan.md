@@ -82,3 +82,19 @@ Windows is told and not judged. If one condition fails, 356 has failed; a second
 - Windows without Git Bash: PowerShell has a lock and a Stop hook of its own, and neither was looked at here.
 - What cures Windows. The sooner takeover would, and has more risk; that stays a proposal.
 - How often it happens in real use, and whether a real session differs from one with a stand-in for the model.
+
+## Result: passed (2026-12-26, commit 0f37418e, runs 51946261662 and 51946259847, each once)
+
+All six conditions hold. No job was run again.
+
+1. and 2. Locks left of 240 sessions, without the change and with it: Linux 49 and 3, macOS 47 and 4 (the limits: at least 30 and at most 12). Each one that stayed had the next save refused.
+3. All 1,200 sessions ended with 0, those on Windows among them.
+4. With the change no lock of another program was taken away: 0 of 4,000 tries on Linux, 0 of 4,000 on macOS. Without it, right after the giving back, of 30 each: Linux 30 with `note`, `undo`, `checked` and `sync`; macOS 25, 30, 24 and 30
+   (the limits: 20 and 6). Told only: its own lock stayed behind in 162 of the 4,000 on Linux, nearly all with `note` and the Stop hook, and in none on macOS.
+5. Without the change `test_si.py` fails in the three named checks and in nothing else.
+6. 65 of 66 jobs of the script checks passed. The one that failed is the number of checks in the changelog alone (it says 1,552, 1,584 ran), which is written at the release. No crash of Git Bash had to be judged.
+
+Windows with Git Bash, told only: 32 of 120 without the change and 18 with it. The numbers there went up and down in the trials too, and no signal reaches the hook, so this is not counted as a help.
+
+What ran is `plugin/`, `test_si.py`, `sweep.py` and `rival.py` of bcdcd690, and `run-356.yml` from main. When it is joined, `limits.patch` belongs in `docs/limits.md` at the release. Still not tested: the sync's own lock, which is given back in the
+old way, and Windows without Git Bash.
