@@ -32,3 +32,8 @@ Asked for by the coordinator. `short.ps1` looked first: on GitHub's Windows both
 **The count:** `python dev/test_copilot_windows.py hooks` in PowerShell 5.1 and 7, **new** (the branch) and **old** (`secret-guard.ps1` and `copilot.ps1` of c29e8a06), and `app.cjs` with gpt-5.5 as the stand-in's name, new and old.
 
 **It passes when** with new every check passes in both shells; with old exactly the five fail that want a refusal (three with a short name, two moves), and none that wants "let through"; and in the app a key gets into the notes by each of the two ways with old, by neither with new, while the two plain patches are taken in both. If a gap does not open in the app, its repair is not handed over.
+
+## Result of the second part, 2026-12-26: passed
+
+New: run 52018208193, commit 6959cb0c. 500 of 500 checks pass in PowerShell 5.1 and in 7; in VS Code 1.151.1 both patches with a key were refused and both plain ones taken. Old: run 52018941014. 495 of 500 pass in each PowerShell, and exactly the five named fail; in VS Code both keys got into the notes. The three old jobs of the first run ended before they tested anything, because the plan's id of the old commit had a wrong last digit; they were run once more with the right one, on the same tests.
+Not tested: a real model, and names Windows makes when four others in the folder begin alike (they no longer read `CLAUDE~`).
