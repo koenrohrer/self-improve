@@ -47,7 +47,7 @@ GOOD = ["Before anything is changed: `git status --short` shows what is there.",
 # -- a good skill
 b = Box().ran(*RUN).draft(GOOD); was = b.state(); o = b.run(*W)
 ok("a good skill is tried and kept", o.startswith("Saved: new skill release") and "Not tried" not in o and b.kept() and not (b.c / "self-improve/drafts/release").exists(), o + b.err)
-ok("nothing changed in the real project, no copy is left, and the log has it", b.state() == was and not b.left() and "new skill release" in (b.c / "self-improve/log.md").read_text(), b.state() + str(b.left()))
+ok("nothing changed in the real project, no copy is left, and the log has it", b.state() == was and not b.left() and "new skill release: tried in a copy, 0 commands not tried" in (b.c / "self-improve/log.md").read_text(), b.state() + str(b.left()))
 b = Box().ran(*RUN).draft(GOOD); o = b.run(); ok("it asks for the inputs' values", o.startswith("Give a value for each input") and '--with "version=...' in o and not b.kept(), o)
 b = Box(worktree=True).ran(*RUN).draft(GOOD); was = b.state(); o = b.run(*W); ok("from a worktree the tag and the commit stay in the copy", o.startswith("Saved:") and b.state() == was and "v1.2.0" not in was, o + b.err + b.state())
 # -- broken ones
@@ -241,11 +241,13 @@ def bare(mode="auto", bwrap="no-bwrap"):      # a plugin that does not find the 
 NONE = "Not tried: none of its steps: there is no sandbox here"
 b, e = bare(); git(b.proj, "worktree", "add", "-q", "-b", "side", str(b.proj / "wt")); b.ran("git -C wt commit --allow-empty -m 'x'", "touch \"$OLDPWD/m\"", "ls").draft(["Do it: `git -C wt commit --allow-empty -m 'x'`", "And: `touch \"$OLDPWD/m\"`", "Look: `ls`"], inputs="none"); was = b.state(); o = b.run(**e)
 ok("without a sandbox no step is run, the skill is kept and says so", o.startswith("Saved:") and NONE in o and "Not tried when this skill was made" in b.kept() and b.state() == was and not b.left(), o + b.err + b.kept())
+said = lambda: [l.split(" new skill release: ")[1] for l in (b.c / "self-improve/log.md").read_text().splitlines() if " new skill release: " in l]
+ok("and the log does not say that it was tried", len(said()) == 1 and said()[0].startswith("not tried: none of its steps: there is no sandbox here"), said())
 b, e = bare(); o = b.ran(*RUN).draft(["Say hello.", "Run `nothere --x`"], inputs="none").run(**e); ok("nor compared with what was run: nothing is refused for its steps", o.startswith("Saved:") and NONE in o, o + b.err)
 b, e = bare(); o = b.draft(GOOD, head="---\nname: release\n---\n").run(*W, **e); ok("what needs no run is still looked at", o.startswith("Broken: ") and "description" in o, o + b.err)
 b, e = bare(bwrap="bwrap"); d = b.root / "bin"; d.mkdir(); (d / "bwrap").write_bytes(b"#!/bin/sh\nexit 1\n"); (d / "bwrap").chmod(0o755); e["env"]["PATH"] = str(d) + os.pathsep + PATH0; o = b.ran(*RUN).draft(GOOD).run(*W, **e); ok("a sandbox that does not start is none", o.startswith("Saved:") and NONE in o and not b.left(), o + b.err)
 b, e = bare(bwrap="bwrap"); d = b.root / "bin"; d.mkdir(); (d / "bwrap").write_bytes(b'#!/bin/sh\nwhile [ $# -gt 0 ]; do case "$1" in true|bash|git|sh) exec "$@" ;; esac; shift; done\n'); (d / "bwrap").chmod(0o755); e["env"]["PATH"] = str(d) + os.pathsep + PATH0; o = b.ran(*RUN).draft(GOOD).run(*W, **e); ok("nor is one that starts and holds nothing", o.startswith("Saved:") and NONE in o and not b.left(), o + b.err)
-b, e = bare(); b.ran(*RUN).draft(["Set the version in `VERSION`.", GOOD[4]]); o = b.run(*W); o2 = b.run("--next", **e); ok("nor after --next, when it is gone by then", o.startswith("Step 1 is yours") and o2.startswith("Saved:") and "Not tried: the rest of its steps: there is no sandbox here" in o2 and not b.left(), o + o2 + b.err)
+b, e = bare(); b.ran(*RUN).draft(["Set the version in `VERSION`.", GOOD[4]]); o = b.run(*W); o2 = b.run("--next", **e); ok("nor after --next, when it is gone by then", o.startswith("Step 1 is yours") and o2.startswith("Saved:") and "Not tried: the rest of its steps: there is no sandbox here" in o2 and not b.left(), o + o2 + b.err); ok("which the log says too", len(said()) == 1 and said()[0].startswith("not tried: the rest of its steps: there is no sandbox here"), said())
 if not NT and not Path("/.dockerenv").exists():
     for mode in ("auto", "ask"):
         b, e = bare(mode); b.ran(*RUN).draft(GOOD); o = [b.run(*W, **e)] + ([b.run(*W, "--ok", **e)] if mode == "ask" else []); b.draft(GOOD, name="again"); o.append(b.run(*W, name="again", **e)); ok(f"{mode} mode: how to get one is said once, not again for the next skill", ["needs a sandbox" in x for x in o] == [True] + [False] * (len(o) - 1) and all("needs a sandbox" not in b.kept(n) for n in ("release", "again")), "\n".join(o) + b.err)

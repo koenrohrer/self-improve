@@ -659,12 +659,14 @@ class Try:
     @property
     def left(self): return [f.name for f in (self.t / "tmp").glob("si-try.*")]
 def tries():
+    said = lambda x: [l.split(" new skill ship: ")[1] for l in (x.C / "self-improve/log.md").read_text(encoding="utf-8").splitlines() if " new skill ship: " in l]
     global PLUGIN; real = PLUGIN; there = Path(tempfile.mkdtemp(prefix="on ")) / "plugin"; shutil.copytree(real, there); f = there / "hooks/win/try.ps1"; t = f.read_bytes(); assert t.count(b"$TRY_RUN = $false") == 1; f.write_bytes(t.replace(b"$TRY_RUN = $false", b"$TRY_RUN = $true"))
     for sh in SHELLS:      # as it is: Windows has no sandbox, so nothing is run (experiment 323)
         x = Try(sh); subprocess.run(["git", "worktree", "add", "-q", "-b", "side", "wt"], cwd=x.proj, env=x.env, check=True); (x.C / "projects/-p/s-1.jsonl").write_bytes(Try(sh, ran=["cd wt; git commit --allow-empty -m 'x'"]).C.joinpath("projects/-p/s-1.jsonl").read_bytes()); heads = lambda: subprocess.run(["git", "log", "--all", "--oneline"], cwd=x.proj, env=x.env, capture_output=True).stdout; was = heads()
         x.draft("Do it: `cd wt; git commit --allow-empty -m 'x'`").go(); ok(f"PowerShell {sh}: no step is run, the skill is kept and says so", x.out.startswith("Saved: new skill ship") and "Not tried: none of its steps: there is no sandbox here" in x.out and "Not tried when this skill was made" in x.text and heads() == was and x.same and not x.left and not x.err, (x.out, x.err[:300], x.left))
+        ok(f"PowerShell {sh}: and the log does not say that it was tried", len(said(x)) == 1 and said(x)[0].startswith("not tried: none of its steps: there is no sandbox here"), said(x))
         x = Try(sh).draft("Do it: `git status`", head="---\nname: ship\n---\n").go(); ok(f"PowerShell {sh}: what needs no run is still looked at", x.out.startswith("Broken: its head"), x.out)
-        PLUGIN = there; x = Try(sh).draft("Set the version in `VERSION` to `<version>`.", "Look: `Get-Content VERSION`").go(); y = x.out; PLUGIN = real; x.go("--next"); ok(f"PowerShell {sh}: nor after --next", y.startswith("Step 1 is yours") and "Not tried: the rest of its steps: there is no sandbox here" in x.out and not x.left, (y, x.out, x.err[:300]))
+        PLUGIN = there; x = Try(sh).draft("Set the version in `VERSION` to `<version>`.", "Look: `Get-Content VERSION`").go(); y = x.out; PLUGIN = real; x.go("--next"); ok(f"PowerShell {sh}: nor after --next", y.startswith("Step 1 is yours") and "Not tried: the rest of its steps: there is no sandbox here" in x.out and not x.left, (y, x.out, x.err[:300])); ok(f"PowerShell {sh}: which the log says too", len(said(x)) == 1 and said(x)[0].startswith("not tried: the rest of its steps: there is no sandbox here"), said(x))
     PLUGIN = there      # the rest with the steps turned on
     B, T_ = "Build it: `./build.ps1 <version>`", "Tag it: `git tag v<version>`"
     for sh in SHELLS:

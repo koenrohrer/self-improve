@@ -549,7 +549,9 @@ try_keep() {  # the draft becomes the skill, with a line for each step that was 
   printf -v joined '%s\n' "${W[@]}"
   try_clear "the skill" || return 1
   mkdir -p "$D/skills" && write_file "$DRAFT/SKILL.md" && mv "$DRAFT" "$D/skills/$NAME" || { echo "Not saved: ~/.claude/skills/$NAME could not be written."; return 1; }
-  rm "$state" 2>/dev/null; today; [ -f "$LOG" ] || : > "$LOG"; add_line "$LOG" "- $T new skill $NAME: tried in a copy, ${#notes[@]} commands not tried"
+  a="tried in a copy, ${#notes[@]} commands not tried"
+  [ "${#notes[@]}" = 0 ] || case "${notes[${#notes[@]}-1]}" in "none of its steps: "*|"the rest of its steps: "*) a="not tried: ${notes[${#notes[@]}-1]}" ;; esac      # no copy or no sandbox
+  rm "$state" 2>/dev/null; today; [ -f "$LOG" ] || : > "$LOG"; add_line "$LOG" "- $T new skill $NAME: $a"
   echo "Saved: new skill $NAME -> ~/.claude/skills/$NAME/SKILL.md"
   for a in "${notes[@]+"${notes[@]}"}"; do echo "Not tried: $a"; done
   [ "${#notes[@]}" = 0 ] || echo "Tell the user in one line which steps were not tried."
