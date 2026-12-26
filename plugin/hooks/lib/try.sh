@@ -290,8 +290,15 @@ try_wait() {  # try_wait PID SECONDS -> RC, late when it had to be stopped
   if kill -0 "$1" 2>/dev/null; then win_stop "$1" || { kill -TERM -- "-$1" 2>/dev/null; sleep 0.3; kill -KILL -- "-$1" 2>/dev/null; }; wait "$1" 2>/dev/null; RC=late
   else wait "$1"; RC=$?; fi
 }
+try_links() {  # a link that leads out of the copy is taken away: writing through it would reach the real file
+  local l t
+  while IFS= read -r -d '' l; do
+    t="$(readlink "$l")"; case "$t" in /*|[A-Za-z]:*) ;; *) t="$(cd "${l%/*}" 2>/dev/null && cd "$(dirname "$t")" 2>/dev/null && pwd -P)"; [[ $t/ == "$TRY_DIR/copy/"* ]] && continue ;; esac
+    rm "$l" 2>/dev/null; TRY_GONE+=" ${l##*/}"
+  done < <(find "$TRY_DIR/copy" -type l -print0 2>/dev/null)
+}
 try_copy() {  # makes TRY_DIR/copy, the project as it stands, and TRY_DIR/home with the draft as the skill it will be
-  local g common l t size r
+  local g common l size r
   while IFS= read -r l; do try_clean "$l"; done < <(find "${TMPDIR:-/tmp}/" -maxdepth 1 -type d -name 'si-try.??????' -mmin +1440 2>/dev/null)      # a try that was given up yesterday
   TRY_DIR="$(mktemp -d "${TMPDIR:-/tmp}/si-try.XXXXXX")" && TRY_DIR="$(cd -P "$TRY_DIR" && pwd)" || return 1
   mkdir -p "$TRY_DIR/copy" "$TRY_DIR/home/.claude/skills" "$TRY_DIR/tmp"
@@ -308,31 +315,29 @@ try_copy() {  # makes TRY_DIR/copy, the project as it stands, and TRY_DIR/home w
     g="$(git -C "$R" rev-parse --absolute-git-dir 2>/dev/null)"; common="$(cd "$R" && cd "$(git rev-parse --git-common-dir 2>/dev/null)" && pwd)"
     [ -n "$g" ] && [ -d "$common" ] || { WHY="its git folder was not found"; return 1; }
     try_private "$common" && return 1
-    rm -f "$TRY_DIR/copy/.git" && try_git "$common" "$TRY_KB" && [ ! -f "$TRY_DIR/copy/.git/shallow" ] && cp "$g/HEAD" "$g/index" "$TRY_DIR/copy/.git/" 2>/dev/null
+    rm -f "$TRY_DIR/copy/.git" && try_git "$common" "$TRY_KB" && [ ! -f "$TRY_DIR/copy/.git/shallow" ] && rm -f "$TRY_DIR/copy/.git/HEAD" "$TRY_DIR/copy/.git/index" && cp "$g/HEAD" "$g/index" "$TRY_DIR/copy/.git/" 2>/dev/null
     [ -d "$TRY_DIR/copy/.git/worktrees" ] && rm -r "$TRY_DIR/copy/.git/worktrees" < /dev/null 2>/dev/null
   fi
   chmod -R u+rwX "$TRY_DIR/copy" 2>/dev/null      # a read-only folder in it could not be deleted afterwards
-  # a link that leads out of the copy is taken away: writing through it would reach the real file. Before git is used here: .git, or its config, can be such a link
-  while IFS= read -r l; do
-    t="$(readlink "$l")"; case "$t" in /*|[A-Za-z]:*) ;; *) t="$(cd "${l%/*}" 2>/dev/null && cd "$(dirname "$t")" 2>/dev/null && pwd -P)"; [[ $t/ == "$TRY_DIR/copy/"* ]] && continue ;; esac
-    rm "$l" 2>/dev/null; TRY_GONE+=" ${l##*/}"
-  done < <(find "$TRY_DIR/copy" -type l 2>/dev/null)
-  if [ -d "$TRY_DIR/copy/.git" ]; then
-    git --git-dir="$TRY_DIR/copy/.git" config --unset-all core.worktree 2>/dev/null; git --git-dir="$TRY_DIR/copy/.git" config core.hooksPath /dev/null 2>/dev/null; git --git-dir="$TRY_DIR/copy/.git" config core.bare false 2>/dev/null
+  try_links      # before git is used here: .git, or its config, can be such a link
+  if [ -d "$TRY_DIR/copy/.git" ]; then      # in the sandbox too: its files can name the real ones, and git starts programs that its settings name
+    "${BOX[@]}" git --git-dir="$TRY_DIR/copy/.git" config --unset-all core.worktree 2>/dev/null; "${BOX[@]}" git --git-dir="$TRY_DIR/copy/.git" config core.hooksPath /dev/null 2>/dev/null; "${BOX[@]}" git --git-dir="$TRY_DIR/copy/.git" config core.bare false 2>/dev/null
     [ "$(cd "$TRY_DIR/copy" && git rev-parse --absolute-git-dir 2>/dev/null)" -ef "$TRY_DIR/copy/.git" ] || { WHY="its git folder could not be copied"; return 1; }
-    [ -f "$TRY_DIR/copy/.git/index" ] || git -C "$TRY_DIR/copy" reset -q --mixed 2>/dev/null
-    [ ! -s "$TRY_DIR/rest" ] || git -C "$TRY_DIR/copy" ls-files -z -d 2>/dev/null | git -C "$TRY_DIR/copy" update-index -z --skip-worktree --stdin 2>/dev/null      # what was left out is not deleted
-    while IFS= read -r r; do [ -z "$r" ] || { git --git-dir="$TRY_DIR/copy/.git" config --replace-all "remote.$r.url" none:; git --git-dir="$TRY_DIR/copy/.git" config --unset-all "remote.$r.pushurl"; }; done < <(git --git-dir="$TRY_DIR/copy/.git" remote 2>/dev/null)
+    [ -f "$TRY_DIR/copy/.git/index" ] || "${BOX[@]}" git -C "$TRY_DIR/copy" reset -q --mixed 2>/dev/null
+    [ ! -s "$TRY_DIR/rest" ] || "${BOX[@]}" git -C "$TRY_DIR/copy" ls-files -z -d 2>/dev/null | "${BOX[@]}" git -C "$TRY_DIR/copy" update-index -z --skip-worktree --stdin 2>/dev/null      # what was left out is not deleted
+    while IFS= read -r r; do [ -z "$r" ] || { "${BOX[@]}" git --git-dir="$TRY_DIR/copy/.git" config --replace-all "remote.$r.url" none: 2>/dev/null; "${BOX[@]}" git --git-dir="$TRY_DIR/copy/.git" config --unset-all "remote.$r.pushurl" 2>/dev/null; }; done < <("${BOX[@]}" git --git-dir="$TRY_DIR/copy/.git" remote 2>/dev/null)
   fi
   cp -R "$DRAFT" "$TRY_DIR/home/.claude/skills/$NAME" && TRY_CWD="$TRY_DIR/copy"
 }
 # A step runs only in a sandbox. Without one, looking a command through does not hold it: git's own files, a link, PATH or a file that a script reads can lead back to the real project (experiment 323)
 NOBOX="there is no sandbox here, and without one they could reach the real project"
-try_box() {  # BOX = what keeps a step from the network and from every folder but the copy; empty where the system has none, or one that does not start
+try_box() {  # BOX = what keeps a step from the network and from every folder but the copy; empty where the system has none, or one that does not start or does not hold
   BOX=()
   if [ -x /usr/bin/sandbox-exec ]; then BOX=(/usr/bin/sandbox-exec -p "(version 1)(allow default)(deny network*)(deny file-write*)(allow file-write* (subpath \"$TRY_DIR/copy\") (subpath \"$TRY_DIR/home\") (subpath \"$TRY_DIR/tmp\") (subpath \"/dev\"))")
   elif command -v bwrap > /dev/null 2>&1; then BOX=(bwrap --ro-bind / / --dev /dev --proc /proc --bind "$TRY_DIR/copy" "$TRY_DIR/copy" --bind "$TRY_DIR/home" "$TRY_DIR/home" --bind "$TRY_DIR/tmp" "$TRY_DIR/tmp" --unshare-net --die-with-parent); fi
   [ "${#BOX[@]}" = 0 ] || "${BOX[@]}" true > /dev/null 2>&1 || BOX=()
+  # one that starts and holds nothing is none: what it should keep a step from writing is there
+  if [ "${#BOX[@]}" -gt 0 ]; then rm -f "$TRY_DIR/held"; "${BOX[@]}" sh -c ': > "$1"' sh "$TRY_DIR/held" > /dev/null 2>&1; [ ! -e "$TRY_DIR/held" ] || BOX=(); fi
   [ -s "$TRY_DIR/rest" ] || return 0
   # bwrap shows the files that were left out in their place, where nothing can write to them. Without it, or with many of them, a part of the project is missing
   local L=() f with=(); read_lines "$TRY_DIR/rest"
@@ -481,7 +486,7 @@ mode_try_skill() {  # try-skill NAME [--with input=value]... [--next] [--ok] [--
   for (( n = at; n < ${#ST[@]}; n++ )); do
     k="${ST[$n]%%\`*}"
     if [ "$hand" != "$n" ] && [[ $k =~ $verb && ! $k =~ $say && ( -z ${SC[$n]} || ! $k =~ $how ) ]]; then
-      try_save "$n"
+      try_links; try_save "$n"
       echo "Step $((n + 1)) is yours: \"${ST[$n]:0:300}\""
       echo "Do what it changes in files, in this copy only: $TRY_DIR/copy   (nothing, if it changes no file). Then run the same command again with --next."
       return 0
