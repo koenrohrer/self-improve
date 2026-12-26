@@ -40,3 +40,20 @@ jobs:
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45
     steps: *steps
+  time:      # can the measurement of the sync time in "rest" be trusted? The same version on both sides, and one that is slower on purpose
+    strategy:
+      fail-fast: false
+      matrix: {os: [windows-2025, macos-15, ubuntu-24.04], seed: [34421, 34422, 34423]}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    env: {SEED: "${{ matrix.seed }}", N: "24"}
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
+      - run: |
+          git config core.autocrlf false; git config core.eol lf
+          for d in v s; do mkdir $d; git archive "$BASE" plugin | tar -x -C $d; git show HEAD:dev/drafts/worktree-agents/variant.patch | (cd $d && patch -s -p1); done
+          python3 dev/drafts/worktree-second/slow.py s/plugin 17
+      - run: WANT=same NAME="v over v" python3 dev/drafts/worktree-second/sync_even.py v/plugin v/plugin
+      - if: matrix.os != 'macos-15' && !cancelled()      # its bash has no clock for this
+        run: WANT=slower NAME="slow v over v" python3 dev/drafts/worktree-second/sync_even.py v/plugin s/plugin

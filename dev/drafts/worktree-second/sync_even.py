@@ -21,3 +21,5 @@ if __name__ == "__main__":
     a = [Path(x).resolve() for x in sys.argv[1:3]]; sys.argv = sys.argv[:1]; sys.path.insert(0, str(Path(__file__).resolve().parents[2])); import test_sync as ts
     t = time.time(); m, x, wrong = even(ts, *a, int(os.environ["SEED"]), int(os.environ["N"])); assert not wrong, wrong
     print(f"{os.environ.get('NAME', '')} median {m:.3f} of {len(x)} series, {min(x):.2f} to {max(x):.2f}, {time.time() - t:.0f} s", flush=True)
+    want = os.environ.get("WANT")      # "same": within 1.10 either way; "slower": past 1.10
+    if want: good = 1 / 1.10 <= m <= 1.10 if want == "same" else m > 1.10; print("passed" if good else f"NOT PASSED: {want}"); sys.exit(not good)
