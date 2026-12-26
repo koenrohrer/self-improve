@@ -1,42 +1,29 @@
 name: the review on row 115      # not for main
-on:
-  push:
-    branches: ["koen/project-thread-qgrafo"]
-    paths: [".github/workflows/look.yml"]
+on: {push: {branches: ["koen/project-thread-qgrafo"], paths: [".github/workflows/look.yml"]}}
 permissions: {contents: read}
+env: {PYTHONUTF8: "1"}
 jobs:
   review:
-    strategy:
-      fail-fast: false
-      matrix:
-        on: [{os: ubuntu-24.04, sh: bash}, {os: macos-15, sh: bash}, {os: windows-2025, sh: bash}, {os: windows-2025, sh: "5.1"}, {os: windows-2025, sh: "7"}]
-        part: [repairs, guard, notes]      # guard, notes and a text comparison run on koen/project-thread-qgrafo (51976826614)
-        exclude: [{on: {sh: "5.1"}, part: page}, {on: {sh: "7"}, part: page}]
-    name: ${{ matrix.on.os }} ${{ matrix.on.sh }} ${{ matrix.part }}
-    runs-on: ${{ matrix.on.os }}
+    strategy: {fail-fast: false, matrix: {part: [repairs, guard, notes], where: [{os: ubuntu-24.04, sh: bash}, {os: macos-15, sh: bash}, {os: windows-2025, sh: bash}, {os: windows-2025, sh: "5.1"}, {os: windows-2025, sh: "7"}]}}
+    runs-on: ${{ matrix.where.os }}
     timeout-minutes: 40
     defaults: {run: {shell: bash}}
-    env: {PYTHONUTF8: "1", SHELL_ONLY: "${{ matrix.on.sh }}", PART: "${{ matrix.part }}"}
+    env: {SHELL_ONLY: "${{ matrix.where.sh }}", SEED: "1"}
     steps:
       - uses: actions/checkout@v5
         with: {fetch-depth: 0}
-      - run: |      # o the released 0.2.138, v the joined version this branch stands on
-          git config core.autocrlf false; git config core.eol lf
-          mkdir o v
-          git archive -o o.tar 881a7759 plugin
-          git archive -o v.tar HEAD plugin
-          tar -xf o.tar -C o
-          tar -xf v.tar -C v
-          test -f o/plugin/hooks/si.sh -a -f v/plugin/hooks/si.sh
-          set -- $PART
-          SEED=${2:-1} ${{ matrix.on.os == 'windows-2025' && 'python' || 'python3' }} -B dev/drafts/review-139/probe.py $1 o/plugin v/plugin
+      - run: |
+          git config core.autocrlf false; git config core.eol lf; mkdir o v
+          git archive -o o.tar 881a7759 plugin; git archive -o v.tar HEAD plugin; tar -xf o.tar -C o; tar -xf v.tar -C v
+          ${{ matrix.where.os == 'windows-2025' && 'python' || 'python3' }} -B dev/drafts/review-139/probe.py ${{ matrix.part }} o/plugin v/plugin
   without:      # which of the new checks fail when only the plugin is the join's
-    strategy: {fail-fast: false, matrix: {on: [{os: macos-15, py: python3}, {os: windows-2025, py: python}], part: [test_secret_guard.py, test_config_dir.py, test_config_dir.py --powershell 5.1, test_config_dir.py --powershell 7], exclude: [{on: {os: macos-15}, part: test_config_dir.py --powershell 5.1}, {on: {os: macos-15}, part: test_config_dir.py --powershell 7}]}}
-    runs-on: ${{ matrix.on.os }}
+    strategy: {fail-fast: false, matrix: {include: [{os: macos-15, part: test_secret_guard.py}, {os: macos-15, part: test_config_dir.py}, {os: windows-2025, part: test_secret_guard.py}, {os: windows-2025, part: test_config_dir.py}, {os: windows-2025, part: test_config_dir.py --powershell 5.1}, {os: windows-2025, part: test_config_dir.py --powershell 7}]}}
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 40
-    env: {PYTHONUTF8: "1"}
     defaults: {run: {shell: bash}}
     steps:
       - uses: actions/checkout@v5
         with: {fetch-depth: 0}
-      - run: 'git checkout -q a16e4c1203eba3195a978309896d4441dd78ac57 -- plugin; ${{ matrix.on.py }} dev/${{ matrix.part }} || true'
+      - run: |
+          git checkout -q a16e4c1203eba3195a978309896d4441dd78ac57 -- plugin
+          ${{ matrix.os == 'windows-2025' && 'python' || 'python3' }} dev/${{ matrix.part }} || true
