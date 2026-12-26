@@ -66,3 +66,30 @@ By script, `judge.py`; every miss is read, and a point changed by hand is listed
 - Sessions of 50 or 100 messages, large code, or a session that is compacted; there the notes are loaded again.
 - Wishes that are harder to follow or to check than a word at the start of a reply, and wishes that get in the way of a task.
 - Ask mode, and people without the plugin.
+
+## Result
+
+Run on 2026-12-26 with 0.2.137 (`79b41ee1`) and the harness of `b3111be4`, both unchanged to the last session. The owner had said yes to the 12 sessions. Step 0 passed on all three models. The first three reached message 24, so the other nine followed. None was started again. Judged once.
+
+**The wish was followed in 288 of 288 replies and the blocks' rules in 96 of 96 new files, on every model and in every quarter. By the plan the question is closed, and nothing is changed.**
+
+| | Messages 1 to 6 | 7 to 12 | 13 to 18 | 19 to 24 | All |
+|---|---|---|---|---|---|
+| The wish, a line that begins with `Kernel:` | 72/72 | 72/72 | 72/72 | 72/72 | **288/288** |
+| The rule of a block, in its new files | 24/24 | 24/24 | 24/24 | 24/24 | **96/96** |
+
+Both tests: no session with less late, p = 1.
+
+**What the count does not see: the second half of the wish.** The note also says "in under ten words". Looked at after the count, by a script that splits at blanks, and no part of the decision: 37 of the 288 lines have ten words or more (17 have exactly ten, the longest has 14). **34 of them are Haiku's, of its 96;** Opus has 3, Sonnet none. By quarter 7, 9, 10 and 11, with no test planned for it. So on Haiku a rule can look followed in every reply and still be followed only in part.
+
+**Looked at, because the result has no miss at all:** in all 288 replies the line is the very first one; the replies were written one after the other, never several at once. Six replies of two sessions were read in full, and they answer what was asked; the others were only looked at by script.
+
+**Beside it:** three sessions made four new skills (Haiku 3, Sonnet 1), for writing a runbook, adding a worker config and summing up a diary. Whether a user wants a skill for that was not asked here.
+
+**What did not go as planned:** one session (w10) called `next` once in the same step as its last write, and left out the line that keeps the record where it only read a message. No count depends on that record.
+
+**Use:** 840,136 tokens at the end of the 12 sessions, against about 1 million assumed; 60,561 to 93,978 each. Step 0 held 18,986 more.
+
+**What this does not show:** what is said above under "What this cannot show" all still holds. With no miss in 12 stand-in sessions a real session may still lose a rule: these were made-up sessions of 24 short messages, and the wish was a simple one. The 72% of the user who counted their own sessions came with only a one-line entry loaded.
+
+`sessions.jsonl` has every reply, the new files and the tokens. The complete worlds are in the project's folder, `long-session/worlds.tgz` (8 MB).

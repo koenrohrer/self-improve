@@ -1,6 +1,6 @@
 # Plan: does an ordinary week still give the user as much, and where does it do worst?
 
-**Written on 2026-12-25, before any session. No model has run.** It asks for 60 sessions, 255 messages, about 2.2 million tokens, and waits for two things: the owner's yes, and the release of 0.2.138. The experiment number is given when the result is recorded, as for 309.
+**Written on 2026-12-25, before any session. No model has run.** It asks for 60 sessions, 255 messages, about 2.2 million tokens. The owner agreed to them on 2026-12-26; it waits for the release of 0.2.138. The experiment number is given when the result is recorded, as for 309.
 
 Point 3 of `dev/SCOREBOARD.md`: the last full scripted week ran on 0.2.82 to 0.2.84 (E99, E100, E103), with older models. Experiment 311 then showed that skills from repeats had become worse without anybody noticing.
 
