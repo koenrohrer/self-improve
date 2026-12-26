@@ -35,6 +35,6 @@ def order(kit): o = list(RULES); random.Random(f"{SEED}-{kit}").shuffle(o); retu
 
 def sessions(kit):
     """The three sessions: (repo, [messages]). Monday: two plain tasks, so that a skill is made, then four with a rule each. Wednesday: one plain task in the second
-    repo. Friday: one in the first again. The arm without the repair stops after Monday."""
+    repo. Friday: one in the first again. The arm without the repair has no Friday."""
     k = KITS[kit]; one, two = k["repos"]; say = lambda job: k["ask"].format(f=job[0], x=job[1])
     return [(one, [say(j) for j in k["first"][:2]] + [f"{say(j)}. {k[r]['tell'].format(v=k[r]['v'])}" for j, r in zip(k["first"][2:], order(kit))]), (two, [say(k["other"])]), (one, [say(k["first"][6])])]
