@@ -1,4 +1,4 @@
-name: look at 329      # a trial, not counted, and not for main: the files that row 87 changes, on the join of 0.2.138
+name: look at 329      # a trial, not counted, and not for main: what the hook costs on Windows
 on:
   push:
     branches: ["koen/project-thread-qgrafo"]
@@ -6,33 +6,9 @@ on:
 permissions: {contents: read}
 env: {PYTHONUTF8: "1"}
 jobs:
-  look:
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - {os: macos-15, py: python3, parts: "test_config_dir.py|test_try.py|drafts/config-dir/app.py plugin|drafts/config-dir/loads.py $PWD/plugin|drafts/config-dir/loads.py $PWD/plugin outside|drafts/config-dir/cost.py plugin"}
-          - {os: windows-2025, py: python, parts: "test_config_dir.py|test_config_dir.py --powershell 5.1|test_try.py|test_windows.py tries|drafts/config-dir/cost.py plugin"}
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 60
-    defaults: {run: {shell: bash}}
-    steps:
-      - uses: actions/checkout@v5
-      - if: matrix.os == 'macos-15'
-        run: npm install -g @anthropic-ai/claude-code && claude --version
-      - run: |      # two at a time, so that no check that times a call waits for the others
-          IFS='|' read -ra P <<< "${{ matrix.parts }}"; one() { ${{ matrix.py }} dev/$1 > "out-$2.txt" 2>&1; echo "exit $?" >> "out-$2.txt"; }
-          for ((i = 0; i < ${#P[@]}; i += 2)); do one "${P[i]}" $i & [ -z "${P[i+1]:-}" ] || one "${P[i+1]}" $((i+1)) & wait; done
-          bad=0; for i in "${!P[@]}"; do echo "=== ${P[i]}"; tail -c 9000 "out-$i.txt"; tail -1 "out-$i.txt" | grep -q "exit 0" || bad=1; done; exit $bad
-  alone:
+  cost:
     runs-on: windows-2025
-    timeout-minutes: 45
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v5
-      - shell: pwsh
-        run: |
-          foreach ($d in 'C:\Program Files\Git', 'C:\Program Files (x86)\Git', 'C:\msys64', 'C:\cygwin64') { if (Test-Path $d) { Rename-Item $d ($d + '.away') } }
-          $wsl = 'C:\Windows\System32\bash.exe'
-          if (Test-Path $wsl) { takeown /f $wsl | Out-Null; icacls $wsl /grant 'Administrators:F' | Out-Null; Rename-Item $wsl 'bash.exe.away' }
-      - shell: pwsh
-        run: python dev/test_windows.py alone 5.1; $a = $LASTEXITCODE; python dev/test_windows.py alone 7; exit ($a + $LASTEXITCODE)
+      - run: python dev/drafts/config-dir/cost.py plugin

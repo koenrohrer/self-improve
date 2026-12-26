@@ -19,6 +19,9 @@ folder, and since 0.2.132 the note command in ask mode did not find the record o
 ## Seen before the plan (looks, not counted; Linux, Claude Code 2.1.358, a stand-in for the model)
 
 - After the move onto ae5c1a09, the join with 323 (af2d719b differs from it under `plugin/` in one line of a text for the notes page only), on Linux: `test_config_dir.py` 100 of 100, `app.py` 24 of 24, `loads.py` 4 of 4, `test_si.py` 1,552 of 1,552, `test_try.py` 210 of 210 and every other test file. The plugin of ffead965, without the change, fails 8, 9 and 8 checks for the save, the guard and the no in ask mode.
+- The same on GitHub's machines (run 51883581536, on af2d719b). Mac, Claude Code 2.1.358: `test_config_dir.py` 100 of 100, `test_try.py` 215 of 215, `app.py` 24 of 24, `loads.py` 4 of 4 inside and outside the home folder; `cost.py`
+  6.6 ms with the variable unset, 6.8 for an empty shell, 22.3 with it set. Windows: `test_config_dir.py` 86 of 86 and in PowerShell 5.1 76 of 76, `test_try.py` 205 of 205, `test_windows.py tries` 169 of 169, and `alone` 567 of 567 in both
+  PowerShells. `cost.py` found the wrong bash there and measured nothing; it names Git's now (@COST@).
 - After the first move, onto fa59ff3c, on Linux: `test_config_dir.py` 100 of 100, `app.py` 24 of 24, the note found by `loads.py` everywhere, `cost.py` 0.0 ms, `test_si.py` 1,552 of 1,552 and every other test file. What follows was seen before the move.
 - `dev/test_config_dir.py`: 99 of 99 with the change, 29 of 99 with the join ffead965.
 - `loads.py`: the saved note reaches the model in the main session and in a subagent, with the variable and without. Without the change it does not when the variable is set.
