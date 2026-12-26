@@ -91,7 +91,7 @@ mode_team_news() {  # team-news SESSION, started by the prompt hook: the update 
 
 team_news() {  # team_news COMMIT SINCE: the lines that changed from COMMIT to HEAD_AT
   [ "$1" != "$HEAD_AT" ] || return 0
-  local line name="" body="" head=1 out="" rest="" n=0 seen=/
+  local line name="" body="" head=1 out="" rest="" n=0
   while IFS= read -r line; do
     line="${line%$'\r'}"
     case "$line" in
@@ -107,9 +107,6 @@ team_news() {  # team_news COMMIT SINCE: the lines that changed from COMMIT to H
     case "$line" in -*) body+="  was: $PLAIN"$'\n' ;; +*) body+="  now: $PLAIN"$'\n' ;; *) continue ;; esac
   done < <(team_git diff --no-ext-diff --no-textconv --no-color --no-renames -U0 --src-prefix=a/ --dst-prefix=b/ "$1" "$HEAD_AT" -- ':(glob)*.md' 2>/dev/null | head -c 40000)
   team_file
-  while IFS= read -r line; do                                    # what lies behind the part that was read: named at least
-    team_plain "$line"; [[ -z $PLAIN || $seen == *"/$PLAIN/"* ]] || team_paper "$PLAIN" || rest+="${rest:+, }$PLAIN"
-  done < <(team_git diff --no-ext-diff --no-renames --name-only "$1" "$HEAD_AT" -- ':(glob)*.md' 2>/dev/null | head -c 4000)
   [ -n "$out$rest" ] || return 0
   printf '\n%s\n' "self-improve: the team has changed its shared notes $2. They were brought up to date from their remote, as the user asked for. \"was\" no longer holds, \"now\" holds, as the company notes do. What stands behind \"was:\" or \"now:\" $TEAM_WORDS End your next reply with one line that says what the team changed."
   [ -n "$out" ] && printf '\n%s' "$out"
@@ -117,7 +114,7 @@ team_news() {  # team_news COMMIT SINCE: the lines that changed from COMMIT to H
   return 0
 }
 team_file() {  # one file of the change is read: shown when it fits, else named (uses the variables of team_news)
-  name="${name%$'\t'}"; seen+="$name/"
+  name="${name%$'\t'}"
   [ -n "$body" ] && [ -n "$name" ] && ! team_paper "$name" || return 0
   if [ $((n + ${#body})) -le 3000 ]; then out+="[$name]"$'\n'"$body"; n=$((n + ${#body})); else rest+="${rest:+, }$name"; fi
 }

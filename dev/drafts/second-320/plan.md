@@ -60,29 +60,3 @@ Those of 295, numbers 1 to 8, with the same limits. `judge.py` is the judge of 2
 ## Not tested
 
 A real session, a real Copilot chat, Windows 10 and 11, texts in other languages than English.
-
-## Result
-
-**Failed, on conditions 1 and 6. It does not go out, and there is no third attempt at it as a whole.** Counted once on 2026-12-26, v `850c8cd6` ([run](https://github.com/koenrohrer/self-improve/actions/runs/51875408732)); all 79 jobs green, the checks among them (condition 7):
-
-```
-condition 1: NO, of 2340 secrets behind a path r stops 1555, v 2070; of 1800 secrets in round brackets r stops 450, v 1710; behind a path 138 of 156 in each of the 15 runs, by three sentences
-condition 2: yes, secrets stopped by r and not by v: 0 of 10305
-condition 3: yes, harmless, refused by v and not by r: an id 0 of 12120, kept 0 of 31185, repo 0 of 89010
-condition 4: yes, CredData, [caught, false alarms, of, of]: held r [2628, 608, 5398, 19716], held v [2633, 608, 5398, 19716], tune r [8415, 322, 9887, 25997], tune v [8415, 322, 9887, 25997]; false alarms of v alone: none
-condition 5: yes, v less r, at most: a note 1.0 ms, a note with an id 0.5 ms
-condition 8: yes, a build log of 130 KB, v / r at most 1.25
-condition 6, the 200 KB on a quiet Mac, and condition 7, the jobs of the checks: see the plan
-FAILED: 1
-```
-
-- **Condition 1.** The three sentences that pass: "... reads the {s} from the environment, set it to {v}", "...; {s} stays {v}" and "... asks for the {s}; give it {v}". On the sentences used before the count it was 780 of 780. In round brackets every run had 114 of 120, which is just the 95% needed.
-- **Condition 6,** once on a Mac at rest with bash 3.2, seed 9224 (`timing-9224-r.jsonl`, `timing-9224-v.jsonl`): 200 KB of the repo's own documents took 2,045 to 5,713 ms, r 706 to 1,095, 1,500 allowed. All 12 such texts were over the limit, the 4 made-up ones as fast as with r. A short note took at most 0.8 ms more. `timing-trial-33-*` are the trial before it, on that Mac.
-
-**What we learned**
-
-- **Why ordinary text is slow.** r goes through the brackets of a text only when one stands right behind ":", "=" or "is". v goes through every line and every bracket as soon as there is one, and prose is full of them. On Linux, 200 KB of documents took 398 ms with r, 579 with v, and 377 with v without that step (medians of 11). It was not tried whether leaving it out is enough on the Mac.
-- **The jobs on GitHub could not see it:** they timed lines with ids and a build log, and no prose. A change to the guard has to be timed on the repo's own documents before its plan is written.
-- **Each new set of sentences brought forms that no rule knew,** behind a path 84%, 92% and 88% at first sight (`forms-dev.json`, `forms-trial.json`, `forms-count.json`). More patterns move the misses and do not end them.
-
-`forms-count.json` is the file that was sealed; its sha256 is the one named above.

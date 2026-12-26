@@ -56,26 +56,12 @@ note_secret() {  # note_secret TEXT -> true when the secret guard would refuse i
   return 0
 }
 unproven() { note_secret "$1" || [ $? = 2 ]; }      # for what is only shown: a secret, or the guard did not answer
-has_text() {  # has_text FILE: more in it than blanks and <!-- comments -->? Claude Code passes over a CLAUDE.md without, as if it were not there. A file that cannot be read counts as one with text
-  local l in=""
-  [ -r "$1" ] || return 0
-  while IFS= read -r l || [ -n "$l" ]; do
-    while :; do
-      if [ -n "$in" ]; then [[ $l == *'-->'* ]] || break; l="${l#*-->}"; in=""; fi
-      [[ $l == *[![:space:]]* ]] || break
-      l="${l#"${l%%[![:space:]]*}"}"; [[ $l == '<!--'* ]] || return 0
-      l="${l#<!--}"; in=1
-    done
-  done < "$1"
-  [ -n "$in" ]      # a comment without an end is text
-}
-
 agents_md() {  # agents_md DIR, before the first CLAUDE.local.md there: with one, Claude Code no longer loads AGENTS.md by itself. AG = the lines that load it again, ABOVE = one in a folder further up
   local d="$1" s re='"instructionFiles"[[:space:]]*:[[:space:]]*"([^"]*)"'
   AG=(); ABOVE=""
   while :; do
     for s in CLAUDE.md .claude/CLAUDE.md CLAUDE.local.md; do      # one of these: it was not loaded before either. ~/.claude/CLAUDE.md does not count
-      [ -f "$d/$s" ] && ! [ "$d/$s" -ef "$D/CLAUDE.md" ] && has_text "$d/$s" && { AG=(); ABOVE=""; return 0; }
+      [ -f "$d/$s" ] && ! [ "$d/$s" -ef "$D/CLAUDE.md" ] && { AG=(); ABOVE=""; return 0; }
     done
     for s in AGENTS.md .claude/AGENTS.md; do
       [ -f "$d/$s" ] || continue
@@ -161,7 +147,7 @@ mode_note() {
   fi
 
   # the file
-  local f shown name topic=""
+  local f shown name title topic=""
   shopt -s nocasematch
   if [[ $where == repo ]]; then
     shopt -u nocasematch
@@ -254,17 +240,6 @@ mode_note() {
       fi
     fi
   fi
-  # --replace with words that another line of the file has already, as after a save: that line stays and the old one goes. Not where a told line would leave only a found one, nor for an edit on the notes page
-  local twin=""
-  if [ -n "$replace" ] && [ "$from" != "the notes page" ]; then
-    shopt -s nocasematch
-    for (( i = 0; i < ${#cur[@]}; i++ )); do
-      [ "$i" != "$k" ] && is_fact "${cur[$i]}" || continue
-      fact_text "${cur[$i]}"; [[ $FT == "${facts[0]}" ]] && { own_line "${cur[$i]}" || ! own_line "${cur[$k]}"; } && twin="$FT"
-    done
-    shopt -u nocasematch
-    [ -n "$twin" ] && { remove="$replace"; RNEW=(); [ -z "$with" ] || [ -z "$topic" ] || related_add "${name%.md}" "$with" "$twin"; }      # layer_notes keeps the words with the line that stays
-  fi
   if [ -n "$remove" ]; then
     W=()
     for (( i = 0; i < ${#cur[@]}; i++ )); do [ "$i" = "$k" ] || W+=("${cur[$i]}"); done
@@ -272,14 +247,14 @@ mode_note() {
     n="$NP_N"; HNEW=(); hist_load; HMAX=$((HMAX + 1)); old_line "${cur[$k]}"; hist_add remove "$k" 0 "${topic:-$f}" "$OLD" ""; hist_save
     printf '%s\n' "- $T $name: removed \"$OLD\"" >> "$LOG" 2>/dev/null
     fact_text "$OLD"
-    echo "Removed: $FT -> $shown$([ "$n" = 0 ] && [ ! -e "$f" ] && echo ' (the file held nothing else and is gone)')${twin:+ (this one stays: $twin)}"
+    echo "Removed: $FT -> $shown$([ "$n" = 0 ] && [ "$shown" != CLAUDE.local.md ] && echo ' (the file held nothing else and is gone)')"
     layer_notes; track_write "$dir" tidy "" ""; note_unlock; return 0
   fi
   if [ ! -f "$f" ] && [ "$shown" != CLAUDE.local.md ]; then
     note_head "$name"; cur=("${HEADING[@]}")
   fi
-  local AG=() ABOVE="" tree=""
-  if [ ! -e "$f" ] && [ "$shown" = CLAUDE.local.md ]; then main_root "${f%/*}"; [ "$R" = "${f%/*}" ] || tree="$R"; agents_md "${f%/*}"; [ "${#AG[@]}" -gt 0 ] && cur=("${AG[@]}" ""); fi
+  local AG=() ABOVE=""
+  if [ ! -e "$f" ] && [ "$shown" = CLAUDE.local.md ]; then agents_md "${f%/*}"; [ "${#AG[@]}" -gt 0 ] && cur=("${AG[@]}" ""); fi
   W=("${cur[@]}"); HNEW=(); hist_load; HMAX=$((HMAX + 1)); RNEW=()
   [ -n "$topic" ] || with=""      # a repo's own notes are always loaded there
   for line in "${new[@]}"; do
@@ -323,7 +298,6 @@ mode_note() {
   for line in "${said[@]}"; do echo "$line"; done
   [ "${#AG[@]}" -gt 0 ] && echo "Say so in half a sentence: CLAUDE.local.md is new, and with one Claude Code no longer loads this repo's AGENTS.md by itself. Its first line, ${AG[*]}, loads it as before."
   [ -n "$ABOVE" ] && echo "Say so in one sentence: this repo now has a CLAUDE.local.md, and with one Claude Code no longer loads $ABOVE here. In /config, Project instructions: claude-md-and-agents-md loads both."
-  [ -n "$tree" ] && echo "Say so in one sentence: this note is kept in this worktree and goes when the worktree is removed; a repo note saved in $tree itself stays."
   [ -n "$otherwise" ] && echo "$otherwise"
   for mv in "${MOVED_OUT[@]}"; do
     echo "Moved: $mv.md -> ~/.claude/self-improve/notes/$mv.md. The notes that load in every session passed $LAYER_BUDGET characters, so this topic is now read only when a task is about it. Say so in one line of your reply and give this place, not the old one: a \`Saved:\` line printed earlier for $mv.md shows the old place, so where your reply repeats such a line, write it with the new place. A line \`pin: $mv\` in the settings keeps a topic loaded."

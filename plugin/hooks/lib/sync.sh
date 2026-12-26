@@ -88,7 +88,7 @@ sync_topic() {  # sync_topic FILE -> TP: the topic it holds; <topic>-notes.md st
   [[ $first == *"$MARK"* ]] || TP="${TP%-notes}"
 }
 sync_files() {  # -> LT, LF: the topics here and their files; SKIP: topics that are left alone in this run; STAY: how many lines and which files are not shared
-  local f first i
+  local f first other=0
   LT=(); LF=(); SKIP=" "; STAY=""
   for f in "$COLD"/*.md; do [ -f "$f" ] && [ -f "$RULES/${f##*/}" ] && { layer_notes; break; }; done      # a topic in both places becomes one file first
   for f in "$RULES"/*.md "$COLD"/*.md; do
@@ -96,12 +96,7 @@ sync_files() {  # -> LT, LF: the topics here and their files; SKIP: topics that 
     sync_topic "$f"
     [ -r "$f" ] || { SKIP+="$TP "; continue; }
     first=""; IFS= read -r first < "$f" || true
-    if [[ $first != *"$MARK"* ]]; then                          # a note this computer shares stands in it: the first line got lost, by an editor say, and that is no removal
-      sync_range "$TP" || continue
-      first=$'\n'"$(<"$f")"$'\n'; first="${first//$'\r'/}"
-      for (( i = A; i < B; i++ )); do [ "${EVIS[$i]}" = 1 ] && [[ $first == *$'\n'"${ETXT[$i]}"$'\n'* ]] && { SKIP+="$TP "; break; }; done
-      continue
-    fi
+    [[ $first == *"$MARK"* ]] || continue
     if ! sync_name "$TP"; then STAY+="${STAY:+, }${f##*/}"; SKIP+="$(printf %s "$TP" | LC_ALL=C tr A-Z a-z) "      # Portkey.md is portkey.md to most Macs and to Windows: a topic whose file got a capital is not removed elsewhere
     elif [[ " ${LT[*]} " == *" $TP "* ]]; then SKIP+="$TP "
     else LT+=("$TP"); LF+=("$f"); fi
@@ -441,7 +436,7 @@ sync_told() {  # what this run says: printed, kept for `sync status`, and what t
   [ "$BAD" = 0 ] || out+=("$BAD lines in the folder are not in the form this command writes, and were left out.")
   [ -z "$STAY" ] || out+=("Not shared because of the file's name: $STAY. A topic's name is at most 60 lower-case letters, digits and dashes.")
   [ "${ODD:-0}" = 0 ] || out+=("$ODD notes here are not shared: they are longer than 4,000 characters, hold signs that cannot be seen, or name a file with @ that Claude Code would load.")
-  [ -z "${SKIP// /}" ] || out+=("Left alone, because two files hold the topic, or a file could not be read or does not begin with the line <!-- $MARK --> any more:$SKIP")
+  [ -z "${SKIP// /}" ] || out+=("Left alone, because two files hold the topic or a file could not be used:$SKIP")
   for line in "${CF[@]}"; do out+=("Conflict, both kept: $line"); done
   printf '%s\n' "${out[@]}" > "$SY/last"; printf '%s\n' "${out[@]}"
   # for the next session: a conflict, and a fault the user has to mend. A remote that does not answer only after a week without a sync
@@ -487,7 +482,6 @@ mode_sync() {  # sync on|off|status|now|keep|auto
       sync_folder "$p" new || { echo "Not changed: $PROBLEM"; return 1; }
       norm "$(cd "$D" 2>/dev/null && pwd -P)"; rc="$N"; norm "$(cd "$FOLDER" 2>/dev/null && pwd -P)"
       [[ -n $rc && $N/ == "$rc"/* ]] && { echo "Not changed: that folder is Claude's own. Name one that your other computers have too."; return 1; }
-      rc=""
       sync_lock 100 || { echo "Not changed: another sync is running. Try again."; return 1; }
       if [ -n "$URL" ]; then
         sync_public; rc=$?

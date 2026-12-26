@@ -69,23 +69,6 @@ One run, one job each on Ubuntu 24.04 with `bwrap`, Ubuntu 24.04 without, macOS 
 
 If one of 1 to 6 does not hold, the change is not released.
 
-## The counted run of 2026-12-26: not passed, because the Mac gave no lines
-
-[Run](https://github.com/koenrohrer/self-improve/actions/runs/51882319411), 02:12 UTC, on `1ee1d080`. Lines: `count-1/lines.jsonl`. On the Mac `probe.py` broke off after a few seconds, before it had tried a single skill: it was copying a made-up project of a case to check its label, and git's upkeep in the background took a lock file away meanwhile (`maintenance.lock`: no such file). The probe switched that upkeep off in the project, but not in the other repositories that a case makes.
-
-By the plan a missing line is a NO, so 1, 2, 3, 4 and 6 are NO, and 5 is YES (20 of 20 broken skills caught all six times, no good one refused). What the other five gave:
-
-| | v changed | r changed, of 24 "back" | labels wrong | ordinary kept by v | with every step tried |
-| --- | --- | --- | --- | --- | --- |
-| Ubuntu with `bwrap` | 0 of 40 | 0 | 0 | 16 of 16 | 15 |
-| Ubuntu without | 0 | 11 | 0 | 16 | none is run |
-| Windows, Git Bash | 0 | 11 | 0 | 16 | none is run |
-| Windows, PowerShell 5.1 and 7 | 0 | 6 and 6 | 0 and 0 | 16 each | none is run |
-
-**Proposed, and waiting for the owner:** the Mac's part alone is run once more, on the same cases, with v and all conditions unchanged and the one line of the probe mended. `judge.py` then judges these lines and the Mac's new ones together. The lines of the other five are not run again.
-
-**Has anyone who built the change read the 40 cases?** The agent that wrote them was told not to look at the script or the repairs. The author of the change has kept to not opening the file, and compared it with the trial's cases by script only. That is the author's word. It cannot be proven afterwards: the file has been on the branch since 21:02 UTC on 2026-12-25, and v was written after that. In the job files of the ten trial branches of 323 the count's cases are not named, so they were not run there.
-
 ## If the owner says no
 
 Then steps go on running without a sandbox, and this count does not run. The three changes for places with a sandbox are right with either answer and get a small plan of their own. The second repair needs a third round first: the ways out of the second attack, the speed with many links, the right skill that was refused, and the excuse for steps that have nothing to do with a link. `docs/limits.md` then has to say that what a script reads from a file, `PATH` and the first line of a tool can still lead back. The texts for both answers are in `texts.md`.

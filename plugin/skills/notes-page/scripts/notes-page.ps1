@@ -25,7 +25,7 @@ try {
   $settingsFile = Join-Path $stateDir 'settings.md'
   if (Test-Path -LiteralPath $settingsFile -PathType Leaf) {
     foreach ($line in [System.IO.File]::ReadAllLines($settingsFile)) {
-      if ($line -match '^\s*-?\s*cap\s*:\s*(\d{1,4})\s*$' -and [int]$Matches[1] -ge 5) { $cap = [int]$Matches[1] }
+      if ($line -match '^\s*cap\s*:\s*(\d{1,4})\s*$' -and [int]$Matches[1] -ge 5) { $cap = [int]$Matches[1] }
       if ($line -match '^\s*-?\s*mode\s*:\s*(\S+)') { $mode = $Matches[1] }
       if ($line -match '^\s*-?\s*digest\s*:\s*(\S+)') { $digest = $Matches[1] }
     }
@@ -49,9 +49,8 @@ try {
   $template = Join-Path $PSScriptRoot 'notes-page.template.html'
 
   $files = @()
-  foreach ($folder in $rulesDir, (Join-Path $stateDir 'notes')) {      # the second one holds the topics that are not always loaded
-    if (-not (Test-Path -LiteralPath $folder -PathType Container)) { continue }
-    foreach ($f in (Get-ChildItem -LiteralPath $folder -Filter '*.md' -File | Sort-Object Name)) {
+  if (Test-Path -LiteralPath $rulesDir -PathType Container) {
+    foreach ($f in (Get-ChildItem -LiteralPath $rulesDir -Filter '*.md' -File | Sort-Object Name)) {
       try {
         $lines = [System.IO.File]::ReadAllLines($f.FullName)
         if ($lines.Length -eq 0) { continue }

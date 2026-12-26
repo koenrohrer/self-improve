@@ -9,7 +9,7 @@ mode_tool_failed() {
   read_input
   [[ $INPUT == *'"agent_id"'* ]] && return 0                      # inside a subagent: its turn is not the user's
   [[ $INPUT =~ \"is_interrupt\"[[:space:]]*:[[:space:]]*true ]] && return 0
-  local sid err f said=""
+  local sid err f n=0
   jfield session_id; clean_id "$V"; sid="$ID"
   [ -n "$sid" ] || return 0
   jfield error; err="$V"
@@ -17,9 +17,10 @@ mode_tool_failed() {
   [[ -z $err || $err =~ ^Exit\ code\ [0-9]+(\\n|[[:space:]])*$ ]] && return 0
   f="$SI/fails/$sid"
   [ -d "$SI/fails" ] || mkdir -p "$SI/fails" 2>/dev/null
-  [ -s "$f" ] && said=1
-  printf '1\n' > "$f" 2>/dev/null                                 # each time: its date is compared with the change log's
-  [ -z "$said" ] || return 0                                      # once per turn
+  [ -s "$f" ] && { IFS= read -r n < "$f" || true; }
+  [[ $n =~ ^[0-9]+$ ]] || n=0
+  n=$((n + 1)); printf '%s\n' "$n" > "$f" 2>/dev/null
+  [ "$n" = 1 ] || return 0                                        # once per turn
   paused "$sid" && return 0
   hook_dir; repo_off "$DIR" && return 0
   load_settings; setting found_nudge on; [ "$V" = off ] && return 0
@@ -44,7 +45,11 @@ follow_model() {
   [[ $buf == *'"model":"'* ]] || return 0
   name="${buf##*\"model\":\"}"; name="${name%%\"*}"
   [ -n "$name" ] && [[ $name != \<* ]] || return 0
-  small_model "$ID" "$name"
+  shopt -s nocasematch
+  if [[ $name == *haiku* ]]; then mkdir -p "$SI/sessions" 2>/dev/null && : > "$SI/sessions/$ID.small" 2>/dev/null
+  else rm -f "$SI/sessions/$ID.small" 2>/dev/null; fi
+  shopt -u nocasematch
+  return 0
 }
 mode_page_refresh() {
   read_input
@@ -53,14 +58,11 @@ mode_page_refresh() {
   hook_dir
   # what came up in this turn goes into the track record now, before a file can be renamed or edited by hand
   # and what the plugin keeps of a note besides its file (words, records, told lines) follows a note that was changed by hand: it may have held a secret
-  local tidy=() all="" ends=1 W L
-  ( track_keys "$DIR" ) && all=1                         # for the next request; not when a note is saved, where others wait for the lock
-  [ -f "$SI/track.tsv" ] && newer "$HIST" "$SI/track.tsv" && all=1
-  [ -z "$all" ] && ! repo_moved "$DIR" || tidy=(tidy "" "")
+  local tidy=() W L
+  ( track_keys "$DIR" ) && tidy=(tidy "" "")             # for the next request; not when a note is saved, where others wait for the lock
+  [ -f "$SI/track.tsv" ] && newer "$HIST" "$SI/track.tsv" && tidy=(tidy "" "")
   if [ -s "$SI/track.new" ] || [ "${#tidy[@]}" -gt 0 ]; then
-    today
-    if note_lock 5; then [ -z "$all" ] || { [ ! -d "$COLD" ] || write_index; related_notes; }; track_write "$DIR" "${tidy[@]}"; note_unlock
-    elif [ -n "$all" ]; then keys_old; fi                  # another session is writing: the next turn does this
+    today; note_lock 5 && { [ "${#tidy[@]}" = 0 ] || { [ ! -d "$COLD" ] || write_index; related_notes; }; track_write "$DIR" "${tidy[@]}"; note_unlock; }
   fi
   told_follow
   refresh_page "$DIR"
@@ -70,15 +72,21 @@ mode_page_refresh() {
   jfield session_id; clean_id "$V"
   [ -n "$ID" ] && [ -n "$msg" ] || return 0
   [[ $msg == *"Saved:"* || $msg == *"Proposed:"* || $msg == *"Not saved:"* ]] && return 0
-  local said=""
   shopt -s nocasematch
-  if [[ $msg =~ $GOTCHA ]]; then said=1
-  elif [[ $msg =~ $ACK ]] && [ "${#msg}" -le 600 ]; then said=2; fi      # "Got it." and nothing else: the user told Claude something and it was not saved
+  if [[ $msg =~ $GOTCHA ]]; then
+    shopt -u nocasematch
+    paused "$ID" && return 0
+    load_settings; repo_off "$DIR" && return 0
+    [ -d "$SI/fails" ] || mkdir -p "$SI/fails" 2>/dev/null
+    printf '1\n' > "$SI/fails/$ID.said" 2>/dev/null
+  elif [[ $msg =~ $ACK ]] && [ "${#msg}" -le 600 ]; then
+    # "Got it." and nothing else: the user told Claude something and it was not saved
+    shopt -u nocasematch
+    paused "$ID" && return 0
+    load_settings; repo_off "$DIR" && return 0
+    [ -d "$SI/fails" ] || mkdir -p "$SI/fails" 2>/dev/null
+    printf '2\n' > "$SI/fails/$ID.said" 2>/dev/null
+  fi
   shopt -u nocasematch
-  [ -n "$said" ] || return 0
-  paused "$ID" && return 0
-  load_settings; repo_off "$DIR" && return 0
-  [ -d "$SI/fails" ] || mkdir -p "$SI/fails" 2>/dev/null
-  printf '%s\n' "$said" > "$SI/fails/$ID.said" 2>/dev/null
   return 0
 }

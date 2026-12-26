@@ -778,13 +778,6 @@ def _():
     pg.fill("#q", "GATEWAY"); pg.wait_for_timeout(50); ok("filter: ignores case", pg.evaluate(vis) == n, pg.evaluate(vis))
     pg.fill("#q", "make_gateway_client"); pg.wait_for_timeout(50); ok("filter: finds text inside a proof command", pg.evaluate(vis) == 1, pg.evaluate(vis))
     pg.fill("#q", "release-package"); pg.wait_for_timeout(50); ok("filter: finds skills", pg.evaluate(vis) == 1, pg.evaluate(vis))
-    shown = "Array.from(document.querySelectorAll('.row')).filter(d => d.offsetParent).map(d => d.innerText).join('|')"
-    pg.fill("#q", "retry node"); pg.wait_for_timeout(50); ok("filter: words in any order and form find the note", pg.evaluate(vis) == 1 and "Retries are set per node" in pg.evaluate(shown), pg.evaluate(shown))
-    pg.fill("#q", "retry zebra"); pg.wait_for_timeout(50); ok("filter: a note has to have every word", pg.evaluate(vis) == 0, pg.evaluate(shown))
-    pg.fill("#q", "ode per"); pg.wait_for_timeout(50); ok("filter: a short word is not found inside a longer one", pg.evaluate(vis) == 0, pg.evaluate(shown))
-    pg.fill("#q", "tests upl"); pg.wait_for_timeout(50); ok("filter: a short word is found at the start of a longer one", pg.evaluate(vis) >= 1 and "UPL_ENV" in pg.evaluate(shown), pg.evaluate(shown))
-    pg.fill("#q", "ode"); pg.wait_for_timeout(50); ok("filter: a short word alone is found as before", "Retries are set per node" in pg.evaluate(shown), pg.evaluate(shown))
-    pg.fill("#q", "base url"); pg.wait_for_timeout(50); ok("filter: words that stand side by side in a note show only such notes", pg.evaluate(vis) == 2 and "Gateway base URL" in pg.evaluate(shown), pg.evaluate(shown))
     pg.fill("#q", "zzz-nothing"); pg.wait_for_timeout(50)
     ok("filter: no match says so", pg.evaluate(vis) == 0 and pg.is_visible("#nomatch"), "")
     pg.fill("#q", "  "); pg.wait_for_timeout(50); ok("filter: blanks only means no filter", pg.evaluate(vis) == 20, pg.evaluate(vis))

@@ -560,14 +560,18 @@ find_secret() { # find_secret <text>: sets KIND to the kind of secret found, or 
   done
 }
 
-guard_off() { # true when the user switched the guard off in settings.md, read as setting() in si.sh reads it: the last line wins, and one behind a "#" is none
-  local home line v
+guard_off() { # true when the user switched the guard off in settings.md
+  local home settings line
   [ -z "${SECRET_GUARD_IGNORE_SETTINGS:-}" ] || return 1
   for home in "${HOME:-}" "${USERPROFILE:-}"; do
-    [ -n "$home" ] && [ -f "$home/.claude/self-improve/settings.md" ] || continue
-    v=""
-    while IFS= read -r line || [ -n "$line" ]; do line="${line#$'\xef\xbb\xbf'}"; [[ $line =~ ^[[:space:]]*-?[[:space:]]*secret_guard:[[:space:]]*(.*[^[:space:]]) ]] && v="${BASH_REMATCH[1]}"; done < "$home/.claude/self-improve/settings.md"
-    [ "$v" = off ] && return 0
+    settings="$home/.claude/self-improve/settings.md"
+    [ -n "$home" ] && [ -f "$settings" ] || continue
+    while IFS= read -r line || [ -n "$line" ]; do
+      line=${line%$'\r'}
+      shopt -s nocasematch
+      if [[ $line =~ ^[^A-Za-z]*secret_guard[[:space:]]*:[[:space:]]*off[[:space:]]*$ ]]; then shopt -u nocasematch; return 0; fi
+      shopt -u nocasematch
+    done < "$settings"
   done
   return 1
 }
@@ -692,34 +696,6 @@ unescape() { # unescape TEXT: OUT = the text that the JSON-escaped TEXT stands f
   OUT=$t
 }
 
-typed() { # typed TEXT: OUT = the lines of the JSON-escaped TEXT with a typed \n, \r or \t in a value (the backslash is doubled there), each with the line before it. An unseen sign keeps
-  # the two apart, and unescape drops it: without, it takes them for a line end or a blank. That is right for printf in a command, and cuts a password in a file in two.
-  # Right for these too, which stay as they are: the folders of a path (C:\new\tools, ~\notes), and a line end as code writes it: at the end of a word, before a "name:" or "NAME=", or behind
-  # ":", "=", a number, a variable or a placeholder ("password: %s\n2 tries left").
-  local had=${LC_ALL+x} old=${LC_ALL-} p a ln="" last="" was="" first=1 two=0 hit=0 word=0 IFS='\' at="(^|[\"'\`(<=:])([A-Za-z]:|~|[.][A-Za-z.]*|%[A-Za-z_]+%|[\$][A-Za-z_:]+|[0-9]{5,}|%[a-z])\$|[}>=:]\$" code="^.[A-Za-z_][A-Za-z0-9_-]*[[:space:]]?[:=]"
-  LC_ALL=C; set -f; a=($1.); set +f; IFS=$' \t\n'; OUT=""
-  for p in "${a[@]}"; do
-    if [ $first = 1 ]; then ln=$p; was=$p; first=0; continue; fi
-    [ "$SECONDS" -lt "$LATE_AT" ] || { KIND="$LATE"; break; }
-    if [ $two = 1 ]; then two=0
-      case $word:$p in 1:[nrt][!\"\'\`\)\>[:space:]]*) if [[ $p =~ $code ]]; then word=0; else ln+='\u2060'; hit=1; fi ;; esac
-      ln+=$p
-    else case $p in
-      "") ln+='\\'; two=1; if [ $word = 0 ]; then word=1; [[ ${was##*[[:space:]]} =~ $at ]] && word=2; fi; continue ;;      # word: 0 no backslash in it yet, 1 one, 2 one that is no part of a value
-      n*) if [ $hit = 1 ]; then OUT+=$last$ln$'\n'; last=""; hit=0; else case ${ln%'\r'} in *[![:space:]]*) last=$ln$'\n' ;; esac; fi; p=${p#n}; ln=$p; word=0 ;;
-      *) ln+='\'$p; case $p in [rt]*) p=${p#?}; word=0 ;; esac ;;
-    esac; fi
-    was=$p; case $p in *[[:space:]]*) word=0 ;; esac
-  done
-  [ $hit = 0 ] || OUT+=$last${ln%.}
-  if [ -n "$had" ]; then LC_ALL=$old; else unset LC_ALL; fi
-}
-find_in_escaped() { # find_in_escaped TEXT [TOOL]: find_secret, for a JSON-escaped text: up to three looks, each only when the ones before found nothing
-  unescape "$1"; find_in_parts "$OUT"
-  [ -n "$KIND" ] || case $1 in *\\u003[cCeE]*) LT="<"; GT=">"; unescape "$1"; LT=""; GT=""; find_in_parts "$OUT" ;; esac      # < and > written as escapes, as some programs do: with the real ones
-  [ -n "$KIND" ] || case ${2:-}:$1 in Bash:*|PowerShell:*) ;; *'\\'[nrt]*) typed "$1"; [ -z "$KIND" ] || return 0; LT="<"; GT=">"; unescape "$OUT"; LT=""; GT=""; find_in_parts "$OUT" ;; esac
-}
-
 guard() { # guard: reads $INPUT, sets $REASON and returns 2 to deny, 0 to allow
   local target text
   REASON=""
@@ -732,7 +708,10 @@ guard() { # guard: reads $INPUT, sets $REASON and returns 2 to deny, 0 to allow
   esac
   in_scope "$target" "$TOOL" || return 0
   [ -n "$text" ] || return 0
-  find_in_escaped "$text" "$TOOL"
+  unescape "$text"; find_in_parts "$OUT"
+  if [ -z "$KIND" ]; then                                          # < and > written as escapes, as some programs do: a second look with the real ones
+    case $text in *\\u003[cCeE]*) LT="<"; GT=">"; unescape "$text"; LT=""; GT=""; find_in_parts "$OUT" ;; esac
+  fi
   [ -n "$KIND" ] || return 0
   if [ "$KIND" = "$LATE" ]; then
     REASON="self-improve secret guard: blocked. This text is too long to be checked for secrets in time, so nothing was written. Write it in smaller pieces, and tell the user in one line."
@@ -794,19 +773,26 @@ if [ "${1:-}" = "--parse" ]; then   # for the tests: show what the parser took f
   exit 0
 fi
 speed_test() { # how long one real call takes on this machine: a new bash, the input through a pipe, a note to check
-  local json i n=5
+  local json i t0 t1 n=5
   json='{"tool_name":"Write","tool_input":{"file_path":"/home/u/.claude/rules/x.md","content":"'
   for ((i = 0; i < 40; i++)); do json+='- a fact line about a tool, long enough to look like a real note (2026-01, told by user)\n'; done
   json+='"}}'
-  spent() { local TIMEFORMAT=%3R; OUT=$({ time "$@" > /dev/null 2>&1; } 2>&1); OUT=${OUT//[!0-9]/}; OUT=$((10#$OUT)); }      # in ms. EPOCHREALTIME is not there before bash 5, and a Mac has 3.2
-  calls() { local i; for ((i = 0; i < n; i++)); do printf '%s' "$json" | bash "$0"; done; }
-  starts() { local i; for ((i = 0; i < n; i++)); do bash -c :; done; }
-  one_by_one() { local x; IFS= read -r -d '' -n 4000 x <<< "${json:0:4000}"; }
-  spent calls; echo "secret guard speed: $((OUT / n)) ms per call"
+  now() { if [ -n "${EPOCHREALTIME:-}" ]; then OUT=${EPOCHREALTIME//[!0-9]/}; OUT=$((10#$OUT / 1000)); else OUT=$((SECONDS * 1000)); fi; }
+  now; t0=$OUT
+  for ((i = 0; i < n; i++)); do printf '%s' "$json" | bash "$0" > /dev/null 2>&1; done
+  now; t1=$OUT
+  echo "secret guard speed: $(( (t1 - t0) / n )) ms per call"
   # Two numbers that explain the first: what starting any program costs here, and what bash's
   # one-character-at-a-time reading of a pipe costs. They decide how the input is best read.
-  spent starts; echo "one program start: $((OUT / n)) ms"
-  spent one_by_one; echo "reading 4000 characters one at a time: $OUT ms"
+  now; t0=$OUT
+  for ((i = 0; i < n; i++)); do bash -c : > /dev/null 2>&1; done
+  now; t1=$OUT
+  echo "one program start: $(( (t1 - t0) / n )) ms"
+  local chunk=${json:0:4000} x
+  now; t0=$OUT
+  IFS= read -r -d '' -n 4000 x <<< "$chunk" || true
+  now; t1=$OUT
+  echo "reading 4000 characters one at a time: $(( t1 - t0 )) ms"
 }
 
 as_saved() { local had=${LC_ALL+x} old=${LC_ALL-}; LC_ALL=C; plain_signs "$1"; if [ -n "$had" ]; then LC_ALL=$old; else unset LC_ALL; fi; }      # a line as the check of a save reads it

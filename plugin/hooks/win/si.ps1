@@ -35,7 +35,6 @@ function Read-Note([string]$f) {      # the lines of a note file, and its form: 
   $r.lines = @($l | ForEach-Object { if ($_.EndsWith("`r", [StringComparison]::Ordinal)) { $_.Substring(0, $_.Length - 1) } else { $_ } })
   return $r
 }
-function Is-Link([string]$f) { try { return [IO.File]::GetAttributes($f).HasFlag([IO.FileAttributes]::ReparsePoint) -and (Get-Item -LiteralPath $f -Force).LinkType -eq 'SymbolicLink' } catch { return $false } }      # a file in OneDrive has the same attribute. A save through a link keeps it as it is (seen in 5.1 and 7, experiment 328)
 function Write-Note([string]$f, $lines, $form = @{}) {      # through a file beside the notes, so that nobody reads half of one
   $nl = if ($form.crlf) { "`r`n" } else { "`n" }
   $t = @($lines) -join $nl; if (@($lines).Count) { if (-not $form.open) { $t += $nl }; if ($form.bom) { $t = [string][char]0xFEFF + $t } }
@@ -65,7 +64,7 @@ function Lock-Notes {      # the bash script's lock: a file that only one can cr
   do {
     try { [IO.File]::Open("$SI/note.lock", 'CreateNew').Close(); return $true } catch { }
     $at = [IO.File]::GetLastWriteTimeUtc("$SI/note.lock")      # the year 1601 when it has just been given back: then it is not an old one
-    if ($at.Year -gt 1601 -and ([DateTime]::UtcNow - $at).TotalSeconds -gt 60) { if ([IO.Directory]::Exists("$SI/note.lock")) { [IO.Directory]::Delete("$SI/note.lock") } else { [IO.File]::Delete("$SI/note.lock") }; continue }      # a folder: the lock of 0.2.112 and before
+    if ($at.Year -gt 1601 -and ([DateTime]::UtcNow - $at).TotalSeconds -gt 60) { [IO.File]::Delete("$SI/note.lock"); continue }
     [Threading.Thread]::Sleep(25)
   } while ($w.ElapsedMilliseconds -lt 7500)
   Next-Turn; return $false
@@ -137,7 +136,6 @@ function Test-Off([string]$sid, [string]$dir) {
   if (Test-Paused $sid) { return @('saving is paused for this session', 'Saving is otherwise paused.') }
   if (Off-Repo $dir) { return @('saving is switched off for this repo', 'Saving is otherwise off in this repo.') }
 }
-function Main-Of([string]$top) { if ([IO.File]::Exists("$top/.git") -and [IO.File]::ReadAllText("$top/.git").Replace('\', '/') -match '^gitdir: (.+?)/\.git/worktrees/') { return $Matches[1] } }      # the main folder that a worktree belongs to
 function Get-RepoFile([string]$dir) {      # the CLAUDE.local.md of this repo, which git is made to ignore; or a line that says why not
   $git = @(Get-Command git -CommandType Application -ErrorAction SilentlyContinue)[0]
   $top = $dir.TrimEnd('/'); $p = $dir; while ($p -and -not (Test-Path -LiteralPath "$p/.git")) { $p = [IO.Path]::GetDirectoryName($p) }
@@ -148,8 +146,6 @@ function Get-RepoFile([string]$dir) {      # the CLAUDE.local.md of this repo, w
     try {
       $top = ([string](& $git -C $dir rev-parse --show-toplevel 2>$null)).TrimEnd('/')
       if (-not $top) { return @{ no = 'Not saved: git gives no answer for this repository, so it cannot be checked whether it tracks CLAUDE.local.md.' } }
-      $main = Main-Of $top      # a worktree inside the repo's main folder goes away with all that git ignores: see mode_repo_notes in lib/switches.sh. Only where that file has text in it: a new one would end the loading of the repo's AGENTS.md files
-      if ($main -and -not [IO.File]::Exists("$top/CLAUDE.local.md") -and $top.StartsWith("$main/", [StringComparison]::OrdinalIgnoreCase) -and $(try { Has-Text "$main/CLAUDE.local.md" } catch { $false })) { $top = $main }
       if (& $git -C $top ls-files CLAUDE.local.md 2>$null) { return @{ no = "Not saved: git tracks CLAUDE.local.md in this repo, so it is the team's file. Show the user the line and wait for their OK before writing it there." } }
       [void](& $git -C $top check-ignore -q CLAUDE.local.md 2>$null)
       if ($LASTEXITCODE -ne 0) {
@@ -165,11 +161,10 @@ function Get-RepoFile([string]$dir) {      # the CLAUDE.local.md of this repo, w
   return @{ file = "$top/CLAUDE.local.md" }
 }
 
-function Has-Text([string]$f) { return [regex]::Replace([IO.File]::ReadAllText($f), '(?s)\A\s*(<!--.*?-->\s*)+', '') -match '\S' }      # more than blanks and comments (has_text in lib/note.sh)
 function Get-AgentsMd([string]$dir) {      # before the first CLAUDE.local.md in DIR: with one, Claude Code no longer loads AGENTS.md by itself (agents_md in lib/note.sh). The lines that load it again, and one in a folder further up
   $ag = @(); $above = ''; $mine = Norm (Real "$H/.claude/CLAUDE.md"); $d = $dir
   while ($d) {
-    foreach ($s in 'CLAUDE.md', '.claude/CLAUDE.md', 'CLAUDE.local.md') { if ([IO.File]::Exists("$d/$s") -and (Norm (Real "$d/$s")) -cne $mine -and $(try { Has-Text "$d/$s" } catch { $true })) { return @{ lines = @(); above = '' } } }      # one of these: it was not loaded before either
+    foreach ($s in 'CLAUDE.md', '.claude/CLAUDE.md', 'CLAUDE.local.md') { if ([IO.File]::Exists("$d/$s") -and (Norm (Real "$d/$s")) -cne $mine) { return @{ lines = @(); above = '' } } }      # one of these: it was not loaded before either
     foreach ($s in 'AGENTS.md', '.claude/AGENTS.md') { if ([IO.File]::Exists("$d/$s")) { if ($d -ceq $dir) { $ag += "@$s" } elseif (-not $above) { $above = "$d/$s" } } }
     $k = $d.LastIndexOf('/'); $d = if ($k -gt 0) { $d.Substring(0, $k) }
   }
@@ -212,8 +207,8 @@ function Old-Line([string]$l) {      # a line that goes, for the log and the ans
   }
   return $say
 }
-function Put-Note($t, $n) {      # write the lines, or take a topic file away that holds nothing but its title any more: then that is given back. Words of the user's own keep it
-  if (-not $t.repo -and -not (Is-Link $t.file) -and -not @($n.lines | Where-Object { (Test-Fact $_) -or ($_.Trim($BLANKS) -and -not $_.StartsWith('# ', [StringComparison]::Ordinal) -and -not $_.Contains($MARK)) }).Count) { When-Free { [IO.File]::Delete($t.file) }; $script:WROTE = $true; return $n }
+function Put-Note($t, $n) {      # write the lines, or take a topic file away that holds no note any more: then its other lines are given back
+  if (-not $t.repo -and -not @($n.lines | Where-Object { Test-Fact $_ }).Count) { When-Free { [IO.File]::Delete($t.file) }; $script:WROTE = $true; return $n }
   Write-Note $t.file $n.lines $n
 }
 
@@ -304,20 +299,15 @@ function Invoke-Note {
         }
       }
     }
-    $twin = ''      # as in lib/note.sh: --replace with words that another line of the file has already; that line stays and the old one goes
-    if ($o.replace -and $o.from -cne 'the notes page') {
-      for ($i = 0; $i -lt $n.lines.Count; $i++) { if ($i -ne $k -and (Test-Fact $n.lines[$i]) -and [string]::Equals((Fact $n.lines[$i]), $facts[0], [StringComparison]::OrdinalIgnoreCase) -and ((Own-Line $n.lines[$i]) -or -not (Own-Line $n.lines[$k]))) { $twin = Fact $n.lines[$i] } }
-    }
     Read-History; $script:MAX++
-    if ($o.remove -or $twin) {
+    if ($o.remove) {
       $gone = $n.lines[$k]; $n.lines = @(for ($i = 0; $i -lt $n.lines.Count; $i++) { if ($i -ne $k) { $n.lines[$i] } })
       $left = Put-Note $t $n; $old = Old-Line $gone
       Add-History 'remove' $k 0 $topic $old '' $left; Save-History; Add-Log "- $TODAY $($t.name): removed `"$old`""; Track-Write $dir -Tidy
-      return "Removed: $(Fact $old) -> $($t.shown)" + $(if ($left) { ' (the file held nothing else and is gone)' }) + $(if ($twin) { " (this one stays: $twin)" })
+      return "Removed: $(Fact $old) -> $($t.shown)" + $(if ($left) { ' (the file held nothing else and is gone)' })
     }
     if (-not [IO.File]::Exists($t.file) -and -not $t.repo) { $n.lines = Heading $t.name }
     $ag = if ($t.repo -and -not (Test-Path -LiteralPath $t.file)) { Get-AgentsMd ($t.file -creplace '/[^/]*\z', '') } else { @{ lines = @(); above = '' } }
-    $tree = if ($t.repo -and -not (Test-Path -LiteralPath $t.file)) { Main-Of ($t.file -creplace '/[^/]*\z', '') }
     if ($ag.lines.Count) { $n.lines = @($ag.lines) + '' }
     $said = @(); $logged = @(); $ops = @(); $from = if ($o.from) { " (from $($o.from))" } else { '' }
     foreach ($l in $new) {
@@ -337,7 +327,6 @@ function Invoke-Note {
   $said
   if ($ag.lines.Count) { "Say so in half a sentence: CLAUDE.local.md is new, and with one Claude Code no longer loads this repo's AGENTS.md by itself. Its first line, $($ag.lines -join ' '), loads it as before." }
   if ($ag.above) { "Say so in one sentence: this repo now has a CLAUDE.local.md, and with one Claude Code no longer loads $($ag.above) here. In /config, Project instructions: claude-md-and-agents-md loads both." }
-  if ($tree) { "Say so in one sentence: this note is kept in this worktree and goes when the worktree is removed; a repo note saved in $tree itself stays." }
   if ($off) { $off[1] }
   $all = @($n.lines | Where-Object { Test-Fact $_ })
   if ($all.Count -gt [int]$cap) { "Note for your reply: $($t.shown) now holds $($all.Count) notes, over the cap of $cap. Say so in the Saved line and mention the notes check." }

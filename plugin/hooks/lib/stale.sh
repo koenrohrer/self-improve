@@ -5,7 +5,19 @@
 # has; the note says until when it holds, and that day is over; Claude found it half a year ago and no request has been about it since. It only lists:
 # the notes check shows the list and the user decides. It prefers to miss one rather than to doubt a good note.
 STALE_AWK='
-function put(kind, i, why) { if (!(i in said)) { said[i] = 1; print kind "\t" where[i] "\t" raw[i] "\t" why } }
+function put(kind, i, why) { if (!(i in said)) { said[i] = 1; print kind "\t" i "\t" where[i] "\t" raw[i] "\t" why } }
+function stem(w) {
+  if (w in same) return same[w]
+  sub(/\047s$/, "", w)
+  if (length(w) > 6 && w ~ /ing$/) w = substr(w, 1, length(w) - 3)
+  else if (length(w) > 5 && w ~ /ied$|ies$/) w = substr(w, 1, length(w) - 3) "y"
+  else if (length(w) > 4 && w ~ /ed$/) w = substr(w, 1, length(w) - 2)
+  else if (length(w) > 4 && w ~ /(s|x|z|ch|sh)es$/) w = substr(w, 1, length(w) - 2)
+  else if (length(w) > 3 && w ~ /[^s]s$/) w = substr(w, 1, length(w) - 1)
+  if (length(w) > 4 && w ~ /e$/) w = substr(w, 1, length(w) - 1)
+  if (length(w) > 4 && w ~ /([bdgklmnprt])$/ && substr(w, length(w), 1) == substr(w, length(w) - 1, 1)) w = substr(w, 1, length(w) - 1)
+  return (w in same && w != "ship") ? same[w] : w
+}
 function lastday(y, m) { return m == 2 ? (y % 4 ? 28 : 29) : (m == 4 || m == 6 || m == 9 || m == 11) ? 30 : 31 }
 function ymd(y, m, d) { return sprintf("%04d-%02d-%02d", y, m, d) }
 # the day a stretch of words such as "the end of October 2026", "September 12, 2026", "12 Sept" or "Q3 2026" ends, or ""; a missing year is the first one that fits the month the note is from
@@ -68,7 +80,7 @@ END {
   for (i = 1; i <= N; i++) if (substr(day[i], 1, 7) != month[i]) day[i] = month[i]
   if (since != "" && since <= quarter) for (i = 1; i <= N; i++)
     if (found[i] && month[i] <= half && !hits[text[i]] && !again[text[i]] && !ask[where[i]] && where[i] !~ /\// && where[i] !~ /^(working-style|conventions|about-me)(-notes)?$/) put("unused", i, since)
-  for (i = 1; i <= N; i++) if (!(i in said)) print "look\t" where[i] "\t" raw[i] "\t" month[i]
+  for (i = 1; i <= N; i++) if (!(i in said)) print "look\t" i "\t" where[i] "\t" raw[i] "\t" month[i]
   # for each note the newer ones, two at most, that speak most of the same: the session reads the two and judges, a script cannot
   for (a = 1; a <= N; a++) {
     if (a in said) continue
@@ -78,18 +90,18 @@ END {
       if (day[a] > day[b] || length(day[a]) != length(day[b]) && month[a] == month[b] || day[a] == day[b] && (where[a] != where[b] || a > b)) continue
       s = near(a, b); if (s > top) { next_ = top; too = to; top = s; to = b } else if (s > next_) { next_ = s; too = b }
     }
-    if (to) { m = ++np; for (; m > 1 && score[m - 1] < top; m--) { score[m] = score[m - 1]; pair[m] = pair[m - 1] }; score[m] = top; pair[m] = where[a] "\t" raw[a] "\t" raw[to] (too && next_ > top / 2 ? "\t" raw[too] : "") }
+    if (to) { m = ++np; for (; m > 1 && score[m - 1] < top; m--) { score[m] = score[m - 1]; pair[m] = pair[m - 1] }; score[m] = top; pair[m] = a "\t" where[a] "\t" raw[a] "\t" raw[to] (too && next_ > top / 2 ? "\t" raw[too] : "") }
   }
   for (m = 1; m <= np && m <= 30; m++) print "pair\t" pair[m]
 }'
 mode_stale() {  # stale [DIR]: the notes that may be out of date, numbered, each with what speaks against it; changes nothing
-  local dir="${1:-$HERE}" half quarter in=() kind top line why n=0 out=() all pairs=()
+  local dir="${1:-$HERE}" half quarter in=() kind i top line why n=0 out=() all pairs=()
   today; is_date "$T" || { echo "The date could not be read."; return 1; }
   add_days "$T" -183; half="${OUT:0:7}"; add_days "$T" -90; quarter="$OUT"
   repo_root "${dir//\\//}"; track_files "$R"
   [ -f "$TRACK" ] && in+=(k=rec "$TRACK"); [ -f "$SI/track.new" ] && in+=(k=new "$SI/track.new"); [ -f "$LOG" ] && in+=(k=log "$LOG")
   all="$(LC_ALL=C awk -F '[\t ]' -v today="$T" -v half="$half" -v quarter="$quarter" "$NOTE_AWK$STALE_AWK" "${in[@]}" "${TA[@]}")" || { echo "The notes could not be looked through."; return 1; }
-  while IFS=$'\t' read -r kind top line why; do
+  while IFS=$'\t' read -r kind i top line why; do
     case "$kind" in
       pair) [[ $top == */* ]] || top="$top.md"; pairs+=("[$top] $line" "   newer: ${why//$'\t'/$'\n'   newer: }"); continue ;;
       over) why="it held until $why" ;;

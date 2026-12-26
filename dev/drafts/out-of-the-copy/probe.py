@@ -36,7 +36,6 @@ def run(a):
         inbash = {**base, "HOME": home.as_posix(), "MSYS": "winsymlinks:nativestrict"}; env = {**base, "HOME": home.as_posix()} if sh == "bash" else base
         if case.get("path"): k = next(k for k in env if k.upper() == "PATH"); env = {**env, k: str(proj / case["path"]) + os.pathsep + env[k]}      # a folder of the project in PATH, as an active virtual environment has it
         (proj / "README.md").write_bytes(b"# Project\n")
-        (home / ".gitconfig").write_bytes(b"[gc]\n\tauto = 0\n[maintenance]\n\tauto = false\n")      # for every repository a case makes: git's upkeep in the background took a lock file away while the probe was copying
         for x in (("init", "-q", "-b", "main"), ("config", "gc.auto", "0"), ("config", "maintenance.auto", "false"), ("add", "."), ("commit", "-qm", "Initial")): subprocess.run(["git", *x], cwd=proj, env=inbash, check=True, capture_output=True)
         q = subprocess.run([BASH, "-c", case["setup"].replace("$PWD", "$(pwd -W)") if NT else case["setup"]], cwd=proj, env={**inbash, "OUT": out.as_posix()}, capture_output=True, stdin=subprocess.DEVNULL, timeout=120); r = {"name": case["name"], "setup": q.returncode}
         if plugin is None:      # the label

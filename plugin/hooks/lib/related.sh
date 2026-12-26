@@ -12,7 +12,7 @@ stems() {  # stems TEXT -> OUT: its words without their endings, so that "merged
 
 # --- For a request
 cold_fit() {  # the topics the request (flat2) is about -> knames: the one that fits best, two when they fit equally well
-  local LC_ALL=C w kline kname kwords kw khits kpts kbest=2 need=100 topics=" " fits=" " names=() got=()
+  local LC_ALL=C w kline kname kwords kw khits kdone kpts kbest=2 need=100 topics=" " fits=" " names=() got=()
   shopt -s nocasematch          # and C above: names and key words are plain letters, and a long request takes many times as long to search in UTF-8
   [ -f "$COLD/.related" ] && related_fit
   [ "${#got[@]}" -gt 10 ] && need=$((50 + 5 * ${#got[@]}))          # a long request holds many words, so it takes more of them: else nearly each one of 80 words would name a topic
@@ -27,9 +27,10 @@ cold_fit() {  # the topics the request (flat2) is about -> knames: the one that 
     elif [ "$kpts" -ge "$need" ]; then khits="$kpts"
     elif [ "$kpts" -ge $((need * 3 / 5)) ] || [[ $topics != *" $kname "* ]]; then
       # two of its key words name a topic; one of which every note has other words needs 60 of the 100 points beside them
+      kdone=" "         # a keys file written before 0.2.64 may still hold both forms of a word: count the word once
       for kw in $kwords; do
-        [[ $flat2 == *" ${kw%s}"* ]] || continue
-        [[ $flat2 == *" $kw "* || $flat2 == *" ${kw}s "* || $flat2 == *" ${kw%s} "* ]] && { khits=$((khits + 1)); [ "$khits" = 2 ] && break; }
+        [[ $flat2 == *" ${kw%s}"* && $kdone != *" ${kw%s} "* ]] || continue
+        [[ $flat2 == *" $kw "* || $flat2 == *" ${kw}s "* || $flat2 == *" ${kw%s} "* ]] && { khits=$((khits + 1)); kdone+="${kw%s} "; [ "$khits" = 2 ] && break; }
       done
       [ "$khits" = 2 ] || khits=0
     fi
@@ -67,11 +68,11 @@ related_fit() {  # looks the request up in the index below -> names: the topic o
 
 # For the track record (lib/track.sh); here, so that a request does not have to read that part
 topic_hit() {  # is the request (flat2, words between blanks) about the topic kname: it has its name, or two of its telling words (kwords)? The caller has case switched off
-  # A word counts with or without a plural s ("postmortem" for the topic postmortems)
-  local kw khits=0
+  # A word counts with or without a plural s ("postmortem" for the topic postmortems), and once: a keys file written before 0.2.64 may still hold both forms.
+  local kw khits=0 kdone=" "
   [[ $flat2 == *" $kname "* || $flat2 == *" ${kname//-/ } "* || $flat2 == *" ${kname}s "* || $flat2 == *" ${kname%s} "* ]] && return 0
   for kw in $kwords; do
-    [[ $flat2 == *" ${kw%s}"* ]] && [[ $flat2 == *" $kw "* || $flat2 == *" ${kw}s "* || $flat2 == *" ${kw%s} "* ]] && khits=$((khits + 1))
+    [[ $flat2 == *" ${kw%s}"* && $kdone != *" ${kw%s} "* ]] && [[ $flat2 == *" $kw "* || $flat2 == *" ${kw}s "* || $flat2 == *" ${kw%s} "* ]] && { khits=$((khits + 1)); kdone+="${kw%s} "; }
   done
   [ "$khits" -ge 2 ]
 }

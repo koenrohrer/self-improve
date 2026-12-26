@@ -1,6 +1,5 @@
 # self-improve helper, one part: the lines of a repo that use the words of a "told by user" note. si.sh loads it and says for which commands.
 
-# So that a line the repo now contradicts under another name or number is in front of the session. It does not judge and changes nothing; one pass over the repo's text files, whatever the number of lines.
 mode_told() {  # told [DIR]
   local dir="${1:-$HERE}" top f first line text i j k n tmp="$SI/told.tmp.$$" all="" pat
   local T_TEXT=() T_FILE=() T_KW=() max=60 left=0
@@ -30,8 +29,11 @@ mode_told() {  # told [DIR]
   : > "$tmp" 2>/dev/null || { echo "Could not look: no place for a temporary file."; return 0; }
   if [ -n "$all" ] && command -v grep > /dev/null 2>&1; then
     pat="(^|[^[:alnum:]])($all)"
-    ( cd "$top" 2>/dev/null && if git rev-parse --show-toplevel > /dev/null 2>&1; then git ls-files -z -co --exclude-standard; else find . -type f -not -path './.git/*' -not -path './node_modules/*' -print0; fi 2>/dev/null \
-        | xargs -0 grep -nIiE -H -m 20 -e "$pat" -- 2>/dev/null ) | head -n 4000 > "$tmp"
+    if command -v git > /dev/null 2>&1 && git -C "$top" rev-parse --show-toplevel > /dev/null 2>&1; then
+      ( cd "$top" 2>/dev/null && git ls-files -z -co --exclude-standard 2>/dev/null | xargs -0 grep -nIiE -H -m 20 -e "$pat" -- 2>/dev/null ) | head -n 4000 > "$tmp"
+    else
+      ( cd "$top" 2>/dev/null && find . -type f -not -path './.git/*' -not -path './node_modules/*' -print0 2>/dev/null | xargs -0 grep -nIiE -H -m 20 -e "$pat" -- 2>/dev/null ) | head -n 4000 > "$tmp"
+    fi
   fi
   local capped=0; n=0; while IFS= read -r line; do n=$((n + 1)); done < "$tmp"; [ $n -ge 4000 ] && capped=1
   local shown=() joined="" out=() best bi cand cfile ctext cn sc files_seen total

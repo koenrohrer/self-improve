@@ -5,17 +5,17 @@ With --powershell, on Windows only, the same for hooks/win/track.ps1, which coun
 The core is a replay: 200 random events (requests, saves, corrections, removals, undos, re-checks, files renamed by hand, topics that move
 out of the session and back, new sessions) are sent to the real script and, beside it, to a small model in Python that knows only what the
 events mean. Every 20 events and at the end the counts the script shows for every note have to be the model's."""
-import atexit, json, os, random, re, shutil, subprocess, sys, tempfile, time
+import json, os, random, re, subprocess, sys, tempfile, time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 NT = os.name == "nt"; BASH = os.environ.get("TEST_BASH", r"C:\Program Files\Git\bin\bash.exe" if NT else "/bin/bash")
-PLUGIN = Path(__file__).resolve().parent.parent / "plugin"; TOP = tempfile.mkdtemp(prefix="trk-"); atexit.register(shutil.rmtree, TOP, True); results = []
+PLUGIN = Path(__file__).resolve().parent.parent / "plugin"; results = []
 def ok(name, cond, detail=""): results.append((name, bool(cond), str(detail)))
 
 class Box:
     """A throwaway home folder and repo."""
     def __init__(self, plugin=PLUGIN):
-        self.root = Path(tempfile.mkdtemp(dir=TOP)).resolve(); self.c = self.root / "home/.claude"; self.proj = self.root / "proj"; self.plugin = plugin
+        self.root = Path(tempfile.mkdtemp(prefix="trk-")).resolve(); self.c = self.root / "home/.claude"; self.proj = self.root / "proj"; self.plugin = plugin
         self.day = "2026-12-01"; self.proj.mkdir(parents=True); self.put(self.c / "self-improve/settings.md", "mode: auto\n")
     def put(self, p, text): p.parent.mkdir(parents=True, exist_ok=True); p.write_bytes(text.encode()); return p
     def read(self, rel): p = self.c / rel; return p.read_bytes().decode() if p.exists() else ""
@@ -81,7 +81,7 @@ def replay(seed, events=200):
         done[kind] = done.get(kind, 0) + 1
         if kind == "ask":                     # names one or two topics, or one that has no notes
             named = rnd.sample(sorted(set(TOPICS) - {"working-style"}), rnd.choice([1, 1, 2]))
-            b.ask(rnd.choice(["look at {} please", "why does {} fail on the second run", "add a flag for {}"]).format(" and ".join(named))); b.turn_ends()
+            b.ask(rnd.choice(["look at {} please", "why does {} fail on the second run", "add a flag for {}"]).format(" and ".join(named))); b.run("page-refresh", stdin=json.dumps({"session_id": "s1", "cwd": b.proj.as_posix()}))
             for n in {n for t in named for n in files.get(t, [])}: rec.setdefault(n, [0, 0, 0])[0] += 1      # one request counts once, also for a sentence that stands in both topics
         elif kind == "other":                 # no topic; or a request to the plugin itself, or a paused session: not counted
             t = rnd.choice(notes)[0]
@@ -116,7 +116,7 @@ def replay(seed, events=200):
             if k == "remove": files.setdefault(t, []).append(old); past.append([ids, "add", t, None, old, 0])
             if k == "replace": files[t][files[t].index(new)] = old; carry(new, old, -sign); past.append([ids, "replace", t, new, old, -sign])
         elif kind == "check":
-            some = rnd.sample(notes, min(len(notes), rnd.choice([1, 2, 3]))); b.run("checked", stdin="".join(f"- {n} (2026-01, told by user)\n" for _, n in some))
+            some = rnd.sample(notes, min(len(notes), rnd.choice([1, 2, 3]))); out = b.run("checked", stdin="".join(f"- {n} (2026-01, told by user)\n" for _, n in some))
             for n in {n for _, n in some}: rec.setdefault(n, [0, 0, 0])[2] += 1
         elif kind == "rename":                # by hand; what the history says of the old name can no longer be undone, so it is left alone
             t = rnd.choice(notes)[0]; u = next((x for x in TOPICS if not files.get(x) and x != "working-style"), None)
@@ -133,19 +133,16 @@ def replay(seed, events=200):
 MARK = "<!-- managed by self-improve -->\n"
 def by_hand(b):
     """A value that somebody takes out of a note by hand is out of the record when that turn ends, also when no note came up in it."""
-    left = []; si = b.c / "self-improve"; cold = [] if PsBox.shell else [("waits", "file")]      # no topic waits outside the session there
-    for topic, how in [("vault", "line"), ("working-style", "line"), ("ledger", "file"), ("about-me", "file"), ("conventions", "older copy"), ("keys", "older copy"), ("busy", "line, while another session writes"), *cold]:
-        word = "hunter" + "7Tq4mXw2RkP9" + topic[:2]; line = f"- The {topic} password is {word} (2026-12, told by user)\n"; p = b.put(si / "notes/waits.md" if topic == "waits" else b.c / f"rules/{topic}.md", MARK + f"# {topic}\n{line}- A second note on {topic} (2026-12, told by user)\n")
-        b.run("checked", stdin=line); b.turn_ends(); had = word in b.read("self-improve/track.tsv"); clean = p.read_bytes().replace(line.encode(), b"")
-        for f in b.c.rglob("*"): then = time.time() - (100 if f.name.startswith("track.") else 200); os.utime(f, (then, then))      # the last turn is a while ago: times that are nearly the same count as changed in bash 3.2
-        if how.startswith("line"): p.write_bytes(clean)
-        elif how == "file": p.unlink()
-        else: old = p.with_name("older"); old.write_bytes(clean); os.utime(old, (1.7e9, 1.7e9)); os.replace(old, p)
-        if "," in how: (si / "note.lock").touch(); b.turn_ends(); (si / "note.lock").unlink()
-        b.turn_ends(); kept = [f.name for f in si.glob("track.*") if word.lower() in f.read_text(encoding="utf-8", errors="replace").lower()]
-        if not had or kept: left.append(f"{topic}, the {how}: {'still in ' + ', '.join(kept) if had else 'was never there'}")
+    left = []
+    for topic, how in [("vault", "line"), ("working-style", "line"), ("ledger", "file")] + ([("about-me", "file")] if PsBox.shell else []):      # the bash script does not see yet that a whole file without telling words is gone
+        word = "hunter" + "7Tq4mXw2RkP9" + topic[:2]; line = f"- The {topic} password is {word} (2026-12, told by user)\n"; p = b.put(b.c / f"rules/{topic}.md", MARK + f"# {topic}\n{line}- A second note on {topic} (2026-12, told by user)\n")
+        b.run("checked", stdin=line); b.turn_ends(); had = word in b.read("self-improve/track.tsv")
+        for f in [f for f in b.c.rglob("*") if f.is_file()]: then = time.time() - (100 if f.name.startswith("track.") else 200); os.utime(f, (then, then))      # the last turn is a while ago: times that are nearly the same count as changed in bash 3.2
+        if how == "line": p.write_bytes(p.read_bytes().replace(line.encode(), b""))
+        else: p.unlink()
+        b.turn_ends(); gone = word not in b.read("self-improve/track.tsv")
+        if not had or not gone: left.append(f"{topic}, the {how} taken out: {'still there' if had else 'was never there'}")
     ok("a value taken out of a note by hand is out of the record at the end of that turn, with no request about a note in it", not left, left)
-    b.turn_ends(); was = (si / "track.tsv").stat().st_mtime_ns; b.turn_ends(); ok("the end of a turn in which nothing changed leaves the record alone", (si / "track.tsv").stat().st_mtime_ns == was)
 def cases():
     b = Box(); b.start(); K, L = "Every virtual key needs a budget", "The nightly ledger lands in the bucket finance-raw"
     b.save("gateway", K); b.save("exports", L, "--found", "ls x"); one = lambda t: b.shown().get(t, (0, 0, 0))
@@ -155,7 +152,7 @@ def cases():
     before = b.read("rules/gateway.md"); out = b.run("track", "gateway")
     ok("track shows one topic, its notes as they stand, and changes nothing", before.split("\n")[2] + " [came up 2 times, last 2026-12-01]" in out and L not in out and b.read("rules/gateway.md") == before, out)
     b.run("repo-off"); b.ask("gateway again"); b.run("repo-on"); ok("nothing is counted where saving is off", one(K)[0] == 2)
-    b.turn_ends()
+    b.run("page-refresh", stdin=json.dumps({"session_id": "s1", "cwd": b.proj.as_posix()}))
     ok("the end of a turn moves the counts into the record", "2\t2026-12-01\t0\t0\t\t" + K in b.read("self-improve/track.tsv") and not b.read("self-improve/track.new"), b.read("self-improve/track.tsv"))
     # re-checked
     b.day = "2027-02-03"; out = b.run("checked", stdin=f"- {L} (2026-12, found by Claude, check: `ls x`)\n{K}\n- {K} (2026-12, told by user)\nno such note\n")

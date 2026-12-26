@@ -32,10 +32,6 @@ mode_repo_notes() { # repo-notes [DIR]: may CLAUDE.local.md be written in this r
     echo "CLAUDE.local.md: OK to write. This folder is not a git repository, so there is nothing to ignore; write the file in $dir."
     return 0
   fi
-  # A worktree inside the repo's main folder (.claude/worktrees/x) is thrown away with everything git ignores, and Claude Code loads the main folder's file there as well.
-  main_root "$top"
-  # Only where that file has text in it: a new one there would end the loading of the AGENTS.md files in the repo, in its other worktrees too.
-  if [[ $top == "$R"/* && ! -e $top/CLAUDE.local.md ]] && [ -r "$R/CLAUDE.local.md" ] && has_text "$R/CLAUDE.local.md"; then top="$R"; fi
   if git -C "$top" ls-files --error-unmatch CLAUDE.local.md > /dev/null 2>&1; then
     echo "CLAUDE.local.md: TRACKED. Git tracks this file in $top, so it is a repo file: do not write to it. Show the line and wait for the user's OK."
     return 0
@@ -62,9 +58,9 @@ mode_repo() {  # mode_repo off|on [DIR]
   [ -n "$dir" ] && [ ! -d "$dir" ] && dir=""   # not a folder (a session id, say): the switch is for the repo the command runs in
   repo_root "$dir"
   load_settings
-  norm "$R"; local want="$N" line keep=() found=0
+  norm "$R"; local want="$N" line keep=() found=0 re='^[[:space:]]*-?[[:space:]]*no_save:[[:space:]]*(.*'"$INK"')[[:space:]]*$'
   for line in "${SET[@]}"; do
-    if [[ $line =~ $NO_SAVE ]]; then
+    if [[ $line =~ $re ]]; then
       norm "${BASH_REMATCH[1]}"
       if [ "$N" = "$want" ]; then found=1; [ "$1" = on ] && continue; fi
     fi
@@ -72,10 +68,8 @@ mode_repo() {  # mode_repo off|on [DIR]
   done
   [ "$1" = off ] && [ "$found" = 0 ] && keep+=("no_save: $R")
   mkdir -p "$SI" 2>/dev/null
-  if { [ ! -e "$SETTINGS" ] || [ -r "$SETTINGS" ]; } && { for line in "${keep[@]}"; do printf '%s\n' "$line"; done; } > "$SETTINGS.tmp.$$" 2>/dev/null && mv -f "$SETTINGS.tmp.$$" "$SETTINGS" 2>/dev/null; then
-    load_settings
-    if [ "$1" = on ] && repo_off "$R"; then echo "Saving is still off in this repo ($R): it is switched off for $OFF_REPO, and this repo is in that folder. To switch it back on for all of that folder: repo-on \"$OFF_REPO\"."
-    elif [ "$1" = off ]; then echo "Saving is off in this repo ($R). Say \"save in this repo again\" to undo."
+  if { for line in "${keep[@]}"; do printf '%s\n' "$line"; done; } > "$SETTINGS.tmp.$$" 2>/dev/null && mv -f "$SETTINGS.tmp.$$" "$SETTINGS" 2>/dev/null; then
+    if [ "$1" = off ]; then echo "Saving is off in this repo ($R). Say \"save in this repo again\" to undo."
     elif [ "$found" = 1 ]; then echo "Saving is back on in this repo ($R)."
     else echo "Saving was not off in this repo ($R)."; fi
   else

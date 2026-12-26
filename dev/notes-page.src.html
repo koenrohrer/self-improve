@@ -275,7 +275,7 @@
 <section class="head pad">
   <h1 class="title">What Claude has learned</h1>
   <p class="lede" id="lede"></p>
-  <div class="hidden" id="statblock"><dl class="stat" id="stat"></dl></div>
+  <div class="hidden" id="statblock"><h2 class="hidden">Status</h2><dl class="stat" id="stat"></dl></div>
 </section>
 
 <div class="tools pad">
@@ -396,10 +396,14 @@
     return '';
   }
   function parseSkill(s) {
-    if (!isObj(s)) return null;
-    var path = str(s.path), name = str(s.name).trim();
-    if (!name) name = (/([^\\\/]+)[\\\/][^\\\/]+$/.exec(path) || [])[1] || 'unnamed';
-    return { name: name, path: path, desc: skillDesc(strs(s.lines)), mark: '', line: '' };
+    try {
+      if (!isObj(s)) return null;
+      var path = str(s.path), name = str(s.name).trim();
+      if (!name) name = (/([^\\\/]+)[\\\/][^\\\/]+$/.exec(path) || [])[1] || 'unnamed';
+      var desc = '';
+      try { desc = skillDesc(strs(s.lines)); } catch (e) {}
+      return { name: name, path: path, desc: desc, mark: '', line: '' };
+    } catch (e) { return null; }
   }
   /* The log is free-form, so this is a best guess: a line counts for a skill when it names the skill
      and reads like a new skill or a fix. Lines about a notes file (portkey.md: ...) are left out. */
@@ -514,7 +518,7 @@
   /* Older data has no skills key: then the page says nothing about skills at all. */
   var hasSkills = !!data.skills;
   var skills = hasSkills ? data.skills.map(parseSkill).filter(function (s) { return s; }) : [];
-  markSkills(skills, data.log);
+  try { markSkills(skills, data.log); } catch (e) {}
 
   /* ---- Edits. A page cannot write files, so an edit is kept here, shown and marked, until its text has been pasted into
      Claude Code: there the plugin's script saves it (plugin/hooks/lib/page-edit.sh, which also says what the text looks
@@ -701,7 +705,7 @@
       return sv('path', { 'class': cls, stroke: 'url(#' + (sweep ? 'f' : 'n') + from + ')', 'stroke-width': sw, d: 'M' + (X(k) + off) + ' ' + (mid - A - rim / 2) + 'H' + X(k) + 'A' + rx + ' ' + (A + rim / 2) + ' 0 0 ' + sweep + ' ' + X(k) + ' ' + (mid + A + rim / 2) + 'H' + (X(k) + off) }, svg);
     }
     function shine(j, a) { rings[from + j].push(sv('path', a, svg)); }
-    for (j = 0; j < m; j++) { rings[from + j] = [half('hoop', j, 1, 0, rim)]; shine(j, { 'class': 'shine', opacity: .35, 'stroke-width': rim * .12, d: 'M' + (X(j) + rx * .62) + ' ' + (mid - A * .78) + 'Q' + (X(j) + rx - rim * .42) + ' ' + (mid - A * .3) + ' ' + (X(j) + rx - rim * .42) + ' ' + (mid + A * .3) }); }
+    for (j = 0; j < m; j++) { rings[from + j] = [half('hoop', j, 1, 0, rim)]; shine(j, { 'class': 'shine', opacity: .35, 'stroke-width': rim * .12, d: 'M' + (X(j) + rx * .62) + ' ' + (mid - A * .78) + 'Q' + (X(j) + rx - rim * .42) + ' ' + (mid - A * .3) + ' ' + (X(j) + rx - rim * .42) + ' ' + (mid + A * .3) }, svg); }
     /* a wire is bright where it runs through its own ring and an ember where it passes the others */
     function glow(k, kind) {
       var id = 'g' + (from + k) + kind;
@@ -734,7 +738,7 @@
     if (first) rope.classList.add('weave');
     for (j = 0; j < m; j++) {
       rings[from + j].push(half('hoop', j, 0, 1, rim));
-      shine(j, { 'class': 'shine', 'stroke-width': Math.max(1, rim * .13), d: 'M' + (X(j) - rx * .86) + ' ' + (mid - A * .7) + 'Q' + (X(j) - rx - rim * .22) + ' ' + (mid - A * .25) + ' ' + (X(j) - rx - rim * .22) + ' ' + (mid + A * .12) });
+      shine(j, { 'class': 'shine', 'stroke-width': Math.max(1, rim * .13), d: 'M' + (X(j) - rx * .86) + ' ' + (mid - A * .7) + 'Q' + (X(j) - rx - rim * .22) + ' ' + (mid - A * .25) + ' ' + (X(j) - rx - rim * .22) + ' ' + (mid + A * .12) }, svg);
     }
     box.style.width = W + 'px'; box.appendChild(svg);
     var foot = el('div', 'names'), tight = gap < 120, flip = m % 2 === 0 && set[m - 1].name.length > set[0].name.length ? 0 : 1; box.appendChild(foot);
@@ -920,7 +924,7 @@
     if (!n) sec.appendChild(el('p', 'none', 'No notes in this file.'));
     var loom = el('div', 'loom'), L = { g: g, head: head, loom: loom, rows: [] };
     g.facts.forEach(function (f, fi) {
-      var d = el('details', 'row'); d.id = 'r' + gi + '-' + fi; d.style.setProperty('--c', 'var(--' + VAR[f.kind] + ')');
+      var d = el('details', 'row k-' + f.kind); d.id = 'r' + gi + '-' + fi; d.style.setProperty('--c', 'var(--' + VAR[f.kind] + ')');
       d.setAttribute('data-text', (f.raw + ' ' + g.name + ' ' + g.tag).toLowerCase());
       d.setAttribute('data-kind', f.kind);
       var s = el('summary', 'row-sum');
@@ -994,11 +998,9 @@
     files.appendChild(sw);
     indexed('wskills', 'skills', skills.length);
   }
-  var KEEP = 'si-keep';
-  function store(v) { try { if (v == null) sessionStorage.removeItem(KEEP); else sessionStorage.setItem(KEEP, JSON.stringify(v)); } catch (e) {} }
-  function stored() { try { return JSON.parse(sessionStorage.getItem(KEEP) || 'null'); } catch (e) { return null; } }
   /* The wires are drawn in when the page is opened, not when it reloads itself after a change. */
-  var k0 = stored(), fresh = !(k0 && k0.to);
+  var fresh = true;
+  try { var k0 = JSON.parse(sessionStorage.getItem('si-keep') || 'null'); fresh = !(k0 && k0.to); } catch (e) {}
   if (!groups.length) $('rail').classList.add('bare');
   weave(fresh);
   window.addEventListener('resize', function () { weave(false); looms.forEach(strand); apply(); });
@@ -1080,23 +1082,15 @@
 
   /* Filter: the text box and the source buttons work together. */
   var q = $('q'), chips = $('chips'), source = 'all', chipEls = [];
-  /* What is typed is looked for as it stands. When no note has it like that, word by word: each of them, in any order, and the ending
-     of a long word may differ. A word of up to three letters counts only where a word starts: "ops" is not in "stops". */
-  function wanted(rows) {
-    var t = q.value.trim().toLowerCase(); if (!t) return [];
-    var rx = (w, at) => new RegExp(at + w.replace(/\W/g, '\\$&'), 'g');
-    if (rows.some(d => d.dataset.text.includes(t))) return [rx(t, '')];
-    return t.split(/\s+/).map(w => { var s = w.replace(/(ies|ing|ed|es|s|y)$/, ''); if (s[3]) w = s; return rx(w, w.length < 4 && /^\w/.test(w) ? '(?:\\b|_)' : ''); });
-  }
   /* The words that matched are lit in place, without touching the text of a note. */
-  function mark(terms) {
+  function mark(term) {
     if (!window.Highlight || !CSS.highlights) return;
-    CSS.highlights.delete('found'); if (!terms[0]) return;
-    var hl = new Highlight(), n, w = document.createTreeWalker(files, NodeFilter.SHOW_TEXT);
+    CSS.highlights.delete('found'); if (!term) return;
+    var hl = new Highlight(), n, i, w = document.createTreeWalker(files, NodeFilter.SHOW_TEXT);
     while ((n = w.nextNode())) {
       if (!n.parentNode.closest('.row-fact, .sk-body, .file-name')) continue;
       var low = n.data.toLowerCase(); if (low.length !== n.data.length) continue;
-      terms.forEach(x => { low.replace(x, (m, i) => { var r = new Range(); r.setStart(n, i); r.setEnd(n, i + m.length); hl.add(r); }); });
+      for (i = low.indexOf(term); i !== -1; i = low.indexOf(term, i + term.length)) { var r = new Range(); r.setStart(n, i); r.setEnd(n, i + term.length); hl.add(r); }
     }
     CSS.highlights.set('found', hl);
   }
@@ -1104,11 +1098,11 @@
   var tally = $('tally');
   function apply() {
     var hits = { all: 0, you: 0, claude: 0, none: 0 };
-    var rows = Array.from(document.querySelectorAll('.row')), terms = wanted(rows), active = !!terms[0] || source !== 'all', any = false, found = 0, notes = 0;
-    rows.forEach(function (d) {
-      var has = terms.every(x => d.dataset.text.match(x)), hit = has && (source === 'all' || d.getAttribute('data-kind') === source);
+    var term = q.value.trim().toLowerCase(), active = !!term || source !== 'all', any = false, found = 0, notes = 0;
+    Array.prototype.forEach.call(document.querySelectorAll('.row'), function (d) {
+      var hit = (!term || d.getAttribute('data-text').indexOf(term) !== -1) && (source === 'all' || d.getAttribute('data-kind') === source);
       d.classList.toggle('hidden', !hit);
-      if (wires[d.id] && has) { hits.all++; hits[d.getAttribute('data-kind')]++; }
+      if (wires[d.id] && (!term || d.getAttribute('data-text').indexOf(term) !== -1)) { hits.all++; hits[d.getAttribute('data-kind')]++; }
       if (wires[d.id]) wires[d.id].classList.toggle('off', !hit);
       if (hit) { any = true; found++; if (wires[d.id]) notes++; }
     });
@@ -1121,8 +1115,8 @@
     looms.forEach(function (L, i) { strand(L); var none = active && !L.rows.some(function (d) { return !d.classList.contains('hidden'); }); rings[i].forEach(function (x) { x.classList.toggle('dim', none); });
       var sub = rings[i][rings[i].length - 1].lastChild; sub.textContent = active ? L.rows.filter(function (d) { return !d.classList.contains('hidden'); }).length + (sub.parentNode.classList.contains('tight') ? '' : ' found') : sub.getAttribute('data-n'); });
     $('nomatch').classList.toggle('hidden', any || !active);
-    tally.textContent = active ? [notes && plural(notes, 'note'), found - notes && plural(found - notes, 'skill')].filter(Boolean).join(', ') || 'nothing' : ''; rope.classList.toggle('sift', active); files.classList.toggle('sifted', active); if (terms[0] && found) tally.appendChild(el('span', 'wide', ', Enter opens the first'));
-    mark(terms);
+    tally.textContent = active ? [notes && plural(notes, 'note'), found - notes && plural(found - notes, 'skill')].filter(Boolean).join(', ') || 'nothing' : ''; rope.classList.toggle('sift', active); files.classList.toggle('sifted', active); if (term && found) tally.appendChild(el('span', 'wide', ', Enter opens the first'));
+    mark(term);
   }
   if (total) {
     [['all', 'All', total, ''], ['you', 'You', by.you, 'you'], ['claude', 'Claude', by.claude, 'claude'], ['none', 'No source', by.none, 'none']].forEach(function (k) {
@@ -1152,6 +1146,9 @@
      the new build's id into notes.stamp.js beside it. A page cannot read a local file, but it can load a local
      script, so every few seconds (while the tab is in view) it loads that one-line script; when the id is not
      its own, it reloads and puts the filter, the open notes and the scroll position back. */
+  var KEEP = 'si-keep';
+  function store(v) { try { if (v == null) sessionStorage.removeItem(KEEP); else sessionStorage.setItem(KEEP, JSON.stringify(v)); } catch (e) {} }
+  function stored() { try { return JSON.parse(sessionStorage.getItem(KEEP) || 'null'); } catch (e) { return null; } }
   var kept = stored(); store(null);
   if (isObj(kept) && kept.to) {
     if (kept.to === data.build) {
