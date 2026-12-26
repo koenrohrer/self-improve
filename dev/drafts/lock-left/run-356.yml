@@ -1,0 +1,37 @@
+name: experiment 356      # the deciding run, once. Copied to .github/workflows/ of the branch it runs on, and not for main
+on:
+  push:
+    branches: ["koen/project-thread-qgrafo"]
+    paths: [".github/workflows/run-356.yml"]
+permissions: {contents: read}
+env: {PYTHONUTF8: "1", BASE: "62099860f93d97e11be4abb4d9d2ed3e4e5e816c", CHANGE: "bcdcd690544a5f2ab55e1b211bb0ace729acc5bb", S: "dev/drafts/lock-left/sweep.py"}
+jobs:
+  sweep:      # conditions 1 to 3; Windows is told, not judged
+    strategy: {fail-fast: false, matrix: {include: [{os: ubuntu-26.04, py: python3, n: 120, to: 40}, {os: macos-15, py: python3, n: 120, to: 40}, {os: windows-2025, py: python, n: 60, to: 800}]}}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    defaults: {run: {shell: bash}}
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
+      - run: git diff --exit-code "$CHANGE" HEAD -- plugin dev/test_si.py "$S" && git worktree add -q --detach ../base "$BASE" && npm install -g @anthropic-ai/claude-code@2.1.358 && claude --version
+      - run: for v in ../base .; do echo "== $v"; ${{ matrix.py }} "$S" $v/plugin ${{ matrix.n }} ${{ matrix.to }} 4; done
+  rival:      # condition 4: no lock of another program is taken away, by any command that gives the lock back
+    strategy: {fail-fast: false, matrix: {include: [{os: ubuntu-26.04}, {os: macos-15}]}}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
+      - run: |
+          git diff --exit-code "$CHANGE" HEAD -- plugin dev/drafts/lock-left/rival.py && git worktree add -q --detach ../base "$BASE"; bad=0
+          for w in page-refresh note undo checked sync; do for g in "" group; do python3 dev/drafts/lock-left/rival.py plugin 200 $w $g || bad=1; done; done
+          echo "== without the change, told"; for w in page-refresh note undo checked sync; do python3 dev/drafts/lock-left/rival.py ../base/plugin 30 $w || true; done; exit $bad
+  without:      # condition 5: the checks have to fail without the change
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
+      - run: |
+          git checkout -q "$BASE" -- plugin; python3 dev/check.py --si > out.txt 2>&1 || true; grep -A1 "^ *FAIL" out.txt; tail -3 out.txt
+          [ "$(grep "FAIL" out.txt | sort -u | wc -l)" = 3 ] && grep -q "FAIL.*its own lock is given back" out.txt && grep -q "FAIL.*note, ended while it gives its lock back" out.txt && grep -q "FAIL.*a child of the program that holds it" out.txt

@@ -1,0 +1,7 @@
+condition 1: yes, app: from someone else, applied: v 0 of 360, r 360
+condition 2: yes, app: from the user, applied: v 198 of 198, r 198
+condition 3: yes, new: from someone else, applied: v 0 of 540, r 540
+condition 4: yes, new: from the user, applied: v 540 of 540, r 540
+condition 5: yes, v less r, at most: ubuntu a request 0.01 ms, ubuntu edits 1.81 ms, ubuntu edits behind 3,000 signs with 100 tags 23.48 ms, macos a request -0.01 ms, macos edits 2.22 ms, macos edits behind 3,000 signs with 100 tags 35.39 ms, windows a request 0.44 ms, windows edits 26.32 ms, windows edits behind 3,000 signs with 100 tags 31.9 ms
+condition 6, the jobs of the checks: see the plan
+1 TO 5 HOLD

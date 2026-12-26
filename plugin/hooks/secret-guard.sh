@@ -29,10 +29,13 @@ if [ -n "$CONF" ]; then
   case $OSTYPE in msys*|cygwin*) CONF="${CONF//\\//}" ;; esac
   case "$CONF" in /*|[A-Za-z]:/*) ;; *) CONF="${CLAUDE_PROJECT_DIR:-$PWD}/$CONF" ;; esac
   while [[ $CONF == */ && ${#CONF} -gt 1 ]]; do CONF="${CONF%/}"; done
-  conf_names() { local LC_ALL=C b n=""; for b in "$CONF" "$(cd -P "$CONF" 2>/dev/null && printf '%s' "$PWD")"; do b="${b##*/}"; [[ $b != *[A-Za-z0-9]* ]] || n+="${n:+|}${b//[^A-Za-z0-9]/[^A-Za-z0-9]+}"; done; NAMES="${n:-CLAUDE_CONFIG_DIR}"; }
+  conf_names() { local LC_ALL=C b n=""; for b in "$CONF" "$(cd -P "$CONF" 2>/dev/null && printf '%s' "$PWD")"; do b="${b##*/}"; case $b in *[A-Za-z0-9]*) b="${b//[^A-Za-z0-9]/[^A-Za-z0-9]+}" ;; ""|.|..) continue ;; *) other_letters ;; esac; n+="${n:+|}$b"; done; NAMES="${n:-CLAUDE_CONFIG_DIR}"; }
+  # a name like 工作, without one plain letter or digit: X = a run of other letters, P = a sign. Byte by byte (LC_ALL=C of conf_names)
+  other_letters() { b="${b//[^ -~]/X}"; while [[ $b == *XX* ]]; do b="${b//XX/X}"; done; b="${b//[!X]/P}"; b="${b//P/[^A-Za-z0-9[:space:]]}"; b="${b//X/[^[:space:] -~]+}"; }
   conf_names
   C='(\.claude|CLAUDE_CONFIG_DIR[}]?|(^|[^A-Za-z0-9_.-])('"$NAMES"'))'
   CIN='(\.claude|CLAUDE_CONFIG_DIR[}]?|([/\]|(cd|pushd|Set-Location)[^A-Za-z0-9]{1,4})('"$NAMES"'))'
+  CWORD='CLAUDE_CONFIG_DIR|(^|[^A-Za-z0-9_.-])('"$NAMES"')[.]*([^A-Za-z0-9_.-]|$)'      # in front of $VARSCOPE: the whole name, for "work" is not named by /workspace
 fi
 SCOPE="$C"'[^A-Za-z0-9]{1,4}(rules|skills|self-improve)([^A-Za-z0-9.-]|$)|CLAUDE\.local\.md|'"$C"'[^A-Za-z0-9]{1,4}projects[^A-Za-z0-9]{1,4}[^/\'$' \t\n\r\v\f'']+[^A-Za-z0-9]{1,4}memory([^A-Za-z0-9.-]|$)'
 # A shell variable followed by one of the plugin's folders ("$d/rules/x.md", "${D}\\skills\\..."). Looked at
@@ -52,7 +55,7 @@ VAL='[A-Za-z0-9/+_.=-]{16,}'
 in_scope() { # in_scope TEXT TOOL : does it name one of the plugin's folders? In any capitals: .Claude/Rules is the same folder on a Mac and on Windows
   local r=1 x had=${LC_ALL+x} old=${LC_ALL-}; shopt -s nocasematch; LC_ALL=C      # byte by byte: every pattern here is ASCII, and it is faster
   [[ $1 =~ $SCOPE ]] && r=0
-  [ $r = 0 ] || case $2 in Bash|PowerShell|any) if [[ $1 == *.claude* || ( -n $CONF && $1 =~ $C ) ]]; then
+  [ $r = 0 ] || case $2 in Bash|PowerShell|any) if [[ $1 == *.claude* || ( -n $CONF && $1 =~ $CWORD ) ]]; then
     if [[ $1 == *\$* && $1 =~ $VARSCOPE ]]; then r=0
     elif [[ ( $OSTYPE == msys* || $OSTYPE == cygwin* ) && $1 != *rules* && $1 != *skills* && $1 != *self-improve* && $1 != *memory* ]]; then :      # in Git Bash the next search takes 12 ms for 30 KB, these four 2
     elif [[ $1 =~ $INFOLDER ]]; then x=${BASH_REMATCH[0]}; x+=${1#*"$x"}
@@ -393,16 +396,20 @@ unwrap() { # unwrap TEXT: OUT = the text, and under it once more each generated 
     first=0; c+=$p; [ "${#c}" -le 200 ] || c=${c:${#c}-200}
   done
 }
-unwrap_round() { # unwrap_round TEXT: adds to OUT the same for a generated value in round brackets that stands right behind ":", "=" or "is", "password: (Qw7h...)".
+unwrap_round() { # unwrap_round TEXT: adds to OUT the same for a generated value that opens a round bracket right behind ":", "=" or "is", "password: (Qw7h...)", also with quotes, a second bracket or words behind it.
   # Elsewhere they hold a remark or the arguments of a call. Judged like a short value in <...>: "(none)", "(see 1Password)" and "(OPS-1234)" are no values.
-  local p v w x c="" b="(" a named NAMED='pass|pwd|secret|token|key|credential|auth|verifier|salt|nonce|seed|(^|[^a-z])(pw|pat)'
+  local p v w x y c="" b="(" a named is=0 NAMED='pass|pwd|secret|token|key|credential|auth|verifier|salt|nonce|seed|(^|[^a-z])(pw|pat)'
   shopt -s nocasematch; [[ $1 =~ $NAMED ]]; named=$?; shopt -u nocasematch; [ "$named" = 0 ] || return      # no name of a secret: no rule would look at the values
   # Only a line with the name of a secret and the one behind it can hold such a value: the others are left out first, for in a build log each bracket costs time
-  local IFS=$'\n' near="" left=0 open=0; set -f; a=(${1//$'\n\n'/$'\n.\n'}); set +f      # a blank line stays one between two others
+  # A blank line stays one between two others. ${1//...} costs the bash of a Mac 150 ms for 6 KB, and to read line by line 2 ms for a note
+  local IFS=$'\n' near="" left=0 open=0
+  if [ "${#1}" -le 600 ]; then set -f; a=(${1//$'\n\n'/$'\n.\n'}); set +f
+  else a=(); while IFS= read -r p; do a+=("${p:-.}"); done <<< "$1"; fi
   shopt -s nocasematch
   for p in "${a[@]}"; do
-    if [[ $p =~ $NAMED ]]; then left=1; elif [ "$left" = 1 ]; then left=0
-    else [ "$open" = 0 ] || case $p in *[\(\)]*) open=0; case ${p%%\(*} in *\)*) near+=$')\n' ;; esac ;; esac; continue; fi      # the end of a bracket that opened in a line kept
+    case $p in *pass*|*pwd*|*secret*|*token*|*key*|*credential*|*auth*|*verifier*|*salt*|*nonce*|*seed*|pw*|pat*|*[!a-z]pw*|*[!a-z]pat*) left=1 ;;      # NAMED once more, without =~: a Mac needs 50 us to make that ready, for each line
+      *) if [ "$left" = 1 ]; then left=0
+         else [ "$open" = 0 ] || case $p in *[\(\)]*) open=0; case ${p%%\(*} in *\)*) near+=$')\n' ;; esac ;; esac; continue; fi ;; esac      # the end of a bracket that opened in a line kept
     near+=$p$'\n'; case $p in *[\(\)]*) case ${p##*\(} in *\)*) open=0 ;; *) open=1 ;; esac ;; esac
   done
   shopt -u nocasematch
@@ -410,15 +417,21 @@ unwrap_round() { # unwrap_round TEXT: adds to OUT the same for a generated value
   IFS='('      # b: the text between the last bracket and this one, c: what stands before this one, 200 to 400 signs of it
   set -f; a=($1.); set +f; IFS=$' \t\n'
   for p in "${a[@]}"; do
-    case $b in *[:=]|*[:=][[:space:]]|*[[:space:]]is[[:space:]])
+    case $b in *[[:space:]][[:space:]]) w=${b%"${b##*[![:space:]]}"}; b=${w:-$b}" " ;; esac      # more than one blank before the bracket
+    case $b in ""|[[:space:]]) ;; *[:=]|*[:=][[:space:]]|*[[:space:]]is[[:space:]]) is=1 ;; *) is=0 ;; esac      # is: it stands behind one of the three. One in a bracket stands where the outer one does
+    case $is$p in 1*\)*)
       v=${p%%)*}
-      [ "$v" = "$p" ] || case $v in *[[:space:]\"\']*) ;; *[0-9]*)
+      # y: the first word of it, without quotes. A hex string is a value only when it stands alone: "(56e33f97 was the commit)". In ticks both are looked at
+      y=""; case $v in *[[:space:]\"\'\`]*)
+        y=${v#[[:space:]]}; y=${y#[\"\'\`]}; y=${y%%[[:space:]\"\'\`]*}; y=${y%[,\;:.]}; case $y in *[!0-9a-fA-F-]*) ;; *) y="" ;; esac
+        case $v in *[[:space:]\"\']*) v=$y; y="" ;; esac ;; esac
+      case $v in *[0-9]*)
         w=${c##*$'\n'}; case ${w//[[:space:]]/} in ""|[Ii][Ss]) x=${c%$'\n'*}; [ "$x" = "$c" ] || w=${x##*$'\n'}$'\n'$w ;; esac      # its own line, and the one before when it opens the line: a name further up says nothing about the value
         [ "${#w}" -le 200 ] || w=${w:${#w}-200}
         shopt -s nocasematch; [[ $w =~ $NAMED ]]; named=$?; shopt -u nocasematch
-        [ "$named" = 0 ] && generated "$v" ">" && OUT+=$'\n'$w$v ;; esac ;;
+        [ "$named" != 0 ] || for x in "$v" "$y"; do case $x in *[0-9]*) generated "$x" ">" && OUT+=$'\n'$w$x ;; esac; done ;; esac ;;
     esac
-    [ "$b" = "(" ] && [ -z "$c" ] && c=$p || c+="($p"
+    if [ "$b" = "(" ] && [ -z "$c" ]; then c=$p; elif [ $is = 0 ] || [[ $p == *[![:space:]]* ]]; then c+="($p"; fi
     [ "${#c}" -le 400 ] || c=${c:${#c}-200}
     b=$p
   done
@@ -449,7 +462,7 @@ find_secret() { # find_secret <text>: sets KIND to the kind of secret found, or 
   case $t in *[\<\{]*) case $t in *[\>\}]*) unwrap "$t"; t=$OUT ;; esac ;; esac
   # Is one of the words that name a secret in the text at all, in any of the three lists below? Most notes have none, and then one look does for the three.
   local word=0; shopt -s nocasematch; case $t in *pass*|*pw*|*secret*|*token*|*key*|*credential*|*auth*|*verifier*|*salt*|*nonce*|*seed*|*pat*) word=1 ;; esac; shopt -u nocasematch
-  re='[:=][[:space:]]?\(|[[:space:]]is[[:space:]]\('; [ "$word" = 1 ] && [[ $t =~ $re ]] && { OUT=$t; unwrap_round "$t"; t=$OUT; }
+  re='([:=][[:space:]]*|[[:space:]]is[[:space:]]+)\('; [ "$word" = 1 ] && [[ $t =~ $re ]] && { OUT=$t; unwrap_round "$t"; t=$OUT; }
 
   rest=$t; re='(^|[^A-Za-z0-9])(sk|pk|rk)-([A-Za-z0-9_-]{12,})'
   while [[ $rest == *[spr]k-* && $rest =~ $re ]]; do

@@ -174,7 +174,10 @@ def shown(pg, sel):
 
 def renewed(pg):
     """The open page notices the new build by itself, as it does every four seconds."""
-    pg.evaluate("window.__old = 1; document.dispatchEvent(new Event('visibilitychange'))")
+    try:
+        pg.evaluate("window.__old = 1; document.dispatchEvent(new Event('visibilitychange'))")
+    except Exception as e:      # it was just loading the new build by itself: that is what is waited for
+        if "context was destroyed" not in str(e): raise
     try:
         pg.wait_for_function("() => window.__old === undefined && document.readyState === 'complete'", timeout=9000)
     except Exception:

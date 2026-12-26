@@ -32,6 +32,14 @@ old_notes_say() {  # at a session's start: once a week until the user has answer
   old_what; printf 'asked %s\n' "$T" > "$OLD_ASKED" 2>/dev/null
   printf '%s\n' "self-improve: $OUT lie in $OLD, which Claude Code does not load while CLAUDE_CONFIG_DIR is set. Up to version 0.2.138 the plugin saved there by mistake; they may also belong to the user's other setup, without that variable. End your first reply in this session with one or two lines that say so and ask whether to copy them to $SHOW. Copy nothing before the user says yes. Then run \`bash \"$ROOT/hooks/si.sh\" old-notes copy\`; on a no, run it with \`leave\` in place of \`copy\`. The originals stay where they are either way."
 }
+old_skill_clear() {  # old_skill_clear NAME: does the secret guard find nothing in any file of the old skill? OUT = what it says. An answer that is missing or for fewer files is a no
+  local f list=(); setting secret_guard on; [ "$V" != off ] || return 0
+  while IFS= read -r -d '' f; do list+=("$f"); done < <(find "$OLD/skills/$1/" -type f -print0 2>/dev/null)
+  OUT="the check for secrets gave no answer for all of its files"; [ "${#list[@]}" -gt 0 ] || return 1
+  f="$(bash "$ROOT/hooks/secret-guard.sh" --scan "${list[@]}" 2>/dev/null)"
+  case "$f" in "secret guard scan: nothing that looks like a secret in ${#list[@]} files") return 0 ;; *"secret guard scan: "*" places that look like a secret"*) OUT="${f%$'\n'*}" ;; esac
+  return 1
+}
 mode_old_notes() {  # old-notes [copy|leave]
   local what="${1:-}" f line name shown text topic known n=0 k new=() cur=() held=0 left=0 made=() files
   [ -n "$OLD" ] || { echo "Nothing to do: Claude Code uses ~/.claude here."; return 0; }
@@ -69,13 +77,15 @@ mode_old_notes() {  # old-notes [copy|leave]
     n=$((n + ${#new[@]})); made+=("$shown")
   done
   [ "${#HNEW[@]}" = 0 ] || hist_save
+  k=0
   for f in "${OS[@]}"; do
-    mkdir -p "$D/skills" && cp -R "$OLD/skills/$f" "$D/skills/$f" && { made+=("$SHOW/skills/$f"); printf '%s\n' "- $T new skill $f: copied from $OLD/skills/$f" >> "$LOG"; } || echo "Not copied: the skill $f."
+    old_skill_clear "$f" || { left=1; echo "Not copied: the skill $f, because it looks like it holds a secret or could not be checked. Tell the user where, never the value: $OUT"; continue; }
+    k=$((k + 1)); mkdir -p "$D/skills" && cp -R "$OLD/skills/$f" "$D/skills/$f" && { made+=("$SHOW/skills/$f"); printf '%s\n' "- $T new skill $f: copied from $OLD/skills/$f" >> "$LOG"; } || { k=$((k - 1)); left=1; echo "Not copied: the skill $f."; }
   done
   layer_notes
   [ "$held$left" != 00 ] || { W=("copied $T"); write_file "$OLD_ASKED"; }
   note_unlock
-  echo "Copied: $n notes, and skills: ${#OS[@]}. The originals stay in $OLD."
+  echo "Copied: $n notes, and skills: $k. The originals stay in $OLD."
   for f in "${made[@]}"; do echo "  $f"; done
   [ "$n" = 0 ] || echo "\"undo that\" takes the notes back out."
   [ "$held" = 0 ] || echo "Left out: $held lines that look like they hold a secret. Tell the user; si.sh old-notes names their files."
