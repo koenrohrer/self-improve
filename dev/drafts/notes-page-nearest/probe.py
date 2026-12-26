@@ -10,6 +10,7 @@ TRIAL = "--trial" in sys.argv; SEED = 2 if TRIAL else 3411; E = P.E
 SETS = {"280w": E / "E280-set/work", "meaning": P.ROOT / "dev/meaning"} if TRIAL else {"245": E / "E245-set", "50": None}
 P.FOLDERS = SETS; P.NOTES = {s: json.loads((f / "notes.json" if f else P.ROOT / "evals/analysis/data/e50_notes.json").read_text(encoding="utf-8")) for s, f in SETS.items()}
 if not TRIAL: P.NOTES["50"] = {t: n for t, n in P.NOTES["50"].items() if t not in P.NOTES["245"]}      # a topic is one file
+SMALL = "the/to/i/how do i/a/in/is/our/for the/of/on/we do it/can you/who has the".split("/")
 STRANGE = "walrus trombone glacier saffron origami lighthouse marzipan typhoon cathedral bagpipes".split()
 
 
@@ -27,11 +28,21 @@ def phrases(s):
     for a in json.loads((SETS[s] / "same-words.json").read_text(encoding="utf-8")) if SETS[s] else []:
         w = tell(a["request"])
         out += [("first words", a["topic"], a["note"], " ".join(w[:3])), ("any words", a["topic"], a["note"], " ".join(sorted(w, key=len)[-2:])), ("whole question", a["topic"], a["note"], " ".join(a["request"].split()))]
+    often = {}
+    for t, _, x in notes:
+        for w in set(tell(x + " " + t)): often[w] = often.get(w, 0) + 1
+    common = sorted(w for w, n in often.items() if n > max(3, sum(len(n) for x in P.NOTES.values() for n in x.values()) / 20))      # in more than a twentieth of all notes of the largest home, and so of this one
+    out += [("small word", "", -1, " ".join(rnd.sample([rnd.choice(strange), w], 2))) for w in SMALL * 2] + [("common word", "", -1, " ".join(rnd.sample([rnd.choice(strange), rnd.choice(common)], 2))) for _ in range(20 if common else 0)]
     return out + [("strangers", "", -1, " ".join(rnd.sample(strange, 2))) for _ in range(30)]
 
 
+def elsewhere():
+    """Questions about something the notes do not cover: the requests of the first set, and their first words, asked in the home that has the second alone."""
+    return [(k, "", -1, w) for a in json.loads((SETS[list(SETS)[0]] / "same-words.json").read_text(encoding="utf-8")) for k, w in (("question elsewhere", " ".join(a["request"].split())), ("first words elsewhere", " ".join(P.tell(a["request"])[:3])))]
+
+
 P.phrases = phrases
-SAID = "() => { const n = document.getElementById('nomatch'); return n.offsetParent && n.textContent.includes('The nearest') ? 1 : 0; }"
+SAID = "() => { const n = document.getElementById('nomatch'); return n.offsetParent && n.textContent.includes('These have some') ? 1 : 0; }"
 
 
 def search(job):
@@ -39,7 +50,7 @@ def search(job):
     with P.sync_playwright() as pw:
         b = pw.chromium.launch(args=["--no-sandbox"]); pg = P.opened(b, home, screen)
         for s in sets:
-            for kind, topic, i, phrase in phrases(s):
+            for kind, topic, i, phrase in phrases(s) + (elsewhere() if sets == list(SETS)[1:] else []):
                 n, there, seen, _ = P.put(pg, phrase, P.NOTES[s][topic][i] if topic else "")
                 rows.append({"part": "search", "arm": arm, "home": "+".join(sets), "notes": size, "screen": screen, "set": s, "kind": kind, "topic": topic, "note": i, "typed": phrase, "shown": n, "there": there, "seen": seen, "nearest": pg.evaluate(SAID)})
         b.close()

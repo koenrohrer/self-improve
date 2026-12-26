@@ -8,7 +8,11 @@ With the change of 340 every word has to be in the note. One word that is not th
 
 ## The change
 
-`variant.patch`, on top of `../notes-page-find/variant.patch`. **Only when the search would show nothing**, the page shows at most five notes that have some of the words, under the line "Nothing has all of these words. The nearest:". A word that few notes have counts more, so "the" counts almost nothing. The file with the nearest note stands first, and Enter opens that note. When no note has any of the words, it says so as before.
+`variant.patch`, on top of `ffead965` (the page of 0.2.138) with `../notes-page-find/variant.patch`. **Only when the search would show nothing**, the page shows at most five notes that have some of the words, under the line "Nothing has all of these words. These have some of them:". A word that few notes have counts more. The file with the nearest note stands first, and Enter opens that note.
+
+**When a note is near.** Only a word of four letters or more (without its ending) that at most a twentieth of the notes have, or three notes, makes a note near. When four or more such long words are typed, a note needs two of them, so a whole question has to meet more than one word by chance. When no note is near, the page says that nothing matches, as before.
+
+This rule came before any count, after a review of the first draft: there "walrus the" and "how do i saffron" showed five notes, and so did nearly every question about something that no note covers.
 
 ## Two ideas, on the practice notes
 
@@ -26,6 +30,18 @@ The last column is the mean of the examples by Opus and by Sonnet. The same pict
 - **Idea 2 helps more with quite different words**, but it is a change of another size: the page would have to carry every note's example requests, about 800 letters a note, both page builders would have to write them, and notes without examples gain nothing. Notes that no try has used would also need new examples, so sessions with a model. It is not planned; it is worth a question to the owner if 341 passes.
 - Five notes and not three: with three the note was among them in 54 of 98 instead of 73.
 
+**The rule for near, on the same practice notes** (by script, each request against the 120 notes of its own set or of the other one):
+
+| | any long word is enough | two of them when four or more are typed (chosen) |
+|---|---|---|
+| first words: the note among the five | 84 of 98 | 84 of 98 |
+| whole question: the note among the five | 113 of 120 | 106 of 120 |
+| **a question that no note answers: notes shown** | 119 of 120 | **24 of 120** |
+| an ordinary request that has nothing to do with the notes: notes shown | 478 of 500 | 94 of 500 |
+| three words about something no note covers: notes shown | 102 of 120 | 102 of 120 |
+
+**Is it misleading?** With the rule I think it is worth a count. A question without an answer mostly shows nothing. Three words about something the notes do not cover still show some notes in most cases, because one long word in common is enough there; asking for two would lose 34 of the 84 first-words searches. The line above the notes says that none has all the words, and the words they do have are lit. Whether people read it that way, a script cannot say.
+
 ## Material
 
 The sets of E245 (30 topics, 120 notes) and E50 (20 of its 24 topics, 120 notes; the other four have the same names as topics of E245), seed 3411. The page was never searched with E50. E245 was in the count of 340, with other phrases for the most part, but nothing here was tried on it. While writing this, only the numbers of topics and notes were printed. Three homes: each set alone, and both.
@@ -38,28 +54,37 @@ The sets of E245 (30 topics, 120 notes) and E50 (20 of its 24 topics, 120 notes;
 | any words (E245) | the two longest words of the request; reported, no condition |
 | two words, one word, as written | must stay as they are |
 | strangers | two words that are in no note |
+| small word | such a word beside a small one, "walrus the", "how do i saffron" |
+| common word | such a word beside one that more than a twentieth of the notes have |
+| question elsewhere | the questions of E245, asked in the home that has only E50: no note there was written for them |
+| first words elsewhere | their first three telling words, asked there; reported, no condition |
 
 E50 has no requests that belong to one note, so the first two kinds come from 60 requests.
 
 ## Arms
 
-r: the newest release on the day of the count, with `../notes-page-find/variant.patch` if it does not have it yet. v: r with `variant.patch`.
+r: 0.2.138 with `../notes-page-find/variant.patch` if it does not have it yet; before that release `ffead965` with it. v: r with `variant.patch`.
 
 ## Conditions, fixed before the count
 
-`judge.py` judges 1 to 6. Something missing is a NO. Counted once. "Found" means that the whole note is on the screen without scrolling.
+`judge.py` judges 1 to 7. Something missing is a NO. Counted once. "Found" means that the whole note is on the screen without scrolling.
 
 1. **Requests:** in every home v finds the note with the first words in at least 65% on a desktop and 50% on a phone, with the whole question in at least 75% and 60%, and each more often than r (exact one-sided test on the pairs, p at most 0.01).
 2. **One wrong word:** at least 85% on a desktop and 75% on a phone, and more often than r (as above).
 3. **Nothing changed:** wherever r shows something, v shows as many notes, the note just as well, and no heading. 0 exceptions.
-4. **Honest:** where r shows nothing, v never shows more than five notes, never notes without the heading and never the heading without notes. Words that are in no note show nothing.
+4. **Honest:** where r shows nothing, v never shows more than five notes, never notes without the heading and never the heading without notes. Strangers, a small word and a common word show nothing, without exception.
 5. **The whole way:** after a search with one wrong word the right file is right in at least 48 of 60; no wrong file in either arm.
 6. **Time:** one input takes v at most 5 ms longer with one word, and 25 ms with a question of 20 words, in the median.
-7. `dev/test_page.py` with both `tests.patch` files and `dev/test_page_edit.py` pass on v.
+7. **Questions without an answer:** at most 40% of the questions elsewhere show notes.
+8. `dev/test_page.py` with both `tests.patch` files and `dev/test_page_edit.py` pass on v.
 
-**Two older checks change, openly.** Two of the checks that came with 340 wanted nothing on the screen where the nearest notes now stand; they ask for the heading instead. And the page may grow: the check allows 7,000 instead of 6,000 bytes more than 0.2.86. The change needs 761 (131,488 in all, before the cuts of 0.2.138).
+**One older check changes, openly:** "a note has to have every word" wanted nothing on the screen for "retry zebra". Now the note about retries stands there under its heading, and the check asks for that. The check that "ode" is not found inside "node" ("ode per") stays as 340 has it: both words are short, so no note is near and nothing is shown, and without the rule for short words it fails (tried). "ode zebra" would prove nothing, because a short word makes no note near in either case.
+
+**The size limit stays.** The page has 130,638 bytes with everything, 130,734 are allowed. `dev/build.py` now writes small functions of the page's script the short way (`x => y`), which saves 862 bytes; the source stays as it is. Only functions without a `this` or `arguments` of their own are touched.
 
 ## What follows
+
+The numbers for questions elsewhere stand beside the result, whatever it is, and go into `docs/limits.md` with a release.
 
 All hold: the change can go into a release after or together with 340's. One does not: it stays out, and 340's change is not touched by that. A second try would need notes that nobody has used, and I found no such set left in the repo; making one takes a model.
 
@@ -70,22 +95,25 @@ All hold: the change can go into a release after or together with 340's. One doe
 ## Trial, in the browser, on the practice notes
 
 ```
-condition 1: yes, first words: 280w desktop 10 -> 52 of 60; 280w phone 10 -> 46 of 60; meaning desktop 7 -> 48 of 60; meaning phone 7 -> 38 of 60; 280w+meaning desktop 17 -> 95 of 120; 280w+meaning phone 17 -> 79 of 120 | whole question: 280w desktop 0 -> 58 of 60; 280w phone 0 -> 50 of 60; meaning desktop 0 -> 55 of 60; meaning phone 0 -> 48 of 60; 280w+meaning desktop 0 -> 110 of 120; 280w+meaning phone 0 -> 92 of 120
-condition 2: yes, one wrong word: 280w desktop 0 -> 120 of 120; 280w phone 0 -> 114 of 120; meaning desktop 0 -> 119 of 120; meaning phone 0 -> 106 of 120; 280w+meaning desktop 0 -> 237 of 240; 280w+meaning phone 0 -> 211 of 240
+condition 1: yes, first words: 280w desktop 10 -> 52 of 60; 280w phone 10 -> 46 of 60; meaning desktop 7 -> 47 of 60; meaning phone 7 -> 38 of 60; 280w+meaning desktop 17 -> 95 of 120; 280w+meaning phone 17 -> 79 of 120 | whole question: 280w desktop 0 -> 55 of 60; 280w phone 0 -> 54 of 60; meaning desktop 0 -> 52 of 60; meaning phone 0 -> 50 of 60; 280w+meaning desktop 0 -> 107 of 120; 280w+meaning phone 0 -> 104 of 120
+condition 2: yes, one wrong word: 280w desktop 0 -> 118 of 120; 280w phone 0 -> 114 of 120; meaning desktop 0 -> 118 of 120; meaning phone 0 -> 107 of 120; 280w+meaning desktop 0 -> 234 of 240; 280w+meaning phone 0 -> 211 of 240
 condition 3: yes, searches that find something in r and look different in v: 0 of 3122 []
-condition 4: yes, where r shows nothing: more than 5 notes, or notes without the heading, or the heading without notes, in 0 of 2398; words that are in no note show something in 0
+condition 4: yes, where r shows nothing: more than 5 notes, or notes without the heading, or the heading without notes, in 0 of 2942; of 544 searches whose words are nowhere, small or in many notes, 0 show something []
 condition 5: yes, one wrong word, found, changed or removed, and right in the files: r 0, v 57 of 60; Enter opened the note at once in 50; wrong files 0
-condition 6: yes, one input, median ms: desktop, 1 words 25 -> 25; desktop, 20 words 44 -> 58; phone, 1 words 35 -> 36; phone, 20 words 61 -> 66
-no condition: any words: 280w desktop 21 -> 47 of 60; 280w phone 21 -> 42 of 60; meaning desktop 13 -> 45 of 60; meaning phone 13 -> 39 of 60; 280w+meaning desktop 34 -> 89 of 120; 280w+meaning phone 34 -> 74 of 120
-1 TO 6 HOLD
+condition 6: yes, one input, median ms: desktop, 1 words 26 -> 26; desktop, 20 words 48 -> 59; phone, 1 words 38 -> 37; phone, 20 words 63 -> 67
+condition 7: yes, questions that no note answers and that show notes all the same: 14 of 60, 14 of 60
+no condition: three words about something no note covers show notes all the same in 53 of 60, 53 of 60
+no condition: any words: 280w desktop 21 -> 47 of 60; 280w phone 21 -> 42 of 60; meaning desktop 13 -> 44 of 60; meaning phone 13 -> 38 of 60; 280w+meaning desktop 34 -> 89 of 120; 280w+meaning phone 34 -> 74 of 120
+1 TO 7 HOLD
 ```
 
-The limits were set after this trial. `test_page.py` 807 of 807 and `test_page_edit.py` 169 of 169 on v.
+The limits were set after a trial. `test_page.py` 810 of 810 and `test_page_edit.py` 169 of 169 on v. Of the new checks two fail on r.
 
 ## What this cannot show
 
-- Real people, their words, and whether five notes that may all be wrong bother them. In the trial, 25 of 120 searches with first words showed notes without the right one among them.
+- Real people, their words, and whether five notes that may all be wrong bother them. In the trial three words about something that no note covers showed notes in 53 of 60 searches, a whole question in 14 of 60.
 - The first two kinds rest on 60 requests by a model, each written to share a word with its note.
 - Quite different words: idea 1 finds next to nothing there.
 - Other languages than English, Safari and Firefox. On a phone the nearest note is often on the screen, but seldom all five.
+- **A short word alone does not lead to a note:** "api walrus" shows nothing, although a note may be about the API. The same for a word that many notes have.
 - One word that no note has: there is nothing near it, so nothing is shown.
