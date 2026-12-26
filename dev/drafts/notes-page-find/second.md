@@ -1,4 +1,4 @@
-# Experiment 331: the search on the notes page, second attempt
+# Experiment 340: the search on the notes page, second attempt
 
 **Written on 2026-12-25, before its count. A declared second attempt of [experiment 330](plan.md)**, which holds the question, the change, the kinds of phrases and what a script cannot show. By script, no session with a model.
 

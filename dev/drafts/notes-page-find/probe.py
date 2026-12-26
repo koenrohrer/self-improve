@@ -1,6 +1,6 @@
 """Does somebody who looks for a note find it on the notes page, and change or remove it? A scripted searcher, not a person.
 python3 probe.py <plugin r> <plugin v> <out.jsonl> [--second] [--trial], from the top of the repo. No model takes part. Needs playwright and a Chromium.
---second is experiment 331 (second.md): other notes, and no phrase that has one word in two forms, like "repo repos".
+--second is experiment 340 (second.md): other notes, and no phrase that has one word in two forms, like "repo repos".
 The hook of each plugin builds the page from the same made-up notes; a browser gets the phrase, and the script looks where the note is."""
 import json, os, random, re, shutil, subprocess, sys, tempfile, time
 from concurrent.futures import ProcessPoolExecutor

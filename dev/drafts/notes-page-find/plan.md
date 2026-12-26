@@ -115,7 +115,7 @@ FAILED
 
 Condition 8 held before the count: `test_page.py` 805 of 805, `test_page_edit.py` 169 of 169.
 
-**Condition 4 did not hold: the change is not released.** One phrase did it, the same in all four cases: "repo repos". The script had drawn one word of a note in two forms, and the search then shows every note about a repo, 49 of 360. In the other 3,348 searches where r shows nothing and v something, not counting short and small words (condition 7), v shows 6 notes at most. That the phrase is one nobody would type is a fault of the material, not a reason to count again: the limit stays, and the second try, [331](second.md), has other notes.
+**Condition 4 did not hold: the change is not released.** One phrase did it, the same in all four cases: "repo repos". The script had drawn one word of a note in two forms, and the search then shows every note about a repo, 49 of 360. In the other 3,348 searches where r shows nothing and v something, not counting short and small words (condition 7), v shows 6 notes at most. That the phrase is one nobody would type is a fault of the material, not a reason to count again: the limit stays, and the second try, [340](second.md), has other notes.
 
 **What the page is worth today (0.2.137):** with two or three words that somebody remembers, 33 of 167 notes come on the screen, with 360 notes on a desktop. When the words may also be missing in the note, 9 of 180. With the change it was 157 and 50. By script, not a person.
 

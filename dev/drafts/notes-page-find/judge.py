@@ -1,4 +1,4 @@
-"""Applies conditions 1 to 7 of plan.md to the file that probe.py wrote. python3 judge.py <out.jsonl>, for 330 and, with the same limits, 331. Something missing is a NO."""
+"""Applies conditions 1 to 7 of plan.md to the file that probe.py wrote. python3 judge.py <out.jsonl>, for 330 and, with the same limits, 340. Something missing is a NO."""
 import json, statistics, sys
 from math import comb
 R = [json.loads(x) for x in open(sys.argv[1], encoding="utf-8")]; held = []
