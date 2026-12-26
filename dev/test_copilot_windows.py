@@ -141,6 +141,18 @@ def hooks(sh):
         ("the older names", 2, {"hook_event_name": "PreToolUse", "session_id": "s", "cwd": str(proj), "tool_name": "create_file", "tool_input": {"filePath": note_, "content": KEY}}), ("several edits, older names", 2, {"hook_event_name": "PreToolUse", "session_id": "s", "cwd": str(proj), "tool_name": "multi_replace_string_in_file", "tool_input": {"explanation": "x", "replacements": [{"filePath": str(proj / "a"), "oldString": "a", "newString": "b"}, {"filePath": note_, "oldString": "a", "newString": KEY}]}}),
         ("the names of Claude Code's form", 2, {"hook_event_name": "PreToolUse", "session_id": "s", "cwd": str(proj), "tool_name": "Write", "tool_input": {"path": note_, "file_text": KEY}})):
         r = hook(sh, GUARD, d, env); ok(P + f"guard, {name}: wanted {want}", denied(r) == want and tg.FAKE["github token"] not in r[1], r)
+    # ---------- the short names Windows gives, and files that a patch moves ----------
+    def short(p): b = ctypes.create_unicode_buffer(600); ctypes.windll.kernel32.GetShortPathNameW(str(p), b, 600); return b.value
+    other = proj / "claude-code/rules"; other.mkdir(parents=True); sc, so, sl = short(C), short(other), short(proj / "CLAUDE.local.md"); ok(P + "Windows gives short names here", all("CLAUDE~1" in x.upper() for x in (sc, so, sl)), (sc, so, sl))
+    (proj / "k.md").write_text("# K\n" + KEY + "\n- b\n"); (proj / "plain.md").write_text("# K\n- a\n- b\n"); (R / "has.md").write_text("# K\n" + KEY + "\n- b\n")
+    move = lambda a, b, *l: call("apply_patch", f"*** Begin Patch\n*** Update File: {a}\n*** Move to: {b}\n@@\n" + "\n".join(l or ("-- b", "+- c")) + "\n*** End Patch\n", proj)
+    for name, want, d in (
+        ("the short name of .claude", 2, call("create", {"path": sc + r"\rules\new.md", "file_text": KEY}, proj)), ("the short name of CLAUDE.local.md", 2, call("edit", {"path": sl, "old_str": "a", "new_str": KEY}, proj)), ("a patch with the short name", 2, call("apply_patch", patch(sc + r"\rules\a.md", "+" + KEY), proj)),
+        ("the short name, a plain note", 0, call("create", {"path": sc + r"\rules\new.md", "file_text": "- a fact"}, proj)), ("the same short name of another folder", 0, call("create", {"path": so + r"\x.md", "file_text": KEY}, proj)),
+        ("a file with a key moved into the notes", 2, move("k.md", note_)), ("the same, into the repo's notes", 2, move("k.md", "CLAUDE.local.md")), ("moved in, and the patch takes the key out", 0, move("k.md", note_, "-" + KEY, "+- in the vault")),
+        ("a plain file moved into the notes", 0, move("plain.md", note_)), ("a file with a key moved within the project", 0, move("k.md", "k2.md")), ("a note with an old key moved within the notes", 0, move(R / "has.md", R / "had.md")), ("the same, moved out", 0, move(R / "has.md", "had.md")), ("a file that is not there", 0, move("none.md", note_))):
+        r = hook(sh, GUARD, d, env); ok(P + f"guard, {name}: wanted {want}", denied(r) == want and tg.FAKE["github token"] not in r[1], r)
+    (R / "has.md").unlink()
     for name, raw in (("nothing", b""), ("no JSON", b"{\"toolArgs\": .claude/rules"), ("a list", b"[1, \".claude/rules\"]"), ("nulls", b'{"toolName":null,"toolArgs":null,"cwd":".claude/rules"}')): r = hook(sh, GUARD, raw, env); ok(P + f"guard, an input of {name} blocks nothing", denied(r) == 0, r)
     r = hook(sh, GUARD, call("create", {"path": note_, "file_text": "- a fact\n" * 20000 + KEY}, proj), env); ok(P + f"guard, 180 KB with a key at the end ({r[3]:.1f} s)", denied(r) == 2 and r[3] < 9, r[:3])
     ok(P + "the guard's only filter is the tool's name", len(HOOKS["preToolUse"]) == 1 and set(GUARD) == {"type", "matcher", "bash", "powershell", "timeoutSec"} and re.fullmatch(r"[a-z_|]+", GUARD["matcher"]), GUARD)

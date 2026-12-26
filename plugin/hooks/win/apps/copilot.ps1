@@ -14,6 +14,14 @@ function Add-Values($x, [string]$name) {      # every text in the tool's input: 
   } elseif ($x -is [array]) { foreach ($y in $x) { Add-Values $y $name } }
   elseif ($x -is [Management.Automation.PSCustomObject]) { foreach ($p in $x.PSObject.Properties) { Add-Values $p.Value $p.Name } }
 }
+function Get-Moved([string]$from, [string]$to, [string]$cwd, $patch) {      # what a patch brings into the notes by moving a file there: its lines, but for those the patch takes out. Not of a file that is in the notes already, and not above 200 KB, which would be refused for its length alone
+  try {
+    $a, $b = @($from, $to | ForEach-Object { [IO.Path]::GetFullPath([IO.Path]::Combine($cwd, $_)) })
+    if ($RScope.IsMatch($a) -or -not $RScope.IsMatch($b) -or (New-Object IO.FileInfo($a)).Length -gt 200KB) { return }
+    $gone = @($patch | Where-Object { $_.StartsWith('-', [StringComparison]::Ordinal) } | ForEach-Object { $_.Substring(1).TrimEnd() })
+    return @([IO.File]::ReadAllText($a).Split([char]10) | Where-Object { $gone -cnotcontains $_.TrimEnd() })
+  } catch { }
+}
 function ConvertFrom-App([string]$json) {
   $x = $null; try { $x = ConvertFrom-Json $json } catch { }
   if (-not $x) { return As-Claude 'PowerShell' '' $json }      # not readable: looked at as one text
@@ -25,8 +33,9 @@ function ConvertFrom-App([string]$json) {
   if ($tool -match 'shell|bash|terminal') { return As-Claude 'PowerShell' ([string]$x.cwd) $text }
   if ($tool -match 'patch') {      # the files it names, also behind a blank, which VS Code takes too, and the lines it adds
     $l = $text.Split([char]10)
-    $script:Paths += @($l | ForEach-Object { if ($_ -match '^\s*\*\*\* (?:(?:Add|Update) File|Move to): (.*\S)') { $Matches[1] } })
-    $text = @($l | Where-Object { $_.StartsWith('+', [StringComparison]::Ordinal) } | ForEach-Object { $_.Substring(1) }) -join "`n"
+    $from = ''; $moved = @()
+    foreach ($y in $l) { if ($y -match '^\s*\*\*\* ((?:Add|Update) File|Move to): (.*\S)') { $p = $Matches[2]; $script:Paths += $p; if ($Matches[1] -eq 'Move to') { $moved += Get-Moved $from $p ([string]$x.cwd) $l } else { $from = $p } } }
+    $text = @(@($l | Where-Object { $_.StartsWith('+', [StringComparison]::Ordinal) } | ForEach-Object { $_.Substring(1) }) + $moved) -join "`n"
   }
   $full = @($script:Paths | ForEach-Object { $_; try { [IO.Path]::GetFullPath([IO.Path]::Combine([string]$x.cwd, $_)) } catch { } }) -join ' '      # as it was given, and where it leads
   return As-Claude 'Write' $full $text

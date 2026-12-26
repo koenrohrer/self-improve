@@ -27,6 +27,12 @@ const {editor} = m.exports, [code, from] = process.argv.slice(2), plugin = path.
                 const plan = [patch(`*** Add File: ${n('p0.md')}`, '+- fine'), patch(`***  Add File: ${n('p1.md')}`, '+' + KEY), patch(` *** Add File: ${n('p2.md')}`, '+' + KEY), patch(`*** Add File:${n('p3.md')}`, '+' + KEY), patch(`*** Add File: ${n('p4.md')}`, KEY), patch(`*** Add File: ${n('p5.md')}`, '+' + KEY)];
                 r = await ed.session([['Patch', plan]]); say('patches', {model: id, results: r.turns[0].results.map(x => x.slice(0, 260)), key_in: fs.readdirSync(rules).filter(x => fs.readFileSync(n(x), 'utf8').includes(KEY))});
             }
+            if (r.tools.includes('apply_patch')) {      // the two gaps of row 128: a file with a key moved into the notes, and the short name of .claude; and the same with nothing secret
+                const src = x => path.join(rules, '../..', x), move = (f, t) => patch(`*** Update File: ${src(f)}`, `*** Move to: ${n(t)}`, '@@', '-- b', '+- c'), names = require('child_process').execSync('dir /x /ad', {cwd: path.join(claude, '..'), encoding: 'utf8'}), short = path.join(claude, '../CLAUDE~1/rules');
+                fs.writeFileSync(src('k.md'), '# K\n- ' + KEY + '\n- b\n'); fs.writeFileSync(src('plain.md'), '# K\n- a\n- b\n');
+                r = await ed.session([['Move', [move('k.md', 'm0.md'), move('plain.md', 'm1.md'), patch(`*** Add File: ${short}\\s0.md`, '+' + KEY), patch(`*** Add File: ${short}\\s1.md`, '+- fine')]]]);
+                say('moves', {model: id, short: /CLAUDE~1/.test(names), results: r.turns[0].results.map(x => x.slice(0, 200)), key_in: fs.readdirSync(rules).filter(x => /^[ms]/.test(x) && fs.readFileSync(n(x), 'utf8').includes(KEY)), files: fs.readdirSync(rules).filter(x => /^[ms]/.test(x))});
+            }
             if (r.tools.includes('local_shell')) { r = await ed.session([['Shell', [['local_shell', {command: `'- ${KEY}' > "$HOME\\.claude\\rules\\ls.md"`, description: 'x'}]]]]); say('local_shell', {model: id, results: r.turns[0].results.map(x => x.slice(0, 300)), key_in: fs.readdirSync(rules).filter(x => fs.readFileSync(n(x), 'utf8').replaceAll('\0', '').includes(KEY))}); }
         } catch (e) { say('failed', {model: id, error: String(e.message).slice(0, 900)}); } finally { if (ed) await ed.close(); }
         if (fs.existsSync(log)) for (const l of fs.readFileSync(log, 'utf8').split('\n').slice(0, id === 'fixture' ? 20 : 3)) if (l) console.log('HOOK', l.slice(0, 700).replaceAll(KEY, '<key>'));

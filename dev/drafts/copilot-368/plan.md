@@ -21,3 +21,14 @@ itself with a stand-in for the model. Two faults that are small enough to repair
 Run 52016665017, commit c2a6a855, each job once. With the repairs 486 of 486 checks pass in PowerShell 5.1 and in 7. With the old `copilot.ps1` 484 of 486 pass in each, and the two that fail are the two named above. What was found and not repaired is row 128.
 
 Run 52017662994, commit 66732264: the repaired plugin in VS Code 1.151.1 itself, with and without PowerShell 7, 0 of 14 checks failed in each. `dev/test_docs.py`: only the number of checks in the changelog is off, by the four new ones; whoever joins this writes it. The workflow of the runs is in c2a6a855 and 66732264.
+
+# Second part: the two gaps where a key gets past the guard (row 128, a and b)
+
+Asked for by the coordinator. `short.ps1` looked first: on GitHub's Windows both PowerShells write a short name out with `GetFullPath`, also for a file that is not there yet. The guard already does that, but leaves before it when the input has no `.claude` in it.
+
+- **a, `CLAUDE~1`:** the guard no longer leaves at that name. For the file tools and patches only: a shell command that uses it stays open, because the way out would refuse commands that pass today.
+- **b, a file moved into the notes by a patch:** its lines are looked at too, but for those that the patch takes out; not when it was in the notes already, and not above 200 KB.
+
+**The count:** `python dev/test_copilot_windows.py hooks` in PowerShell 5.1 and 7, **new** (the branch) and **old** (`secret-guard.ps1` and `copilot.ps1` of c29e8a04), and `app.cjs` with gpt-5.5 as the stand-in's name, new and old.
+
+**It passes when** with new every check passes in both shells; with old exactly the five fail that want a refusal (three with a short name, two moves), and none that wants "let through"; and in the app a key gets into the notes by each of the two ways with old, by neither with new, while the two plain patches are taken in both. If a gap does not open in the app, its repair is not handed over.
