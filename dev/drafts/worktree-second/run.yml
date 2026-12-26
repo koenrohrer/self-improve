@@ -53,7 +53,7 @@ jobs:
       - run: |
           git config core.autocrlf false; git config core.eol lf
           for d in v s; do mkdir $d; git archive "$BASE" plugin | tar -x -C $d; git show HEAD:dev/drafts/worktree-agents/variant.patch | (cd $d && patch -s -p1); done
-          python3 dev/drafts/worktree-second/slow.py s/plugin 17
+          python3 dev/drafts/worktree-second/slow.py s/plugin 20
       - run: WANT=same NAME="v over v" python3 dev/drafts/worktree-second/sync_even.py v/plugin v/plugin
       - if: matrix.os != 'macos-15' && !cancelled()      # its bash has no clock for this
         run: WANT=slower NAME="slow v over v" python3 dev/drafts/worktree-second/sync_even.py v/plugin s/plugin
