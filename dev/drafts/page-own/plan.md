@@ -27,7 +27,7 @@ Two functions in `plugin/hooks/lib/page-edit.sh`. PowerShell without Git Bash ha
 
 ## Arms and seeds
 
-r: `c6e526a1`, the join of 0.2.139 with 349 and 356. v: the same with this change and nothing else, `799a9afd` (`variant.patch` is the difference, tests included).
+r: `c6e526a1`, the join of 0.2.139 with 349 and 356. v: the same with this change and nothing else, `3787c7a1` (`variant.patch` is the difference, tests included).
 
 Count seeds **9551, 9552 and 9553**, used by nobody. Trials take 1 to 99.
 
@@ -56,7 +56,8 @@ In 1 to 4 no message may be applied by half, and none may give an error text.
 
 - **Read by the session that joins,** with 33 kinds of message of its own, before the count: the v of the first two trials, `700fdb1b`, still applied edits inside tags with a digit, a colon or a dot in the name (`<agent2>`, `<relay:message>`), and inside `<message>` when another complete `<message>` stood before them. It refused the user's own edits after "make <b> work" when a note held a `</b>`. **So the change follows the tags one by one now,** and the ten kinds are in the probe, whose notes also hold `</b>` and `</message>`. No limit was changed.
 - **After that,** in bash 5 and 3.2 on Linux: 44 messages of these kinds all right (20 wrong with `700fdb1b`), and all 182 of the probe, seed 8. The script checks found one more, a name with an umlaut whose letter arrives escaped (`\u00fc`); it is repaired.
-- **Third trial** on GitHub, seeds 9 to 11: TRIAL3
+- **Third trial** on GitHub, seeds 9 to 11: ([run](https://github.com/koenrohrer/self-improve/actions/runs/51964767807), v `799a9afd`): conditions 1 to 5 held. From someone else 0 of 360 and 0 of 540 applied (r all), from the user 198 of 198 and 540 of 540. Time: a request at most 0.4 ms, edits at most 1.1 on Linux and the Mac and 10.5 on Windows, behind 100 tags at most 31 and 39. **Condition 6 did not hold:** besides `docs`, the job `page` failed in one of 171 checks, "Execution context was destroyed".
+- **That was the test of the page.** The open page loads a new build by itself every few seconds, and the test asked it something in that very moment; six of six such moments gave the same error, on a page that the change does not touch. The test takes that error, and only that, as the reload it waits for; every check after it is the same. The `v` above has this repair; its plugin is that of the third trial. PAGE5
 
 ## Accepted: the user's own edits that are refused
 
