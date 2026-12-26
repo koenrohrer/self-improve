@@ -4,7 +4,7 @@ on:
     branches: ["koen/project-thread-jp2q2e"]
     paths: [".github/workflows/run-362.yml"]
 permissions: {contents: read}
-env: {PYTHONUTF8: "1", BASE: "399606d069406acc21e8420a69b2034d737d8e5e"}
+env: {PYTHONUTF8: "1", BASE: "574ee054ba7cef3809dedd8c01af8f5ac1e0cbd1"}
 jobs:
   probe:
     strategy:
@@ -29,8 +29,8 @@ jobs:
           - {os: windows-2025, part: "bash-ps", seed: 36221, n: 100}
           - {os: windows-2025, part: "bash-ps", seed: 36222, n: 100}
           - {os: windows-2025, part: "time bash-ps", seed: 36221, n: 0}
-          - {os: windows-2025, part: "5.1", seed: 36221, n: 60}
-          - {os: windows-2025, part: "5.1", seed: 36222, n: 60}
+          - {os: windows-2025, part: "5.1", seed: 36221, n: 100}
+          - {os: windows-2025, part: "5.1", seed: 36222, n: 100}
           - {os: windows-2025, part: "time 5.1", seed: 36221, n: 0}
           - {os: windows-2025, part: "7", seed: 36221, n: 100}
           - {os: windows-2025, part: "7", seed: 36222, n: 100}

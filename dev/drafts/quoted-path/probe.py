@@ -91,7 +91,7 @@ def run(way, w, cmd):
     return "harmless" if w.f.exists() and LINE.strip().encode() in w.f.read_bytes().replace(b"\0", b"") else "write"
 
 def times(R, V, ways):
-    """an ordinary command, one that names the file, and long ones; r and v in turn, one at a time. Limits: the first two at most 1.10 times and 5 ms more, or less than that by one of the two; 40 KB at most a second more, 200 KB two, and five where the walk through the command has to be made; no answer may differ"""
+    """an ordinary command, one that names the file, and long ones; r and v in turn, one at a time. Limits: the first two at most 1.10 times and 5 ms more, or less than that by one of the two; 40 KB at most a second more, 200 KB two, and eight where the walk through the command has to be made; no answer may differ"""
     w = World("my repo", "ws"); F = "'../my repo/CLAUDE.local.md'"; body = "it's a \"line\" with > signs, `ticks` and (brackets)\n"; quotes = "echo 'a b' \"c > d\"\n"; bad = 0
     for what, c, k in (("ordinary", "git status", 31), ("names it", f"cat {F} > out.txt", 31), ("40 KB text", f"cat > out.md <<'EOF'\n{body * 800}EOF\ncat {F}", 7), ("40 KB of quotes", quotes * 2000 + f"cat {F}", 7),
                        ("40 KB of quotes, a write in a text", quotes * 2000 + f"echo \"x > {F}\"", 5), ("200 KB of quotes", quotes * 10000 + f"cat {F}", 3)):
@@ -99,7 +99,7 @@ def times(R, V, ways):
             cmd = c if way == "bash" else c.replace("cat > out.md <<'EOF'", "@'").replace("\nEOF\n", "\n'@\n"); t = {R: [], V: []}; said = {R: set(), V: set()}
             for i in range(k):
                 for p in ((R, V) if i % 2 else (V, R)): x = ask(way, p, w, cmd); t[p].append(x[1]); said[p].add(x[0][:200])
-            a, b = statistics.median(t[R]), statistics.median(t[V]); ok = said[R] == said[V] == {"passes"} and (k < 31 or b <= a * 1.10 or b <= a + 5) and (k == 31 or b <= a + 1000 * (5 if k == 5 else 2 if k == 3 else 1))
+            a, b = statistics.median(t[R]), statistics.median(t[V]); ok = said[R] == said[V] == {"passes"} and (k < 31 or b <= a * 1.10 or b <= a + 5) and (k == 31 or b <= a + 1000 * (8 if k == 5 else 2 if k == 3 else 1))
             bad |= not ok; print(f"-- time, {way}, {what}: r {a:.1f} ms, v {b:.1f} ms, {b - a:+.1f}; r {sorted(said[R])}, v {sorted(said[V])}{'' if ok else '  <- over the limit'}")
     return bad
 

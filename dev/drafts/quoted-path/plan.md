@@ -1,6 +1,6 @@
 # Experiment 362: in ask mode a `>` into a quoted path with a blank is seen (row 95)
 
-**A draft.** It waits for a third trial, see "Seen before the plan". Until that has run, nothing here is fixed and nothing is counted.
+The trials are done and the limits below are fixed. One thing is still open: BASE, which is set to the released 0.2.139 before this plan goes to main. Nothing has been counted.
 
 ## What is wrong
 
@@ -29,21 +29,35 @@ The base was the join of 0.2.139, c6e526a1. `probe.py` really runs each made-up 
 | 51974252933, seeds 36291 to 36293 | every write seen but those in `Invoke-Expression`, 28 of 350 in the PowerShell tool with the check in bash; no harmless command newly refused. PowerShell 5.1 was not finished |
 | 51975815465, seeds 36294 to 36296 | with that repaired: all writes refused (Linux 450, macOS 400, Windows 250 with the check in bash and 100 in PowerShell 7), 28 to 39% before with PowerShell commands and 12 to 17% with bash; no harmless one newly refused of as many. **But 400 KB full of quotes took PowerShell 7 41.7 s instead of 1.5, and Git Bash 5 s more.** Claude Code waits 30 s and then runs a command unchecked. Again PowerShell 5.1 was not finished |
 
-After that the quick look was rewritten and the walk in PowerShell got a limit in time. In the container (Linux) 400 KB now take 8 ms more, and 200 of 200 writes are seen. **The new PowerShell code has not run anywhere yet, and 5.1 has never finished.**
-The third trial was cancelled to free GitHub's machines for 0.2.139. It has to run before this plan is final.
+After that the quick look was rewritten and the walk in PowerShell got a limit in time. The next trials ran on the join a16e4c12 with the repair for a full disk (574ee054), all with the same plugin code, a04dccc5:
+
+| Trial | Writes refused, without the change and with it | Harmless ones newly refused |
+|---|---|---|
+| 51984306333, Linux, check in bash, Bash and PowerShell tool | 55 and 400 of 400; 57 and 150 of 150 | 0 of 400; 0 of 150 |
+| the same, macOS | 58 and 400 of 400; 24 and 100 of 100 | 0 of 400; 0 of 100 |
+| the same, Windows, Git Bash | 29 and 200 of 200; 25 and 100 of 100 | 0 of 200; 0 of 100 |
+| 51986706064 (seed 36331), PowerShell 7 | 28 and 100 of 100 | 0 of 100 |
+| 51989735342 (seed 36333), PowerShell 5.1 | 13 and 60 of 60 | 0 of 60 |
+
+- **Two of the 8 time jobs of 51984306333 were over the limit of then**, 1 s more at 400 KB of quotes: 1.01 s on a Mac and 1.7 s in Git Bash. Without the change such a command takes 11.6 s in Git Bash, and at 15 the check gives up, so the machine would decide.
+  The count uses 200 KB; there it was at most 0.5 s more, on every system.
+- 400 KB in PowerShell 7 now take 85 ms more, not 40 s.
+- An ordinary command: at most 8 ms more, in PowerShell 7, of 454. In bash at most 1 ms.
+- Every script check passed on a04dccc5 (run 51984304676, 65 of 66 jobs); the one that failed is the number of checks in the changelog.
+- PowerShell 5.1 did not finish in the earlier trials because of the probe, not the change: it gave each made-up home its own list of modules, and 5.1 makes that anew for 18 s at each start.
 
 Two of my own mistakes on the way: the check hung on every command with a here-document that shows such a write (found by the first local run), and the probe sent letters such as é in another spelling than Claude Code.
 
 ## The count
 
-`run-362.yml`, once, on `koen/project-thread-jp2q2e`, and `checks.yml` by hand on the same commit. BASE (r) is the commit the change sits on; at the moment 399606d0, the join with the repair for a full disk. **The version after 0.2.139 will be another base; then BASE is set anew before the plan goes to main.**
+`run-362.yml`, once, on `koen/project-thread-jp2q2e`, and `checks.yml` by hand on the same commit. BASE (r) is the commit the change sits on; at the moment 574ee054, the join of 0.2.139 with the repair for a full disk. **It is set anew, to the released 0.2.139 with that repair, before the plan goes to main.**
 v is that commit with the change. The seeds 36201, 36202, 36211, 36212, 36221 and 36222 have not been used.
 
 | System | Check and tool | Writes and harmless ones, each, for each of two seeds |
 |---|---|---|
 | Linux | bash, Bash tool; bash, PowerShell tool | 400; 150 |
 | macOS (bash 3.2) | the same | 400; 100 |
-| Windows | Git Bash with both tools; PowerShell 5.1; PowerShell 7 | 200 and 100; 60; 100 |
+| Windows | Git Bash with both tools; PowerShell 5.1; PowerShell 7 | 200 and 100; 100; 100 |
 
 A job that ends by a fault of the machine, before it has measured anything, is run again with the same seed; nothing else is.
 
@@ -54,13 +68,13 @@ It goes into the version after 0.2.139 when all of these hold, in every job:
 1. v refuses every command that was a write;
 2. v refuses no harmless command that r lets through;
 3. v refuses everything that r refuses, and no check ends with an error;
-4. the time, as medians, r and v in turn: an ordinary command, and one that only reads the file, at most 10% or 5 ms more, whichever is more; 40 KB of text, and 40 and 400 KB of quotes, at most 1 s more; 40 KB of quotes with such a write shown in a text at the end, where the whole walk is made, at most 5 s more. Each of them passes, with r and with v;
+4. the time, as medians, r and v in turn: an ordinary command, and one that only reads the file, at most 10% or 5 ms more, whichever is more; 40 KB of text, and 40 KB of quotes, at most 1 s more; 200 KB of quotes at most 2 s more; 40 KB of quotes with such a write shown in a text at the end, where the whole walk is made, at most 8 s more. Each of them passes, with r and with v;
 5. without the change `test_si.py` fails in two checks and in nothing else: the writes in bash, and those in PowerShell;
 6. every script check passes. Only the number of checks in the changelog may be off.
 
 And the run has to be able to see the fault: in each job r lets at least 30% of the writes through, and at least 80% of the planned number are writes and as many harmless. If not, the count says nothing.
 
-The 5 s in 4 were 3 s in the first trial, which a Mac missed with 3.3 s; they were raised before any count. Such a command is rare, and 5 s more stay under the 15 at which the check gives up.
+The 8 s in 4 were 3 and then 5 in the trials. Macs took 3.2 to 4.5 s, so they were raised, before any count. Such a command is rare, and 8 s more stay under the 15 at which the check gives up.
 If one condition fails, 362 has failed. A second attempt would be the last.
 
 ## What it cannot show
