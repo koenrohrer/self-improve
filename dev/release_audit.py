@@ -7,7 +7,7 @@ For every release (a commit whose subject starts with a version) it checks the s
             an experiment, so are the one-line record, the results data and the evals page
   plan      step 5: each experiment the release names (in its subject or its changelog entry) had its plan committed earlier, in a commit of its own,
             and the plan did not yet hold a result. A plan may have come to main in dev/drafts/ first, in a file whose first line is
-            "# Experiment NN..."; then that commit is the one that counts
+            "# Experiment NN..." or "# Draft: ... experiment NN)"; then that commit is the one that counts
   patch     steps 4 and 10: each such experiment has a variant patch committed before the release
   commit    step 16: the trailer lines are there: Co-Authored-By, and up to 0.2.111 Claude-Session as well (those releases
             came from cloud sessions, which are given that line; a session on the user's own computer is not)
@@ -62,7 +62,7 @@ def first_commit(glob):
 
 drafts = {}      # experiment -> the first commit that brought its plan to dev/drafts, and the file
 for h, p in drafted:
-    m = p.endswith(".md") and re.match(r"# Experiment (\d+)\b", show(h, p))
+    m = p.endswith(".md") and re.match(r"# (?:Experiment |Draft: .*\bexperiment (?=\d+\)$))(\d+)", show(h, p).split("\n", 1)[0].rstrip())
     if m: drafts.setdefault(int(m.group(1)), (h, p))
 def first_plan(k):
     """The commit that first brought the plan of experiment k to main, and the file: in the experiments' folder or in dev/drafts, whichever was earlier"""
