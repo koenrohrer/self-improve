@@ -1,0 +1,30 @@
+name: a look at row 114      # not for main
+on: {push: {branches: ["koen/project-thread-qgrafo"], paths: [".github/workflows/look.yml"]}}
+permissions: {contents: read}
+env: {PYTHONUTF8: "1"}
+jobs:
+  guard:
+    strategy: {fail-fast: false, matrix: {where: [{os: ubuntu-24.04, sh: bash}, {os: macos-15, sh: bash}, {os: windows-2025, sh: bash}, {os: windows-2025, sh: "5.1"}, {os: windows-2025, sh: "7"}]}}
+    runs-on: ${{ matrix.where.os }}
+    timeout-minutes: 40
+    defaults: {run: {shell: bash}}
+    env: {SHELL_ONLY: "${{ matrix.where.sh }}", SEED: "1", PY: "${{ matrix.where.os == 'windows-2025' && 'python' || 'python3' }}"}
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
+      - run: |
+          git config core.autocrlf false; git config core.eol lf; mkdir o v
+          git archive -o o.tar 0103ae2a4a3ba27c6a46e6f599663b221af95460 plugin; git archive -o v.tar HEAD plugin; tar -xf o.tar -C o; tar -xf v.tar -C v
+          [ "$SHELL_ONLY" != bash ] || for s in 1 2 3; do $PY dev/drafts/quote-114/compare.py o/plugin/hooks/secret-guard.sh v/plugin/hooks/secret-guard.sh 8000 $s; done
+          $PY -B dev/drafts/review-139/probe.py guard o/plugin v/plugin
+  without:      # which checks fail when only the plugin is the join's
+    strategy: {fail-fast: false, matrix: {include: [{os: macos-15, part: test_secret_guard.py}, {os: windows-2025, part: test_secret_guard.py}, {os: windows-2025, part: test_windows.py both 5.1}, {os: windows-2025, part: test_windows.py both 7}]}}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    defaults: {run: {shell: bash}}
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
+      - run: |
+          git checkout -q 0103ae2a4a3ba27c6a46e6f599663b221af95460 -- plugin
+          ${{ matrix.os == 'windows-2025' && 'python' || 'python3' }} dev/${{ matrix.part }} || true
