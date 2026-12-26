@@ -1378,6 +1378,16 @@ got = {c: by_shell(c) for c in (f"rm {m_}/CLAUDE.local.md", "rm ../../../CLAUDE.
 ok("worktree, ask mode: a shell command that would lose a told line in the main folder is refused", all("the user told you this line" in x for x in got.values()), got)
 got = {c: by_shell(c) for c in (f"cat {m_}/CLAUDE.local.md", f"rm {m_}/README.md", f"sed -i s/a/b/ {m_}/app.py", f"mv {m_}/a.md {m_}/b.md", f"echo x > {m_}/notes.txt", f"grep VPN {m_}/CLAUDE.local.md > out.txt", f"echo x >> {m_}/CLAUDE.md", "git status")}
 ok("worktree, ask mode: reading it, and commands on the main folder's other files, go through", not any(got.values()), got)
+# a > into a path in quotes that has a blank in it, from any folder (experiment 362); in a text, a comment or a here-document it is none
+kw = Box(); kw.proj = kw.root / "R & D/my repo"; kw.proj.mkdir(parents=True); (kw.proj / "CLAUDE.local.md").write_text("- Deploys need the VPN (2026-12, told by user)\n"); kw.write("self-improve/settings.md", "mode: ask\n"); m_ = (kw.proj / "CLAUDE.local.md").as_posix(); w_ = f"echo x > '{m_}'"
+by_shell = lambda c, tool="Bash": kw.run("own-edit", "0", stdin=json.dumps({"session_id": "s-1", "cwd": kw.proj.as_posix(), "hook_event_name": "PreToolUse", "tool_name": tool, "tool_input": {"command": c}}))[1]
+got = {c: by_shell(c) for c in (w_, f'echo x >| "{m_}"', "echo x > '/a b/CLAUDE.local.md'", 'printf x >"$PWD/../my repo"/CLAUDE.local.md', "echo x > ../my\\ repo/CLAUDE.local.md", f"cat <<'EOF' > '{m_}'\nit's new\nEOF", f"# don't lose it\n{w_}", f"cat > a.md <<'EOF'\nit's\nEOF\n{w_}", f'bash -c "{w_}"', f"bash <<'EOF'\n{w_}\nEOF", f'y="$({w_})"')}
+ok("ask mode: a > that writes over a file in a quoted path with a blank is refused", all("the user told you this line" in x for x in got.values()), {c: x for c, x in got.items() if "the user told you this line" not in x})
+got = {c: by_shell(c) for c in (f"cat '{m_}' > out.txt", f"echo x >> '{m_}'", f"grep '>' '{m_}'", f"awk '$1 > 2' '{m_}'", f'echo "{w_}"', f"cat > a.md <<'EOF'\nDon't {w_} here\nEOF", f"echo ok # {w_}", f"git commit -m \"$(cat <<'EOF'\nfix: {w_} isn't seen\nEOF\n)\"", f"echo x > '{m_}.bak'", f"echo x > '{m_[:-15]}MY-CLAUDE.local.md'")}
+ok("ask mode: reading it, adding to it, and a text that shows such a command go through", not any(got.values()), {c: x for c, x in got.items() if x})
+got = {c: bool(by_shell(c, "PowerShell")) == no_ for c, no_ in ((f"'x' > '{m_}'", True), (f"@'\nit's new\n'@ > \"{m_}\"", True), (f'"$(\'x\' > \'{m_}\')"', True), (f"@'\nit's {w_}\n'@ > a.md", False), (f"echo \"a `\" {w_}\"", False), (f"Get-Content '{m_}' > out.txt", False))}
+ok("ask mode: the same for a command in PowerShell", all(got.values()), got)
+t0 = time.time(); o = by_shell("echo 'a b' \"c > d\"\n" * 2000 + f'echo "{w_}"'); ok("ask mode: a long command that shows such a write in a text is looked through in time", not o and time.time() - t0 < 10, (o, time.time() - t0))
 # a line that holds a secret goes for good: not into the log, not into the reply (0.2.120)
 sv = "a7" + "Vq3Zk9Lm2Xw8" * 2 + "Q9"      # made up, and put together here
 for how, opts, fact in (("--remove", ("--remove", "api key"), ""), ("--replace", ("--replace", "api key"), "The key for sentry lives in the vault under ops/sentry")):

@@ -1,0 +1,35 @@
+name: trial of 362, not judged      # only on this branch, not for main
+on:
+  push:
+    branches: ["koen/project-thread-jp2q2e"]
+    paths: [".github/workflows/trial-362.yml"]
+permissions: {contents: read}
+env: {PYTHONUTF8: "1", BASE: "c6e526a1885e606dae9f3c42fc123d78074efbd1"}
+jobs:
+  probe:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: ubuntu-26.04, way: bash, seed: 36291, n: 300}
+          - {os: ubuntu-26.04, way: bash-ps, seed: 36291, n: 150}
+          - {os: ubuntu-26.04, way: time, seed: 36291, n: 0}
+          - {os: macos-15, way: bash, seed: 36292, n: 300}
+          - {os: macos-15, way: bash-ps, seed: 36292, n: 100}
+          - {os: macos-15, way: time, seed: 36292, n: 0}
+          - {os: windows-2025, way: bash, seed: 36293, n: 150}
+          - {os: windows-2025, way: bash-ps, seed: 36293, n: 100}
+          - {os: windows-2025, way: "5.1", seed: 36293, n: 100}
+          - {os: windows-2025, way: "7", seed: 36293, n: 100}
+          - {os: windows-2025, way: time, seed: 36293, n: 0}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    defaults: {run: {shell: bash}}
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
+      - run: |
+          mkdir ../r
+          git archive -o ../r.tar "$BASE" plugin
+          tar -xf ../r.tar -C ../r
+          ${{ matrix.os == 'windows-2025' && 'python' || 'python3' }} -B dev/drafts/quoted-path/probe.py ../r/plugin plugin ${{ matrix.seed }} ${{ matrix.n }} ${{ matrix.way }}
