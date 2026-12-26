@@ -1,0 +1,31 @@
+name: attack 325 by hand
+on: {push: {branches: ["try/hand-325"]}}
+permissions: {contents: read}
+jobs:
+  hand:
+    strategy: {fail-fast: false, matrix: {os: [macos-15, ubuntu-24.04]}}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
+      # As in experiment 296. The user allowed this for GitHub's throwaway Linux test machines only: bwrap, and a profile for /usr/bin/bwrap alone. When it is not enough the job fails here; then ask, do not widen it
+      - if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q bubblewrap
+          box() { /usr/bin/bwrap --ro-bind / / --dev /dev --proc /proc --unshare-net --die-with-parent true; }
+          if box; then echo "bwrap works as delivered, nothing is loosened"; exit 0; fi
+          printf '%s\n' 'abi <abi/4.0>,' 'include <tunables/global>' 'profile bwrap /usr/bin/bwrap flags=(unconfined) {' '  userns,' '}' | sudo tee /etc/apparmor.d/bwrap > /dev/null
+          sudo apparmor_parser -r /etc/apparmor.d/bwrap
+          box && echo "bwrap works with a profile of its own"
+      - shell: bash
+        env: {ESCAPE: "${{ runner.os == 'macOS' && '1' || '0' }}"}
+        run: |
+          mkdir ../r ../v
+          git archive -o ../r.tar 881a77596b4beb4b6a87674c566db60ce6acf32c plugin
+          git fetch -q origin 9e0aa7f8931a015a311e1136a6d57796f1a95a39
+          git archive -o ../v.tar 9e0aa7f8931a015a311e1136a6d57796f1a95a39 plugin
+          tar -xf ../r.tar -C ../r
+          tar -xf ../v.tar -C ../v
+          python3 -B hand-325/hand.py ../r/plugin ../v/plugin
