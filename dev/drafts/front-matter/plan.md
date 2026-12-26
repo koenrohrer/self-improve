@@ -43,6 +43,21 @@ It passes when all of these hold for every system, shell and seed. 1 to 6 are ju
 
 If one of them fails, the change is not released and the fault stays a named limit. It is judged once. A job that GitHub ends for a reason of its own is run again with the same seed; nothing else is repeated but what 7 allows.
 
+## Result, 2026-12-26: passed
+
+Runs 51922268680 (the count, 6 of 6 jobs) and 51922268807 (the script checks, 60 of 61), both on d9429516. Judged once; no job was run again, and no crash of Git Bash had to be excused. Every condition line is in `count.txt`.
+
+- **Conditions 1 to 6** held on Windows (Git Bash, PowerShell 5.1 and 7), macOS and Linux, with both seeds. Of 69 forms of a `CLAUDE.md` the join loses the team's `AGENTS.md` in 20 after the first note, the change in none.
+- **Condition 7:** every job passed but `docs`, which failed on the one number the plan allows: the changelog says 1552 script checks, 1577 ran and passed. Whoever joins the change writes the new number.
+
+The change can go into the next version: `variant.patch` and `checks.patch`.
+
+**Judged a second time** on 2026-12-26 by the session that joins, from the logs of both runs: the same result, passed.
+
+- The counted commit is the join with `variant.patch` and `checks.patch`, byte for byte, with `dev/test_sync.py` as on `main` in 331f4c77. The probe and the job are the plan's; `checks-354.yml` differs from `checks.yml` in its name and its branch.
+- 60 of 60 condition lines are ok, and each is in `count.txt` as the log has it. Each of the 67 jobs ran once.
+- In the script checks nothing failed but the number in the changelog, and no crash of Git Bash was printed. No check of main's is missing: seven of its lines were altered, by the join and by this change, and ask the same or more.
+
 ## Not tested, and what stays open
 
 - A no-break space (U+00A0) counts as a blank for Claude Code. In bash it does not, so a `CLAUDE.md` with nothing but that, or with one behind a mark of front matter, is still taken for text. In PowerShell the other way round: one in front of a comment counts as none. Seen in 4 files on Linux, the last by reading only.

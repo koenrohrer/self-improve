@@ -1,0 +1,156 @@
+Run 51922268680, commit d942951642e84469df751bb60c62cab947d34ffb: every condition line
+
+== app (macos-15, 35401): success
+2.1.358 (Claude Code) 184 cases
+     bash: 69 forms, 21 count as none for Claude Code; b loses AGENTS.md in 20, v in 0
+ok   bash: 1. after the first note a session is given what it was given before, and the note | []
+ok   bash: 2. a CLAUDE.md counts as none exactly where it does for Claude Code, and the reply says so there | []
+ok   bash: 3. the test sees the fault: b loses AGENTS.md in the first 14 forms | []
+ok   bash: 4. where b loses nothing, both write the same bytes | []
+ok   bash: 5. in the 20 kinds of 344, with a note from a worktree, all is as with b | []
+ok   bash: 6. a note from a worktree leaves the rules loaded beside front matter in each of three places | ([], 'with b lost in', ['front matter, .claude/CLAUDE.md', 'front matter in CLAUDE.md', 'front matter in the notes file'])
+passed
+== app (ubuntu-24.04, 35401): success
+2.1.358 (Claude Code) 184 cases
+     bash: 69 forms, 21 count as none for Claude Code; b loses AGENTS.md in 20, v in 0
+ok   bash: 1. after the first note a session is given what it was given before, and the note | []
+ok   bash: 2. a CLAUDE.md counts as none exactly where it does for Claude Code, and the reply says so there | []
+ok   bash: 3. the test sees the fault: b loses AGENTS.md in the first 14 forms | []
+ok   bash: 4. where b loses nothing, both write the same bytes | []
+ok   bash: 5. in the 20 kinds of 344, with a note from a worktree, all is as with b | []
+ok   bash: 6. a note from a worktree leaves the rules loaded beside front matter in each of three places | ([], 'with b lost in', ['front matter, .claude/CLAUDE.md', 'front matter in CLAUDE.md', 'front matter in the notes file'])
+passed
+== app (macos-15, 35402): success
+2.1.358 (Claude Code) 184 cases
+     bash: 69 forms, 22 count as none for Claude Code; b loses AGENTS.md in 20, v in 0
+ok   bash: 1. after the first note a session is given what it was given before, and the note | []
+ok   bash: 2. a CLAUDE.md counts as none exactly where it does for Claude Code, and the reply says so there | []
+ok   bash: 3. the test sees the fault: b loses AGENTS.md in the first 14 forms | []
+ok   bash: 4. where b loses nothing, both write the same bytes | []
+ok   bash: 5. in the 20 kinds of 344, with a note from a worktree, all is as with b | []
+ok   bash: 6. a note from a worktree leaves the rules loaded beside front matter in each of three places | ([], 'with b lost in', ['front matter, .claude/CLAUDE.md', 'front matter in CLAUDE.md', 'front matter in the notes file'])
+passed
+== app (windows-2025, 35401): success
+2.1.358 (Claude Code) 552 cases
+     Git Bash: 69 forms, 21 count as none for Claude Code; b loses AGENTS.md in 20, v in 0
+ok   Git Bash: 1. after the first note a session is given what it was given before, and the note | []
+ok   Git Bash: 2. a CLAUDE.md counts as none exactly where it does for Claude Code, and the reply says so there | []
+ok   Git Bash: 3. the test sees the fault: b loses AGENTS.md in the first 14 forms | []
+ok   Git Bash: 4. where b loses nothing, both write the same bytes | []
+ok   Git Bash: 5. in the 20 kinds of 344, with a note from a worktree, all is as with b | []
+ok   Git Bash: 6. a note from a worktree leaves the rules loaded beside front matter in each of three places | ([], 'with b lost in', ['front matter, .claude/CLAUDE.md', 'front matter in CLAUDE.md', 'front matter in the notes file'])
+     5.1: 69 forms, 21 count as none for Claude Code; b loses AGENTS.md in 20, v in 0
+ok   5.1: 1. after the first note a session is given what it was given before, and the note | []
+ok   5.1: 2. a CLAUDE.md counts as none exactly where it does for Claude Code, and the reply says so there | []
+ok   5.1: 3. the test sees the fault: b loses AGENTS.md in the first 14 forms | []
+ok   5.1: 4. where b loses nothing, both write the same bytes | []
+ok   5.1: 5. in the 20 kinds of 344, with a note from a worktree, all is as with b | []
+ok   5.1: 6. a note from a worktree leaves the rules loaded beside front matter in each of three places | ([], 'with b lost in', ['front matter, .claude/CLAUDE.md', 'front matter in CLAUDE.md', 'front matter in the notes file'])
+     7: 69 forms, 21 count as none for Claude Code; b loses AGENTS.md in 20, v in 0
+ok   7: 1. after the first note a session is given what it was given before, and the note | []
+ok   7: 2. a CLAUDE.md counts as none exactly where it does for Claude Code, and the reply says so there | []
+ok   7: 3. the test sees the fault: b loses AGENTS.md in the first 14 forms | []
+ok   7: 4. where b loses nothing, both write the same bytes | []
+ok   7: 5. in the 20 kinds of 344, with a note from a worktree, all is as with b | []
+ok   7: 6. a note from a worktree leaves the rules loaded beside front matter in each of three places | ([], 'with b lost in', ['front matter, .claude/CLAUDE.md', 'front matter in CLAUDE.md', 'front matter in the notes file'])
+passed
+== app (ubuntu-24.04, 35402): success
+2.1.358 (Claude Code) 184 cases
+     bash: 69 forms, 22 count as none for Claude Code; b loses AGENTS.md in 20, v in 0
+ok   bash: 1. after the first note a session is given what it was given before, and the note | []
+ok   bash: 2. a CLAUDE.md counts as none exactly where it does for Claude Code, and the reply says so there | []
+ok   bash: 3. the test sees the fault: b loses AGENTS.md in the first 14 forms | []
+ok   bash: 4. where b loses nothing, both write the same bytes | []
+ok   bash: 5. in the 20 kinds of 344, with a note from a worktree, all is as with b | []
+ok   bash: 6. a note from a worktree leaves the rules loaded beside front matter in each of three places | ([], 'with b lost in', ['front matter, .claude/CLAUDE.md', 'front matter in CLAUDE.md', 'front matter in the notes file'])
+passed
+== app (windows-2025, 35402): success
+2.1.358 (Claude Code) 552 cases
+     Git Bash: 69 forms, 22 count as none for Claude Code; b loses AGENTS.md in 20, v in 0
+ok   Git Bash: 1. after the first note a session is given what it was given before, and the note | []
+ok   Git Bash: 2. a CLAUDE.md counts as none exactly where it does for Claude Code, and the reply says so there | []
+ok   Git Bash: 3. the test sees the fault: b loses AGENTS.md in the first 14 forms | []
+ok   Git Bash: 4. where b loses nothing, both write the same bytes | []
+ok   Git Bash: 5. in the 20 kinds of 344, with a note from a worktree, all is as with b | []
+ok   Git Bash: 6. a note from a worktree leaves the rules loaded beside front matter in each of three places | ([], 'with b lost in', ['front matter, .claude/CLAUDE.md', 'front matter in CLAUDE.md', 'front matter in the notes file'])
+     5.1: 69 forms, 22 count as none for Claude Code; b loses AGENTS.md in 20, v in 0
+ok   5.1: 1. after the first note a session is given what it was given before, and the note | []
+ok   5.1: 2. a CLAUDE.md counts as none exactly where it does for Claude Code, and the reply says so there | []
+ok   5.1: 3. the test sees the fault: b loses AGENTS.md in the first 14 forms | []
+ok   5.1: 4. where b loses nothing, both write the same bytes | []
+ok   5.1: 5. in the 20 kinds of 344, with a note from a worktree, all is as with b | []
+ok   5.1: 6. a note from a worktree leaves the rules loaded beside front matter in each of three places | ([], 'with b lost in', ['front matter, .claude/CLAUDE.md', 'front matter in CLAUDE.md', 'front matter in the notes file'])
+     7: 69 forms, 22 count as none for Claude Code; b loses AGENTS.md in 20, v in 0
+ok   7: 1. after the first note a session is given what it was given before, and the note | []
+ok   7: 2. a CLAUDE.md counts as none exactly where it does for Claude Code, and the reply says so there | []
+ok   7: 3. the test sees the fault: b loses AGENTS.md in the first 14 forms | []
+ok   7: 4. where b loses nothing, both write the same bytes | []
+ok   7: 5. in the 20 kinds of 344, with a note from a worktree, all is as with b | []
+ok   7: 6. a note from a worktree leaves the rules loaded beside front matter in each of three places | ([], 'with b lost in', ['front matter, .claude/CLAUDE.md', 'front matter in CLAUDE.md', 'front matter in the notes file'])
+passed
+
+Run 51922268807, same commit: the script checks, each job run once
+
+success  copilot-windows (app)
+success  copilot-windows (app-without-pwsh)
+success  copilot-windows (hooks 5.1)
+success  copilot-windows (hooks 7)
+failure  docs
+success  hook-text (ubuntu-24.04)
+success  hook-text (windows-2025)
+success  mac (test_si.py)
+success  mac (test_sync.py --shard 1/2)
+success  mac (test_sync.py --shard 2/2)
+success  mac-rest
+success  page
+success  scope
+success  scripts (ubuntu-24.04, test_first_note)
+success  scripts (ubuntu-24.04, test_import)
+success  scripts (ubuntu-24.04, test_meaning)
+success  scripts (ubuntu-24.04, test_real)
+success  scripts (ubuntu-24.04, test_secret_guard)
+success  scripts (ubuntu-24.04, test_si)
+success  scripts (ubuntu-24.04, test_stale)
+success  scripts (ubuntu-24.04, test_sync)
+success  scripts (ubuntu-24.04, test_team)
+success  scripts (ubuntu-24.04, test_track)
+success  scripts (ubuntu-24.04, test_try)
+success  scripts (ubuntu-26.04, test_first_note)
+success  scripts (ubuntu-26.04, test_import)
+success  scripts (ubuntu-26.04, test_meaning)
+success  scripts (ubuntu-26.04, test_real)
+success  scripts (ubuntu-26.04, test_secret_guard)
+success  scripts (ubuntu-26.04, test_si)
+success  scripts (ubuntu-26.04, test_stale)
+success  scripts (ubuntu-26.04, test_sync)
+success  scripts (ubuntu-26.04, test_team)
+success  scripts (ubuntu-26.04, test_track)
+success  scripts (ubuntu-26.04, test_try)
+success  windows (check.py --si --shard 1/3)
+success  windows (check.py --si --shard 2/3)
+success  windows (check.py --si --shard 3/3)
+success  windows (test_first_note.py)
+success  windows (test_import.py)
+success  windows (test_meaning.py)
+success  windows (test_secret_guard.py)
+success  windows (test_stale.py)
+success  windows (test_sync.py --shard 1/5)
+success  windows (test_sync.py --shard 2/5)
+success  windows (test_sync.py --shard 3/5)
+success  windows (test_sync.py --shard 4/5)
+success  windows (test_sync.py --shard 5/5)
+success  windows (test_team.py)
+success  windows (test_track.py --powershell 5.1)
+success  windows (test_track.py --powershell 7)
+success  windows (test_track.py)
+success  windows (test_try.py)
+success  windows-without-git-bash (alone 5.1)
+success  windows-without-git-bash (alone 7)
+success  windows-without-git-bash (app)
+success  windows-without-git-bash (both 5.1)
+success  windows-without-git-bash (both 7)
+success  windows-without-git-bash (locks)
+success  windows-without-git-bash (planted)
+success  windows-without-git-bash (tries)
+
+docs, the one failed line of 30: changelog: the script-check count of the newest entry is what the tests run: says 1552, ran 1577/1577 passed
