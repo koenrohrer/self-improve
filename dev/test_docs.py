@@ -123,6 +123,10 @@ if q:
     ok("changelog: the script-check count of the newest entry is what the tests run", got and got.group(1) == got.group(2) == says, f"says {says}, ran {got and got.group(0)}")
 else: ok("changelog: the newest entry gives the script-check count; without it test_si does not run here", False)
 
+# a merge that was only half settled: on 2026-12-26 its marks reached main in the handover
+marks = subprocess.run(["git", "grep", "-nIE", "^(<{7}|>{7}|[|]{7})( |$)"], cwd=ROOT, capture_output=True, text=True)
+ok("no file holds the marks of a merge that was not settled", marks.returncode == 1, marks.stdout or marks.stderr)
+
 bad = [r for r in results if not r[1]]
 for name, good, detail in bad:
     print("FAIL", name, "\n    ", detail[:400])
