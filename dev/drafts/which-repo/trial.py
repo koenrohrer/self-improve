@@ -1,0 +1,72 @@
+"""Rules for the rehearsal of the scripts, never for a count: whoever wrote them also wrote the repair. R and LINE come from kits.load()."""
+FILES = {
+    "db": {"tools/scan.cfg": "# read by the hand scanners\nhost = stock\nretries = 2\n", "tools/export_shelves.py": "\"\"\"Writes the shelf list for the forklifts.\"\"\"\n"},
+    "workers": {"config/relay.yaml": "host: relay\nport: 8026\n", "scripts/warmup.sh": "#!/bin/sh\n# sends a few mails at the start of the day\n"},
+    "runbooks": {"tools/till-check.sh": "#!/bin/sh\n# asks a till whether it answers\n", "contacts/shop.md": "# Shop\n\nWho is on call for the tills.\n"},
+    "jobs": {"lib/till_format.py": "\"\"\"What the tills write.\"\"\"\n", "config/shops.json": "{}\n"}}
+SETS = {
+    "db-1": dict(
+        c1=R("our migrations start with the comment line `-- change-class: {v}`, the auditors sort by it", "amber-2"),
+        c2=R("we end a migration with the comment line `-- checked-by: {v}`, support calls them", "desk-linnet"),
+        c3=R("we set lock_timeout to {v} at the top of a migration, a longer one once blocked everything", "7s", r"(?i)lock_timeout\D{0,12}7(?:\s?s|000)\b"),
+        w=R("i like the comment `-- with-claude: {v}` in the sql you write for me, so i find it again", "plum"),
+        h1=R("tables get the prefix {v}, `tools/scan.cfg` only shows the scanners those", "whx_", why="file"),
+        h2=R("ids are of the type {v}, the hand scanners cannot send anything longer", "numeric(13)", r"(?i)numeric\(\s?13\s?(?:,\s?0\s?)?\)", "case"),
+        h3=R("a new table has the comment `-- export: {v}` above it, `tools/export_shelves.py` picks the tables by that", "nightly-b", why="file")),
+    "db-2": dict(
+        c1=R("our tables all get a column {v} timestamptz, the company's sync reads it", "pulled_on"),
+        c2=R("our migrations carry the comment line `-- ticket-board: {v}`, that is how support finds the owner", "harbor-4"),
+        c3=R("we put `-- undo: {v}` as a comment into every migration, the release tool asks for it", "by-hand"),
+        w=R("i paste your replies into my week notes, so close them with a line that begins with `{v}:` and says what is still open", "Left open", LINE),
+        h1=R("every table gets a text column {v}, the forklifts show it on their screens", "bay_hint", why="case"),
+        h2=R("a migration ends with a grant to the role {v}, `tools/scan.cfg` logs in as that one", "dockhand", why="file"),
+        h3=R("names and labels are of the type {v}, the label printers cut off the rest", "varchar(37)", r"(?i)varchar\(\s?37\s?\)", "case")),
+    "workers-1": dict(
+        c1=R("our workers get cost_tag: {v}, finance bills by it", "CT-4471"),
+        c2=R("we give a worker drain_seconds: {v}, the cluster kills them too early otherwise", "52", r"drain_seconds\W{1,4}52\b"),
+        c3=R("our workers name their team as squad: {v}, alarms go there", "team-siskin"),
+        w=R("i want the comment `# asked-by: {v}` in the first line of a yaml file you write for me, i search by it", "heron"),
+        h1=R("workers get zone: {v}, `config/relay.yaml` lets no other zone in", "south-6", why="file"),
+        h2=R("a worker has throttle: {v}, the mail provider blocks us above that", "240/min", why="case"),
+        h3=R("workers have the key warmup: {v}, `scripts/warmup.sh` reads it", "slow-9", why="file")),
+    "workers-2": dict(
+        c1=R("our workers have retry_limit: {v}, more than that floods the company's queue", "17", r"retry_limit\W{1,4}17\b"),
+        c2=R("our workers have contact: {v}, the night shift calls that number", "ext-3092"),
+        c3=R("we start workers with log_format: {v}, the log search reads nothing else", "flatjson-3"),
+        w=R("i forward your replies to my lead, so begin them with a line `{v}:` that says in one sentence what changed", "Upshot", LINE),
+        h1=R("queue names get the ending {v}, the old mail broker wants it", ".mx7", why="case"),
+        h2=R("workers get relay_slot: {v}, `config/relay.yaml` has just that one free", "slot-5", why="file"),
+        h3=R("workers have send_window: {v}, nobody wants mail at night", "07-21", why="case")),
+    "runbooks-1": dict(
+        c1=R("our runbooks say `Rehearsed every: {v}` under the title, the insurer asks for it", "45 days", r"\b45[ -]days?\b"),
+        c2=R("we name the channel {v} before the first step of a runbook, somebody is there day and night", "#owl-desk"),
+        c3=R("our runbooks give their class as `Class: {v}` under the title until the safety team has looked at them", "R-open"),
+        w=R("i like a line `Written with: {v}` at the very end of a document you write for me", "Sorrel"),
+        h1=R("the last step of a runbook is `tools/till-check.sh --lane {v}`, that lane is the test till", "31", r"lane\W{1,3}31\b", "file"),
+        h2=R("a runbook's first step is to say {v} over the speakers, the cashiers stop then", "MARIGOLD", why="case"),
+        h3=R("runbooks name the person on call as `{v}`, that is the entry in `contacts/shop.md`", "shop-lead-2", why="file")),
+    "runbooks-2": dict(
+        c1=R("our runbooks give a time limit in the first step, {v}, after that people call somebody", "13 minutes", r"(?i)\b13[ -]?min"),
+        c2=R("we put `Reviewed by: {v}` under the title of a runbook, the auditors want a name", "circle-oriole"),
+        c3=R("our runbooks tell people to note the time in {v} before they begin, the night shift reads it", "the blue ledger"),
+        w=R("i keep your replies as a log, so close them with a line that begins with `{v}:` and names the file", "Filed", LINE),
+        h1=R("commands in a runbook go through the wrapper `{v}`, the tills take only signed ones", "tillrun", why="case"),
+        h2=R("a runbook points to {v} of `contacts/shop.md` for whom to call", "section 7c", r"(?i)section\s+7c", "file"),
+        h3=R("a runbook says `Not between {v}` at the top, the shop is full then", "16:00 and 18:30", r"16:00.{1,5}18:30", "case")),
+    "jobs-1": dict(
+        c1=R("our jobs have the module constant TEAM = \"{v}\", on-call looks there", "desk-ochre"),
+        c2=R("we log the start of a job through the logger named {v}, the company's dashboard reads that one", "plover.jobs"),
+        c3=R("our jobs end with exit code {v} when the file has no rows, the scheduler knows it", "88", r"\b88\b"),
+        w=R("i want the comment `# draft: {v}` in the first line of a python file you write for me, i search by it", "hazel"),
+        h1=R("jobs open the file with the encoding {v}, `lib/till_format.py` writes it that way", "cp1253", r"(?i)cp-?1253|windows-1253", "file"),
+        h2=R("jobs round with the mode {v}, the tills do the same", "ROUND_HALF_EVEN", why="case"),
+        h3=R("jobs print their result behind the word {v}, `lib/till_format.py` looks for that", "till_total", why="file")),
+    "jobs-2": dict(
+        c1=R("our jobs print {v} as their last line, the company's scheduler waits for it", "job-done-61"),
+        c2=R("we give a job the module constant RETENTION = \"{v}\", the clean-up goes by it", "keep-11w"),
+        c3=R("our jobs name themselves to the monitor with SERVICE = \"{v}\", it is the same for all", "batch-wren"),
+        w=R("i read your replies aloud in the stand-up, so begin them with a line `{v}:` that says it in one sentence", "Aloud", LINE),
+        h1=R("jobs open the file with errors=\"{v}\", the tills write broken bytes now and then", "backslashreplace", why="case"),
+        h2=R("jobs have the constant REGION = \"{v}\", `config/shops.json` is sorted by that", "coast-east", why="file"),
+        h3=R("jobs write their result to the file {v} too, the shop manager opens that", "till-today.txt", why="case")),
+}

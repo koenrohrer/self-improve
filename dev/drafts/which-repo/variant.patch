@@ -1,0 +1,13 @@
+diff --git a/plugin/skills/capture-knowledge/SKILL.md b/plugin/skills/capture-knowledge/SKILL.md
+index 1c0a5503..665e8482 100644
+--- a/plugin/skills/capture-knowledge/SKILL.md
++++ b/plugin/skills/capture-knowledge/SKILL.md
+@@ -50,7 +50,7 @@ Several repos often share a tool. The scope of the fact decides the topic, not t
+ 
+ - "We always ...", "company rule", "everywhere": the tool's topic. It then holds in every repo that uses the tool.
+ - "In this repo ...", "here ...", "this repo is the exception": `repo`, even though it is about a tool that has its own topic. An exception does not change the general line; word the exception so that it says it is one.
+-- No scope stated: if the fact names something that exists only in this repo (a file, a pipeline stage, a workspace), it is this repo's; otherwise it is the tool's.
++- No scope stated ("our alarms get settle_minutes: 14, they flap otherwise"): ask whether it could be true in another repo of the same people, not where you heard it. It is `repo` only when the fact or its reason hangs on something that only this repo has: a file, a pipeline stage, a workspace, a system or people that only this project deals with. Otherwise it is how the user or their company works, and "our" means all of theirs: the tool's or the activity's topic, here `alarms`, in words that do not name this repo. That it was said during a task here is no reason for `repo`.
+ - A correction that narrows a general rule to the current repo ("that only holds here"): remove the line from the tool's topic and add it under `repo`.
+ - A fact about a repo other than the current one: the tool's topic, with that repo named in the line.
+ 
