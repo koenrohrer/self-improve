@@ -29,6 +29,6 @@ Asked for by the coordinator. `short.ps1` looked first: on GitHub's Windows both
 - **a, `CLAUDE~1`:** the guard no longer leaves at that name. For the file tools and patches only: a shell command that uses it stays open, because the way out would refuse commands that pass today.
 - **b, a file moved into the notes by a patch:** its lines are looked at too, but for those that the patch takes out; not when it was in the notes already, and not above 200 KB.
 
-**The count:** `python dev/test_copilot_windows.py hooks` in PowerShell 5.1 and 7, **new** (the branch) and **old** (`secret-guard.ps1` and `copilot.ps1` of c29e8a04), and `app.cjs` with gpt-5.5 as the stand-in's name, new and old.
+**The count:** `python dev/test_copilot_windows.py hooks` in PowerShell 5.1 and 7, **new** (the branch) and **old** (`secret-guard.ps1` and `copilot.ps1` of c29e8a06), and `app.cjs` with gpt-5.5 as the stand-in's name, new and old.
 
 **It passes when** with new every check passes in both shells; with old exactly the five fail that want a refusal (three with a short name, two moves), and none that wants "let through"; and in the app a key gets into the notes by each of the two ways with old, by neither with new, while the two plain patches are taken in both. If a gap does not open in the app, its repair is not handed over.

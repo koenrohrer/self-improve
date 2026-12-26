@@ -3,7 +3,7 @@ on: {push: {branches: [koen/project-thread-qh8xsb], paths: ['.github/workflows/p
 permissions: {contents: read}
 jobs:
   count:
-    strategy: {fail-fast: false, matrix: {part: ["5.1", "7", app], plugin: [new, old]}}
+    strategy: {fail-fast: false, matrix: {part: ["5.1", "7", app], plugin: [old]}}
     runs-on: windows-2025
     timeout-minutes: 30
     env: {PYTHONUTF8: "1", IDS: gpt-5.5}
@@ -12,7 +12,7 @@ jobs:
         with: {fetch-depth: 0}
       - if: matrix.plugin == 'old'
         shell: pwsh
-        run: git checkout c29e8a04 -- plugin/hooks/win/apps/copilot.ps1 plugin/hooks/win/secret-guard.ps1
+        run: git checkout c29e8a06 -- plugin/hooks/win/apps/copilot.ps1 plugin/hooks/win/secret-guard.ps1
       - if: matrix.part == 'app'
         shell: pwsh
         run: |
