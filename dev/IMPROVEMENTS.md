@@ -147,5 +147,26 @@ States: **open**, **working** (being built or tested), **waiting** (needs someth
 
 ## Order
 
-11, 13 and 18 together, then 31, 12, 14 and 15 (safety). Then 19, 16, 17 and 2 (the base the rest stands on). Then 1, 8 and 9; 3, 4, 5, 6, 7 and 10; 20 to 23 as soon as they can run.
-Items 24, 26, 29 and 30 change nothing a session loads, so they are done in between, while experiments run. Number 31 was found on the way. 25, 27 and 28 come after the split.
+**Proposed on 2026-12-26 by the goal at the top of `dev/HANDOFF.md`, after 0.2.138; the owner has not agreed to it yet.** Numbers are rows of this list. Faults and safety gaps still come first; among them, the ones that break the goal for the user. It replaces the order of 2026-12-21, whose rows are done but for 1, 3, 10, 12, 21, 22 and 26.
+
+**The first five**
+
+1. **87**, the folder that `CLAUDE_CONFIG_DIR` names: Claude says "Saved:" and the note never comes back, so for these people the goal fails completely. Planned as experiment 329.
+2. **65, 66 and 67** together, the gaps in ask mode: "your no is a no" is not true while some are missed. In work as experiment 321.
+3. **102, 103, 88 and 94** together, repo notes beside `AGENTS.md` and in worktrees: saving one thing can make Claude lose the team's rules, or the note itself. Planned as experiment 332, but for 102, which has no repair yet.
+4. **77**, six ways to write a password: "your secrets stay out" fails on plain sentences such as "the password was changed to X". Take 68 and 69 along if the same change covers them.
+5. **80**, a command that worked in a call that failed later: it can refuse a right skill, and then "do something often and Claude learns to do it your way" does not happen. 9 of 18 repeated requests became a skill in experiment 311; 0.2.138 repairs a part of that, this row is what was found next. In work as experiment 325.
+
+**After them:** 96 and 97 (a note that disappears on the other computer, an import that is only half taken back), 95 (one more way past ask mode's lock), 100 (a shorter line for subagents), 74, 75 and 85 (experiment 326), 79, what is left of 81, and 57 last.
+
+**Beside them, because they can change this order:** the ordinary week (experiment 343, agreed) names the place where daily use does worst. Experiment 346 (`dev/drafts/one-line/plan.md`, not agreed) asks whether one line in the user's own `CLAUDE.md` does the same as the plugin.
+
+**Waiting for the owner:** 1 and 22 (two minutes in Copilot on the work laptop, then Codex), 21 (five people), 26 (the switch for GitHub Pages).
+
+**Proposed to the owner to close; nothing is closed yet**
+
+- **64:** as a named limit. Two repairs failed their counts, and the second made ordinary text slow.
+- **3:** as done with a limit. What is missing is 4.4 to 6.5 ms on Windows without Git Bash, where a request is over 24 ms faster than before all the same.
+- **58, 59, 61, 62 and 63:** as part done with their limits named. What was still open in them is a form not seen in the real app, or stands in 64, 65, 67 and 69; 70 is done.
+- **10:** its last condition, "every new skill is tried", no longer fits. Since 0.2.138 steps run only in a sandbox, as the owner chose.
+- **12:** its last part needs sessions (experiment 284, planned). Close it with that limit, or run them.
