@@ -19,6 +19,12 @@ The eight of 330, with the same limits. The larger home has 236 notes instead of
 
 If all hold, the change can go into a later release, with every check of `dev/RELEASING.md` on that commit. If one does not, it stays out, and there is no third try with this change.
 
+## A limit of the search that this count leaves out
+
+**One word typed in two forms can show many notes.** The search takes the endings off, so "repo repos" becomes twice "repo", and every note with that word is shown: 49 of 360 in 330, where 0.2.137 shows none. The note that was looked for is among them, but not on the screen. The same happens with any two forms of a common word. 340 cannot say how often people type such a thing, and a pass does not mean that it is solved.
+
+If the change is released, this sentence goes into `docs/limits.md` with it: "The search on the notes page takes the endings off longer words. Two forms of one common word, such as `repo repos`, can therefore show many notes; one more word from the note narrows it down."
+
 ## How to run it
 
 `python3 dev/drafts/notes-page-find/probe.py <plugin r> <plugin v> out.jsonl --second`, then `python3 dev/drafts/notes-page-find/judge.py out.jsonl`. About four minutes. Without `--second` the probe draws exactly the phrases of 330.
