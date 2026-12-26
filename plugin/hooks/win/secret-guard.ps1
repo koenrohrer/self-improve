@@ -13,17 +13,18 @@ if ($App) { $json = Read-Input; if (-not $env:CLAUDE_CONFIG_DIR -and $json -notm
 
 $E = '[^A-Za-z0-9]{1,4}'; $END = '([^A-Za-z0-9.-]|\z)'
 # The folder Claude Code uses, as a pattern: .claude, or the one CLAUDE_CONFIG_DIR names, by its last name (behind a link by both), as in ../secret-guard.sh. $CIn: with nothing behind it, asked more strictly
-$C = '\.claude'; $CIn = $C
+$C = '\.claude'; $CIn = $C; $CWord = $C      # $CWord: the whole name, for "work" is not named by \workspace
 if ($env:CLAUDE_CONFIG_DIR) {
   $n = @($env:CLAUDE_CONFIG_DIR); $c1 = $n[0]; if ($c1 -notmatch '\A([/\\]|[a-z]:)' -and $env:CLAUDE_PROJECT_DIR) { $c1 = "$env:CLAUDE_PROJECT_DIR/$c1" }
   try { $i = Get-Item -LiteralPath $c1 -Force -ErrorAction Stop; $n += $i.Name; if ($i.LinkType) { $n += @($i.Target) } } catch { }
-  $n = @($n | ForEach-Object { ([string]$_).Replace('\', '/').TrimEnd('/') -creplace '\A.*/', '' } | Where-Object { $_ -match '[a-z0-9]' } | ForEach-Object { $_ -creplace '[^A-Za-z0-9]+', '[^A-Za-z0-9]+' } | Select-Object -Unique)
+  $n = @($n | ForEach-Object { ([string]$_).Replace('\', '/').TrimEnd('/') -creplace '\A.*/', '' } | Where-Object { $_ -notmatch '\A[.]{0,2}\z' } | ForEach-Object {
+    if ($_ -cmatch '[A-Za-z0-9]') { $_ -creplace '[^A-Za-z0-9]+', '[^A-Za-z0-9]+' } else { ($_ -creplace '[^ -~]+', 'X' -creplace '[^X]', 'P').Replace('P', '[^A-Za-z0-9 \t\r\n]').Replace('X', '[^ -~\t\r\n]+') } } | Select-Object -Unique)      # the second for a name without one plain letter or digit
   $n = if ($n.Count) { $n -join '|' } else { 'CLAUDE_CONFIG_DIR' }
-  $C = "(\.claude|CLAUDE_CONFIG_DIR[}]?|(\A|[^A-Za-z0-9_.-])($n))"; $CIn = "(\.claude|CLAUDE_CONFIG_DIR[}]?|([/\\]|(cd|pushd|Set-Location)$E)($n))"
+  $C = "(\.claude|CLAUDE_CONFIG_DIR[}]?|(\A|[^A-Za-z0-9_.-])($n))"; $CIn = "(\.claude|CLAUDE_CONFIG_DIR[}]?|([/\\]|(cd|pushd|Set-Location)$E)($n))"; $CWord = "\.claude|CLAUDE_CONFIG_DIR|(\A|[^A-Za-z0-9_.-])($n)[.]*([^A-Za-z0-9_.-]|\z)"
 }
 $RScope = Rx "$C$E(rules|skills|self-improve)$END|CLAUDE\.local\.md|$C${E}projects$E[^/\\ \t\n\r\f\v]+${E}memory$END" -i
 $RVarScope = Rx "\$[{]?[A-Za-z_][A-Za-z0-9_:]*[}]?$E(rules|skills|self-improve)$END" -i      # "$d\rules\x.md", where $d may hold the .claude folder
-$RDotClaude = Rx $C -i
+$RDotClaude = Rx $CWord -i
 # The folder itself, and behind it a path that begins inside: "cd ~\.claude; ... > rules\x.md". The folder the command runs in counts too.
 $RInFolder = Rx ($CIn + '([/\\]+projects([/\\]+[^/\\ \t\n\r\f\v]+)?)?[/\\]*(\\[nrt"]|[^A-Za-z0-9_./\\-]|\z)') -i
 $RShortPath = Rx "(^|[^A-Za-z0-9_./\\`$}-])([.][/\\]+)*(rules|skills|self-improve|(-|[A-Za-z]--)[A-Za-z0-9._-]*[/\\]+memory|memory)$END" -i

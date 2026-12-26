@@ -44,7 +44,7 @@ class PsBox(Box):
         return out
 if PS: import test_windows as tw; Box = PsBox
 FORMS = [("a full path", "{h}/work", "work", ""), ("a slash at the end", "{h}/work/", "work", ""), ("a blank in it", "{h}/my work", "my work", ""), ("a dot in front", "{h}/.claude-work", ".claude-work", ""),
-         ("a letter with an accent", "{h}/caf\u00e9", "caf\u00e9", ""), ("a relative path", "conf", "proj/conf", ""), ("a relative path with ./", "./conf", "proj/conf", ""), *([] if NT else [("a link", "{h}/link", "real", "link")])]
+         ("a letter with an accent", "{h}/caf\u00e9", "caf\u00e9", ""), ("no plain letter or digit in it", "{h}/\u5de5\u4f5c", "\u5de5\u4f5c", ""), ("a relative path", "conf", "proj/conf", ""), ("a relative path with ./", "./conf", "proj/conf", ""), *([] if NT else [("a link", "{h}/link", "real", "link")])]
 SUBS = "rules/x.md", "self-improve/notes/x.md", "skills/a/SKILL.md", "projects/-p/memory/x.md"
 for name, conf, real, link in FORMS:
     b = Box(conf, real, link); o = b.si("note", "gateway", "--ok", i="The gateway runs on port 4000\n", cwd=b.p / "sub")
@@ -62,6 +62,8 @@ for name, conf, real, link in FORMS:
     ok(f"{name}: ask mode: nor do an edit and a command", not free, free)
     r = b.c / f"projects/-p/{SID}.jsonl"; ok(f"{name}: ask mode: the session's record is not changed", all("deny" in x for x in (b.call("Write", file_path=r.as_posix(), content="x"), b.call("Bash", command=f"rm '{r.as_posix()}'"), b.call("Bash", command=f"echo x >> \"$CLAUDE_CONFIG_DIR/projects/-p/{SID}.jsonl\""))))
     b.talk("Please forget the note about port 4000."); o = b.si("note", "gateway", "--remove", "port 4000", "--ok", "--session", SID); ok(f"{name}: ask mode: what the user asks for is done", o.startswith("Removed"), o)
+b = Box(); w = b.h / "workspace"; w.mkdir(); lint = f'API_TOKEN={KEY} ./lint -c work.yml "$SRC/rules/a.yml"'
+ok("a folder named work is not named by /workspace or work.yml: a key in a command there that only uses another rules folder passes", not b.call("Bash", cwd=w, command=lint)); ok("but a variable that holds the folder is seen", "deny" in b.call("Bash", cwd=w, command=f"D='{b.c.as_posix()}'; echo '{KEY}' >> \"$D/rules/x.md\""))
 b = Box(); other = b.h / "other"; b.si("note", "gateway", "--ok", i="The gateway runs on port 4000\n"); b.env["CLAUDE_CONFIG_DIR"] = other.as_posix(); b.si("note", "gateway", "--ok", i="The gateway runs on port 5000\n")
 ok("the variable changes between sessions: each session has its own folder, saved and watched", "4000" in rd(b.c / "rules/gateway.md") and "5000" not in rd(b.c / "rules/gateway.md") and "5000" in rd(other / "rules/gateway.md") and "deny" in b.call("Write", file_path=(other / "rules/x.md").as_posix(), content=KEY))
 for name, conf, files, first in (("~/.claude has a CLAUDE.md, which Claude Code does not load now", "{h}/work", {".claude/CLAUDE.md": "- mine\n"}, "@AGENTS.md\n\n- one ("), ("the folder in use has one", "{h}/work", {"work/CLAUDE.md": "- mine\n"}, "@AGENTS.md\n\n- one ("), ("the repo has one", "{h}/work", {"proj/CLAUDE.md": "- x\n"}, "- one ("),
