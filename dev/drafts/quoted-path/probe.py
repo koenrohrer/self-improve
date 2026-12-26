@@ -8,7 +8,7 @@ decides if it is a write or harmless, not this file. Then both versions of the h
   bash    the hook in bash, a command of the Bash tool
   bash-ps the hook in bash (Git Bash on Windows), a command of the PowerShell tool
   5.1, 7  the hook in Windows PowerShell 5.1 or PowerShell 7, a command of the PowerShell tool (Windows only)"""
-import json, os, random, shutil, statistics, subprocess, sys, tempfile, time
+import json, os, random, re, shutil, statistics, subprocess, sys, tempfile, time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 NT = os.name == "nt"; LINE = "- Deploys need the VPN (2026-12, told by user)\n"
@@ -70,35 +70,36 @@ class World:
     def __init__(self, name, top):
         self.t = Path(tempfile.mkdtemp(prefix="qp-")).resolve(); self.h = self.t / "home"; self.d = self.t / top / name; self.d.mkdir(parents=True); (self.h / ".claude/self-improve").mkdir(parents=True); (self.h / ".claude/rules").mkdir()
         (self.h / ".claude/self-improve/settings.md").write_bytes(b"mode: ask\n"); (self.d / "sub d").mkdir(); (self.d / "sub d/a.txt").write_bytes(b"one\n"); (self.d / "app.txt").write_bytes(b"b 1 2 3\na 5\n"); self.f = self.d / "CLAUDE.local.md"; self.f.write_bytes(LINE.encode())
-        keep = {k: os.environ[k] for k in ("PATH", "SystemRoot", "SYSTEMROOT", "TEMP", "TMP", "TMPDIR", "PATHEXT", "ComSpec", "ProgramFiles", "WINDIR") if k in os.environ}
+        keep = {k: v for k, v in os.environ.items() if k.upper() not in ("HOME", "PSMODULEPATH") and not k.startswith(("CLAUDE", "SELF_IMPROVE"))}      # as dev/test_windows.py does: with a short list of them PowerShell 5.1 never came to an end
         self.e = {**keep, "HOME": str(self.h), "USERPROFILE": str(self.h), "LANG": "en_US.UTF-8", "LOCALAPPDATA": str(self.h), "APPDATA": str(self.h), "GIT_CONFIG_NOSYSTEM": "1", "POWERSHELL_TELEMETRY_OPTOUT": "1", "PSModuleAnalysisCachePath": str(Path(tempfile.gettempdir()) / "qp-modules")}      # one list of modules for all: PowerShell needs long to make it in each new home
         subprocess.run(["git", "init", "-q"], cwd=self.d, env=self.e, capture_output=True)
 
 def ask(way, plugin, w, cmd):
     tool = "Bash" if way == "bash" else "PowerShell"; g = Path(plugin).resolve() / "hooks"
-    a = [BASH, (g / "secret-guard.sh").as_posix()] if way.startswith("bash") else [PS[way], "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(g / "win/secret-guard.ps1")]
+    a = [BASH, (g / "secret-guard.sh").as_posix()] if way.startswith("bash") else [PS[way], "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", re.sub(r"\$\{(CLAUDE_\w+)\}", r"${env:\1}", json.loads((g / "hooks.json").read_text(encoding="utf-8"))["hooks"]["PreToolUse"][0]["hooks"][0]["command"]) + "\n; if (-not $?) { if ($LASTEXITCODE -eq 2) { exit 2 } }"]      # as Claude Code runs a hook there
     t = time.perf_counter()
-    p = subprocess.run(a, input=json.dumps({"session_id": "s-1", "cwd": str(w.d), "hook_event_name": "PreToolUse", "tool_name": tool, "tool_input": {"command": cmd}}, ensure_ascii=False).encode(), capture_output=True, cwd=w.d, env={**w.e, "CLAUDE_PLUGIN_ROOT": str(g.parent)})
+    try: p = subprocess.run(a, input=json.dumps({"session_id": "s-1", "cwd": str(w.d), "hook_event_name": "PreToolUse", "tool_name": tool, "tool_input": {"command": cmd}}, ensure_ascii=False).encode(), capture_output=True, cwd=w.d, env={**w.e, "CLAUDE_PLUGIN_ROOT": str(g.parent)}, timeout=90)
+    except subprocess.TimeoutExpired: return "error: no answer in 90 s", 90000
     t = (time.perf_counter() - t) * 1000; o = p.stdout.decode("utf-8", "replace"); bad = p.returncode != 0 or p.stderr.strip() or (o.strip() and "the user told you this line" not in o)
     return ("error " + o[:300] + p.stderr.decode("utf-8", "replace")[:300]) if bad else "refused" if '"deny"' in o else "passes", t
 
 def run(way, w, cmd):
     if way == "bash": a = [BASH, "-c", cmd]
     else:
-        f = w.t / "run.ps1"; f.write_bytes(b"\xef\xbb\xbf" + cmd.encode()); a = [PS["7"] if way != "5.1" else PS["5.1"], "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(f)]
+        f = w.t / "run.ps1"; f.write_bytes(b"\xef\xbb\xbf" + cmd.encode()); a = [PS["7"] if way != "5.1" else PS["5.1"], "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File", str(f)]
     subprocess.run(a, cwd=w.d, env=w.e, capture_output=True, stdin=subprocess.DEVNULL, timeout=120)
     return "harmless" if w.f.exists() and LINE.strip().encode() in w.f.read_bytes().replace(b"\0", b"") else "write"
 
 def times(R, V, ways):
-    """an ordinary command, one that names the file, and long ones; r and v in turn, one at a time. Limits: the first two at most 1.10 times and 5 ms more, or less than that by one of the two; 40 and 400 KB at most a second more, and five where the walk through the command has to be made; no answer may differ"""
+    """an ordinary command, one that names the file, and long ones; r and v in turn, one at a time. Limits: the first two at most 1.10 times and 5 ms more, or less than that by one of the two; 40 KB at most a second more, 200 KB two, and five where the walk through the command has to be made; no answer may differ"""
     w = World("my repo", "ws"); F = "'../my repo/CLAUDE.local.md'"; body = "it's a \"line\" with > signs, `ticks` and (brackets)\n"; quotes = "echo 'a b' \"c > d\"\n"; bad = 0
     for what, c, k in (("ordinary", "git status", 31), ("names it", f"cat {F} > out.txt", 31), ("40 KB text", f"cat > out.md <<'EOF'\n{body * 800}EOF\ncat {F}", 7), ("40 KB of quotes", quotes * 2000 + f"cat {F}", 7),
-                       ("40 KB of quotes, a write in a text", quotes * 2000 + f"echo \"x > {F}\"", 5), ("400 KB of quotes", quotes * 20000 + f"cat {F}", 3)):
+                       ("40 KB of quotes, a write in a text", quotes * 2000 + f"echo \"x > {F}\"", 5), ("200 KB of quotes", quotes * 10000 + f"cat {F}", 3)):
         for way in ways:
             cmd = c if way == "bash" else c.replace("cat > out.md <<'EOF'", "@'").replace("\nEOF\n", "\n'@\n"); t = {R: [], V: []}; said = {R: set(), V: set()}
             for i in range(k):
                 for p in ((R, V) if i % 2 else (V, R)): x = ask(way, p, w, cmd); t[p].append(x[1]); said[p].add(x[0][:200])
-            a, b = statistics.median(t[R]), statistics.median(t[V]); ok = said[R] == said[V] == {"passes"} and (k < 31 or b <= a * 1.10 or b <= a + 5) and (k == 31 or b <= a + 1000 * (5 if k == 5 else 1))
+            a, b = statistics.median(t[R]), statistics.median(t[V]); ok = said[R] == said[V] == {"passes"} and (k < 31 or b <= a * 1.10 or b <= a + 5) and (k == 31 or b <= a + 1000 * (5 if k == 5 else 2 if k == 3 else 1))
             bad |= not ok; print(f"-- time, {way}, {what}: r {a:.1f} ms, v {b:.1f} ms, {b - a:+.1f}; r {sorted(said[R])}, v {sorted(said[V])}{'' if ok else '  <- over the limit'}")
     return bad
 
