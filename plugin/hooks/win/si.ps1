@@ -166,15 +166,36 @@ function Get-RepoFile([string]$dir) {      # the CLAUDE.local.md of this repo, w
 }
 
 function Has-Text([string]$f) { return [regex]::Replace([IO.File]::ReadAllText($f), '(?s)\A(---[^\S\n]*\n.*?---)?\s*(<!--.*?-->\s*)*', '') -match '\S' }      # more than front matter, blanks and comments (has_text in lib/note.sh)
-function Get-AgentsMd([string]$dir) {      # before the first CLAUDE.local.md in DIR: with one, Claude Code no longer loads AGENTS.md by itself (agents_md in lib/note.sh). The lines that load it again, and one in a folder further up
+function Get-AgentsFar([string]$dir, [string]$mine, [string]$tree) {      # agents_far in lib/note.sh
+  if ([IO.File]::Exists("$H/.claude/settings.json") -and [IO.File]::ReadAllText("$H/.claude/settings.json") -cmatch '"instructionFiles"\s*:\s*"([^"]*)"' -and $Matches[1] -cne 'claude-md-or-agents-md') { return '' }
+  $trees = "$dir/.claude/worktrees"; $all = @(); $lost = @(); $ErrorActionPreference = 'Continue'      # git writes to stderr
+  $roots = @($dir); if ([IO.Directory]::Exists($trees)) { $roots += @([IO.Directory]::GetDirectories($trees) | Sort-Object | ForEach-Object { $_.Replace('\', '/') }) }
+  try { foreach ($r in $roots) { $all += @(& git -C $r -c core.quotepath=off ls-files -- AGENTS.md '*/AGENTS.md' 2>$null | ForEach-Object { , @($r, "$r/$_") }) } } catch { }
+  foreach ($x in $all) {
+    $top, $f = $x; if ($top -ceq $dir) { $top = $null }
+    $d = $f -creplace '(/\.claude)?/AGENTS\.md\z', ''; if ($d -ceq $dir -or -not [IO.File]::Exists($f)) { continue }
+    $kept = $false
+    while ($d -and -not $kept) {
+      foreach ($s in 'CLAUDE.md', '.claude/CLAUDE.md', 'CLAUDE.local.md') { if ([IO.File]::Exists("$d/$s") -and (Norm "$d/$s") -cne $mine -and $(try { Has-Text "$d/$s" } catch { $true })) { $kept = $true } }
+      if ($d -ceq $top) { $d = $dir }
+      if ($d -ceq $dir -and $tree -and $dir.StartsWith("$tree/", [StringComparison]::Ordinal)) { $d = $tree }
+      $k = $d.LastIndexOf('/'); $d = if ($k -gt 0) { $d.Substring(0, $k) }
+    }
+    if (-not $kept) { $lost += $f }
+  }
+  if ($lost.Count) { return $lost[0] + $(if ($lost.Count -gt 1) { " (and $($lost.Count - 1) more)" }) }
+}
+function Get-AgentsMd([string]$dir, [string]$tree) {      # before the first CLAUDE.local.md in DIR; TREE = the main folder, when DIR is a worktree: a session in one inside it passes over all from there up to it: with one, Claude Code no longer loads AGENTS.md by itself (agents_md in lib/note.sh). The lines that load it again, one in a folder further up, and one that a session in a subfolder or in a worktree inside the repo loses
   $ag = @(); $above = ''; $mine = Norm (Real "$H/.claude/CLAUDE.md"); $d = $dir
   while ($d) {
-    foreach ($s in 'CLAUDE.md', '.claude/CLAUDE.md', 'CLAUDE.local.md') { if ([IO.File]::Exists("$d/$s") -and (Norm (Real "$d/$s")) -cne $mine -and $(try { Has-Text "$d/$s" } catch { $true })) { return @{ lines = @(); above = '' } } }      # one of these: it was not loaded before either
+    foreach ($s in 'CLAUDE.md', '.claude/CLAUDE.md', 'CLAUDE.local.md') { if ([IO.File]::Exists("$d/$s") -and (Norm (Real "$d/$s")) -cne $mine -and $(try { Has-Text "$d/$s" } catch { $true })) { return @{ lines = @(); above = ''; far = Get-AgentsFar $dir $mine $tree } } }      # one of these: it was not loaded before either
     foreach ($s in 'AGENTS.md', '.claude/AGENTS.md') { if ([IO.File]::Exists("$d/$s")) { if ($d -ceq $dir) { $ag += "@$s" } elseif (-not $above) { $above = "$d/$s" } } }
+    if ($d -ceq $dir -and $tree -and $dir.StartsWith("$tree/", [StringComparison]::Ordinal)) { $d = $tree }
     $k = $d.LastIndexOf('/'); $d = if ($k -gt 0) { $d.Substring(0, $k) }
   }
+  $far = if (-not $ag.Count -and -not $above) { Get-AgentsFar $dir $mine $tree }
   if (($ag.Count -or $above) -and [IO.File]::Exists("$H/.claude/settings.json") -and [IO.File]::ReadAllText("$H/.claude/settings.json") -cmatch '"instructionFiles"\s*:\s*"([^"]*)"' -and $Matches[1] -cne 'claude-md-or-agents-md') { return @{ lines = @(); above = '' } }      # the user chose which of the two files load
-  return @{ lines = $ag; above = $above }
+  return @{ lines = $ag; above = $above; far = $far }
 }
 
 # ---------- the history: "@ID DATE OP LINE UNDOES WHERE", then "-old", "+new", " what else an emptied file held", "=its form"; see lib/history.sh ----------
@@ -316,8 +337,8 @@ function Invoke-Note {
       return "Removed: $(Fact $old) -> $($t.shown)" + $(if ($left) { ' (the file held nothing else and is gone)' }) + $(if ($twin) { " (this one stays: $twin)" })
     }
     if (-not [IO.File]::Exists($t.file) -and -not $t.repo) { $n.lines = Heading $t.name }
-    $ag = if ($t.repo -and -not (Test-Path -LiteralPath $t.file)) { Get-AgentsMd ($t.file -creplace '/[^/]*\z', '') } else { @{ lines = @(); above = '' } }
     $tree = if ($t.repo -and -not (Test-Path -LiteralPath $t.file)) { Main-Of ($t.file -creplace '/[^/]*\z', '') }
+    $ag = if ($t.repo -and -not (Test-Path -LiteralPath $t.file)) { Get-AgentsMd ($t.file -creplace '/[^/]*\z', '') $tree } else { @{ lines = @(); above = '' } }
     if ($ag.lines.Count) { $n.lines = @($ag.lines) + '' }
     $said = @(); $logged = @(); $ops = @(); $from = if ($o.from) { " (from $($o.from))" } else { '' }
     foreach ($l in $new) {
@@ -335,8 +356,9 @@ function Invoke-Note {
     if ($logged.Count) { Write-Note $t.file $n.lines $n; Save-History; $logged | ForEach-Object { Add-Log $_ }; if ($ops.Count) { Track-Write $dir $ops } }
   } finally { Unlock-Notes }
   $said
-  if ($ag.lines.Count) { "Say so in half a sentence: CLAUDE.local.md is new, and with one Claude Code no longer loads this repo's AGENTS.md by itself. Its first line, $($ag.lines -join ' '), loads it as before." }
+  if ($ag.lines.Count) { "Say so in half a sentence: CLAUDE.local.md is new, and with one Claude Code no longer loads this repo's AGENTS.md by itself. Its first line, $($ag.lines -join ' '), loads it as before, but not in a session started in a subfolder or in a worktree inside the repo. In /config, Project instructions: claude-md-and-agents-md loads it there too." }
   if ($ag.above) { "Say so in one sentence: this repo now has a CLAUDE.local.md, and with one Claude Code no longer loads $($ag.above) here. In /config, Project instructions: claude-md-and-agents-md loads both." }
+  if ($ag.far) { "Say so in one sentence: this repo now has a CLAUDE.local.md, and with one Claude Code no longer loads $($ag.far) in a session started there. In /config, Project instructions: claude-md-and-agents-md loads both." }
   if ($tree) { "Say so in one sentence: this note is kept in this worktree and goes when the worktree is removed; a repo note saved in $tree itself stays." }
   if ($off) { $off[1] }
   $all = @($n.lines | Where-Object { Test-Fact $_ })
@@ -462,29 +484,6 @@ function Get-Welcome([string]$here) {      # on the first session: the settings 
     (Shared 'W1') + "`n$here`n" + (Shared 'W2') + "`n" + (Shared 'W3') +
     "`n`nThe setting is already ``mode: ask`` in ~/.claude/self-improve/settings.md, " + (Shared 'WELCOME_ASK') + " " + (Shared 'WELCOME_ANSWER')
 }
-function Agents-Back([string]$dir) {      # the AGENTS.md files that a CLAUDE.local.md keeps Claude Code from loading here: agents_back in lib/session-start.sh, with the same words
-  $dir = $dir.TrimEnd('/'); $d = $dir; $hit = $false; $lost = @(); $left = 4000; $mine = Norm "$H/.claude/CLAUDE.md"      # links are not followed here: Real takes 50 ms and more
-  $text = { param($f) [IO.File]::Exists($f) -and $(try { Has-Text $f } catch { $false }) }; $up = { param($x) $k = $x.LastIndexOf('/'); if ($k -gt 0) { $x.Substring(0, $k) } else { '' } }
-  for ($p = $d; $p; $p = & $up $p) { if (& $text "$p/CLAUDE.local.md") { $hit = $true; break } }
-  if (-not $hit) { return }
-  while ($d) {
-    foreach ($s in 'CLAUDE.md', '.claude/CLAUDE.md') { if ([IO.File]::Exists("$d/$s") -and (Norm "$d/$s") -cne $mine -and $(try { Has-Text "$d/$s" } catch { $true })) { return } }
-    foreach ($s in 'AGENTS.md', '.claude/AGENTS.md') { if ([IO.File]::Exists("$d/$s") -and -not ($d -ceq $dir -and [IO.File]::Exists("$d/CLAUDE.local.md") -and [IO.File]::ReadAllText("$d/CLAUDE.local.md") -cmatch "(?m)^@$([regex]::Escape($s))\s")) { $lost += "$d/$s" } }
-    $main = Main-Of $d
-    if ($main) { $main = Norm $main; for ($p = & $up $d; $p; $p = & $up $p) { if ((Norm $p) -ceq $main) { $d = $p; break } } }
-    $d = & $up $d
-  }
-  if (-not $lost.Count) { return }
-  if ([IO.File]::Exists("$H/.claude/settings.json") -and [IO.File]::ReadAllText("$H/.claude/settings.json") -cmatch '"instructionFiles"\s*:\s*"([^"]*)"' -and $Matches[1] -cne 'claude-md-or-agents-md') { return }
-  $s = 'self-improve: this repo has rules in AGENTS.md that Claude Code leaves out here, because of the notes in a CLAUDE.local.md. They hold as if it had loaded them.'; $rest = @(); $out = ''
-  foreach ($p in $lost) {
-    $body = try { [IO.File]::ReadAllText($p) } catch { '' }; if ($body -notmatch '\S') { continue }
-    if ($body.Length -gt $left) { $rest += $p; continue }
-    $left -= $body.Length; $out += "$s`n`n[$p]`n$body`n"; $s = ''
-  }
-  if ($rest.Count) { $out += "$(if ($s) { "$s " })Too long to show here, so read it before you start on the user's first request: $($rest -join ', ')" }
-  return $out
-}
 function Invoke-SessionStart {
   Read-Hook; if ($script:HOOK.Contains('"agent_id"')) { return }
   $me = "$ROOT/hooks/win/si.ps1"
@@ -498,7 +497,6 @@ Only note, history, undo, pause, resume, track, checked and try-skill are there 
   if ([IO.Directory]::Exists("$SI/fails")) { foreach ($f in [IO.Directory]::GetFiles("$SI/fails")) { if (([DateTime]::UtcNow - [IO.File]::GetLastWriteTimeUtc($f)).TotalDays -ge 8) { try { [IO.File]::Delete($f) } catch { } } } }      # marks of old sessions, as the bash script does
   $w = Get-Welcome 'This computer has no Git Bash: saving, undo and the check for secrets work, the weekly digest and some other parts need Git for Windows.'
   if ($w) { $text += "`n`n$w" }
-  $back = try { Agents-Back $(if ($env:CLAUDE_PROJECT_DIR) { $env:CLAUDE_PROJECT_DIR.Replace('\', '/') } else { Field 'cwd' }) } catch { '' }; if ($back) { $text += "`n`n$back" }
   Say $text; Start-Track
 }
 function Came-Up([string]$m) {      # for the track record: which words of loaded topics the request M has. Which topics that makes is worked out when the turn ends (Topics-Of in track.ps1), so that nobody waits for it; the pattern in track.look is made there too

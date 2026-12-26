@@ -72,22 +72,42 @@ has_text() {  # has_text FILE: more in it than front matter, blanks and <!-- com
   [ -n "$in" ] || [ "$front" = 1 ]      # without an end, both are text
 }
 
-text_in() { [ -r "$1" ] && has_text "$1"; }
-agents_md() {  # agents_md DIR, before the first CLAUDE.local.md there: with one, Claude Code no longer loads AGENTS.md by itself. AG = the lines that load it again, ABOVE = one in a folder further up
+agents_md() {  # agents_md DIR, before the first CLAUDE.local.md there: with one, Claude Code no longer loads AGENTS.md by itself. tree = the main folder, when DIR is a worktree: a session in one inside it passes over all from there up to it. AG = the lines that load it again, ABOVE = one in a folder further up, FAR = one that a session in a subfolder or in a worktree inside the repo loses
   local d="$1" s re='"instructionFiles"[[:space:]]*:[[:space:]]*"([^"]*)"'
-  AG=(); ABOVE=""
+  AG=(); ABOVE=""; FAR=""
   while :; do
     for s in CLAUDE.md .claude/CLAUDE.md CLAUDE.local.md; do      # one of these: it was not loaded before either. ~/.claude/CLAUDE.md does not count
-      [ -f "$d/$s" ] && ! [ "$d/$s" -ef "$D/CLAUDE.md" ] && has_text "$d/$s" && { AG=(); ABOVE=""; return 0; }
+      [ -f "$d/$s" ] && ! [ "$d/$s" -ef "$D/CLAUDE.md" ] && has_text "$d/$s" && { AG=(); ABOVE=""; break 2; }
     done
     for s in AGENTS.md .claude/AGENTS.md; do
       [ -f "$d/$s" ] || continue
       if [ "$d" = "$1" ]; then AG+=("@$s"); else ABOVE="${ABOVE:-$d/$s}"; fi
     done
+    [ "$d" = "$1" ] && [ -n "$tree" ] && [[ $1 == "$tree"/* ]] && d="$tree"
     [[ $d == */* ]] && d="${d%/*}" || break
     [ -n "$d" ] || break
   done
-  [ -n "${AG[*]}$ABOVE" ] && [ -f "$D/settings.json" ] && [[ $(<"$D/settings.json") =~ $re ]] && [ "${BASH_REMATCH[1]}" != claude-md-or-agents-md ] && { AG=(); ABOVE=""; }      # the user chose which of the two files load
+  [ -n "${AG[*]}$ABOVE" ] || agents_far "$1"
+  [ -n "${AG[*]}$ABOVE$FAR" ] && [ -f "$D/settings.json" ] && [[ $(<"$D/settings.json") =~ $re ]] && [ "${BASH_REMATCH[1]}" != claude-md-or-agents-md ] && { AG=(); ABOVE=""; FAR=""; }      # the user chose which of the two files load
+  return 0
+}
+agents_far() {  # agents_far DIR: FAR, for a DIR whose own first notes file needs no line for AGENTS.md
+  local d f s top="" n=0
+  while IFS= read -r -d '' f; do
+    [[ $f == */ ]] && { top="${f%/}"; continue; }      # from here on: the files of this worktree
+    d="${f%/*}"; d="${d%/.claude}"; [ -f "$f" ] && [ "$d" != "$1" ] || continue
+    while [ -n "$d" ]; do
+      for s in CLAUDE.md .claude/CLAUDE.md CLAUDE.local.md; do [ -f "$d/$s" ] && ! [ "$d/$s" -ef "$D/CLAUDE.md" ] && has_text "$d/$s" && continue 3; done
+      [ "$d" = "$top" ] && d="$1"
+      [ "$d" = "$1" ] && [ -n "$tree" ] && [[ $1 == "$tree"/* ]] && d="$tree"
+      [[ $d == */* ]] && d="${d%/*}" || break
+    done
+    n=$((n + 1)); FAR="${FAR:-$f}"
+  done < <(for d in "$1/" "$1"/.claude/worktrees/*/; do
+    [ "$d" = "$1/" ] || { [ -d "$d" ] && printf '%s\0' "$d"; } || continue
+    git -C "$d" ls-files -z -- AGENTS.md '*/AGENTS.md' 2>/dev/null | while IFS= read -r -d '' f; do printf '%s\0' "$d$f"; done
+  done)
+  [ "$n" -gt 1 ] && FAR+=" (and $((n - 1)) more)"
   return 0
 }
 note_target() {  # note_target TOPIC -> NT_FILE, NT_SHOWN (as told to the user), NT_NAME (file name): where the topic's notes live
@@ -281,7 +301,7 @@ mode_note() {
   if [ ! -f "$f" ] && [ "$shown" != CLAUDE.local.md ]; then
     note_head "$name"; cur=("${HEADING[@]}")
   fi
-  local AG=() ABOVE="" tree=""
+  local AG=() ABOVE="" FAR="" tree=""
   if [ ! -e "$f" ] && [ "$shown" = CLAUDE.local.md ]; then main_root "${f%/*}"; [ "$R" = "${f%/*}" ] || tree="$R"; agents_md "${f%/*}"; [ "${#AG[@]}" -gt 0 ] && cur=("${AG[@]}" ""); fi
   W=("${cur[@]}"); HNEW=(); hist_load; HMAX=$((HMAX + 1)); RNEW=()
   [ -n "$topic" ] || with=""      # a repo's own notes are always loaded there
@@ -324,8 +344,9 @@ mode_note() {
     fi
   done
   for line in "${said[@]}"; do echo "$line"; done
-  [ "${#AG[@]}" -gt 0 ] && echo "Say so in half a sentence: CLAUDE.local.md is new, and with one Claude Code no longer loads this repo's AGENTS.md by itself. Its first line, ${AG[*]}, loads it as before."
+  [ "${#AG[@]}" -gt 0 ] && echo "Say so in half a sentence: CLAUDE.local.md is new, and with one Claude Code no longer loads this repo's AGENTS.md by itself. Its first line, ${AG[*]}, loads it as before, but not in a session started in a subfolder or in a worktree inside the repo. In /config, Project instructions: claude-md-and-agents-md loads it there too."
   [ -n "$ABOVE" ] && echo "Say so in one sentence: this repo now has a CLAUDE.local.md, and with one Claude Code no longer loads $ABOVE here. In /config, Project instructions: claude-md-and-agents-md loads both."
+  [ -n "$FAR" ] && echo "Say so in one sentence: this repo now has a CLAUDE.local.md, and with one Claude Code no longer loads $FAR in a session started there. In /config, Project instructions: claude-md-and-agents-md loads both."
   [ -n "$tree" ] && echo "Say so in one sentence: this note is kept in this worktree and goes when the worktree is removed; a repo note saved in $tree itself stays."
   [ -n "$otherwise" ] && echo "$otherwise"
   for mv in "${MOVED_OUT[@]}"; do
