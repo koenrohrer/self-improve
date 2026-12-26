@@ -29,10 +29,13 @@ if [ -n "$CONF" ]; then
   case $OSTYPE in msys*|cygwin*) CONF="${CONF//\\//}" ;; esac
   case "$CONF" in /*|[A-Za-z]:/*) ;; *) CONF="${CLAUDE_PROJECT_DIR:-$PWD}/$CONF" ;; esac
   while [[ $CONF == */ && ${#CONF} -gt 1 ]]; do CONF="${CONF%/}"; done
-  conf_names() { local LC_ALL=C b n=""; for b in "$CONF" "$(cd -P "$CONF" 2>/dev/null && printf '%s' "$PWD")"; do b="${b##*/}"; [[ $b != *[A-Za-z0-9]* ]] || n+="${n:+|}${b//[^A-Za-z0-9]/[^A-Za-z0-9]+}"; done; NAMES="${n:-CLAUDE_CONFIG_DIR}"; }
+  conf_names() { local LC_ALL=C b n=""; for b in "$CONF" "$(cd -P "$CONF" 2>/dev/null && printf '%s' "$PWD")"; do b="${b##*/}"; case $b in *[A-Za-z0-9]*) b="${b//[^A-Za-z0-9]/[^A-Za-z0-9]+}" ;; ""|.|..) continue ;; *) other_letters ;; esac; n+="${n:+|}$b"; done; NAMES="${n:-CLAUDE_CONFIG_DIR}"; }
+  # a name like 工作, without one plain letter or digit: X = a run of other letters, P = a sign. Byte by byte (LC_ALL=C of conf_names)
+  other_letters() { b="${b//[^ -~]/X}"; while [[ $b == *XX* ]]; do b="${b//XX/X}"; done; b="${b//[!X]/P}"; b="${b//P/[^A-Za-z0-9[:space:]]}"; b="${b//X/[^[:space:] -~]+}"; }
   conf_names
   C='(\.claude|CLAUDE_CONFIG_DIR[}]?|(^|[^A-Za-z0-9_.-])('"$NAMES"'))'
   CIN='(\.claude|CLAUDE_CONFIG_DIR[}]?|([/\]|(cd|pushd|Set-Location)[^A-Za-z0-9]{1,4})('"$NAMES"'))'
+  CWORD='CLAUDE_CONFIG_DIR|(^|[^A-Za-z0-9_.-])('"$NAMES"')[.]*([^A-Za-z0-9_.-]|$)'      # in front of $VARSCOPE: the whole name, for "work" is not named by /workspace
 fi
 SCOPE="$C"'[^A-Za-z0-9]{1,4}(rules|skills|self-improve)([^A-Za-z0-9.-]|$)|CLAUDE\.local\.md|'"$C"'[^A-Za-z0-9]{1,4}projects[^A-Za-z0-9]{1,4}[^/\'$' \t\n\r\v\f'']+[^A-Za-z0-9]{1,4}memory([^A-Za-z0-9.-]|$)'
 # A shell variable followed by one of the plugin's folders ("$d/rules/x.md", "${D}\\skills\\..."). Looked at
@@ -52,7 +55,7 @@ VAL='[A-Za-z0-9/+_.=-]{16,}'
 in_scope() { # in_scope TEXT TOOL : does it name one of the plugin's folders? In any capitals: .Claude/Rules is the same folder on a Mac and on Windows
   local r=1 x had=${LC_ALL+x} old=${LC_ALL-}; shopt -s nocasematch; LC_ALL=C      # byte by byte: every pattern here is ASCII, and it is faster
   [[ $1 =~ $SCOPE ]] && r=0
-  [ $r = 0 ] || case $2 in Bash|PowerShell|any) if [[ $1 == *.claude* || ( -n $CONF && $1 =~ $C ) ]]; then
+  [ $r = 0 ] || case $2 in Bash|PowerShell|any) if [[ $1 == *.claude* || ( -n $CONF && $1 =~ $CWORD ) ]]; then
     if [[ $1 == *\$* && $1 =~ $VARSCOPE ]]; then r=0
     elif [[ ( $OSTYPE == msys* || $OSTYPE == cygwin* ) && $1 != *rules* && $1 != *skills* && $1 != *self-improve* && $1 != *memory* ]]; then :      # in Git Bash the next search takes 12 ms for 30 KB, these four 2
     elif [[ $1 =~ $INFOLDER ]]; then x=${BASH_REMATCH[0]}; x+=${1#*"$x"}
@@ -401,7 +404,8 @@ unwrap_round() { # unwrap_round TEXT: adds to OUT the same for a generated value
   # A blank line stays one between two others. ${1//...} costs the bash of a Mac 150 ms for 6 KB, and to read line by line 2 ms for a note
   local IFS=$'\n' near="" left=0 open=0
   if [ "${#1}" -le 600 ]; then set -f; a=(${1//$'\n\n'/$'\n.\n'}); set +f
-  else a=(); while IFS= read -r p; do a+=("${p:-.}"); done <<< "$1"; fi
+  else a=(); { while IFS= read -r p; do a+=("${p:-.}"); done <<< "$1"; } 2>/dev/null
+    [ "${#a[@]}" -gt 0 ] || { set -f; a=($1); set +f; }; fi      # the bash of a Mac needs a temporary file for <<<, and a full disk gives none. Without the blank lines a value counts as nearer to its name, so more is refused, not less
   shopt -s nocasematch
   for p in "${a[@]}"; do
     case $p in *pass*|*pwd*|*secret*|*token*|*key*|*credential*|*auth*|*verifier*|*salt*|*nonce*|*seed*|pw*|pat*|*[!a-z]pw*|*[!a-z]pat*) left=1 ;;      # NAMED once more, without =~: a Mac needs 50 us to make that ready, for each line

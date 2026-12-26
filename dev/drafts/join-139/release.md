@@ -1,11 +1,11 @@
 # Draft of the changelog for 0.2.139, and what else the release changes
 
-Written on 2026-12-26. 326, 341, 344, 345, 349, 354, 355, 356 and 358 have passed; row 107 is a small repair without a count, and so is the one between 344 and 345. `<350>` marks what waits for that experiment: if it does not pass, there is no release yet. 348 gets a section of its own if it has passed by then. 357 will not be in this version.
+Written on 2026-12-26. 326, 341, 344, 345, 349, 350, 354, 355, 356 and 358 have passed; row 107 is a small repair without a count, and so is the one between 344 and 345. What the review of this version repaired still has to be named. 357 will not be in this version.
 
 ## 0.2.139
-<350: the opening line. It closes a gap in the sandbox of 0.2.138, so it comes first.>
+Trying a new skill could change settings of your computer for real. This version closes the known ways.
 
-- <350: one line.>
+- The known ways in which trying a new skill could change your computer's settings, clipboard or services are closed.
 - With `CLAUDE_CONFIG_DIR` set, notes, skills and the secret guard work in the folder Claude Code really uses.
 - A repo note you teach in a worktree is kept in the main folder, when that has notes already.
 - An `AGENTS.md` stays loaded beside an empty `CLAUDE.md`, or one with only front matter, when the first repo note is saved.
@@ -17,8 +17,14 @@ Written on 2026-12-26. 326, 341, 344, 345, 349, 354, 355, 356 and 358 have passe
 - On Linux and macOS a save right after a one-shot session (`claude -p`) is hardly ever refused any more.
 - The plugin's log no longer says that a new skill was tried when it was not.
 
-### <350>
-<Its text: what a trial could change from inside the sandbox, what holds it now, how to see whether something was changed, the evidence, what is not covered.>
+### The known ways out of the sandbox for new skills are closed
+- **What was wrong.** Since 0.2.132 the steps of a new skill are run once more in a sandbox. It held back files and the network, but not other programs that are already running and do the work when asked. So a step such as `defaults write` really changed the setting, with the value chosen for the try, and nothing said so. On a Mac this was seen with settings, the clipboard and the DNS servers, and through small programs also with the volume and opening an app. On Linux with `bwrap` it was seen with Docker and the user's services.
+- **Now** the sandbox closes these ways itself, for compiled programs too. On a Mac a step can look up six services of the system and no others. On Linux the files through which programs are asked are empty inside the sandbox. Commands known for this, such as `defaults write`, `pbcopy`, `networksetup` and `gsettings`, are not run; the skill is kept and says so.
+- **Was something changed on your computer?** Only what a new skill's own steps do can be there, since 0.2.132. `~/.claude/self-improve/log.md` names each new skill that was tried.
+- **The evidence.** Experiment 350, by script on GitHub's macOS 15 and Ubuntu 24.04: 0 of 39 trials reached another program, 39 of 39 before. About 40 ordinary commands per system ran as before, 20 of 20 broken skills were caught each time, and no good one was refused. A trial takes 0.09 seconds longer on Linux and no longer on the Mac.
+- **Nobody attacked this repair by hand.** Three earlier repairs of the trial were attacked that way, and each time it found something the script had missed. The owner chose to release this one on the scripted test alone. So the ways listed here are closed; that there is no other is not shown.
+- **What you lose.** Some commands that were tried before are now left untried, and the skill says so: `mdls`, `xcrun simctl` and `security list-keychains` on a Mac, `loginctl`, `hostnamectl` and `timedatectl` on Linux. Where many programs open and close connections at once, the sandbox on Linux can fail to start; that left one of 40 skills with an untried step.
+- **Not covered.** A step can still read what it finds and can stop other programs of yours. A right skill whose program needs another service of the system can be refused as broken. Settings of a Linux desktop were not tried. No real project and no work laptop was tested.
 
 ### With `CLAUDE_CONFIG_DIR` set, the plugin works in that folder
 - **Whom it concerns.** Only those who set this variable, which gives Claude Code another folder than `~/.claude`.
@@ -61,7 +67,8 @@ Written on 2026-12-26. 326, 341, 344, 345, 349, 354, 355, 356 and 358 have passe
 - **What was wrong.** `password: (...)` was stopped only when the value stood alone in one pair of brackets, right behind the sign.
 - **Now** the guard also stops it with extra blanks, a second bracket, quotes or more words beside it, such as `password: (..., for prod)`.
 - **The evidence.** Experiment 349, on Windows with and without Git Bash, macOS and Linux, with made-up values: 1,430 of 1,440 stopped, 120 before. No harmless text was refused that passed before, of 1,440 remarks, 1,200 ids and 27,756 lines of this repo. None of 3,795 secrets that were stopped before gets through. A note takes at most 0.35 ms longer.
-- **What stays.** `password (x)` without a sign, a bracket behind a dash or in bold letters, and a key of hex signs with words beside it still pass. Texts in other languages than English were not tried.
+- **Found by the review and repaired:** when bash cannot make a temporary file, as the bash of a Mac on a full disk, such a password in a longer note got through. This came with 349 and is in no released version. Three script checks on Linux and macOS fail without the repair. On a full disk the guard can refuse a few more notes with round brackets than usual.
+- **What stays.** Without Git Bash, PowerShell lets a password in quotes through when it ends with a closing bracket of its own, such as `password: ("abc...)")`; bash stops it. One in the middle gets through in every shell. 0.2.138 lets it through everywhere. `password (x)` without a sign, a bracket behind a dash or in bold letters, and a key of hex signs with words beside it still pass. Texts in other languages than English were not tried.
 
 ### Edits from the notes page only count when you send them
 - **What was wrong.** Edits you copy from the notes page carry a key and are applied at once, as your own answer. They were taken from any message with that key, whoever sent it.
@@ -82,13 +89,13 @@ Written on 2026-12-26. 326, 341, 344, 345, 349, 354, 355, 356 and 358 have passe
 - **Now** the log says "not tried" and why. The same holds when no copy could be made. Old lines in the log stay as they are.
 - **The evidence.** A repair without an experiment of its own. Two script checks in bash and four in PowerShell fail without it. The scripted test week with 0.2.138 found the fault (experiment 343).
 
-Script checks: <1600 with 355, 349 and 356, on GitHub's Ubuntu in run 51952153106; 1601 with 358, in the run of its count, 51969707041; count again with 350>.
+Script checks: <1600 with 355, 349 and 356, on GitHub's Ubuntu in run 51952153106; 1601 with 358, in the run of its count, 51969707041; count again with 350 and the repairs from the review>.
 
 ## What else the release commit changes
 
-- **Done on this branch already:** `docs/limits.md` for 341, 344, 345, 349, 354, 355, 356 and 358, `docs/reference.md` for 345, rows 67, 68, 74, 87, 88, 94, 103, 105 and 110 of `dev/IMPROVEMENTS.md` as "waits for the version after 0.2.138", which become done with 0.2.139. Row 107 says so already. Rows 102 and 109 stay "told, not repaired".
+- **Done on this branch already:** `docs/limits.md` for 341, 344, 345, 349, 350, 354, 355, 356 and 358, `docs/reference.md` for 345, rows 67, 68, 74, 87, 88, 94, 103, 105 and 110 of `dev/IMPROVEMENTS.md` as "waits for the version after 0.2.138", which become done with 0.2.139. Rows 107 and 108 say so already. Rows 102 and 109 stay "told, not repaired".
 - **Under `plugin/`, in no counted patch,** to be named in the release: the words on the nearest notes in `skills/notes-page/SKILL.md`, the comment on subagents in `hooks/lib/rules.sh`, row 107 in `hooks/lib/try.sh` and `hooks/win/try.ps1`, and the repair between 344 and 345 in `hooks/lib/note.sh` and `hooks/win/si.ps1`.
-- **`evals/data/results.json`:** E326, E341, E344, E345, E349, E354, E355, E356, E358 (and 329 and 332, which failed) and `<350>`. Then `evals/build.py` and the README's pictures, where matplotlib and fonttools are there.
+- **`evals/data/results.json`:** E326, E341, E344, E345, E349, E350, E354, E355, E356, E358 (and 329 and 332, which failed). Then `evals/build.py` and the README's pictures, where matplotlib and fonttools are there.
 - **`dev/SCOREBOARD.md`:** 341, first words 53 of 60, with the 43 and 10 of 60 beside it.
-- **`dev/HANDOFF.md`, `dev/ROADMAP.md`, `evals/analysis/README.md`:** the lines that say "the next version" about 326, 341, 344, 345, 349, 354, 355, 356 and 358.
-- **Drafts** of the released experiments, `slow-checks`, `notes-page-nearest`, `worktree-agents`, `worktree-second`, `config-dir`, `front-matter`, `agents-said`, `round-349`, `lock-left` and `page-own`, move to `evals/analysis/experiments/` with their records. 347 was not run and stays a draft.
+- **`dev/HANDOFF.md`, `dev/ROADMAP.md`, `evals/analysis/README.md`:** the lines that say "the next version" about 326, 341, 344, 345, 349, 350, 354, 355, 356 and 358.
+- **Drafts** of the released experiments, `slow-checks`, `notes-page-nearest`, `worktree-agents`, `worktree-second`, `config-dir`, `front-matter`, `agents-said`, `round-349`, `lock-left`, `page-own` and `system-services`, move to `evals/analysis/experiments/` with their records. 347 was not run and stays a draft.

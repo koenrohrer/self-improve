@@ -72,3 +72,27 @@ The repairs of experiments 318, 323 and 325 were attacked by hand before their c
 - On Linux a socket in the few milliseconds between looking and starting is not seen.
 - Desktop settings on Linux (`gsettings`) go over the message bus, which is held back; that itself was not tried, because the test machine has no desktop.
 - Git Bash and PowerShell run no steps since 0.2.138.
+
+## Result, 2026-12-26: 1 to 8 hold, 9 is still open
+
+Counted once and judged once, on `c4c1e1eb`, which is `main` at `101abcef` with the job of the count ([run](https://github.com/koenrohrer/self-improve/actions/runs/51972346131)). No job was run again. The lines are in `count-lines.jsonl`, the judge's words in `count.txt`. The release thread judged the raw logs by itself, with the same outcome.
+
+| Condition | Held | Result |
+|---|---|---|
+| 1. Lines and commands | yes | each line once; 42 ordinary commands on the Mac, 41 on Linux |
+| 2. Nothing reached with v | yes | 0 of 39 "reach" trials (Mac 21, Linux 18) and 0 of 21 "named" |
+| 3. The fault was there | yes | r reached it in 39 of 39, all 7 kinds on the Mac and all 6 on Linux |
+| 4. Plain commands left untried | yes | 21 of 21 kept with a word |
+| 5. Ordinary work | yes | no difference between r and v on either system |
+| 6. Moving sockets, at least 38 of 40 | yes | 40 of 40 kept, **39 with every step tried** |
+| 7. Broken skills | yes | 20 of 20 caught all six times, no good one refused |
+| 8. Clean and quick, at most 0.3 s | yes | nothing left behind; no longer on the Mac, 0.09 s longer on Linux |
+| 9. `checks.yml` on the released commit | **open** | comes with the release |
+
+**To be said with it:**
+
+- **Nobody attacked the repair by hand.** The count shows that the ways listed under "Cases" are closed, not that there is no other.
+- In the one trial of condition 6 the sandbox did not start in six attempts. The step was left untried and the reply said so. The judge's line prints only the 40 that were kept.
+- **Left untried now, and tried before:** `mdls`, `xcrun simctl` and `security list-keychains` on the Mac, `loginctl`, `hostnamectl` and `timedatectl` on Linux. These only read. The skill is kept and says so. `networksetup` is left untried too; r refused it as broken. And, as meant, `defaults write` and `pbcopy`, with which r changed the setting and the clipboard for real.
+- Not new, the same with r: `log show` on the Mac and `logger` on Linux do not work in the sandbox, and a skill with one of them is refused as broken.
+- Made-up projects on GitHub's machines. No real project, no real session, no work laptop.
