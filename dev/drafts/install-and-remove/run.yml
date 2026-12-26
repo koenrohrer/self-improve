@@ -1,4 +1,4 @@
-# Experiment 367, on this branch alone: dev/drafts/install-and-remove/plan.md. Reads the repo; no secrets. Goes when the experiment is recorded.
+# Experiment 367: the workflow of the count (plan.md). It lay in .github/workflows on the branch koen/project-thread-lggfpp
 name: e367
 on:
   push:

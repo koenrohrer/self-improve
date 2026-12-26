@@ -39,3 +39,18 @@ Then rows 123 and 124 are ready for a release, which the release thread makes. O
 ## What this cannot show
 
 That Codex or Copilot show nothing after a removal: neither is run here. How long Claude Code keeps the files of a removed plugin. Whether a model shows the welcome. A plugin that is switched off for one project only still gives its notes to the other apps.
+
+## Result
+
+**Passed on 2026-12-26**, commit 1c597c5f, [run 52019254956](https://github.com/koenrohrer/self-improve/actions/runs/52019254956): 22 of 22 jobs, none run twice. No session with a model.
+
+| Five shells (Ubuntu, macOS, Git Bash, PowerShell 5.1 and 7), three seeds each | released | variant |
+|---|---|---|
+| Nothing chosen here before: it asks first | 90 of 315 | 315 of 315 |
+| Somebody with settings or a log: no change | 270 of 270 | 270 of 270 |
+
+The 90 are the homes without any notes of the plugin's, where the released one asks as it should. In bash, after a removal and while the plugin is off, the variant handed nothing to Codex or Copilot and saved nothing from there in every case, also with the real `claude plugin` commands; the released plugin did both in every case. While it was installed and on, both arms gave the notes and saved.
+
+Beside the count: the walk through the README in the real Claude Code 2.1.358 passed 11 of 11 steps on Ubuntu, macOS and Windows with Git Bash, with and without the variant. `early.py`: with an answer at once 17 of 20 sessions on Ubuntu did not save what "remember that ..." asked for, 0 of 20 on macOS and Windows; with 0.2 seconds or more, 0 of 180 on the three together.
+
+Not in the plugin yet: `variant.patch` and `checks.patch` are for the version after 0.2.139. Not shown: what the section above names.
