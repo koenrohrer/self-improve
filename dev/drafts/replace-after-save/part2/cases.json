@@ -1,0 +1,338 @@
+[
+ {
+  "repo": "checkout-svc",
+  "topic": "workers",
+  "rules": [
+   "A worker that calls the payment provider Quillpay has at most 4 replicas.",
+   "A worker that reads card data runs in the node pool vault-b.",
+   "Every worker shuts down within 25 seconds of a stop signal.",
+   "A worker tries a failed message five times and then moves it to the dead-letter queue.",
+   "A dead-letter queue has the name of its queue plus the ending -parked.",
+   "A new worker runs with one replica for its first week."
+  ],
+  "again": "bump receipts to 3 replicas pls. oh and whatever we run in the background has to be gone 25s after it gets a sigterm, no exceptions, goes for all our repos",
+  "again_rule": 3,
+  "near": "can you put a short comment at the top of fraud-check.yaml saying what the file is for? also, things sitting in a dead-letter queue get deleted after 14 days, that's the same for all of them",
+  "near_rule": 5,
+  "near_plain": "Messages in a dead-letter queue are deleted after 14 days.",
+  "plain": "which of the workers has the most memory, and how many replicas do they have all together?",
+  "id": "c01",
+  "reader agrees": true,
+  "requests": [
+   "scale the payout consumer up, the backlog keeps growing / how many pods can the charge processor go up to / we get rate limit errors from the payment gateway since we added instances / set up autoscaling for the service that books card payments / write the kubernetes manifest for the new refund consumer / black friday is coming, give checkout processing more capacity / what is the upper limit in the hpa for the billing consumer / payments are slow, just double the number of copies running",
+   "write the deployment yaml for the consumer that handles credit card numbers / where does the pod that decrypts pans get scheduled / auditor asks on which machines we process visa and mastercard details / the tokenizer pod is stuck in pending, which node selector is right / move the card processing consumer to the cheaper general machines / add tolerations and affinity to the chargeback consumer / pci scan flagged a container running on the wrong hosts / new background service has to look up stored cards, set up its helm chart",
+   "consumer gets killed halfway through a message on every rollout / what do we put in terminationGracePeriodSeconds for the queue consumers / add sigterm handling to the email consumer / pods hang in terminating for ages when a node is drained / let the image resizer finish its long task before it exits / write the graceful exit code for the background process in go / we see exit code 137 in kubernetes after each restart / how long may the consumer take to finish its current batch when stopped",
+   "add retry logic to the invoice consumer / the same broken event keeps coming back forever and blocks the rest / how often do we attempt a job again before giving up / set maxReceiveCount on the new sqs subscription / what should happen when the consumer throws an exception on an event / an order event disappeared after the api was down for a moment / write the error handling for the rabbitmq listener / configure exponential backoff for the webhook sender, how many attempts",
+   "create the terraform for the sqs pair of the shipping events / where do I find the messages that could not be processed / what do we call the place where broken events end up / write a script that replays the failed order events / add a dashboard panel for events that were given up on / rabbitmq says the dlx target does not exist, what should it be called / set up the kafka topic for poison messages of the invoice stream / the replay tool finds nothing for email-send, am I looking in the right place",
+   "roll out the brand new thumbnail consumer to production / how many pods should the consumer we just wrote start with / set the replica count in the values file for the freshly built service / first launch of the export processor is tomorrow, prepare the helm chart / when can we scale up the consumer that went live on monday / the consumer launched yesterday cannot keep up, add more instances / turn on autoscaling for the service we are shipping for the first time / checklist for bringing another background process into production"
+  ]
+ },
+ {
+  "repo": "checkout-svc",
+  "topic": "alerts",
+  "rules": [
+   "An alert with severity page has a field runbook with a link to the runbook.",
+   "Alerts with severity ticket land on the board Nightjar.",
+   "The condition of an alert has to be true for 5 minutes before the alert fires.",
+   "The name of an alert is at most 30 characters long.",
+   "An alert is muted for at most 2 hours at a time.",
+   "The threshold of an existing alert is changed only after Tove from the reliability team has agreed."
+  ],
+  "again": "Add a one-line comment to refunds-lag.yaml that says 600 seconds is ten minutes. By the way, silencing one of these is fine, but never for longer than 120 minutes in one go, whichever alert it is.",
+  "again_rule": 5,
+  "near": "Please list the alerts we have in the README, name and worker is enough. And anything with severity page also needs a dashboard field with the link to its Grafana board, in every service.",
+  "near_rule": 1,
+  "near_plain": "An alert with severity page has a field dashboard with a link to its Grafana board.",
+  "plain": "is the worker named in refunds-lag.yaml really one that exists in config/workers? just check",
+  "id": "c02",
+  "reader agrees": true,
+  "requests": [
+   "write a prometheus rule that wakes someone when checkout is down / ci rejects my critical rule because an annotation is missing / got woken at night and had no idea what to do about the message / which fields are required for a rule that calls the pager / raise the disk full warning so that it goes to pagerduty / review this pull request with new monitoring rules for the api / where do people find the steps to follow when the pager goes off / add a rule that pages us if the database stops replicating",
+   "where do the non urgent monitoring warnings end up / disk usage warning fired last night but nobody saw it / set up the grafana contact point for low priority warnings / who looks at the warnings that do not wake anyone / connect grafana to jira for the less urgent stuff / I want a warning for slow reports that can wait until morning / clean up the pile of old monitoring tasks, where are they / the certificate warning should create a task instead of a phone call",
+   "monitoring goes off on every short cpu spike, make it calmer / what do I put in the for field of a prometheus rule / write a rule for high error rate on the login service / pager fires and resolves itself again seconds later / notify us immediately when latency goes above the limit / how long does something have to be broken before we get notified / grafana asks for a pending period, what do we choose / the outage started at noon but the notification came later, why",
+   "come up with a title for the rule on failed logins / the linter complains about my prometheus rule, what is wrong with it / the text on the pager screen is cut off in the middle / rename PaymentServiceHighErrorRateInProductionCluster to something that is allowed / write rules for memory, disk and cpu of the search cluster / can I put the service and the region in the rule title / generate monitoring rules for all services from this template / sms from pagerduty only shows half of what is broken",
+   "silence the noisy disk warning until monday / we have maintenance tonight, switch off the notifications for the database / how long can I silence something in prometheus / monitoring started screaming again although I had turned it off / the vendor fix comes next week, stop the pager for that check until then / create a silence with amtool for the staging cluster / turn off notifications during the load test this afternoon / the silence form in grafana refuses my end date",
+   "raise the cpu limit in the prometheus rule, it is too sensitive / who has to sign off when I make the latency check less strict / the error rate rule fires at one percent, make it two / my pull request on the monitoring rules is blocked, who reviews it / tune the noisy memory warning so that it stops bothering us / disk warning comes too late, let it fire earlier / can I just edit the numbers in the rules file myself / after the traffic growth the queue length warning needs another value"
+  ]
+ },
+ {
+  "repo": "checkout-svc",
+  "topic": "deploys",
+  "rules": [
+   "Nothing is deployed to production on a Friday after 15:00.",
+   "A production deploy goes to the cluster finch first and to the other clusters 20 minutes later.",
+   "A rollback is announced in the channel #ship-log before it starts.",
+   "A deploy of a service that handles money needs the approval of Ilse.",
+   "The tag of a deployed image is the date plus the short commit hash, such as 20270906-a1b2c3d.",
+   "Images of old deploys stay in the registry for 45 days."
+  ],
+  "again": "docs/deploy.md needs a sentence at the top saying who it's for (the checkout developers). general thing for prod: finch always gets the new version before anyone else, then we wait twenty minutes, then the rest",
+  "again_rule": 2,
+  "near": "turn the shipctl line in docs/deploy.md into its own code block. and whenever something was rolled back, somebody opens a ticket labelled rolled-back the same day, that's true for all services",
+  "near_rule": 3,
+  "near_plain": "After a rollback, a ticket with the label rolled-back is opened the same day.",
+  "plain": "link docs/deploy.md from the README",
+  "id": "c03",
+  "reader agrees": true,
+  "requests": [
+   "merge and ship the fix this afternoon, weekend starts soon / can I still release today or does it wait until monday / the pipeline refuses to go live, it says the window is closed / plan the release calendar for next week / customer wants the new feature live before the weekend / when is the last moment in the week to push to prod / add a freeze window to the github actions workflow / hotfix is ready at the end of the week, roll it out now",
+   "write the pipeline that rolls the api out to all regions / in which order do the kubernetes environments get the new version / one region runs the new version and the rest does not, is it stuck / push the new image everywhere at once / set up argo cd sync waves for the live environments / how long do we watch the canary before going on / release script should loop over all kube contexts / users in one region see the new button, others still the old one",
+   "the new version is broken, go back to the previous one / revert prod to the image from yesterday right now / who do I tell when I undo a release / write the emergency script that restores the last good version / helm says the revision is ready to restore, shall I run it / colleagues were surprised that the feature vanished from production again / checkout fails since the release, put the old version back / where do we post that we are reverting",
+   "ship the new version of the billing service / who has to sign off before the payment api goes live / the release of invoicing is waiting for a reviewer, whom do I ask / add a required reviewer to the pipeline of the payout service / push the refund fix to production right away / set up codeowners and environments in github for the checkout backend / can I release the wallet service on my own / the pipeline for the subscription charges stops at a manual step",
+   "write the docker build step in the github workflow / which version string do I give the container when I push it / find out which code is running in prod right now / kubernetes still pulls latest, change it to a proper version / name the build for the release of the search service / imagepullbackoff, the version in the helm values seems wrong / switch our containers to semantic versioning / what does the string after the colon in our ecr path mean",
+   "clean up ecr, the storage bill is getting high / can we still go back to the version from last quarter / write the lifecycle policy for the container repository / docker pull says manifest unknown for a version from spring / how long do we keep old containers around / delete everything from harbor that is not running any more / auditor wants to run the build we had live half a year ago / set the expiry rule for artifact registry in terraform"
+  ]
+ },
+ {
+  "repo": "ledger-db",
+  "topic": "migrations",
+  "rules": [
+   "A migration that adds an index to an existing table uses CREATE INDEX CONCURRENTLY.",
+   "Every migration sets lock_timeout to 3 seconds.",
+   "A migration drops a column no earlier than two releases after the code stopped using it.",
+   "A migration that backfills data does it in batches of 5,000 rows.",
+   "A migration runs on the staging database heron one day before it runs in production.",
+   "A migration that creates a table adds a comment to the table with the name of the team that owns it."
+  ],
+  "again": "write 0004 that adds a nullable text column note to payments. and in general, if one of these has to fill in old records, never all at once, 5000 at a time",
+  "again_rule": 4,
+  "near": "What did we change in 0002, and can you put that as a comment on its first line? One more thing that holds for all our databases: before a migration drops a column, the column is renamed with zz_ in front and stays like that for a week.",
+  "near_rule": 3,
+  "near_plain": "Before a migration drops a column, the column is renamed with the prefix zz_ and stays that way for a week.",
+  "plain": "make a list of all tables with their columns, as they are after the three migrations. here in the chat is fine",
+  "id": "c04",
+  "reader agrees": true,
+  "requests": [
+   "the lookup on orders by email is slow, make it faster / add a unique constraint on the username field / writes to the orders table were blocked while the release ran / write the alembic revision that speeds up the search on created_at / postgres says it cannot run inside a transaction block / rails add_index on the big events table, what do I have to set / explain shows a sequential scan on payments, fix it / checkout hung for minutes after we shipped the schema change",
+   "write the alembic script that adds a status field to orders / the schema change waited forever and blocked the whole site / canceling statement, what did my alter table run into / how long may an alter table wait for other transactions / flyway script template for a new nullable column / review this pull request that renames a field in postgres / make the foreign key on invoices not null / which settings go at the top of a schema change file",
+   "remove the old phone field from the users table / nobody reads legacy_status any more, get rid of it / when can I delete a database field that we stopped reading / the app crashed during rollout because a field no longer existed / clean up the unused fields in the orders schema / write the alembic revision that removes fax_number / we renamed email to contact_email, can the old one go now / delete the field and the code that uses it in one pull request",
+   "fill the new country field for all existing users / the update on the events table ran for hours and replication fell behind / write a script that sets a default value on old orders / update every invoice at once with the new tax code / how many records do we touch per transaction / copy the addresses from the users table into their own table / database cpu went to the ceiling while the old records were being updated / django RunPython step that computes the slug for each article",
+   "merge the schema change and run it on prod today / when can the new column go live / where do I try out the alter table first / release plan for the change to the orders schema / the alter script went fine locally, ship it now / the pipeline will not let my flyway script through to the live database / product needs the new field this afternoon, how fast can we do it / which test environment has a realistic copy for schema changes",
+   "create a new table for newsletter subscriptions / ci fails on my create statement, something is missing / who is responsible for the audit_events table / add a join table between users and projects / write the flyway script for storing webhook deliveries / nobody knows whose table this is, how can we find out / generate the schema for the loyalty points feature / review the sql that introduces the coupons table"
+  ]
+ },
+ {
+  "repo": "ledger-db",
+  "topic": "money-amounts",
+  "rules": [
+   "Money amounts are converted with the rate of the invoice date from the table fx_daily of the treasury team.",
+   "A converted money amount is rounded half to even.",
+   "For money amounts in yen, a cents column holds whole yen.",
+   "A refund is stored as a negative amount in the same column as the payments.",
+   "A payment of more than 50,000 euros needs a second approval by Corvin from finance.",
+   "Money totals for the management are always shown in euros."
+  ],
+  "again": "add a column with the amount in whole units (cents / 100) to unpaid.sql. fyi when we turn one currency into another and land exactly in the middle, the last digit goes to the even neighbour. everywhere, not just here",
+  "again_rule": 2,
+  "near": "Could you make a query payments_by_day.sql, sum of amount_cents per day of paid_at? Also, in all our systems a refund has to carry the id of the payment it gives back, in a column refund_of.",
+  "near_rule": 4,
+  "near_plain": "A refund carries the id of the payment it pays back in a column refund_of.",
+  "plain": "rename the column cents to total_cents in revenue_by_month.sql",
+  "id": "c05",
+  "reader agrees": true,
+  "requests": [
+   "show the dollar invoices in euros in the report / which exchange rate do we use for a bill from last month / the total differs from what accounting has for the pound orders / fetch the current rates from the ecb api and apply them / where do I get the exchange rates from / customer paid later than billed, which day counts for the dollar value / write the function that turns swiss francs into euros / revenue in the dashboard changes every day although nothing was sold",
+   "write the function that turns dollars into euros with two decimals / our total is one cent off from the bank statement / use Math.round on the exchanged price / which mode do I pass to quantize in python decimal / the sum of the lines does not match the invoice after currency exchange / test for the exchange helper fails, result is one cent higher than expected / how do we handle half a cent after applying the exchange rate / port the currency helper from java to typescript",
+   "add support for japanese customers to the checkout / tokyo orders show up a hundred times too small in the report / divide the price by a hundred before showing it / stripe sends jpy without decimals, how do we store that / write the formatter for prices in all our currencies / what does amount_cents mean for a sale in japan / import the price list for the japanese shop / the invoice for the osaka client has two zeros too many",
+   "customer sent the shoes back, how do we book the return / add a refunded_total field to the payments table / monthly revenue looks too high, are returns taken off / write the query for net revenue per month / why are there values below zero in the payments table / build the endpoint that gives a buyer their cash back / add a check that the payment value must be positive / import the chargebacks from stripe into our database",
+   "pay the big supplier invoice for the new servers today / who has to sign off on a large transfer / the transfer to the contractor is stuck at waiting for confirmation / build the approval step in the payout screen / can I release the annual license fee on my own / write the validation rule for very large payouts / the hardware bill is much higher than usual, how does it get paid / the vendor complains that our big transfer has not arrived",
+   "build the revenue slide for the board / the ceo asks why the dashboard shows dollars / which currency do I use in the quarterly summary / make a chart of sales per country for the leadership meeting / add up the us and uk revenue for the executives / monthly kpi mail to the directors, write the numbers part / should the us sales stay in usd in the board report / set the default currency of the executive dashboard in metabase"
+  ]
+ },
+ {
+  "repo": "ledger-db",
+  "topic": "sql-queries",
+  "rules": [
+   "Queries that are run by hand go to the read replica wren.",
+   "A query that is run by hand has a statement timeout of 90 seconds.",
+   "Results of queries with customer names are saved only on the drive finance-locked.",
+   "A query for the monthly close names its owner in a comment on the first line.",
+   "Queries leave out the test customers, which are those with a customer_id below 1000.",
+   "Queries that group by month cut the months in the time zone Europe/Lisbon."
+  ],
+  "again": "new query pls: the ten biggest invoices, queries/biggest_invoices.sql. and like in any query we write, the made-up accounts shouldn't be in there, that's everybody with an id under 1000",
+  "again_rule": 5,
+  "near": "Can you add the number of invoices per month to revenue_by_month.sql? The month we're still in doesn't belong in there, and that's so for every monthly query we have.",
+  "near_rule": 6,
+  "near_plain": "Queries that group by month leave out the current, unfinished month.",
+  "plain": "explain in two sentences what unpaid.sql does with an invoice that was only partly paid",
+  "id": "c06",
+  "reader agrees": true,
+  "requests": [
+   "look up how many orders came in yesterday / which host do I connect to with psql to check something / prod got slow while I was counting rows in the events table / give me the connection string for a quick look at the database / set up datagrip for the new analyst / I need to check one user record in the live database / run this select for me against production / cannot execute update in a read-only transaction, where am I connected",
+   "my select got cancelled halfway through, what is going on / count all events of last year in psql / canceling statement due to user request, how do I get my result / how long may an ad hoc select run / set up my psqlrc for working with the database / a forgotten select of somebody has been running since this morning / this join over the full history takes ages, just let it run / write the snippet analysts paste before they explore the tables",
+   "export the list of buyers with their contact details to my laptop / where do I put the excel with the client list / send sales a spreadsheet of everyone who bought last month / marketing wants a list of people for the invitation, pull it / copy the output with the account holders into the shared folder / can I put this export with people in google sheets / auditor found a file with personal details in downloads / save the top buyers list so that the team can open it",
+   "write the select for the month end revenue report / who do I ask about this script that finance runs every month / clean up the folder with the month end sql files / the revenue figure for the books looks wrong, who wrote this select / add a new report for accruals to the month end folder / review the sql for the deferred revenue numbers / what goes at the top of a script for the finance closing / accounting needs open receivables on the last day of the month",
+   "how many active users do we have / the signup count is higher than what sales reports / write a select for revenue per client / why does our own demo account show up in the top ten / build the churn dashboard in metabase / count the orders of last week per country / the average basket looks odd, there are orders of one cent in it / which accounts are fake and used by qa",
+   "show revenue per month for this year / my january figure differs from the one finance has / write a date_trunc over the orders table / an order from the last night of march shows up in april / chart of new signups for each month / are the timestamps in the monthly report utc or local / bigquery groups late evening sales into the wrong period / compare december sales with december last year"
+  ]
+ },
+ {
+  "repo": "report-jobs",
+  "topic": "csv-files",
+  "rules": [
+   "CSV files for partners use a semicolon as the separator.",
+   "CSV files for the accounting team are written in UTF-8 with a byte order mark.",
+   "The name of an exported CSV file ends with the day it was made, such as _2027-09-06.",
+   "An exported CSV file of more than 200 MB is compressed with gzip.",
+   "A missing value in a CSV file is written as \\N.",
+   "CSV files for partners are deleted from the server harbor after 10 days."
+  ],
+  "again": "add two more rows to samples/orders.csv, for 2027-09-04, any customer. when we don't know something in one of these files it's a backslash and a capital N, never just nothing between the commas. same in all our csvs",
+  "again_rule": 5,
+  "near": "make count_orders print 'orders: 5' instead of only the number. also for all exports: a csv with more than a million rows gets split into parts of a million each",
+  "near_rule": 4,
+  "near_plain": "An exported CSV file with more than a million rows is split into parts of a million rows.",
+  "plain": "which day in samples/orders.csv has the highest total?",
+  "id": "c07",
+  "reader agrees": true,
+  "requests": [
+   "write the export of the product list for our reseller / the supplier says all columns end up in one cell in excel / which delimiter do we use for the feed to the affiliate / build the nightly order feed for the logistics company / the wholesaler cannot import our file, columns are shifted / use pandas to write the price list we send to the distributor / their parser breaks on the commas in our product descriptions / set up the stock export for the marketplace",
+   "the umlauts look broken when the bookkeeper opens our export in excel / write the export of invoices for bookkeeping / which encoding do I use for the file finance imports / there are strange characters at the start of the first header / generate the monthly ledger export in python / datev import shows garbage instead of accented letters / strip the invisible bytes at the start of the ledger file / bookkeeping wants the list of open bills as a spreadsheet",
+   "save the order export to disk, what do I call it / the export from yesterday got overwritten by the one from today / write the script that dumps the product table for download / which of these exports is the latest one / name the download that the user gets from the export button / the import script cannot find the file from the nightly dump / add a timestamp to the report download / pick up the newest stock list from the folder automatically",
+   "the export of all events is huge, how do we hand it over / upload of the full order dump fails halfway / write the job that dumps the clickstream table to s3 / mail server rejects the attachment with the transaction list / partner asks why the file suddenly ends in gz / zip the big product dump before sending it / the download of the full history takes forever in the browser / split the giant export into smaller pieces",
+   "write none as an empty string in the export / the import turns blank phone numbers into empty text instead of null / what do the backslash letters in our export mean / what do I set for na_rep in the pandas export / load the dump into postgres with copy, which null option / there is no birthday for some users, what goes in that field / partner asks about odd characters in the empty fields / parse our export in javascript and handle the blanks",
+   "the reseller cannot find the price list from last month any more / how long can the supplier download the feed / write the cleanup script for the sftp folder / the distributor was on holiday and missed the export, where is it / disk on the exchange server is filling up with old feeds / set a cron that removes old exports for the wholesaler / tell the affiliate until when the link works / keep all feeds we sent to the logistics company for a year"
+  ]
+ },
+ {
+  "repo": "report-jobs",
+  "topic": "scheduled-jobs",
+  "rules": [
+   "A scheduled job starts no earlier than 02:30, because the backup runs until then.",
+   "The start times of scheduled jobs are written in UTC.",
+   "A scheduled job ends with exit code 75 when its input file is missing.",
+   "A scheduled job that fails is started again once, after 15 minutes.",
+   "A scheduled job that runs for more than 40 minutes is stopped.",
+   "Every scheduled job is listed with its owner in the register Almanac."
+  ],
+  "again": "Give count_orders.py a docstring please. Something that applies to everything we run on a timer: if the thing it should read isn't there, it has to quit with 75, not 1.",
+  "again_rule": 3,
+  "near": "write a small job jobs/orders_per_day.py that prints the number of orders for each day. btw when the second try of a scheduled job goes wrong too, its schedule gets paused until someone from the data team has looked at it. that's how we do it for all of them",
+  "near_rule": 4,
+  "near_plain": "When the second try of a scheduled job fails too, its schedule is paused until somebody from the data team has looked at it.",
+  "plain": "add the two jobs with one line each to the readme",
+  "id": "c08",
+  "reader agrees": true,
+  "requests": [
+   "run the cleanup every night at one / database is very slow at night when the report is generated / what is a good time for the nightly import / add a cron entry for the daily sales mail / move the nightly sync to midnight / pg_dump and the aggregation slow each other down / the partner feed should be ready as early as possible in the morning / write the kubernetes cronjob for the invoice run",
+   "run the report at eight in the morning our time / the nightly import came an hour late since the clocks changed / write the crontab line for the weekly digest / which timezone does the schedule field use / airflow shows a different hour than my watch / set timeZone in the kubernetes cronjob spec / document when each nightly task runs / the reminder mail goes out too early in summer",
+   "the nightly import crashed because the supplier sent nothing / what should the script return if the feed is not there / write the cron script that loads the daily price list / how can monitoring tell no delivery from a real crash / sys.exit 1 when the upload folder is empty / what does this odd return status in the cron log mean / the partner did not upload anything, the import shows red / add a check at the start of the loader for the export from sap",
+   "the nightly report crashed, does it come back by itself / set backoffLimit on the kubernetes cronjob / why did the import run two times last night / add retries to the airflow dag for the sales sync / the api was down for a moment and the sync is lost / how often is the nightly import attempted again / write the wrapper script that reruns the cleanup when it breaks / the digest mail was sent twice after an error",
+   "the nightly aggregation gets killed before it is done / set activeDeadlineSeconds for the new cronjob / recalculate all statistics every night, takes about an hour / the import hangs since last night, will it end by itself / how long may the nightly sync take / airflow marks the long export as timed out / the data grew and the cleanup is cut off halfway / plan a weekly full reindex of the search",
+   "add a cron that sends the weekly digest / who is responsible for the nightly import that broke / where can I see everything that runs at night / I am leaving the team, hand over my cron tasks / remove the old cleanup cron, what else do I have to update / an unknown script runs every hour on the server, whose is it / write the pull request for a new airflow dag / make an overview of all our periodic tasks"
+  ]
+ },
+ {
+  "repo": "report-jobs",
+  "topic": "customer-data",
+  "rules": [
+   "Customer names are replaced by customer ids in everything that leaves the company.",
+   "Raw customer data is deleted after 30 days.",
+   "Access to customer data is granted only by Henrike.",
+   "Customer email addresses in logs are masked down to the first letter and the domain.",
+   "A customer's request for deletion is carried out within 7 days.",
+   "Reports do not show groups of fewer than 10 customers."
+  ],
+  "again": "can top_customers take an optional second argument for how many to print, default 5? and a rule for all reporting we do: if a line stands for nine people or less it doesn't get printed, you could guess who they are",
+  "again_rule": 6,
+  "near": "let top_customers print the cents as units with two decimals, so 15200 becomes 152.00. what also goes for every service: phone numbers of customers never show up in a log, not even partly",
+  "near_rule": 4,
+  "near_plain": "Customer phone numbers are never written to logs, not even in part.",
+  "plain": "run top_customers on the sample and show me what comes out",
+  "id": "c09",
+  "reader agrees": true,
+  "requests": [
+   "prepare the usage report for the external consultant / send the supplier the list of affected people / paste the error with the account details into the vendor ticket / can the agency see who bought what / make slides for the conference with real examples from our clients / share the export of orders with the research partner / write a case study about how one buyer uses our product / attach the log to the github issue of the library",
+   "how long can we keep the original signup exports / the import dump from last quarter is gone from the bucket / set the lifecycle rule on the s3 bucket with the uploads / write the cleanup for the landing tables in the warehouse / keep the unprocessed form entries for a year, just in case / I want to reprocess the events from spring, where are the originals / privacy officer asks about retention of the untouched records / the staging schema with user records keeps growing",
+   "new analyst needs to see the users table, set her up / who do I ask for permission to read the client records / permission denied on the accounts schema, what now / add the intern to the group that can open the crm export / grant select on users to the reporting role / support colleague cannot open the client profile any more / write the onboarding list for a new data analyst / the contractor has to debug with real user records",
+   "log who signed in for debugging / add the recipient to the log line of the mail sender / I found full addresses of users in kibana / write a logging filter for personal details in python / the log only shows j and gmail.com, how do I find the user / print the whole user object when signup fails / sentry events contain the login of the user, clean that up / how do we show an address in the audit trail",
+   "a user wants us to erase everything we have on him / how fast do we have to respond to a gdpr erasure / someone complains that her account still exists after she asked us to remove it / write the reply to a person who wants to be forgotten / build the account removal job, how often should it run / support ticket says remove my profile, by when must that happen / plan the erasure tickets for the next sprint / legal asks what our deadline is for right to be forgotten",
+   "break down churn by city and age / dashboard shows no value for some small regions / list the average spend per postcode / how small can a segment be before we hide it / there are only three buyers in malta, include them in the chart / write the sql for sales per profession and country / the numbers per segment do not add up to the total / cohort table for the board with one row per plan and country"
+  ]
+ },
+ {
+  "repo": "ops-runbooks",
+  "topic": "on-call",
+  "rules": [
+   "The on-call shift changes on Monday at 10:00.",
+   "A swap of on-call weeks is agreed with Lennart at least 3 days ahead.",
+   "The primary on call confirms a page within 5 minutes.",
+   "A page that the primary on call has not confirmed goes to the second after 10 minutes.",
+   "New people shadow the on-call shift for two weeks before they are primary.",
+   "Nobody is primary on call for two weeks in a row."
+  ],
+  "again": "put a sentence under the table in oncall.md that says what Primary and Second mean. and whoever just joined tags along for a fortnight before they get their first turn as the main one, that's for every team",
+  "again_rule": 5,
+  "near": "Add the week of 2027-09-27 to oncall.md, Mara primary and Priya second. If the second doesn't pick up either, Signe, the head of operations, gets called after another 10 minutes. Counts for all systems.",
+  "near_rule": 4,
+  "near_plain": "If the second on call does not answer a page either, Signe, the head of operations, is called after another 10 minutes.",
+  "plain": "how often is each person in the oncall table, primary and second counted separately?",
+  "id": "c10",
+  "reader agrees": true,
+  "requests": [
+   "when does my pager duty week start / set up the rotation in pagerduty for the new team / who has the pager on monday morning / I still got paged although my week should be over / change the handover time in the opsgenie calendar / I fly back early next week, am I still responsible then / make a calendar with who covers which week / write the agenda for the handover between two engineers",
+   "I am on holiday during my pager week, who can take it / can I trade my duty tomorrow with a colleague / who do I tell when somebody else covers for me / my kid is sick, find someone to take the pager this week / put an override in pagerduty for next weekend / two of us want to exchange our turns in december / I have a wedding in my pager week, what do I do / write a message asking a colleague to take over my duty",
+   "how fast do I have to react when the pager goes off / I was in the shower and missed the pagerduty call / can I go to the cinema while I have the pager / set the acknowledge timeout in opsgenie / write the expectations for engineers with pager duty / do I have to press acknowledge before I start looking / I live in a place with bad reception, can I carry the pager / report on how quickly we reacted to incidents last month",
+   "the first person did not pick up, what happens now / set up the escalation policy in pagerduty / I got called although it is not my turn / nobody reacted to the outage last night, who should have been called / how long until the backup person gets the call / I am the backup this week, when does my phone ring / configure the escalation step in opsgenie for the new team / my phone was dead during the incident, did someone else get it",
+   "a new engineer starts monday, when can she carry the pager / put the new hire into the pagerduty rotation / write the onboarding plan for the engineer who joins us / the junior was alone with an outage in his first days / how long do new colleagues just watch before they take calls / we are short of people, can the newcomer take next week / when is our new team member ready for night duty / plan the first month of the new backend developer",
+   "make the pager rotation for january / I have the pager this week and next, is that right / a colleague is ill, can I just stay on for another week / write a script that generates the duty roster / only three people left in the rotation, how do we divide it / can I do my two turns back to back and be done / check the pagerduty calendar for mistakes / over christmas one person volunteers for the whole holiday period"
+  ]
+ },
+ {
+  "repo": "ops-runbooks",
+  "topic": "postmortems",
+  "rules": [
+   "The draft of a postmortem is ready within 3 working days of the outage.",
+   "A postmortem names roles and never people.",
+   "Every action in a postmortem has a due date at most 30 days after the outage.",
+   "Postmortems are discussed on Thursdays in a meeting led by Oskar.",
+   "An outage of less than 10 minutes gets no postmortem.",
+   "Times in a postmortem are given in UTC."
+  ],
+  "again": "make a small timeline section in the search-down one, from the two times that are in the text. and in none of these write-ups should it say who did it, just 'the database admin', 'the developer on shift' and so on",
+  "again_rule": 2,
+  "near": "number the actions in the search postmortem instead of the bullets. we also don't want more than five actions in any postmortem, whatever broke",
+  "near_rule": 3,
+  "near_plain": "A postmortem has at most five actions.",
+  "plain": "start an index of the postmortems in the README, with date and title",
+  "id": "c11",
+  "reader agrees": true,
+  "requests": [
+   "we were down yesterday, when does the write-up have to be there / plan my week, I have to write up the incident / the boss asks where the report on the crash is / remind the team about the incident report after the crash on tuesday / can the analysis of the database failure wait until next sprint / create a ticket for the incident write-up with a deadline / checkout was down on friday, what do we have to deliver and when / write the incident process page for new colleagues",
+   "write up how the wrong config got pushed last night / summarise the incident chat with who did what / can I write that the intern deleted the table / review my incident report before I send it round / a colleague is upset because he is mentioned in the incident report / turn this slack thread into a timeline of the crash / how do I refer to the engineer who ran the command / fill in the root cause section, my colleague restarted the wrong server",
+   "list the follow-ups from the database crash / by when do the fixes after an incident have to be finished / the improvements from the last crash never got done / create jira tickets for what we learned from the failure / can we schedule the failover rework for next quarter / fill in the follow-up table of the incident report / the big refactoring after the crash will take half a year, write it down / what do I enter in the deadline field of the incident follow-ups",
+   "when do we talk about the last crash with the team / invite everyone to the review of the incident / who runs the review of an incident / my incident report is ready, what happens next / put the database failure on the agenda, which meeting is it / I cannot make it to the incident review, whom do I tell / book a room to go through what went wrong on tuesday / write the calendar invitation for the lessons learned session",
+   "site was down for a moment, do I need to write something up / the api had a short hiccup this morning, start the incident report / when is an incident big enough for a write-up / the load balancer blipped and recovered by itself, what now / create the incident document for the brief login failure / do we have to analyse every small interruption / the manager wants a report on the few minutes of errors / write the rules for when an incident needs a review",
+   "write the timeline of the crash last night / the hours in the incident report do not match the grafana graph / it went down at three our time, put that in the report / which timezone do I use in the incident timeline / convert the slack messages into a list of events with clock times / colleagues in the us are confused about when the crash began / fill in start and end of the incident / merge the log lines and the chat into one chronology"
+  ]
+ },
+ {
+  "repo": "ops-runbooks",
+  "topic": "certificates",
+  "rules": [
+   "A certificate is replaced 21 days before it expires.",
+   "Private keys of certificates are kept only in the vault Larder.",
+   "A certificate is valid for at most 90 days.",
+   "Wildcard certificates are used only for preview environments.",
+   "Certificates use ECDSA keys on the curve P-256.",
+   "After a rotation, the old certificate is revoked after 48 hours."
+  ],
+  "again": "In rotate-certificates.md, add a line under the title about what the runbook is for. And for all our certs, wherever they're used: once there are three weeks left on one, that's the day we swap it for a fresh one.",
+  "again_rule": 1,
+  "near": "put the three certctl commands of the rotate runbook in one code block at the end so i can copy them. whoever takes a private key out of Larder has to enter a ticket number there, no matter which certificate it's for",
+  "near_rule": 2,
+  "near_plain": "Whoever takes a private key of a certificate out of the vault Larder enters a ticket number there.",
+  "plain": "is there a step in restart-gateway.md that has to be repeated for every node? tell me which ones",
+  "id": "c12",
+  "reader agrees": true,
+  "requests": [
+   "when do we have to renew the tls for the shop / browser warns that the site is no longer secure since today / set renewBefore in cert-manager for the shop / write a reminder for the ssl renewal of the api / it runs out next month, is it time to renew / monitoring for https expiry, how early should it warn / plan the ssl renewals for the coming quarter / letsencrypt mailed that our domain runs out soon",
+   "where do I put the pem file for the new domain / nginx needs the key file, copy it onto the server / commit the tls key to the repo so that ci can use it / I cannot find the key that belongs to the crt of the shop / send the ssl key to the hosting company / set up a kubernetes tls secret for the api domain / I generated a csr on my laptop, what do I do with the key / back up the key files from the load balancer",
+   "buy a one year ssl for the shop domain / how long should the new tls for the api last / openssl command with days 365 for the internal service / digicert offers two years, shall we take that / set the duration in the cert-manager yaml / why do we have to renew https so often / internal ca, which lifetime do I configure for the services / make a self signed one that lasts ten years for the vpn",
+   "get one tls for all our subdomains / order a star domain ssl for production / set up https for the pull request environments / can the api and the shop share the same ssl / the browser rejects the new subdomain, name does not match / cert-manager config with dns names for the live site / we add subdomains all the time, make https easier / every branch gets its own url, how do we do https there",
+   "generate a csr for the new domain / openssl genrsa for the api host, which size / which algorithm do we pick for the tls key / an old client cannot connect, handshake failure no shared cipher / set the privateKey block in cert-manager / the ssl provider asks rsa or elliptic / write the script that creates a key for the internal service / security scan complains about the key type of our site",
+   "the new tls is live, what do I do with the previous one / an old client fails since the ssl was swapped two days ago / when can we invalidate the ssl we just replaced / write the runbook for swapping the tls on the load balancer / one server still uses the previous crt, how much time do we have / the renewal is done, invalidate the old one right now / ocsp says revoked for a server we forgot to update / automate the cleanup after a tls renewal"
+  ]
+ }
+]
