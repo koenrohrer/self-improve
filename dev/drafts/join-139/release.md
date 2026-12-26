@@ -1,11 +1,11 @@
 # Draft of the changelog for 0.2.139, and what else the release changes
 
-Written on 2026-12-26. 326, 341, 344, 345, 349, 350, 354, 355, 356 and 358 have passed; row 107 is a small repair without a count, and so is the one between 344 and 345. What the review of this version repaired still has to be named. 348 gets a section of its own if it has passed by then. 357 will not be in this version.
+Written on 2026-12-26. 326, 341, 344, 345, 349, 350, 354, 355, 356 and 358 have passed; row 107 is a small repair without a count, and so is the one between 344 and 345. What the review of this version repaired still has to be named. 357 will not be in this version.
 
 ## 0.2.139
-Trying a new skill could change settings of your computer for real. That is closed in this version, for every way that was found.
+Trying a new skill could change settings of your computer for real. This version closes the known ways.
 
-- Trying a new skill no longer changes your computer's settings, your clipboard or your network settings, and on Linux no longer reaches Docker.
+- The known ways in which trying a new skill could change your computer's settings, clipboard or services are closed.
 - With `CLAUDE_CONFIG_DIR` set, notes, skills and the secret guard work in the folder Claude Code really uses.
 - A repo note you teach in a worktree is kept in the main folder, when that has notes already.
 - An `AGENTS.md` stays loaded beside an empty `CLAUDE.md`, or one with only front matter, when the first repo note is saved.
@@ -17,7 +17,7 @@ Trying a new skill could change settings of your computer for real. That is clos
 - On Linux and macOS a save right after a one-shot session (`claude -p`) is hardly ever refused any more.
 - The plugin's log no longer says that a new skill was tried when it was not.
 
-### Trying a new skill reaches no other program of your computer
+### The known ways out of the sandbox for new skills are closed
 - **What was wrong.** Since 0.2.132 the steps of a new skill are run once more in a sandbox. It held back files and the network, but not other programs that are already running and do the work when asked. So a step such as `defaults write` really changed the setting, with the value chosen for the try, and nothing said so. On a Mac this was seen with settings, the clipboard and the DNS servers, and through small programs also with the volume and opening an app. On Linux with `bwrap` it was seen with Docker and the user's services.
 - **Now** the sandbox closes these ways itself, for compiled programs too. On a Mac a step can look up six services of the system and no others. On Linux the files through which programs are asked are empty inside the sandbox. Commands known for this, such as `defaults write`, `pbcopy`, `networksetup` and `gsettings`, are not run; the skill is kept and says so.
 - **Was something changed on your computer?** Only what a new skill's own steps do can be there, since 0.2.132. `~/.claude/self-improve/log.md` names each new skill that was tried.
@@ -67,6 +67,7 @@ Trying a new skill could change settings of your computer for real. That is clos
 - **What was wrong.** `password: (...)` was stopped only when the value stood alone in one pair of brackets, right behind the sign.
 - **Now** the guard also stops it with extra blanks, a second bracket, quotes or more words beside it, such as `password: (..., for prod)`.
 - **The evidence.** Experiment 349, on Windows with and without Git Bash, macOS and Linux, with made-up values: 1,430 of 1,440 stopped, 120 before. No harmless text was refused that passed before, of 1,440 remarks, 1,200 ids and 27,756 lines of this repo. None of 3,795 secrets that were stopped before gets through. A note takes at most 0.35 ms longer.
+- **Found by the review and repaired:** when bash cannot make a temporary file, as the bash of a Mac on a full disk, such a password in a longer note got through. This came with 349 and is in no released version. Three script checks on Linux and macOS fail without the repair. On a full disk the guard can refuse a few more notes with round brackets than usual.
 - **What stays.** `password (x)` without a sign, a bracket behind a dash or in bold letters, and a key of hex signs with words beside it still pass. Texts in other languages than English were not tried.
 
 ### Edits from the notes page only count when you send them
