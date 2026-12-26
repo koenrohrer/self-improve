@@ -95,9 +95,9 @@ Trying a new skill could change settings of your computer for real. This version
 - Script checks: 1593 with bash 3.2; 1602 with a newer bash.
 - **Each change was counted by itself, not all of them together.** The script checks ran on the whole, on Linux, macOS and Windows.
 - **Without a count of their own,** each named above: the repairs from the review, the one between `CLAUDE_CONFIG_DIR` and `AGENTS.md`, and the line in the log. One line in the notes page's skill, on the nearest notes, has no check either.
-- **Small gaps that the review found and that stay** are in `docs/limits.md`: a key written into Claude's own memory after `cd '<folder>'/projects`, ask mode on a full disk, and four around `CLAUDE_CONFIG_DIR`. The first two are in 0.2.138 as well.
+- **Small gaps that the review found and that stay** are in `docs/limits.md`: a key written into Claude's own memory after `cd '<folder>'/projects`, ask mode on a full disk, and some around `CLAUDE_CONFIG_DIR`. The first two are in 0.2.138 as well.
 - **Not in this version:** passwords in plain words (351 failed), a check for undo and new skills (352 failed), conventions said in passing (348 failed) and skills that fit every repo (359 failed).
-- **Not tested:** real sessions with this version, and a real Copilot chat.
+- **Not tested:** sessions with a real model on the whole of this version, and a real Copilot chat.
 
 ## What else the release commit changes
 
