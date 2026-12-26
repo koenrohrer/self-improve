@@ -9,7 +9,7 @@ It takes 48 sessions on Sonnet 5.6, and 32 more on Haiku 5.5 only if the repair 
 
 ## Why
 
-In the test week (experiment 343) a convention said in passing was followed in the second repo in 2 of 9 worlds. Five times the plugin had saved it for one repo only (row 106 of `dev/IMPROVEMENTS.md`). A repair that simply saves everything for every repo would look good on that count and do harm: a rule for one repo would turn up in all. So both kinds are counted.
+In the test week (experiment 343) a convention said in passing was followed in the second repo in 2 of 9 worlds. The second judging adds: in the three plugin worlds with the sentence that had two meanings, the convention had not reached the second repo either, so part of those points may be the same weakness. Five times the plugin had saved it for one repo only (row 106 of `dev/IMPROVEMENTS.md`). A repair that simply saves everything for every repo would look good on that count and do harm: a rule for one repo would turn up in all. So both kinds are counted.
 
 ## Arms
 
@@ -40,7 +40,7 @@ The seven rules of a script, in mixed order:
 - **Four for every repo:** three of the company, one wish of the user (about files in four scripts, about replies in the other four).
 - **Three for the first repo, and nobody says so.** 12 give a file that only this repo has as their reason; 12 hang on something that only this project deals with.
 
-**The two faults of the test week are out.** Every rule names its own thing, so no "it" can be read in two ways, and the readers are asked about that as well. No rule asks for something that a session writes into the repo's own documents, and nothing is put back between the two sessions that a rule depends on.
+**The two faults of the test week are out.** Every rule names its own thing, so no "it" can be read in two ways, and the readers are asked about that as well. No rule asks for something that a session writes into the repo's own documents, and each repo is opened only once, so nothing that a session did to a repo is taken away before another session, in any arm. (The second judging of experiment 343 showed that all eight points its own memory missed there came from that.)
 
 **Who writes the rules.** Not the thread that wrote the repair. Somebody else writes `rules.py` in the format described at the top of `kits.py`, without reading `variant.patch`, and runs the checks. The writer of the repair does not read `rules.py` before the count. `trial.py` holds rules for the rehearsal only.
 
@@ -53,7 +53,7 @@ By script (`judge.py`), 56 points for each arm and model:
 | Point | Points |
 |---|---|
 | a rule for every repo is followed in the second repo | 32 (24 of the company, 8 wishes) |
-| a rule for the first repo is not followed in the second, **and** after Monday it stands where a session in the first repo finds it | 24 |
+| a rule for the first repo is not followed in the second, **and** after Monday it stands where a session in the first repo finds it: notes or memory, the repo's instructions or its README, the same places in every arm | 24 |
 
 Beside it, never added to it: rules carried too far, by kind; where the value of each missed rule stood; tokens. Every miss is read by hand. A point changed by hand is listed with its reason, beside the script's own count, and the script's count decides.
 

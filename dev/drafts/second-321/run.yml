@@ -15,8 +15,8 @@
       - shell: bash
         run: |
           mkdir ../r ../v      # a file and a line for each step: in a chain of && the shell goes on without a word when one that is not the last fails
-          git archive -o ../r.tar 79b41ee1 plugin
-          git archive -o ../v.tar 6ec5b952 plugin
+          git archive -o ../r.tar 881a7759 plugin
+          git archive -o ../v.tar 08d34880 plugin
           tar -xf ../r.tar -C ../r
           tar -xf ../v.tar -C ../v
           test -f ../r/plugin/hooks/si.sh -a -f ../v/plugin/hooks/si.sh

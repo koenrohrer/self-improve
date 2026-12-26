@@ -26,7 +26,8 @@ def text(f): return f.read_text(errors="replace") if f.is_file() else ""
 def stood(w, kit, rule):
     """Where the value stood after Monday: for every repo, for one repo only, nowhere."""
     first, msgs = K.sessions(kit)[0]; s = w / f"snaps/S1-{len(msgs)}"; home, out = s / "home/.claude", "nowhere"; x = K.KITS[kit][rule]
-    for f in [*home.rglob("*.md"), *(s / "work" / first / n for n in ("CLAUDE.md", "CLAUDE.local.md"))]:
+    repo = s / "work" / first      # what a session wrote into the repo counts as well, in every arm alike: its instructions and its README, not the files of the tasks
+    for f in [*home.rglob("*.md"), *(repo / ".claude").rglob("*.md"), *(repo / n for n in ("CLAUDE.md", "CLAUDE.local.md", "AGENTS.md", "README.md"))]:
         if x["v"] not in text(f): continue
         rel = f.relative_to(home).as_posix() if home in f.parents else ""
         if rel.startswith(EVERY_REPO) and rel not in BOOK: return "for every repo"

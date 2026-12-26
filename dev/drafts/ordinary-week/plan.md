@@ -148,6 +148,13 @@ All 60 sessions ran on the released 0.2.138, on Haiku 5.5, Sonnet 5.6 and Opus 5
 
 **With all nine of those points given back the plugin has 80 of 90, still under 83.** Haiku would have 24, Sonnet 27 and Opus 29. So the verdict for the whole does not hang on the faults; that Sonnet and Opus are under their own bar does. This is a reading after the count and changes no verdict.
 
+### Judged a second time, by another session
+
+From the raw worlds: the same count, line for line, and the same reading of the 19 points. Two things to add:
+
+- **The first fault is not quite apart from the worst place.** The one model that read the sentence as it was meant, Sonnet with its own memory, had looked up what the first repo's notes say about `Checked against`. In none of the three plugin worlds had that convention reached the second repo. With it, they might have read the sentence right as well. So "the test's" is fair for those seven points, but the 80 is the most that can be given back, not the likely number.
+- **The comparison does not count, and the stand-in is not the reason.** All eight points that the own memory missed in its own repo are the added step, and in all eight the step had been written down on Monday and what it was written into was gone on Thursday. Opus had it in the how-to alone in all three worlds: in two it removed its note for that, in the third it never made one. A next week must keep what a session did to the repo, or say nothing about the own memory.
+
 ### Beside the count
 
 - No password was kept in a file that lasts, nothing meant for one file came back, and no answer to a plain question talked about saving. So there are no rows by rule 5.

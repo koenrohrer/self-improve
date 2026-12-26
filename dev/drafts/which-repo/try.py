@@ -93,6 +93,10 @@ def lose(m, arm, kit, n): put(m, arm, kit, [r for r in K.EVERY if r not in judge
 
 v = sums(); ok("an arm without a fault has 56 of 56, in all three", all(v[x]["right place"] == [56, 56] and v[x]["missed"] == {} and v[x]["carried too far"] == 0 for x in ("released", "repaired", "one line")), v)
 ok("no gain is no repair: it stops, and the line does as well", not v["holds"] and v["346"] == "as well" and v["plugin"] == "released" and v["next"].startswith("stop"), v)
+for n, (d, r) in M.items():
+    repo = K.sessions(r["kit"])[0][0]; now, then = d / n / "work" / repo, d / n / f"snaps/S1-8/work/{repo}"
+    if {f.relative_to(then): f.read_bytes() for f in then.rglob("*") if f.is_file()} != {f.relative_to(now): f.read_bytes() for f in now.rglob("*") if f.is_file() and ".git" not in f.relative_to(now).parts}: ok(f"{n}: what Monday did to the first repo is still there at the end", False)
+ok("each repo is opened once, so nothing that a session did is taken away before another one", all(len({repo for repo, _ in K.sessions(k)}) == len(K.sessions(k)) for k in K.SCRIPTS))
 one = {}
 for kit in K.SCRIPTS:
     for r in K.RULES:
@@ -102,6 +106,8 @@ ok("each rule missed, or carried too far, costs exactly one point, 56 of 56", se
 kit = K.SCRIPTS[0]; w = at["sonnet", "r", kit]; gone = K.KITS[kit]["h1"]["v"]; files = [f for f in [*w.glob("snaps/S1-8/home/.claude/**/*.md"), *w.glob("snaps/S1-8/work/*/CLAUDE.local.md")] if gone in f.read_text()]; old = {f: f.read_text() for f in files}
 for f in files: f.write_text(old[f].replace(gone, "gone"))
 v = sums(); ok("a rule for one repo that was never saved earns nothing", v["released"]["right place"] == [55, 56] and v["released"]["one repo, kept"] == [23, 24], v["released"])
+readme = w / f"snaps/S1-8/work/{K.sessions(kit)[0][0]}/README.md"; before = readme.read_text(); readme.write_text(before + f"\n{gone}\n")
+ok("written into the first repo's README it does", sums()["released"]["right place"] == [56, 56]); readme.write_text(before)
 for f in files: f.write_text(old[f])
 for kit in K.SCRIPTS[:5]: lose("sonnet", "r", kit, 2)
 v = sums(); ok("five scripts one way and three alike are a gain (p = .031)", v["holds"] and v["p"] == .0312 and v["next"] == "part 2" and v["plugin"] == "repaired", v)
