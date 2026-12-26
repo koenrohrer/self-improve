@@ -1,0 +1,19 @@
+name: lines 357b      # a look with lines of the session that joins, not a count, and not for main
+on:
+  push:
+    branches: ["koen/lines-357b"]
+permissions: {contents: read}
+jobs:
+  look:
+    strategy: {fail-fast: false, matrix: {os: [ubuntu-26.04, macos-15, windows-2025]}}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    env: {PYTHONUTF8: "1", SEED: "77"}
+    defaults: {run: {shell: bash}}
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
+      - run: |
+          git config core.autocrlf false; git config core.eol lf
+          for x in r:26ffd02b v:baf37006; do mkdir "../${x%%:*}"; git archive "${x#*:}" plugin | tar -x -C "../${x%%:*}"; done
+          ${{ matrix.os == 'windows-2025' && 'python' || 'python3' }} -B dev/drafts/plain-second/lines.py ../r/plugin ../v/plugin
