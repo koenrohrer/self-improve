@@ -62,7 +62,7 @@ If one of 1 to 8 does not hold, the change is not released.
 
 ## Not done: an attack by hand
 
-The repairs of experiments 318, 323 and 325 were attacked by hand before their count, and each time that found faults the probe had missed. This one was not. A safety check stopped the attack before anything ran, and Koen chose on 2026-12-26 to go on with the scripted test alone. So the count shows that the ways listed under "Cases" are closed, not that there is no other. The release texts say so too.
+The repairs of experiments 318, 323 and 325 were attacked by hand before their count, and each time that found faults the probe had missed. This one was not. A safety check stopped the attack before anything ran, and the owner chose on 2026-12-26 to go on with the scripted test alone. So the count shows that the ways listed under "Cases" are closed, not that there is no other. The release texts say so too.
 
 ## Known limits
 
