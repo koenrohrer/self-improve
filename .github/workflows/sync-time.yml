@@ -8,7 +8,7 @@ jobs:
   time:
     strategy:
       fail-fast: false
-      matrix: {include: [{from: 33212000, same: "1"}, {from: 9100000, same: ""}]}
+      matrix: {seed: [33211, 33212, 33213]}
     runs-on: windows-2025
     timeout-minutes: 50
     steps:
@@ -16,7 +16,7 @@ jobs:
         with: {fetch-depth: 0}
       - run: |
           git config core.autocrlf false; git config core.eol lf
-          for d in o b v; do mkdir $d; git archive "$JOIN" plugin | tar -x -C $d; done
+          for d in o v; do mkdir $d; git archive "$JOIN" plugin | tar -x -C $d; done
           git show HEAD:dev/drafts/lost-notes/without-worktrees.patch | (cd o && patch -s -p1 -R); git show HEAD:dev/drafts/worktree-agents/variant.patch | (cd v && patch -s -p1)
-      - run: python3 dev/drafts/worktree-agents/sync_time.py o/plugin b/plugin v/plugin
-        env: {FROM: "${{ matrix.from }}", SAME: "${{ matrix.same }}", N: "32"}
+      - run: python3 dev/drafts/worktree-agents/sync_layout.py o/plugin v/plugin
+        env: {SEED: "${{ matrix.seed }}", MINUTES: "22"}
