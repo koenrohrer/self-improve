@@ -6,7 +6,17 @@ on:
 permissions: {contents: read}
 env: {PYTHONUTF8: "1", BASE: "f7298718dd05e1a16b7646e108f7b258ef3cb442"}
 jobs:
+  patches:      # first: is this branch BASE plus the two patches, and nothing else?
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
+      - run: |
+          git read-tree "$BASE"
+          git apply --cached dev/drafts/quoted-path/variant.patch dev/drafts/quoted-path/checks.patch
+          git diff --cached --stat --exit-code HEAD -- plugin dev/test_si.py dev/test_windows.py && echo "the plugin and its checks are BASE plus the patches"
   probe:
+    needs: patches
     strategy:
       fail-fast: false
       matrix:
@@ -47,6 +57,7 @@ jobs:
           tar -xf ../r.tar -C ../r
           ${{ matrix.os == 'windows-2025' && 'python' || 'python3' }} -B dev/drafts/quoted-path/probe.py ../r/plugin plugin ${{ matrix.seed }} ${{ matrix.n }} ${{ matrix.part }}
   without:      # condition 5: the checks have to fail without the change
+    needs: patches
     runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@v5

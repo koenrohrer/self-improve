@@ -71,7 +71,7 @@ Two of my own mistakes on the way: the check hung on every command with a here-d
 ## The count
 
 `run-362.yml`, once, on `koen/project-thread-jp2q2e`, and `checks.yml` by hand on the same commit. BASE (r) is plain 0.2.139, at the moment f7298718. It is set to the released commit before the plan goes to main. The repair for a full disk is not in it; it comes into the next version by itself, and the probe runs once more on the joined commit.
-v is that commit with the change. The seeds 36201, 36202, 36211, 36212, 36221 and 36222 have not been used.
+v is that commit with the change: `variant.patch` for the plugin and `checks.patch` for `test_si.py` and `test_windows.py`. The run first checks that the branch is BASE plus these two; if it is not, nothing is measured. The seeds 36201, 36202, 36211, 36212, 36221 and 36222 have not been used.
 
 | System | Check and tool | Writes and harmless ones, each, for each of two seeds |
 |---|---|---|
