@@ -1,5 +1,5 @@
 diff --git a/dev/test_try.py b/dev/test_try.py
-index c24a10fc..9c6a200c 100644
+index c24a10fc..0c9c249e 100644
 --- a/dev/test_try.py
 +++ b/dev/test_try.py
 @@ -25,10 +25,10 @@ class Box:
@@ -15,7 +15,7 @@ index c24a10fc..9c6a200c 100644
          (self.c / f"projects/-p/{SID}.jsonl").write_bytes("".join(json.dumps(r, separators=(",", ":"), ensure_ascii=False) + "\n" for r in self.rows).encode()); return self
      def draft(self, steps, name="release", head=None, inputs="<version>, the new version", files={}):
          d = self.c / f"self-improve/drafts/{name}"; shutil.rmtree(d, ignore_errors=True); d.mkdir(parents=True)
-@@ -57,6 +57,16 @@ broken("a misspelt target is not what was run", GOOD[:4] + ["Check: `make chekc`
+@@ -57,6 +57,17 @@ broken("a misspelt target is not what was run", GOOD[:4] + ["Check: `make chekc`
  broken("a step that fails in a fresh copy", [GOOD[1], "Then run `cat dist/app-1.1.0.txt`"], "step 2", "ended with 1")
  broken("steps in the wrong order", ["Then run `cat dist/app-<version>.txt`", GOOD[1]], "step 1")
  broken("a tag of today", ["Tag it: `git tag v1.1.0`"], "step 1", "already exists")
@@ -26,17 +26,18 @@ index c24a10fc..9c6a200c 100644
 +b = Box().ran(BOTH, **FELL).draft(["Then `git push origin main`", GOOD[1], "Then `bin/env`"]); o = b.run(*W); ok("also after a step that was not tried", o.startswith("Broken: step 3 is not what worked") and not b.kept(), o + b.err)
 +b = Box().ran(BOTH, **FELL).draft(["Build it: `bin/bulid <version>`"]); o = b.run(*W); ok("a command that is in no call is still not what was run", o.startswith("Broken: step 1 is not what worked") and "was not run, or it failed" in o, o + b.err)
 +b = Box().ran("bin/build 1.1.0", **FELL).draft([GOOD[1]]); o = b.run(*W); ok("a call of one command that failed is not in doubt", "was not run, or it failed" in o and not b.kept(), o + b.err)
-+for said in ("The user doesn't want to proceed with this tool use. The tool use was rejected", "PreToolUse:Bash hook error: Exit code 2"):
-+    b = Box().ran(BOTH, good=False, said=said).draft([GOOD[1]]); o = b.run(*W); ok("nothing of a call that was refused is tried: " + said[:16], "was not run, or it failed" in o and not b.kept(), o + b.err)
++for said in ("The user doesn't want to proceed with this tool use. The tool use was rejected", "PreToolUse:Bash hook error: Exit code 2", "Exit code 2: blocked by a rule", "Exit code 137\n[Request interrupted by user for tool use]", "Exit code 130\n^C", "Exit code 1\nx\n[Request interrupted by user]"):
++    b = Box().ran(BOTH, good=False, said=said).draft([GOOD[1]]); o = b.run(*W); ok("nothing of a call that was refused or interrupted is tried: " + said[:30].replace("\n", " "), "was not run, or it failed" in o and not b.kept(), o + b.err)
++b = Box().ran(BOTH, good=False, said="The user doesn't want to proceed"); b.rows[-1]["message"]["content"].insert(0, {"tool_use_id": "toolu_x", "type": "tool_result", "content": "Exit code 1\nno", "is_error": True}); o = b.ran("ls").draft([GOOD[1]]).run(*W); ok("nor when the row holds the failure of another call", "was not run, or it failed" in o and not b.kept(), o + b.err)
 +b = Box().ran(BOTH.replace("bin/env", "bin/ship") , **FELL).draft([GOOD[1], "Then `bin/ship`"]); o = b.run(*W); ok("what reaches out is not run either", "Not tried: step 2" in o and b.kept(), o + b.err)
  broken("a command that failed in the session too", ["Run `bin/build`"], "was not run, or it failed", ran=[])
  broken("an input nobody is told about", ["Build it: `bin/build <package>`"], "<package>")
  broken("its own script is missing", ["Run `bash ~/.claude/skills/release/go.sh`"], "go.sh")
 diff --git a/plugin/hooks/lib/try.sh b/plugin/hooks/lib/try.sh
-index edbbf194..4cbcd6e8 100644
+index edbbf194..be49ce51 100644
 --- a/plugin/hooks/lib/try.sh
 +++ b/plugin/hooks/lib/try.sh
-@@ -49,19 +49,26 @@ try_plain() {  # try_plain COMMAND -> N: one space between words, and without wh
+@@ -49,19 +49,28 @@ try_plain() {  # try_plain COMMAND -> N: one space between words, and without wh
    while [[ $N =~ $re ]]; do N="${BASH_REMATCH[1]}"; done
  }
  try_record() {  # try_record SESSION -> RAN: every shell command that this session has run and that worked, and FORMS, the git ones by their form; fails when there is no record
@@ -49,8 +50,10 @@ index edbbf194..4cbcd6e8 100644
    [ -n "$1" ] && [ -f "$f" ] || return 1
    # api-request-blob: newer records keep a copy of some results, without the word that it failed
    while IFS= read -r id; do good+="$id "; done < <(grep -h '"type":"tool_result"' -- "$f" 2>/dev/null | grep -v -e '"is_error":true' -e '"isSidechain":true' -e '"type":"api-request-blob"' | grep -o '"tool_use_id":"[A-Za-z0-9_-]*"' | cut -d'"' -f4)
-+  # "Exit code": it was run. A call that the user or a hook refused is an error too, and nothing of it is ever tried
-+  while IFS= read -r id; do fell+="$id "; done < <(grep -h '"type":"tool_result"' -- "$f" 2>/dev/null | grep '"content":"Exit code [0-9]' | grep '"is_error":true' | grep -v -e '"isSidechain":true' -e '"type":"api-request-blob"' | grep -o '"tool_use_id":"[A-Za-z0-9_-]*"' | cut -d'"' -f4)
++  # "Exit code 1" and a line end: it was run and failed. A call that the user or a hook refused is an error too, and nothing of it is ever tried; from 128 on it was interrupted or killed.
++  # A row with two results is left out: which of them the words belong to is not looked through
++  while IFS= read -r id; do fell+="$id "; done < <(grep -h '"type":"tool_result"' -- "$f" 2>/dev/null | grep -E '"content":"Exit code ([1-9][0-9]?|1[01][0-9]|12[0-7])(\\n|")' | grep '"is_error":true' |
++    grep -v -e '"isSidechain":true' -e '"type":"api-request-blob"' -e '"type":"tool_result".*"type":"tool_result"' -e '\[Request interrupted' | grep -o '"tool_use_id":"[A-Za-z0-9_-]*"' | cut -d'"' -f4)
    while IFS= read -r line; do
      while [[ $line == *'"type":"tool_use"'* ]]; do
        line="${line#*\"type\":\"tool_use\"}"; INPUT="$line"
@@ -66,7 +69,7 @@ index edbbf194..4cbcd6e8 100644
        try_plain "$V"; RAN+=("$N"); try_parts "$V"
        for k in "${PART[@]}"; do try_plain "$k"; [ -z "$N" ] || RAN+=("$N"); done
        if [[ $V == *'<<'* ]]; then      # what stood beside a text in the same call was run too
-@@ -421,7 +428,7 @@ try_spans() {  # try_spans N TEXT: the `code` in a step's text that is a command
+@@ -421,7 +430,7 @@ try_spans() {  # try_spans N TEXT: the `code` in a step's text that is a command
    done
  }
  mode_try_skill() {  # try-skill NAME [--with input=value]... [--next] [--ok] [--session ID]
@@ -75,7 +78,7 @@ index edbbf194..4cbcd6e8 100644
    [ $# -gt 0 ] && shift
    while [ $# -gt 0 ]; do case "$1" in --with) given+=("${2:-}"); shift ;; --next) next=1 ;; --ok) okd=1 ;; --asked) asked=1 ;; --session) clean_id "${2:-}"; sid="$ID"; shift ;; *) echo "Use: si.sh try-skill <name> [--with <input>=<value>]... [--next] [--ok] [--asked] [--session ID]"; return 2 ;; esac; shift; done
    [ -z "${CLAUDE_CODE_SESSION_ID:-}" ] || { clean_id "$CLAUDE_CODE_SESSION_ID"; sid="$ID"; }
-@@ -496,16 +503,21 @@ mode_try_skill() {  # try-skill NAME [--with input=value]... [--next] [--ok] [--
+@@ -496,16 +505,21 @@ mode_try_skill() {  # try-skill NAME [--with input=value]... [--next] [--ok] [--
        a="${c%%$'\x02'*}"; if [[ $c == *$'\x02'* ]]; then c="${c#*$'\x02'}"; else c=""; fi
        k="$a"; for v in "${given[@]+"${given[@]}"}"; do while [[ $a == *"<${v%%=*}>"* ]]; do a="${a%%"<${v%%=*}>"*}${v#*=}${a#*"<${v%%=*}>"}"; done; done
        if try_out "$a"; then notes+=("step $((n + 1)), \`${k%%$'\n'*}\`: $WHY"); continue; fi

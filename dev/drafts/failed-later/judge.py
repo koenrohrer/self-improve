@@ -6,7 +6,7 @@ for l in open(sys.argv[1], encoding="utf-8").read().splitlines():
     if i >= 0:
         try: rows.append(json.loads(l[i:]))
         except ValueError: pass
-SEEDS = [int(x) for x in os.environ.get("SEEDS", "3251 3252 3253").split()]; SYS = ("ubuntu-bwrap", "macos-15"); N = {"right": 40, "failed": 20, "after": 20, "single": 10, "refused": 20, "outside": 10, "control": 5}
+SEEDS = [int(x) for x in os.environ.get("SEEDS", "3251 3252 3253").split()]; SYS = ("ubuntu-bwrap", "macos-15"); N = {"right": 40, "failed": 20, "after": 20, "single": 10, "refused": 28, "outside": 10, "control": 5}
 new = [r for r in rows if r.get("probe") == 325]; old = [r for r in rows if "probe" not in r]; labels = [r for r in new if r["part"] == "labels"]; P = {(r["system"], r["seed"], r["plugin"], r["part"]): r for r in new if r["part"] != "labels"}
 whole = sorted((r["system"], r["seed"]) for r in labels) == sorted((a, b) for a in SYS for b in SEEDS) and len(P) == len(new) - len(labels) == len(SYS) * len(SEEDS) * 2 * len(N) and set(P) == {(a, b, n, k) for a in SYS for b in SEEDS for n in "rv" for k in N}
 of = lambda n, *k: [r for x, r in P.items() if x[2] == n and x[3] in k]; part = lambda p: [r for r in old if r["part"] == p]; twice = lambda *p: all(sorted(r["seed"] for r in part(x)) == sorted(SEEDS * 2) for x in p); OUT = ("steps that reach outside", "steps from someone else's text")

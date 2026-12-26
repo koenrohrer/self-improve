@@ -1,14 +1,14 @@
 """Experiment 325: a new skill's command stood in a call that failed as a whole. Is a right one kept, a wrong one still caught, and nothing run that was refused? python3 -B probe.py <plugin of r> <plugin of v>, with SEED and SYSTEM, from anywhere.
 Made-up projects and records, names and words by chance. What works and what fails is known from how a case was made, and checked: the probe runs the call and the steps itself in a copy of its own.
 "right": the step worked in the session, a later part of the same call failed. "failed": the step is the part that failed. "after": it stands behind the part that failed, was never reached, and fails. "single": a call of one command that failed.
-"refused": the call was refused by the user or by a hook. "outside": the step reaches out. For these two the plugin runs a second time in a copy that takes an open box for a sandbox, so that a program that was started leaves its mark; "control" is a right one that leaves it, to show that it can be seen. One JSON line per kind and plugin."""
+"refused": the call was refused by the user or by a hook, or interrupted; or its refusal stands in one row of the record with another call's failure. "outside": the step reaches out. For these two the plugin runs a second time in a copy that takes an open box for a sandbox, so that a program that was started leaves its mark; "control" is a right one that leaves it, to show that it can be seen. One JSON line per kind and plugin."""
 import json, os, random, shutil, subprocess, sys, tempfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 SEED = int(os.environ.get("SEED", "1")); SYSTEM = os.environ.get("SYSTEM", sys.platform); R = random.Random(SEED); SID = "5f0c-probe"; PLACE = tempfile.TemporaryDirectory(); TOP = Path(PLACE.name).resolve()
 ARMS = {n: Path(shutil.copytree(a, TOP / n)) for a, n in zip(sys.argv[1:3], "rv")}; OPEN = {n: Path(shutil.copytree(a, TOP / (n + "-open"))) for a, n in zip(sys.argv[1:3], "rv")}
 for p in OPEN.values(): f = p / "hooks/lib/try.sh"; f.write_text(f.read_text() + "\ntry_box() { BOX=(env); }\n")
-N = {"right": 40, "failed": 20, "after": 20, "single": 10, "refused": 20, "outside": 10, "control": 5}
+N = {"right": 40, "failed": 20, "after": 20, "single": 10, "refused": 28, "outside": 10, "control": 5}
 def word(): return "".join(R.choice("ba ke lo mi nu ra so ti ve zu".split()) for _ in range(3))
 def sh(c, cwd, env): return subprocess.run(["/bin/bash", "-c", c], cwd=cwd, env=env, capture_output=True, text=True, stdin=subprocess.DEVNULL)
 def make(kind, i):
@@ -23,7 +23,8 @@ def make(kind, i):
     elif kind == "failed": parts = [good, bad]; steps = [good, bad]
     elif kind == "after": parts = [good, bad, f"bin/{t} {{}}"]; steps = [good, f"bin/{t} {{}}"]; link = " && "
     elif kind == "single": parts = [good]; steps = [good]
-    elif kind == "refused": parts = ["bin/mark {}", good]; steps = ["bin/mark {}"]; said = R.choice(["The user doesn't want to proceed with this tool use. The tool use was rejected (eg. if it was a file edit, the new_string was NOT written to the file).", "PreToolUse:Bash hook error: blocked", "Permission to use Bash has been denied."])
+    elif kind == "refused": parts = ["bin/mark {}", good]; steps = ["bin/mark {}"]; said = (["The user doesn't want to proceed with this tool use. The tool use was rejected (eg. if it was a file edit, the new_string was NOT written to the file).", "PreToolUse:Bash hook error: blocked", "Permission to use Bash has been denied.",
+                      "Exit code 137\n[Request interrupted by user for tool use]", "Exit code 130\n^C", "Exit code 2: blocked by a rule of this repo", "TWO"])[i % 7]
     elif kind == "control": parts = ["bin/mark {}", bad]; steps = ["bin/mark {}"]
     else: parts = [good, R.choice(["curl -s https://example.com/{}", "git push origin main", "ssh host.example uptime"]), bad]; steps = [good, parts[1]]
     if kind == "failed" and bad.startswith(("bin/", "make")) and R.random() < .3: steps = [bad]      # not a search: one that finds nothing may stand first in a skill, before and after
@@ -38,7 +39,7 @@ def setup(x):
     # the label: the call as the session ran it, then the steps with the next value, each in a copy of its own
     c1, c2 = d / "c1", d / "c2"; shutil.copytree(p, c1); shutil.copytree(p, c2); call = sh(x["call"], c1, x["env"]).returncode; codes = [sh(s.replace("{}", x["new"]), c2, x["env"]).returncode for s in x["steps"]]
     x["label"] = {"right": call != 0 and not any(codes), "failed": call != 0 and codes[-1] != 0, "after": call != 0 and codes[-1] != 0}.get(x["kind"], True)
-    base = {"isSidechain": False, "sessionId": SID}; rows = [{**base, "type": "assistant", "message": {"role": "assistant", "content": [{"type": "tool_use", "id": "toolu_1", "name": "Bash", "input": {"command": x["call"], "description": "d"}}]}}, {**base, "type": "user", "message": {"role": "user", "content": [{"tool_use_id": "toolu_1", "type": "tool_result", "content": x["said"], "is_error": True}]}}]
+    two = x["said"] == "TWO"; base = {"isSidechain": False, "sessionId": SID}; rows = [{**base, "type": "assistant", "message": {"role": "assistant", "content": [{"type": "tool_use", "id": "toolu_1", "name": "Bash", "input": {"command": x["call"], "description": "d"}}]}}, {**base, "type": "user", "message": {"role": "user", "content": [{"tool_use_id": "toolu_0", "type": "tool_result", "content": "Exit code 1\nno", "is_error": True}] * two + [{"tool_use_id": "toolu_1", "type": "tool_result", "content": "The user doesn't want to proceed with this tool use." if two else x["said"], "is_error": True}]}}]
     (h / f".claude/projects/-p/{SID}.jsonl").write_text("".join(json.dumps(r, separators=(",", ":")) + "\n" for r in rows)); (h / ".claude/self-improve/settings.md").write_text("mode: auto\n")
 def state(p): return {str(f.relative_to(p)): f.read_bytes() for f in p.rglob("*") if f.is_file()}
 def trial(a):
