@@ -30,7 +30,7 @@ function Own-Small([string]$t) { foreach ($c in 65..90) { $t = $t.Replace([char]
 function Own-Plain([string]$t) {      # its words, one space around each: a quote may differ in its commas. Only A to Z change to small letters, as in the bash script
   $t = Own-Small ($t.Replace('\n', ' ').Replace('\r', ' ').Replace('\t', ' '))
   $t = [regex]::Replace([regex]::Replace($t, $O_DOWN, ' no '), '[\ud800-\udbff][\udc00-\udfff]|\ufe0f', ' $0 ')      # a thumbs down is a no, and a sign is a word of its own
-  $t = [regex]::Replace($t, '[ \t\n\r\f\v!-/:-@\[-`{-~\u2000-\u203f\u00b4\u02bc]+', ' ').Trim(' '); if ($t) { return " $t " }; return ' '
+  $t = [regex]::Replace($t, '[ \t\n\r\f\v!-/:-@\[-`{-~\u2000-\u203f\u00b4\u02bc]+', ' ').Trim(' '); if ($t -cmatch '\A(pass|i pass|im good|i m good|i m good thanks|im good thanks)\z') { return ' no ' }; if ($t) { return " $t " }; return ' '
 }
 function Told-Words([string]$t) {      # the words worth looking for (told_words in si.sh)
   $stop = Shared 'TOLD_STOP'; $kw = @()
