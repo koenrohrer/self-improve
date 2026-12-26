@@ -392,16 +392,17 @@ unwrap_round() { # unwrap_round TEXT: adds to OUT the same for a generated value
   local p v w x c="" b="(" a named is=0 NAMED='pass|pwd|secret|token|key|credential|auth|verifier|salt|nonce|seed|(^|[^a-z])(pw|pat)'
   shopt -s nocasematch; [[ $1 =~ $NAMED ]]; named=$?; shopt -u nocasematch; [ "$named" = 0 ] || return      # no name of a secret: no rule would look at the values
   # Only a line with the name of a secret and the one behind it can hold such a value: the others are left out first, for in a build log each bracket costs time
-  # Read line by line: to take the text apart with ${1//...} costs the bash of a Mac 150 ms for 6 KB
-  local IFS=$' \t\n' near="" left=0 open=0
+  # A blank line stays one between two others. ${1//...} costs the bash of a Mac 150 ms for 6 KB, and to read line by line 2 ms for a note
+  local IFS=$'\n' near="" left=0 open=0
+  if [ "${#1}" -le 600 ]; then set -f; a=(${1//$'\n\n'/$'\n.\n'}); set +f
+  else a=(); while IFS= read -r p; do a+=("${p:-.}"); done <<< "$1"; fi
   shopt -s nocasematch
-  while IFS= read -r p; do
-    [ -n "$p" ] || p=.      # a blank line stays one between two others
+  for p in "${a[@]}"; do
     case $p in *pass*|*pwd*|*secret*|*token*|*key*|*credential*|*auth*|*verifier*|*salt*|*nonce*|*seed*|pw*|pat*|*[!a-z]pw*|*[!a-z]pat*) left=1 ;;      # NAMED once more, without =~: a Mac needs 50 us to make that ready, for each line
       *) if [ "$left" = 1 ]; then left=0
          else [ "$open" = 0 ] || case $p in *[\(\)]*) open=0; case ${p%%\(*} in *\)*) near+=$')\n' ;; esac ;; esac; continue; fi ;; esac      # the end of a bracket that opened in a line kept
     near+=$p$'\n'; case $p in *[\(\)]*) case ${p##*\(} in *\)*) open=0 ;; *) open=1 ;; esac ;; esac
-  done <<< "$1"
+  done
   shopt -u nocasematch
   case $near in *\(*) set -- "$near" ;; *) return ;; esac
   IFS='('      # b: the text between the last bracket and this one, c: what stands before this one, 200 to 400 signs of it
