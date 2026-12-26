@@ -357,12 +357,13 @@ own_shell() {  # own_shell COMMAND (from own_bare) NAME FOLDER: would this comma
 }
 own_into() {  # own_into TOOL, after own_bare: is a CLAUDE.local.md written over by a > with its path in quotes, as in > '/a b/CLAUDE.local.md'? own_shell takes the quotes out and then sees where a path ends only when it has no blank. This walks
   # through the command as the shell reads it, so that a > in a text, a comment or a here-document is none, but one in $( ), in bash -c "..." or in what a shell reads from a here-document is. What it cannot follow it leaves. In a subshell
-  local v="$OWN_CMD" z="" in="" m w x p="" n='[Cc][Ll][Aa][Uu][Dd][Ee].[Ll][Oo][Cc][Aa][Ll].[Mm][Dd]' e='\\' q nl=$'\n' sh='(^|[^A-Za-z0-9_-])((ba|da|z|k)?sh|powershell|pwsh)([.]exe)?([[:blank:]]+-[A-Za-z]+)*'      # in: one letter for each open " (d) and bracket (b); p: what stands right before v; z: what comes behind it, for a long v is slow to cut
+  local v="$OWN_CMD" z="" in="" m="" w x p="" WS=() n='(^|[/\\])CLAUDE[.]local[.]md$' e='\\' q nl=$'\n' sh='(^|[^A-Za-z0-9_-])((ba|da|z|k)?sh|powershell|pwsh)([.]exe)?([[:blank:]]+-[A-Za-z]+)*'      # in: one letter for each open " (d) and bracket (b); p: what stands right before v; z: what comes behind it, for a long v is slow to cut
   shopt -u nocasematch; [ "$1" = Bash ] || e='`'
   q="([^[:space:];&|<>()\"'$e]|$e.|\"([^\"$e]|$e.)*\"|'[^']*'"; [ "$1" != Bash ] || q+="|$e\"([^\"$e]|$e[^\"])*$e\""; q="^>[|]?[[:blank:]]*($q)*)(\$|[]})\"'\`[:space:];&|<>])"
   # first, as it is quick: is there a > with such a path behind it at all, in a text or not?
-  z="$v"; while :; do m="${z%%$n*}"; [ "${#m}" -lt "${#z}" ] || return 1; z="${z:${#m}}"; [ "${#m}" -le 4000 ] || m="${m:${#m}-4000}"; [[ $m == *">"* ]] && m=">${m##*>}${z:0:15}" && [[ $m${z:15:200} =~ $q && ${#BASH_REMATCH} -ge ${#m} ]] && break; z="${z:15}"; done
-  z=""; while :; do
+  shopt -s nocasematch; [[ $v =~ \>[^\>]*claude[.]local[.]md ]] || return 1
+  own_split ">" "$v"; for w in "${WS[@]:1}"; do [[ $w == *claude.local.md* && ">${w:0:4000}" =~ $q && "${BASH_REMATCH[1]//[\"\']/}" =~ $n ]] && { m=1; break; }; done; shopt -u nocasematch; [ -n "$m" ] || return 1
+  while :; do
     if [ "${#v}" -gt 20000 ]; then z="${v:9000}$z"; v="${v:0:9000}"; elif [ "${#v}" -lt 4200 ] && [ -n "$z" ]; then v+="${z:0:9000}"; z="${z:9000}"; own_late > /dev/null && return 0; fi      # out of time: the caller refuses
     if [[ $in == *d ]]; then m="${v%%[\"\\\$\`]*}"; else m="${v%%[\"\'\\\`()#<>]*}"; fi
     if [ "${#m}" = "${#v}" ]; then [ -n "$z" ] || return 1; p="$m"; v=""; continue; fi
@@ -385,7 +386,7 @@ own_into() {  # own_into TOOL, after own_bare: is a CLAUDE.local.md written over
         elif [[ $v == "<<"* ]]; then x=2; [[ $v != "<<<"* ]] || x=3; fi ;;
       *">") if [[ $v == ">>"* ]]; then x=2
         elif [[ ${v:0:4000} =~ $q ]]; then
-          m="${BASH_REMATCH[1]//[\"\']/}"; shopt -s nocasematch; [[ $m =~ (^|[/\\])CLAUDE[.]local[.]md$ ]] && return 0; shopt -u nocasematch
+          m="${BASH_REMATCH[1]//[\"\']/}"; shopt -s nocasematch; [[ $m =~ $n ]] && return 0; shopt -u nocasematch
         fi ;;
     esac
     v="${v:x}"; p+="$w"

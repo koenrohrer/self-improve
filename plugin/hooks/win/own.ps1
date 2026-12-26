@@ -236,7 +236,11 @@ function Own-Into {      # after Own-Bare: is a CLAUDE.local.md written over by 
   $v = $script:OwnCmd; if (-not (Has $v '>.*CLAUDE\.local\.md')) { return $false }
   $one = "'\u2018-\u201B"; $two = '"\u201C-\u201E'; $in = ''; $i = 0; $go = [regex]"[$one$two``()#>]"; $text = [regex]"[$two``$]"      # in: one letter for each open " (d) and bracket (b)
   $path = New-Object Text.RegularExpressions.Regex("\G>[ \t]*((?:[^\s;&|<>()``$one$two]|``.|[$two](?:[^``$two]|``.)*[$two]|[$one][^$one]*[$one])*)(?=\z|[\s;&|<>})$one$two])", 'Singleline', [TimeSpan]::FromSeconds(3))
+  $is = { param($t, $at) ($k = $path.Match($t, $at)).Success -and ($k.Groups[1].Value -creplace "[$one$two]", '') -match '(\A|[/\\])CLAUDE\.local\.md\z' }
+  $some = $false; foreach ($w in $v.Split('>') | Select-Object -Skip 1) { if ($w -match 'CLAUDE\.local\.md' -and (& $is ">$w" 0)) { $some = $true; break } }; if (-not $some) { return $false }      # first, as it is quick: is there such a > at all, in a text or not?
+  $n = 0
   while ($true) {
+    if (++$n % 500 -eq 0 -and (Own-Late)) { return $true }      # out of time: the caller refuses
     $m = $(if ($in.EndsWith('d')) { $text } else { $go }).Match($v, $i); if (-not $m.Success) { return $false }
     $i = $m.Index; $a = $v[$i]; $was = $v.Substring([Math]::Max(0, $i - 200), $i - [Math]::Max(0, $i - 200)); $i++
     if ($a -ceq '`') { $i++ }
@@ -246,7 +250,7 @@ function Own-Into {      # after Own-Bare: is a CLAUDE.local.md written over by 
     elseif ($a -ceq '#') { if ($was -match '(\A|[\s;&|(])\z') { $i = $v.IndexOf("`n", $i); if ($i -lt 0) { return $false } } }
     elseif ($a -ceq '>') {
       if ($i -lt $v.Length -and $v[$i] -ceq '>') { $i++ }
-      elseif (($m = $path.Match($v, $i - 1)).Success -and ($m.Groups[1].Value -creplace "[$one$two]", '') -match '(\A|[/\\])CLAUDE\.local\.md\z') { return $true }
+      elseif (& $is $v ($i - 1)) { return $true }
     } elseif ($in.EndsWith('d')) { $in = $in.Substring(0, $in.Length - 1) }
     elseif ($was.EndsWith('@') -and ($m = [regex]::Match($v.Substring($i), '\A[ \t]*\r?\n')).Success) {      # its own kind of here-document
       $m = ([regex]"\n$(if ("$a" -match "[$two]") { "[$two]" } else { "[$one]" })@").Match($v, $i + $m.Length - 1); if (-not $m.Success) { return $false }; $i = $m.Index + 3
