@@ -12,4 +12,6 @@ jobs:
     steps:
       - run: git config --global core.autocrlf false
       - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
       - run: python3 dev/test_config_dir.py ${{ matrix.args }}
+      - run: mkdir o; git archive 881a7759 plugin | tar -x -C o; python3 dev/test_config_dir.py o/plugin ${{ matrix.args }} | grep "written" || true      # the released 0.2.138: only the lines on the form of the home folder
