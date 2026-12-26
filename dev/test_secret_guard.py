@@ -145,10 +145,20 @@ FAKE = {
     # an id that is a piece of a path, a file name, an option or a longer name says nothing about the value (experiment 293)
     **{f"behind {n}": f"{x} " + V32 for n, x in {"a path with an id in it": "in /srv/ab3_id_9/app the token:", "a file name with an id in it": "`config/9id6.yml` holds the token:", "a folder named id": "/srv/id/app has the password:",
                                                  "an address with an id": "https://x.example/id/3 with the token", "an option that is an id": "deploy --my-id 5 'token:", "a longer name with an id in it": "ab3_id_9 has the token:"}.items()},
+    # a password told in a plain sentence, with no ":", "=" or "is" before it (experiment 351)
+    **{f"plain words: {x!r}": x.replace("{v}", v) for x, v in (("- the staging password was changed to {v} last night", "Wal" "nut47river"), ("The password of the camera has been changed to **{v}**.", "tK7r" "Wp4xQ"), ("wifi password reads {v}, see the router", "Har" "bor58!"), ("password [{v}]", "Lan" "tern63"),
+                                                              ("{v} is the password for the guest network", "Cop" "per2031"), ("`{v}` is the new root password.", "me3K" "x9vTq"), ("grafana login admin / {v} (read only)", "Pix" "el74!"), ("login viewer / {v}", "hR4v" "Lp8sZ"),
+                                                              ("Router password\n{v}", "Tul" "ip82"), ("Password for the NAS\n\n- `{v}`", "gR7w" "Xn2kP"), ("**Zip password**\n1. {v}", "Mea" "dow39pixel"))},
+    "a checksum, but of something else": "deploy token (staging) = 8f14e45fceea167a" "5a36dedd4bea2543",
     **UNSEEN,
 }
 
 SAFE = {
+    # what stands where a password could, and is none (experiment 351)
+    **{f"plain words: {x!r}": x for x in ("the password hash was changed to Argon2id", "password policy changed to v3.2", "The password expiry was changed to 180days", "the password dialog title reads Windows11", "password page reads HTTP401", "password [Smith2019] is a common finding", "Rotate the password [OPS-2291]", "[the password](docs/reset2.md)",
+                                          "KeePass2 is the password manager here", "SEC-1029 is the password rotation epic", "2027-01-31 is the password expiry date", "login page / v2.3 has the new logo", "login flow / Chrome131", "the login route / api/v2/session", "Password policy\nv3.2", "Reset password\nticket-4410b",
+                                          "Password for the NAS\nask Sam in B204", "The password was changed to something longer", "- password field\n- Section12")},
+    **{f"the checksum of a {x}": f"{x} = " + "8f14e45fceea167a5a36dedd4bea2543" * 2 for x in ("token (sha256)", "deploy key (SHA-256)", "token (checksum)")},
     # an id of its own still covers what follows, with a path or an option beside it (experiment 293)
     **{f"an id, {n}": x.replace("{u}", "3f2a9c1e-7b4d-4e8a-9c2f-1a2b3c4d5e6f") for n, x in {"and a path with an id in it": "Request id returned by /v1/apps/{id}/start when the old API key was revoked: {u}", "and an option": "The trace id of deploy --run-id 5 when the token expired: {u}",
                                                                                           "in quotes": "The 'tenant id' the credential scanner reports into: {u}", "as a name": "client_id = portal of the token service {u}"}.items()},
