@@ -258,9 +258,9 @@ function Ok-Skill([string]$name, [string]$sid, [long]$from) {      # has the use
   if (-not $script:TkN) { return $false }
   if ($script:TkN -gt 1 -and -not (Own-Plain $script:TkSaid).Contains((Own-Plain $name))) { return $false }      # other messages in between: then the reply before this one has to name the skill again
   $t = "$script:TkLast$script:TkPick$script:TkNote"; $mild = Shared 'SKILL_MILD' 'lib/own.sh'
-  $all = (Own-Plain "$script:TkLast $script:TkPick $script:TkNote") -creplace $mild, 'yes '; $n = (Own-Plain $script:TkLast) -creplace $mild, 'yes '
+  $me = Own-Plain $name; $all = (Own-Plain "$script:TkLast $script:TkPick $script:TkNote").Replace($me, ' the skill ') -creplace $mild, 'yes '; $n = (Own-Plain $script:TkLast).Replace($me, ' the skill ') -creplace $mild, 'yes '
   if ($n -cnotmatch (Shared 'SKILL_YES' 'lib/own.sh') -or $all -cmatch (Shared 'SKILL_NO' 'lib/own.sh')) { return $false }
-  return -not $t.Contains('?') -or $n -cmatch '\A (yes|yep|yeah|yup|sure|ja|oui) '
+  return -not $t.Contains('?') -or $n -cmatch '\A (yes|yep|yeah|yup|ja|oui) '
 }
 function Ok-Proposed([string]$fact, [string]$sid) { if ($sid) { try { [void][IO.Directory]::CreateDirectory("$SI/fails"); [IO.File]::AppendAllText("$SI/fails/$sid.asks", "+$fact`n") } catch { } } }
 function Ok-Read([string]$sid) {      # once for Ok-Given
