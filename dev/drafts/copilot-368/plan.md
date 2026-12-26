@@ -15,3 +15,7 @@ itself with a stand-in for the model. Two faults that are small enough to repair
 - It passes when in both shells every check passes with **new**, and with **old** exactly two fail: "a notes file that another program holds" and "a patch with a blank before the file's line".
 - If not, the repair that failed is not handed over. A job that GitHub ends for a reason of its own is run again.
 - Not tested by it: a real Copilot chat, a company's laptop, Windows 10 and 11.
+
+## Result, 2026-12-26: passed
+
+Run 52016665017, commit c2a6a855, each job once. With the repairs 486 of 486 checks pass in PowerShell 5.1 and in 7. With the old `copilot.ps1` 484 of 486 pass in each, and the two that fail are the two named above. What was found and not repaired is row 128.
