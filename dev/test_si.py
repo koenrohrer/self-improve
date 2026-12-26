@@ -1164,13 +1164,14 @@ body = {m[1]: (k, m[0]) for k, s in bare.items() for m in re.finditer(r"^([a-z_0
 ok("parts: every function is in one of them only", len(body) == sum(len(re.findall(r"^[a-z_0-9]+\(\) \{", s, re.M)) for s in bare.values()))
 def uses(t): return {f for f in body if re.search(r"(^|[;&|({!]|\bthen|\bdo|\belse|\bif|\bwhile|\buntil)[ \t]*" + f + r"(?=[\s;)&|]|$)", t, re.M)}
 listed = {c: set(m[2].split()) for m in re.finditer(r"^  (\S+)\)\s+load (.*?) ;;", src["si"], re.M) for c in m[1].split("|")}; starts = {m[1]: m[2] for m in re.finditer(r"^  (\S+)\)\s+(?:shift; )?(mode_\w+|self_test|speed_test)\b", src["si"], re.M)}
+ALWAYS = {"si", "config-dir"}; ok("parts: si.sh reads config-dir itself, whenever CLAUDE_CONFIG_DIR is set", re.search(r'^\[ -z "\$\{CLAUDE_CONFIG_DIR:-\}" \] \|\| \. "\$LIB/config-dir\.sh"$', src["si"], re.M))
 for c, f in starts.items():
     seen_, todo = set(), [f]
     while todo:
         x = todo.pop()
         if x not in seen_: seen_.add(x); todo += uses(body[x][1])
     need = {body[x][0] for x in seen_} | {k for n, k in const.items() if any(re.search(r"\$\{?[#!]?" + n + r"\b", body[x][1]) for x in seen_)}
-    ok(f"parts: '{c}' loads every part it can reach", need - {"si"} <= listed.get(c, set()), f"missing {sorted(need - {'si'} - listed.get(c, set()))}")
+    ok(f"parts: '{c}' loads every part it can reach", need - ALWAYS <= listed.get(c, set()), f"missing {sorted(need - ALWAYS - listed.get(c, set()))}")
 gone = Box(); half = gone.root / "half"; shutil.copytree(PLUGIN, half); (half / "hooks/lib/prompt.sh").unlink()
 for name, sh, extra in SHELLS:
     rc, out, err = run_cmd_in(sh, hook_cmd("UserPromptSubmit"), json.dumps({"session_id": "s", "cwd": str(gone.proj), "prompt": "hello"}), gone.home, {**extra, "CLAUDE_PLUGIN_ROOT": str(half)})
@@ -1531,7 +1532,7 @@ def repo_box(files, home=()):
     return b
 SET = '{"pluginConfigs": {"cc-plugin-agents-md@builtin": {"options": {"instructionFiles": "%s"}}}}'
 for name, files, home, first in (("AGENTS.md", {"AGENTS.md": "- x\n"}, (), "@AGENTS.md\n\n- one ("), (".claude/AGENTS.md too", {"AGENTS.md": "- x\n", ".claude/AGENTS.md": "- y\n"}, (("CLAUDE.md", "- mine\n"),), "@AGENTS.md\n@.claude/AGENTS.md\n\n- one ("),
-                                 ("a CLAUDE.md beside it", {"AGENTS.md": "- x\n", "CLAUDE.md": "- y\n"}, (), "- one ("), *((f"a CLAUDE.md with {w}", {"AGENTS.md": "- x\n", "CLAUDE.md": t}, (), f) for w, t, f in (("nothing in it", "", "@AGENTS.md\n\n- one ("), ("blanks and comments", " \r\n<!-- a\nb -->\n  <!-- c -->\n", "@AGENTS.md\n\n- one ("), ("text after a comment", "<!-- a --> y\n", "- one ("), ("a comment without an end", "<!-- a\n", "- one ("))), ("a .claude/CLAUDE.md beside it", {"AGENTS.md": "- x\n", ".claude/CLAUDE.md": "- y\n"}, (), "- one ("), ("no AGENTS.md", {"README.md": "x\n"}, (), "- one ("),
+                                 ("a CLAUDE.md beside it", {"AGENTS.md": "- x\n", "CLAUDE.md": "- y\n"}, (), "- one ("), *((f"a CLAUDE.md with {w}", {"AGENTS.md": "- x\n", "CLAUDE.md": t}, (), f) for w, t, f in (("nothing in it", "", "@AGENTS.md\n\n- one ("), ("blanks and comments", " \r\n<!-- a\nb -->\n  <!-- c -->\n", "@AGENTS.md\n\n- one ("), ("text after a comment", "<!-- a --> y\n", "- one ("), ("a comment without an end", "<!-- a\n", "- one ("), ("only front matter", "---\npaths: x\n---  \n\n<!-- a -->\n", "@AGENTS.md\n\n- one ("), ("front matter and text", "---\na: b\n---\ny\n", "- one ("), ("front matter without an end", "---\na: b\n", "- one ("))), ("a .claude/CLAUDE.md beside it", {"AGENTS.md": "- x\n", ".claude/CLAUDE.md": "- y\n"}, (), "- one ("), ("no AGENTS.md", {"README.md": "x\n"}, (), "- one ("),
                                  ("the default, written down", {"AGENTS.md": "- x\n"}, (("settings.json", SET % "claude-md-or-agents-md"),), "@AGENTS.md\n\n- one ("), ("the user wants no AGENTS.md", {"AGENTS.md": "- x\n"}, (("settings.json", SET % "claude-md"),), "- one ("), ("the user has both loaded", {"AGENTS.md": "- x\n"}, (("settings.json", SET % "claude-md-and-agents-md"),), "- one (")):
     b = repo_box(files, home); rc, out, err = note(b, "repo", "one"); x = (b.proj / "CLAUDE.local.md").read_text()
     ok(f"note repo: {name}: the new file starts as it has to", x.startswith(first) and ("loads it as before" in out) == first.startswith("@") and "Saved: one -> CLAUDE.local.md" in out, out + x)
@@ -2519,6 +2520,12 @@ for whose in ("its own", "another program's"):
     if whose != "its own": lock.write_text("")
     rc, out, err = lk.run("page-refresh", stdin=json.dumps({"session_id": "sess-1", "cwd": str(lk.proj)}), env={"BASH_ENV": shim.as_posix()})
     ok(f"lock: a Stop hook that is ended meanwhile: {whose} lock {'is given back' if whose == 'its own' else 'stays'}", hit.exists() and lock.exists() == (whose != "its own") and out == "", f"held: {hit.exists()}, there: {lock.exists()}, {rc} {out} {err}")
+
+for how, said in (("page-refresh", json.dumps({"session_id": "sess-1", "cwd": "."})), ("note", "Retries are set to 3")):      # another program takes the lock at the moment it is given back, and just then the signal comes
+    lk = Box(); lk.notes(); lk.run("note", "portkey", stdin="The gateway listens on 8787"); lock = lk.c / "self-improve/note.lock"; shim = lk.root / "shim"
+    shim.write_bytes(f'rm() {{ command rm "$@"; case "$*" in *note.lock*) echo rival > "{lock.as_posix()}"; kill -TERM $$ ;; esac; }}\n'.encode())
+    rc, out, err = lk.run(how, *(["portkey"] if how == "note" else []), stdin=said, env={"BASH_ENV": shim.as_posix()})
+    ok(f"lock: {how}, ended while it gives its lock back, leaves the next program's lock alone", lock.exists() and lock.read_text() == "rival\n", f"there: {lock.exists()}, {rc} {out} {err}")
 
 # --- in ask mode a line the user told changes only after their answer (item 6): the note command, and files edited by hand
 TOLD = "The gateway address is in GATEWAY_URL"; FOUND = "Retries are set to 3"

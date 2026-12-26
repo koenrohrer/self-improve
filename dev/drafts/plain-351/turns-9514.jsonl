@@ -1,0 +1,19 @@
+{"part": "start", "seed": 9514, "system": "macOS-26.6.2-arm64-arm-64bit", "chip": "arm64", "load": 1.28}
+{"part": "text", "n": 1, "ms": {"old": 755, "r": 752, "v": 658, "again": 755}, "clock": {"old": 757, "r": 756, "v": 660, "again": 757}, "load": 1.41}
+{"part": "text", "n": 2, "ms": {"old": 760, "r": 740, "v": 704, "again": 759}, "clock": {"old": 763, "r": 743, "v": 707, "again": 762}, "load": 1.33}
+{"part": "text", "n": 3, "ms": {"old": 722, "r": 720, "v": 625, "again": 722}, "clock": {"old": 725, "r": 722, "v": 628, "again": 724}, "load": 1.28}
+{"part": "text", "n": 4, "ms": {"old": 993, "r": 984, "v": 925, "again": 993}, "clock": {"old": 996, "r": 987, "v": 928, "again": 995}, "load": 1.23}
+{"part": "text", "n": 5, "ms": {"old": 1018, "r": 1009, "v": 944, "again": 1018}, "clock": {"old": 1021, "r": 1012, "v": 947, "again": 1021}, "load": 1.13}
+{"part": "text", "n": 6, "ms": {"old": 1040, "r": 1030, "v": 955, "again": 1040}, "clock": {"old": 1043, "r": 1033, "v": 958, "again": 1043}, "load": 1.21}
+{"part": "text", "n": 7, "ms": {"old": 812, "r": 796, "v": 740, "again": 813}, "clock": {"old": 814, "r": 799, "v": 742, "again": 816}, "load": 1.27}
+{"part": "text", "n": 8, "ms": {"old": 1150, "r": 1144, "v": 1125, "again": 1153}, "clock": {"old": 1152, "r": 1147, "v": 1127, "again": 1156}, "load": 1.45}
+{"part": "text", "n": 9, "ms": {"old": 658, "r": 650, "v": 630, "again": 658}, "clock": {"old": 661, "r": 653, "v": 633, "again": 660}, "load": 1.36}
+{"part": "text", "n": 10, "ms": {"old": 1015, "r": 1002, "v": 977, "again": 1015}, "clock": {"old": 1018, "r": 1005, "v": 980, "again": 1018}, "load": 1.27}
+{"part": "text", "n": 11, "ms": {"old": 1086, "r": 1076, "v": 1011, "again": 1087}, "clock": {"old": 1089, "r": 1079, "v": 1014, "again": 1090}, "load": 1.55}
+{"part": "text", "n": 12, "ms": {"old": 979, "r": 966, "v": 929, "again": 979}, "clock": {"old": 982, "r": 968, "v": 932, "again": 982}, "load": 1.47}
+{"part": "text", "n": 13, "ms": {"old": 911, "r": 856, "v": 764, "again": 911}, "clock": {"old": 914, "r": 858, "v": 766, "again": 914}, "load": 1.45}
+{"part": "text", "n": 14, "ms": {"old": 914, "r": 857, "v": 764, "again": 913}, "clock": {"old": 916, "r": 859, "v": 766, "again": 916}, "load": 1.7}
+{"part": "text", "n": 15, "ms": {"old": 917, "r": 859, "v": 766, "again": 915}, "clock": {"old": 919, "r": 861, "v": 769, "again": 918}, "load": 1.5}
+{"part": "text", "n": 16, "ms": {"old": 911, "r": 858, "v": 767, "again": 911}, "clock": {"old": 913, "r": 860, "v": 769, "again": 913}, "load": 1.58}
+{"part": "end", "ms": {"old": {"slowest": 1150, "middle": 915}, "r": {"slowest": 1144, "middle": 859}, "v": {"slowest": 1125, "middle": 767}, "again": {"slowest": 1153, "middle": 914}}, "slowest_on_the_clock": {"old": 1152, "r": 1147, "v": 1127, "again": 1156}, "v_against_r": {"slowest": "-1.7%", "middle": "-10.7%"}, "v_against_old": {"slowest": "-2.2%", "middle": "-16.2%"}, "noise": {"slowest": "0.3%", "middle": "0.1%"}}
+condition 9: yes, v no slower than 0.2.138 on 200 KB, but for the noise

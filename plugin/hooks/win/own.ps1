@@ -30,8 +30,8 @@ function Own-Said([string]$l) {      # of a tool's result only what the user sai
 function Own-Talk([string]$sid) {      # TkN messages of the user's, TkLast the latest, TkSaid what was replied between the last two; TkQ and TkA the questions and answers when it came from the question dialog, TkAsk what was offered there, TkPick what was picked beside a reply of their own, TkNote the notes they added to their answers, and what they said since when they refused or allowed a tool; false without a record, and with TkBad when it cannot be read to its end: then what was read so far is no answer
   $script:TkBad = $true; $script:TkN = 0; $script:TkLast = ''; $script:TkSaid = ''; $script:TkQ = @(); $script:TkA = @(); $script:TkAsk = ''; $script:TkPick = ''; $script:TkNote = ''; $said = New-Object Text.StringBuilder; $f = ''
   try { $dirs = @()
-  if ([IO.Directory]::Exists("$H/.claude/projects")) {
-    $dirs = [IO.Directory]::GetDirectories("$H/.claude/projects"); [Array]::Sort($dirs, [StringComparer]::Ordinal)
+  if ([IO.Directory]::Exists("$CONF/projects")) {
+    $dirs = [IO.Directory]::GetDirectories("$CONF/projects"); [Array]::Sort($dirs, [StringComparer]::Ordinal)
     foreach ($d in $dirs) { if ([IO.File]::Exists("$d/$sid.jsonl")) { $f = "$d/$sid.jsonl"; break } }
   }
   if (-not $f) { foreach ($d in $dirs) { [void][IO.Directory]::GetFiles($d, "$sid.jsonl") }; $script:TkBad = $false; return $false }      # a folder that cannot be opened is an error here
@@ -193,10 +193,14 @@ function Own-Vars([string]$c) {      # names set in the same command: F=...; rm 
   }
   return $c
 }
+function Own-Folder {      # the folder Claude Code uses, as a pattern; one that CLAUDE_CONFIG_DIR names by its last name, behind a link by both
+  if (-not $CONF_OLD) { return '\.claude' }
+  return '(\.claude|' + (@($CONF, (Real $CONF) | ForEach-Object { ($_ -creplace '\A.*/', '') -creplace '[^A-Za-z0-9]+', '[^A-Za-z0-9]+' } | Select-Object -Unique) -join '|') + ')'
+}
 function Own-Record([string]$c, [string]$sid) {      # would this command, from Own-Bare, write to, move or remove a file named like the record of session SID, in Claude Code's folder of records? Without a record an answer is taken as given. Reading and copying away are no matter. The usual ways only
-  $c = Own-Vars $c; foreach ($v in 'CLAUDE_CODE_SESSION_ID', 'env:CLAUDE_CODE_SESSION_ID') { $c = $c.Replace('$' + $v, $sid).Replace('${' + $v + '}', $sid) }
+  $c = Own-Vars $c; foreach ($v in 'CLAUDE_CODE_SESSION_ID', 'env:CLAUDE_CODE_SESSION_ID') { $c = $c.Replace('$' + $v, $sid).Replace('${' + $v + '}', $sid) }; foreach ($v in 'CLAUDE_CONFIG_DIR', 'env:CLAUDE_CONFIG_DIR') { $c = $c.Replace('$' + $v, $CONF).Replace('${' + $v + '}', $CONF) }
   $k = "$sid[`"']?\.jsonl"; if (-not (Has $c $k)) { return $false }
-  $w_ = '(\A|[^A-Za-z0-9_-])'; $d = '\.claude["'']?[/\\]+["'']?projects'; $w = "([^;&|#]|[^ \t\n\r\f\v;&|]#)*"; $cp = "$w_(cp|mv|rsync|install|ln|Copy-Item|Move-Item)$O_S$w"
+  $w_ = '(\A|[^A-Za-z0-9_-])'; $d = (Own-Folder) + '["'']?[/\\]+["'']?projects'; $w = "([^;&|#]|[^ \t\n\r\f\v;&|]#)*"; $cp = "$w_(cp|mv|rsync|install|ln|Copy-Item|Move-Item)$O_S$w"
   $b = ' \t\n\r\f\v'; $t = "(`"([^`"$b][^`"]*)?|'([^'$b][^']*)?|([^$b`"';&|<>]|`"[^`"$b][^`"]*`"|'[^'$b][^']*')*)$d[^$b;&|<>]*$k"      # its path as a word, with quotes round all or a part of it; a quote with a blank behind it ends a text: grep '>' "..."
   if (Has $c "$w_(cd|pushd|Set-Location)$O_S[^;&|]*$d") { $t = "($t|[`"']?([.][/\\]+)?$k)" }
   $z = "[\\`"')]*"; $e = "$z$O_S*(\z|[$b;&|)<>``])"; $end = "$O_S*(\z|[;&|)#]|[12]?>)"
@@ -292,14 +296,14 @@ function Own-Edit([string]$json) {      # the reason to refuse the call in the h
     }
   } else {
     $files = @((& $at $json 'file_path').Replace('\\', '/'))
-    if ($sid -and (Has $files[0] "/\.claude/projects/.*/$sid\.jsonl\z")) { return $record }
+    if ($sid -and (Has $files[0] "$(if (-not $CONF_OLD) { '/\.claude' })/projects/.*/$sid\.jsonl\z")) { return $record }
   }
   foreach ($f in $files) {
     $name = $f.Substring($f.LastIndexOf('/') + 1); if (-not $f -or -not [IO.File]::Exists($f)) { continue }
     $all = @(Lines $f); if ($name -ne 'CLAUDE.local.md' -and -not ($all.Count -and $all[0].Contains($MARK))) { continue }
     if ($shell) {
       if (Own-Late) { return $late }
-      $d = if ($f.StartsWith("$RULES/", [StringComparison]::Ordinal)) { '.claude/rules' } elseif ($f.StartsWith("$COLD/", [StringComparison]::Ordinal)) { 'self-improve/notes' } else { '' }
+      $d = if ($f.StartsWith("$RULES/", [StringComparison]::Ordinal)) { if ($CONF_OLD) { 'rules' } else { '.claude/rules' } } elseif ($f.StartsWith("$COLD/", [StringComparison]::Ordinal)) { 'self-improve/notes' } else { '' }
       if (-not (Own-Shell $cmd $name $d)) { continue }
       $text = ''
     } elseif ($tool -ceq 'Write') { $text = & $at $json 'content' }
