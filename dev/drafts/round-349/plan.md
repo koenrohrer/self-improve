@@ -40,7 +40,8 @@ On Ubuntu 26.04, macOS 15 and Windows Server 2025, there in Git Bash, PowerShell
 
 - **The first try** with `forms-trial.json`, in bash on Linux, before anybody had looked at it: 92 of 96 caught, no remark refused, no id refused. The four misses were values that the guard does not stop without brackets either: a key with a "!", and keys of twelve signs, of which it asks sixteen. The probe now gives short values to passwords only, as experiment 304 did. Then, with seeds 63 to 68: 574 of 576 caught (r 48), no remark (0 of 576) and no id (0 of 480, r 247) refused.
 - **Found on the way and repaired:** "see workspace/id, the token is Qw7h..." passed with the first form of the change. That is why the value has to look like an id.
-- **Time:** LOOK
+- **Time,** seen before the plan ([run](https://github.com/koenrohrer/self-improve/actions/runs/51899961714), the first form of the change): `timing.py` of experiment 281 on two of GitHub's Macs, twice each by turns. The slowest of 16 texts of 200 KB took 1,456 to 1,766 ms with 0.2.138, 1,400 to 1,824 with r and 1,407 to 1,755 with v; the middle one 1,185 to 1,556, 1,187 to 1,564 and 1,192 to 1,301. So v shows no cost there, and these machines are too uneven for the limit of condition 7. On Linux v and r differ by less than 2% on each of the texts.
+- **CredData** in the same run: of 25,114 and 35,884 lines none was decided otherwise.
 
 ## Not tested
 
