@@ -13,6 +13,8 @@ The price: in a repo with only an `AGENTS.md`, a note taught in a worktree still
 ## Seen before the plan
 
 - On Linux here, and in runs 51877458806 (seed 21, macOS and Ubuntu) and 51877569371 (seed 22, Windows: Git Bash, PowerShell 5.1 and 7): all eight conditions held in every shell.
+- 328's own probe on b against v, seed 33299 on Windows (run 51877569371): every condition held in all three shells and in sync.
+- The script checks named below, run 51877458810 on commit `ba158f4`: 18 of 18 jobs passed.
 - In the first of these runs both Windows jobs stopped before the test, because Windows had written other line ends into some of the files. `run.yml` now sets the line ends.
 - The probe at first wrote Claude Code's setting for loading both files in the wrong place in `settings.json`. That was put right before these runs.
 
