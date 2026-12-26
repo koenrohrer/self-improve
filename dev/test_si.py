@@ -2725,7 +2725,9 @@ for f, good in (("{}", 1), ("please save this:\n{}", 1), ('<pasted_content id="7
     ("gateway is green" in b.read("rules/gateway.md")) == bool(good) and (good or "Nothing was changed" in o and "<" in o) or got.append((f, o, err))
 # own_plain does a short text by itself and a long one with sed and tr: the same text with a tail that makes it long has to give the same words
 got = []; words = ["Could you explain ^\\d+-[a-z]+$ to me?", "a\\nb \\\\n c\\t", "tab\there\nand \"quotes\" `x` {y} ~z", "\u00c9T\u00c9 \u00fcber \u05d0 \u00e0 don\u2019t \U0001f44d\U0001f3fd", "  ", "", "!!!", "A_B-C.D/E\\F", "*", "-n", "%s \x01 \x7f"]
-q = subprocess.run([BASH, "-c", "eval \"$(sed -n '/^own_short() {/,/^}/p;/^own_plain() {/p' \"$0\")\"; for x in \"$@\"; do own_plain \"$x\"; printf '%s\\0' \"$N\"; own_plain \"$x$(printf ' .%.0s' {1..400})\"; printf '%s\\0' \"$N\"; done", (SI.parent / "lib/own.sh").as_posix(), *words], capture_output=True); parts = q.stdout.split(b"\0")[:-1]
+f = Path(tempfile.mkdtemp(prefix="si-plain-")) / "plain.sh"      # a script, and the texts on stdin: Windows does not hand such arguments on unchanged
+f.write_bytes(("\n".join(l for l in re.findall(r"(?ms)^own_short\(\) \{.*?^\}$|^own_plain\(\) \{[^\n]*$", (SI.parent / "lib/own.sh").read_text(encoding="utf-8"))) + "\nwhile IFS= read -r -d '' x; do own_plain \"$x\"; printf '%s\\0' \"$N\"; own_plain \"$x$(printf ' .%.0s' {1..400})\"; printf '%s\\0' \"$N\"; done\n").encode())
+q = subprocess.run([BASH, f.as_posix()], input="".join(w + "\0" for w in words).encode(), capture_output=True); shutil.rmtree(f.parent, ignore_errors=True); parts = q.stdout.split(b"\0")[:-1]
 ok("own lines: a short text and a long one give the same words", len(parts) == 2 * len(words) and parts[::2] == parts[1::2] and not q.stderr, str([(w, a, b) for w, a, b in zip(words, parts[::2], parts[1::2]) if a != b]) + str(q.stderr))
 # the same for a file edited by hand, through the hook that guards the notes
 told2 = 'Paths like C:\\new and "quotes" – müssen bleiben'; b = ask_box("clean up my notes", told=told2); f = str(b.c / "rules/gateway.md"); full = b.read("rules/gateway.md")
