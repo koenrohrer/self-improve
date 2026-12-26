@@ -1,0 +1,47 @@
+# Experiment 349: a password in round brackets with a blank, a quote or a word beside it, and an id in a pair
+
+For rows 68 and 69 of `dev/IMPROVEMENTS.md`, and for nothing else. The owner agreed to a small repair of these two on 2026-12-26. Experiments 295 and 320 had them together with keys behind a path (row 64), which is a known limit now. 320 caught 95% of its forms in round brackets, but took up to 5.7 s for 200 KB of ordinary text. **If this one fails, both rows become known limits too.**
+
+## The change
+
+Two places in `plugin/hooks/secret-guard.sh`, and the same in `win/find-secret.ps1`:
+
+1. **Row 68.** A value that opens a round bracket right behind ":", "=" or "is" is looked at also when more than one blank or a line end stands before the bracket, when a second bracket stands around it, when it is in quotes, and when words follow it: `password:  (x)`, `password: ((x))`, `password: ("x")`, `password: (x, for prod)`. A hex string counts only when it stands alone, as before: "(56e33f97 was the commit)" is a remark.
+2. **Row 69.** In a sentence about a secret an id is an id also behind "id/uuid", "workspace/id", "workspace-id-prod", and an option with a word of the sentence behind it, "--workspace-id which was there when ...". Only when the value itself is made like an id, of the digits 0 to f and hyphens, and no quote is open: "workspace/id is on the card, the token is Qw7h..." stays a token.
+
+**What it leaves out,** unlike 320: a bracket right behind the name ("password (x)"), behind a dash, in bold letters or in a list line of its own. The rows do not ask for them, and looking for them is what made 320 slow: it went through every bracket of a text. This change still goes through them only when one stands behind ":", "=" or "is".
+
+## The sentences
+
+By an agent that had not seen the guard or any older sentence: 24 with a secret (6 of each near form), 24 remarks, 20 with an id. `forms-trial.json` was used while the change was made. **`forms-count.json` was not opened by anybody who changed the code.** sha256 `d7485de75fa8495b828441585b9d2db46db9d606e1b27369096f9499f04cbad4`. It is added only for the count. Each sentence is asked four times per seed, with other made-up values and words.
+
+## Arms and seeds
+
+r: `0def6774`, 0.2.138 with the faster check of experiment 326, which goes out in the same version. v: the same with this change and nothing else, `e53d8640` (`variant.patch` is the difference, tests included).
+
+Count seeds **9491, 9492 and 9493**; for condition 7 seed **9494**. Used by nobody. Trials take 1 to 99.
+
+## Conditions, fixed before the trial
+
+On Ubuntu 26.04, macOS 15 and Windows Server 2025, there in Git Bash, PowerShell 5.1 and 7. In each run and each shell:
+
+1. **Caught:** v stops at least 95% of the secrets in the near forms.
+2. **Nothing harmless refused** by v and not by r: no remark, no id, no harmless text of the guard's own test, no line of this repo.
+3. **The ids:** v refuses none in the five forms.
+4. **Nothing looser:** no secret that r stops passes v: those of the guard's own test, those in plain round brackets, and secrets beside a path, a pair or an option that holds an id, in notes and in commands.
+5. **Time, v less r:** a note at most 1 ms (Windows 5 ms). **200 KB of the repo's own documents,** three places per seed, at most 5% of r or 5 ms (Windows 40 ms), whichever is more. This is what the jobs of 320 did not measure.
+6. **CredData:** in both halves no line is decided otherwise, except a credential that v catches and r does not.
+7. **The 200 KB texts of experiment 281 on a quiet Mac,** bash 3.2, seed 9494: each under 1.5 s, a note under 15 ms.
+8. **All jobs of the checks pass** on the commit of the run; `docs` may fail over the number of checks in the changelog alone.
+
+`judge.py` judges 1 to 6. Counted once, judged once, from the tree of the count. The limits do not change.
+
+## Known before the count
+
+- **The first try** with `forms-trial.json`, in bash on Linux, before anybody had looked at it: 92 of 96 caught, no remark refused, no id refused. The four misses were values that the guard does not stop without brackets either: a key with a "!", and keys of twelve signs, of which it asks sixteen. The probe now gives short values to passwords only, as experiment 304 did. Then, with seeds 63 to 68: 574 of 576 caught (r 48), no remark (0 of 576) and no id (0 of 480, r 247) refused.
+- **Found on the way and repaired:** "see workspace/id, the token is Qw7h..." passed with the first form of the change. That is why the value has to look like an id.
+- **Time:** LOOK
+
+## Not tested
+
+A real session, a real Copilot chat, Windows 10 and 11, texts in other languages than English.
