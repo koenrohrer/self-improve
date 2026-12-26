@@ -1,4 +1,4 @@
-"""Applies conditions 1 to 7 of plan.md to the file that probe.py wrote. python3 judge.py <out.jsonl>. Something missing is a NO."""
+"""Applies conditions 1 to 7 of plan.md to the file that probe.py wrote. python3 judge.py <out.jsonl>, for 330 and, with the same limits, 340. Something missing is a NO."""
 import json, statistics, sys
 from math import comb
 R = [json.loads(x) for x in open(sys.argv[1], encoding="utf-8")]; held = []
@@ -6,7 +6,7 @@ S = {}; key = lambda x: (x["set"], x["kind"], x["topic"], x["note"], x["typed"])
 for x in R:
     if x["part"] == "search": S.setdefault((x["notes"], x["screen"]), {"r": [], "v": []})[x["arm"]].append(x)
 T = {a: [x for x in R if x["part"] == "task" and x["arm"] == a] for a in "rv"}
-whole = len(S) == 4 and all([key(x) for x in c["r"]] == [key(x) for x in c["v"]] and len(c["r"]) > 2500 for c in S.values()) and all(len(T[a]) == 60 for a in "rv")
+whole = len(S) == 4 and all([key(x) for x in c["r"]] == [key(x) for x in c["v"]] and len(c["r"]) > (1700 if {x["set"] for x in c["r"]} <= {"245", "262"} else 2500) for c in S.values()) and all(len(T[a]) == 60 for a in "rv")
 
 
 def say(n, good, text): held.append(bool(good and whole)); print(f"condition {n}: {'yes' if held[-1] else 'NO'}, {text}")

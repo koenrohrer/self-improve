@@ -1,5 +1,6 @@
 """Does somebody who looks for a note find it on the notes page, and change or remove it? A scripted searcher, not a person.
-python3 probe.py <plugin r> <plugin v> <out.jsonl> [--trial], from the top of the repo. No model takes part. Needs playwright and a Chromium.
+python3 probe.py <plugin r> <plugin v> <out.jsonl> [--second] [--trial], from the top of the repo. No model takes part. Needs playwright and a Chromium.
+--second is experiment 340 (second.md): other notes, and no phrase that has one word in two forms, like "repo repos".
 The hook of each plugin builds the page from the same made-up notes; a browser gets the phrase, and the script looks where the note is."""
 import json, os, random, re, shutil, subprocess, sys, tempfile, time
 from concurrent.futures import ProcessPoolExecutor
@@ -7,13 +8,14 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 ROOT = Path.cwd(); E = ROOT / "evals/analysis/experiments/200-299"; MARK = "<!-- managed by self-improve -->"
-TRIAL = "--trial" in sys.argv
-FOLDERS = {"280w": E / "E280-set/work", "meaning": ROOT / "dev/meaning"} if TRIAL else {"272": E / "E272-set/set", "273": E / "E273-set/set2", "280": E / "E280-set/set"}
-SEED = 1 if TRIAL else 3301
+TRIAL, SECOND = "--trial" in sys.argv, "--second" in sys.argv
+FOLDERS = {"280w": E / "E280-set/work", "meaning": ROOT / "dev/meaning"} if TRIAL else {"245": E / "E245-set", "262": E / "E262-set/set"} if SECOND else {"272": E / "E272-set/set", "273": E / "E273-set/set2", "280": E / "E280-set/set"}
+SEED = 1 if TRIAL else 3311 if SECOND else 3301
 SCREENS = {"desktop": (1280, 800), "phone": (390, 844)}
 FILLER = set("about after against also always another because been before being both cannot could does doing done down each else ever every from have having here into just like make more most must need needs never only other ours over please should some such than that their them then there these they this those through under until upon very want were what when where which while will with without would your".split())
 load = lambda s, f: json.loads((FOLDERS[s] / f).read_text(encoding="utf-8"))
 NOTES = {s: load(s, "notes.json") for s in FOLDERS}
+if "262" in NOTES: del NOTES["262"]["access-reviews"]      # used in the first look at the page
 tell = lambda text: list(dict.fromkeys(w for w in re.findall(r"[a-z0-9][a-z0-9-]*[a-z0-9]", text.lower()) if len(w) >= 4 and w not in FILLER))
 
 
@@ -32,21 +34,26 @@ def phrases(s):
     out, rnd, few = [], random.Random(f"{SEED}-{s}"), random.Random(f"{SEED}-{s}-short")
     for topic, notes in NOTES[s].items():
         for i, text in enumerate(notes):
-            words = tell(text); two = rnd.sample(words, 2); at = text.lower().split(); k = rnd.randrange(len(at) - 1)
-            out += [("two words", topic, i, " ".join(two)), ("topic and word", topic, i, f"{topic} {rnd.choice([w for w in words if w not in topic])}"),
+            words = tell(text); two = rnd.sample(words, 2)
+            while SECOND and akin(*two): two = rnd.sample(words, 2)
+            at = text.lower().split(); k = rnd.randrange(len(at) - 1)
+            out += [("two words", topic, i, " ".join(two)), ("topic and word", topic, i, f"{topic} {rnd.choice([w for w in words if w not in topic and not (SECOND and any(akin(w, x) for x in topic.split('-')))])}"),
                     ("one word", topic, i, rnd.choice(words)), ("as written", topic, i, " ".join(at[k:k + 2]))]
             small = [w for w in dict.fromkeys(re.findall(r"[a-z0-9]+", text.lower())) if len(w) < 4]
             if small:
-                w = few.choice(small); out.append(("short word", topic, i, " ".join(few.sample([w, few.choice(words)], 2))))
+                w = few.choice(small); out.append(("short word", topic, i, " ".join(few.sample([w, few.choice([x for x in words if not (SECOND and akin(w, x))])], 2))))
             if len(small) > 1: out.append(("small words", topic, i, " ".join(x[:few.choice((1, 3))] for x in few.sample(small, 2))))      # as somebody types them, some broken off after a letter
     for a in load(s, "same-words.json"):
-        note = tell(NOTES[s][a["topic"]][a["note"]] + " " + a["topic"]); own = [w for w in tell(a["request"]) if any(akin(w, n) for n in note)][:3]
+        if a["topic"] not in NOTES[s]: continue
+        note = tell(NOTES[s][a["topic"]][a["note"]] + " " + a["topic"]); own = [w for w in tell(a["request"]) if any(akin(w, n) for n in note)]
+        if SECOND: own = [w for k, w in enumerate(own) if not any(akin(w, x) for x in own[:k])]
+        own = own[:3]
         if len(own) > 1: out.append(("own words", a["topic"], a["note"], " ".join(own)))
         out.append(("any words", a["topic"], a["note"], " ".join(sorted(tell(a["request"]), key=len)[-2:])))      # also words that the note does not have
     every = " ".join(" ".join(n) for x in NOTES.values() for n in x.values()).lower() + " " + " ".join(t for x in NOTES.values() for t in x)
     strange = [w for w in "walrus trombone glacier saffron origami lighthouse marzipan typhoon cathedral bagpipes".split() if w[:4] not in every]
     known = [w for n in NOTES[s].values() for t in n for w in tell(t)]
-    return out + [("nowhere", "", -1, f"{rnd.choice(known)} {rnd.choice(strange)}") for _ in range(60)]
+    return out + [("nowhere", "", -1, f"{rnd.choice(known)} {rnd.choice(strange)}") for _ in range(90 if SECOND else 60)]
 
 
 class Home:
@@ -109,7 +116,7 @@ def search(job):
 def tasks(job):
     """The whole way: type, open the note, change or remove it, copy, paste into the prompt hook; then the files are read."""
     arm, plugin, s, screen = job; rows = []
-    todo = [p for p in phrases(s) if p[0] == "two words"][::12]
+    todo = [p for p in phrases(s) if p[0] == "two words"][::8 if SECOND else 12]
     with sync_playwright() as pw:
         b = pw.chromium.launch(args=["--no-sandbox"])
         for n, (_, topic, i, phrase) in enumerate(todo):

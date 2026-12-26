@@ -95,3 +95,28 @@ Results of r that v changes: 0 of 2,832. Shown where r shows nothing, without sh
 - Finding a note by leafing through the page.
 - Whether many notes for small words alone ("a to" shows most of them) bother anybody. That comes from words nobody looks for, or from half a phrase, and the last letters settle it. No condition looks at it; the judge prints it.
 - Whether what is shown is the right note, where only wrong ones are shown. Condition 4 counts how many are shown, not which. The judge prints how often that happens with "any words"; no condition looks at it.
+
+## Result
+
+Counted once on 2026-12-25, on Linux, after the plan was on `main` (`5752704`). r is the plugin of `79b41ee`, v the same with `variant.patch`; the file of v was compared with the one that the tests in condition 8 had run on, and is the same.
+
+```
+condition 1: yes, own words, note on the screen: 120 desktop 33 -> 157 of 167, p = 5e-38; 120 phone 33 -> 157 of 167, p = 5e-38; 360 desktop 33 -> 157 of 167, p = 5e-38; 360 phone 32 -> 156 of 167, p = 5e-38
+condition 2: yes, searches that find something in r and give another result in v: 0 of 4242 []
+condition 3: yes, searches with a word that is in no note and still show something in v, each of 180: [0, 0, 0, 0]
+condition 4: NO, notes shown where r shows none: median 1.0, most 49
+condition 5: yes, found, changed or removed, and right in the files: r 6, v 60 of 60; wrong files 0; typed key by key gives the same in 120 of 120
+condition 6: yes, one input, median ms: desktop 'service' 43 -> 43; desktop 'service before' 39 -> 38; phone 'service' 62 -> 60; phone 'service before' 58 -> 57
+condition 7: yes, short words: 0 searches show a note that has the short word only inside another one []; where r shows nothing, v has the note in 1270 of 1270, notes shown: median 1.0, most 36, more than 12 in 30
+no condition: small words alone, notes shown: r median 1.0, most 118; v median 8.0, most 314
+no condition: any words, v shows only other notes in 26 of the 228 searches where it shows something
+FAILED
+```
+
+Condition 8 held before the count: `test_page.py` 805 of 805, `test_page_edit.py` 169 of 169.
+
+**Condition 4 did not hold: the change is not released.** One phrase did it, the same in all four cases: "repo repos". The script had drawn one word of a note in two forms, and the search then shows every note about a repo, 49 of 360. In the other 3,348 searches where r shows nothing and v something, not counting short and small words (condition 7), v shows 6 notes at most. That the phrase is one nobody would type is a fault of the material, not a reason to count again: the limit stays, and the second try, [340](second.md), has other notes.
+
+**What the page is worth today (0.2.137):** with two or three words that somebody remembers, 33 of 167 notes come on the screen, with 360 notes on a desktop. When the words may also be missing in the note, 9 of 180. With the change it was 157 and 50. By script, not a person.
+
+"Any words" stays under half with the change too. So the next try after this one is about what the page says when no note has every word.
