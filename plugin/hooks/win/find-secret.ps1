@@ -101,6 +101,8 @@ function Half([string]$m) { return $m.Substring(0, [Math]::Max(1, [Math]::Floor(
 $OTHER = 'id|kid|uuid|guid|arn|ticket|issue|incident|case|commit|hash|sha|checksum|digest|fingerprint|thumbprint|trace|span|build|run|job|link|url|uri|address|email|path|file|folder|version|revision|release|name|alias|number|serial|reference|ref|tag|label|tenant|subscription|workspace|project|region|vault|bucket|group|image|session|record|audit|owner|contact|channel|thread|message|request|order|invoice|date|policy|pipeline|certificate|cert'
 $RIdLine = Rx '^(.*[^A-Za-z])?(ids?|uuid|guid)([^A-Za-z]|\z)' -i
 $ROwnId = Rx '(^|[ \t\n\r\f\v])([^ \t\n\r\f\v/\\-][^ \t\n\r\f\v/\\]*[^A-Za-z \t\n\r\f\v/\\]|[^A-Za-z \t\n\r\f\v/\\-])?(ids?|uuid|guid)([^A-Za-z0-9_./\\-]|\z)' -i      # one that is no piece of a path, a file name, an option or a longer name
+$ID = '(ids?|uuid|guid)'; $START = '(^|[ \t\n\r\f\v]["''`(*]*)'; $END = '([^"''`]|[^ \t\n\r\f\v]["''`])*\z'
+$RPairId = Rx "$START(($OTHER)/$ID|$ID/($OTHER)|([A-Za-z]+-)*$ID(-[A-Za-z]+)+)([^A-Za-z0-9_./\\-]$END|\z)|$START--?([A-Za-z]+-)*$ID$WS+(to|is|of|for|that|which|used|when)$WS$END" -i      # and in a sentence also "id/uuid", "workspace-id-prod" and "--workspace-id which was there", as in the bash script
 $RSecretWord = Rx 'key|secret|token|passw|passphrase|pwd|credential' -i
 $RVerb = Rx "$WS(uses|use|using|has|have|holds|needs|takes|requires|with|via)$WS+($NW+$WS+){0,4}\z" -i
 $RThatVerb = Rx "$WS(that|which|who)$WS+(uses|use|has|have|holds|needs|takes|requires)$WS+($NW+$WS+){0,4}\z" -i
@@ -116,7 +118,7 @@ function Test-Modifier([string]$before, [string]$m) {
   if ($x.Success) {
     $head = $x.Groups[1].Value.ToLowerInvariant()
     foreach ($w in 'key vault', 'key id', 'token id', 'credential id', 'secret version', 'secret name', 'key version', 'key name', 'token name') { $head = $head.Replace($w, '') }
-    if (-not $RSecretWord.IsMatch($head + ' ' + $x.Groups[2].Value) -and $ROwnId.IsMatch($line)) { return $true }
+    if (-not $RSecretWord.IsMatch($head + ' ' + $x.Groups[2].Value) -and ($ROwnId.IsMatch($line) -or $RPairId.IsMatch($line))) { return $true }
   }
   if ($RVerb.IsMatch($seg) -and -not $RThatVerb.IsMatch($seg)) { return $false }
   $x = $RFor.Match($seg)
@@ -153,12 +155,13 @@ function Unwrap([string]$t) {      # the text, and under it once more each gener
   return $out.ToString()
 }
 
-$RRound = Rx '(?<=[:=]|[:=][ \t\n\r\f\v]|[ \t\n\r\f\v]is[ \t\n\r\f\v])\(([^ \t\n\r\f\v"''()]*[0-9][^ \t\n\r\f\v"''()]*)\)'
+$RRound = Rx '(?<=[:=][ \t\n\r\f\v]*|[ \t\n\r\f\v]is[ \t\n\r\f\v]+)\((?:[ \t\n\r\f\v]?\()*(?:([^ \t\n\r\f\v"''`()]*[0-9][^ \t\n\r\f\v"''`()]*)\)|[ \t\n\r\f\v]?["''`]?([^ \t\n\r\f\v"''`()]*[0-9][^ \t\n\r\f\v"''`()]*)(?=[ \t\n\r\f\v"''`])(?=[^()]*\)))'; $RHexOnly = Rx '^[0-9a-fA-F-]*\z'      # 1: the value fills the bracket; 2: quotes or words beside it
 $RRoundName = Rx 'pass|pwd|secret|token|key|credential|auth|verifier|salt|nonce|seed|(^|[^a-z])(pw|pat)' -i      # without the name of a secret before it no rule would look at the value
-function UnwrapRound([string]$t) {      # the same for a generated value in round brackets right behind ":", "=" or "is"; elsewhere they hold a remark or the arguments of a call
+function UnwrapRound([string]$t) {      # the same for a generated value in round brackets that opens a round bracket right behind ":", "=" or "is", also with quotes, a second bracket or words behind it; elsewhere they hold a remark or the arguments of a call
   $out = New-Object Text.StringBuilder $t
   foreach ($x in $RRound.Matches($t)) {
-    $v = $x.Groups[1].Value; $from = [Math]::Max(0, $x.Index - 200); $w = $t.Substring($from, $x.Index - $from)
+    $v = $x.Groups[1].Value; if (-not $v) { $v = $x.Groups[2].Value -creplace '[,;:.]\z', ''; if ($RHexOnly.IsMatch($v)) { continue } }      # a hex string is a value only when it stands alone: "(56e33f97 was the commit)"
+    $from = [Math]::Max(0, $x.Index - 200); $w = $t.Substring($from, $x.Index - $from)
     $k = $w.LastIndexOf([char]10); if ($k -gt 0 -and $w.Substring($k).Trim() -in '', 'is') { $k = $w.LastIndexOf([char]10, $k - 1) }; $w = $w.Substring($k + 1)      # its own line, and the one before when it opens the line: a name further up says nothing about the value
     if ($RRoundName.IsMatch($w) -and (Test-Generated $v '>')) { [void]$out.Append("`n" + $w + $v) }
   }

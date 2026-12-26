@@ -142,6 +142,12 @@ FAKE = {
     "a key in round brackets": "API key of the shop: (" + V32 + ")",
     "a password in round brackets on a line of its own": "Wiki password:\n(Hd9sKv" "3nPxQ7)",
     "a password in round brackets behind others": "Wiki password (prod) (since May): (Hd9sKv" "3nPxQ7)",
+    # near forms of it (experiment 349)
+    "round brackets, two blanks before": "SFTP password:  (Hd9sKv" "3nPxQ7)",
+    "round brackets in round brackets": "SFTP password: ((Hd9sKv" "3nPxQ7))",
+    "round brackets, quotes inside": "The wiki password is (\"Hd9sKv" "3nPxQ7\")",
+    "round brackets, words behind the value": "- password: (Hd9sKv" "3nPxQ7, for prod)",
+    "round brackets, a blank and a tick inside": "wiki token = ( `Hd9sKv" "3nPxQ7`; ask Mia )",
     # an id that is a piece of a path, a file name, an option or a longer name says nothing about the value (experiment 293)
     **{f"behind {n}": f"{x} " + V32 for n, x in {"a path with an id in it": "in /srv/ab3_id_9/app the token:", "a file name with an id in it": "`config/9id6.yml` holds the token:", "a folder named id": "/srv/id/app has the password:",
                                                  "an address with an id": "https://x.example/id/3 with the token", "an option that is an id": "deploy --my-id 5 'token:", "a longer name with an id in it": "ab3_id_9 has the token:"}.items()},
@@ -184,6 +190,9 @@ SAFE = {
     "fact with a check": "- Tests need UPL_ENV (2026-12, found by Claude, check: `grep -n UPL_ENV src/config.py`)",
     "commit hash": "- Fixed in commit 4e7a6af1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7 (2026-12, found by Claude, check: `git log -1`)",
     "uuid": "- Workspace id is 3f2a9c1e-7b4d-4e8a-9c2f-1a2b3c4d5e6f (2026-12, told by user)",
+    # an id in a pair, a longer name or an option of a sentence (experiment 349)
+    **{f"an id: {x}": f"- {x} was there when the API key was revoked: 3f2a9c1e-7b4d-4e8a-9c2f-1a2b3c4d5e6f" for x in ("Request id/uuid which", "workspace/id that", "--workspace-id which", "workspace-id-prod, which", "id/ref which")},
+    "round brackets: a commit and words": "token: (c41f09b2 was the commit)",
     "placeholder password": "password: <your-password>",
     "placeholder in url": "postgres://user:password@localhost:5432/app",
     "variables in url": "postgres://${DB_USER}:${DB_PASSWORD}@db.internal.example/app",
@@ -326,7 +335,7 @@ def main():
         ("Bash appends a key to a rules file", 2, payload("Bash", command=f"echo '{note}' >> ~/.claude/rules/portkey.md", description="save note"), {}, key),
         *[(f"a command with a path that holds an id: {c[:58]}", 2, payload(tool, command=c.replace("{v}", V32)), {}, V32) for tool, c in (
             ("PowerShell", r"Set-Content 'C:\Users\kr\.claude\rules\ab3_id_9.md' 'token: {v}'"), ("PowerShell", "Set-Content -Path \"$HOME/.claude/rules/9id6/x.md\" -Value \"the token is {v}\""),
-            ("Bash", "python3 -c \"open('/home/kr/.claude/rules/my-id.md','a').write('token: {v}')\""), ("Bash", "cd ~/.claude/rules && ./put --uuid 5 'password: {v}' x.md"))],
+            ("Bash", "python3 -c \"open('/home/kr/.claude/rules/my-id.md','a').write('token: {v}')\""), ("Bash", "cd ~/.claude/rules && ./put --uuid 5 'password: {v}' x.md"), ("Bash", "cd ~/.claude/rules && ./put id/uuid 'password: {v}' x.md"), ("Bash", "cd ~/.claude/rules && ./put --build-id to 'token: {v}' x.md"))],
         ("Bash heredoc into a rules file", 2, payload("Bash", command=f"cat > \"$HOME/.claude/rules/portkey.md\" <<'EOF'\n# Portkey\n{note}\nEOF"), {}, key),
         ("PowerShell appends a key", 2, payload("PowerShell", command=f"Add-Content -Path \"$env:USERPROFILE\\.claude\\rules\\portkey.md\" -Value '{note}'"), {}, key),
         ("Bash reads a rules file", 0, payload("Bash", command="cat ~/.claude/rules/portkey.md && grep -c told ~/.claude/rules/*.md"), {}, None),
