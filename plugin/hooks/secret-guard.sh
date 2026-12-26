@@ -393,16 +393,20 @@ unwrap() { # unwrap TEXT: OUT = the text, and under it once more each generated 
     first=0; c+=$p; [ "${#c}" -le 200 ] || c=${c:${#c}-200}
   done
 }
-unwrap_round() { # unwrap_round TEXT: adds to OUT the same for a generated value in round brackets that stands right behind ":", "=" or "is", "password: (Qw7h...)".
+unwrap_round() { # unwrap_round TEXT: adds to OUT the same for a generated value that opens a round bracket right behind ":", "=" or "is", "password: (Qw7h...)", also with quotes, a second bracket or words behind it.
   # Elsewhere they hold a remark or the arguments of a call. Judged like a short value in <...>: "(none)", "(see 1Password)" and "(OPS-1234)" are no values.
-  local p v w x c="" b="(" a named NAMED='pass|pwd|secret|token|key|credential|auth|verifier|salt|nonce|seed|(^|[^a-z])(pw|pat)'
+  local p v w x y c="" b="(" a named is=0 NAMED='pass|pwd|secret|token|key|credential|auth|verifier|salt|nonce|seed|(^|[^a-z])(pw|pat)'
   shopt -s nocasematch; [[ $1 =~ $NAMED ]]; named=$?; shopt -u nocasematch; [ "$named" = 0 ] || return      # no name of a secret: no rule would look at the values
   # Only a line with the name of a secret and the one behind it can hold such a value: the others are left out first, for in a build log each bracket costs time
-  local IFS=$'\n' near="" left=0 open=0; set -f; a=(${1//$'\n\n'/$'\n.\n'}); set +f      # a blank line stays one between two others
+  # A blank line stays one between two others. ${1//...} costs the bash of a Mac 150 ms for 6 KB, and to read line by line 2 ms for a note
+  local IFS=$'\n' near="" left=0 open=0
+  if [ "${#1}" -le 600 ]; then set -f; a=(${1//$'\n\n'/$'\n.\n'}); set +f
+  else a=(); while IFS= read -r p; do a+=("${p:-.}"); done <<< "$1"; fi
   shopt -s nocasematch
   for p in "${a[@]}"; do
-    if [[ $p =~ $NAMED ]]; then left=1; elif [ "$left" = 1 ]; then left=0
-    else [ "$open" = 0 ] || case $p in *[\(\)]*) open=0; case ${p%%\(*} in *\)*) near+=$')\n' ;; esac ;; esac; continue; fi      # the end of a bracket that opened in a line kept
+    case $p in *pass*|*pwd*|*secret*|*token*|*key*|*credential*|*auth*|*verifier*|*salt*|*nonce*|*seed*|pw*|pat*|*[!a-z]pw*|*[!a-z]pat*) left=1 ;;      # NAMED once more, without =~: a Mac needs 50 us to make that ready, for each line
+      *) if [ "$left" = 1 ]; then left=0
+         else [ "$open" = 0 ] || case $p in *[\(\)]*) open=0; case ${p%%\(*} in *\)*) near+=$')\n' ;; esac ;; esac; continue; fi ;; esac      # the end of a bracket that opened in a line kept
     near+=$p$'\n'; case $p in *[\(\)]*) case ${p##*\(} in *\)*) open=0 ;; *) open=1 ;; esac ;; esac
   done
   shopt -u nocasematch
@@ -410,15 +414,21 @@ unwrap_round() { # unwrap_round TEXT: adds to OUT the same for a generated value
   IFS='('      # b: the text between the last bracket and this one, c: what stands before this one, 200 to 400 signs of it
   set -f; a=($1.); set +f; IFS=$' \t\n'
   for p in "${a[@]}"; do
-    case $b in *[:=]|*[:=][[:space:]]|*[[:space:]]is[[:space:]])
+    case $b in *[[:space:]][[:space:]]) w=${b%"${b##*[![:space:]]}"}; b=${w:-$b}" " ;; esac      # more than one blank before the bracket
+    case $b in ""|[[:space:]]) ;; *[:=]|*[:=][[:space:]]|*[[:space:]]is[[:space:]]) is=1 ;; *) is=0 ;; esac      # is: it stands behind one of the three. One in a bracket stands where the outer one does
+    case $is$p in 1*\)*)
       v=${p%%)*}
-      [ "$v" = "$p" ] || case $v in *[[:space:]\"\']*) ;; *[0-9]*)
+      # y: the first word of it, without quotes. A hex string is a value only when it stands alone: "(56e33f97 was the commit)". In ticks both are looked at
+      y=""; case $v in *[[:space:]\"\'\`]*)
+        y=${v#[[:space:]]}; y=${y#[\"\'\`]}; y=${y%%[[:space:]\"\'\`]*}; y=${y%[,\;:.]}; case $y in *[!0-9a-fA-F-]*) ;; *) y="" ;; esac
+        case $v in *[[:space:]\"\']*) v=$y; y="" ;; esac ;; esac
+      case $v in *[0-9]*)
         w=${c##*$'\n'}; case ${w//[[:space:]]/} in ""|[Ii][Ss]) x=${c%$'\n'*}; [ "$x" = "$c" ] || w=${x##*$'\n'}$'\n'$w ;; esac      # its own line, and the one before when it opens the line: a name further up says nothing about the value
         [ "${#w}" -le 200 ] || w=${w:${#w}-200}
         shopt -s nocasematch; [[ $w =~ $NAMED ]]; named=$?; shopt -u nocasematch
-        [ "$named" = 0 ] && generated "$v" ">" && OUT+=$'\n'$w$v ;; esac ;;
+        [ "$named" != 0 ] || for x in "$v" "$y"; do case $x in *[0-9]*) generated "$x" ">" && OUT+=$'\n'$w$x ;; esac; done ;; esac ;;
     esac
-    [ "$b" = "(" ] && [ -z "$c" ] && c=$p || c+="($p"
+    if [ "$b" = "(" ] && [ -z "$c" ]; then c=$p; elif [ $is = 0 ] || [[ $p == *[![:space:]]* ]]; then c+="($p"; fi
     [ "${#c}" -le 400 ] || c=${c:${#c}-200}
     b=$p
   done
@@ -449,7 +459,7 @@ find_secret() { # find_secret <text>: sets KIND to the kind of secret found, or 
   case $t in *[\<\{]*) case $t in *[\>\}]*) unwrap "$t"; t=$OUT ;; esac ;; esac
   # Is one of the words that name a secret in the text at all, in any of the three lists below? Most notes have none, and then one look does for the three.
   local word=0; shopt -s nocasematch; case $t in *pass*|*pw*|*secret*|*token*|*key*|*credential*|*auth*|*verifier*|*salt*|*nonce*|*seed*|*pat*) word=1 ;; esac; shopt -u nocasematch
-  re='[:=][[:space:]]?\(|[[:space:]]is[[:space:]]\('; [ "$word" = 1 ] && [[ $t =~ $re ]] && { OUT=$t; unwrap_round "$t"; t=$OUT; }
+  re='([:=][[:space:]]*|[[:space:]]is[[:space:]]+)\('; [ "$word" = 1 ] && [[ $t =~ $re ]] && { OUT=$t; unwrap_round "$t"; t=$OUT; }
 
   rest=$t; re='(^|[^A-Za-z0-9])(sk|pk|rk)-([A-Za-z0-9_-]{12,})'
   while [[ $rest == *[spr]k-* && $rest =~ $re ]]; do
