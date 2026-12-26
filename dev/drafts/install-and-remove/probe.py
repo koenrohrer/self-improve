@@ -13,7 +13,7 @@ def home(): t = Path(tempfile.mkdtemp(prefix="e367 ")).resolve(); h = t / R.choi
 def env(h, **more):
     e = {k: v for k, v in os.environ.items() if not k.startswith(("CLAUDE", "ANTHROPIC")) and k.upper() != "PSMODULEPATH"}; return {**e, "HOME": str(h), "USERPROFILE": str(h), **more}
 def si(plug, h, *a, stdin=""):
-    if SH == "bash": cmd, inp = [BASH, str(plug / "hooks/si.sh"), *a], stdin
+    if SH == "bash": cmd, inp = [BASH, (plug / "hooks/si.sh").as_posix(), *a], stdin
     else:
         call = f"& '{str(plug / 'hooks/win/si.ps1').replace(chr(39), chr(39) * 2)}' " + " ".join(a); hook = a[0] == "session-start"
         cmd, inp = [SH, "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", call if hook else f"@'\n{stdin.strip()}\n'@ | {call}"], stdin if hook else ""
@@ -50,7 +50,7 @@ def part_a():
 APPS = ["copilot"] if NT else ["codex", "copilot"]
 def gets(plug, h, app, gives, arm, what, runner=None):
     c = h / ".claude"; run = lambda *a, stdin: subprocess.run([BASH, *a], input=stdin.encode(), capture_output=True, env=env(h), cwd=h.parent / "proj", timeout=60)
-    call = [str(runner)] if runner else [str(plug / "hooks/si.sh")]; was = files(c / "rules")
+    call = [runner.as_posix()] if runner else [(plug / "hooks/si.sh").as_posix()]; was = files(c / "rules")
     p = run(*call, *([app] if runner else ["agent-start", app]), stdin='{"source":"startup"}'); out = p.stdout.decode("utf-8", "replace")
     tally(arm, f"B: {what}: " + ("the notes arrive" if gives else "nothing is handed over"), p.returncode == 0 and (("fact-in-notes" in out) if gives else out == ""), (app, out[:200], p.stderr))
     p = run(*call, *(["save", app] if runner else ["agent-save", app]), "zeta", "--ok", stdin=f"zeta is on day {R.randrange(10**6)}\n"); out = p.stdout.decode("utf-8", "replace")

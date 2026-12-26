@@ -18,6 +18,11 @@ Rows 123 and 124 of `dev/IMPROVEMENTS.md`. Written on 2026-12-26, before the cou
 
 `probe.py`, released beside variant on the same made-up homes: Ubuntu 26.04 and macOS 15 in bash, Windows in Git Bash, PowerShell 5.1 and 7; seeds 3671, 3672 and 3673, none of them run before. Its second part also uses the real Claude Code (install, switch off, switch on, uninstall). Beside it run the repo's script checks with both patches.
 
+**The trial, seed 11** (run 52016217785, and the one of the commit that adds this): the first found two faults of the test and none of the variant. The probe named the script with backslashes, which bash on Windows does not find a folder in, and its bash on the Mac was not said to be the old one. One job of the script checks needed a machine without bash;
+it is left out, and runs in the ordinary checks before a release.
+
+Beside the count `walk.py` goes through the README in the real Claude Code, with a stand-in for the model's server: install by the one line, first session, "remember that", the next session, the guard, off, on, removed. Nobody had run Claude Code on Windows **with** Git Bash before. It has to pass with the variant too.
+
 ## What follows, fixed beforehand
 
 It passes when on every system and seed
