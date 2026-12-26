@@ -18,6 +18,11 @@ Windows left its throwaway folder. Those results stand. All of it is run again, 
 - **Naming a trial that was cut off (row 75)** was made for one trial that ended without a word, on Windows; 1,073 repeats all answered. The kind of trial that was seen to do it is not run any more. It is
   dropped too, with its three checks and its line in the skill `skill-upkeep`. That a trial on a Mac or Linux could be cut off without a word has not been seen, and is not ruled out.
 
+## Seen before the plan (a look, not counted)
+
+The times on the join (run 51890724251), 0.2.136, the join and the change: 3.57, 2.94 and 1.97 seconds on Windows, 3.50, 3.30 and 1.57 on macOS, 0.87, 0.76 and 0.43 on Linux for "full of escaped quotes";
+"key at the end" the same within 0.3 seconds. A small call took 44, 10 and 4 to 5 ms with each of the three.
+
 ## What follows, fixed beforehand
 
 It is released when all of these hold, and otherwise stays out. They are the limits of 308 and 322; only what belongs to the dropped parts is gone.
