@@ -36,6 +36,9 @@ note_lock() {  # note_lock [TRIES]: the lock is a file, not a folder: the mkdir 
   NOTE_LOCKED="$me"
   return 0
 }
+note_hold() {  # in long work, for each line: the lock gets a new time every 10 seconds, so that no other session takes it for one left behind
+  [ $((SECONDS - ${HELD_AT:=$SECONDS})) -lt 10 ] || { HELD_AT=$SECONDS; touch -c "$SI/note.lock" 2>/dev/null; }
+}
 note_unlock() {  # only the process that took the lock gives it back, and only once: when a signal comes, a child that is just starting runs its parent's trap too, and the lock may be the next program's by then
   [ "${NOTE_LOCKED:-0}" != 0 ] || return 0
   trap '' HUP INT TERM                                         # a signal waits meanwhile, so that no lock stays; no caller has a trap of its own on these three

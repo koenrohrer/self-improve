@@ -76,7 +76,7 @@ mode_undo() {  # undo [ID] [--session ID] [--answer WORDS]: take back one change
   done
   for i in "${ids[@]}"; do                               # what comes back is checked like a new fact, and so is what else was in a file that is gone
     [ -n "${HOLD[$i]}" ] || continue
-    cur=("${HOLD[$i]}"); undo_file "${HWHERE[$i]}"
+    note_hold; cur=("${HOLD[$i]}"); undo_file "${HWHERE[$i]}"
     if [ "${HOP[$i]}" = remove ] && [ ! -f "$f" ]; then
       for (( j = i; j < ${#HID[@]}; j++ )); do [ -n "${HREST[$j]}" ] && undo_counts && cur[1]="${HREST[$j]}"; done
     fi
@@ -93,7 +93,7 @@ mode_undo() {  # undo [ID] [--session ID] [--answer WORDS]: take back one change
   HNEW=(); HMAX=$((HMAX + 1))
   track_write "$HERE"
   for i in "${ids[@]}"; do                               # the last line of the command first
-    undo_file "${HWHERE[$i]}"
+    note_hold; undo_file "${HWHERE[$i]}"
     # where the line stands now: later changes to the same file have moved it
     pos="${HLINE[$i]}"
     for (( j = i + 1; j < ${#HID[@]}; j++ )); do
