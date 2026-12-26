@@ -17,7 +17,7 @@ By an agent that had not seen the guard or any older sentence: 24 with a secret 
 
 ## Arms and seeds
 
-r: `0def6774`, 0.2.138 with the faster check of experiment 326, which goes out in the same version. v: the same with this change and nothing else, `b5f24745` (`variant.patch` is the difference, tests included).
+r: `0def6774`, 0.2.138 with the faster check of experiment 326, which goes out in the same version. v: the same with this change and nothing else, `f1a14239` (`variant.patch` is the difference, tests included).
 
 Count seeds **9491, 9492 and 9493**; for condition 7 seed **9494**. Used by nobody. Trials take 1 to 99.
 
@@ -45,7 +45,9 @@ On Ubuntu 26.04, macOS 15 and Windows Server 2025, there in Git Bash, PowerShell
 - **First trial** ([run](https://github.com/koenrohrer/self-improve/actions/runs/51903864865), seeds 71 to 73, v `e53d8640`): 1,420 of 1,440 secrets caught (r 115), nothing harmless refused by v alone, nothing looser, no line of CredData decided otherwise, times within the limits. **Condition 3 failed in PowerShell alone:** 246 of 480 ids stayed refused there. The file had a second pattern named `$RIdValue` further down, and PowerShell takes the later one. The pattern has a name of its own now, and `dev/test_secret_guard.py` looks for such double names.
 - **Second trial** on GitHub, seeds 74 to 76, with `51f50e21`: 1,435 of 1,440 caught (r 120), nothing harmless refused by v alone, 0 of 1,200 ids refused (r 610), nothing looser in 3,195 texts, CredData without a difference. **Condition 5 did not hold on the Mac:** 2 of 9 long documents took 151 and 175 ms more.
 - **Why, and the repair:** it was no noise. With 41 pairs each, r against itself differed by at most 21 ms, and the same two documents were again 164 and 167 ms slower. Both hold one bracket that only v looks at, and the first step for such a part, `${1//...}` over 6 KB, takes the bash of a Mac 150 ms. r pays that too, wherever it looks at a bracket. The lines are now read one by one, and which of them name a secret is told without `=~`. 24,000 made-up texts gave the same result as before, half of them in bash 3.2.
-- **Third trial** on GitHub, seeds 78 to 80: TRIAL3
+- **Third trial** on GitHub, seeds 78 to 80, with `b5f24745`: all 1,440 secrets caught (r 120), nothing harmless refused by v alone, 0 of 1,200 ids refused (r 605), nothing looser, CredData without a difference, long documents on the Mac at least 16 ms faster than r. **Condition 5 did not hold for a note on the Mac:** 1.0 to 2.1 ms more in four of nine places (limit 1), because reading line by line starts with a file.
+- **The last repair:** a text of up to 600 characters is taken apart as in r, a longer one line by line; 24,000 made-up texts gave the same result as before. The times alone, on GitHub's Mac with seeds 78 to 80: a note at most 0.7 ms more, the long documents between 371 ms less and 59 ms more, 4.6% of r.
+- **Fourth trial** on GitHub, seeds 51 to 53: TRIAL4
 
 ## Not tested
 
