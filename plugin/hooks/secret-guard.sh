@@ -430,12 +430,12 @@ SAID_NOT='(^|[^A-Za-z])(ids?|hash|commit|ticket|issue|reset|forgot|forgotten|cha
 said_password() { # said_password LINE: sets KIND when it tells a password in a plain way with no ":", "=" or "is" before the value (experiment 351):
   # "the password was changed to X", "the password reads X", "password [X]", "X is the password", "login admin / X". Each is asked for only where its own letters stand
   local t=$1 re v a hit
-  case $t in *[Tt][Oo][[:blank:]]*|*[Rr][Ee][Aa][Dd][Ss][[:blank:]]*)
+  case $t in *[EeDd][DdTt][[:blank:]][Tt][Oo][[:blank:]]*|*[Bb][Aa][Cc][Kk][[:blank:]][Tt][Oo][[:blank:]]*|*[Rr][Ee][Aa][Dd][Ss][[:blank:]]*)
     re="$SAID_P($SAID_W{0,8})[[:blank:]]+((changed|set|reset|updated|switched)([[:blank:]]+back)?[[:blank:]]+to|reads)[[:blank:]]+$Q*($NQ{6,})"
     said "$t" "$re" 4 9 year && return ;;
   esac
-  case $t in *\[*) re="$SAID_P([[:blank:]]+is)?[[:blank:]]*\\[$Q*([^][[:space:]\"'\`*]{6,})$Q*\\]([^(]|\$)"; said "$t" "$re" 4 5 && return ;; esac
-  case $t in *[[:blank:]][Ii][Ss][[:blank:]]*)
+  case $t in *[\"\'\`*DdEe]\[*|*[\"\'\`*DdEeSs][[:blank:]]\[*) re="$SAID_P([[:blank:]]+is)?[[:blank:]]*\\[$Q*([^][[:space:]\"'\`*]{6,})$Q*\\]([^(]|\$)"; said "$t" "$re" 4 5 && return ;; esac
+  case $t in *[[:blank:]][Ii][Ss][[:blank:]][TtOoMmAaYyNn]*[Pp][Aa][Ss][Ss][WwPp]*)
     re="(^|[[:space:]\"'\`*(])($NQ{6,})$Q*[[:blank:]]+is[[:blank:]]+(now[[:blank:]]+)?(the|our|my|a|your)($SAID_W{0,3})[[:blank:]]+(passw(or)?d|passphrase)([[:blank:]]+(for|of|on|to|in|at|there|now|since|and|until|you|we|i)([^A-Za-z]|\$)|[^A-Za-z0-9_[:blank:]-]|[[:blank:]]*\$)"
     said "$t" "$re" 5 2 year && return ;;
   esac
@@ -547,7 +547,7 @@ find_secret() { # find_secret <text>: sets KIND to the kind of secret found, or 
     local IFS=$'\n'; set -f; lines=($t); set +f; IFS=$' \t\n'     # split into lines in memory: reading 250 KB line by line is slow
     shopt -s nocasematch
     for ln in "${lines[@]}"; do
-      if [ $alone = 1 ]; then case $ln in *[![:space:]\`]*)      # the line before was the name of a password and nothing else: is this one a value and nothing else?
+      if [[ $alone = 1 ]]; then case $ln in *[![:space:]\`]*)      # the line before was the name of a password and nothing else: is this one a value and nothing else?
         alone=0; if [[ $ln =~ $ONLY ]]; then v=${BASH_REMATCH[2]}; shopt -u nocasematch; typed_password "$v" year && { KIND="a password"; return; }; shopt -s nocasematch; fi ;;
       esac; fi      # set and unset only around a line that counts: in a build log of thousands the two cost more than the look
       if [[ $ln =~ $KW ]]; then
@@ -563,7 +563,7 @@ find_secret() { # find_secret <text>: sets KIND to the kind of secret found, or 
       shopt -u nocasematch
       case $ln in *[Pp][Aa][Ss][Ss][WwPp]*)
         case $ln in *[0-9]*) said_password "$ln"; [ -z "$KIND" ] || return ;; esac
-        if [[ $ln =~ $ALONE ]]; then v=${BASH_REMATCH[6]}; m=${BASH_REMATCH[2]}; shopt -s nocasematch; [[ $v =~ ^[[:blank:]]+(for|of|on|in|at|to)[[:blank:]] ]] && v=""; [[ $v =~ $SAID_ELSE || $m =~ $SAID_NOT ]] || alone=1; shopt -u nocasematch; fi ;;
+        if [[ ${#ln} -lt 200 && $ln =~ $ALONE ]]; then v=${BASH_REMATCH[6]}; m=${BASH_REMATCH[2]}; shopt -s nocasematch; [[ $v =~ ^[[:blank:]]+(for|of|on|in|at|to)[[:blank:]] ]] && v=""; [[ $v =~ $SAID_ELSE || $m =~ $SAID_NOT ]] || alone=1; shopt -u nocasematch; fi ;;
       *) case $ln in *[Ll][Oo][Gg][Ii][Nn]*[[:blank:]]/[[:blank:]]*[0-9]*) said_password "$ln"; [ -z "$KIND" ] || return ;; esac ;;
       esac
       while [ -n "$ln" ]; do

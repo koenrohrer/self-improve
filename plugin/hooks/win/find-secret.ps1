@@ -245,6 +245,7 @@ $RSaidOnly = Rx "^$WS*([-*>]+$BL+|[0-9]+[.)]$BL+)?$QU*$SV$QU*($BL+\([^)]*\))?$WS
 $RSaidTitle = Rx "^$WS*([-*>#]+$BL+)?$QU*(([A-Za-z][A-Za-z0-9'-]*$BL+){0,5})(passw(or)?d|passphrase)$QU*,?(($BL+[(]?[A-Za-z][A-Za-z0-9'-]*[),]?){0,6})$QU*:?$QU*$WS*\z" -i
 $RSaidFor = Rx "^$BL+(for|of|on|in|at|to)$BL" -i
 function Test-Title([string]$line) {      # the name of a password and nothing else, so the next line may hold it
+  if ($line.Length -ge 200) { return $false }
   $x = $RSaidTitle.Match($line); if (-not $x.Success) { return $false }
   $a = $x.Groups[6].Value; if ($RSaidFor.IsMatch($a)) { $a = '' }
   return -not $RSaidElse.IsMatch($a) -and -not $RSaidNot.IsMatch($x.Groups[2].Value)
