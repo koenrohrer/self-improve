@@ -318,10 +318,11 @@ function Find-Secret([string]$t) {      # the kind of secret found, or ''
     $title = 0
     foreach ($ln in $t.Split([char]10)) {
       if ($title -and $ln.Trim(" `t`r`f`v``".ToCharArray())) { $asWord = $title -eq 1; $title = 0; $x = $RSaidOnly.Match($ln); if ($x.Success -and (Test-Typed $x.Groups[3].Value $asWord)) { return 'a password' } }
-      if ($RSaidAsk.IsMatch($ln)) { $k = Find-Said $ln; if ($k) { return $k }; $title = Test-Title $ln }
+      if ($RSaidAsk.IsMatch($ln)) { $title = Test-Title $ln }
       if (-not $RLineWord.IsMatch($ln)) { continue }
       while ($ln) {
         $piece = $ln; if ($ln.Length -gt 3000) { $piece = $ln.Substring(0, 3000); $ln = $ln.Substring(2700) } else { $ln = '' }
+        if ($RSaidAsk.IsMatch($piece)) { $k = Find-Said $piece; if ($k) { return $k } }
         if ($piece.IndexOfAny(':=('.ToCharArray()) -ge 0) { $k = Find-InLine $piece; if ($k) { return $k } }
       }
     }

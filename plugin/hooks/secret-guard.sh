@@ -445,7 +445,7 @@ SAID_NOT='(^|[^A-Za-z])(ids?|hash|commit|ticket|issue|reset|forgot|forgotten|cha
 said_password() { # said_password LINE: sets KIND when it tells a password in a plain way with no ":", "=" or "is" before the value (experiment 351):
   # "the password was changed to X", "the password reads X", "password [X]", "X is the password". Each is asked for only where its own letters stand
   local t=$1 re v a hit
-  case $t in *[[:blank:]][Tt][Oo][[:blank:]]*|*[Rr][Ee][Aa][Dd][Ss][[:blank:]]*)
+  case $t in *[Gg][Ee][Dd]*[[:blank:]][Tt][Oo][[:blank:]]*|*[Ss][Ee][Tt]*[[:blank:]][Tt][Oo][[:blank:]]*|*[TtHh][Ee][Dd]*[[:blank:]][Tt][Oo][[:blank:]]*|*[Rr][Ee][Aa][Dd][Ss][[:blank:]]*)
     re="$SAID_P($SAID_W{0,8})[[:blank:]]+((changed|set|reset|updated|switched)([[:blank:]]+(back|again|today|yesterday|from([[:blank:]]+[A-Za-z0-9'-]+){1,3}),?)?[[:blank:]]+to|reads)[[:blank:]]+$Q*($NQ{6,})"
     said "$t" "$re" 4 11 bare && return ;;
   esac
@@ -576,11 +576,11 @@ find_secret() { # find_secret <text>: sets KIND to the kind of secret found, or 
       fi
       shopt -u nocasematch
       case $ln in *[Pp][Aa][Ss][Ss][WwPp]*)
-        case $ln in *[0-9]*) said_password "$ln"; [ -z "$KIND" ] || return ;; esac
         if [[ ${#ln} -lt 200 && $ln =~ $ALONE ]]; then v=${BASH_REMATCH[7]}; m=${BASH_REMATCH[2]}; shopt -s nocasematch; [[ $v =~ ^[[:blank:]]+(for|of|on|in|at|to)[[:blank:]] ]] && v=""; if [[ ! $v =~ $SAID_ELSE && ! $v =~ $SAID_MORE && ! $m =~ $SAID_NOT ]]; then alone=1; [[ $v =~ $SAID_FILL ]] || alone=2; fi; shopt -u nocasematch; fi ;;
       esac
       while [ -n "$ln" ]; do
         piece=${ln:0:3000}
+        case $piece in *[Pp][Aa][Ss][Ss][WwPp]*) case $piece in *[0-9]*) said_password "$piece"; [ -z "$KIND" ] || return ;; esac ;; esac
         case $piece in *[:=\(]*) line_secret "$piece" ;; esac       # each of its rules needs one of the three; asking first saves most of the time
         [ -n "$KIND" ] && return
         [ "${#ln}" -gt 3000 ] && ln=${ln:2700} || ln=""
