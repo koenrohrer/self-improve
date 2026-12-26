@@ -47,15 +47,15 @@ class World:
         if NT: subprocess.run(["taskkill", "/F", "/T", "/PID", str(p.pid)], capture_output=True)
         else:
             try: os.killpg(p.pid, 9)
-            except ProcessLookupError: pass
-        p.wait(); p.stdout.close(); p.stderr.close(); self.free()
+            except (ProcessLookupError, PermissionError): pass      # it had ended by itself: macOS says "not permitted" then
+        p.wait(30); p.stdout.close(); p.stderr.close(); self.free()
     def free(self): (self.c / "self-improve/note.lock").unlink(missing_ok=True)      # a lock that a killed command left is taken over after a minute, by rules this experiment is not about
     def notes(self):
         got = {f.name: f.read_bytes() for d in (self.c / "rules", self.c / "self-improve/notes") if d.exists() for f in d.glob("*.md") if not f.name.startswith("self-improve-")}; f = self.proj / "CLAUDE.local.md"
         if f.exists() and f.read_bytes().strip(): got["repo"] = f.read_bytes()
         return got
     def hist(self): f = self.c / "self-improve/history.md"; return f.read_bytes() if f.exists() else b""
-    def all(self): return {f.relative_to(self.now).as_posix(): f.read_bytes() for f in sorted(self.now.rglob("*")) if f.is_file() and ".git/" not in f.as_posix()}
+    def all(self): return {f.relative_to(self.now).as_posix(): f.read_bytes() for f in sorted(self.now.rglob("*")) if f.is_file() and ".git/" not in f.as_posix() and not f.name.startswith("StartupProfileData")}      # but for what PowerShell 7 keeps for its own start
     def keep(self, name): shutil.rmtree(self.t / name, True); shutil.copytree(self.now, self.t / name, symlinks=True)
     def back(self, name): shutil.rmtree(self.now); shutil.copytree(self.t / name, self.now, symlinks=True)
 
@@ -106,12 +106,12 @@ def kills(seed):
         w.si("v", "undo", str(int(want) + 1))
         if w.notes() != was: bad.append(("1 not brought back", seed, kind, how, w.notes(), was))
         if left := [f.name for f in (w.c / "self-improve").iterdir() if f.name.startswith("undo.") or f.name.endswith(".next")]: bad.append(("1 left behind", seed, how, left))
-    for i in range(3): w.back("start"); s = r.random() * took * 1.05; w.kill("v", s, "undo", want); C["random kills"] += 1; after(f"after {s:.2f} s")
+    for i in range(6 if PS else 3): w.back("start"); s = (r.random() if i < 3 else .5 + .5 * r.random()) * took * 1.05; w.kill("v", s, "undo", want); C["random kills"] += 1; after(f"after {s:.2f} s")
     if not PS:
         w.back("start"); w.si("c", "undo", want); N = int((w.now / "cuts").read_text()); (w.now / "cuts").unlink(); C["commands that write"] += N; assert (w.notes(), w.hist()) == (done, dh)
         for cut in sorted({*r.sample(range(1, N + 1), min(N, 4 if NT else 8)), *range(N - (13 if not NT else 7), N + 1)}):      # some all through it, and each of the last ones, among which the files change places
             w.back("start"); w.si("c", "undo", want, cut=cut); w.free(); C["cuts"] += 1; after(f"before command {cut} of {N}")
-    for i in range(2):
+    for i in range(6 if PS else 2):
         w.back("start"); w.kill("b", (.3 + .65 * r.random()) * took, "undo", want); n = w.notes(); C["b kills"] += 1; C["b left a half"] += n not in (was, done)
     shutil.rmtree(w.t, True); return C, bad
 

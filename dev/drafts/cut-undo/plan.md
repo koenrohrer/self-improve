@@ -24,7 +24,10 @@
 - `test_si.py` passed 1604 of 1604. Without the change three of its four new checks fail; the fourth asks that nothing is left lying there.
 - `E202-probe.py`, the test of experiment 202, one run: 20 of 20 sequences back byte for byte, 178 of 178 replies the same.
 
-TRIAL364: the trial on GitHub comes here.
+- **On GitHub's machines,** run 51989276563, seed 36491, on `a16e4c12`. In every job where the probe came to its end no stopped undo left a half, and all could be finished and undone: bash on Linux (587 stops) and Windows (178), PowerShell 5.1 and 7 on Windows and 7 on Linux (36 each). The version before left a half in 13 of 48, 9 of 24, 4 of 24, 2 of 24 and 4 of 24 stops. One line took 1.01 to 1.11 times as long, 60 lines 0.63 to 0.88 times.
+- **Five of its 12 jobs failed, by faults of the tests:** on macOS the probe could not kill a program that had ended by itself; with PowerShell 7 it compared a file that PowerShell keeps for its own start; and the new script checks moved the change numbers that a later check without Git Bash counts on. These are repaired, the plugin is unchanged. PowerShell also gets more stops now, since 2 halves of 24 was close to none.
+
+TRIAL364B: the second trial, of what failed, comes here.
 
 ## The count
 
