@@ -18,6 +18,7 @@ v is the joined 0.2.138 without the worktree part, `fa59ff3cd8a628e1fab43ae28d05
 - Conditions 7 and 8, ask mode in a worktree, are left out.
 - **Condition 2 is another one**, set before the count. It only shows that the probe can see a loss. In PowerShell most losses of r were notes of a removed worktree; without them r lost something in 4 and 6 of 10 series in 5.1 and in 2 and 2 of 10
   in 7, where 2 were needed, so chance would decide. Now a line is taken out of the files on purpose after a command, and the same comparison has to find it.
+  So in PowerShell this condition no longer shows that the repairs were needed, only that a loss would be seen. The result says for every shell in how many series r lost something.
 
 ## What follows, fixed beforehand
 
@@ -43,6 +44,9 @@ with the same seed; nothing else is repeated.
 - Run 51879336876 on Windows, seeds 21 and 22, with `d69d4447` and the old condition 2: every condition held in all three shells.
 - Run 51880750044 on Windows, seed 25, with `fa59ff3c`, `without-worktrees.patch` and this probe: every condition held in all three shells, and every line taken out on purpose was found.
 - On Linux here with `fa59ff3c`, seed 24, 16 series: every condition held; 515 lines taken out on purpose, 515 found.
+- One correction before the count, for condition 9. With seed 31001 a series of two computers was called wrong, in r and in v alike: both computers held the same notes and named the same conflict, but not the same version of it first.
+  `test_sync.py` compared the two lines as text at the end of a series; at every other step it already leaves the order out. Now it does so at the end too (`named`). Another version, another topic or a missing conflict is still found.
+  After it that seed and 110 others were in order on Linux, with v.
 
 ## Not tested
 
