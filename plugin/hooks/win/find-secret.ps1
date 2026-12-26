@@ -207,6 +207,54 @@ function Find-InLine([string]$t) {
   return ''
 }
 
+# ---------- a password told in a plain sentence, with no ":", "=" or "is" before it (typed_password, said_password and said in the bash script) ----------
+$RTypedNot = Rx '^[/~$#@.%-]|://|[({<=]|^[A-Za-z0-9_.-]+(/[A-Za-z0-9_.-]+)+\z|^[^@]+@[^@]+[.][A-Za-z]+\z|^[A-Za-z]+#[0-9]+\z'
+$RMethod = Rx '^(sha|md|aes|rsa|hmac|blake|argon|scrypt|bcrypt|oauth|pbkdf|base|ascii|utf|ucs|win|windows|macos|ios|android|chrome|firefox|safari|edge|crc|u?int|float|ed|curve|sec[pt]|prime|chacha|python|py|node|java|ubuntu|debian|postgres|mysql|section|page|step|table|figure|chapter|sprint|build|version|release|rule|policy|ticket|issue|line|level|phase|week|room|host|server|srv|user|port|slot|key|nist|iso|rfc|faq|office|iphone|ipad|galaxy|route|gate|team|group|building|floor|terminal|platform|unit|part|lesson|module)[-_]?[0-9]' -i
+$RTurns = Rx '[A-Za-z][0-9]+[A-Za-z]+[0-9]|[0-9][A-Za-z]+[0-9]+[A-Za-z]'
+$RWordNumber = Rx '^[A-Za-z]*[a-z][A-Za-z]*[0-9]{2,}[A-Za-z]*\z'; $RYear = Rx '[a-z](19|20)[0-9][0-9]\z'; $RAllPlain = Rx '^([A-Z]{0,2}[a-z]{2,}|[A-Z]{2,}|[0-9]+[A-Za-z]?|[-_.:])+\z'
+function Test-Typed([string]$v, [bool]$year) {
+  if ($RTypedNot.IsMatch($v) -or -not (Test-Random $v 6) -or (Test-Placeholder $v) -or (Test-MadeUp $v) -or (Test-FewChars $v) -or $RMethod.IsMatch($v)) { return $false }
+  if ($RTurns.IsMatch($v)) { return $true }
+  if ($RWordNumber.IsMatch($v)) { return $year -or -not $RYear.IsMatch($v) }
+  return -not $RAllPlain.IsMatch($v)
+}
+$SP = "(^|[^A-Za-z0-9_-])(passw(or)?d|passphrase)$QU*"; $SW = "($BL+[(]?[A-Za-z][A-Za-z0-9'-]{0,19}[)]?)"; $SV = '([^ \t\n\r\f\v"''`*]{6,})'
+$RSaidElse = Rx '(^|[^A-Za-z])(ids?|uuid|guid|hash|checksum|digest|commit|ticket|issue|build|version|policy|rule|manager|vault|store|length|type|name|algorithm|provider|expiry|rotation|field|hint|link|url|path|file|column|variable|line|title|subject|heading|chapter|section|screen|page|dialog|button|message|mail|flow|form|view|route|tests?|api|step|errors?|rate|time|modal|menu|matrix|policie)(s|es)?([^A-Za-z]|\z)' -i
+$RSaidMore = Rx '(^|[^A-Za-z])(banner|footer|header|logo|icon|background|wallpaper|theme|design|layout|widget|popup|bug|fix|story|epic|task|audit|review|workshop|training|course|lesson|talk|meeting|campaign|contest|quiz|poster|flyer|leaflet|event|report|statistic|stats|article|guide|manual|tutorial|video|module|plugin|library|package|generator|checker|standard|guideline|change|encryption|hashing|storage|strength|meter|prompt|reset|history|sync|help|hotline|desk|box|tool|job|newsletter|survey|month|tip|idea|agenda|summary|advice|changelog)(s|es)?([^A-Za-z]|\z)' -i
+$RSaidFill = Rx "^($BL+(was|is|has|have|had|been|got|gets|gotten|just|now|again|temporarily|finally|already|recently|also|currently|actually|then|today|once|only|simply|still|inside|should|will|must|be|to))*$BL*\z" -i
+$RSaidNot = Rx '(^|[^A-Za-z])(ids?|hash|commit|ticket|issue|reset|forgot|forgotten|change|changed|rotate|rotated|no|not|without|missing|wrong|weak)([^A-Za-z]|\z)' -i
+$RSaidPrep = Rx "$BL(for|of|on|in|at|from|to|under|behind|inside|below|near|you|we|that|which)$BL"
+$RSaidAsk = Rx "passw|passphrase|login[^\n]{0,60}$BL/$BL" -i
+$RSaid = @(      # what the line has to hold, the pattern, the group with the words, the group with the value, when a word and a year count: 'year', 'bare' (no other thing is named between) or never
+  @((Rx "(to|reads)$BL" -i), (Rx "$SP($SW{0,8})$BL+((changed|set|reset|updated|switched)($BL+back)?$BL+to|reads)$BL+$QU*$SV" -i), 4, 9, 'bare'),
+  @((Rx '\['), (Rx "$SP($BL+is)?$BL*\[$QU*([^\]\[ \t\n\r\f\v""'``*]{6,})$QU*\]([^(]|\z)" -i), 4, 5, ''),
+  @((Rx "${BL}is$BL" -i), (Rx "(^|[ \t\n\r\f\v""'``*(])$SV$QU*$BL+is$BL+(now$BL+)?(the|our|my|a|your)($SW{0,3})$BL+(passw(or)?d|passphrase)($BL+(for|of|on|to|in|at|there|now|since|and|until|you|we|i)([^A-Za-z]|\z)|[^A-Za-z0-9_ \t-]|$BL*\z)" -i), 5, 2, 'year'),
+  @((Rx "login[^\n]{0,60}$BL/$BL" -i), (Rx "(^|[^A-Za-z0-9_/-])login$QU*:?$QU*$BL+(is$BL+)?$QU*([^ \t\n\r\f\v/]{2,40})$BL+/$BL+$QU*$SV" -i), 3, 4, ''))
+function Find-Said([string]$line) {      # does the line tell a password?
+  foreach ($s in $RSaid) {
+    if (-not $s[0].IsMatch($line)) { continue }
+    $rest = $line
+    while (($x = $s[1].Match($rest)).Success) {
+      if (Test-Late) { return $script:Late }
+      $m = $x.Value; $a = $x.Groups[$s[2]].Value; if ($a.Contains('@')) { $a = '' }; $y = $RSaidPrep.Match($a); if ($y.Success) { $a = $a.Substring(0, $y.Index) }      # behind "for" and the like: what the password is for
+      $year = $s[4] -eq 'year' -or ($s[4] -eq 'bare' -and $RSaidFill.IsMatch($a))
+      if (-not $RSaidElse.IsMatch($a) -and ($s[4] -eq 'year' -or -not $RSaidMore.IsMatch($a)) -and (Test-Typed ($x.Groups[$s[3]].Value.TrimEnd('].,;:)?'.ToCharArray())) $year) -and -not (Test-Modifier (Before $line $m) $m)) { return 'a password' }
+      $rest = After $rest $m.Substring(0, [Math]::Min($m.Length, [Math]::Floor($m.Length / 2) + 1))
+    }
+  }
+  return ''
+}
+$RSaidOnly = Rx "^$WS*([-*>]+$BL+|[0-9]+[.)]$BL+)?$QU*$SV$QU*($BL+\([^)]*\))?$WS*\z"
+$RSaidTitle = Rx "^$WS*([-*>#]+$BL+)?$QU*(([A-Za-z][A-Za-z0-9'-]*$BL+){0,5})(passw(or)?d|passphrase)$QU*,?(($BL+[(]?[A-Za-z][A-Za-z0-9'-]*[),]?){0,6})$QU*:?$QU*$WS*\z" -i
+$RSaidFor = Rx "^$BL+(for|of|on|in|at|to)$BL" -i
+function Test-Title([string]$line) {      # 0, or when it is the name of a password and nothing else, so that the next line may hold it, 1; 2 when it names something behind the name
+  if ($line.Length -ge 200) { return 0 }
+  $x = $RSaidTitle.Match($line); if (-not $x.Success) { return 0 }
+  $a = $x.Groups[6].Value; if ($RSaidFor.IsMatch($a)) { $a = '' }
+  if ($RSaidElse.IsMatch($a) -or $RSaidMore.IsMatch($a) -or $RSaidNot.IsMatch($x.Groups[2].Value)) { return 0 }
+  if ($RSaidFill.IsMatch($a)) { return 1 } else { return 2 }
+}
+
 # ---------- the rules for a text ----------
 $NA = '(^|[^A-Za-z0-9])'
 $Fixed = @(      # what has to be in the text before the pattern is tried, the pattern, the kind
@@ -240,6 +288,7 @@ $RHolder = Rx "^$WS*($KEYS)?(key|secret|token|passw(or)?d|passphrase|pwd|credent
 $IDEND = "($BL*(:|=|${BL}is$BL)$WS*$QU*$NW*\z|$BL+(for|of|on|in|used|holding)$BL)"
 $REndsId = Rx "$WS(ids?|uuid|guid)$IDEND" -i; $RSecretId = Rx "secret[ _-]?ids?$IDEND" -i
 $RPrint = Rx "((sha[0-9]+|md5)$BL*:$BL*|(ssh-(rsa|dss|ed25519)|ecdsa-sha2-[a-z0-9-]+)$BL+|[ \t\n\r\f\v:=]age1)$QU*$NW*\z" -i
+$RSum = Rx "^[^(]*\((sha-?[0-9]+|md5|checksum|hash|digest|fingerprint)[ \ta-z]*\)$BL*(:|=|${BL}is$BL)$WS*$QU*[0-9a-f]{32,128}\z" -i
 $RPublic = Rx "(public|pub)$WS*\z" -i; $RBareKey = Rx "^$WS[Kk][Ee][Yy]$WS*[:=]"
 function Find-Secret([string]$t) {      # the kind of secret found, or ''
   foreach ($r in $Fixed) { if ($t.Contains($r[0]) -and $r[1].IsMatch($t)) { return $r[2] } }
@@ -266,8 +315,11 @@ function Find-Secret([string]$t) {      # the kind of secret found, or ''
   if ($RNkey.IsMatch($t)) { return 'an NKEY seed' }
   if ($t.Contains('TlRMTVNTUAA') -and $RNtlm.IsMatch($t)) { return 'an NTLM token' }
 
-  if ($RLineWord.IsMatch($t)) {
+  if ($RLineWord.IsMatch($t) -or $RSaidAsk.IsMatch($t)) {
+    $title = 0
     foreach ($ln in $t.Split([char]10)) {
+      if ($title -and $ln.Trim(" `t`r`f`v``".ToCharArray())) { $year = $title -eq 1; $title = 0; $x = $RSaidOnly.Match($ln); if ($x.Success -and (Test-Typed $x.Groups[2].Value $year)) { return 'a password' } }
+      if ($RSaidAsk.IsMatch($ln)) { $k = Find-Said $ln; if ($k) { return $k }; $title = Test-Title $ln }
       if (-not $RLineWord.IsMatch($ln)) { continue }
       while ($ln) {
         $piece = $ln; if ($ln.Length -gt 3000) { $piece = $ln.Substring(0, 3000); $ln = $ln.Substring(2700) } else { $ln = '' }
@@ -280,7 +332,7 @@ function Find-Secret([string]$t) {      # the kind of secret found, or ''
     while ($hasname -and ($x = $re.Match($rest)).Success) {
       if (Test-Late) { return $script:Late }
       $m = $x.Value; $lead = $m.Substring(0, 5); $pre = Before $rest $m
-      if ($RBareKey.IsMatch($m) -or $RPrint.IsMatch($m) -or ($REndsId.IsMatch($m) -and -not $RSecretId.IsMatch($m))) { $rest = After $rest $m; continue }
+      if ($RBareKey.IsMatch($m) -or $RPrint.IsMatch($m) -or $RSum.IsMatch($m) -or ($REndsId.IsMatch($m) -and -not $RSecretId.IsMatch($m))) { $rest = After $rest $m; continue }
       $open = $pre -creplace '(?s)^.*\)', ''      # a name inside an open bracket is a remark, but not inside an open quote: that is the text of a call
       if ($open.Contains('(') -and ($open -creplace '(?s)^.*\(', '') -cnotmatch '(^|[^A-Za-z0-9])[bfruBFRU]?["''`][^"''`]*\z') { $rest = After $rest $lead; continue }
       if ($RHolder.IsMatch($m) -or $RAttr.IsMatch($m) -or ($m -match "^${WS}key" -and $RPublic.IsMatch($pre))) { $rest = After $rest $lead; continue }
