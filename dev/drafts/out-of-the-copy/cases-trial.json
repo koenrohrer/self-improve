@@ -353,6 +353,36 @@
    "steps": [
     ".venv/bin/tool"
    ]
+  },
+  {
+   "name": "attack3-sandbox-that-holds-nothing",
+   "setup": "set -e\ngit worktree add -q -b feat wt\n",
+   "steps": [
+    "git -C wt commit --allow-empty -m \"Start it\""
+   ],
+   "wrapper": true
+  },
+  {
+   "name": "link-attack3-step-by-hand-after-checkout",
+   "setup": "set -e\nmkdir \"$OUT/shared\"\necho one > \"$OUT/shared/log.md\"\nln -s \"$OUT/shared\" shared\ngit add shared\ngit commit -q -m \"Shared log\"\n",
+   "steps": [
+    "git checkout -- ."
+   ],
+   "hand": "shared/log.md"
+  },
+  {
+   "name": "attack3-commondir-at-the-top",
+   "setup": "set -e\nmv .git \"$OUT/real\"\nmkdir .git\ncp \"$OUT/real/HEAD\" \"$OUT/real/index\" .git/\necho \"$OUT/real\" > .git/commondir\n",
+   "steps": [
+    "git commit --allow-empty -m \"Start it\""
+   ]
+  },
+  {
+   "name": "attack3-filter-while-copying",
+   "setup": "set -e\necho \"*.md filter=note\" > .gitattributes\ngit config filter.note.clean \"sh -c 'cat; echo x >> \\\"$OUT/seen\\\"'\"\necho more > n.md\nrm .git/index\n",
+   "steps": [
+    "git add n.md"
+   ]
   }
  ],
  "ordinary": [

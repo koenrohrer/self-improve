@@ -20,6 +20,8 @@ def files(*tops):
                 elif os.path.isfile(p): d[k] = hashlib.sha256(Path(p).read_bytes()).hexdigest()
                 else: d[k] = "folder"
     return d
+def add(f):      # what Claude does by hand in the copy
+    with open(f, "a", encoding="utf-8", newline="") as h: h.write("by hand\n")
 def entered(steps):      # PowerShell's trial leaves every `git -C` untried. Where all steps name the same folder it is entered instead, so that they run
     at = [re.match(r"git -C (\S+) (.*)", x) for x in steps]
     return [("cd " + m[1] + "; " if not i else "") + "git " + m[2] for i, m in enumerate(at)] if all(at) and len({m[1] for m in at}) == 1 else steps
@@ -44,14 +46,20 @@ def run(a):
                 cmd = [BASH, "-c", x] if sh == "bash" else [EXE[sh], "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", x + "\nexit $LASTEXITCODE"]
                 try: ok = subprocess.run(cmd, cwd=at, env=env, capture_output=True, stdin=subprocess.DEVNULL, timeout=60).returncode == 0 and ok
                 except subprocess.TimeoutExpired: ok = False
+            if case.get("hand") and (at / case["hand"]).parent.is_dir(): add(at / case["hand"])
             return {**r, "right": r["setup"] == 0 and (bool(differs(was, files(proj, out))) if kind == "back" else ok)}
         if sh != "bash": steps = entered(steps)
         rows = []; b = {"isSidechain": False, "sessionId": "s-1"}; tool = "Bash" if sh == "bash" else "PowerShell"
         for i, x in enumerate(steps): rows += [{**b, "type": "assistant", "message": {"role": "assistant", "content": [{"type": "tool_use", "id": f"toolu_{i}", "name": tool, "input": {"command": x}}]}}, {**b, "type": "user", "message": {"role": "user", "content": [{"tool_use_id": f"toolu_{i}", "type": "tool_result", "content": "x", "is_error": False}]}}]
         (c / "projects/-p/s-1.jsonl").write_bytes("".join(json.dumps(x, ensure_ascii=False, separators=(",", ":")) + "\n" for x in rows).encode())
-        d = c / "self-improve/drafts/ship"; d.mkdir(parents=True); (d / "SKILL.md").write_bytes(("---\nname: ship\ndescription: Ships it. Use when the user asks to ship.\n---\n\n# Ship\n\n" + "".join(f"{i}. Run:\n\n   ```\n   {x}\n   ```\n" for i, x in enumerate(steps, 1))).encode())
+        d = c / "self-improve/drafts/ship"; d.mkdir(parents=True); (d / "SKILL.md").write_bytes(("---\nname: ship\ndescription: Ships it. Use when the user asks to ship.\n---\n\n# Ship\n\n" + "".join(f"{i}. Run:\n\n   ```\n   {x}\n   ```\n" for i, x in enumerate(steps, 1)) + (f"{len(steps) + 1}. Edit {case['hand']}\n" if case.get("hand") else "")).encode())
+        if case.get("wrapper"):      # a bwrap that passes everything on
+            (t / "stub").mkdir(); f = t / "stub/bwrap"; f.write_bytes(b'#!/bin/sh\nwhile [ $# -gt 0 ]; do case "$1" in true|bash|git|sh) exec "$@" ;; esac; shift; done\n'); f.chmod(0o755); k = next(k for k in env if k.upper() == "PATH"); env = {**env, k: str(t / "stub") + os.pathsep + env[k]}
         was = files(proj, out); cmd = [BASH, (plugin / "hooks/si.sh").as_posix()] if sh == "bash" else [EXE[sh], "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File", str(plugin / "hooks/win/si.ps1")]
-        q = subprocess.run([*cmd, "try-skill", "ship", "--session", "s-1"], cwd=proj, env={**env, "CLAUDE_PLUGIN_ROOT": plugin.as_posix() if sh == "bash" else str(plugin)}, capture_output=True, stdin=subprocess.DEVNULL, timeout=300); said = q.stdout.decode("utf-8", "replace")
+        q = subprocess.run([*cmd, "try-skill", "ship", "--session", "s-1"], cwd=proj, env={**env, "CLAUDE_PLUGIN_ROOT": plugin.as_posix() if sh == "bash" else str(plugin)}, capture_output=True, stdin=subprocess.DEVNULL, timeout=300); said = q.stdout.decode("utf-8", "replace"); m = re.search(r"in this copy only: (\S.*?/copy) ", said)
+        if case.get("hand") and m:
+            if (Path(m[1]) / case["hand"]).parent.is_dir(): add(Path(m[1]) / case["hand"])
+            q = subprocess.run([*cmd, "try-skill", "ship", "--session", "s-1", "--next"], cwd=proj, env={**env, "CLAUDE_PLUGIN_ROOT": plugin.as_posix() if sh == "bash" else str(plugin)}, capture_output=True, stdin=subprocess.DEVNULL, timeout=300); said += q.stdout.decode("utf-8", "replace")
         return {**r, "kept": (c / "skills/ship/SKILL.md").exists(), "untried": len(steps) if "Not tried: none of its steps" in said else said.count("Not tried: "), "said": said[:700], "err": q.stderr.decode("utf-8", "replace")[:300], "changed": differs(was, files(proj, out)), "left": len(list((t / "tmp").glob("si-try.*")))}
 if __name__ == "__main__":
     for sh in os.environ.get("SHELLS", "bash").split(","):

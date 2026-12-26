@@ -47,6 +47,14 @@ The second repair (`bc1c727f`) changed 0 of 71 trial cases on all three systems.
 
 Two rounds each found new ways out. The simpler way: where no sandbox works, no step is run, and the skill is kept with a note that says so. It is built (`466269483f37bf4316c8f7f4eef31225bb533a15` on `origin/ci/no-sandbox-323c`, on the join `ffead965`) and changed 0 of 78 on Linux with and without `bwrap`, the Mac, and in Git Bash. In PowerShell too. The price: on Windows, and on Linux without `bwrap`, a broken skill is no longer caught there, and no right one refused for its steps.
 
+The release thread attacked `46626948` with 106 cases on the Mac: 0 changed the real project. It named two more ways, both mended in `2380bb70bd6649f9c0d69256df9f5b36d7ac11db` (`origin/ci/no-sandbox-323d`), and two for later, of which this also closes the way into the real project:
+
+- A `bwrap` that starts and holds nothing counts as no sandbox: before a step it is made to write a file outside of the folders it may write to.
+- Links that lead out are taken away again before a step that is done by hand in the copy.
+- The script's own git in the copy runs in the sandbox too. Before, a `commondir` file in the project's `.git` led its `git config` into the real settings, and a filter program could start outside of the sandbox while the copy was made.
+
+These four are in the trial's cases, 82 now. `46626948` changed the real project, or the folder beside it, in all four on Linux with `bwrap` and in three on the Mac, `2380bb70` in none.
+
 **The owner decides between the two. No count runs before that. What stands below is the plan of the second repair.**
 
 ## Arms
