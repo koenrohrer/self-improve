@@ -5,7 +5,7 @@ import json, os, random, re, shutil, subprocess, sys, tempfile
 from pathlib import Path
 ARMS = {"released": Path(sys.argv[1]).resolve(), "variant": Path(sys.argv[2]).resolve()}; SH = sys.argv[3] if len(sys.argv) > 3 else "bash"; NT = os.name == "nt"
 R = random.Random(int(os.environ.get("SEED", "1"))); REPO = Path(__file__).resolve().parents[3]; HEAD = "<!-- managed by self-improve -->\n"
-BASH = r"C:\Program Files\Git\bin\bash.exe" if NT else shutil.which("bash"); COUNT = {}
+BASH = r"C:\Program Files\Git\bin\bash.exe" if NT else "/bin/bash"; COUNT = {}
 def tally(arm, what, good, detail=""):
     c = COUNT.setdefault((what, arm), [0, 0]); c[0] += bool(good); c[1] += 1
     if not good and arm == "variant": print("MISS", what, "|", str(detail)[:700], flush=True)
@@ -43,10 +43,10 @@ def part_a():
                 held = files(c); lines = lambda f: sorted(l for k, v in f.items() if "state" not in k and k.startswith(("rules/", "self-improve/notes/")) for l in v.decode().splitlines() if l.startswith("- ") and "20" in l and "(" in l and not k.endswith("index.md"))      # a topic that lies in both folders is joined, so the lines count and not the files
                 tally(arm, "A: every note, and the user's own files, are as they were", lines(held) == lines(was) and all(held.get(k) == was.get(k) for k in ("CLAUDE.md", "rules/mine.md")), (kind, sorted(held)))
                 if kind in asks:
-                    tally(arm, "A: no choice made here: the welcome, and mode ask", rc == 0 and asked and mode() == "ask", (kind, out[-300:], err))
+                    tally(arm, "A: no choice made here: the welcome, and mode ask", rc == 0 and asked and mode() == "ask", (kind, rc, out[-300:], err))
                     n = files(c / "rules"); rc, out, err = si(plug, h, "note", "zeta", stdin="the zeta release is on Mondays\n"); tally(arm, "A: no choice made here: nothing is saved without a yes", "zeta.md" not in files(c / "rules") and "nothing was written" in out, (kind, out, err))
                     rc, out, err = si(plug, h, "session-start", stdin=start); tally(arm, "A: the welcome comes once", "self-improve is installed." not in out, (kind, out[-300:]))
-                else: tally(arm, "A: someone who has used it: no welcome, the settings as they were", rc == 0 and not asked and mode() == keeps[kind] and was.get("self-improve/settings.md") == files(c).get("self-improve/settings.md"), (kind, out[-300:], err))
+                else: tally(arm, "A: someone who has used it: no welcome, the settings as they were", rc == 0 and not asked and mode() == keeps[kind] and was.get("self-improve/settings.md") == files(c).get("self-improve/settings.md"), (kind, rc, out[-300:], err))
 APPS = ["copilot"] if NT else ["codex", "copilot"]
 def gets(plug, h, app, gives, arm, what, runner=None):
     c = h / ".claude"; run = lambda *a, stdin: subprocess.run([BASH, *a], input=stdin.encode(), capture_output=True, env=env(h), cwd=h.parent / "proj", timeout=60)

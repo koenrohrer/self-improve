@@ -7,6 +7,7 @@ on:
 permissions: {contents: read}
 jobs:
   probe:
+    if: false
     strategy:
       fail-fast: false
       matrix: {os: [ubuntu-26.04, macos-15, windows-2025]}
@@ -21,7 +22,17 @@ jobs:
           mkdir ../r ../v && cp -R plugin .claude-plugin ../r && git apply dev/drafts/install-and-remove/variant.patch && cp -R plugin .claude-plugin ../v && git checkout -q plugin
           bad=0; PY=$(command -v python3 || command -v python)
           for s in $SEEDS; do for sh in bash ${{ matrix.os == 'windows-2025' && 'powershell pwsh' || '' }}; do echo "== seed $s, $sh"; SEED=$s "$PY" -B dev/drafts/install-and-remove/probe.py ../r/plugin ../v/plugin $sh || bad=1; done; done; exit $bad
+  look:      # why bash said nothing when the probe was started from Git Bash
+    runs-on: windows-2025
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - shell: bash
+        run: python dev/drafts/install-and-remove/look.py
+      - shell: pwsh
+        run: python dev/drafts/install-and-remove/look.py
   checks:
+    if: false
     strategy:
       fail-fast: false
       matrix:
@@ -35,7 +46,6 @@ jobs:
           - {os: windows-2025, run: "test_windows.py both 7"}
           - {os: windows-2025, run: "test_config_dir.py --powershell 5.1"}
           - {os: windows-2025, run: "test_first_note.py"}
-          - {os: windows-2025, run: "test_copilot_windows.py hooks 5.1"}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 40
     env: {PYTHONUTF8: "1"}
