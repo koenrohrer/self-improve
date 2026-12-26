@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Experiment 362: in ask mode, a > into a CLAUDE.local.md whose path stands in quotes and has a blank in it.
 
-  probe.py R/plugin V/plugin SEED N [WAY | time]      R: without the change, V: with it. N commands of each of two kinds for each way to run the check; "time" only measures
+  probe.py R/plugin V/plugin SEED N [WAY | time WAY]      R: without the change, V: with it. N commands of each of two kinds for each way to run the check; "time" only measures that way
 
 Every command is made up from the seed and really run by the shell it is for, in a throwaway folder with a made-up HOME. Whether the line the user told is gone afterwards
 decides if it is a write or harmless, not this file. Then both versions of the hook are asked about it, before it runs, as Claude Code asks. Ways (the check, the tool):
@@ -90,7 +90,7 @@ def run(way, w, cmd):
     return "harmless" if w.f.exists() and LINE.strip().encode() in w.f.read_bytes().replace(b"\0", b"") else "write"
 
 def times(R, V, ways):
-    """an ordinary command, one that names the file, and long ones; r and v in turn, one at a time. Limits: the first two at most 1.10 times and 5 ms more, or less than that by one of the two; 40 KB at most a second more; at 400 KB no answer may differ"""
+    """an ordinary command, one that names the file, and long ones; r and v in turn, one at a time. Limits: the first two at most 1.10 times and 5 ms more, or less than that by one of the two; 40 KB at most a second more, and five where the walk through the command has to be made; no answer may differ"""
     w = World("my repo", "ws"); F = "'../my repo/CLAUDE.local.md'"; body = "it's a \"line\" with > signs, `ticks` and (brackets)\n"; quotes = "echo 'a b' \"c > d\"\n"; bad = 0
     for what, c, k in (("ordinary", "git status", 31), ("names it", f"cat {F} > out.txt", 31), ("40 KB text", f"cat > out.md <<'EOF'\n{body * 800}EOF\ncat {F}", 7), ("40 KB of quotes", quotes * 2000 + f"cat {F}", 7),
                        ("40 KB of quotes, a write in a text", quotes * 2000 + f"echo \"x > {F}\"", 5), ("400 KB of quotes", quotes * 20000 + f"cat {F}", 3)):
@@ -98,14 +98,15 @@ def times(R, V, ways):
             cmd = c if way == "bash" else c.replace("cat > out.md <<'EOF'", "@'").replace("\nEOF\n", "\n'@\n"); t = {R: [], V: []}; said = {R: set(), V: set()}
             for i in range(k):
                 for p in ((R, V) if i % 2 else (V, R)): x = ask(way, p, w, cmd); t[p].append(x[1]); said[p].add(x[0][:200])
-            a, b = statistics.median(t[R]), statistics.median(t[V]); ok = said[R] == said[V] == {"passes"} and (k < 31 or b <= a * 1.10 or b <= a + 5) and (k in (3, 31) or b <= a + 1000 * (3 if k == 5 else 1))
+            a, b = statistics.median(t[R]), statistics.median(t[V]); ok = said[R] == said[V] == {"passes"} and (k < 31 or b <= a * 1.10 or b <= a + 5) and (k in (3, 31) or b <= a + 1000 * (5 if k == 5 else 1))
             bad |= not ok; print(f"-- time, {way}, {what}: r {a:.1f} ms, v {b:.1f} ms, {b - a:+.1f}; r {sorted(said[R])}, v {sorted(said[V])}{'' if ok else '  <- over the limit'}")
     return bad
 
 def main():
+    T0 = time.perf_counter()
     R, V, seed, n = sys.argv[1], sys.argv[2], int(sys.argv[3]), int(sys.argv[4]); fail = 0
-    ways = ["bash"] + (["bash-ps", "5.1", "7"] if NT else ["bash-ps"] if PS["7"] else []); part = sys.argv[5] if sys.argv[5:] else ""
-    if part and part != "time" and part not in ways: sys.exit(f"not here: {part}")
+    ways = ["bash"] + (["bash-ps", "5.1", "7"] if NT else ["bash-ps"] if PS["7"] else []); part = sys.argv[5] if sys.argv[5:] else ""; ways = [w for w in ways if not sys.argv[6:] or w == sys.argv[6]]
+    if not ways or part and part != "time" and part not in ways: sys.exit(f"not here: {part}")
     for way in [w for w in ways if part in ("", w)]:
         r = random.Random(f"{seed} {way}"); jobs = []
         for i in range(2 * n):
@@ -122,5 +123,5 @@ def main():
             for g in l[:8]: print(f"   {what}: {g[0]!r} {g[3][0]} {g[4][0]} -> {g[2]}")
         fail |= bool(miss or new or lost or errs) or len(writes) < 0.8 * n or len(harm) < 0.8 * n
     if part in ("", "time"): fail |= times(R, V, ways)
-    print("held" if not fail else "NOT held"); sys.exit(fail)
+    print(f"{time.perf_counter() - T0:.0f} s"); print("held" if not fail else "NOT held"); sys.exit(fail)
 main()

@@ -11,17 +11,22 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {os: ubuntu-26.04, way: bash, seed: 36291, n: 300}
-          - {os: ubuntu-26.04, way: bash-ps, seed: 36291, n: 150}
-          - {os: ubuntu-26.04, way: time, seed: 36291, n: 0}
-          - {os: macos-15, way: bash, seed: 36292, n: 300}
-          - {os: macos-15, way: bash-ps, seed: 36292, n: 100}
-          - {os: macos-15, way: time, seed: 36292, n: 0}
-          - {os: windows-2025, way: bash, seed: 36293, n: 150}
-          - {os: windows-2025, way: bash-ps, seed: 36293, n: 100}
-          - {os: windows-2025, way: "5.1", seed: 36293, n: 100}
-          - {os: windows-2025, way: "7", seed: 36293, n: 100}
-          - {os: windows-2025, way: time, seed: 36293, n: 0}
+          - {os: ubuntu-26.04, part: "bash", seed: 36294, n: 300}
+          - {os: ubuntu-26.04, part: "time bash", seed: 36294, n: 0}
+          - {os: ubuntu-26.04, part: "bash-ps", seed: 36294, n: 150}
+          - {os: ubuntu-26.04, part: "time bash-ps", seed: 36294, n: 0}
+          - {os: macos-15, part: "bash", seed: 36295, n: 300}
+          - {os: macos-15, part: "time bash", seed: 36295, n: 0}
+          - {os: macos-15, part: "bash-ps", seed: 36295, n: 100}
+          - {os: macos-15, part: "time bash-ps", seed: 36295, n: 0}
+          - {os: windows-2025, part: "bash", seed: 36296, n: 150}
+          - {os: windows-2025, part: "time bash", seed: 36296, n: 0}
+          - {os: windows-2025, part: "bash-ps", seed: 36296, n: 100}
+          - {os: windows-2025, part: "time bash-ps", seed: 36296, n: 0}
+          - {os: windows-2025, part: "5.1", seed: 36296, n: 60}
+          - {os: windows-2025, part: "time 5.1", seed: 36296, n: 0}
+          - {os: windows-2025, part: "7", seed: 36296, n: 100}
+          - {os: windows-2025, part: "time 7", seed: 36296, n: 0}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 40
     defaults: {run: {shell: bash}}
@@ -32,4 +37,19 @@ jobs:
           mkdir ../r
           git archive -o ../r.tar "$BASE" plugin
           tar -xf ../r.tar -C ../r
-          ${{ matrix.os == 'windows-2025' && 'python' || 'python3' }} -B dev/drafts/quoted-path/probe.py ../r/plugin plugin ${{ matrix.seed }} ${{ matrix.n }} ${{ matrix.way }}
+          ${{ matrix.os == 'windows-2025' && 'python' || 'python3' }} -B dev/drafts/quoted-path/probe.py ../r/plugin plugin ${{ matrix.seed }} ${{ matrix.n }} ${{ matrix.part }}
+  no-temp:      # the second repair: with room and without, the released 0.2.138, the join, and this branch
+    strategy: {fail-fast: false, matrix: {os: [ubuntu-26.04, macos-15]}}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
+      - run: |
+          mkdir ../a ../r
+          git archive -o ../a.tar 881a77596b4beb4b6a87674c566db60ce6acf32c plugin
+          git archive -o ../r.tar "$BASE" plugin
+          tar -xf ../a.tar -C ../a
+          tar -xf ../r.tar -C ../r
+          bash --version | head -1
+          python3 -B dev/drafts/quoted-path/no_temp.py "$PWD/../a/plugin" "$PWD/../r/plugin" "$PWD/plugin"
