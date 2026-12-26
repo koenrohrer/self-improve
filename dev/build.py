@@ -1,6 +1,6 @@
 """Builds the notes page template: embeds the fonts and the palette into notes-page.src.html.
 Run `npm install` in this folder once, then `python3 build.py`.
-The page may have 130,734 bytes (dev/test_page.py) and has 130,642 since rows 121 and 122: 92 are left for the next change."""
+The page may have 130,734 bytes (dev/test_page.py) and has 130,661 since rows 121 and 122: 73 are left for the next change."""
 import base64, json, os
 HERE=os.path.dirname(os.path.abspath(__file__))
 F=os.path.join(HERE,'node_modules','@fontsource','')
