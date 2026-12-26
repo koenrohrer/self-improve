@@ -423,6 +423,56 @@ unwrap_round() { # unwrap_round TEXT: adds to OUT the same for a generated value
     b=$p
   done
 }
+typed_password() { # typed_password VALUE [word]: true when the word that stands where a sentence tells a password was made up as one. Stricter than behind "password:", for in a sentence a word
+  # with a digit is more often something else: letters and digits take turns, or it is not made of words and numbers (OPS-1234, 2026-01-05), or it is a word and a number that names no method and
+  # no place (Falcon88, not SHA256, Argon2id or Section12). A word with a number at its end only with "word": it is as often the name of a thing (Grafana11, Appendix12, Easter2026)
+  local v=$1 path='^[A-Za-z0-9_.-]+(/[A-Za-z0-9_.-]+)+$|^[^@]+@[^@]+[.][A-Za-z]+$|^[A-Za-z]+#[0-9]+$' turns='[A-Za-z][0-9]+[A-Za-z]+[0-9]|[0-9][A-Za-z]+[0-9]+[A-Za-z]' method rc
+  case $v in [/~\$\#@.%-]*|*://*|*[\(\{\<=]*) return 1 ;; esac      # a path, a variable, an option, code
+  random_looking "$v" 6 && ! placeholder "$v" && ! made_up "$v" && ! few_chars "$v" && [[ ! $v =~ $path ]] || return 1
+  method='^(sha|md|aes|rsa|hmac|blake|argon|scrypt|bcrypt|oauth|pbkdf|base|ascii|utf|ucs|win|windows|macos|ios|android|chrome|firefox|safari|edge|crc|u?int|float|ed|curve|sec[pt]|prime|chacha|python|py|node|java|ubuntu|debian|postgres|mysql|section|page|step|table|figure|chapter|sprint|build|version|release|rule|policy|ticket|issue|line|level|phase|week|room|host|server|srv|user|port|slot|key|nist|iso|rfc|faq|office|iphone|ipad|galaxy|route|gate|team|group|building|floor|terminal|platform|unit|part|lesson|module)[-_]?[0-9]'
+  shopt -s nocasematch; [[ $v =~ $method ]]; rc=$?; shopt -u nocasematch; [ "$rc" = 1 ] || return 1
+  [[ $v =~ $turns ]] && return 0
+  if [[ $v =~ ^[A-Za-z]*[a-z][A-Za-z]*[0-9]{2,}[A-Za-z]*$ ]]; then [[ -n ${2:-} || $v =~ [0-9][A-Za-z]{3,}$ ]]; return; fi
+  [[ ! $v =~ ^([A-Z]{0,2}[a-z]{2,}|[A-Z]{2,}|[0-9]+[A-Za-z]?|[-_.:])+$ ]]
+}
+SAID_P="(^|[^A-Za-z0-9_-])(passw(or)?d|passphrase)$Q*"; SAID_W="([[:blank:]]+[(]?[A-Za-z0-9][A-Za-z0-9'-]{0,19}[),]?)"
+# a word that says that the sentence is about something else than the password itself
+SAID_ELSE='(^|[^A-Za-z])(ids?|uuid|guid|hash|checksum|digest|commit|ticket|issue|build|version|policy|rule|manager|vault|store|length|type|name|algorithm|provider|expiry|rotation|field|hint|link|url|path|file|column|variable|line|title|subject|heading|chapter|section|screen|page|dialog|button|message|mail|flow|form|view|route|tests?|api|step|errors?|rate|time|modal|menu|matrix|policie)(s|es)?([^A-Za-z]|$)'
+# the same, but a word that may stand in front of the name ("X is the workshop password"), so it counts only behind it
+SAID_MORE='(^|[^A-Za-z])(banner|footer|header|logo|icon|background|wallpaper|theme|design|layout|widget|popup|bug|fix|story|epic|task|audit|review|workshop|training|course|lesson|talk|meeting|campaign|contest|quiz|poster|flyer|leaflet|event|report|statistic|stats|article|guide|manual|tutorial|video|module|plugin|library|package|generator|checker|standard|guideline|change|encryption|hashing|storage|strength|meter|prompt|reset|history|sync|help|hotline|desk|box|tool|job|newsletter|survey|month|tip|idea|agenda|summary|advice|changelog)(s|es)?([^A-Za-z]|$)'
+SAID_FILL='^([[:blank:]]+(was|is|has|have|had|been|get|got|gets|gotten|just|now|again|temporarily|finally|already|recently|also|currently|actually|then|today|once|only|simply|still|inside|should|will|must|be|to))*[[:blank:]]*-?$'      # words between the name and "changed to" or "reads" that name nothing
+SAID_NOT='(^|[^A-Za-z])(ids?|hash|commit|ticket|issue|reset|forgot|forgotten|change|changed|rotate|rotated|no|not|without|missing|wrong|weak)([^A-Za-z]|$)'      # the same in front of the name, in a line that is only a title
+said_password() { # said_password LINE: sets KIND when it tells a password in a plain way with no ":", "=" or "is" before the value (experiment 351):
+  # "the password was changed to X", "the password reads X", "password [X]", "X is the password". Each is asked for only where its own letters stand
+  local t=$1 re v a hit
+  case $t in *[Gg][Ee][Dd]*[[:blank:]][Tt][Oo][[:blank:]]*|*[Ss][Ee][Tt]*[[:blank:]][Tt][Oo][[:blank:]]*|*[TtHh][Ee][Dd]*[[:blank:]][Tt][Oo][[:blank:]]*|*[Rr][Ee][Aa][Dd][Ss][[:blank:]]*)
+    re="$SAID_P($SAID_W{0,8})[[:blank:]]+((changed|set|reset|updated|switched)([[:blank:]]+(back|again|today|yesterday|from([[:blank:]]+[A-Za-z0-9'-]+){1,3}),?)?[[:blank:]]+to|reads)[[:blank:]]+$Q*($NQ{6,})"
+    said "$t" "$re" 4 11 bare && return ;;
+  esac
+  case $t in *[\"\'\`*DdEe]\[*|*[\"\'\`*DdEeSs[:blank:]][[:blank:]]\[*) re="$SAID_P([[:blank:]]+is)?[[:blank:]]*\\[$Q*([^][[:space:]\"'\`*]{6,})$Q*\\]([^(]|\$)"; said "$t" "$re" 4 5 && return ;; esac
+  case $t in *[[:blank:]][Ii][Ss][[:blank:]]*[Pp][Aa][Ss][Ss][WwPp]*|*[[:blank:]][Ww][Aa][Ss][[:blank:]]*[Pp][Aa][Ss][Ss][WwPp]*|*[[:blank:]][Bb][Ee][Cc][Aa][Mm][Ee][[:blank:]]*[Pp][Aa][Ss][Ss][WwPp]*|*[[:blank:]][BbAa][EeSs][[:blank:]]*[Pp][Aa][Ss][Ss][WwPp]*|*[Tt]\'[Ss][[:blank:]]*[Pp][Aa][Ss][Ss][WwPp]*)
+    re="(^|[[:space:]\"'\`*(])($NQ{6,})$Q*([[:blank:]]+-)?[[:blank:]]+(is|was|became|will[[:blank:]]+be|as|that's|that[[:blank:]]+is)[[:blank:]]+((now|still|again|currently|also|just|always|actually)[[:blank:]]+)?(the|our|my|a|your)($SAID_W{0,3})[[:blank:]]+(passw(or)?d|passphrase)([[:blank:]]+(for|of|on|to|in|at|there|now|since|and|until|you|we|i|he|she|they|it|that|which|if|when|till|by|but|so|because|as|only|instead|too|here|from|with|after|again|today|this)([^A-Za-z]|\$)|[^A-Za-z0-9_[:blank:]-]|[[:blank:]]*\$)"
+    said "$t" "$re" 8 2 word && return ;;
+  esac
+}
+said() { # said LINE EXPRESSION WORDS VALUE [word|bare]: does the line say it so, and is the value one? WORDS and VALUE are the numbers of the brackets that hold them. A word with a number at its end
+  # (Grafana11) is as often the name of a thing: it counts with "word", with "bare" when no other thing is named between, and else not
+  local rest=$1 m v a w y
+  shopt -s nocasematch
+  while [[ $rest =~ $2 ]]; do
+    m=${BASH_REMATCH[0]}; a=${BASH_REMATCH[$3]}; v=${BASH_REMATCH[$4]};
+    for w in for of on in at from to under behind inside below near you we that which; do a=${a%%[[:blank:]]$w[[:blank:]]*}; done      # behind "for" and the like: what the password is for
+    if [[ ! $a =~ $SAID_ELSE && ( ${5:-} = word || ! $a =~ $SAID_MORE ) ]]; then
+      y=${5:-}; [[ $y = bare && ! $a =~ $SAID_FILL ]] && y=""
+      shopt -u nocasematch
+      while :; do case $v in *[].,\;:\)?\\]) v=${v%?} ;; *) break ;; esac; done
+      typed_password "$v" "$y" && ! modifier_of_other "${1%%"$m"*}" "$m" && { KIND="a password"; return 0; }
+      shopt -s nocasematch
+    fi
+    rest=${rest#*"${m:0:${#m}/2 + 1}"}
+  done
+  shopt -u nocasematch; return 1
+}
 find_secret() { # find_secret <text>: sets KIND to the kind of secret found, or to nothing
   local t=$1 rest m v re
   KIND=""      # each rule first asks for the fixed letters in it: that costs Git Bash next to nothing, and an expression over a whole part some milliseconds
@@ -502,14 +552,20 @@ find_secret() { # find_secret <text>: sets KIND to the kind of secret found, or 
 
   # The newer rules look at one line at a time, and only at lines that name something secret-like, so a
   # large file costs little. A very long line is looked at in pieces.
-  local ln piece lines named near=$t pend="" KW='pass|pwd|secret|token|key|credential|auth|verifier|salt|nonce|seed|(^|[^a-z])pw'
+  local ln piece lines named near=$t pend="" alone=0 hit v KW='pass|pwd|secret|token|key|credential|auth|verifier|salt|nonce|seed|(^|[^a-z])pw'
+  local ONLY="^[[:space:]]*(([-*>]+|•)[[:blank:]]+|[0-9]+[.)][[:blank:]]+)?$Q*($NQ{6,})$Q*([[:blank:]]+\\([^)]*\\))?[[:space:]]*\$"
+  local ALONE="^[[:space:]]*([-*>#]+[[:blank:]]+|•[[:blank:]]+|[0-9]+[.)][[:blank:]]+)?$Q*(([A-Za-z][A-Za-z0-9'-]*,?[[:blank:]]+(-[[:blank:]]+)?){0,5})([Pp][Aa][Ss][Ss][Ww]([Oo][Rr])?[Dd]|[Pp][Aa][Ss][Ss][Pp][Hh][Rr][Aa][Ss][Ee])$Q*,?(([[:blank:]]+[(]?[A-Za-z0-9][A-Za-z0-9'-]*[),]?|[[:blank:]]+[(][^()]*[)]|[[:blank:]]+-){0,6})$Q*[[:blank:]]*[-:]?$Q*[[:space:]]*\$"
   named=1; [ "$word" = 0 ] || { shopt -s nocasematch; case $t in *pass*|*pwd*|*secret*|*token*|*key*|*credential*|*auth*|*verifier*|*salt*|*nonce*|*seed*) named=0 ;; *pw*) [[ $t =~ $KW ]]; named=$? ;; esac; shopt -u nocasematch; }
   if [ "$named" = 0 ]; then
     near=""      # for the last two rules: only the lines that can hold a match: one with a name and the next one that is not blank, when a long value stands in one of them
     local IFS=$'\n'; set -f; lines=($t); set +f; IFS=$' \t\n'     # split into lines in memory: reading 250 KB line by line is slow
     shopt -s nocasematch
-    for ln in "${lines[@]}"; do      # set and unset only around a line that counts: in a build log of thousands the two cost more than the look
-      if [[ $ln =~ $KW ]]; then
+    for ln in "${lines[@]}"; do
+      if [[ $alone != 0 ]]; then case $ln in *[![:space:]\`]*)      # the line before was the name of a password and nothing else: is this one a value and nothing else?
+        hit=$alone; alone=0; if [[ $ln =~ $ONLY ]]; then v=${BASH_REMATCH[3]}; shopt -u nocasematch; [ "$hit" = 1 ] && hit=word || hit=""; typed_password "$v" "$hit" && { KIND="a password"; return; }; shopt -s nocasematch; fi ;;
+      esac; fi      # set and unset only around a line that counts: in a build log of thousands the two cost more than the look
+      case $ln in *pass*|*pwd*|*secret*|*token*|*key*|*credential*|*auth*|*verifier*|*salt*|*nonce*|*seed*) hit=0 ;; *pw*) [[ $ln =~ $KW ]]; hit=$? ;; *) hit=1 ;; esac      # the letters first: an expression is built anew for every line
+      if [ "$hit" = 0 ]; then
         if [[ $ln =~ $VAL ]]; then near+=$pend$'\n'$ln; pend=$'\n'; else pend=$'\n'$ln; fi      # pend: what the next line needs in front of it
       else
         case $ln in
@@ -519,8 +575,12 @@ find_secret() { # find_secret <text>: sets KIND to the kind of secret found, or 
         continue
       fi
       shopt -u nocasematch
+      case $ln in *[Pp][Aa][Ss][Ss][WwPp]*)
+        if [[ ${#ln} -lt 200 && $ln =~ $ALONE ]]; then v=${BASH_REMATCH[7]}; m=${BASH_REMATCH[2]}; shopt -s nocasematch; [[ $v =~ ^[[:blank:]]+(for|of|on|in|at|to)[[:blank:]] ]] && v=""; if [[ ! $v =~ $SAID_ELSE && ! $v =~ $SAID_MORE && ! $m =~ $SAID_NOT ]]; then alone=1; [[ $v =~ $SAID_FILL ]] || alone=2; fi; shopt -u nocasematch; fi ;;
+      esac
       while [ -n "$ln" ]; do
         piece=${ln:0:3000}
+        case $piece in *[Pp][Aa][Ss][Ss][WwPp]*) case $piece in *[0-9]*) said_password "$piece"; [ -z "$KIND" ] || return ;; esac ;; esac
         case $piece in *[:=\(]*) line_secret "$piece" ;; esac       # each of its rules needs one of the three; asking first saves most of the time
         [ -n "$KIND" ] && return
         [ "${#ln}" -gt 3000 ] && ln=${ln:2700} || ln=""
@@ -547,6 +607,7 @@ find_secret() { # find_secret <text>: sets KIND to the kind of secret found, or 
   # an AppRole's "secret id" is the one id that is a secret.
   local ENDSID="[[:space:]](ids?|uuid|guid)([[:blank:]]*(:|=|[[:blank:]]is[[:blank:]])[[:space:]]*$Q*[^[:space:]]*\$|[[:blank:]]+(for|of|on|in|used|holding)[[:blank:]])" SECRETID="secret[ _-]?ids?([[:blank:]]*(:|=|[[:blank:]]is[[:blank:]])[[:space:]]*$Q*[^[:space:]]*\$|[[:blank:]]+(for|of|on|in|used|holding)[[:blank:]])"
   local PRINT="((sha[0-9]+|md5)[[:blank:]]*:[[:blank:]]*|(ssh-(rsa|dss|ed25519)|ecdsa-sha2-[a-z0-9-]+)[[:blank:]]+|[[:space:]:=]age1)$Q*[^[:space:]]*\$"
+  local SUM="^[^(]*\\((sha-?[0-9]+|md5|checksum|hash|digest|fingerprint)[[:blank:]a-z]*\\)[[:blank:]]*(:|=|[[:blank:]]is[[:blank:]])[[:space:]]*$Q*[0-9a-f]{32,128}\$"      # "token (sha256) = <checksum>"
   # ... and a public key is not a secret: "public key", an age recipient (age1...), an SSH key line. ("public API key" is one.)
   local PUBLIC="(public|pub)[[:space:]]*\$" CALL="(^|[^A-Za-z0-9])[bfruBFRU]?[\"'\`][^\"'\`]*\$"
   for re in "$NAMES[,)]?$Q*$GAP[[:blank:]]*$SEPS[[:space:]]*$Q*$VAL" \
@@ -558,7 +619,7 @@ find_secret() { # find_secret <text>: sets KIND to the kind of secret found, or 
       m=${BASH_REMATCH[0]}
       # "key: x" and "key = x" with nothing between belong to the rules for code and config above, which know a test key
       if [[ $m =~ ^[[:space:]][Kk][Ee][Yy][[:space:]]*[:=] ]]; then rest=${rest#*"$m"}; continue; fi
-      shopt -s nocasematch; [[ $m =~ $PRINT || ( $m =~ $ENDSID && ! $m =~ $SECRETID ) ]]; hit=$?; shopt -u nocasematch
+      shopt -s nocasematch; [[ $m =~ $PRINT || $m =~ $SUM || ( $m =~ $ENDSID && ! $m =~ $SECRETID ) ]]; hit=$?; shopt -u nocasematch
       if [ "$hit" = 0 ]; then rest=${rest#*"$m"}; continue; fi
       # a name inside a bracket that is still open is a remark ("API key id (not the key value) is ..."),
       # but not inside a quote that is still open: that is the text of a call, write('- token is x'), sub(/a/, "token is x")
