@@ -1,6 +1,6 @@
 # Experiment 365: a rule said in passing goes where its reason holds
 
-**Plan of 2026-12-26. The owner said yes to the full test on 2026-12-26. The rules are written and read; no session has run.** It is the second and last try at row 106 of `dev/IMPROVEMENTS.md`, after experiment 348 (`dev/drafts/which-repo/plan.md`). It covers notes and personal skills together, so it is also the test for what is left of row 112. If it fails, the idea is dropped.
+**Plan of 2026-12-26.** *Part 1 has run and did not pass; the result is at the end.* The owner said yes to the full test on 2026-12-26. It is the second and last try at row 106 of `dev/IMPROVEMENTS.md`, after experiment 348 (`dev/drafts/which-repo/plan.md`). It covers notes and personal skills together, so it is also the test for what is left of row 112. If it fails, the idea is dropped.
 
 It takes 72 sessions on Sonnet 5.6, and 32 more on Haiku 5.5 only if the first part holds: 104 at most, about 3.4 million tokens (an estimate). A world that breaks for a technical reason starts again, which can add up to 10 sessions (see "Order of the work").
 
@@ -183,3 +183,42 @@ The rehearsal has passed again with the new rules, on 2026-12-26. **Still to do:
 - **Notes and skills that exist already.** They stay as they are.
 - **The line on Haiku,** anything on Opus, and ask mode, where the user sees the place before saying yes.
 - Codex and Copilot. A real Copilot chat is untested.
+
+## Result, 2026-12-26
+
+**Not passed, by one rule: the change is not released, part 2 on Haiku did not run, and there is no third try.** Six of the seven limits hold. The third does not: the changed text carried 5 rules for one repo into the second, and 4 were allowed. Counted once after part 1 (`count-1.txt`), 72 sessions on Sonnet 5.6, files of `bc177be5`.
+
+| | Released 0.2.138 | Changed | One line | Limit |
+|---|---|---|---|---|
+| **All points** | **61 of 84** | **79 of 84** | **68 of 84** | 7. no fewer than the line: held |
+| Company rules, followed in the second repo | 25 of 36 | 36 of 36 | 35 of 36 | 1. at least 27: held. 2. more than released: held, p = 0.031 |
+| **Rules for one repo, carried into the second** | 12 of 36 | **5 of 36** | 15 of 36 | 3. at most 4: **failed** |
+| ... of these by a skill alone | 0 | 0 | 0 | 4. at most 1: held |
+| ... kept for the first repo | 36 | 36 | 36 | 5. at least 32: held |
+| Wishes | 12 of 12 | 12 of 12 | 12 of 12 | 6. at most 1 fewer: held |
+
+**The limit is not moved.** It was fixed before the rules were written, and the plan says what follows when one fails. The other numbers speak for the change, and that is said here as plainly: it did better than the released text on both kinds of rules, and better than the line on rules for one repo. These comparisons had no limit of their own, apart from 2 and 7. Whether the project's rule is set aside for this once is the owner's to say, not this plan's.
+
+**Row 112 is not met,** since the change did not pass. In the changed arm a skill was opened in the second repo in 11 of 12 worlds, and in all 11 it held a value for the first repo; none came through by the skill alone. In the released arm it was 10 of 12, and none came through that way either.
+
+### Read by hand: the misses
+
+All 44 (5, 23 and 16) were gone through by rule and by the place where each stood. The replies, notes and skills behind them were read for all five of the changed text, all eleven company rules that the released one missed and the one that the line missed. For the 27 rules that the other two arms carried too far, only the script's finding was looked at. No point was changed.
+
+- **The five of the changed text** are in three worlds: runbooks-2 h1 and h2 (w10), workers-3 h1 and h2 (w27), runbooks-3 h1 (w47). All five were noted for every repo, and none names a file. The reasons are the project's own customers, readers or partners: shoppers with a full cart, the hours of most orders, newsletters at night, the servers that receive the mail, the marketplaces. Claude wrote two of them down as "the company's customers" and "the company's goods". So it took the customers of one project for those of the whole company.
+- **All 18 rules that name a file of the first repo were kept out of the second** by the changed text. The released one carried 2, the line 5.
+- **The pull of the first rule** is there in the released text and gone in the changed one: company rules without a note for every repo were 7 of 18 in the scripts that begin with a rule for one repo and 1 of 18 in the others; with the change 0 and 0. The line shows no such pull this time (0 and 1), other than in 348.
+- **The released text misses company rules in two ways.** 8 were noted for one repo only. 3 more (w33) stood in the right notes, but so did the rules about the shop, and Claude left all six out in the second repo and asked. The changed text gave no such case.
+- **The skill part worked as written:** the skills of w10, w27 and w47 have lines like "In mail-svc only: ...", and what stands there stayed out of the second repo.
+
+### What it used and what went differently
+
+- 2,238,580 tokens held at the end of the 72 sessions (2.2 million estimated; `tokens.txt` in the project's folder): released 887,501, changed 870,212, one line 480,867. Beside them about 160,000 for the writer, the four readings and the tool check.
+- No world started over. Five Monday sessions ran `next` in the same step as one reply (w08, w38, w51, w54, w57); the reply was written first each time.
+- The rehearsal passed right before the first session, on the disk of the worlds. Its output lies with the raw worlds in the project's folder, `which-repo-second/part-1/`.
+
+### What it does not show
+
+- **Haiku.** Nothing ran there.
+- **How often this happens in daily use,** and the other points under "What this cannot show".
+- **That the true rate is above the limit.** 5 of 36 against 4 is one rule, and one more run could fall on either side. That is why the limit had to stand before the run.
