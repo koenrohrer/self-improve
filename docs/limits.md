@@ -68,9 +68,10 @@ Since 0.2.119 every script check also runs on a Windows machine of GitHub's, wit
   - with a curly apostrophe ("don’t");
   - in a message that begins with "<";
   - in a message you type while Claude is still working.
-  - A first repair heard more of them, but still missed 43 of 300 in words it had not seen and did only 3 of 10 things that were asked for with a reason. It was not released (experiment 299).
 
-  Until then: say the no in a message of its own, after Claude has stopped.
+  This stays: two repairs did not pass (experiments 299 and 321). The second heard every no of its test, but Claude would have asked again more often when you ask for a change and give a reason. How much is missed today, in that test: 65 ways to say no, in four or five places each, 300 in all. The check let 258 through. In 80 of those, a no to a new fact or to a new skill, there was no check at all; of the 40 that simply answer a question it missed 8. That is what the check lets through **if Claude makes the change all the same**, not how often Claude does so. For new facts it did in 0 of 10 cases (experiment 269), too few to say never.
+
+  So say the no in a message of its own, after Claude has stopped.
 - **What ask mode leaves to Claude.** A new skill that was tried can be kept, and a line you removed can be brought back by the undo command, without the plugin checking for your yes; Claude is told to ask. Edits copied from the notes page are taken from any message that carries the page's key, whoever sent it.
 - **`undo` and secrets (experiment 300).** Until 0.2.136 `undo` could bring back a line with a secret that had been taken out while the check was broken, or by a version that did not know the value for one. Since 0.2.137 it asks the check first. The line itself is still in the history of changes.
 - Skill upkeep was counted in experiment 85, in auto mode: a personal skill that failed was fixed with a backup and nothing else changed, a skill that worked was left alone, a workflow asked for twice became a skill, one command asked for twice did not, each in 9 of 9 sessions; no project skill was written in 45 of 45. When a project skill fails, the plugin shows the diff and waits, and keeps the working command as a repo note meanwhile: since 0.2.78 in 19 of 20 sessions (experiment 86; before, 12 of 20, and some Haiku sessions wrote it to a file nothing reads and called it saved).
