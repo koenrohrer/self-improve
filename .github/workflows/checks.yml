@@ -165,7 +165,7 @@ jobs:
   e349:
     strategy:
       fail-fast: false
-      matrix: {os: [ubuntu-26.04, macos-15, windows-2025], seed: [71, 72, 73]}
+      matrix: {os: [ubuntu-26.04, macos-15, windows-2025], seed: [74, 75, 76]}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45
     env: {PYTHONUTF8: "1", SEED: "${{ matrix.seed }}", FORMS: "forms-trial.json"}
@@ -176,7 +176,7 @@ jobs:
         run: |
           mkdir ../r ../v      # a file and a line for each step: in a chain of && the shell goes on without a word when one that is not the last fails
           git archive -o ../r.tar 0def6774 plugin
-          git archive -o ../v.tar e53d8640 plugin
+          git archive -o ../v.tar 51f50e21 plugin
           tar -xf ../r.tar -C ../r
           tar -xf ../v.tar -C ../v
           test -f ../r/plugin/hooks/si.sh -a -f ../v/plugin/hooks/si.sh
@@ -193,7 +193,7 @@ jobs:
       - run: |
           mkdir ../r ../v      # a file and a line for each step: in a chain of && the shell goes on without a word when one that is not the last fails
           git archive -o ../r.tar 0def6774 plugin
-          git archive -o ../v.tar e53d8640 plugin
+          git archive -o ../v.tar 51f50e21 plugin
           tar -xf ../r.tar -C ../r
           tar -xf ../v.tar -C ../v
           test -f ../r/plugin/hooks/si.sh -a -f ../v/plugin/hooks/si.sh
