@@ -206,6 +206,11 @@ function Own-Tells([string]$c) {      # may the clause be a reason in other word
 function Own-Mild([string]$n) {      # without the phrases that have a word of a no in them and are none: "I don't mind"
   $re = Own-Regex " ($(Own-Word 'OWN_MILD'))( |\z)"; while ($re.IsMatch($n)) { $n = $re.Replace($n, ' yes ', 1) }; return $n
 }
+function Own-Cut($re, [string]$d) {      # D without the first place RE stands in, as long as it can be: awk takes "bien sur", .NET the "bien" that stands first in the list
+  $m = $re.Match($d); $b = $m.Index + $m.Length; $e = $b
+  for ($i = 0; $i -lt 8 -and $e -lt $d.Length; $i++) { $e = $d.IndexOf(' ', $e) + 1; if ($e -le 0) { break }; $x = $d.Substring($m.Index, $e - $m.Index); if ((Own-Regex "\A(?:$re)\z").IsMatch($x)) { $b = $e } }
+  return $d.Substring(0, $m.Index) + '  ' + $d.Substring($b)
+}
 function Own-Unclear([string]$t, [string]$as = '') {      # does the text have a part that is no yes, no reason and no other work? See own_unclear in words.sh; AS is "answer", "save" or nothing
   $sure = Own-Regex " ($(Own-Word 'OWN_SURE')) "; $soft = Own-Regex " ($(Own-Word 'OWN_SOFT')) "; $clear = Own-Regex " ($(Own-Word 'OWN_CLEAR')) "; $go = Own-Regex " ($(Own-Word 'OWN_GO')) "; $old = Own-Regex " ($(Own-Word 'OWN_OLD')) "; $task = Own-Regex " ($(Own-Word 'OWN_TASK')) "; $doubt = Own-Regex " ($(Own-Word 'OWN_DOUBT')|$(Own-Word 'OWN_WAVER')) "
   $t = (Own-Small $t.Replace("`n", ';')) + ';'; if ($as) { $t = $t -creplace '[^,.;!?]*[?]', ';' }      # a question in an answer is looked at elsewhere
@@ -218,7 +223,7 @@ function Own-Unclear([string]$t, [string]$as = '') {      # does the text have a
     $c = ' ' + ($x -creplace '[^a-z0-9\u0080-\uffff]+', ' ') + ' ' -creplace '  +', ' '; if ($c -cnotmatch '[^ ]') { continue }
     if ($x.StartsWith('#', [StringComparison]::Ordinal) -and $c -cmatch ' forget (it|that|about it|about that)( now| please| then)? \z') { $bad = $true; continue }      # "yes. Forget it"
     if ($c -cmatch ' (keep|leave) (all )?(of )?(the )?(rest|others?|other [a-z]+|everything else)( as (it|they) (is|are)| alone| there| in)* \z') { continue }
-    $d = $c; $k = $false; while ($sure.IsMatch($d)) { $d = $sure.Replace($d, '  ', 1); $k = $true }; while ($soft.IsMatch($d)) { $d = $soft.Replace($d, '  ', 1) }
+    $d = $c; $k = $false; while ($sure.IsMatch($d)) { $d = Own-Cut $sure $d; $k = $true }; while ($soft.IsMatch($d)) { $d = Own-Cut $soft $d }
     if ($d -cnotmatch '[^ ]') { if ($k) { $yes = $true; $one = $true } elseif ($c -cmatch ' (please|pls|bitte|save|add|remember|store) ') { $yes = $true }; continue }
     if ($doubt.IsMatch($c)) { $bad = $true } elseif ($clear.IsMatch($c)) { $yes = $true; $one = $true } elseif ($c -cmatch '\A (many |big )?(thanks|thank you|thx|merci|danke) ') { } elseif ($go.IsMatch($c)) { $yes = $true } elseif ($old.IsMatch($c)) { } elseif ($task.IsMatch($c)) { $yes = $true } else { $wait = $true }
   }
