@@ -4,7 +4,7 @@ on:
     branches: ["koen/project-thread-qgrafo"]
     paths: [".github/workflows/run-329.yml"]
 permissions: {contents: read}
-env: {PYTHONUTF8: "1", BASE: "af2d719b", CHANGE: "to be written", D: "dev/drafts/config-dir"}
+env: {PYTHONUTF8: "1", BASE: "af2d719b", CHANGE: "8549c0fb", D: "dev/drafts/config-dir"}
 jobs:
   scripts:      # condition 1
     strategy:

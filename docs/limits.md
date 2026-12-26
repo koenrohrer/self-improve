@@ -84,6 +84,7 @@ Since 0.2.119 every script check also runs on a Windows machine of GitHub's, wit
   - Settings are copied to the new folder once. After that each folder has its own.
   - When the guard cannot run at all, edits of the notes in `~/.claude` are stopped, but edits in a folder the variable names go through.
   - The guard knows that folder by its last name. A command that reaches it without that name, for example through a variable of its own, is not seen. Direct edits of a file are.
+  - Not tried in a real Claude Code on Windows: there the scripts were run by themselves, so whether the guard starts at an edit of a file in that folder is not known.
   - A `~` in the variable is not your home folder: Claude Code 2.1.358 makes a folder with that name, and the plugin follows it.
   - Another app (Codex, Copilot) that already reads your notes from `~/.claude` goes on doing so until you switch it on again.
   - With the variable unset, one more shell starts at an edit of a file in any folder named `rules`, `skills` or `self-improve`, or in a `projects/<name>/memory` folder, and ends at once: about 1 ms on Linux, 7 on a Mac and 37 on Windows with Git Bash (GitHub's machines), and not measured without Git Bash. Other edits start nothing.

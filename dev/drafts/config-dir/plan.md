@@ -1,7 +1,8 @@
 # Experiment 329, draft plan: the plugin works in the folder CLAUDE_CONFIG_DIR names (row 87)
 
 It goes to `main` before the deciding run, which is judged once. The looks below are not that run. It is for the version after 0.2.138. It stands on af2d719b, the join of 0.2.138 with 323 in it. The count waits
-until 323 is judged: if 323 fails, its commit is taken back and this change moves once more. The commit the count runs on is written here, as BASE and CHANGE in `run.yml`, before it starts.
+until 323 is judged: if 323 fails, its commit is taken back and this change moves once more. The change is 8549c0fb with the two commits
+before it, on `koen/project-thread-qgrafo`; `dev/test_config_dir.py` is in there too. When the base changes, only BASE and CHANGE in `run.yml` and the two ids here do, before the count starts.
 
 ## What was wrong
 
@@ -54,5 +55,7 @@ It is released when all of these hold, and otherwise stays out:
 
 ## What it cannot show
 
-- A real Claude Code on Windows with the variable set, and any real user's two setups side by side.
+- **Not tested at all: a real Claude Code on Windows with the variable set.** The scripts are run there as Claude Code starts them, in Git Bash and in both PowerShells, and `app.py` and `loads.py` run only on Linux and
+  macOS. So whether the new filters in `hooks.json` match a Windows path there is not known: if they did not, a made-up key written by a file edit into that folder would go through. The known limits say so at the release.
+- Any real user's two setups side by side.
 - Whether a real model asks about the old notes in the words it is given.
