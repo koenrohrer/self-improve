@@ -76,6 +76,7 @@ Trying a new skill could change settings of your computer for real. This version
 - **What was wrong.** Edits you copy from the notes page carry a key and are applied at once, as your own answer. They were taken from any message with that key, whoever sent it.
 - **Now** they are applied only from a message of your own. When they stand inside a tag, such as the message of another session or a channel, nothing is changed and Claude is told to say so.
 - **The evidence.** Experiment 358, by script on Windows with Git Bash, macOS and Linux: 0 of 900 messages from someone else were applied, all 900 before, and 738 of 738 from the user. An ordinary request takes at most 0.4 ms longer.
+- **A repair without a count of its own.** On a Mac this check was slow when a longer text with a tag stood in front of the edits: with 12 edits behind 3,600 characters the answer took 4.4 seconds, and on a busy Mac Claude Code gave up after 5, so you heard nothing. It was repaired before the release and decides the same as before (row 119).
 - **What stays.** The check goes by the tags: a message that another program sends without any looks like yours. Your own edits inside a tag are refused too, also in a thread of a claude.ai project, where your words arrive inside such tags. Paste them into Claude Code itself.
 - **Not tested:** nobody has tried it in a real session, or with a real message from another session.
 
