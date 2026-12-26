@@ -35,3 +35,13 @@ On Linux, seeds 901 and 902, set and unset: all held, but rule 3 at first had on
 The first form of the repair held rules 1 to 9 on all systems in a trial with seed 903 (run 51928161612, 10 of 10 jobs). With the narrower form all ten held on Linux (seed 904). The release thread's own look, 10 layouts with 6 settings of the variable, some with links, run again on Linux with the narrower form in 2.1.358: it differs from the join without the repair in two of 60 cases, the two that were wrong, and loses nothing.
 
 With seed 905 all ten rules held on all systems (run 51930122433, 13 of 13 jobs, with the script checks of the folder on Windows). One of those script checks asked nothing by a fault of mine: the one for a home folder in its short form. Put right, it showed a gap in PowerShell 5.1 and 7, which 0.2.138 has as well, with the variable set and unset (run 51931672940): the short form is not known again as the same folder. It is named in `docs/limits.md` and not repaired here. In Git Bash it holds, and capitals hold everywhere.
+
+## Result: passed (2026-12-26, commit 0279f35e, run 51932348286, once)
+
+All rules held in all ten jobs, 90 of 90 (rules 7 and 8 are asked with the variable unset alone). No job was run again. Every rule's line is in `first-note-count.txt`.
+
+- Of 94 repos in which a first note was taught in the main folder, 0.2.138 lost a rule in 29, the join in 3, on every system and in every shell. The three are the known gaps of rule 3.
+- Without the repair the join lost one more, beside a `CLAUDE.md` in `~/.claude`, and only with the variable set.
+- With the variable unset the repair changed nothing.
+
+**Not tested:** an interactive session, and Claude Code 2.1.300 by this probe. The release thread looked at that version on Linux and macOS, with the first form of the repair and with the narrower one: there `~/.claude/CLAUDE.md` is still loaded with the variable set, so `AGENTS.md` comes in addition from the first note on. The layouts with links were looked at on Linux and macOS only.
