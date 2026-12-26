@@ -220,6 +220,10 @@ try_out() {  # try_out COMMAND: does it reach out of the copy, itself or through
   done
   return 1
 }
+try_place() {  # try_place NEW OLD...: in the lines L, the skill's own folder as Claude Code has it, when CLAUDE_CONFIG_DIR names another one than ~/.claude
+  local i a o was to="$1"; shift; [ -n "$OLD" ] || return 0
+  for was in "$@"; do for i in "${!L[@]}"; do a="${L[$i]}"; o=""; while [[ $a == *"$was"* ]]; do o+="${a%%"$was"*}$to"; a="${a#*"$was"}"; done; L[$i]="$o$a"; done; done
+}
 try_private() {  # try_private DIR: is DIR the home folder, .claude or the folder CLAUDE_CONFIG_DIR names, does it hold one of them, or lie in one of the last two? Asked of the disk, so that a link, a short name or other capitals change nothing
   local d p t c
   WHY="this folder is your home folder, holds it, or belongs to ~/.claude, and those are never copied"
@@ -427,13 +431,13 @@ mode_try_skill() {  # try-skill NAME [--with input=value]... [--next] [--ok] [--
   [ -z "${CLAUDE_CODE_SESSION_ID:-}" ] || { clean_id "$CLAUDE_CODE_SESSION_ID"; sid="$ID"; }
   [[ $NAME =~ ^[a-z0-9][a-z0-9-]*$ ]] || { echo "Not tried: a skill's name has small letters, digits and hyphens only."; return 2; }
   DRAFT="$SI/drafts/$NAME"; state="$SI/drafts/.$NAME.try"
-  [ -f "$DRAFT/SKILL.md" ] || { echo "Not tried: write the draft to ~/.claude/self-improve/drafts/$NAME/SKILL.md first."; return 1; }
+  [ -f "$DRAFT/SKILL.md" ] || { echo "Not tried: write the draft to $SHOW/self-improve/drafts/$NAME/SKILL.md first."; return 1; }
   [ ! -e "$D/skills/$NAME" ] || { echo "Not tried: there is a skill $NAME already. Fix that one, or choose another name."; return 1; }
   note_off "$sid" "$HERE" "$asked" || return 0
   load_settings; setting mode auto; mode="$V"
   [ -z "$(find "$DRAFT" ! -type f ! -type d 2>/dev/null)" ] || { echo "Not tried: the draft has a link in it. Put the file itself there."; return 1; }
   sum="$(try_sum)"
-  read_lines "$DRAFT/SKILL.md"; try_steps
+  read_lines "$DRAFT/SKILL.md"; try_place "~/.claude/skills/$NAME/" "$SHOW/skills/$NAME/" "${SHOW// /\\ }/skills/$NAME/" "$D/skills/$NAME/"; try_steps      # in the copy the home folder has a .claude
   if [ "$okd" = 1 ] && [ -f "$state" ]; then              # tried before, shown, and agreed to
     try_read; [ "$at" = done ] && [ "$v" = "$sum" ] && { try_keep; return; }
     at=0; notes=()
@@ -544,13 +548,13 @@ try_keep() {  # the draft becomes the skill, with a line for each step that was 
     joined=""; ! IFS= read -r -d '' -n 200001 joined < "$a" || { echo "Not saved: ${a#"$DRAFT/"} is too large, or no plain text, so it cannot be checked for secrets."; return 1; }
     try_clear "${a#"$DRAFT/"}" || return 1
   done < <(find "$DRAFT" -type f)
-  read_lines "$DRAFT/SKILL.md"; W=("${L[@]}")
+  read_lines "$DRAFT/SKILL.md"; try_place "${SHOW// /\\ }/skills/$NAME/" "~/.claude/skills/$NAME/"; W=("${L[@]}")
   if [ "${#notes[@]}" -gt 0 ]; then W+=("" "Not tried when this skill was made:"); for a in "${notes[@]}"; do W+=("- $a"); done; fi
   printf -v joined '%s\n' "${W[@]}"
   try_clear "the skill" || return 1
-  mkdir -p "$D/skills" && write_file "$DRAFT/SKILL.md" && mv "$DRAFT" "$D/skills/$NAME" || { echo "Not saved: ~/.claude/skills/$NAME could not be written."; return 1; }
+  mkdir -p "$D/skills" && write_file "$DRAFT/SKILL.md" && mv "$DRAFT" "$D/skills/$NAME" || { echo "Not saved: $SHOW/skills/$NAME could not be written."; return 1; }
   rm "$state" 2>/dev/null; today; [ -f "$LOG" ] || : > "$LOG"; add_line "$LOG" "- $T new skill $NAME: tried in a copy, ${#notes[@]} commands not tried"
-  echo "Saved: new skill $NAME -> ~/.claude/skills/$NAME/SKILL.md"
+  echo "Saved: new skill $NAME -> $SHOW/skills/$NAME/SKILL.md"
   for a in "${notes[@]+"${notes[@]}"}"; do echo "Not tried: $a"; done
   [ "${#notes[@]}" = 0 ] || echo "Tell the user in one line which steps were not tried."
 }
