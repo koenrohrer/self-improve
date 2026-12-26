@@ -85,6 +85,7 @@ track_run() {  # track_run DIR NEW [awk assignments]: the record as it is with t
 track_write() {  # track_write DIR [1|-1|check|tidy OLD NEW]...: count what came up since the last time, then the operations; tidy only lets go of notes that are gone. Nothing to do, nothing started. The caller holds the note lock and has the day in T
   local tmp="$SI/write.tmp.$$.t" new="$SI/track.old" dir="$1"; shift
   [ -s "$SI/track.new" ] || [ "$#" -gt 0 ] || [ ! -f "$TRACK" ] || return 0
+  if [ -z "${ends:-}" ] && { notes_moved || repo_moved "$dir"; }; then keys_old; fi      # in the middle of a turn: the record gets a new date, and the end of the turn could no longer see which folder changed
   rm -f "$new" 2>/dev/null
   [ -f "$SI/track.new" ] && mv -f "$SI/track.new" "$new" 2>/dev/null      # out of the way first: a request that comes now starts a new file
   if { [ "$#" = 0 ] || printf '%s\n' "$@"; } | track_run "$dir" "$new" > "$tmp" 2>/dev/null && [ -s "$tmp" ] && mv -f "$tmp" "$TRACK" 2>/dev/null; then :
@@ -92,17 +93,23 @@ track_write() {  # track_write DIR [1|-1|check|tidy OLD NEW]...: count what came
   rm -f "$tmp" "$new" 2>/dev/null
   return 0
 }
-track_keys() {  # the telling words of the topics that ARE loaded, for the prompt hook; those of the others are in $COLD/.keys. Only a file that changed is read again. False when no notes file has changed since the last time
-  local out="$SI/track.keys" old=() line f name i again=""
+# A notes file that was deleted, renamed or replaced by an older copy shows no new date, but its folder does. The record is written last at the end of a turn, so a
+# folder newer than the record was changed since. Asked without the tie of newer(): the plugin's own index is often written in the same second as the record.
+notes_moved() { [ -f "$TRACK" ] && { [ "$RULES" -nt "$TRACK" ] || [ "$COLD" -nt "$TRACK" ]; }; }
+repo_moved() { [ -f "$TRACK" ] && [ "${1%/}" -nt "$TRACK" ] && [ -f "${1%/}/CLAUDE.local.md" ]; }      # repo_moved DIR: anything in the repo's top folder; one that is gone is seen by track_keys
+keys_old() { [ ! -f "$SI/track.keys" ] || touch -t 200001010000 "$SI/track.keys" 2>/dev/null; }      # with that date the next end of a turn takes every notes file for a changed one
+track_keys() {  # the telling words of the topics that ARE loaded, for the prompt hook; those of the others are in $COLD/.keys. Only a file that changed is read again, or all in a folder that did. False when no notes file has changed since the last time
+  local out="$SI/track.keys" old=() line f name i again="" own=""
+  notes_moved && again=1; repo_moved "$1" && own="${1%/}/CLAUDE.local.md"; local all="$again"
   read_lines "$out"; old=("${L[@]}"); track_files "$1"; W=()
   for (( i = 0; i < ${#TF[@]}; i++ )); do
     f="${TF[$i]}"; name="${f##*/}"; name="${name%.md}"
     case "$f" in "$COLD"/*) newer "$f" "$out" && again=1; continue ;; */CLAUDE.local.md) name="$f" ;; esac
     case "$name" in self-improve-*) continue ;; working-style|working-style-notes|conventions|conventions-notes|about-me|about-me-notes) newer "$f" "$out" && again=1; continue ;; esac
-    if ! newer "$f" "$out"; then for line in "${old[@]}"; do [ "${line%%$'\t'*}" = "$name" ] && { W+=("$line"); continue 2; }; done; fi
+    if { [ -z "$all" ] || [[ $name == */* ]]; } && [ "$f" != "$own" ] && ! newer "$f" "$out"; then for line in "${old[@]}"; do [ "${line%%$'\t'*}" = "$name" ] && { W+=("$line"); continue 2; }; done; fi
     IFS= read -r line < "$f" || true
     [[ $name == */* || $line == *"$MARK"* ]] || continue
-    topic_keys "$f" "$name"; again=1
+    topic_keys "$f" "$name"; [ "$f" = "$own" ] && ! newer "$f" "$out" || again=1
     [ "$NFACTS" -gt 0 ] && W+=("$name"$'\t'"$KEYS")
   done
   [ -z "$again" ] && [ "${W[*]}" = "${old[*]}" ] && return 1

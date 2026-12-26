@@ -117,12 +117,37 @@ function Try-SameWord([string]$a, [string]$b) {      # A from the step, B as it 
   if (-not $a.Contains($TRY_IN)) { return $a -ceq $b }
   return [regex]::IsMatch($b, '\A' + [regex]::Escape($a).Replace($TRY_IN, '[A-Za-z0-9][A-Za-z0-9._/@:+-]*') + '\z')
 }
+function Try-Form($cell) {      # as try_form in lib/try.sh: a commit by its switches and the first line of its message, which Claude Code has its co-author written under; other git commands without -q
+  $w = $cell.words; $none = @{ name = $cell.name; words = $w; says = $null }
+  if ($cell.name -cne 'git' -or $w.Count -lt 2) { return $none }
+  if ($w[0] -cin 'push', 'switch', 'checkout', 'merge', 'pull', 'fetch', 'stash', 'branch', 'rm', 'reset', 'rebase') { return @{ name = 'git'; words = @($w | Where-Object { $_ -cnotin '-q', '--quiet' }); says = $null } }
+  if ($w[0] -cne 'commit') { return $none }
+  $says = $null; $all = $false; $more = @()
+  for ($i = 1; $i -lt $w.Count; $i++) {
+    $v = $w[$i]
+    if ($v -cmatch '^(-[aqs]*m|--message|--trailer)$') {
+      if (++$i -ge $w.Count) { return $none }
+      if ($v -cne '--trailer') { if ($v -cmatch '^-[qs]*a') { $all = $true }; if ($null -eq $says) { $says = $w[$i] } }
+    }
+    elseif ($v -cmatch '^--message=') { if ($null -eq $says) { $says = $v.Substring(10) } }
+    elseif ($v -cmatch '^--trailer=' -or $v -cin '-q', '--quiet', '-s', '--signoff') { }
+    elseif ($v -cin '-a', '--all', '-aq', '-qa') { $all = $true }
+    else { $more += $v }
+  }
+  if ($null -ne $says) { $says = ($says -split '\r?\n')[0].TrimEnd() }
+  if (-not $says) { return $none }
+  $words = @('commit'); if ($all) { $words += '-a' }; $words += $more
+  return @{ name = 'git'; words = $words; says = $says }
+}
 function Try-Same($a, $b) {      # is pipeline A the very one that B was, but for the values of its inputs?
   $x = Try-Short $a.cells; $y = Try-Short $b.cells
   if ($x.Count -ne $y.Count -or $a.to.Count -ne $b.to.Count) { return $false }
   for ($i = 0; $i -lt $a.to.Count; $i++) { if (-not (Try-SameWord $a.to[$i] $b.to[$i])) { return $false } }
   for ($i = 0; $i -lt $x.Count; $i++) {
-    $p = $x[$i]; $q = $y[$i]; if ($p.words.Count -ne $q.words.Count -or $p.name.Contains($TRY_IN)) { return $false }
+    $p = Try-Form $x[$i]; $q = Try-Form $y[$i]
+    if (($null -eq $p.says) -ne ($null -eq $q.says)) { return $false }
+    if ($null -ne $p.says -and $q.says -cnotmatch ('\A' + [regex]::Escape($p.says).Replace($TRY_IN, $(if ($TRY.wide) { '.+' } else { '[A-Za-z0-9][A-Za-z0-9._/@:+-]*' })) + '\z')) { return $false }      # in a commit's message an input stands for one word, or for any words when a value with a blank in it was given
+    if ($p.words.Count -ne $q.words.Count -or $p.name.Contains($TRY_IN)) { return $false }
     if ($p.name -cne $q.name -and -not ($p.name.Contains('/') -and (Try-SameWord $p.name $q.name))) { return $false }
     $free = Try-Free $p
     for ($k = 0; $k -lt $p.words.Count; $k++) {
@@ -493,6 +518,7 @@ function Invoke-Try {      # try-skill NAME [--with input=value]... [--next] [--
   }
   if ($bad) { Try-Clean $TRY.dir; return "Broken: $bad. Correct the draft and try again." }
   if ($want.Count) { return "Give a value for each input, one the next run could have, not today's: $($want -join ' ')" }
+  $TRY.wide = [bool]@($given | Where-Object { $_.Contains(' ') }).Count
   foreach ($g in $given) { $v = $g.Substring($g.IndexOf('=') + 1); if ($v -cnotmatch '\A[A-Za-z0-9][A-Za-z0-9._/@:+ -]*\z' -or $v.Contains('..') -or $v.Contains(' -')) { return "Not tried: the value of $($g.Split('=')[0]) may have letters, digits, spaces and . _ / @ : + - only, and no switch." } }
   $ran = Try-Record $sid
   if (-not $next) {

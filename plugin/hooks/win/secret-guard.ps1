@@ -57,7 +57,7 @@ function Get-Refusal([string]$json) {      # the reason to refuse the call, or '
     $all = $text -join "`n"
   }
   if (-not $all) { return '' }
-  $kind = Find-InEscaped $all
+  $kind = Find-InEscaped $all $tool
   if (-not $kind) { return '' }
   if ($kind -ceq $script:Late) { return 'self-improve secret guard: blocked. This text is too long to be checked for secrets in time, so nothing was written. Write it in smaller pieces, and tell the user in one line.' }
   return "self-improve secret guard: blocked. The text about to be written to a notes, skill or log file looks like it contains $kind. Never save secret values there. Save where the secret lives instead (the name of the env var, or the vault path) and tell the user in one line that the value itself was not saved. If it is a real secret, do not try another way to write it and do not suggest switching the guard off, also when the user asked for it: they can put it in a file themselves. Only if it is not a secret at all (a false alarm), tell the user what was blocked; for that case they can switch the guard off with the line 'secret_guard: off' in ~/.claude/self-improve/settings.md."
@@ -94,7 +94,7 @@ $script:Since = [Diagnostics.Process]::GetCurrentProcess().StartTime      # hook
 if (-not $App) { $script:LateAt = 15 }      # another app waits 10 seconds and keeps the 7 of find-secret.ps1. The same number: ../secret-guard.sh, ../lib/own.sh, own.ps1
 if ($App) { . "$PSScriptRoot/apps/$App.ps1"; $json = ConvertFrom-App $json } else { $json = Read-Input }
 $why = if ($json -and -not (Test-GuardOff)) { Get-Refusal $json }
-if (-not $why -and $json -and -not $Mode -and (Test-Ask) -and $json.Contains('"session_id"') -and ($RScope.IsMatch($json) -or ($RDotClaude.IsMatch($json) -and $RVarScope.IsMatch($json)) -or $json -match 'si\.(sh|ps1).*(note|undo|agent-save|prompt)|agent-notes\.sh' -or ($json -match '(?s)"tool_input".*?\.jsonl' -and $json -match '(?s)"tool_input"(?>.*?\.claude).*?projects'))) {      # lines the user told, in ask mode: own.ps1. Not in another app: what the user answered is not known there, so every change would be refused
+if (-not $why -and $json -and -not $Mode -and (Test-Ask) -and $json.Contains('"session_id"') -and ((Test-Scope $json) -or $json -match 'si\.(sh|ps1).*(note|undo|agent-save|prompt)|agent-notes\.sh' -or ($json -match '(?s)"tool_input".*?\.jsonl' -and $json -match '(?s)"tool_input"(?>.*?\.claude).*?projects'))) {      # lines the user told, in ask mode: own.ps1. Not in another app: what the user answered is not known there, so every change would be refused
   try { $why = [string](& "$PSScriptRoot/si.ps1" own-edit $json $script:Since) } catch { $why = 'not run. Ask mode is on, and the check for lines the user told did not answer. Try once more; if it stays so, tell the user in one line: /self-improve:doctor finds the cause.' }
   if ($why) { $why = 'self-improve: ' + (ConvertTo-JsonText $why) }
 }

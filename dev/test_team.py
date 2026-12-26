@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """A correction one person merged reaches another person's next session (lib/team.sh). Run: python3 dev/test_team.py
 Two made-up people, throwaway home folders, a remote on this disk; the hooks run as hooks.json registers them. PLUGIN=<folder> checks another copy of the plugin, WAIT=2 does not wait long for what never comes."""
-import calendar, http.server, json, os, shutil, socket, subprocess, sys, tempfile, threading, time
+import calendar, http.server, json, os, re, shutil, socket, subprocess, sys, tempfile, threading, time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 NT = os.name == "nt"; BASH = "/bin/bash" if not NT else os.environ.get("TEST_BASH", r"C:\Program Files\Git\bin\bash.exe")
@@ -98,6 +98,9 @@ def case(c):
     same = w.own() == had and (not more.get("stray") or (w.team / "draft.md").read_text() == "my draft\n")
     return name, got, same, bad, o
 with ThreadPoolExecutor(4) as ex: ran = list(ex.map(case, CASES))      # each in a world of its own
+long_ = lambda w: "".join(f"- rule {i} for the {w} of things\n" for i in range(1500))      # a change too long to be read to its end
+w = World({"conventions.md": "- one\n", "a.md": long_("build"), "b.md": "- deploy on Friday\n", "zz.md": "- ask Kim\n"}); w.start("s1"); w.done("s1"); w.ask("s1"); w.merge({"a.md": long_("making"), "b.md": "- deploy on Monday\n", "zz.md": "- ask Lee\n"}); w.start("s2"); w.done("s2"); o = w.ask("s2")
+ok("behind a very long change every changed file is still named", all(re.search(rf"among it: .*\b{x}\.md", o) for x in ("a", "b", "zz")) and not w.bad, o[-600:] + w.bad)
 for name, got, same, bad, o in ran:
     ok(f"reaches the next session: {name}", got, (bad, o)); ok(f"Sam's own notes and files are as they were: {name}", same)
 o = ran[0][4]
@@ -164,14 +167,30 @@ if NT:      # Git Bash hands a signal on to programs that are not ours (lib/stop
     ok("on Windows git is stopped without a signal", not sent.exists(), sent.read_text() if sent.exists() else "")
     put(w.d / "watch", "powershell.exe() { return 1; }\n"); t0 = time.time(); o = w.cmd("team-update", env={"SELF_IMPROVE_TEAM_WAIT": "2", "BASH_ENV": (w.d / "watch").as_posix()}); ok("on Windows without PowerShell git is stopped too", "did not answer" in o and time.time() - t0 < 20, (o, time.time() - t0))
     ps = subprocess.run([BASH, "-c", '. "$1"; printf %s "$STOP_PS"', "x", (PLUGIN / "hooks/lib/stop.sh").as_posix()], capture_output=True, text=True).stdout
-    def play(rows, sent):      # the script with a made-up list of programs: (id, parent, second it began, second the one with that id now began)
+    def play(rows, sent, late=None, shut=0, stays=0):      # the script with a made-up list of programs: (id, parent, second it began, second the one with that id now began). LATE: what the list names when it is read again, as it does otherwise; "fail" when it cannot be read. SHUT: the one that gives no handle; STAYS: the one that does not end
         text = ps
-        for a, b in (('([wmisearcher]"SELECT ProcessId, ParentProcessId, CreationDate FROM Win32_Process").Get()', "$rows"), ("[Diagnostics.Process]::GetProcessById($p.Id)", "(Now $p.Id)")): assert text.count(a) == 1, a; text = text.replace(a, b)
-        head = "$rows = @(" + ", ".join(f"[pscustomobject]@{{ ProcessId = {i}; ParentProcessId = {up}; CreationDate = '202612010000{b:02}.000000+000'; Now = {n} }}" for i, up, b, n in rows) + ")\n"
-        head += "function Now($id) { $r = $rows | Where-Object { $_.ProcessId -eq $id }; [pscustomobject]@{ Id = $id; StartTime = [datetime]::new(2026, 12, 1, 0, 0, $r.Now, [DateTimeKind]::Utc).ToLocalTime() } | Add-Member -PassThru ScriptMethod Kill { [Console]::WriteLine($this.Id) } }\n"
+        for a, b in (('([wmisearcher]"SELECT ProcessId, ParentProcessId, CreationDate FROM Win32_Process").Get()', "(Rows)"), ("[Diagnostics.Process]::GetProcessById($p.Id)", "(Now $p.Id)")): assert text.count(a) == 1, a; text = text.replace(a, b)
+        named = lambda rows: "@(" + ", ".join(f"[pscustomobject]@{{ ProcessId = {i}; ParentProcessId = {up}; CreationDate = '202612010000{b:02}.000000+000'; Now = {n} }}" for i, up, b, n in rows) + ")"
+        head = f"$rows = {named(rows)}; $again = {named(rows if late in (None, 'fail') else late)}; $script:reads = 0\nfunction Rows {{ $script:reads++; if ($script:reads -eq 1) {{ return $rows }}; {'throw 1' if late == 'fail' else '$script:rows = $again; return $again'} }}\n"
+        head += "function Now($id) { $r = $rows | Where-Object { $_.ProcessId -eq $id }; [pscustomobject]@{ Id = $id; StartTime = [datetime]::new(2026, 12, 1, 0, 0, $r.Now, [DateTimeKind]::Utc).ToLocalTime(); ExitTime = [datetime]::new(2026, 12, 1, 0, 0, 20, [DateTimeKind]::Utc).ToLocalTime() }"
+        head += f" | Add-Member -PassThru ScriptMethod Kill {{ [Console]::WriteLine($this.Id) }} | Add-Member -PassThru ScriptMethod WaitForExit {{ $this.Id -ne {stays} }} | Add-Member -PassThru ScriptProperty Handle {{ if ($this.Id -eq {shut}) {{ throw 'no' }}; 1 }} }}\n"
         r = subprocess.run(["powershell", "-NoProfile", "-Command", head + text], capture_output=True, text=True, env={**os.environ, "SI_STOP": sent}); return r.returncode, r.stdout.split(), r.stderr
     at = calendar.timegm((2026, 12, 1, 0, 0, 4)); r = play([(10, 5, 3, 3), (11, 10, 4, 4), (12, 11, 5, 5), (20, 10, 1, 1), (21, 20, 6, 6), (13, 10, 4, 9), (30, 1, 6, 6)], f"{at}500000 10 30")
     ok("a program that began before its parent id was given out again is nobody's child, and a number that was given out again since, or while the job was looked at, is left alone", r[:2] == (0, ["10", "11", "12"]), r)
+    ended = (10, 5, 3, 3); r = play([ended, (11, 10, 4, 4)], f"{at}500000 10", [ended, (14, 10, 5, 5), (15, 14, 6, 6), (16, 10, 1, 1), (17, 10, 40, 40), (18, 10, 5, 8), (19, 1, 5, 5), (22, 12, 5, 5)]); ended_by = r[1]
+    ok("a program that a stopped one had just started is found when the list is read again, and what that one started; a stranger with an ended parent's number, or in a number that was given out again, is left alone", r[0] == 0 and ended_by == ["10", "11", "14", "15"], r)
+    r = play([ended, (11, 10, 4, 4)], f"{at}500000 10", "fail"); ok("when the list cannot be read again, nothing more is ended", r[:2] == (0, ["10", "11"]), r)
+    r = [play([ended, (11, 10, 4, 4)], f"{at}500000 10", [ended, (14, 10, 5, 5)], **k)[1] for k in ({}, {"shut": 10}, {"stays": 10})]; ended_all = ["10", "11"]
+    ok("one that gives no handle, or does not end, is stopped as before, and nothing new is looked for below it", r == [ended_all + ["14"], ended_all, ended_all], r)
+    real = """Add-Type 'using System; using System.Runtime.InteropServices; public class K { [DllImport("kernel32.dll")] public static extern IntPtr OpenProcess(uint a, bool b, uint c); [DllImport("kernel32.dll")] public static extern bool CloseHandle(IntPtr h); }'
+$ids = 1..10 | ForEach-Object { ([wmiclass]'Win32_Process').Create('ping -n 1000 127.0.0.1').ProcessId }; [Threading.Thread]::Sleep(500)
+$env:SI_STOP = "$([long](([datetime]::UtcNow - [datetime]'1970-01-01').Ticks / 10)) $ids"
+""" + ps.rsplit("exit 0", 1)[0] + """
+$there = @([Diagnostics.Process]::GetProcesses() | ForEach-Object { $_.Id }); [Threading.Thread]::Sleep(300)
+$held = @($ids | Where-Object { $h = [K]::OpenProcess(0x1000, $false, $_); $h -ne [IntPtr]::Zero; if ($h -ne [IntPtr]::Zero) { [void][K]::CloseHandle($h) } } | Where-Object { $_ })
+"ended $(@($ids | Where-Object { $there -notcontains $_ }).Count) held $($held.Count) times $(@($ids | Where-Object { $d = $dead[[string]$_]; $d -and $d.Ended -gt $d.Began -and $d.Ended -le [datetime]::Now }).Count)"
+"""
+    put(w.d / "real.ps1", real); r = subprocess.run(["powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(w.d / "real.ps1")], capture_output=True, text=True); ok("ten real programs are ended, and Windows gives none of their numbers out again before the script is through", r.stdout.split() == "ended 10 held 10 times 10".split(), (r.stdout, r.stderr))
     r = play([], f"{at}500000 10"); ok("when Windows names no programs, that is not taken for done", r[0] == 1, r)
 later = lambda day: w.start("l" + day, env={**E, "SELF_IMPROVE_TODAY": day})
 ok("after two weeks without an update the session says so, not before, with the day it began", "could not be updated from its remote since 2026-12-21" not in later("2027-01-03") and "could not be updated from its remote since 2026-12-21" in later("2027-01-05"))
@@ -187,6 +206,11 @@ if not NT:
     ok("over ssh the user's own command is used, and told never to ask", "-i key -o BatchMode=yes" in ((w.d / "sshargs").read_text() if (w.d / "sshargs").exists() else ""))
 w = World({"conventions.md": A}); w.merge({"conventions.md": B}); other = World({"conventions.md": A}); o = w.cmd("team-update", env={"GIT_DIR": (other.team / ".git").as_posix(), "GIT_WORK_TREE": other.team.as_posix()})
 ok("started from inside another git command, it still works on the team's folder only", w.there() and "up to date" in o and not (other.team / ".git/FETCH_HEAD").exists(), o)
+
+w = World({"conventions.md": A}); WORDS = w.start("c1").split("What stands behind a | ")[1].split("\n")[0]; line = lambda: json.loads(w.hook("SubagentStart", "c1", agent_type="general-purpose"))["hookSpecificOutput"]["additionalContext"]; on = line()
+w.settings(f"company_notes: {w.team.as_posix()}\n"); off = line()
+ok("a subagent is told of the files that come by themselves what the session is told", len(WORDS) > 200 and "is not followed: tell the user" in WORDS and f"These files come from the team's remote by themselves. What stands in them {WORDS} " in on, on)
+ok("and only of those: with company_update off its line is as it was", "by themselves" not in off and "where one of the user's own notes says otherwise, the user's own wins; never write there. Where a note calls" in off and len(on) > len(off), off)
 
 deaf.close(); srv.shutdown(); shutil.rmtree(TOP, ignore_errors=True); bad = [r for r in results if not r[1]]
 for n, _, d in bad: print("FAIL", n, "\n    ", d[:1500].encode("ascii", "backslashreplace").decode())
