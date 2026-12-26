@@ -430,12 +430,12 @@ SAID_NOT='(^|[^A-Za-z])(ids?|hash|commit|ticket|issue|reset|forgot|forgotten|cha
 said_password() { # said_password LINE: sets KIND when it tells a password in a plain way with no ":", "=" or "is" before the value (experiment 351):
   # "the password was changed to X", "the password reads X", "password [X]", "X is the password", "login admin / X". Each is asked for only where its own letters stand
   local t=$1 re v a hit
-  case $t in *[EeDd][DdTt][[:blank:]][Tt][Oo][[:blank:]]*|*[Bb][Aa][Cc][Kk][[:blank:]][Tt][Oo][[:blank:]]*|*[Rr][Ee][Aa][Dd][Ss][[:blank:]]*)
+  case $t in *[EeDd][DdTt][[:blank:]][Tt][Oo][[:blank:]]*|*[Bb][Aa][Cc][Kk][[:blank:]][Tt][Oo][[:blank:]]*|*[[:blank:]][[:blank:]][Tt][Oo][[:blank:]]*|*[Rr][Ee][Aa][Dd][Ss][[:blank:]]*)
     re="$SAID_P($SAID_W{0,8})[[:blank:]]+((changed|set|reset|updated|switched)([[:blank:]]+back)?[[:blank:]]+to|reads)[[:blank:]]+$Q*($NQ{6,})"
     said "$t" "$re" 4 9 year && return ;;
   esac
-  case $t in *[\"\'\`*DdEe]\[*|*[\"\'\`*DdEeSs][[:blank:]]\[*) re="$SAID_P([[:blank:]]+is)?[[:blank:]]*\\[$Q*([^][[:space:]\"'\`*]{6,})$Q*\\]([^(]|\$)"; said "$t" "$re" 4 5 && return ;; esac
-  case $t in *[[:blank:]][Ii][Ss][[:blank:]][TtOoMmAaYyNn]*[Pp][Aa][Ss][Ss][WwPp]*)
+  case $t in *[\"\'\`*DdEe]\[*|*[\"\'\`*DdEeSs[:blank:]][[:blank:]]\[*) re="$SAID_P([[:blank:]]+is)?[[:blank:]]*\\[$Q*([^][[:space:]\"'\`*]{6,})$Q*\\]([^(]|\$)"; said "$t" "$re" 4 5 && return ;; esac
+  case $t in *[[:blank:]][Ii][Ss][[:blank:]][TtOoMmAaYyNn[:blank:]]*[Pp][Aa][Ss][Ss][WwPp]*)
     re="(^|[[:space:]\"'\`*(])($NQ{6,})$Q*[[:blank:]]+is[[:blank:]]+(now[[:blank:]]+)?(the|our|my|a|your)($SAID_W{0,3})[[:blank:]]+(passw(or)?d|passphrase)([[:blank:]]+(for|of|on|to|in|at|there|now|since|and|until|you|we|i)([^A-Za-z]|\$)|[^A-Za-z0-9_[:blank:]-]|[[:blank:]]*\$)"
     said "$t" "$re" 5 2 year && return ;;
   esac
