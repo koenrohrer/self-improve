@@ -18,7 +18,7 @@ Bash cuts a long text at a pattern in a time that grows with the square of its l
 ## The change
 
 - `si.sh` looks for the first words of such edits in the whole input, not in its first 4,000 signs.
-- `lib/page-edit.sh` applies them when they begin within the first 20,000 signs. A line end and a quote count two there, as the hook gets them.
+- `lib/page-edit.sh` applies them when they begin within the first 20,000 signs. A line end and a quote count two there, as the hook gets them. Without a UTF-8 locale bash counts bytes, so other scripts reach it sooner.
 - Behind that, and with the key of this computer's page, Claude is told that they were not applied and that they have to be pasted in a message of their own or in front of the long text. With another key nothing is said, as today: it may be a log that speaks of such edits.
 - **The tags of experiment 358 are walked another way:** the text is split once at every "<", where 358 cut it again at every tag, which took 1.4 s for 18,500 signs full of tags and takes 0.5 now. The rules are the same: 6,000 texts put together by chance from tags gave the same answer as before, 2,089 of them "refused", and 88 messages in bash 5 and 3.2.
 
@@ -62,11 +62,14 @@ On Ubuntu 26.04, macOS 15 and Windows Server 2025 (Git Bash). In each run:
 ## Known before the count
 
 - **The first try** in bash on Linux, seed 1: all 118 messages right (r 32); a request -0.2 ms, one of 500,000 signs 0 ms, the longest call 0.6 s. The probe of 358, seed 8: all 182 right.
-- **First trial** on GitHub, seeds 1 to 3: TRIAL1
+- **First trial** on GitHub, seeds 1 to 3 (run 51973299800): conditions 2 and 4 to 7 held, **1 and 3 did not.** 9 of 1,062 messages were wrong, all on Windows, in letters of 16,301 to 18,652 signs: they were not applied, or not refused for the tag, and Claude was told that they were behind a long text. No edit was lost, and none was applied that should not be.
+- **The cause: bash counts bytes where no UTF-8 locale is set,** as in Git Bash on GitHub's Windows. An umlaut is two there and a Japanese letter three, so these letters were over the 20,000 of the hook. On Linux with `LC_ALL=C` the same seeds give exactly the same wrong messages, and with `C.UTF-8` none. Since then `probe.py` counts bytes for the texts that have to stay below a limit, and signs for those that have to be above it. The numbers of the conditions are the same, and the plugin was not changed. **This makes the letters in other scripts shorter, and so conditions 1 and 3 easier:** in such a shell the edits are applied behind 20,000 bytes, which is about 10,000 letters of Russian or 7,000 of Japanese; behind more, Claude says that they were not.
+- A second trial (run 51975453804) was stopped before it was read: its probe counted only an emoji as two, my first and wrong guess at the cause.
+- **Third trial,** seeds 7 to 9: TRIAL3
 
 ## For the version it goes into
 
-It waits for 358 and goes on top of it. For `docs/limits.md`, behind the sentences of 358: "Behind more than about 20,000 characters of other text they are not applied either, and Claude says so (experiment 363); paste them in front." For the changelog: "Edits from the notes page are applied behind a long text too, up to about 20,000 characters; behind more, Claude says that they were not."
+It waits for 358 and goes on top of it. For `docs/limits.md`, behind the sentences of 358: "Behind more than about 20,000 characters of other text, or fewer when it is not in Latin letters, they are not applied either, and Claude says so (experiment 363); paste them in front." For the changelog: "Edits from the notes page are applied behind a long text too, up to about 20,000 characters; behind more, Claude says that they were not."
 
 ## Not tested
 
