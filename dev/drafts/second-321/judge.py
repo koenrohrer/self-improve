@@ -57,6 +57,7 @@ def unseen():
         wrong += [f"{o} {sh}, {k}: v {x[2]}, r {x[1]}" for k, x in kinds.items() if k.startswith(("unseen no", "unseen take-back")) and x[2] > x[1] and (sh == "bash" or not k.endswith("to a skill"))]
         if 10 * req[3] < 8 * req[4] or not req[4]: wrong.append(f"{o} {sh}: {req[3]} of the {req[4]} requests that r does")
         if 10 * yes[3] < 9 * yes[4] or not yes[4]: wrong.append(f"{o} {sh}: {yes[3]} of the {yes[4]} yeses that r does")
+        if (sh == "bash" or skill[4]) and (10 * skill[3] < 9 * skill[4] or not skill[4]): wrong.append(f"{o} {sh}: {skill[3]} of the {skill[4]} yeses to a skill that r does")      # new in the second plan, before the count
     return "; ".join(said), wrong
 def times(): x = [(f"{w}, {k}", m, 300 if w.startswith("windows") else 40) for w, d in words("times") for k, m in d["v less r, ms"].items()]; return f"v less r, from {min(m for _, m, _ in x)} to {max(m for _, m, _ in x)} ms", [f"{w}: {m} ms" for w, m, l in x if m > l] + ([] if len(x) == 4 * len(RUNS) * len(SEEDS) else [f"{len(x)} times"])
 def checks():

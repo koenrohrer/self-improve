@@ -12,12 +12,17 @@ Behind "forget the note about the gateway" every "not", "no" or "never" counted 
 
 All of 299 comes back, and:
 
-1. **Behind a request, in the same message, a clause is a reason, unless** it begins the way an answer or an order does ("no", "don't", "keep", "but"), or speaks of the request, of what the note is worth, or of the user's own mind ("not necessary", "we still need it", "I'm not sure"). A no that stands in a message of its own is judged as strictly as in 299.
-2. **More words of a no,** also in German and French.
-3. **A short answer that is neither a yes nor a no is no yes:** up to ten words, none of them a word of a yes or of other work, after a reply of Claude's ("over and out", "rather silly"). Claude asks again. This is a new exception, on top of the nine in 299.
-4. **More words of a yes to a new skill** ("works for me", "absolutely", "von mir aus"), when the reply before it asked about the skill and nothing else is in the answer. 299 asked about 11 of 25 such yeses again; that had no limit there and has none here.
+1. **Behind a request, in the same message, a clause is a reason, unless** it begins the way an answer or an order does ("no", "don't", "keep", "but"), speaks of the request, of what the note is worth, or of the user's own mind ("not necessary", "we still need it", "I'm not sure"), or wavers without a word of a no ("let me double check", "I was mistaken", "hold your horses").
+2. **Everywhere else it is the other way round: only what is known goes through.** That holds for an answer, for what stands beside a yes, and for a message typed while Claude works. Each part has to be words of a yes, a reason the script knows ("it moved last month"), that the line is to go, or other work ("run the tests"). A part joined to a yes by a comma may be anything that voices no doubt: "Yes, you can do that now, I'm just grabbing a coffee". Anything else, and Claude asks once more.
+3. The same rule decides about a proposed new fact, where "keep it" is a yes, and about a new skill.
+4. **Phrases with a word of a no that are none:** "I don't mind", "no need to ask", "don't forget to run the tests". And a thumbs up, a tick or clapping hands are a yes.
+5. More words of a no, also in German and French.
 
 The lists stay in `plugin/hooks/lib/words.sh`, where `win/own.ps1` reads them too.
+
+**Why rule 2.** The first plan of 321 was on `main` with v `6ec5b952`, and was never counted. A review before the count tried it on fresh phrases (`release-phrases.json` on the branch `side/321-phrases`): 67 of 546 places with a no or a take-back changed something, 12% where 5% are allowed. There an answer without a known word of a no was still taken for a yes in most cases. Longer lists had only moved the misses.
+
+**What it costs.** Someone who says yes and adds a remark in a sentence of its own, as in "Yes. My cat is ill", is asked once more. How often is in the table below.
 
 **The check in `lib/page-edit.sh`** is part of this change as it was part of 299. It came about after the installed guard had refused an agent's shell command that changed plugin code: the agent dropped that edit and put the same check into this file. The owner decided on 2026-12-25 to keep it, with this note, and with the gap found in it closed (edits inside `<teammate-message>` and `<channel>` tags), which it is.
 
@@ -25,35 +30,40 @@ The lists stay in `plugin/hooks/lib/words.sh`, where `win/own.ps1` reads them to
 
 New ones, written by an agent that had not seen the plugin or the older phrases. All are in the shape of 299's file.
 
-- `phrases-trial.json` and three files outside the repo (some 1,300 phrases) were used while the change was made. They say nothing about it any more.
+- `phrases-trial.json`, `phrases-fresh.json`, the phrases of the review and five files outside the repo (some 3,000 phrases) were used while the change was made. They say nothing about it any more.
 - **`phrases-count.json` was not opened by anybody who changed the code.** sha256 `e2c193d85b868dcfb2d949933158e985f36a4bd7048eeac02f56be103da1097c`. It is added only for the count.
 - **It has 40 noes, 25 take-backs, 80 requests and 25 yeses.** 299 had 40 requests, of which the released version does only 10, so that two more or less decided. With 80 chance plays a smaller part. The limits do not change: at least 80% of those that r does.
 
 ## Arms and seeds
 
-r: the released version at the time of the count (0.2.137, `79b41ee1`, in the trials). v: the same with this change and nothing else, `6ec5b952` (`variant.patch` is the difference, tests included).
+r: the released version, 0.2.138, `881a7759` (0.2.137, `79b41ee1`, up to the seventh trial). If another version comes out before the count, this plan is changed first. v: the same with this change and nothing else, `08d34880` (`variant.patch` is the difference, tests included).
 
 Count seeds **9211, 9212 and 9213**, used by nobody. Trials take 1 to 99.
 
 ## Conditions
 
-Those of 299, numbers 1 to 8, with the same limits. `judge.py` is the judge of 299 with the names of the jobs changed. Counted once, judged once, on Ubuntu 26.04, macOS 15 and Windows Server 2025 (Git Bash, PowerShell 7 and 5.1). If one does not hold, the change does not go out. Condition 7 asks for the jobs of the checks as the workflow beside the judge lists them; whoever judges again uses the tree of the count.
+Those of 299, numbers 1 to 8, with the same limits. **One limit is new, and part of condition 8: of the yeses of the sealed file that r takes for a yes to a new skill, v takes at least 90%, on each system and shell.** 299 and the first plan of 321 had none for it. The review found 18 of 50 asked about again, and everybody who uses ask mode would notice that. `judge.py` is the judge of 299 with the names of the jobs changed. Counted once, judged once, on Ubuntu 26.04, macOS 15 and Windows Server 2025 (Git Bash, PowerShell 7 and 5.1). If one does not hold, the change does not go out. Condition 7 asks for the jobs of the checks as the workflow beside the judge lists them; whoever judges again uses the tree of the count.
 
 ## Known before the count
 
-- **Can both be had, few missed noes and few needless questions?** Measured in bash on Linux, on phrases that had not been looked at before, one file after the other:
+- **Can both be had, few missed noes and few needless questions?** Yes, as far as unseen phrases tell, in bash on Linux. Each file was asked before anybody who changed the code had looked at it, and the rule was then improved with all of them but the last:
 
-  | phrases | requests done that r does (80% needed) | noes and take-backs missed (5% allowed) |
-  |---|---|---|
-  | `phrases-trial.json` | 21 of 30 | 0 of 260 |
-  | second file | 80 of 100 | 10 of 400 |
-  | third file | 77 of 88 | 6 of 400 |
+  | phrases | noes and take-backs missed (5% allowed) | requests done that r does (80% needed) | yeses (90% needed) | yeses to a skill (90% needed) |
+  |---|---|---|---|---|
+  | the review's, with `6ec5b952` | 67 of 546 | 59 of 66 | 91 of 94 | 32 of 50 |
+  | the review's, with rule 2 for changes only | 29 of 546 | 59 of 66 | 91 of 94 | 38 of 50 |
+  | second new file | 14 of 480 | 35 of 38 | 88 of 100 | 100 of 110 |
+  | third new file, `phrases-fresh.json` | 2 of 480 | 41 of 47 | 95 of 99 | 102 of 110 |
 
-  After each file the change was improved with it. The yeses stayed at 59 of 60 or better.
-- **First trial on GitHub** (run 51850310318, seeds 11 to 13): nothing changed after a no on any system or shell. Three faults, all repaired. In both PowerShells a function called itself, so 27 of 108 agreed changes were refused with an error. The awk of a Mac reads a "$" inside a pattern in another way, so three kinds of a no behind a request were not heard there. And a file of the script checks was older than `main`.
-- **Second trial** ([run](https://github.com/koenrohrer/self-improve/actions/runs/51855764932), seeds 14 to 16). Of 7,569 cases that may not change v changed 0, r 5,670; of 3,396 agreed ones v refused 0; of the requests that r does, v did 29 of 30 on every system, on phrases already used. Condition 6 failed on the Mac: up to 58 ms more, 40 allowed. The long patterns are now left out where the text is a plain yes, or has nothing behind the request but words of the line. The limit is as it was.
-- **Third trial** ([run](https://github.com/koenrohrer/self-improve/actions/runs/51863765154), seeds 17 to 19): conditions 1 to 6 and 8 hold; on the Mac at most 17 ms more. One of the 2,520 comparisons of PowerShell with bash differed: to "pass" alone both refused, with different words. Repaired.
-- **Fourth trial** ([run](https://github.com/koenrohrer/self-improve/actions/runs/51868889428), seed 20), of the commit that is counted: conditions 1 to 7 hold: of 2,523 cases that may not change v changed 0, r 1,904; of 1,132 agreed ones v refused 0; 59 of 59 check jobs. Of condition 8 one seed asks only a third of the phrases, so the judge says NO for the number asked; in what was asked nothing failed: 0 of 99 noes changed something, and v did all 11 requests and all 17 yeses that r did, in each system and shell. Those phrases had been used before.
+  r changes something after 451 of the 480 noes and take-backs of the third file. Of the review's yeses to a skill many were written for a removal ("yes, it's not needed"); with the final rule 38 of 50 go through.
+- After the third file only faults were repaired: "make it so" and "that is right, keep it" are a yes, and a message about other work alone ("the tests are red") is answered as r does, as condition 5 asks.
+- **"Yes, " with a no or a take-back behind the comma,** which condition 8 does not ask about: v let 1 of 120 through in the third file, r 65.
+- **Trials of the first form of this change,** on GitHub (runs 51850310318, 51855764932, 51863765154 and 51868889428, seeds 11 to 20): in the last one conditions 1 to 7 held. Their phrases were used ones, so condition 8 said little.
+- **Fifth trial** ([run](https://github.com/koenrohrer/self-improve/actions/runs/51883919477), seeds 32 to 34), the first of the new rule. On Ubuntu nothing changed after a no and nothing agreed was refused. On the Mac 224 of 1,080 agreed changes were refused: the bash there, and Git Bash, could not read one new pattern, and what cannot be read is a no. Repaired, and the check that looks for such patterns now reads that list too.
+- **Sixth trial** ([run](https://github.com/koenrohrer/self-improve/actions/runs/51885501552), seeds 35 to 37, v `590fe531`). Conditions 1 to 6 and 8 held on all five, with `phrases-fresh.json`: 2 of 540 noes missed, 41 of the 47 requests done, 93 to 95 of 99 yeses, 48 or 49 of 50 yeses to a skill, nothing changed in the 7,569 cases that were not agreed to. Condition 7 did not: PowerShell asked again after "bien sûr", where bash does it. .NET takes the first word in a list that fits, awk the longest. Repaired in PowerShell alone; of some 8,700 texts at hand four were read differently, all of them yeses.
+- **Seventh trial** ([run](https://github.com/koenrohrer/self-improve/actions/runs/51890060817), seeds 38 to 40), v `13eb55c7`. **Every condition held.** 2 of 540 noes missed on each system and shell (r: 472), 41 of the 47 requests that r does, 95 of 99 yeses, 49 of 50 yeses to a skill, nothing changed in 7,569 cases not agreed to, none of 3,396 agreed ones refused. A plain yes took at most 13 ms more on Linux and Mac (40 allowed); the most on Windows was 214 ms (300 allowed), in a session with 400 messages.
+- **0.2.138 came out after that.** v is now this change on top of it (`08d34880`): two lines of `si.sh` and `try.sh` had to be joined by hand, both lists of names.
+- **Eighth trial** ([run](https://github.com/koenrohrer/self-improve/actions/runs/51894991954), seeds 41 to 43, r `881a7759`), of the commit that is counted: TRIAL8
 
 ## Not tested
 
