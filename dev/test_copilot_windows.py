@@ -129,7 +129,7 @@ def hooks(sh):
     tw.COUNT[P + "guard, cases of test_secret_guard"] = {"cases": n, "missed": miss, "false alarms": false}
     note_ = str(R / "a.md"); patch = lambda f, *l: "*** Begin Patch\n*** Update File: " + f + "\n@@\n" + "\n".join(l) + "\n*** End Patch\n"
     for name, want, d in (
-        ("a patch that adds a key", 2, call("apply_patch", {"input": patch(note_, " # T", "+" + KEY)}, proj)), ("a patch as plain text", 2, call("apply_patch", patch(note_, "+" + KEY), proj)),
+        ("a patch that adds a key", 2, call("apply_patch", {"input": patch(note_, " # T", "+" + KEY)}, proj)), ("a patch as plain text", 2, call("apply_patch", patch(note_, "+" + KEY), proj)), ("a patch with a blank before the file's line", 2, call("apply_patch", patch(note_, "+" + KEY).replace("*** Update", " *** Update"), proj)),
         ("a patch that takes a key out", 0, call("apply_patch", {"input": patch(note_, "-" + KEY, "+- it is in the vault")}, proj)), ("a patch elsewhere", 0, call("apply_patch", {"input": patch("src/.claude-x/a.md", "+" + KEY)}, proj)),
         ("a patch with a path from the home folder", 2, call("apply_patch", {"input": patch(r".claude\rules\a.md", "+" + KEY)}, home)), ("a path from inside .claude", 2, {**call("create", {"path": r"rules\a.md", "file_text": KEY}, C)}),
         ("a file that talks about patches", 2, call("create", {"path": note_, "file_text": "*** Begin Patch\n" + KEY}, proj)), ("a path that goes round", 2, call("create", {"path": str(C / "x/../rules/a.md"), "file_text": KEY}, proj)), ("a relative path that goes round", 2, call("create", {"path": r"..\rules\a.md", "file_text": KEY}, C / "x")),

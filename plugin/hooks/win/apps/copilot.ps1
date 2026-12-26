@@ -23,9 +23,9 @@ function ConvertFrom-App([string]$json) {
   $text = $script:Texts -join "`n"
   $tool = "$($x.toolName)$($x.tool_name)"
   if ($tool -match 'shell|bash|terminal') { return As-Claude 'PowerShell' ([string]$x.cwd) $text }
-  if ($tool -match 'patch') {      # the files it names, and the lines it adds
+  if ($tool -match 'patch') {      # the files it names, also behind a blank, which VS Code takes too, and the lines it adds
     $l = $text.Split([char]10)
-    $script:Paths += @($l | ForEach-Object { if ($_ -match '^\*\*\* (?:(?:Add|Update) File|Move to): (.*\S)') { $Matches[1] } })
+    $script:Paths += @($l | ForEach-Object { if ($_ -match '^\s*\*\*\* (?:(?:Add|Update) File|Move to): (.*\S)') { $Matches[1] } })
     $text = @($l | Where-Object { $_.StartsWith('+', [StringComparison]::Ordinal) } | ForEach-Object { $_.Substring(1) }) -join "`n"
   }
   $full = @($script:Paths | ForEach-Object { $_; try { [IO.Path]::GetFullPath([IO.Path]::Combine([string]$x.cwd, $_)) } catch { } }) -join ' '      # as it was given, and where it leads
