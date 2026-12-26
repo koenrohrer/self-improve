@@ -15,7 +15,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 ARMS = dict(zip("bv", (Path(x).resolve() for x in sys.argv[1:3]))); SEED = int(os.environ.get("SEED", "1")); NT = os.name == "nt"
 BASH = os.environ.get("TEST_BASH", r"C:\Program Files\Git\bin\bash.exe" if NT else "/bin/bash"); WORKERS = max(2, os.cpu_count() or 2)
-SERIES = int(os.environ.get("SERIES", "6" if NT else "12")); STEPS = int(os.environ.get("STEPS", "12")); PAIRS = int(os.environ.get("PAIRS", "16" if NT else "40"))
+SERIES = int(os.environ.get("SERIES", "6" if NT else "12")); STEPS = int(os.environ.get("STEPS", "14")); PAIRS = int(os.environ.get("PAIRS", "16" if NT else "40"))
 top = Path(tempfile.mkdtemp(prefix="uns ")).resolve(); wrong = []; HEAD = "<!-- managed by self-improve -->\n"
 SAY = re.compile(r"Say so in one sentence: sync is on, and the old line goes from the user's other computers too, but the new one stays on this one, because it (.*)\. Worded without that, it gets there\.\n")
 WHY = {"at": "has an @ in front of a path", "long": "is longer than 4,000 characters", "sign": "holds signs that cannot be seen", "key": "looks like it contains a secret, or could not be checked for one"}
@@ -66,17 +66,17 @@ def series(seed):
         return vo, said
     w.still("v", "note", "aa", "--ok", facts="S1 stands\nS2 stands\nS3 stands\n"); w.settle(); now_ = {x: x for x in w.lines("B")}
     for step in range(STEPS):
-        A, B = w.lines("A"), w.lines("B"); k = (.9, .9, .3)[step] if step < 3 else r.random();      # each series begins with a wording that is not shared, a plain one, and an undo of that
+        A, B = w.lines("A"), w.lines("B"); k = (.9, .9, .3, .45, .55)[step] if step < 5 else r.random();      # each series begins with a wording that is not shared, a plain one, an undo of that, a repo's own note and one with sync off
         have = sorted(A)
         if k < .15 or not have: out, said = both("note", r.choice(["aa", "bb"]), "--ok", facts=(lambda x: x[0])(w.word()) + "\n"); what = "add"
         elif k < .22: t, l = r.choice(have); out, said = both("note", t, "--ok", "--remove", l); what = "remove"
         elif k < .42: out, said = both("undo"); what = "undo"
         elif k < .50:      # a repo's own note, and one with sync switched off
-            x, kind = w.word(); w.still("v", "note", "repo", "--ok", facts=f"R{step} of the repo\n"); out, said = both("note", "repo", "--ok", "--replace", f"R{step} of the repo", facts=x + "\n")
+            x, kind = w.word(r.choice(["at", "long", "sign"])); w.still("v", "note", "repo", "--ok", facts=f"R{step} of the repo\n"); out, said = both("note", "repo", "--ok", "--replace", f"R{step} of the repo", facts=x + "\n")
             if said or "Saved: " not in out: bad.append(("5 repo", seed, out[-400:]))
             C["repo"] += kind != ""; continue
         elif k < .58:
-            t, l = r.choice(have); x, kind = w.word(); w.keep("on"); w.set("sync_folder", "off"); out, said = both("note", t, "--ok", "--replace", l, facts=x + "\n")
+            t, l = r.choice(have); x, kind = w.word(r.choice(["at", "long", "sign"])); w.keep("on"); w.set("sync_folder", "off"); out, said = both("note", t, "--ok", "--replace", l, facts=x + "\n")
             if said or "Saved: " not in out: bad.append(("5 off", seed, out[-400:]))
             C["off"] += kind != ""; w.back("on"); continue
         else:
@@ -88,7 +88,7 @@ def series(seed):
         pair = len(gone) == len(new) == 1; old, neu = (next(iter(gone)), next(iter(new))) if pair else (None, None); owed = owed or bool(said)
         for x, y in now_.items():
             if y in gone: now_[x] = neu if pair else None
-        if step > 2 and r.random() > .75: instep = False; C["not in step"] += 1; continue
+        if step > 4 and r.random() > .75: instep = False; C["not in step"] += 1; continue
         w.settle(); B2 = w.lines("B")
         if instep:
             lost = pair and old in B and old not in B2 and neu not in B2
