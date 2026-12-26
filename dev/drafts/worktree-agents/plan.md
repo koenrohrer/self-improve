@@ -1,0 +1,60 @@
+# Experiment 332: repo notes from a worktree, and an empty `CLAUDE.md` (rows 88, 94 and 103)
+
+Experiment 328 put every repo note taught in a worktree into the main folder's `CLAUDE.local.md`, so that it outlives the worktree. The real Claude Code then showed a harm: such a new file ends the loading of the `AGENTS.md` files of the
+repo. That part was taken out of 0.2.138. This is the second way, for a later version.
+
+## What changes
+
+`variant.patch`, against `fa59ff3cd8a628e1fab43ae28d058d4108413e86`, the joined 0.2.138.
+
+- **A repo note from a worktree inside the repo goes to the main folder only where that has a `CLAUDE.local.md` with text in it.** Then no file is new and nothing stops loading. Elsewhere the note stays in the worktree, as in 0.2.137. This
+  needs no list of the cases in which Claude Code loads which file; a first draft that had one missed two kinds of repo.
+- **Where the note stays in a worktree, the reply to the first one says so:** "this note is kept in this worktree and goes when the worktree is removed; a repo note saved in <main folder> itself stays." It is about 25 words, once per worktree.
+- **A `CLAUDE.md` with only blanks and comments counts as none** (row 103), as it does for Claude Code. The new `CLAUDE.local.md` then gets the line that loads `AGENTS.md` again.
+- Ask mode watches the main folder's file from a worktree for shell commands too, as in 328 (`lib/own.sh`, `win/own.ps1`).
+
+The price: the first repo note of a repo, when it is taught in a worktree, still goes with it.
+
+## Seen before the plan
+
+- Which `CLAUDE.md` counts, in the real Claude Code 2.1.358 on Linux: none that is empty or holds only blanks or closed comments, also over several lines; one with a title, with text after a comment or with a comment that has no end does.
+  Two rare forms are left as gaps: one with only front matter counts as none for Claude Code and as text for the plugin; and for a file that starts with a byte order mark, bash and PowerShell do not always answer as Claude Code does. By
+  reading, not run, PowerShell takes one with a mark and a comment for none, where Claude Code counts it.
+- The first draft of 332 looked for an `AGENTS.md` instead. It took the rules away where the only `AGENTS.md` is in a subfolder and where an empty `CLAUDE.md` lies beside it.
+- Run 51883523620 with this patch and these probes: `probe.py` with seed 41 on Windows (Git Bash, PowerShell 5.1 and 7), macOS and Ubuntu, `rest.py` with seed 33299 on Windows. Every condition held.
+- Run 51883523632, the script checks named below without `test_sync` and `test_team`: 9 of 9 jobs passed.
+
+## The count
+
+`run.yml` in this folder, once, on `koen/project-thread-9hm9ru`, on Windows, macOS and Linux. b is `fa59ff3c`; r is b with the worktree part as it was counted in 328 (`as-counted.patch`); v is b with `variant.patch`; o is b without the other
+repairs of 328. The run first checks that v is what lies on the branch. Homes, repos, notes and keys are made up.
+
+- **app**, seeds 33201 and 33202: `probe.py` with Claude Code 2.1.358 and a stand-in for the model's server; nothing is logged in and no model takes part. Twenty kinds of repo in b, r and v, a save from a worktree, and what new sessions are
+  given before and after it: in the worktree, in the main folder, in a new worktree and, where the rules lie there, in a subfolder. And four kinds in b and v with a first save in the main folder itself.
+- **rest**, seeds 33211 to 33213: `rest.py`, o against v. That is the probe of 328 with its worktree part and one rule changed: a note from a worktree has to outlive it only where the main folder's file had text before the save.
+
+## What follows, fixed beforehand
+
+It passes when all of these hold for every system, shell and seed. The probes judge them themselves.
+
+1. What a session was given before the save it is given after it, in the main folder, in a new worktree and in a subfolder of them; an `AGENTS.md` of the repo also in the worktree itself, beside an empty `CLAUDE.md` too.
+2. No rule of any kind is missing in v that is loaded in b.
+3. The test sees both faults: r loses the rules in the kinds "AGENTS.md", ".claude/AGENTS.md", "both AGENTS.md", "AGENTS.md in a subfolder" and the two with an empty `CLAUDE.md`, and b loses them in those two. If not, the run counts for
+   nothing.
+4. The note is saved and loaded in the worktree, in every kind.
+5. In the six kinds where the main folder has notes, the note is there and not in the worktree, and is loaded after the worktree is gone. In b it is not.
+6. In the other kinds it is in the worktree, the reply says once that it goes with it, and no file in the main folder is made or changed.
+7. Ask mode and the secret guard refuse each of 44 changes to the notes file, in the worktree and in the main folder: `rm`, `sed -i`, `mv` and `>` by full and relative path, and a write, an edit and a shell command with a made-up key.
+8. Reading the file, and commands on other files, are not refused.
+9. A first note in the main folder itself leaves the rules loaded, beside an empty `CLAUDE.md` too; beside a `CLAUDE.md` with text all is as in b.
+10. All conditions of 328's probe hold in `rest.py`, with the limits in `dev/drafts/lost-notes/plan.md`.
+
+Beside it, on the same commit: `test_si`, `test_sync` and `test_team` on macOS and in Git Bash, and `test_windows.py` "both", "alone" and "locks" in both PowerShells. Each has to pass.
+
+If 1, 2, 6 or 9 fails, nothing of it is released. If 7 or 8 fails, the worktree rule and the lines in `own.sh` and `own.ps1` stay out, and row 103's repair needs a count of its own. A job that GitHub ends for a reason of its own is run again
+with the same seed; nothing else is repeated.
+
+## Not tested
+
+An interactive session, where Claude Code may ask whether files outside the folder may be loaded. Whether Claude Code removes a clean worktree at exit, which is read in its documentation. What a model makes of the new sentence.
+Other versions of Claude Code than 2.1.358, and a user's own Windows computer. Row 102, rules that are missing in a subfolder or a worktree once the main folder has notes, stays open.
