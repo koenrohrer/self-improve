@@ -69,9 +69,9 @@ Nine changes and one small repair. Two of them close faults that could do harm w
 ### On Windows with Git Bash: no more waiting for five minutes
 - **What was wrong.** When the plugin stopped a program that took too long, such as one in a sync or in the update of the team's notes, it could wait about five minutes for a half-started one that was left. It was found in the trial of a new skill, which no longer runs on Windows.
 - **Now** the half-started program is found and ended, and nothing that the plugin did not start.
-- **The evidence.** Experiment 327, by script on GitHub's Windows machines: in trials of a skill that ran out of time 28 of 300 waited before and 0 of 300 now; in the sync and the team's notes 0 of 120 stops took over 30 seconds now, and the version before was not counted there. None of the programs beside it was ended in 400 stops.
+- **The evidence.** Experiment 327, by script on GitHub's Windows machines: in trials of a skill that ran out of time 28 of 300 waited before and 0 of 300 now; in a later look with old and new side by side 22 of 120 old stops were followed by the wait, and 0 of 120 new ones; in the sync and the team's notes 0 of 120 stops took over 30 seconds now, and the version before was not counted there. None of the programs beside it was ended in 400 stops.
 - **The price.** Stopping a job on Windows takes about 0.1 seconds longer, and about twice as long when very many programs are starting at the same time.
-- **Not explained.** On one of four busy machines 31 of 100 stops took over 30 seconds. It did not come back in a second look, where the longest took 10 seconds. Whether a real sync ever waited five minutes is not known.
+- **Not explained.** On one of four busy machines 31 of 100 stops took over 30 seconds. In two later looks 1 of 300 and 0 of 120 did. Whether a real sync ever waited five minutes is not known.
 
 ### Without Git Bash, ask mode sees commands that run inside the notes' folder
 - **What was wrong.** When the session's shell stood in `~/.claude`, `rm rules/gateway.md` went through in ask mode without your yes.

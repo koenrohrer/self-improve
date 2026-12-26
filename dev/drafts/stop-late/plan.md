@@ -81,14 +81,15 @@ The job with the gap had 13 of 40 over 30 seconds as well; up to 15 seconds of e
 
 **The looks at that afterwards:** the time goes into the stop itself, and it is the change and the load of the test together.
 - With the parts written down (run 51875797795, five machines, 300 stops) 1 stop took over 30 seconds, 28 of its 31 in `win_stop`. The wait after the stop was 0.0 seconds each time, so none was the wait of five minutes.
-- The old and the new stop in turn on the same machine (`look_load.py`, run 51878270992, two of three machines, 20 stops each; the third was still running when this was written). Seconds in PowerShell at the median, the rest is next to nothing:
+- The old and the new stop in turn on the same machine (`look_load.py`, run 51878270992, three machines, 20 stops each). Seconds in PowerShell at the median, the rest is next to nothing:
 
 | machine | nothing beside it, old | new | the crowd of the test beside it, old | new |
 |---|---|---|---|---|
 | 1 | 0.5 | 0.6 | 4.8 | 8.9 |
+| 2 | 0.5 | 0.6 | 4.3 | 7.0 |
 | 3 | 0.4 | 0.5 | 2.5 | 4.8 |
 
 So the change costs about 0.1 seconds on a quiet machine and about twice the time under that crowd, because it reads the list of programs again. The longest new stop took 10.3 seconds there. After the old stop the plugin waited
-five minutes in 10 of 80, after the new one in 0 of 80. The 31 of 100 did not come back in these looks, so why that one machine was slower still is not known.
+five minutes in 22 of 120, after the new one in 0 of 120. The 31 of 100 did not come back in these looks, so why that one machine was slower still is not known.
 
 The folder of row 85 stayed behind in 3 of 300 trials with the change and 6 of 300 with the join. This change was not made for that; 326 has the repair.
