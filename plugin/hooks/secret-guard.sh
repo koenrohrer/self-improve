@@ -445,9 +445,9 @@ SAID_NOT='(^|[^A-Za-z])(ids?|hash|commit|ticket|issue|reset|forgot|forgotten|cha
 said_password() { # said_password LINE: sets KIND when it tells a password in a plain way with no ":", "=" or "is" before the value (experiment 351):
   # "the password was changed to X", "the password reads X", "password [X]", "X is the password". Each is asked for only where its own letters stand
   local t=$1 re v a hit
-  case $t in *[EeDd][DdTt][[:blank:]][Tt][Oo][[:blank:]]*|*[Bb][Aa][Cc][Kk][[:blank:]][Tt][Oo][[:blank:]]*|*[[:blank:]][[:blank:]][Tt][Oo][[:blank:]]*|*[Rr][Ee][Aa][Dd][Ss][[:blank:]]*)
-    re="$SAID_P($SAID_W{0,8})[[:blank:]]+((changed|set|reset|updated|switched)([[:blank:]]+back)?[[:blank:]]+to|reads)[[:blank:]]+$Q*($NQ{6,})"
-    said "$t" "$re" 4 9 bare && return ;;
+  case $t in *[[:blank:]][Tt][Oo][[:blank:]]*|*[Rr][Ee][Aa][Dd][Ss][[:blank:]]*)
+    re="$SAID_P($SAID_W{0,8})[[:blank:]]+((changed|set|reset|updated|switched)([[:blank:]]+(back|again|today|yesterday|from([[:blank:]]+[A-Za-z0-9'-]+){1,3}),?)?[[:blank:]]+to|reads)[[:blank:]]+$Q*($NQ{6,})"
+    said "$t" "$re" 4 11 bare && return ;;
   esac
   case $t in *[\"\'\`*DdEe]\[*|*[\"\'\`*DdEeSs[:blank:]][[:blank:]]\[*) re="$SAID_P([[:blank:]]+is)?[[:blank:]]*\\[$Q*([^][[:space:]\"'\`*]{6,})$Q*\\]([^(]|\$)"; said "$t" "$re" 4 5 && return ;; esac
   case $t in *[[:blank:]][Ii][Ss][[:blank:]]*[Pp][Aa][Ss][Ss][WwPp]*|*[[:blank:]][Ww][Aa][Ss][[:blank:]]*[Pp][Aa][Ss][Ss][WwPp]*|*[[:blank:]][BbAa][EeSs][[:blank:]]*[Pp][Aa][Ss][Ss][WwPp]*|*[Tt]\'[Ss][[:blank:]]*[Pp][Aa][Ss][Ss][WwPp]*)
@@ -554,7 +554,7 @@ find_secret() { # find_secret <text>: sets KIND to the kind of secret found, or 
   # large file costs little. A very long line is looked at in pieces.
   local ln piece lines named near=$t pend="" alone=0 hit v KW='pass|pwd|secret|token|key|credential|auth|verifier|salt|nonce|seed|(^|[^a-z])pw'
   local ONLY="^[[:space:]]*(([-*>]+|•)[[:blank:]]+|[0-9]+[.)][[:blank:]]+)?$Q*($NQ{6,})$Q*([[:blank:]]+\\([^)]*\\))?[[:space:]]*\$"
-  local ALONE="^[[:space:]]*([-*>#]+[[:blank:]]+|•[[:blank:]]+|[0-9]+[.)][[:blank:]]+)?$Q*(([A-Za-z][A-Za-z0-9'-]*[[:blank:]]+){0,5})([Pp][Aa][Ss][Ss][Ww]([Oo][Rr])?[Dd]|[Pp][Aa][Ss][Ss][Pp][Hh][Rr][Aa][Ss][Ee])$Q*,?(([[:blank:]]+[(]?[A-Za-z][A-Za-z0-9'-]*[),]?|[[:blank:]]+[(][^()]*[)]|[[:blank:]]+-){0,6})$Q*[[:blank:]]*[-:]?$Q*[[:space:]]*\$"
+  local ALONE="^[[:space:]]*([-*>#]+[[:blank:]]+|•[[:blank:]]+|[0-9]+[.)][[:blank:]]+)?$Q*(([A-Za-z][A-Za-z0-9'-]*,?[[:blank:]]+(-[[:blank:]]+)?){0,5})([Pp][Aa][Ss][Ss][Ww]([Oo][Rr])?[Dd]|[Pp][Aa][Ss][Ss][Pp][Hh][Rr][Aa][Ss][Ee])$Q*,?(([[:blank:]]+[(]?[A-Za-z0-9][A-Za-z0-9'-]*[),]?|[[:blank:]]+[(][^()]*[)]|[[:blank:]]+-){0,6})$Q*[[:blank:]]*[-:]?$Q*[[:space:]]*\$"
   named=1; [ "$word" = 0 ] || { shopt -s nocasematch; case $t in *pass*|*pwd*|*secret*|*token*|*key*|*credential*|*auth*|*verifier*|*salt*|*nonce*|*seed*) named=0 ;; *pw*) [[ $t =~ $KW ]]; named=$? ;; esac; shopt -u nocasematch; }
   if [ "$named" = 0 ]; then
     near=""      # for the last two rules: only the lines that can hold a match: one with a name and the next one that is not blank, when a long value stands in one of them
@@ -577,7 +577,7 @@ find_secret() { # find_secret <text>: sets KIND to the kind of secret found, or 
       shopt -u nocasematch
       case $ln in *[Pp][Aa][Ss][Ss][WwPp]*)
         case $ln in *[0-9]*) said_password "$ln"; [ -z "$KIND" ] || return ;; esac
-        if [[ ${#ln} -lt 200 && $ln =~ $ALONE ]]; then v=${BASH_REMATCH[6]}; m=${BASH_REMATCH[2]}; shopt -s nocasematch; [[ $v =~ ^[[:blank:]]+(for|of|on|in|at|to)[[:blank:]] ]] && v=""; if [[ ! $v =~ $SAID_ELSE && ! $v =~ $SAID_MORE && ! $m =~ $SAID_NOT ]]; then alone=1; [[ $v =~ $SAID_FILL ]] || alone=2; fi; shopt -u nocasematch; fi ;;
+        if [[ ${#ln} -lt 200 && $ln =~ $ALONE ]]; then v=${BASH_REMATCH[7]}; m=${BASH_REMATCH[2]}; shopt -s nocasematch; [[ $v =~ ^[[:blank:]]+(for|of|on|in|at|to)[[:blank:]] ]] && v=""; if [[ ! $v =~ $SAID_ELSE && ! $v =~ $SAID_MORE && ! $m =~ $SAID_NOT ]]; then alone=1; [[ $v =~ $SAID_FILL ]] || alone=2; fi; shopt -u nocasematch; fi ;;
       esac
       while [ -n "$ln" ]; do
         piece=${ln:0:3000}

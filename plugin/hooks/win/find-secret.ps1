@@ -226,7 +226,7 @@ $RSaidNot = Rx '(^|[^A-Za-z])(ids?|hash|commit|ticket|issue|reset|forgot|forgott
 $RSaidPrep = Rx "$BL(for|of|on|in|at|from|to|under|behind|inside|below|near|you|we|that|which)$BL"
 $RSaidAsk = Rx 'passw|passphrase' -i
 $RSaid = @(      # what the line has to hold, the pattern, the group with the words, the group with the value, when a word with a number at its end counts: 'word', 'bare' (no other thing is named between) or never
-  @((Rx "(to|reads)$BL" -i), (Rx "$SP($SW{0,8})$BL+((changed|set|reset|updated|switched)($BL+back)?$BL+to|reads)$BL+$QU*$SV" -i), 4, 9, 'bare'),
+  @((Rx "(to|reads)$BL" -i), (Rx "$SP($SW{0,8})$BL+((changed|set|reset|updated|switched)($BL+(back|again|today|yesterday|from($BL+[A-Za-z0-9'-]+){1,3}),?)?$BL+to|reads)$BL+$QU*$SV" -i), 4, 11, 'bare'),
   @((Rx '\['), (Rx "$SP($BL+is)?$BL*\[$QU*([^\]\[ \t\n\r\f\v""'``*]{6,})$QU*\]([^(]|\z)" -i), 4, 5, ''),
   @((Rx "($BL(is|was|be|as)|t's)$BL" -i), (Rx "(^|[ \t\n\r\f\v""'``*(])$SV$QU*($BL+-)?$BL+(is|was|will$BL+be|as|that's|that$BL+is)$BL+((now|still|again|currently|also|just|always|actually)$BL+)?(the|our|my|a|your)($SW{0,3})$BL+(passw(or)?d|passphrase)($BL+(for|of|on|to|in|at|there|now|since|and|until|you|we|i|he|she|they|it|that|which|if|when|till|by|but|so|because|as|only|instead|too|here|from|with|after|again|today|this)([^A-Za-z]|\z)|[^A-Za-z0-9_ \t-]|$BL*\z)" -i), 8, 2, 'word'))
 function Find-Said([string]$line) {      # does the line tell a password?
@@ -244,12 +244,12 @@ function Find-Said([string]$line) {      # does the line tell a password?
   return ''
 }
 $RSaidOnly = Rx "^$WS*(([-*>]+|\u2022)$BL+|[0-9]+[.)]$BL+)?$QU*$SV$QU*($BL+\([^)]*\))?$WS*\z"
-$RSaidTitle = Rx "^$WS*([-*>#]+$BL+|\u2022$BL+|[0-9]+[.)]$BL+)?$QU*(([A-Za-z][A-Za-z0-9'-]*$BL+){0,5})(passw(or)?d|passphrase)$QU*,?(($BL+[(]?[A-Za-z][A-Za-z0-9'-]*[),]?|$BL+[(][^()]*[)]|$BL+-){0,6})$QU*$BL*[-:]?$QU*$WS*\z" -i
+$RSaidTitle = Rx "^$WS*([-*>#]+$BL+|\u2022$BL+|[0-9]+[.)]$BL+)?$QU*(([A-Za-z][A-Za-z0-9'-]*,?$BL+(-$BL+)?){0,5})(passw(or)?d|passphrase)$QU*,?(($BL+[(]?[A-Za-z0-9][A-Za-z0-9'-]*[),]?|$BL+[(][^()]*[)]|$BL+-){0,6})$QU*$BL*[-:]?$QU*$WS*\z" -i
 $RSaidFor = Rx "^$BL+(for|of|on|in|at|to)$BL" -i
 function Test-Title([string]$line) {      # 0, or when it is the name of a password and nothing else, so that the next line may hold it, 1; 2 when it names something behind the name
   if ($line.Length -ge 200) { return 0 }
   $x = $RSaidTitle.Match($line); if (-not $x.Success) { return 0 }
-  $a = $x.Groups[6].Value; if ($RSaidFor.IsMatch($a)) { $a = '' }
+  $a = $x.Groups[7].Value; if ($RSaidFor.IsMatch($a)) { $a = '' }
   if ($RSaidElse.IsMatch($a) -or $RSaidMore.IsMatch($a) -or $RSaidNot.IsMatch($x.Groups[2].Value)) { return 0 }
   if ($RSaidFill.IsMatch($a)) { return 1 } else { return 2 }
 }
