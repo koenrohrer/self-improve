@@ -1,4 +1,6 @@
-# Experiment 349: a password in round brackets with a blank, a quote or a word beside it
+# Experiment 349: A password in round brackets with a blank, a quote or a word beside it
+
+**Released in 0.2.139.** The plan was on `main` before the count, first written in `01e85799`, then in `dev/drafts/round-349/plan.md`. Its scripts and patches now lie in `E349-set/`, as they were; where they name a path, it is the old one.
 
 For row 68 of `dev/IMPROVEMENTS.md`, and for nothing else. The owner agreed to a small repair of rows 68 and 69 on 2026-12-26. **Row 69, harmless ids that are refused, was taken out before the count:** its repair let through keys made of hex signs that are stopped today (see "Known before the count"). It is a known limit now. Experiments 295 and 320 had them together with keys behind a path (row 64), which is a known limit now. 320 caught 95% of its forms in round brackets, but took up to 5.7 s for 200 KB of ordinary text. **If this one fails, row 68 becomes a known limit too.**
 

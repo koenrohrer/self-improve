@@ -1,4 +1,6 @@
-# Experiment 332: repo notes from a worktree, and an empty `CLAUDE.md` (rows 88, 94 and 103)
+# Experiment 332: Repo notes from a worktree, and an empty `CLAUDE.md`
+
+**Not released: condition 10 failed. The second try is experiment 344.** The plan was on `main` before the count, first written in `986c3de8`, then in `dev/drafts/worktree-agents/plan.md`. Its scripts and patches now lie in `E332-set/`, as they were; where they name a path, it is the old one.
 
 Experiment 328 put every repo note taught in a worktree into the main folder's `CLAUDE.local.md`, so that it outlives the worktree. The real Claude Code then showed a harm: such a new file ends the loading of the `AGENTS.md` files of the
 repo. That part was taken out of 0.2.138. This is the second way, for a later version.

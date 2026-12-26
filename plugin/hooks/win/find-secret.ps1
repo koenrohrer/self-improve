@@ -153,14 +153,17 @@ function Unwrap([string]$t) {      # the text, and under it once more each gener
   return $out.ToString()
 }
 
-$RRound = Rx '(?<=[:=]|[:=][ \t\n\r\f\v]|[ \t\n\r\f\v]is[ \t\n\r\f\v])\(([^ \t\n\r\f\v"''()]*[0-9][^ \t\n\r\f\v"''()]*)\)'
+$RRound = Rx '(?<=[:=][ \t\n\r\f\v]*|[ \t\n\r\f\v]is[ \t\n\r\f\v]+)\((?:[ \t\n\r\f\v]?\()*(?:([^ \t\n\r\f\v"''()]*[0-9][^ \t\n\r\f\v"''()]*)\)|[ \t\n\r\f\v]?["''`]?([^ \t\n\r\f\v"''`()]*[0-9][^ \t\n\r\f\v"''`()]*)(?=[ \t\n\r\f\v"''`])(?=[^()]*\)))'; $RHexOnly = Rx '^[0-9a-fA-F-]*\z'      # 1: the value fills the bracket; 2: quotes or words beside it
 $RRoundName = Rx 'pass|pwd|secret|token|key|credential|auth|verifier|salt|nonce|seed|(^|[^a-z])(pw|pat)' -i      # without the name of a secret before it no rule would look at the value
-function UnwrapRound([string]$t) {      # the same for a generated value in round brackets right behind ":", "=" or "is"; elsewhere they hold a remark or the arguments of a call
+function UnwrapRound([string]$t) {      # the same for a generated value in round brackets that opens a round bracket right behind ":", "=" or "is", also with quotes, a second bracket or words behind it; elsewhere they hold a remark or the arguments of a call
   $out = New-Object Text.StringBuilder $t
   foreach ($x in $RRound.Matches($t)) {
-    $v = $x.Groups[1].Value; $from = [Math]::Max(0, $x.Index - 200); $w = $t.Substring($from, $x.Index - $from)
+    $both = @($x.Groups[1].Value)      # a hex string is a value only when it stands alone: "(56e33f97 was the commit)". In ticks both are looked at, all of it and the word without them
+    if (-not $both[0]) { $both = @($x.Groups[2].Value) } elseif ($both[0].Contains('`')) { $both += ($both[0] -creplace '^`', '').Split([char]96)[0] }
+    $k = $both.Count - 1; if ($k -eq 1 -or -not $x.Groups[1].Success) { $both[$k] = $both[$k] -creplace '[,;:.]\z', ''; if ($RHexOnly.IsMatch($both[$k])) { $both[$k] = '' } }
+    $from = [Math]::Max(0, $x.Index - 200); $w = $t.Substring($from, $x.Index - $from)
     $k = $w.LastIndexOf([char]10); if ($k -gt 0 -and $w.Substring($k).Trim() -in '', 'is') { $k = $w.LastIndexOf([char]10, $k - 1) }; $w = $w.Substring($k + 1)      # its own line, and the one before when it opens the line: a name further up says nothing about the value
-    if ($RRoundName.IsMatch($w) -and (Test-Generated $v '>')) { [void]$out.Append("`n" + $w + $v) }
+    if ($RRoundName.IsMatch($w)) { foreach ($v in $both) { if ($v -match '[0-9]' -and (Test-Generated $v '>')) { [void]$out.Append("`n" + $w + $v) } } }
   }
   return $out.ToString()
 }
@@ -357,10 +360,17 @@ function ConvertTo-JsonText([string]$t) {      # TEXT as the inside of a JSON st
   $t = $t.Replace('\', '\\').Replace('"', '\"').Replace("`t", '\t') -creplace '[\x00-\x1f\x7f]', ' '
   return $t.Replace('<', '\u003c')
 }
+function Get-ConfFolders {      # the folders whose settings count: the one CLAUDE_CONFIG_DIR names once it has some, or else ~/.claude. As conf_dirs in ../secret-guard.sh
+  $c = $env:CLAUDE_CONFIG_DIR
+  if ($c) {
+    if ($c -notmatch '\A([/\\]|[a-z]:)') { $c = $(if ($env:CLAUDE_PROJECT_DIR) { $env:CLAUDE_PROJECT_DIR } else { (Get-Location).ProviderPath }) + "/$c" }
+    if ([IO.File]::Exists("$c/self-improve/settings.md")) { return $c }
+  }
+  foreach ($x in $env:HOME, $env:USERPROFILE) { if ($x) { "$x/.claude" } }
+}
 function Test-GuardOff {      # the user's switch in settings.md, read as Setting in si.ps1 reads it: the last line wins, and one behind a "#" is none
-  foreach ($h in $env:HOME, $env:USERPROFILE) {
-    if (-not $h) { continue }
-    $f = "$h/.claude/self-improve/settings.md"; $v = ''
+  foreach ($h in Get-ConfFolders) {
+    $f = "$h/self-improve/settings.md"; $v = ''
     try { if ([IO.File]::Exists($f)) { foreach ($l in [IO.File]::ReadAllLines($f)) { if ($l -cmatch "^$WS*-?$WS*secret_guard:$WS*(.*$NW)") { $v = $Matches[1] } } } } catch { $v = '' }      # cannot be read: the guard stays on
     if ($v -ceq 'off') { return $true }
   }

@@ -1,4 +1,6 @@
-# Experiment 358: edits from the notes page count only when the user sent them
+# Experiment 358: Edits from the notes page count only when the user sent them
+
+**Released in 0.2.139.** The plan was on `main` before the count, first written in `507d3507`, then in `dev/drafts/page-own/plan.md`. Its scripts and the patch are still in `dev/drafts/page-own/`, because a later experiment uses them.
 
 For row 67 of `dev/IMPROVEMENTS.md`, and for nothing else. The user edits notes on the notes page, copies the edits and pastes them into Claude Code; the prompt hook applies them at once, as the user's own answer. Today it does so for every message that carries the page's key, whoever sent it. The check was a part of experiments 299, 321 and 352 and held in all three; each failed on other parts. The owner was asked and chose on 2026-12-26: "Keep only the notes page check". **If this one fails, row 67 becomes a known limit.**
 

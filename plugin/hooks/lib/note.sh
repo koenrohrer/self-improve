@@ -23,7 +23,7 @@ note_off() {  # note_off SESSION DIR ASKED -> false, with the line for Claude pr
 lock_take() { ( set -C; : > "$SI/note.lock" ) 2>/dev/null; }      # bash creates the file itself, and only if nothing has that name
 lock_drop() { rm -f "$SI/note.lock" 2>/dev/null || rmdir "$SI/note.lock" 2>/dev/null; }      # a folder: the lock of 0.2.112 and before
 note_lock() {  # note_lock [TRIES]: the lock is a file, not a folder: the mkdir of Ubuntu 26.04 (uutils) can succeed for two at once; wait up to about 6 seconds (TRIES tenths of a second), and take over one that is older than a minute
-  local i=0 max="${1:-60}"
+  local i=0 max="${1:-60}" me="${BASHPID:-$(exec sh -c 'echo $PPID')}"      # macOS: its bash 3.2 has no BASHPID, and $$ is another process when the lock is taken in ( )
   mkdir -p "$SI" 2>/dev/null
   while ! lock_take; do
     i=$((i + 1))
@@ -33,10 +33,15 @@ note_lock() {  # note_lock [TRIES]: the lock is a file, not a folder: the mkdir 
     fi
     sleep 0.1 2>/dev/null || sleep 1
   done
-  NOTE_LOCKED=1
+  NOTE_LOCKED="$me"
   return 0
 }
-note_unlock() { [ "${NOTE_LOCKED:-0}" = 1 ] && lock_drop; NOTE_LOCKED=0; }
+note_unlock() {  # only the process that took the lock gives it back, and only once: when a signal comes, a child that is just starting runs its parent's trap too, and the lock may be the next program's by then
+  [ "${NOTE_LOCKED:-0}" != 0 ] || return 0
+  trap '' HUP INT TERM                                         # a signal waits meanwhile, so that no lock stays; no caller has a trap of its own on these three
+  [ "$NOTE_LOCKED" = "${BASHPID:-$(exec sh -c 'echo $PPID')}" ] && { NOTE_LOCKED=0; lock_drop; }
+  NOTE_LOCKED=0; trap - HUP INT TERM
+}
 fact_text() {  # fact_text LINE -> FT = the fact without its leading "- " and its closing "(2026-12, told by user)"
   FT="${1#- }"
   local re='^(.*'"$INK"')[[:space:]]*\(20[0-9][0-9]-[0-9][0-9], (told by user[^)]*|found by Claude[^)]*)\)[[:space:]]*$'
@@ -48,7 +53,7 @@ note_secret() {  # note_secret TEXT -> true when the secret guard would refuse i
   local g="$ROOT/hooks/secret-guard.sh" out
   [ -f "$g" ] || return 2
   jstr "$1"
-  out="$(printf '{"tool_name":"Write","tool_input":{"file_path":"%s/rules/note.md","content":%s}}' "$D" "$J" | bash "$g" --signed 2>/dev/null)"
+  out="$(printf '{"tool_name":"Write","tool_input":{"file_path":"/.claude/rules/note.md","content":%s}}' "$J" | bash "$g" --signed 2>/dev/null)"
   [ $? = 42 ] || return 2      # 42 is its sign that it got to its end; one that is empty or cut short ends with 0 and says nothing
   [[ $out == *'"deny"'* ]] || return 1
   KIND="a secret"
@@ -56,21 +61,63 @@ note_secret() {  # note_secret TEXT -> true when the secret guard would refuse i
   return 0
 }
 unproven() { note_secret "$1" || [ $? = 2 ]; }      # for what is only shown: a secret, or the guard did not answer
-agents_md() {  # agents_md DIR, before the first CLAUDE.local.md there: with one, Claude Code no longer loads AGENTS.md by itself. AG = the lines that load it again, ABOVE = one in a folder further up
-  local d="$1" s re='"instructionFiles"[[:space:]]*:[[:space:]]*"([^"]*)"'
-  AG=(); ABOVE=""
-  while :; do
-    for s in CLAUDE.md .claude/CLAUDE.md CLAUDE.local.md; do      # one of these: it was not loaded before either. ~/.claude/CLAUDE.md does not count
-      [ -f "$d/$s" ] && ! [ "$d/$s" -ef "$D/CLAUDE.md" ] && { AG=(); ABOVE=""; return 0; }
+has_text() {  # has_text FILE: more in it than front matter, blanks and <!-- comments -->? Claude Code passes over a CLAUDE.md without, as if it were not there. A file that cannot be read counts as one with text
+  local l in="" front=""      # front: 1 from a first line --- to the next ---, wherever in a line that stands
+  [ -r "$1" ] || return 0
+  while IFS= read -r l || [ -n "$l" ]; do
+    if [ -z "$front" ]; then front=0; [[ ${l#$'\xef\xbb\xbf'} =~ ^---[[:space:]]*$ ]] && { front=1; continue; }
+    elif [ "$front" = 1 ]; then [[ $l == *---* ]] || continue; l="${l#*---}"; front=0; fi
+    while :; do
+      if [ -n "$in" ]; then [[ $l == *'-->'* ]] || break; l="${l#*-->}"; in=""; fi
+      [[ $l == *[![:space:]]* ]] || break
+      l="${l#"${l%%[![:space:]]*}"}"; [[ $l == '<!--'* ]] || return 0
+      l="${l#<!--}"; in=1
     done
+  done < "$1"
+  [ -n "$in" ] || [ "$front" = 1 ]      # without an end, both are text
+}
+
+ends_agents() {  # ends_agents DIR D: does a file in folder D keep Claude Code from loading any AGENTS.md? The CLAUDE.md of the folder in use does not; nor, above DIR, that of ~/.claude when CLAUDE_CONFIG_DIR names another
+  local s
+  for s in CLAUDE.md .claude/CLAUDE.md CLAUDE.local.md; do
+    [ -f "$2/$s" ] && ! [ "$2/$s" -ef "$D/CLAUDE.md" ] && { [[ $2/ == "$1"/* ]] || ! [ "$2/$s" -ef "$H/.claude/CLAUDE.md" ]; } && has_text "$2/$s" && return 0
+  done
+  return 1
+}
+agents_md() {  # agents_md DIR, before the first CLAUDE.local.md there: with one, Claude Code no longer loads AGENTS.md by itself. AG = the lines that load it again, ABOVE = one in a folder further up, FAR = one that a session in a subfolder or in a worktree inside the repo loses. tree = the main folder, when DIR is a worktree: a session in one inside it passes over all from there up to it
+  local d="$1" s re='"instructionFiles"[[:space:]]*:[[:space:]]*"([^"]*)"'
+  AG=(); ABOVE=""; FAR=""
+  while :; do
+    ends_agents "$1" "$d" && { AG=(); ABOVE=""; break; }      # it was not loaded before either
     for s in AGENTS.md .claude/AGENTS.md; do
       [ -f "$d/$s" ] || continue
       if [ "$d" = "$1" ]; then AG+=("@$s"); else ABOVE="${ABOVE:-$d/$s}"; fi
     done
+    [ "$d" = "$1" ] && [ -n "$tree" ] && [[ $1 == "$tree"/* ]] && d="$tree"
     [[ $d == */* ]] && d="${d%/*}" || break
     [ -n "$d" ] || break
   done
-  [ -n "${AG[*]}$ABOVE" ] && [ -f "$D/settings.json" ] && [[ $(<"$D/settings.json") =~ $re ]] && [ "${BASH_REMATCH[1]}" != claude-md-or-agents-md ] && { AG=(); ABOVE=""; }      # the user chose which of the two files load
+  [ -n "${AG[*]}$ABOVE" ] || agents_far "$1"
+  [ -n "${AG[*]}$ABOVE$FAR" ] && [ -f "$D/settings.json" ] && [[ $(<"$D/settings.json") =~ $re ]] && [ "${BASH_REMATCH[1]}" != claude-md-or-agents-md ] && { AG=(); ABOVE=""; FAR=""; }      # the user chose which of the two files load
+  return 0
+}
+agents_far() {  # agents_far DIR: FAR, for a DIR whose own first notes file needs no line for AGENTS.md
+  local d f top="" n=0
+  while IFS= read -r -d '' f; do
+    [[ $f == */ ]] && { top="${f%/}"; continue; }      # from here on: the files of this worktree
+    d="${f%/*}"; d="${d%/.claude}"; [ -f "$f" ] && [ "$d" != "$1" ] || continue
+    while [ -n "$d" ]; do
+      ends_agents "$1" "$d" && continue 2
+      [ "$d" = "$top" ] && d="$1"
+      [ "$d" = "$1" ] && [ -n "$tree" ] && [[ $1 == "$tree"/* ]] && d="$tree"
+      [[ $d == */* ]] && d="${d%/*}" || break
+    done
+    n=$((n + 1)); FAR="${FAR:-$f}"
+  done < <(for d in "$1/" "$1"/.claude/worktrees/*/ "$1"/.worktrees/*/; do
+    [ "$d" = "$1/" ] || { [ -d "$d" ] && printf '%s\0' "$d"; } || continue
+    git -C "$d" ls-files -z -- AGENTS.md '*/AGENTS.md' 2>/dev/null | while IFS= read -r -d '' f; do printf '%s\0' "$d$f"; done
+  done)
+  [ "$n" -gt 1 ] && FAR+=" (and $((n - 1)) more)"
   return 0
 }
 note_target() {  # note_target TOPIC -> NT_FILE, NT_SHOWN (as told to the user), NT_NAME (file name): where the topic's notes live
@@ -80,9 +127,9 @@ note_target() {  # note_target TOPIC -> NT_FILE, NT_SHOWN (as told to the user),
     IFS= read -r first < "$NT_FILE" || true
     [[ $first == *"$MARK"* ]] || { name="$name-notes"; NT_FILE="$RULES/$name.md"; }   # the user's own file: leave it alone
   fi
-  NT_SHOWN="~/.claude/rules/$name.md"
+  NT_SHOWN="$SHOW/rules/$name.md"
   # a topic that is loaded only when needed
-  if [ ! -f "$NT_FILE" ] && [ -f "$COLD/$name.md" ]; then NT_FILE="$COLD/$name.md"; NT_SHOWN="~/.claude/self-improve/notes/$name.md"; fi
+  if [ ! -f "$NT_FILE" ] && [ -f "$COLD/$name.md" ]; then NT_FILE="$COLD/$name.md"; NT_SHOWN="$SHOW/self-improve/notes/$name.md"; fi
   NT_NAME="$name.md"
 }
 
@@ -264,8 +311,8 @@ mode_note() {
   if [ ! -f "$f" ] && [ "$shown" != CLAUDE.local.md ]; then
     note_head "$name"; cur=("${HEADING[@]}")
   fi
-  local AG=() ABOVE=""
-  if [ ! -e "$f" ] && [ "$shown" = CLAUDE.local.md ]; then agents_md "${f%/*}"; [ "${#AG[@]}" -gt 0 ] && cur=("${AG[@]}" ""); fi
+  local AG=() ABOVE="" FAR="" tree=""
+  if [ ! -e "$f" ] && [ "$shown" = CLAUDE.local.md ]; then main_root "${f%/*}"; [ "$R" = "${f%/*}" ] || tree="$R"; agents_md "${f%/*}"; [ "${#AG[@]}" -gt 0 ] && cur=("${AG[@]}" ""); fi
   W=("${cur[@]}"); HNEW=(); hist_load; HMAX=$((HMAX + 1)); RNEW=()
   [ -n "$topic" ] || with=""      # a repo's own notes are always loaded there
   for line in "${new[@]}"; do
@@ -301,17 +348,19 @@ mode_note() {
   # a topic that this save pushed out of the loaded notes: say where it is now, also in the Saved lines
   local mv
   for mv in "${MOVED_OUT[@]}"; do
-    if [ "$shown" = "~/.claude/rules/$mv.md" ]; then
-      for (( i = 0; i < ${#said[@]}; i++ )); do said[$i]="${said[$i]//-> ~\/.claude\/rules\/$mv.md/-> ~/.claude/self-improve/notes/$mv.md}"; done
-      shown="~/.claude/self-improve/notes/$mv.md"
+    if [ "$shown" = "$SHOW/rules/$mv.md" ]; then
+      for (( i = 0; i < ${#said[@]}; i++ )); do [[ ${said[$i]} != *"-> $SHOW/rules/$mv.md"* ]] || said[$i]="${said[$i]%"-> $SHOW/rules/$mv.md"*}-> $SHOW/self-improve/notes/$mv.md${said[$i]##*"-> $SHOW/rules/$mv.md"}"; done
+      shown="$SHOW/self-improve/notes/$mv.md"
     fi
   done
   for line in "${said[@]}"; do echo "$line"; done
-  [ "${#AG[@]}" -gt 0 ] && echo "Say so in half a sentence: CLAUDE.local.md is new, and with one Claude Code no longer loads this repo's AGENTS.md by itself. Its first line, ${AG[*]}, loads it as before."
-  [ -n "$ABOVE" ] && echo "Say so in one sentence: this repo now has a CLAUDE.local.md, and with one Claude Code no longer loads $ABOVE here. In /config, Project instructions: claude-md-and-agents-md loads both."
+  [ "${#AG[@]}" -gt 0 ] && echo "Say so in half a sentence: CLAUDE.local.md is new, and with one Claude Code no longer loads this repo's AGENTS.md by itself. Its first line, ${AG[*]}, loads it as before, but not in a session started in a subfolder or in a worktree inside the repo. In /config, Project instructions (instructionFiles): claude-md-and-agents-md loads it there too; that setting holds for all of the user's repos."
+  [ -n "$ABOVE" ] && echo "Say so in one sentence: this repo now has a CLAUDE.local.md, and with one Claude Code no longer loads $ABOVE here. In /config, Project instructions (instructionFiles): claude-md-and-agents-md loads both; that setting holds for all of the user's repos."
+  [ -n "$FAR" ] && echo "Say so in one sentence: this repo now has a CLAUDE.local.md, and with one Claude Code no longer loads $FAR in a session started there. In /config, Project instructions (instructionFiles): claude-md-and-agents-md loads both; that setting holds for all of the user's repos."
+  [ -n "$tree" ] && echo "Say so in one sentence: this note is kept in this worktree and goes when the worktree is removed; a repo note saved in $tree itself stays."
   [ -n "$otherwise" ] && echo "$otherwise"
   for mv in "${MOVED_OUT[@]}"; do
-    echo "Moved: $mv.md -> ~/.claude/self-improve/notes/$mv.md. The notes that load in every session passed $LAYER_BUDGET characters, so this topic is now read only when a task is about it. Say so in one line of your reply and give this place, not the old one: a \`Saved:\` line printed earlier for $mv.md shows the old place, so where your reply repeats such a line, write it with the new place. A line \`pin: $mv\` in the settings keeps a topic loaded."
+    echo "Moved: $mv.md -> $SHOW/self-improve/notes/$mv.md. The notes that load in every session passed $LAYER_BUDGET characters, so this topic is now read only when a task is about it. Say so in one line of your reply and give this place, not the old one: a \`Saved:\` line printed earlier for $mv.md shows the old place, so where your reply repeats such a line, write it with the new place. A line \`pin: $mv\` in the settings keeps a topic loaded."
   done
   [ "$n" -gt "$cap" ] && echo "Note for your reply: $shown now holds $n notes, over the cap of $cap. Say so in the Saved line and mention the notes check."
   # the other notes in the file, so that a line the new fact contradicts is seen now and not next month
