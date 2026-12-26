@@ -210,7 +210,7 @@ kept_away("nor through a link to a folder of it", lambda b: link(b.far / "l", b.
 kept_away("nor through a link to a folder that holds the home folder", lambda b: link(b.far / "l", b.root))
 if (Box().home / ".CLAUDE").exists(): kept_away("nor with other capitals", lambda b: b.home / ".CLAUDE/Plugins")
 kept_away("nor the folder ~/.claude really lies in, where it is a link", lambda b: ((b.root / "dots").mkdir(), b.c.rename(b.root / "dots/claude"), link(b.c, b.root / "dots/claude"), b.root / "dots")[-1])
-kept_away("nor in the folder CLAUDE_CONFIG_DIR names", lambda b: ((b.root / "conf/x").mkdir(parents=True), b.root / "conf/x")[-1], env={"CLAUDE_CONFIG_DIR": "conf"})
+kept_away("nor in the folder CLAUDE_CONFIG_DIR names", lambda b: ((b.root / "conf/x").mkdir(parents=True), shutil.copytree(b.c / "self-improve", b.root / "conf/self-improve"), b.root / "conf/x")[-1], env={"CLAUDE_CONFIG_DIR": "conf"})
 kept_away("nor in a worktree whose git folder is ~/.claude/.git", lambda b: (git(b.c, "init", "-q"), git(b.c, "add", "private.md"), git(b.c, "commit", "-qm", "x"), git(b.c, "worktree", "add", "-q", str(b.root / "tree")), b.root / "tree")[-1])
 kept_away("a project in the home folder is copied as before", lambda b: Path(shutil.copytree(b.proj, b.home / "work")), away=False)
 kept_away("so is one with a link of its own to ~/.claude", lambda b: (link(b.proj / ".claude", b.c), b.proj)[-1], away=False)

@@ -83,12 +83,15 @@ function Try-Rows([string]$text) {      # a command -> its pipelines one by one;
   }
   $all.ok = $all.rows.Count -gt 0; return $all
 }
+function Try-Place($text, [string]$to, $was) {      # in these lines the skill's own folder as Claude Code has it, when CLAUDE_CONFIG_DIR names another one than ~/.claude. As try_place in ../lib/try.sh
+  foreach ($l in $text) { if ($CONF_OLD) { foreach ($w in $was) { $l = [regex]::Replace($l, [regex]::Escape($w).Replace('/', '[\\/]'), $to.Replace('$', '$$'), 'IgnoreCase') } }; $l }
+}
 function Try-Mask([string]$c) { return Try-Own ([regex]::Replace($c, '<[a-z][A-Za-z0-9 _-]*>', $TRY_IN)) $TRY_OWN }
 
 # ---------- what this session has run ----------
 function Try-Record([string]$sid) {      # the pipelines that this session has run and that worked; $null when there is no record
-  if (-not $sid -or -not [IO.Directory]::Exists("$H/.claude/projects")) { return $null }
-  $f = @([IO.Directory]::GetDirectories("$H/.claude/projects") | ForEach-Object { "$_/$sid.jsonl" } | Where-Object { [IO.File]::Exists($_) })[0]
+  if (-not $sid -or -not [IO.Directory]::Exists("$CONF/projects")) { return $null }
+  $f = @([IO.Directory]::GetDirectories("$CONF/projects") | ForEach-Object { "$_/$sid.jsonl" } | Where-Object { [IO.File]::Exists($_) })[0]
   if (-not $f) { return $null }
   $good = @{}; $ran = New-Object Collections.ArrayList; $calls = @()
   foreach ($l in (Lines $f)) {
@@ -467,7 +470,7 @@ function Try-Sum([string]$dir) {      # one sum for every file of the draft and 
   return [BitConverter]::ToString($sha.ComputeHash($UTF8.GetBytes($t))).Replace('-', '')
 }
 function Try-Keep([string]$draft, $notes) {      # the draft becomes the skill, with a line for each step that was not tried
-  $n = Read-Note "$draft/SKILL.md"; $end = @(); if ($notes.Count) { $end = @('', 'Not tried when this skill was made:') + @($notes | ForEach-Object { "- $_" }) }
+  $n = Read-Note "$draft/SKILL.md"; $n.lines = @(Try-Place $n.lines "$CONF_SHOWN/skills/$($TRY.name)/" @("~/.claude/skills/$($TRY.name)/")); $end = @(); if ($notes.Count) { $end = @('', 'Not tried when this skill was made:') + @($notes | ForEach-Object { "- $_" }) }
   foreach ($f in @(Get-ChildItem -LiteralPath $draft -Recurse -File -Force) + '') {      # every file that goes with it, and the text as it will be
     if ($f) { $what = $f.FullName.Substring($draft.Length + 1); $t = [IO.File]::ReadAllText($f.FullName) } else { $what = 'the skill'; $t = ($n.lines + $end) -join "`n" }
     if ($t.Length -gt 200000 -or $t.Contains([string][char]0)) { return "Not saved: $what is too large, or no plain text, so it cannot be checked for secrets." }
@@ -475,10 +478,10 @@ function Try-Keep([string]$draft, $notes) {      # the draft becomes the skill, 
     if ($kind -ceq '?') { return 'Not saved: the check for secrets did not answer, and nothing is saved unchecked. Tell the user in one line; /self-improve:doctor finds the cause.' }
     if ($kind) { return "Not saved: $what looks like it contains $kind. Name where the value lives instead." }
   }
-  Write-Note "$draft/SKILL.md" ($n.lines + $end) $n; [void][IO.Directory]::CreateDirectory("$H/.claude/skills")
-  When-Free { [IO.Directory]::Move($draft, "$H/.claude/skills/$($TRY.name)") }
+  Write-Note "$draft/SKILL.md" ($n.lines + $end) $n; [void][IO.Directory]::CreateDirectory("$CONF/skills")
+  When-Free { [IO.Directory]::Move($draft, "$CONF/skills/$($TRY.name)") }
   if ([IO.File]::Exists($TRY.state)) { [IO.File]::Delete($TRY.state) }; $last = @($notes)[-1]; Add-Log "- $TODAY new skill $($TRY.name): $(if ($last -cmatch '\A(none|the rest) of its steps: ') { "not tried: $last" } else { "tried in a copy, $($notes.Count) commands not tried" })"
-  "Saved: new skill $($TRY.name) -> ~/.claude/skills/$($TRY.name)/SKILL.md"
+  "Saved: new skill $($TRY.name) -> $CONF_SHOWN/skills/$($TRY.name)/SKILL.md"
   foreach ($x in $notes) { "Not tried: $x" }
   if ($notes.Count) { 'Tell the user in one line which steps were not tried.' }
 }
@@ -491,11 +494,11 @@ function Invoke-Try {      # try-skill NAME [--with input=value]... [--next] [--
   if ($env:CLAUDE_CODE_SESSION_ID) { $sid = Clean-Id $env:CLAUDE_CODE_SESSION_ID }
   if ($name -cnotmatch '\A[a-z0-9][a-z0-9-]*\z') { return "Not tried: a skill's name has small letters, digits and hyphens only." }
   $TRY.name = $name; $draft = "$SI/drafts/$name"; $TRY.state = "$SI/drafts/.$name.try"; $here = $PWD.ProviderPath.Replace('\', '/').TrimEnd('/')
-  if (-not [IO.File]::Exists("$draft/SKILL.md")) { return "Not tried: write the draft to ~/.claude/self-improve/drafts/$name/SKILL.md first." }
-  if (Test-Path -LiteralPath "$H/.claude/skills/$name") { return "Not tried: there is a skill $name already. Fix that one, or choose another name." }
+  if (-not [IO.File]::Exists("$draft/SKILL.md")) { return "Not tried: write the draft to $CONF_SHOWN/self-improve/drafts/$name/SKILL.md first." }
+  if (Test-Path -LiteralPath "$CONF/skills/$name") { return "Not tried: there is a skill $name already. Fix that one, or choose another name." }
   $off = Test-Off $sid $here; if ($off -and -not $asked) { return "Not saved: $($off[0]). If the user asked in so many words for this one thing to be remembered, run the command again with --asked." }
   if (@(Get-ChildItem -LiteralPath $draft -Recurse -Force | Where-Object { $_.LinkType -cin 'Junction', 'SymbolicLink' }).Count) { return 'Not tried: the draft has a link in it. Put the file itself there.' }
-  $draft = (Get-Item -LiteralPath $draft -Force).FullName; $sum = Try-Sum $draft; $lines = (Read-Note "$draft/SKILL.md").lines; $d = Try-Steps $lines; $old = $null
+  $draft = (Get-Item -LiteralPath $draft -Force).FullName; $sum = Try-Sum $draft; $lines = @(Try-Place (Read-Note "$draft/SKILL.md").lines "~/.claude/skills/$name/" @("$CONF_SHOWN/skills/$name/", "$CONF/skills/$name/")); $d = Try-Steps $lines; $old = $null
   if ([IO.File]::Exists($TRY.state)) { try { $old = [IO.File]::ReadAllText($TRY.state) | ConvertFrom-Json } catch { } }
   if ($okd -and $old -and $old.at -ceq 'done' -and $old.sum -ceq $sum) {
     return Try-Keep $draft @($old.notes | Where-Object { $_ })      # tried before, and agreed to
@@ -552,7 +555,7 @@ function Invoke-Try {      # try-skill NAME [--with input=value]... [--next] [--
           $miss = Try-Known $all $ran; if ($miss) { $miss = Try-Known (Try-Rows (Try-Mask $k)) $ran }      # as the session ran it, value and all, or with another value
           if ($miss) {
             $first = ($miss -split '\s')[0]; $was = @($ran.rows | Where-Object { $_.text.Length -lt 200 -and $_.text.StartsWith($first, [StringComparison]::OrdinalIgnoreCase) } | ForEach-Object { $_.text })[-1]
-            $miss = $miss.Replace($TRY_IN, '<...>').Replace($TRY_OWN, "~/.claude/skills/$name/"); if ($was) { $was = "What worked was `"$was`". " }      # put together first: PowerShell cannot read quotes inside quotes inside quotes
+            $miss = $miss.Replace($TRY_IN, '<...>').Replace($TRY_OWN, "$CONF_SHOWN/skills/$name/"); if ($was) { $was = "What worked was `"$was`". " }      # put together first: PowerShell cannot read quotes inside quotes inside quotes
             $bad = "step $($n + 1) is not what worked: in this session `"$miss`" was not run, or it failed, so it was not tried. ${was}Write the command as it worked"; break
           }
         }

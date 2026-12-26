@@ -11,11 +11,25 @@ $rest = @($args | Select-Object -Skip 1 | ForEach-Object { [string]$_ })
 
 $H = if ($env:USERPROFILE) { $env:USERPROFILE } else { $env:HOME }
 if (-not $H) { 'self-improve: no home folder found (HOME and USERPROFILE are both empty)'; exit 1 }
-$H = $H.Replace('\', '/'); $SI = "$H/.claude/self-improve"; $RULES = "$H/.claude/rules"; $COLD = "$SI/notes"; $SETTINGS = "$SI/settings.md"; $LOG = "$SI/log.md"; $HIST = "$SI/history.md"
+$H = $H.Replace('\', '/'); $CONF = "$H/.claude"; $CONF_SHOWN = '~/.claude'; $CONF_OLD = ''
+if ($env:CLAUDE_CONFIG_DIR) {      # the folder Claude Code uses in place of ~/.claude: it loads notes and skills from that one alone. As in ../si.sh
+  $CONF_OLD = $CONF; $CONF = $env:CLAUDE_CONFIG_DIR.Replace('\', '/')
+  if ($CONF -notmatch '\A(/|[a-z]:/)') {      # not a full path: from the folder Claude Code was started in, which is the project or lies above the one a command runs in
+    $from = $(if ($env:CLAUDE_PROJECT_DIR) { $env:CLAUDE_PROJECT_DIR } else { (Get-Location).ProviderPath }).Replace('\', '/').TrimEnd('/'); $up = $from; $CONF = $CONF -replace '\A\./', ''
+    while (-not [IO.Directory]::Exists("$up/$CONF") -and $up.Contains('/')) { $up = $up.Substring(0, $up.LastIndexOf('/')) }
+    $CONF = $(if ([IO.Directory]::Exists("$up/$CONF")) { $up } else { $from }) + "/$CONF"
+  }
+  $CONF = $CONF.TrimEnd('/')
+  if ($CONF -eq $CONF_OLD) { $CONF = $CONF_OLD; $CONF_OLD = '' } elseif ($CONF.StartsWith("$H/", [StringComparison]::OrdinalIgnoreCase)) { $CONF_SHOWN = '~' + $CONF.Substring($H.Length) } else { $CONF_SHOWN = $CONF }
+}
+$SI = "$CONF/self-improve"; $RULES = "$CONF/rules"; $COLD = "$SI/notes"; $SETTINGS = "$SI/settings.md"; $LOG = "$SI/log.md"; $HIST = "$SI/history.md"
 $ROOT = [IO.Path]::GetFullPath("$PSScriptRoot/../..").Replace('\', '/'); $MARK = 'managed by self-improve'
 $TODAY = if ($env:SELF_IMPROVE_TODAY) { $env:SELF_IMPROVE_TODAY } else { [DateTime]::Now.ToString('yyyy-MM-dd', [Globalization.CultureInfo]::InvariantCulture) }
 $UTF8 = New-Object Text.UTF8Encoding($false, $true)      # no byte-order mark, and an error where a file is not UTF-8
 $BLANKS = " `t`n`r`f`v".ToCharArray()
+if ($CONF_OLD -and -not [IO.File]::Exists($SETTINGS) -and [IO.File]::Exists("$CONF_OLD/self-improve/settings.md")) {      # the user's choices (ask mode, no_save) hold in the new folder too
+  try { [void][IO.Directory]::CreateDirectory($SI); [IO.File]::Copy("$CONF_OLD/self-improve/settings.md", $SETTINGS) } catch { if (-not [IO.File]::Exists($SETTINGS)) { throw } }      # another hook was first
+}
 
 # ---------- files ----------
 function When-Free([scriptblock]$do) {      # Windows may have a file in use for a moment, or it is gone for an instant while another session replaces it: wait for up to about 2 seconds, then say so
@@ -97,8 +111,8 @@ function Test-Managed([string]$f) { $l = @(Lines $f); return $l.Count -gt 0 -and
 function Target([string]$topic) {      # where the topic's notes live
   $f = "$RULES/$topic.md"
   if ([IO.File]::Exists($f) -and -not (Test-Managed $f)) { $topic = "$topic-notes"; $f = "$RULES/$topic.md" }      # the user's own file: leave it alone
-  $shown = "~/.claude/rules/$topic.md"
-  if (-not [IO.File]::Exists($f) -and [IO.File]::Exists("$COLD/$topic.md")) { $f = "$COLD/$topic.md"; $shown = "~/.claude/self-improve/notes/$topic.md" }
+  $shown = "$CONF_SHOWN/rules/$topic.md"
+  if (-not [IO.File]::Exists($f) -and [IO.File]::Exists("$COLD/$topic.md")) { $f = "$COLD/$topic.md"; $shown = "$CONF_SHOWN/self-improve/notes/$topic.md" }
   return @{ file = $f; shown = $shown; name = "$topic.md"; repo = $false }
 }
 function Where-Is([string]$where) { if ($where.EndsWith('/CLAUDE.local.md', [StringComparison]::Ordinal)) { return @{ file = $where; shown = 'CLAUDE.local.md'; name = 'CLAUDE.local.md'; repo = $true } }; return Target ($where -creplace '[^a-z0-9-]', '-') }      # the history names it: never a path of another kind
@@ -167,13 +181,13 @@ function Get-RepoFile([string]$dir) {      # the CLAUDE.local.md of this repo, w
 
 function Has-Text([string]$f) { return [regex]::Replace([IO.File]::ReadAllText($f), '(?s)\A\s*(<!--.*?-->\s*)+', '') -match '\S' }      # more than blanks and comments (has_text in lib/note.sh)
 function Get-AgentsMd([string]$dir) {      # before the first CLAUDE.local.md in DIR: with one, Claude Code no longer loads AGENTS.md by itself (agents_md in lib/note.sh). The lines that load it again, and one in a folder further up
-  $ag = @(); $above = ''; $mine = Norm (Real "$H/.claude/CLAUDE.md"); $d = $dir
+  $ag = @(); $above = ''; $mine = Norm (Real "$CONF/CLAUDE.md"); $d = $dir
   while ($d) {
     foreach ($s in 'CLAUDE.md', '.claude/CLAUDE.md', 'CLAUDE.local.md') { if ([IO.File]::Exists("$d/$s") -and (Norm (Real "$d/$s")) -cne $mine -and $(try { Has-Text "$d/$s" } catch { $true })) { return @{ lines = @(); above = '' } } }      # one of these: it was not loaded before either
     foreach ($s in 'AGENTS.md', '.claude/AGENTS.md') { if ([IO.File]::Exists("$d/$s")) { if ($d -ceq $dir) { $ag += "@$s" } elseif (-not $above) { $above = "$d/$s" } } }
     $k = $d.LastIndexOf('/'); $d = if ($k -gt 0) { $d.Substring(0, $k) }
   }
-  if (($ag.Count -or $above) -and [IO.File]::Exists("$H/.claude/settings.json") -and [IO.File]::ReadAllText("$H/.claude/settings.json") -cmatch '"instructionFiles"\s*:\s*"([^"]*)"' -and $Matches[1] -cne 'claude-md-or-agents-md') { return @{ lines = @(); above = '' } }      # the user chose which of the two files load
+  if (($ag.Count -or $above) -and [IO.File]::Exists("$CONF/settings.json") -and [IO.File]::ReadAllText("$CONF/settings.json") -cmatch '"instructionFiles"\s*:\s*"([^"]*)"' -and $Matches[1] -cne 'claude-md-or-agents-md') { return @{ lines = @(); above = '' } }      # the user chose which of the two files load
   return @{ lines = $ag; above = $above }
 }
 
@@ -460,7 +474,14 @@ function Get-Welcome([string]$here) {      # on the first session: the settings 
   [IO.File]::WriteAllText($SETTINGS, "mode: ask`ncap: 30`npage_refresh: on`nsecret_guard: on`n")
   return "self-improve: this is the first session since the plugin was installed. Do what the user asks as usual. Then end your first reply with the welcome below, word for word, once. Do not show it again in later replies.`n`n" +
     (Shared 'W1') + "`n$here`n" + (Shared 'W2') + "`n" + (Shared 'W3') +
-    "`n`nThe setting is already ``mode: ask`` in ~/.claude/self-improve/settings.md, " + (Shared 'WELCOME_ASK') + " " + (Shared 'WELCOME_ANSWER')
+    "`n`nThe setting is already ``mode: ask`` in $CONF_SHOWN/self-improve/settings.md, " + (Shared 'WELCOME_ASK') + " " + (Shared 'WELCOME_ANSWER')
+}
+function Old-Notes {      # notes in ~/.claude although Claude Code uses another folder: said once. ../lib/old-notes.sh copies them, here the note command does
+  if ([IO.File]::Exists("$SI/old-notes.txt")) { return '' }
+  $f = @(foreach ($d in "$CONF_OLD/rules", "$CONF_OLD/self-improve/notes") { if ([IO.Directory]::Exists($d)) { [IO.Directory]::GetFiles($d, '*.md') | Where-Object { (Test-Managed $_) -and @(Lines $_ | Where-Object { $_ -cmatch '\A- .*(told by user|found by Claude)' }).Count } } })
+  if (-not $f.Count) { return '' }
+  [void][IO.Directory]::CreateDirectory($SI); [IO.File]::WriteAllText("$SI/old-notes.txt", "asked $TODAY`n")
+  return "`nself-improve: $($f.Count) files with notes lie in $CONF_OLD, which Claude Code does not load while CLAUDE_CONFIG_DIR is set. Up to version 0.2.138 the plugin saved there by mistake; they may also belong to the user's other setup, without that variable. End your first reply in this session with one or two lines that say so and ask whether to copy them to $CONF_SHOWN. Copy nothing before the user says yes. Then read these files and save each note with the note command under the same topic, a line found by Claude with --found and its check; never change or delete the originals: $($f -join ', ')"
 }
 function Invoke-SessionStart {
   Read-Hook; if ($script:HOOK.Contains('"agent_id"')) { return }
@@ -475,6 +496,7 @@ Only note, history, undo, pause, resume, track, checked and try-skill are there 
   if ([IO.Directory]::Exists("$SI/fails")) { foreach ($f in [IO.Directory]::GetFiles("$SI/fails")) { if (([DateTime]::UtcNow - [IO.File]::GetLastWriteTimeUtc($f)).TotalDays -ge 8) { try { [IO.File]::Delete($f) } catch { } } } }      # marks of old sessions, as the bash script does
   $w = Get-Welcome 'This computer has no Git Bash: saving, undo and the check for secrets work, the weekly digest and some other parts need Git for Windows.'
   if ($w) { $text += "`n`n$w" }
+  if ($CONF_OLD) { $text += "`nself-improve: CLAUDE_CONFIG_DIR is set, so Claude Code's folder here is $CONF. Wherever this plugin's rules, skills or reminders say ~/.claude or %USERPROFILE%\.claude, use $CONF instead." + (Old-Notes) }
   Say $text; Start-Track
 }
 function Came-Up([string]$m) {      # for the track record: which words of loaded topics the request M has. Which topics that makes is worked out when the turn ends (Topics-Of in track.ps1), so that nobody waits for it; the pattern in track.look is made there too
