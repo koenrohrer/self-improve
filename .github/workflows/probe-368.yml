@@ -2,14 +2,25 @@ name: probe-368
 on: {push: {branches: [koen/project-thread-qh8xsb], paths: ['.github/workflows/probe-368.yml', 'dev/drafts/copilot-368/**']}}
 permissions: {contents: read}
 jobs:
-  look:
+  hooks:
+    strategy: {fail-fast: false, matrix: {sh: ["5.1", "7"]}}
+    runs-on: windows-2025
+    timeout-minutes: 20
+    env: {PYTHONUTF8: "1"}
+    steps:
+      - uses: actions/checkout@v5
+      - {shell: cmd, run: "python dev\\drafts\\copilot-368\\probe.py ${{ matrix.sh }}"}
+  app:
+    strategy: {fail-fast: false, matrix: {ids: ["fixture", "gpt-5-codex,gpt-5.5", "codex-mini-latest,gpt-5.3-codex", "claude-opus-5,gpt-4.1"]}}
     runs-on: windows-2025
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v5
       - shell: pwsh
         run: |
+          npm install --no-save --no-audit --no-fund ws@8 | Out-Host
           Invoke-WebRequest 'https://update.code.visualstudio.com/latest/win32-x64-archive/stable' -OutFile "$env:RUNNER_TEMP\code.zip"
           Expand-Archive "$env:RUNNER_TEMP\code.zip" C:\vscode
-          node dev/drafts/copilot-368/look.mjs C:\vscode '"local_shell"' 'local_shell' '*** Update File' 'preToolUse hook' '^(?:' '.claude/rules' 'CLAUDE.local.md' 'str_replace_editor' 'write_powershell' > look.txt
-          Get-Content look.txt -TotalCount 9000
+      - shell: cmd
+        env: {IDS: "${{ matrix.ids }}"}
+        run: node dev\drafts\copilot-368\app.cjs C:\vscode plugin
