@@ -1,0 +1,17 @@
+name: probe-368
+on: {push: {branches: [koen/project-thread-qh8xsb], paths: ['.github/workflows/probe-368.yml', 'dev/drafts/copilot-368/**']}}
+permissions: {contents: read}
+jobs:
+  look:
+    runs-on: windows-2025
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - shell: pwsh
+        run: |
+          Invoke-WebRequest 'https://update.code.visualstudio.com/latest/win32-x64-archive/stable' -OutFile "$env:RUNNER_TEMP\code.zip"
+          Expand-Archive "$env:RUNNER_TEMP\code.zip" C:\vscode
+          node dev/drafts/copilot-368/look.mjs C:\vscode '"local_shell"' 'local_shell' '*** Update File' 'preToolUse hook' '^(?:' '.claude/rules' 'CLAUDE.local.md' 'str_replace_editor' 'write_powershell' > look.txt
+          Get-Item look.txt | Select-Object Length
+      - uses: actions/upload-artifact@v4
+        with: {name: look, path: look.txt}
