@@ -36,8 +36,8 @@ note_lock() {  # note_lock [TRIES]: the lock is a file, not a folder: the mkdir 
   NOTE_LOCKED=1
   return 0
 }
-note_unlock() {  # a signal has to wait while the lock is given back: between the file and the mark below, a trap that calls this again would take away the lock of the next program
-  [ "${NOTE_LOCKED:-0}" = 1 ] && { trap '' HUP INT TERM; lock_drop; NOTE_LOCKED=0; trap - HUP INT TERM; }      # no caller has a trap of its own on these three
+note_unlock() {  # the mark goes before the file: bash can be ended at any point here and then calls this again from a trap, and the lock may be the next program's by then. A signal waits meanwhile, so that no lock stays
+  [ "${NOTE_LOCKED:-0}" = 1 ] && { trap '' HUP INT TERM; NOTE_LOCKED=0; lock_drop; trap - HUP INT TERM; }      # no caller has a trap of its own on these three
   NOTE_LOCKED=0
 }
 fact_text() {  # fact_text LINE -> FT = the fact without its leading "- " and its closing "(2026-12, told by user)"
