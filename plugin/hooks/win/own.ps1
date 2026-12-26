@@ -304,7 +304,7 @@ function Own-Edit([string]$json) {      # the reason to refuse the call in the h
   if ($json.Length -gt 500000) { return $late }
   $at = { param($t, $k) [regex]::Match($t, "`"$k`"$O_S*:$O_S*$O_STR", 'Singleline').Groups[1].Value }
   $q = $false; $record = 'not run. Ask mode is on, and this would change or remove the record of this session, where the answers of the user are read. Reading it is allowed.'
-  $sid = Clean-Id (& $at $json 'session_id'); $tool = & $at $json 'tool_name'; $shell = $tool -cin 'Bash', 'PowerShell'; $talk = $null
+  $into = $null; $sid = Clean-Id (& $at $json 'session_id'); $tool = & $at $json 'tool_name'; $shell = $tool -cin 'Bash', 'PowerShell'; $talk = $null
   # edits made on the notes page count as the user's answer: a session does not write them itself, nor look up the page's key
   if ((& $at $json $(if ($shell) { 'command' } else { 'file_path' })) -match 'page-edits\.md|page\.key') { return 'not run. Ask mode is on, and edits from the notes page come from the user alone: they copy them there and paste them. For edits that wait, run "si.sh page-edit".' }
   $what = & $at $json $(if ($shell) { 'command' } else { 'file_path' })      # nor does it write down itself that the user said yes: the prompt hook does (Ok-Given)
@@ -334,7 +334,7 @@ function Own-Edit([string]$json) {      # the reason to refuse the call in the h
     if ($shell) {
       if (Own-Late) { return $late }
       $d = if ($f.StartsWith("$RULES/", [StringComparison]::Ordinal)) { if ($CONF_OLD) { 'rules' } else { '.claude/rules' } } elseif ($f.StartsWith("$COLD/", [StringComparison]::Ordinal)) { 'self-improve/notes' } else { '' }
-      if (-not ((Own-Shell $cmd $name $d) -or (-not $d -and (Own-Into)))) { continue }
+      if (-not ((Own-Shell $cmd $name $d) -or (-not $d -and $(if ($null -eq $into) { $into = Own-Into }; $into)))) { continue }
       $text = ''
     } elseif ($tool -ceq 'Write') { $text = & $at $json 'content' }
     else {      # Edit, and MultiEdit with its list: every old text in turn, as the tool will do it

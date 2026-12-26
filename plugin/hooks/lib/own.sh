@@ -39,9 +39,6 @@ OWN_SKIP='/"tool_use_id"/{
 /"(holdsPersonsWords":true|toolUseResult":\{"questions"|type":"text","text":")/!d
 }
 /"(isSidechain|isMeta|isCompactSummary)":true|"type":"api-request-blob"/d'
-own_split() {  # own_split SEPARATORS TEXT -> WS = its parts. The bash of a Mac needs a temporary file for <<<, a newer one for a long text, and a full disk gives none: then the shell splits by itself. Nothing read here would mean that nothing is refused
-  WS=(); { IFS="$1" read -r -d '' -a WS <<< "$2"; } 2>/dev/null; [ "${#WS[@]}" -gt 0 ] || { local IFS="$1"; set -f; WS=($2$'\n'); set +f; }
-}
 own_past() { REST="${1%%"${BASH_REMATCH[0]}"*}"; REST="${1:${#REST}+${#BASH_REMATCH[0]}}"; }      # own_past TEXT, right after a pattern was found in it -> REST = what follows that place. "${1#*...}" says the same, but takes the bash of a Mac half a second when 18 KB were found
 own_talk() {  # own_talk SESSION -> TK_N messages of the user's, TK_LAST the latest, TK_SAID what was replied between the last two; TK_Q and TK_A the questions and answers when it came from the question dialog, TK_ASK what was offered there, TK_PICK what was picked beside a reply of their own, TK_NOTE the notes they added to their answers, and what they said since when they refused or allowed a tool; 1 without a record, 2 when it cannot be read to its end: then what was read so far is no answer
   local f INPUT V said="" a q w o p r n t re='"content"[[:space:]]*:[[:space:]]*"(([^"\\]|\\.)*)"' qa='^,?("([^"\\]|\\.)*"):("([^"\\]|\\.)*"|\[("([^"\\]|\\.)*"(,"([^"\\]|\\.)*")*)?\])' qu='"question":("([^"\\]|\\.)*")' rp=',"response":"(([^"\\]|\\.)*)"' nt='[{,]"notes":"(([^"\\]|\\.)+)"' tx='"text"[[:space:]]*:[[:space:]]*"(([^"\\]|\\.)*)"'
@@ -129,7 +126,7 @@ own_tie() {  # own_tie LINE FILE: of a dialog with several questions, TIE = the 
   TIE="$TK_LAST"; TIE_NO="$TK_PICK$TK_LAST$TK_NOTE"; [ "${#TK_Q[@]}" -gt 1 ] || return 0
   own_kw "$1" "$2"; fact_text "$1"; t="${FT//$'\36'/ }"; for i in "${!TK_Q[@]}"; do t+=$'\36'"${TK_Q[i]}"$'\36'"${TK_A[i]}"; done
   t+="$(LC_ALL=C sed -n -E 's/^- (.*'"${INK/$'\n'/}"')[[:space:]]*\(20[0-9][0-9]-[0-9][0-9], (told by user|found by Claude)[^)]*\)[[:space:]]*$/'$'\36'' \1/p' "$RULES"/*.md "$COLD"/*.md 2>/dev/null)"      # and the saved notes; sed takes no line feed in a set
-  own_plain "$t"; own_split $'\36' "$N"; p=("${WS[@]}"); o=("${p[@]:2*${#TK_Q[@]}+1}")      # all at once: each own_plain starts four programs
+  own_plain "$t"; IFS=$'\36' read -r -d '' -a p <<< "$N"; o=("${p[@]:2*${#TK_Q[@]}+1}")      # all at once: each own_plain starts four programs
   t="${p[0]% } "; [[ $t == " "*" "*" "*" " ]] && for i in "${!TK_Q[@]}"; do [[ ${p[2*i+1]} == *"$t"* ]] && at=1; done
   for i in "${!TK_Q[@]}"; do
     q="${p[2*i+1]}"; N="${p[2*i+2]%$'\n'}"; x=""
@@ -188,7 +185,7 @@ own_asked() {  # own_asked ANSWER SESSION LINE FILE [undo ID] -> true when the u
 ok_same() {  # ok_same FACT TEXT (from own_plain): does TEXT say this fact? It holds two of its telling words and at least a third of them (a session rewords and adds); of a fact with fewer, half of all its words
   local k KW=() N n=0 min=2
   told_words "$1"
-  if [ "${#KW[@]}" -lt 2 ]; then own_plain "$1"; own_split $' \n' "$N"; KW=("${WS[@]}"); min=$(( (${#KW[@]} + 1) / 2 )); fi
+  if [ "${#KW[@]}" -lt 2 ]; then own_plain "$1"; read -r -a KW <<< "$N"; min=$(( (${#KW[@]} + 1) / 2 )); fi
   for k in "${KW[@]}"; do [[ $2 == *" $k"* ]] && n=$((n + 1)); done
   [ "$n" -ge "$min" ] && [ $((n * 3)) -ge "${#KW[@]}" ]
 }
@@ -252,9 +249,9 @@ own_put() {  # own_put NAME VALUE: $NAME and ${NAME} in c become VALUE
 own_a1() { N="$1"; case $OSTYPE in msys*|cygwin*) N="${N//$'\xa0'/$'\xa1'}" ;; esac; }      # N = a text that is only judged, without the byte A0: many letters end in it, and with no language set =~ in Git Bash takes it for a blank. The next letter does as well
 own_bare() {  # own_bare COMMAND TOOL, the command as it stands in JSON -> N = the command as bash gets it, line ends as ";" (OWN_CMD: as they are), where the note commands it begins with have lost their
   # options and their quoted here-document: bash takes those as plain text, so nothing in them is a command. In doubt a part stays, and is looked at; PowerShell quotes in another way, there all of it does
-  local v m end body out="" WS=() p nl=$'\n' var='\$[A-Za-z_]+|\$\{[A-Za-z_]+\}' in w pre note doc
+  local v m end body out="" parts=() p nl=$'\n' var='\$[A-Za-z_]+|\$\{[A-Za-z_]+\}' in w pre note doc
   # no ${v//}: bash 3.2 needs 26 s for it at 40 KB. %b leaves the backslash in front of a quote, and in JSON every quote has one
-  printf -v v '%b' "$1"; own_a1 "$v"; v="$N"; own_split '"' "$v"; printf -v v '%s"' "${WS[@]%\\}"; v="${v%?}"
+  printf -v v '%b' "$1"; own_a1 "$v"; v="$N"; IFS='"' read -r -d '' -a parts <<< "$v"; printf -v v '%s"' "${parts[@]%\\}"; v="${v%?}"
   p="[^]["$' \t\n\v\f\r'"!\"#\$&'()*;<>?\\^\`{|}]"      # a letter that means itself to bash without quotes: the plain ones, _ . / ~ : @ % + = , - and all beyond ASCII, as in /srv/café. The blanks one by one: in Git Bash with no language set [:space:] and [:cntrl:] take in bytes of other letters
   in="([^\"\\\`\$]|\\\\.|$var)*"; w="($p|\"$in\"|'[^']*'|$var)+"
   pre="^[[:space:]]*((cd[[:blank:]]+$w|[A-Za-z_][A-Za-z0-9_]*=($w)?)[[:blank:]]*(&&|;|$nl)[[:space:]]*)*"
@@ -269,7 +266,7 @@ own_bare() {  # own_bare COMMAND TOOL, the command as it stands in JSON -> N = t
     elif [[ ${v:0:9} =~ ^[[:blank:]]*(\;|\&\&|\|\||$nl) ]]; then out+="${BASH_REMATCH[0]}"; v="${v:${#BASH_REMATCH[0]}}"
     else break; fi
   done
-  OWN_CMD="$out$v"; own_split "$nl" "$OWN_CMD"; printf -v N '%s;' "${WS[@]}"
+  OWN_CMD="$out$v"; IFS="$nl" read -r -d '' -a parts <<< "$OWN_CMD"; printf -v N '%s;' "${parts[@]}"
 }
 own_real() { cd -P "$1" 2>/dev/null && R="$PWD"; }      # R = the real path of a folder. It goes there, for a $( ) takes 10 ms in Git Bash: only in a subshell, and with whole paths
 own_place() {  # own_place PATH -> Q = the path from the folder D on; true only when its real place is in the session's folder (ROOT) or the one for temporary files, and there not in a folder with a dot, as .git, nor in Claude's own (REAL) or a Library of a Mac, from where programs start. A worktree of Claude Code is no such folder
@@ -332,16 +329,16 @@ own_record() {  # own_record COMMAND (from own_bare): would it write to, move or
   shopt -u nocasematch; return $r
 }
 own_shell() {  # own_shell COMMAND (from own_bare) NAME FOLDER: would this command write over, move or remove the notes file NAME in FOLDER? The usual ways only
-  local c="$1" n="$2" d="$3" i w b p WS=() q="[\"']?" e
+  local c="$1" n="$2" d="$3" i w b p ws=() q="[\"']?" e
   e="($|[[:space:];&|)])"
   own_vars
   shopt -s nocasematch                                    # only from here on, as the caller knows: a variable's name has its capitals
   [[ $c == *"$n"* && $c =~ (write_text|writeFile|writelines|WriteAll|\.write\(|os\.(remove|rename|replace)|shutil\.(move|rmtree)|(unlink|rename|rm)(Sync)?\(|[\"\']w[b+]?[\"\']) ]] && return 0
-  own_split "\"'" "$c"; printf -v c '%s' "${WS[@]}"      # quotes out, "\", "//" and "/./" to "/"; split and joined, as ${c//} and a loop take minutes on a long command
-  own_split '\/' "$c"; for i in "${!WS[@]}"; do case "${WS[i]}" in ""|.) unset "WS[i]" ;; esac; done; printf -v c '%s/' "${WS[@]}"; c="${c%/}"
+  IFS="\"'" read -r -d '' -a ws <<< "$c"; printf -v c '%s' "${ws[@]}"      # quotes out, "\", "//" and "/./" to "/"; split and joined, as ${c//} and a loop take minutes on a long command
+  IFS='\/' read -r -d '' -a ws <<< "$c"; for i in "${!ws[@]}"; do case "${ws[i]}" in ""|.) unset "ws[i]" ;; esac; done; printf -v c '%s/' "${ws[@]}"; c="${c%/}"
   if [ -n "$d" ] && [[ $c == *"$d"* ]]; then              # a wildcard that takes in the file counts as its name
-    own_split $' \t\r\n' "$c"
-    for w in "${WS[@]}"; do
+    IFS=$' \t\r' read -r -a ws <<< "$c"
+    for w in "${ws[@]}"; do
       [[ $w == *[*?[]* ]] || continue
       b="${w%%[;&|)]*}"; b="${b##*/}"; b="${b//[\"\']/}"
       [ -n "$b" ] && [[ $n == $b ]] && c="${c%%"$w"*}${w%"${w##*/}"}$n ${c#*"$w"}"
@@ -362,7 +359,7 @@ own_into() {  # own_into TOOL, after own_bare: is a CLAUDE.local.md written over
   q="([^[:space:];&|<>()\"'$e]|$e.|\"([^\"$e]|$e.)*\"|'[^']*'"; [ "$1" != Bash ] || q+="|$e\"([^\"$e]|$e[^\"])*$e\""; q="^>[|]?[[:blank:]]*($q)*)(\$|[]})\"'\`[:space:];&|<>])"
   # first, as it is quick: is there a > with such a path behind it at all, in a text or not?
   shopt -s nocasematch; [[ $v =~ \>[^\>]*claude[.]local[.]md ]] || return 1
-  own_split ">" "$v"; for w in "${WS[@]:1}"; do [[ $w == *claude.local.md* && ">${w:0:4000}" =~ $q && "${BASH_REMATCH[1]//[\"\']/}" =~ $n ]] && { m=1; break; }; done; shopt -u nocasematch; [ -n "$m" ] || return 1
+  IFS=">"; set -f; WS=($v); set +f; IFS=$' \t\n'; for w in "${WS[@]:1}"; do [[ $w == *claude.local.md* && ">${w:0:4000}" =~ $q && "${BASH_REMATCH[1]//[\"\']/}" =~ $n ]] && { m=1; break; }; done; shopt -u nocasematch; [ -n "$m" ] || return 1
   while :; do
     if [ "${#v}" -gt 20000 ]; then z="${v:9000}$z"; v="${v:0:9000}"; elif [ "${#v}" -lt 4200 ] && [ -n "$z" ]; then v+="${z:0:9000}"; z="${z:9000}"; own_late > /dev/null && return 0; fi      # out of time: the caller refuses
     if [[ $in == *d ]]; then m="${v%%[\"\\\$\`]*}"; else m="${v%%[\"\'\\\`()#<>]*}"; fi
@@ -380,9 +377,9 @@ own_into() {  # own_into TOOL, after own_bare: is a CLAUDE.local.md written over
       *"(") in+=b ;;
       *")") in="${in%b}" ;;
       *"#") [[ $p && $p != *[[:space:]\;\&\|\(] ]] || { [[ $v == *"$nl"* ]] || { v+="$z"; z=""; }; m="${v%%"$nl"*}"; x="${#m}"; } ;;
-      *"<") if [[ $1 = Bash && ! $p =~ $sh[[:blank:]]*$ && ${v:0:200} =~ ^\<\<[[:blank:]]*[\"\'\\]?([A-Za-z_][A-Za-z0-9_]*)[\"\']? ]]; then      # the rest of its line is still the command, the text goes
-          v+="$z"; z=""; x="${#BASH_REMATCH[0]}"; w="$nl${BASH_REMATCH[1]}$nl"; m="$nl${v#*"$nl"}$nl"; [[ $m == *"$w"* ]] || return 1
-          v="${v%%"$nl"*}$nl${m#*"$w"}"; w="<"
+      *"<") if [[ $1 = Bash && ! $p =~ $sh[[:blank:]]*$ && ${v:0:200} =~ ^\<\<(-?)[[:blank:]]*[\"\'\\]?([A-Za-z_][A-Za-z0-9_]*)[\"\']? ]]; then      # the rest of its line is still the command, the text goes
+          v+="$z"; z=""; x="${#BASH_REMATCH[0]}"; w="$nl${BASH_REMATCH[2]}$nl"; [ -z "${BASH_REMATCH[1]}" ] || w="$nl"$'\t'"*${BASH_REMATCH[2]}$nl"; m="$nl${v#*"$nl"}$nl"      # behind <<- tabs may stand in front of the last line
+          [[ $m =~ $w ]] || return 1; w="${m%%"${BASH_REMATCH[0]}"*}"; v="${v%%"$nl"*}$nl${m:${#w}+${#BASH_REMATCH}}"; w="<"
         elif [[ $v == "<<"* ]]; then x=2; [[ $v != "<<<"* ]] || x=3; fi ;;
       *">") if [[ $v == ">>"* ]]; then x=2
         elif [[ ${v:0:4000} =~ $q ]]; then
@@ -393,7 +390,7 @@ own_into() {  # own_into TOOL, after own_bare: is a CLAUDE.local.md written over
   done
 }
 mode_own_edit() {  # mode_own_edit SECONDS-GONE, the hook's JSON in INPUT: prints a refusal when a line the user told would be lost without their answer
-  local GONE="${1:-0}" OWN_CMD="" tool f files=() line text old new rest sid name lost="" dir N FT no="" i cmd="" OWN_TEAM="" q=0 record='not run. Ask mode is on, and this would change or remove the record of this session, where the answers of the user are read. Reading it is allowed.'
+  local GONE="${1:-0}" OWN_CMD="" into="" tool f files=() line text old new rest sid name lost="" dir N FT no="" i cmd="" OWN_TEAM="" q=0 record='not run. Ask mode is on, and this would change or remove the record of this session, where the answers of the user are read. Reading it is allowed.'
   load_settings; setting mode auto; [ "$V" = ask ] || return 0
   [ "${#INPUT}" -le 500000 ] || { own_late now; return 0; }
   setting company_notes ""; OWN_TEAM="${V/#\~\//$H/}"
@@ -429,7 +426,7 @@ mode_own_edit() {  # mode_own_edit SECONDS-GONE, the hook's JSON in INPUT: print
     case "$tool" in
       Bash|PowerShell) dir=""; case "$f" in "$RULES"/*) dir=".claude/rules"; [ -z "$OLD" ] || dir=rules ;; "$COLD"/*) dir="self-improve/notes" ;; esac
         own_late && return 0
-        own_a1 "$name"; own_shell "$cmd" "$N" "$dir" || { [ -z "$dir" ] && ( LC_ALL=C; own_into "$tool" ); }; i=$?; shopt -u nocasematch; [ "$i" = 0 ] || continue; text="" ;;
+        own_a1 "$name"; own_shell "$cmd" "$N" "$dir" || { [ -z "$dir" ] && { [ -n "$into" ] || { ( LC_ALL=C; own_into "$tool" ); into=$?; }; [ "$into" = 0 ]; }; }; i=$?; shopt -u nocasematch; [ "$i" = 0 ] || continue; text="" ;;
       Write) jfield content; text="$V" ;;
       *) # Edit, and MultiEdit with its list: every old text in turn, as the tool will do it
         text=""

@@ -1,5 +1,7 @@
 # Draft of the changelog for 0.2.139, and what else the release changes
 
+**Released on 2026-12-26.** What holds is `CHANGELOG.md`; this is the draft it was taken from.
+
 Written on 2026-12-26. 326, 341, 344, 345, 349, 350, 354, 355, 356 and 358 have passed; row 107 is a small repair without a count, and so is the one between 344 and 345. The repairs from the review of this version stand in the sections they belong to. 357 will not be in this version.
 
 ## 0.2.139

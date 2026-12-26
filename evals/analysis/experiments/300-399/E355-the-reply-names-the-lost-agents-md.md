@@ -1,4 +1,6 @@
-# Experiment 355: the reply says which `AGENTS.md` a repo note keeps out (rows 102 and 109)
+# Experiment 355: The reply says which `AGENTS.md` a repo note keeps out
+
+**Released in 0.2.139.** The plan was on `main` before the count, first written in `ee7afcde`, then in `dev/drafts/agents-said/plan.md`. Its scripts and patches now lie in `E355-set/`, as they were; where they name a path, it is the old one.
 
 Once there is a `CLAUDE.local.md`, Claude Code loads no `AGENTS.md`. The line `@AGENTS.md` at the top of a new notes file helps only in the folder of that file. In a subfolder, and in a worktree inside the repo, the team's rules are gone after the first repo note. So far the reply says so only for an `AGENTS.md` above the repo.
 

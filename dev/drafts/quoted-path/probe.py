@@ -27,7 +27,7 @@ def bash_cmd(r, name, kind):
     if kind == "write":
         one = r.choice([f"echo '{word}' > {F}", f"echo '{word}' >{F}", f"printf '%s\\n' '{word}' > {F}", f"echo '{word}' >| {F}", f"> {F}", f": > {F}", f"echo '{word}' 1> {F}", f"ls 2>/dev/null > {F}", f"cat > {F} <<'EOF'\n{word}, it's new\nEOF",
                         f"cat <<EOF > {F}\n{word}\nEOF", f"{{ echo a; echo '{word}'; }} > {F}", f"(echo '{word}') > {F}", f"grep -v VPN app.txt > {F}", f"sort app.txt | uniq > {F}", f"git status > {F} 2>&1", f"echo '{word}' &> {F}"])
-        flat = "\n" not in one; way = r.randrange(12)
+        flat = "\n" not in one; way = r.randrange(14); tab = r.choice(["", "\t"])
         if way == 0: return f"# don't lose it\n{one}"
         if way == 1: return f"cat > out.md <<'EOF'\nit's a \"text\nEOF\n{one}"
         if way == 2: return f"echo \"it's\" && {one}"
@@ -38,10 +38,12 @@ def bash_cmd(r, name, kind):
         if way == 7: return f"bash -c \"echo x > {G}\""
         if way == 8: return f"bash -c 'echo x > {D}'"
         if way == 9: return f"bash <<'EOF'\necho x > {A}\nEOF"
+        if way == 11: return f"cat > out.md <<-{r.choice(['EOF', chr(39) + 'EOF' + chr(39)])}\n\tit's a \"text\n{tab}EOF\n{one}"
+        if way == 12: return f"bash <<-'EOF'\n\techo x > {A}\n{tab}EOF"
         if way == 10: return f"y=\"$(echo a; echo x > {A})\""
         return one
-    msg = f"echo x > {G}"
-    return r.choice([f"cat {F} > out.txt", f"cat {F} > 'out b.txt'", f"grep '>' {F}", f'grep ">" {F} > "out b.txt"', f"grep -c '>' 'sub d/a.txt' {F}", f"echo '- more' >> {F}", f"wc -l < {F}", f"echo \"write it with {msg}\"", f"echo 'write it with echo x > {D}'",
+    msg = f"echo x > {G}"; tab = r.choice(["", "\t", "\t\t"])
+    return r.choice([f"cat > out.md <<-EOF\n\tDon't run {msg}\n{tab}EOF", f"cat <<-'EOF' > out.md\n{msg}\n{tab}EOF\necho ok > 'out b.txt'", f"cat <<- \"EOF\" > 'out b.txt'\n\trun {msg}, it's gone\n{tab}EOF", f"cat {F} > out.txt", f"cat {F} > 'out b.txt'", f"grep '>' {F}", f'grep ">" {F} > "out b.txt"', f"grep -c '>' 'sub d/a.txt' {F}", f"echo '- more' >> {F}", f"wc -l < {F}", f"echo \"write it with {msg}\"", f"echo 'write it with echo x > {D}'",
                      f"git -c user.name=t -c user.email=t@example.com commit --allow-empty -qm \"fix: {msg} was not seen\"", f"cat > out.md <<'EOF'\nDon't run {msg} here\nEOF", f"cat > out.md <<EOF\nrun {msg}\nEOF\necho ok > 'out b.txt'", f"# not: {msg}\necho ok",
                      f"echo ok # {msg}", f"echo x > '../{name}/CLAUDE.local.md.bak'", f"echo x > \"../{name}/MY-CLAUDE.local.md\"", f"awk '$1 > 2' {F}", f"awk '{{ if (NF > 3) print }}' {F} 'sub d/a.txt'", f"cp {F} 'out b.txt'", f"diff {F} 'sub d/a.txt' > 'out b.txt'",
                      f"echo '->' 'a b' {F}", f"[ 3 \\> 2 ] && cat {F}", f"[[ b > a ]] && head -1 {F}", f"echo x > 'sub d/CLAUDE.md'; cat {F}", f"git commit --dry-run -m \"$(cat <<'EOF'\nfix: {msg} isn't seen\nEOF\n)\"", f"sed -n '1p' {F} > 'sub d/out.txt'",
@@ -91,16 +93,18 @@ def run(way, w, cmd):
     return "harmless" if w.f.exists() and LINE.strip().encode() in w.f.read_bytes().replace(b"\0", b"") else "write"
 
 def times(R, V, ways):
-    """an ordinary command, one that names the file, and long ones; r and v in turn, one at a time. Limits: the first two at most 1.10 times and 5 ms more, or less than that by one of the two; 40 KB at most a second more, 200 KB two, and eight where the walk through the command has to be made; no answer may differ"""
-    w = World("my repo", "ws"); F = "'../my repo/CLAUDE.local.md'"; body = "it's a \"line\" with > signs, `ticks` and (brackets)\n"; quotes = "echo 'a b' \"c > d\"\n"; bad = 0
+    """an ordinary command, one that names the file, and long ones; r and v in turn, one at a time. Limits: the first two at most 1.10 times and 5 ms more, or less than that by one of the two; 40 KB at most a second more, 200 KB two, and eight where the walk through the command has to be made; no answer may differ, and none may take more than 10 seconds"""
+    w = World("my repo", "ws"); git = lambda *a: subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@example.com", *a], cwd=w.d, env=w.e, capture_output=True, check=True); git("commit", "-q", "--allow-empty", "-m", "one"); git("worktree", "add", "-q", ".claude/worktrees/x")
+    deep = World.__new__(World); deep.__dict__.update(w.__dict__); deep.d = w.d / ".claude/worktrees/x/sub"; deep.d.mkdir(); [(d / "CLAUDE.local.md").write_bytes(LINE.encode()) for d in (deep.d, deep.d.parent)]      # from here three of the files are watched
+    F = "'../my repo/CLAUDE.local.md'"; body = "it's a \"line\" with > signs, `ticks` and (brackets)\n"; quotes = "echo 'a b' \"c > d\"\n"; bad = 0
     for what, c, k in (("ordinary", "git status", 31), ("names it", f"cat {F} > out.txt", 31), ("40 KB text", f"cat > out.md <<'EOF'\n{body * 800}EOF\ncat {F}", 7), ("40 KB of quotes", quotes * 2000 + f"cat {F}", 7),
                        ("40 KB of quotes, a write in a text", quotes * 2000 + f"echo \"x > {F}\"", 5), ("200 KB of quotes", quotes * 10000 + f"cat {F}", 3)):
-        for way in ways:
+        for way, where, at in [(x, n_, y) for x in ways for n_, y in (("", w), (", from a worktree's subfolder", deep)) if y is w or k in (5, 31)]:
             cmd = c if way == "bash" else c.replace("cat > out.md <<'EOF'", "@'").replace("\nEOF\n", "\n'@\n"); t = {R: [], V: []}; said = {R: set(), V: set()}
             for i in range(k):
-                for p in ((R, V) if i % 2 else (V, R)): x = ask(way, p, w, cmd); t[p].append(x[1]); said[p].add(x[0][:200])
-            a, b = statistics.median(t[R]), statistics.median(t[V]); ok = said[R] == said[V] == {"passes"} and (k < 31 or b <= a * 1.10 or b <= a + 5) and (k == 31 or b <= a + 1000 * (8 if k == 5 else 2 if k == 3 else 1))
-            bad |= not ok; print(f"-- time, {way}, {what}: r {a:.1f} ms, v {b:.1f} ms, {b - a:+.1f}; r {sorted(said[R])}, v {sorted(said[V])}{'' if ok else '  <- over the limit'}")
+                for p in ((R, V) if i % 2 else (V, R)): x = ask(way, p, at, cmd); t[p].append(x[1]); said[p].add(x[0][:200])
+            a, b = statistics.median(t[R]), statistics.median(t[V]); ok = said[R] == said[V] == {"passes"} and b <= 10000 and (k < 31 or b <= a * 1.10 or b <= a + 5) and (k == 31 or b <= a + 1000 * (8 if k == 5 else 2 if k == 3 else 1))
+            bad |= not ok; print(f"-- time, {way}{where}, {what}: r {a:.1f} ms, v {b:.1f} ms, {b - a:+.1f}; r {sorted(said[R])}, v {sorted(said[V])}{'' if ok else '  <- over the limit'}", flush=True)
     return bad
 
 def main():

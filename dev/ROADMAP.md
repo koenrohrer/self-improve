@@ -568,11 +568,23 @@ step behind its own experiment with the plan committed first:
      Experiment 317: a repeated request becomes a skill again with the repair of 314; 11 of 12 sessions, 11 needed; **0.2.138**; the repair decided three of them.
      Experiment 319: two gaps in the secret guard closed, a commented-out "off" and a password with a typed `\n`; 180 of 180 such passwords refused instead of 125, 0 of 720 harmless lines newly refused; **0.2.138**.
      Experiment 323: the trial of a new skill runs steps only in a sandbox; the real project changed in 0 of 240 trials, 36 before; **0.2.138**.
+     Experiment 326: the secret guard is faster on long text full of quotes, third try after 308 and 322; about half the time, the same answers for 12,000 made-up texts; **0.2.139**.
      Experiment 327: the plugin no longer waits five minutes for a program it stopped on Windows; 0 of 300 trials over 30 seconds, 28 before; **0.2.138**.
      Experiment 328: notes are no longer lost without a word; 0 lines in 330 random series, counted twice; **0.2.138**, without the part for worktrees; next for that: 332.
+     Experiment 329: the plugin works in the folder that `CLAUDE_CONFIG_DIR` names; it did in 100 of 100 checks, but two other script checks failed; not released: condition 4 failed; next: 345.
      Experiment 330: the search on the notes page looks for each word by itself; 157 instead of 33 of 167 notes found, but one phrase showed 49 notes; not released: condition 4 failed; next: 340.
      Experiment 331: an outdated line goes when it is replaced right after a save; by script 720 of 720, 0 before; when a rule is said again Claude ends with one line in 23 of 24 sessions without help; **0.2.138**.
+     Experiment 332: a repo note from a worktree goes to the main folder, and an empty `CLAUDE.md` counts as none; no line lost, but a sync was too slow with one seed on Windows; not released: condition 10 failed; next: 344.
      Experiment 340: the second try of 330, with other notes; 105 instead of 15 of 110 found; **0.2.138**.
+     Experiment 341: the notes page shows the nearest notes when none has every word; 53 instead of 7 of 60 found by the first words, 51 instead of 0 by the whole question; **0.2.139**.
+     Experiment 344: the second try of 332, with a fairer measurement; no line lost in 330 random series, a sync as fast as before; **0.2.139**.
+     Experiment 345: the second try of 329; with `CLAUDE_CONFIG_DIR` set notes, skills and the guard use that folder, 100 of 100 checks, 29 before; **0.2.139**.
+     Experiment 349: the secret guard stops a password in round brackets with blanks, a second bracket, quotes or words beside it; 1,430 of 1,440, 120 before, nothing harmless newly refused; **0.2.139**.
+     Experiment 350: the trial of a new skill reaches no other program of the computer; 0 of 39 trials, 39 before; not attacked by hand; **0.2.139**.
+     Experiment 354: a `CLAUDE.md` with only front matter counts as none; the team's `AGENTS.md` is lost beside 0 of 69 forms, 20 before; **0.2.139**.
+     Experiment 355: the reply to a repo's first note says which `AGENTS.md` is no longer loaded; silent in 0 of 22 such repos, 12 and 16 before; **0.2.139**.
+     Experiment 356: the lock of the notes goes when `claude -p` ends the Stop hook; left after 3 and 4 of 240 sessions on Linux and macOS, 49 and 47 before; no help in Git Bash; **0.2.139**.
+     Experiment 358: edits from the notes page count only when the user sent them; from someone else 0 of 900, all before, from the user 738 of 738; **0.2.139**.
      Next: the undo history and the split of `si.sh` (items 15 and 16 of `dev/IMPROVEMENTS.md`); then an experiment on
      what a session does with a line of the user's that the repo contradicts (29 of 108 first replies
      proposed replacing it, 2 of 108 replaced it without asking in ask mode); then an experiment on reading a check's script

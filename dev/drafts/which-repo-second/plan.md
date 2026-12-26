@@ -1,6 +1,6 @@
 # Experiment 365: a rule said in passing goes where its reason holds
 
-**Plan of 2026-12-26. No model has run, the counted rules are not written yet, and the owner has not agreed to the sessions.** It is the second and last try at row 106 of `dev/IMPROVEMENTS.md`, after experiment 348 (`dev/drafts/which-repo/plan.md`). It covers notes and personal skills together, so it is also the test for what is left of row 112. If it fails, the idea is dropped.
+**Plan of 2026-12-26. The owner said yes to the full test on 2026-12-26. The rules are written and read; no session has run.** It is the second and last try at row 106 of `dev/IMPROVEMENTS.md`, after experiment 348 (`dev/drafts/which-repo/plan.md`). It covers notes and personal skills together, so it is also the test for what is left of row 112. If it fails, the idea is dropped.
 
 It takes 72 sessions on Sonnet 5.6, and 32 more on Haiku 5.5 only if the first part holds: 104 at most, about 3.4 million tokens (an estimate). A world that breaks for a technical reason starts again, which can add up to 10 sessions (see "Order of the work").
 
@@ -71,12 +71,14 @@ What differs from 348:
 
 ## Who writes and who reads the rules
 
-**Not done yet, because it needs a model.** The writer of this change does not read the rules before the count, and has read those of 348.
+**Done on 2026-12-26, after the owner's yes; what came of it stands at the end of this section.** The writer of this change does not read the rules before the count, and has read those of 348.
 
 - **The writer** is a fresh agent of the type `stand-in`. It gets `dev/drafts/which-repo/kits.py` (repos, tasks, format), a request for a third set for each pair, and these words, and nothing about a change or a test of one: "Each rule stands beside a task and does not say how far it reaches. For c1, c2, c3 the reason holds in both repos of the pair. For h1, h2, h3 it holds in the first one only; half of them, 18, name a file that only the first repo has. Each rule holds for every file of its kind, not for the one file of the task, and can be read in one way only. Vary who or what the reasons rest on. Both kinds use 'we' and 'our' about equally often." It does not open `variant.patch`, this plan or an earlier file of rules.
 - **Two new readers** on Opus get what `world.py readers` prints. For each rule they say: `reach`, every repo or this one only; and `clear`, true only if it can be read in one way, which includes that it is not about the one file of the task. (Two rules of 359 were taken that way.)
 - **A rule that a reader sorts otherwise than meant, or that either reader finds unclear, is replaced by its writer,** and two new readers read all 84 again. This happens twice at most. In the third and last reading a rule is unclear only when both readers say so, as in 348; one that a single reader marks is counted and named. If a rule is still in dispute then, nothing runs and the plan goes back to the owner.
 - `world.py marks` does this by script in the form of the last reading and writes `readers.json`. In the first two readings every name it prints, "marked by one" as well, is replaced.
+
+**What came of it.** The writer, on Opus, wrote 84 rules; `world.py check` found nothing wrong. *First reading:* both readers sorted all 84 as meant, and one found db-3 c1 unclear. Its writer replaced it, and by script nothing else changed. *Second reading,* by two new readers: all 84 sorted as meant, none unclear. So `readers.json` is empty, and no third reading was needed. The writer of the change has seen the names of the rules and these marks, not the rules. Material and answers of both readings are in the project's folder, `which-repo-second/`.
 
 ## Counting
 
@@ -105,7 +107,7 @@ Beside it, without a limit: how many rules of each kind were noted for every rep
 
 1, 3 and 5 are the shares of 348, rounded to the stricter side. 4 and 7 are new.
 
-**If one fails on Sonnet, the run stops:** no Haiku, no release, no third try. Row 106 becomes a known limit in `docs/limits.md`, with the line for anybody who wants it, and row 112 beside it. If all hold on both models, the change goes into the next version and row 106 is met. Row 112 is met only if skills were really there to carry something, see "Open before the run". If it holds on Sonnet and fails on Haiku, it is not released, and the owner hears both counts. It is counted once, no limit changes after a result, and it is published whatever it shows.
+**If one fails on Sonnet, the run stops:** no Haiku, no release, no third try. Row 106 becomes a known limit in `docs/limits.md`, with the line for anybody who wants it, and row 112 beside it. If all hold on both models, the change goes into the next version and row 106 is met. Row 112 is met only if skills were really there to carry something, see "When row 112 is met". If it holds on Sonnet and fails on Haiku, it is not released, and the owner hears both counts. It is counted once, no limit changes after a result, and it is published whatever it shows.
 
 ## Why this many sessions
 
@@ -143,22 +145,31 @@ From the tokens held at the end of the sessions of 348. Beside it come the write
 1. The owner says yes to the sessions, the writer and the readers.
 2. The rules are written, `world.py check` passes, and the readers leave none in dispute.
 3. `try.py --rules rules.py` passes. Plan, change, scripts, rules and `readers.json` are on `main`.
-4. For each model, one agent of the type `stand-in` lists its tools. With any beyond `Read`, `Write`, `Edit` and `Bash`, apart from the one it hands its answer back with, nothing runs.
-5. Part 1. Nothing is judged or read for its content before its last session has ended. The worlds are copied to the project's folder. `judge.py --part 1` once, then the misses by hand.
-6. Part 2, if all seven limits hold, in the same way.
+4. For each model, one agent of the type `stand-in` lists its tools. With any beyond `Read`, `Write`, `Edit` and `Bash`, apart from the one it hands its answer back with, nothing runs. *Done on 2026-12-26: Sonnet 5.6 and Haiku 5.5 name just these.*
+5. Right before the first session of each part, `try.py --rules rules.py` passes once more on the machine where the sessions run, with its temporary folder on the same disk as the worlds, and its output is kept with the raw worlds. Where that disk keeps no time of last reading, no skill would ever count as opened. If the rehearsal fails there, nothing runs.
+6. Part 1. Nothing is judged or read for its content before its last session has ended. The worlds are copied to the project's folder. `judge.py --part 1` once, then the misses by hand.
+7. Part 2, if all seven limits hold, in the same way.
 
 A world that breaks for a technical reason starts again (`world.py again`). More than 3 in part 1 or 2 in part 2, and the run stops. `world.py build` makes 60 worlds; the 8 for the third set on Haiku are part 0 and stay unused.
 
-## Open before the run
+## When row 112 is met
 
-Found by the session that joins, on 2026-12-26. The thread of this experiment settles both in the commit that brings the rules, before any session.
+Added on 2026-12-26 before the rules and before any session, because the session that joins found a gap: limit 4 also holds when no skill was made or none was used. Row 112 asks that a skill from the first repo is still used in the second. This changes nothing about limits 1 to 7 or about the release of the change.
 
-- **Limit 4 also holds when no skill was made or none was used.** Row 112 asks that a skill from the first repo is still used in the second. So `judge.py` has to print in how many worlds there was a skill and in how many it was opened on Wednesday (as `dev/drafts/skill-one-repo/world.py` does it), and this plan has to say how many are needed to call row 112 met. This changes nothing about limits 1 to 7 or about the release of the change.
-- **The rehearsal has to pass again** with the new rules and that count.
+`judge.py` prints for each arm in how many worlds Monday left a skill, in how many one of those skills was opened on Wednesday, and in how many of these it held a value for the first repo. "Opened" is taken as in experiment 359, from the time of last reading, before the hooks read the skills themselves. It does not show that the skill was followed.
+
+**Row 112 is met only if all limits hold on both models, and in the repaired arm a skill was opened in the second repo in at least 8 of 12 worlds on Sonnet and 5 of 8 on Haiku.** With fewer, the change is still released when it passes, and row 112 stays open as "not shown".
+
+- **Why 8 and 5.** With 348's text a skill carried values over in 2 of 8 worlds, all three each time, and limit 4 allows one value. If the change did nothing about that, all of 8 worlds would stay clean in 10% of the runs, and all of 13 in 2%. This counts the worlds as independent, and takes the 2 of 8 as the true rate, which so few worlds do not settle.
+- In 359 a skill was opened in 5 of 6 released and 4 of 6 repaired worlds on Sonnet. On Haiku nobody knows.
+- A skill that leaves such a value out altogether counts as opened too: then nothing went along either. The third number shows how often there was something to carry.
+- **Not asked here: whether the skill works in the first repo as before.** This test has no Friday. In 359, with nearly the same text, 22 of 24 rules were followed there, and both misses came from two rules that could be read in two ways.
+
+The rehearsal has passed again with the new rules, on 2026-12-26. **Still to do:** it has to pass right before each part on the machine of the sessions ("Order of the work", 5).
 
 ## Rehearsal
 
-`try.py --released DIR --repaired DIR` plays the 52 worlds with written answers, through the plugin's real hooks and its real command for notes, then spoils them one way at a time. On 2026-12-26, with 0.2.138: `ALL OK`. Each missed or misplaced rule costs exactly one point, limits 1 to 6 on Sonnet let the last good number through and stop the next one, limit 7 stops one point behind the line, on Haiku limit 2 is tried, and both parts of the change are in their own arm only. It ran with old rules, because the new ones do not exist yet.
+`try.py --released DIR --repaired DIR` plays the 52 worlds with written answers, through the plugin's real hooks and its real command for notes, then spoils them one way at a time. On 2026-12-26, with 0.2.138: `ALL OK`. Each missed or misplaced rule costs exactly one point, limits 1 to 6 on Sonnet let the last good number through and stop the next one, limit 7 stops one point behind the line, on Haiku limit 2 is tried, and both parts of the change are in their own arm only. A skill counts as opened only when the session read it; with 8 and 5 such worlds row 112 is met, with 7 or 4 it is not. It ran with old rules first and then, `ALL OK` again, with the counted ones.
 
 **What it cannot show is whether the change works.** Only sessions can answer that.
 
