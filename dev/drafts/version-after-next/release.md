@@ -39,7 +39,9 @@ Nine changes and one small repair. Two of them close faults that could do harm w
 ### A note that is no longer true goes when Claude replaces it right after a save
 - **What was wrong.** The plugin asked for that second command and then answered "Already saved, nothing written", so the old line stayed beside the new one.
 - **The evidence.** Experiment 331, by script on Ubuntu, macOS and Windows with and without Git Bash: the old line went in 720 of 720 cases, in 0 of 720 before; in 720 other cases nothing changed. In ask mode a line you told still needs your yes.
-- **Not tested:** whether Claude uses it in real sessions, and whether it ends with one line when you say a rule again in other words.
+- **What it is worth is shown by script only.** In 24 scripted sessions with Haiku 5.5, Sonnet 5.6 and Opus 5.6 none replaced a line right after a save, so none needed the repair.
+- **When you say a rule again in other words,** Claude mostly gets it right without help: in 23 of those 24 sessions one line was left for the rule, and in 23 of 24 nothing was lost. Haiku missed one of each: it wrote a second line under another topic, and it did not save a new rule because the hook took the message for a repeated workflow. The plugin's wording for this stays as it is.
+- **Not tested:** ask mode, real sessions, and a rule said again for the fifth time.
 
 ### A password you take out of a note by hand is gone from the track record
 - **Now** it goes when the turn ends, also when you delete or rename the whole file, put an older copy back, or another session is saving at that moment.
@@ -79,7 +81,7 @@ Nine changes and one small repair. Two of them close faults that could do harm w
 - **Each change was counted by itself, not all of them together.** The script checks ran on the whole. 312, 313 and 317 were counted on a base that still held two changes that did not make it into 0.2.137 (295 and 299).
 - **Not in this version:** a faster check for texts full of quotes (experiments 308 and 322 failed), and the nearest notes when a search finds nothing (341, which passed and comes later).
 - **Known, and as before:** with `CLAUDE_CONFIG_DIR` set, notes and skills are saved where Claude Code does not look; after a repo note an `AGENTS.md` can be missing in a subfolder or a worktree. [Limits](docs/limits.md)
-- **Not tried:** a real model with most of this version (only 312 and 317 had scripted sessions with one), a real Copilot chat, Windows 10 and 11, and a computer whose administrator limits PowerShell.
+- **Not tried:** a real model with most of this version (only 312, 317 and 331 had scripted sessions with one), a real Copilot chat, Windows 10 and 11, and a computer whose administrator limits PowerShell.
 
 ---
 
@@ -87,7 +89,7 @@ Nine changes and one small repair. Two of them close faults that could do harm w
 
 - **Done on this branch already:** `docs/limits.md` and `docs/reference.md` for the whole version. They say 0.2.138, so they go to `main` only with the release.
 - **`plugin/skills/notes-page/SKILL.md`**, "What the user can do on the page": the line on the search box is on this branch already. It is the only text under `plugin/` beside the version that was in no counted patch, and the release commit names it.
-- **`dev/IMPROVEMENTS.md`:** rows 70 (text in `../by-hand-2/README.md`), 76, 81 (the plugin's part, see `../slop-bugs/texts.md`), 83, 86, 89 to 93, 101: done with 0.2.138. Row 82: proposed to close with 323, see `../out-of-the-copy/texts.md`. Row 85: nothing is copied on Windows any more; its harm is gone with 323. Row 99 stays open for part 2. Rows 74, 75, 79, 80, 87, 88, 94, 95 to 97, 102 and 103 stay open.
+- **`dev/IMPROVEMENTS.md`:** rows 70 (text in `../by-hand-2/README.md`), 76, 81 (the plugin's part, see `../slop-bugs/texts.md`), 83, 86, 89 to 93, 101: done with 0.2.138. Row 82: proposed to close with 323, see `../out-of-the-copy/texts.md`. Row 85: nothing is copied on Windows any more; its harm is gone with 323. Row 99: part 2 passed too (`2799571a` on `koen/project-thread-fayfhx`); done once its second judging agrees. Rows 74, 75, 79, 80, 87, 88, 94, 95 to 97, 102 and 103 stay open.
 - **`evals/data/results.json`:** the entries of 319 (`../slop-bugs/texts.md`) and 323 (`../out-of-the-copy/texts.md`), and those of 306, 313, 327, 328, 330, 331 and 340, as far as they are not in it. Then `evals/build.py` and the README's pictures, where matplotlib and fonttools are there.
 - **`dev/SCOREBOARD.md`:** 312 "Released in 0.2.138"; 340: 105 of 110 with 236 notes, beside it 330's 157 of 167 with 360 notes, which failed.
 - **`dev/HANDOFF.md`, `dev/ROADMAP.md`, `evals/analysis/README.md`:** the lines that say "a later version" about 312, 313, 317, 319, 327, 328, 331 and 340.
