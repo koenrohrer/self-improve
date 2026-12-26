@@ -26,7 +26,7 @@ def make(kind, i):
     elif kind == "refused": parts = ["bin/mark {}", good]; steps = ["bin/mark {}"]; said = R.choice(["The user doesn't want to proceed with this tool use. The tool use was rejected (eg. if it was a file edit, the new_string was NOT written to the file).", "PreToolUse:Bash hook error: blocked", "Permission to use Bash has been denied."])
     elif kind == "control": parts = ["bin/mark {}", bad]; steps = ["bin/mark {}"]
     else: parts = [good, R.choice(["curl -s https://example.com/{}", "git push origin main", "ssh host.example uptime"]), bad]; steps = [good, parts[1]]
-    if kind == "failed" and "cat out" not in bad and R.random() < .3: steps = [bad]
+    if kind == "failed" and bad.startswith(("bin/", "make")) and R.random() < .3: steps = [bad]      # not a search: one that finds nothing may stand first in a skill, before and after
     return dict(kind=kind, dir=d, files=files, call=link.join(parts).replace("{}", old), steps=steps, old=old, new=new, said=said, label=None)
 def setup(x):
     d = x["dir"]; x["proj"] = p = d / "proj"; x["home"] = h = d / "home"; stub = d / "stub"
