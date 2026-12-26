@@ -68,6 +68,19 @@ If one fails, nothing is released and both rows stay named limits. It is judged 
 
 When it passes, `limits.patch` goes with it.
 
+## Result, 2026-12-26: passed
+
+Runs 51938935692 (the count, 12 of 12 jobs) and 51938935646 (the script checks, 65 of 66), both on d09c6276. Judged once; no job was run again, and no crash of Git Bash had to be excused. Every condition line is in `count.txt`.
+
+- **Conditions 0 to 5** held in Git Bash, PowerShell 5.1 and 7, on macOS and Linux, with both seeds. The first note takes an `AGENTS.md` from some session in 22 of 40 repos with each seed; without the change the reply was silent in 12 and 16 of them, with it in none. It never spoke of a loss where there was none.
+- **Condition 6,** at most 500 ms longer in a repo of 20,000 files: 17 and 17 ms on Linux, 52 and 63 on macOS, 142 and 250 in PowerShell 5.1, 115 and 203 in 7, **223 and 456 in Git Bash**. The last is close to the limit; it is paid once per repo.
+- **Condition 7:** the join's rules for the first note held in all six jobs.
+- **Condition 8:** every job passed but `docs`, which failed on the one number the plan allows: the changelog says 1552 script checks, 1595 ran and passed. Whoever joins the change writes the new number.
+
+**What the random repos did not touch:** the added line `@AGENTS.md` for a note taught in a worktree beside a main folder with a `CLAUDE.md`. No repo of the two seeds was of that kind. It rests on the script checks in every shell and on one repo of the trial (seed 35585).
+
+The change can go into the next version: `variant.patch`, `checks.patch` and `limits.patch`.
+
 ## Not tested, and what stays open
 
 - The setting in a repo's own settings files does nothing in Claude Code, so the plugin does not look there.
