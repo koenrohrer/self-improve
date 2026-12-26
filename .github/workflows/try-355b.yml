@@ -1,0 +1,35 @@
+name: try 355b      # a look, not a count, and not for main: my random repos on the new form, and the join's probe without the replies in PowerShell
+on:
+  push:
+    branches: ["koen/try-355b"]
+permissions: {contents: read}
+env: {PYTHONUTF8: "1"}
+defaults: {run: {shell: bash}}
+jobs:
+  look:
+    strategy: {fail-fast: false, matrix: {on: [{os: ubuntu-24.04, i: 0, n: 90}, {os: macos-15, i: 0, n: 70}, {os: windows-2025, i: 0, n: 40}, {os: windows-2025, i: 1, n: 40}, {os: windows-2025, i: 2, n: 40}], seed: [21, 22]}}
+    runs-on: ${{ matrix.on.os }}
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
+      - run: |
+          git config core.autocrlf false; git config core.eol lf
+          for d in b v; do mkdir $d; git archive 62099860 plugin | tar -x -C $d; done; (cd v && patch -s -p1 < ../dev/drafts/agents-said/variant.patch)
+          npm install -g @anthropic-ai/claude-code@2.1.358 && claude --version
+          WORLDS=${{ matrix.on.n }} SHELL_I=${{ matrix.on.i }} SEED=${{ matrix.seed }} python3 dev/drafts/agents-said/trees.py b/plugin v/plugin
+  moved:
+    strategy: {fail-fast: false, matrix: {conf: [set, unset], on: [{os: ubuntu-24.04, sh: bash}, {os: windows-2025, sh: "5.1"}, {os: windows-2025, sh: "7"}]}}
+    runs-on: ${{ matrix.on.os }}
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
+      - run: |
+          git config core.autocrlf false; git config core.eol lf
+          for x in o:881a7759 w:500d8262 v:62099860; do mkdir "${x%%:*}"; git archive "${x#*:}" plugin | tar -x -C "${x%%:*}"; done; (cd v && patch -s -p1 < ../dev/drafts/agents-said/variant.patch)
+          npm install -g @anthropic-ai/claude-code@2.1.358 && claude --version
+          sed -i.was 's/("in", "file", "said", "later"/("in", "file", "later"/; s/("file", "said", "before", "after")/("file", "before", "after")/g; s/same files, same replies, the same loaded/same files, the same loaded/' dev/drafts/join-139/probe.py
+          [ "$(grep -c 'same files, the same loaded' dev/drafts/join-139/probe.py)" = 1 ]
+          python3 dev/drafts/join-139/probe.py o/plugin w/plugin v/plugin
+        env: {SEED: "23", CONF: "${{ matrix.conf }}", SHELL_ONLY: "${{ matrix.on.sh }}"}
