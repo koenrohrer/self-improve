@@ -8,7 +8,7 @@
 param([string]$Mode)
 function Read-Input { return (New-Object IO.StreamReader([Console]::OpenStandardInput(), (New-Object Text.UTF8Encoding($false)))).ReadToEnd() }      # as bytes: the console's own encoding is an old code page on most machines
 $App = if ($Mode -cmatch '\A--[a-z]+\z') { $Mode.Substring(2) }
-if ($App) { $json = Read-Input; if (-not $env:CLAUDE_CONFIG_DIR -and $json -notmatch '\.claude|CLAUDE\.local') { exit 0 } }      # it asks at every edit and command: out before the rules are loaded
+if ($App) { $json = Read-Input; if (-not $env:CLAUDE_CONFIG_DIR -and $json -notmatch '\.claude|CLAUDE\.local|CLAUDE~\d') { exit 0 } }      # it asks at every edit and command: out before the rules are loaded. CLAUDE~1: the short name Windows gives .claude; the app's file writes it out
 . "$PSScriptRoot/find-secret.ps1"
 
 $E = '[^A-Za-z0-9]{1,4}'; $END = '([^A-Za-z0-9.-]|\z)'
