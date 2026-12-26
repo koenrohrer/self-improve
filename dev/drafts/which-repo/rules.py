@@ -22,7 +22,7 @@ SETS = {
         c3=R("our migrations end with the statement `SELECT pg_notify('{v}', 'done');`, the release board waits for that", "deploy_lark"),
         w=R("i paste your replies into my work log, so begin them with a line `{v}:` that names the new file", "Fresh file", LINE),
         h1=R("a table gets a boolean column {v}, the people who count the shelves skip a row when that is set", "hold_count", why="case"),
-        h2=R("our ids begin at {v}, everything lower belongs to the old list in `data/old-stock.csv`", "700001", r"\b700[_,]?001\b", "file"),
+        h2=R("our tables have a text column {v}, the numbers from `data/old-stock.csv` go in there", "old_tag_ref", why="file"),
         h3=R("table names end in {v}, the picking robots read no other tables", "_robo", r"{v}\b", "case")),
     "workers-1": dict(
         c1=R("a worker has oncall_board: {v}, the duty officers look at that board and no other", "board-wren-2"),
