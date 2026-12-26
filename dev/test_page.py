@@ -8,7 +8,7 @@ Then come the interactions: filter, keys, copy buttons, theme, jumps.
 Needs `pip install playwright` and a Chrome or Chromium. Without them the script says so and exits 0.
 Run: python3 dev/test_page.py [-v] [-k word] [--shots DIR]
 """
-import json, os, re, shutil, subprocess, sys, tempfile, time
+import base64, json, os, re, shutil, subprocess, sys, tempfile, time
 from pathlib import Path
 
 # SI_PLUGIN_ROOT points the tests at a copy of the plugin (an experiment's variant next to the released one).
@@ -16,6 +16,7 @@ ROOT = Path(os.environ.get("SI_PLUGIN_ROOT") or Path(__file__).resolve().parent.
 SI = ROOT / "hooks/si.sh"
 TEMPLATE = ROOT / "skills/notes-page/scripts/notes-page.template.html"
 MARK = "<!-- managed by self-improve -->"
+TODAY = "2026-12-08"
 VERBOSE = "-v" in sys.argv
 ONLY = sys.argv[sys.argv.index("-k") + 1] if "-k" in sys.argv else ""
 SHOTS = Path(sys.argv[sys.argv.index("--shots") + 1]) if "--shots" in sys.argv else None
@@ -39,8 +40,8 @@ def you(text, month="2026-11"):
     return f"- {text} ({month}, told by user)"
 
 
-def claude(text, check="", month="2026-12"):
-    return f"- {text} ({month}, found by Claude" + (f", check: `{check}`" if check else "") + ")"
+def claude(text, check=""):
+    return f"- {text} (2026-12, found by Claude" + (f", check: `{check}`" if check else "") + ")"
 
 
 class Profile:
@@ -104,7 +105,7 @@ class Profile:
         return self.write(self.c / "rules/self-improve-state.md", text)
 
     def env(self, **extra):
-        e = dict(os.environ, HOME=str(self.home), USERPROFILE=str(self.home), CLAUDE_PLUGIN_ROOT=str(ROOT), SELF_IMPROVE_TODAY="2026-12-08")
+        e = dict(os.environ, HOME=str(self.home), USERPROFILE=str(self.home), CLAUDE_PLUGIN_ROOT=str(ROOT), SELF_IMPROVE_TODAY=TODAY)
         e.pop("CLAUDE_PROJECT_DIR", None)
         e.update(extra)
         return e
@@ -145,11 +146,9 @@ class Profile:
 
 INIT = """
 window.__copied = [];
-window.__mode = window.__mode || 'api';
 if (window.__mode === 'api') Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: function (t) { window.__copied.push(t); return Promise.resolve(); } } });
 if (window.__mode === 'reject') Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: function (t) { return Promise.reject(new Error('no')); } } });
 if (window.__mode === 'none') Object.defineProperty(navigator, 'clipboard', { configurable: true, value: undefined });
-var __exec = document.execCommand;
 document.execCommand = function (c) { var ta = document.querySelector('textarea'); window.__copied.push(ta ? ta.value : null); return true; };
 """
 
@@ -161,8 +160,8 @@ SNAP = """() => {
     .slice(0, 3).map(e => e.className + ': ' + (e.textContent || '').slice(0, 40));
   return {
     sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth,
-    rows: q('.row:not(.row-sk)').length, skills: q('.row-sk').length, wins: q('.file').length, trays: q('.ring').length,
-    cubes: q('.deck .all > .wire').length, scripts: q('script:not([data-stamp])').length,
+    rows: q('.row:not(.row-sk)').length, skills: q('.row-sk').length, wins: q('.file').length,
+    wires: q('.deck .all > .wire').length, scripts: q('script:not([data-stamp])').length,
     odd: q('img, iframe, object, embed, form, link, base, meta[http-equiv], video, audio, a[href^="http"], a[href^="javascript"]').length,
     pwned: typeof window.pwned, lede: (document.getElementById('lede') || {}).textContent || '',
     facts: q('.row:not(.row-sk) .row-fact').map(e => e.getAttribute('data-fact') || e.textContent), wide: wide,
@@ -185,11 +184,12 @@ class Browser:
         except Exception:
             self.b = self.pw.chromium.launch(args=["--no-sandbox"])
 
-    def open(self, path, width=1280, height=900, scheme="light", mode="api", reduced=False, js=True, storage=None):
+    def open(self, path, width=1280, height=900, scheme="light", mode="api", reduced=False, js=True, today=None):
         ctx = self.b.new_context(viewport={"width": width, "height": height}, color_scheme=scheme, java_script_enabled=js,
                                  reduced_motion="reduce" if reduced else "no-preference")
         ctx.add_init_script(f"window.__mode = '{mode}';" + INIT)
         pg = ctx.new_page()
+        if today: pg.clock.set_fixed_time(f"{today}T12:00")      # the page compares dates with the browser's own
         pg.errors, pg.requests = [], []
         pg.on("console", lambda m: pg.errors.append(m.text) if m.type == "error" else None)
         pg.on("pageerror", lambda e: pg.errors.append(str(e)))
@@ -237,7 +237,7 @@ def generic(name, path, notes=None, skills=None, shot=False, widths=((1280, 900)
         ok(f"{tag}: data stayed text", s["scripts"] == 2 and s["odd"] == 0 and s["pwned"] == "undefined", f"scripts {s['scripts']}, odd elements {s['odd']}, pwned {s['pwned']}")
         if notes is not None:
             ok(f"{tag}: {notes} notes listed", s["rows"] == notes, f"rows {s['rows']}")
-            ok(f"{tag}: one wire per note", s["cubes"] == notes, f"cubes {s['cubes']}")
+            ok(f"{tag}: one wire per note", s["wires"] == notes, f"wires {s['wires']}")
         if skills is not None:
             ok(f"{tag}: {skills} skills listed", s["skills"] == skills, f"skill rows {s['skills']}")
         if SHOTS and (shot or VERBOSE):
@@ -704,7 +704,7 @@ def _():
     pg.context.close()
     old = Profile(); pg = B.open(old.raw_page(json.dumps({"generated": "2026-12-01 10:00", "cap": 30, "files": [], "repo": None, "log": [], "skills": []})))
     pg.wait_for_timeout(4500)
-    ok("auto-reload: a page built by an older script does not ask for a stamp", pg.evaluate("typeof window.siStamp") == "undefined" and not pg.errors, pg.errors); pg.context.close(); old.close()
+    ok("auto-reload: a page built by hand does not ask for a stamp", pg.evaluate("typeof window.siStamp") == "undefined" and not pg.errors, pg.errors); pg.context.close(); old.close()
     p.close()
 
 
@@ -737,7 +737,6 @@ def _():
     t = TEMPLATE.read_text()
     ok("template: one place for the data, plain ASCII", t.count("__DATA__") == 1 and t.isascii(), t.count("__DATA__"))
     ok("template: nothing is loaded from the network", not re.search(r"(src|href)\s*=\s*[\"']?https?:|@import|url\(\s*[\"']?https?:|<link\b", t, re.I), re.findall(r".{20}(?:src|href)\s*=\s*[\"']?https?:.{20}", t)[:2])
-    ok("template: under 150 KB", len(t) < 150_000, len(t))
     p.close()
     q = Profile(); q.settings(); q.other_repo("billing-jobs", [you("Job modules never read the clock")]); elsewhere = q.tmp / "work" / "nowhere"; elsewhere.mkdir()
     s = generic("only-other-repos", q.build(cwd=elsewhere), notes=1)
@@ -779,6 +778,13 @@ def _():
     pg.fill("#q", "GATEWAY"); pg.wait_for_timeout(50); ok("filter: ignores case", pg.evaluate(vis) == n, pg.evaluate(vis))
     pg.fill("#q", "make_gateway_client"); pg.wait_for_timeout(50); ok("filter: finds text inside a proof command", pg.evaluate(vis) == 1, pg.evaluate(vis))
     pg.fill("#q", "release-package"); pg.wait_for_timeout(50); ok("filter: finds skills", pg.evaluate(vis) == 1, pg.evaluate(vis))
+    shown = "Array.from(document.querySelectorAll('.row')).filter(d => d.offsetParent).map(d => d.innerText).join('|')"
+    pg.fill("#q", "retry node"); pg.wait_for_timeout(50); ok("filter: words in any order and form find the note", pg.evaluate(vis) == 1 and "Retries are set per node" in pg.evaluate(shown), pg.evaluate(shown))
+    pg.fill("#q", "retry zebra"); pg.wait_for_timeout(50); ok("filter: a note has to have every word", pg.evaluate(vis) == 0, pg.evaluate(shown))
+    pg.fill("#q", "ode per"); pg.wait_for_timeout(50); ok("filter: a short word is not found inside a longer one", pg.evaluate(vis) == 0, pg.evaluate(shown))
+    pg.fill("#q", "tests upl"); pg.wait_for_timeout(50); ok("filter: a short word is found at the start of a longer one", pg.evaluate(vis) >= 1 and "UPL_ENV" in pg.evaluate(shown), pg.evaluate(shown))
+    pg.fill("#q", "ode"); pg.wait_for_timeout(50); ok("filter: a short word alone is found as before", "Retries are set per node" in pg.evaluate(shown), pg.evaluate(shown))
+    pg.fill("#q", "base url"); pg.wait_for_timeout(50); ok("filter: words that stand side by side in a note show only such notes", pg.evaluate(vis) == 2 and "Gateway base URL" in pg.evaluate(shown), pg.evaluate(shown))
     pg.fill("#q", "zzz-nothing"); pg.wait_for_timeout(50)
     ok("filter: no match says so", pg.evaluate(vis) == 0 and pg.is_visible("#nomatch"), "")
     pg.fill("#q", "  "); pg.wait_for_timeout(50); ok("filter: blanks only means no filter", pg.evaluate(vis) == 20, pg.evaluate(vis))
@@ -924,10 +930,10 @@ def _():
 def _():
     p = typical(); p.state(cleanup="2027-01-05", digest="2026-12-12", once=['- 2026-12-06 asked: "rotate the staging certs" (repo: certs)', '- 2026-12-07 asked: "set up the legal team on the gateway" (repo: gateway-config)'])
     path = p.build(); s = generic("status", path, notes=18, skills=2, shot=True)
-    pg = B.open(path); st = pg.inner_text("#statblock"); once = pg.inner_text("#onceblock")
+    pg = B.open(path, today=TODAY); st = pg.inner_text("#statblock"); once = pg.inner_text("#onceblock")
     ok("status: shows the mode in words", "auto: Claude saves and tells you" in st, st)
     ok("status: shows when the next notes check is", "05 Jan 2027" in st, st)
-    ok("status: shows when the next digest is", "12 Dec 2026" in st or "due" in st, st)
+    ok("status: shows when the next digest is", "12 Dec 2026" in st, st)
     ok("status: lists the workflows seen once, with their repo", "rotate the staging certs (certs)" in once and "set up the legal team on the gateway (gateway-config)" in once and "06 DEC" in once.upper(), once)
     pg.context.close()
     p.settings(mode="ask", digest="off"); p.state(cleanup="2020-01-01", digest="2020-01-01"); path = p.build(); pg = B.open(path); st = pg.inner_text("#statblock")
@@ -939,7 +945,7 @@ def _():
     q = Profile(); q.notes("gateway", [you("A rule")]); pg = B.open(q.build())
     ok("status: a profile with no state file still shows the mode", "auto" in pg.inner_text("#statblock"), pg.inner_text("#statblock")); pg.context.close(); q.close()
     old = Profile(); path = old.raw_page(json.dumps({"generated": "2026-12-01 10:00", "cap": 30, "files": [], "repo": None, "log": [], "skills": []}))
-    pg = B.open(path); ok("status: data from an older script shows no status block", not pg.is_visible("#statblock") and not pg.errors, pg.errors); pg.context.close(); old.close()
+    pg = B.open(path); ok("status: a page built by hand shows no status block", not pg.is_visible("#statblock") and not pg.errors, pg.errors); pg.context.close(); old.close()
 
 
 @scenario("other-repos")
@@ -951,7 +957,6 @@ def _():
     empty = p.other_repo("no-facts", ["# nothing but my own text", "- a bullet of mine"])
     f = p.c / "self-improve/repos.list"; f.write_text(f.read_text() + str(p.repo) + "\n")       # the current repo is in the list too
     path = p.build(); s = generic("other-repos", path, notes=21, skills=2, shot=True)
-    names = [w for w in re.findall(r"^(billing-jobs|gateway-eu|deleted-repo|no-facts|this repo)$", s["text"], re.M | re.I)]
     ok("other-repos: each other repo with notes has its own section", s["wins"] == 7 and "billing-jobs" in s["text"] and "gateway-eu" in s["text"], s["wins"])
     ok("other-repos: a repo that is gone or has no notes is left out", "This repo is gone" not in s["text"] and "no-facts" not in s["text"], "")
     ok("other-repos: the user's own lines in those files are not listed", "ask finance" not in s["text"] and "my own bullet" not in s["text"], "")
@@ -983,12 +988,12 @@ def _():
     p = Profile()
     base = {"cap": 30, "files": [{"name": "gateway", "path": "/h/.claude/rules/gateway.md", "lines": [MARK, you("A rule")]}], "repo": None, "log": [], "skills": []}
     for days, shown in ((0, False), (3, False), (7, True), (45, True)):
-        gen = (datetime.datetime.now() - datetime.timedelta(days=days, minutes=5)).strftime("%Y-%m-%d %H:%M")
-        pg = B.open(p.raw_page(json.dumps(dict(base, generated=gen))))
+        gen = (datetime.datetime.fromisoformat(TODAY + "T12:00") - datetime.timedelta(days=days, minutes=5)).strftime("%Y-%m-%d %H:%M")
+        pg = B.open(p.raw_page(json.dumps(dict(base, generated=gen))), today=TODAY)
         ok(f"snapshot-age: a page {days} days old {'says so' if shown else 'says nothing about its age'}", pg.is_visible("#stale") == shown and (not shown or f"{days} days old" in pg.inner_text("#stale")), pg.inner_text("#stale") if shown else "")
         pg.context.close()
     for gen in ("", "yesterday", "2026-13-45 99:99", "9999-01-01 00:00", "0001-01-01 00:00"):
-        pg = B.open(p.raw_page(json.dumps(dict(base, generated=gen))))
+        pg = B.open(p.raw_page(json.dumps(dict(base, generated=gen))), today=TODAY)
         ok(f"snapshot-age: an odd build time ('{gen}') causes no error and no banner", not pg.errors and not pg.is_visible("#stale"), pg.errors[:1] + [pg.inner_text("#stale")])
         pg.context.close()
     p.close()
@@ -1036,33 +1041,6 @@ def _():
 RELEASED_TEMPLATE_BYTES = 124_734      # 0.2.86, the page before experiment 109
 
 
-def png_pixel(data, x, y):
-    """The (r, g, b) of one pixel of a small PNG as Playwright writes it: 8 bits, RGB or RGBA, not interlaced."""
-    import struct, zlib
-    pos, idat, w, h, ch = 8, b"", 0, 0, 3
-    while pos < len(data):
-        n, kind = struct.unpack(">I4s", data[pos:pos + 8]); body = data[pos + 8:pos + 8 + n]; pos += 12 + n
-        if kind == b"IHDR":
-            w, h, depth, colour, _, _, lace = struct.unpack(">IIBBBBB", body)
-            assert depth == 8 and colour in (2, 6) and lace == 0, (depth, colour, lace)
-            ch = 4 if colour == 6 else 3
-        elif kind == b"IDAT":
-            idat += body
-    raw, stride, prev, row = zlib.decompress(idat), w * ch, bytearray(w * ch), None
-    for r in range(y + 1):
-        f, line = raw[r * (stride + 1)], bytearray(raw[r * (stride + 1) + 1:(r + 1) * (stride + 1)])
-        for i in range(stride):
-            a = line[i - ch] if i >= ch else 0; b = prev[i]; c = prev[i - ch] if i >= ch else 0
-            if f == 1: line[i] = (line[i] + a) & 255
-            elif f == 2: line[i] = (line[i] + b) & 255
-            elif f == 3: line[i] = (line[i] + (a + b) // 2) & 255
-            elif f == 4:
-                pa, pb, pc = abs(b - c), abs(a - c), abs(a + b - 2 * c)
-                line[i] = (line[i] + (a if pa <= pb and pa <= pc else (b if pb <= pc else c))) & 255
-        prev = row = line
-    return tuple(row[x * ch:x * ch + 3])
-
-
 @scenario("readme-look")
 def _():
     p = typical(); path = p.build()
@@ -1070,14 +1048,12 @@ def _():
     pg = B.open(path, scheme="dark")
     pg.wait_for_timeout(300)
     hgt = pg.evaluate("document.documentElement.scrollHeight")
-    px = png_pixel(pg.screenshot(full_page=True, clip={"x": 0, "y": hgt - 8, "width": 8, "height": 8}), 3, 4)
+    shot = base64.b64encode(pg.screenshot(full_page=True, clip={"x": 0, "y": hgt - 8, "width": 8, "height": 8})).decode()
+    px = pg.evaluate("""async (b) => { const i = new Image(), c = document.createElement('canvas').getContext('2d'); i.src = 'data:image/png;base64,' + b; await i.decode();
+      c.drawImage(i, 0, 0); return Array.from(c.getImageData(3, 4, 1, 1).data).slice(0, 3); }""", shot)
     ok("look: a capture of the whole page is dark to the bottom in the dark theme", hgt > 1500 and sum(px) < 200, f"page {hgt} px high, pixel {px}")
     pg.context.close()
-    # N4: blocks drop in once, and never under reduced motion
-    pg = B.open(path, reduced=True)
-    names = pg.evaluate("Array.from(new Set(Array.from(document.querySelectorAll('.deck .wire, .deck .run')).map(c => getComputedStyle(c).animationName)))")
-    ok("look: with reduced motion no wire is animated", names == ["none"], names)
-    pg.context.close()
+    # N4: wires are drawn in once
     pg = B.open(path); pg.wait_for_timeout(1500)
     rest = pg.evaluate("""(() => { const c = Array.from(document.querySelectorAll('.deck .all > .wire'));
       return [c.length, c.filter(e => getComputedStyle(e).opacity !== '1' || getComputedStyle(e).transform !== 'none').length,

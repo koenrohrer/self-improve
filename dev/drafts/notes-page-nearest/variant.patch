@@ -1,0 +1,551 @@
+diff --git a/dev/build.py b/dev/build.py
+index ae65860c..891fd1b4 100644
+--- a/dev/build.py
++++ b/dev/build.py
+@@ -52,6 +52,9 @@ assert '__LIGHT__' not in t and '__DARK__' not in t
+ import re
+ t=re.sub(r'(?m)^[ \t]*/\*(?!!).*?\*/[ \t]*\n|[ \t]+/\*(?!!)[^\n]*?\*/(?=\n)','',t,flags=re.S)      # nor does it carry the source's comments
+ t=re.sub(r'\n[ \t]+','\n',t)      # the source is indented, the page every user gets is not
++for body,out in ((r'return ((?:(?!\bthis\b)[^{};])*);',r'\2'),(r'((?:(?!\bthis\b|\barguments\b)[^{}])*)',r'{ \2 }')):      # a small function without a this of its own is written the short way
++  t=re.sub(r'function (\((?:\w+(?:, \w+)*)?\)) \{ '+body+r' \}',r'\1 => '+out,t)
++t=re.sub(r'(?<!\$)\((\w+)\) =>',r'\1 =>',t)
+ t=re.sub(r'(?s)(<style>)(.*?)(</style>)',lambda m:m[1]+re.sub(r'(?s)@font-face \{.*?\}|[ \t]*([{};,])[ \t]*',lambda k:k[1] or k[0],m[2])+m[3],t)      # nor are there blanks between its styles; the fonts stay as they are, evals/experiments_page.py copies them
+ assert t.count('__DATA__')==1 and t.isascii()
+ import sys
+diff --git a/dev/notes-page.src.html b/dev/notes-page.src.html
+index e9ef366e..bd5fed9b 100644
+--- a/dev/notes-page.src.html
++++ b/dev/notes-page.src.html
+@@ -128,6 +128,7 @@
+   .index a.here { font-weight: 500; }
+ 
+   .files { min-width: 0; }
++  .nearest { display: flex; flex-direction: column; }
+   .none { color: var(--mute); padding: 12px 0; }
+   .file { --g: 90px; margin: 0 0 48px; }
+   .file-head { position: relative; padding: 0 0 12px calc(var(--g) + 40px); min-height: 62px; }
+@@ -1088,6 +1089,15 @@
+     if (rows.some(d => d.dataset.text.includes(t))) return [rx(t, '')];
+     return t.split(/\s+/).map(w => { var s = w.replace(/(ies|ing|ed|es|s|y)$/, ''); if (s[3]) w = s; return rx(w, w.length < 4 && /^\w/.test(w) ? '(?:\\b|_)' : ''); });
+   }
++  /* When no note has all the words: up to five that come nearest. A word that few notes have counts more. A note is near only by a word of
++     four letters or more that at most a twentieth of the notes have, and when there are four such long words or more, by two of them. */
++  function nearest(rows, terms) {
++    var by = terms.map(x => rows.filter(d => d.dataset.text.match(x))), long = terms.map(x => x.source[0] !== '(' && x.source[3]), most = Math.max(3, rows.length / 20), need = long.filter(Boolean).length > 3 ? 2 : 1;
++    return rows.map(d => {
++      var sum = 0, tell = 0; by.forEach((b, i) => { if (b.includes(d)) { sum += 1 / b.length; if (long[i] && b.length <= most) tell++; } });
++      return [d, tell < need ? 0 : sum];
++    }).filter(p => p[1]).sort((a, b) => b[1] - a[1]).slice(0, 5).map(p => p[0]);
++  }
+   /* The words that matched are lit in place, without touching the text of a note. */
+   function mark(terms) {
+     if (!window.Highlight || !CSS.highlights) return;
+@@ -1101,12 +1111,13 @@
+     CSS.highlights.set('found', hl);
+   }
+   function paintChips() { chipEls.forEach(function (c) { c.setAttribute('aria-pressed', c.getAttribute('data-src') === source ? 'true' : 'false'); }); }
+-  var tally = $('tally');
++  var tally = $('tally'), none0 = $('nomatch').textContent, best;
+   function apply() {
+     var hits = { all: 0, you: 0, claude: 0, none: 0 };
+-    var rows = Array.from(document.querySelectorAll('.row')), terms = wanted(rows), active = !!terms[0] || source !== 'all', any = false, found = 0, notes = 0;
++    var rows = Array.from(document.querySelectorAll('.row')), terms = wanted(rows), all = rows.filter(d => terms.every(x => d.dataset.text.match(x))), near = !all[0] && terms[1] ? nearest(rows, terms) : [], active = !!terms[0] || source !== 'all', any = false, found = 0, notes = 0;
++    best = near[0]; files.classList.toggle('nearest', !!best); near.reverse().forEach((d, i) => { d.closest('.file').style.order = 9 - i; });      /* the nearest first, across the files */
+     rows.forEach(function (d) {
+-      var has = terms.every(x => d.dataset.text.match(x)), hit = has && (source === 'all' || d.getAttribute('data-kind') === source);
++      var has = all.concat(near).includes(d), hit = has && (source === 'all' || d.getAttribute('data-kind') === source);
+       d.classList.toggle('hidden', !hit);
+       if (wires[d.id] && has) { hits.all++; hits[d.getAttribute('data-kind')]++; }
+       if (wires[d.id]) wires[d.id].classList.toggle('off', !hit);
+@@ -1120,7 +1131,7 @@
+     });
+     looms.forEach(function (L, i) { strand(L); var none = active && !L.rows.some(function (d) { return !d.classList.contains('hidden'); }); rings[i].forEach(function (x) { x.classList.toggle('dim', none); });
+       var sub = rings[i][rings[i].length - 1].lastChild; sub.textContent = active ? L.rows.filter(function (d) { return !d.classList.contains('hidden'); }).length + (sub.parentNode.classList.contains('tight') ? '' : ' found') : sub.getAttribute('data-n'); });
+-    $('nomatch').classList.toggle('hidden', any || !active);
++    $('nomatch').classList.toggle('hidden', any && !best || !active); $('nomatch').textContent = best ? 'Nothing has all of these words. These have some of them:' : none0;
+     tally.textContent = active ? [notes && plural(notes, 'note'), found - notes && plural(found - notes, 'skill')].filter(Boolean).join(', ') || 'nothing' : ''; rope.classList.toggle('sift', active); files.classList.toggle('sifted', active); if (terms[0] && found) tally.appendChild(el('span', 'wide', ', Enter opens the first'));
+     mark(terms);
+   }
+@@ -1143,7 +1154,7 @@
+   });
+   document.addEventListener('keydown', function (e) {
+     if (e.key === 'Enter' && document.activeElement === q && q.value.trim()) {
+-      var hit = files.querySelector('.row:not(.hidden)'); if (hit) { e.preventDefault(); jump(hit.id); hit.firstChild.focus({ preventScroll: true }); }
++      var hit = best && !best.classList.contains('hidden') ? best : files.querySelector('.row:not(.hidden)'); if (hit) { e.preventDefault(); jump(hit.id); hit.firstChild.focus({ preventScroll: true }); }
+     } else if (e.key === '/' && document.activeElement !== q && document.activeElement.tagName !== 'TEXTAREA' && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); q.focus(); }
+     else if (e.key === 'Escape' && (q.value || source !== 'all')) { q.value = ''; source = 'all'; paintChips(); apply(); }
+   });
+diff --git a/plugin/skills/notes-page/scripts/notes-page.template.html b/plugin/skills/notes-page/scripts/notes-page.template.html
+index bdcb34f2..e5fda9f2 100644
+--- a/plugin/skills/notes-page/scripts/notes-page.template.html
++++ b/plugin/skills/notes-page/scripts/notes-page.template.html
+@@ -119,6 +119,7 @@ a.map-name:hover{text-decoration-color: currentColor;}
+ .index a.here{font-weight: 500;}
+ 
+ .files{min-width: 0;}
++.nearest{display: flex;flex-direction: column;}
+ .none{color: var(--mute);padding: 12px 0;}
+ .file{--g: 90px;margin: 0 0 48px;}
+ .file-head{position: relative;padding: 0 0 12px calc(var(--g) + 40px);min-height: 62px;}
+@@ -309,7 +310,7 @@ function isObj(v) { return !!v && typeof v === 'object' && !Array.isArray(v); }
+ function arr(v) { return Array.isArray(v) ? v : []; }
+ function str(v) { return typeof v === 'string' ? v : (typeof v === 'number' && isFinite(v) ? String(v) : ''); }
+ function flat(v) { return str(v).replace(/[\u0000-\u001f\u007f\u2028\u2029]+/g, ' '); }
+-function strs(v) { return arr(v).filter(function (l) { return typeof l === 'string'; }); }
++function strs(v) { return arr(v).filter(l => typeof l === 'string'); }
+ function fileOf(v) { return { name: str(v.name), folder: str(v.folder), path: str(v.path), lines: strs(v.lines) }; }
+ var d0 = isObj(raw) ? raw : {};
+ var cap = Math.floor(Number(d0.cap));
+@@ -396,13 +397,13 @@ made: new RegExp('\\b(?:(?:new|created)\\s+(?:(?:an?|the|new|personal)\\s+)*(?:s
+ log.forEach(function (l) {
+ try {
+ if (!l.trim() || /^\s*#/.test(l) || NOCHANGE.test(l)) return;
+-var hits = res.filter(function (r) { return r.has.test(l); });
++var hits = res.filter(r => r.has.test(l));
+ if (!hits.length) return;
+ if (/skill/i.test(l)) {
+-var near = hits.filter(function (r) { return r.near.test(l); });
++var near = hits.filter(r => r.near.test(l));
+ if (near.length) hits = near;
+ } else if (/\.md\b/i.test(l)) return;
+-var named = hits.filter(function (r) { return r.made.test(l); });
++var named = hits.filter(r => r.made.test(l));
+ var isNew = named.length > 0 || MADE.test(l), isFix = FIXED.test(l);
+ hits.forEach(function (r) {
+ if (isNew && (!named.length || named.indexOf(r) !== -1)) { r.s.created = true; r.s.line = l; }
+@@ -410,7 +411,7 @@ else if (isFix) { r.s.fixed = true; r.s.line = l; }
+ });
+ } catch (e) {}
+ });
+-list.forEach(function (s) { s.mark = s.created ? 'created' : (s.fixed ? 'fixed' : ''); });
++list.forEach(s => { s.mark = s.created ? 'created' : (s.fixed ? 'fixed' : ''); });
+ }
+ function el(tag, cls, text) {
+ var e = document.createElement(tag);
+@@ -421,7 +422,7 @@ return e;
+ function rich(node, text) {
+ var parts = text.split(/`([^`\s](?:[^`\n]*[^`\s])?)`/);
+ if (parts.length < 3) { node.textContent = text; return node; }
+-parts.forEach(function (p, i) { if (p) node.appendChild(i % 2 ? el('code', null, p) : document.createTextNode(p)); });
++parts.forEach((p, i) => { if (p) node.appendChild(i % 2 ? el('code', null, p) : document.createTextNode(p)); });
+ return node;
+ }
+ function pad(n) { return (n < 10 ? '0' : '') + n; }
+@@ -447,7 +448,7 @@ function toast(msg) {
+ var t = $('toast');
+ t.textContent = msg; t.className = 'toast toast-on';
+ clearTimeout(toastTimer);
+-toastTimer = setTimeout(function () { t.className = 'toast'; }, 2600);
++toastTimer = setTimeout(() => { t.className = 'toast'; }, 2600);
+ }
+ function copy(text, msg, done) {
+ function fine() { toast(msg); if (done) done(); }
+@@ -479,13 +480,13 @@ root.setAttribute('data-theme', next); paintTheme();
+ try { localStorage.setItem('si-theme', next); } catch (e) {}
+ };
+ 
+-var groups = data.files.map(function (f) { return parseFile(f, 'file'); });
++var groups = data.files.map(f => parseFile(f, 'file'));
+ if (data.repo) { var here = parseFile(data.repo, 'here'); if (here.facts.length) groups.push(here); }
+-data.repos.forEach(function (f) { var o = parseFile(f, 'other'); if (o.facts.length) groups.push(o); });
++data.repos.forEach(f => { var o = parseFile(f, 'other'); if (o.facts.length) groups.push(o); });
+ var total = 0, by = { you: 0, claude: 0, none: 0 };
+-groups.forEach(function (g) { total += g.facts.length; g.facts.forEach(function (f) { by[f.kind]++; }); });
++groups.forEach(function (g) { total += g.facts.length; g.facts.forEach(f => { by[f.kind]++; }); });
+ var hasSkills = !!data.skills;
+-var skills = hasSkills ? data.skills.map(parseSkill).filter(function (s) { return s; }) : [];
++var skills = hasSkills ? data.skills.map(parseSkill).filter(s => s) : [];
+ markSkills(skills, data.log);
+ 
+ var edits = [], saved_ = 0, refused = 0, painters = [], editor = null, leaving = false, changes = [], lines = {};
+@@ -499,16 +500,16 @@ if (!c || c.n !== m[1]) changes.push(c = { n: m[1], date: m[2], undoes: m[4], pa
+ c.parts.push({ op: m[3], old: '', now: '' });
+ } else if (p) p[l.charAt(0) === '-' ? 'old' : 'now'] = l.slice(1);
+ });
+-function change(n) { return changes.filter(function (c) { return c.n === n; })[0]; }
+-changes.reverse().forEach(function (c) { var u = change(c.undoes); if (u && !c.gone) u.gone = true; });
+-data.files.concat(data.repo || [], data.repos).forEach(function (f) { f.lines.forEach(function (l) { lines['l' + l] = 1; }); });
+-function stands(c) { return !!c && !c.gone && c.parts.every(function (p) { return !/\(not repeated:/.test(p.old + p.now) && (p.op === 'remove' || lines['l' + p.now]); }); }
+-function known(e) { return e.op === 'undo' ? stands(change(e.path)) : groups.some(function (g) { return g.at === e.path && g.facts.some(function (f) { return same(f.raw, e.old); }); }); }
+-groups.forEach(function (g) { g.at = g.path.replace('/self-improve/notes/', '/rules/'); });
++function change(n) { return changes.filter(c => c.n === n)[0]; }
++changes.reverse().forEach(c => { var u = change(c.undoes); if (u && !c.gone) u.gone = true; });
++data.files.concat(data.repo || [], data.repos).forEach(function (f) { f.lines.forEach(l => { lines['l' + l] = 1; }); });
++function stands(c) { return !!c && !c.gone && c.parts.every(p => !/\(not repeated:/.test(p.old + p.now) && (p.op === 'remove' || lines['l' + p.now])); }
++function known(e) { return e.op === 'undo' ? stands(change(e.path)) : groups.some(g => { return g.at === e.path && g.facts.some(f => same(f.raw, e.old)); }); }
++groups.forEach(g => { g.at = g.path.replace('/self-improve/notes/', '/rules/'); });
+ if (data.key) {
+ try { edits = arr(JSON.parse(sessionStorage.getItem('si-edits'))).filter(isObj); } catch (e) {}
+ edits = edits.map(function (e) { return { id: str(e.id), op: str(e.op), path: flat(e.path), old: flat(e.old), text: flat(e.text), why: str(e.why), copied: !!e.copied }; }).filter(function (e) {
+-var came = data.edits.filter(function (l) { return l.split(' ')[0] === e.id; })[0] || '';
++var came = data.edits.filter(l => l.split(' ')[0] === e.id)[0] || '';
+ if (/ ok$/.test(came)) { saved_++; return false; }
+ if (came && !e.why) refused++;
+ e.why = came.split(' ').slice(2).join(' ') || e.why || (known(e) ? '' : 'The note was changed or removed in the meantime.');
+@@ -521,10 +522,10 @@ try { sessionStorage.setItem('si-edits', JSON.stringify(edits, function (k, v) {
+ paintEdits();
+ }
+ function news() { return (saved_ ? plural(saved_, 'edit') + ' saved' : '') + (saved_ && refused ? ', ' : '') + (refused ? refused + ' not saved' : ''); }
+-function pending() { return edits.filter(function (e) { return !e.why; }); }
+-function editOf(path, old) { return pending().filter(function (e) { return e.path === path && same(e.old, old); })[0]; }
++function pending() { return edits.filter(e => !e.why); }
++function editOf(path, old) { return pending().filter(e => e.path === path && same(e.old, old))[0]; }
+ function setEdit(op, path, old, text) {
+-var was = editOf(path, old), rest = edits.filter(function (e) { return e !== was; });
++var was = editOf(path, old), rest = edits.filter(e => e !== was);
+ save(op ? rest.concat({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 8), op: op, path: path, old: old, text: text || '', why: '' }) : rest);
+ }
+ function editText() {
+@@ -534,31 +535,31 @@ return (p.old && 'old ' + p.old + '\n') + (p.now && 'new ' + p.now + '\n'); }).j
+ }).join('') + 'End of the edits.';
+ }
+ function paintEdits() {
+-painters.forEach(function (f) { f(); });
++painters.forEach(f => { f(); });
+ var tray = $('tray'), say = $('traytext'), acts = $('trayacts'), list = $('refusals'), had = acts.contains(document.activeElement);
+-var open = pending(), no = edits.filter(function (e) { return e.why; }), copied = open.every(function (e) { return e.copied; }), n = plural(open.length, 'edit');
++var open = pending(), no = edits.filter(e => e.why), copied = open.every(e => e.copied), n = plural(open.length, 'edit');
+ say.textContent = acts.textContent = list.textContent = '';
+ if (open.length) {
+ add(say, el('span', 'open', n + (copied ? ' copied' : '') + ', not saved yet'), copied ? 'Paste into Claude Code, press Enter. This page shows the result by itself.' : 'Copy, paste into Claude Code, press Enter.');
+ add(acts, button('key full', copied ? 'Copy again' : 'Copy ' + n, function () {
+-copy(editText(), 'Copied. Paste it into Claude Code.', function () { open.forEach(function (e) { e.copied = true; }); save(edits); }); }),
+-button('link', 'Take ' + (open.length > 1 ? 'all' : 'it') + ' back', function () { save(no); }));
++copy(editText(), 'Copied. Paste it into Claude Code.', function () { open.forEach(e => { e.copied = true; }); save(edits); }); }),
++button('link', 'Take ' + (open.length > 1 ? 'all' : 'it') + ' back', () => { save(no); }));
+ } else add(say, el('span', 'open', plural(no.length, 'edit') + ' not saved'));
+ if (no.length) add(acts, button(open.length ? 'link' : 'key full', open.length ? 'Show ' + no.length + ' refused' : 'Show why', function () { $('refused').scrollIntoView({ block: 'center' }); aim($('refusedh')); }));
+ tray.classList.toggle('hidden', !edits.length); $('refused').classList.toggle('hidden', !no.length);
+ document.body.style.paddingBottom = tray.offsetHeight + 'px';
+ if (had && acts.firstChild) aim(acts.firstChild);
+ no.forEach(function (e) {
+-var rest = edits.filter(function (x) { return x !== e; }), a = el('div', 'acts');
++var rest = edits.filter(x => x !== e), a = el('div', 'acts');
+ if (known(e)) add(a, button('key', 'Try again', function () {
+-save(rest); if (e.op !== 'change') { setEdit(e.op, e.path, e.old); aim(acts.firstChild); } else painters.some(function (f) { return f(e); }); }));
+-if (e.text) add(a, button('link', 'Copy your wording', function () { copy(e.text, 'Your wording copied'); }));
+-add(a, button('link', 'Drop it', function () { save(rest); aim($(no.length > 1 ? 'refusedh' : 'q')); }));
++save(rest); if (e.op !== 'change') { setEdit(e.op, e.path, e.old); aim(acts.firstChild); } else painters.some(f => f(e)); }));
++if (e.text) add(a, button('link', 'Copy your wording', () => { copy(e.text, 'Your wording copied'); }));
++add(a, button('link', 'Drop it', () => { save(rest); aim($(no.length > 1 ? 'refusedh' : 'q')); }));
+ add(list, add(el('div'), el('p', 'open', (e.op === 'undo' ? 'Undo' : e.op === 'remove' ? 'Removal' : 'Change') + (e.old ? ' in ' + e.path.split(/[\\\/]/).pop() : '') + ': ' + e.why),
+ e.old && el('p', 'help', 'The note was: ' + e.old), e.text && el('p', null, 'You wrote: ' + e.text), a));
+ });
+ }
+-window.addEventListener('beforeunload', function (e) { if (!leaving && pending().some(function (x) { return !x.copied; })) { e.preventDefault(); e.returnValue = ''; } });
++window.addEventListener('beforeunload', function (e) { if (!leaving && pending().some(x => !x.copied)) { e.preventDefault(); e.returnValue = ''; } });
+ 
+ if (data.generated) {
+ $('snap').textContent = 'Snapshot ' + data.generated;
+@@ -582,7 +583,7 @@ say('Nothing saved yet.', 'Tell Claude how your company uses a tool, or ask it t
+ say('No notes yet and ' + skillCount + '.', 'Open a skill to see where it is saved and what the plugin did to it.');
+ } else {
+ say(plural(total, 'note') + ' in ' + plural(groups.length, 'file') + (skillCount ? ' and ' + skillCount : '') + '.',
+-'Each wire is a note: bright in the ring of its own file' + (total > 45 ? '.' : ', faded where it passes others.') + (groups.some(function (g) { return g.facts.length > cap; }) ? ' One that misses its ring is over the limit.' : '') + ' Open a note to change it or remove it.');
++'Each wire is a note: bright in the ring of its own file' + (total > 45 ? '.' : ', faded where it passes others.') + (groups.some(g => g.facts.length > cap) ? ' One that misses its ring is over the limit.' : '') + ' Open a note to change it or remove it.');
+ }
+ if (hasSkills) $('nomatch').textContent = 'No notes or skills match that filter.';
+ 
+@@ -623,10 +624,10 @@ for (var r = 0; r < rows; r++) {
+ var n = Math.floor(list.length / rows) + (r < list.length % rows ? 1 : 0);
+ deck(list.slice(at, at + n), at, swipe ? list.length * 124 : W, A, r, first); at += n;
+ }
+-if (first) setTimeout(function () { rope.classList.remove('weave'); }, 1600);
++if (first) setTimeout(() => { rope.classList.remove('weave'); }, 1600);
+ }
+ function inset() { return parseFloat(getComputedStyle(document.querySelector('.pad')).paddingLeft); }
+-function facts(set) { return set.reduce(function (n, g) { return n + g.facts.length; }, 0); }
++function facts(set) { return set.reduce((n, g) => n + g.facts.length, 0); }
+ function deck(set, from, W, A, r, first) {
+ var m = set.length, phone = rope.clientWidth <= 860, edge = m > 4 ? inset() - 8 : 0, gap = (W - edge * 2) / m, all = [], j, far = m > 4 && facts(set) > 45 ? 1 : m;
+ var rim = Math.max(6, A * .24), rx = Math.max(10, A * .42), s = Math.min(A * .16, 9, A * 1.72 / cap), ls = Math.min(s * .6, A * .95 / Math.max(1, facts(set) * Math.min(1, 2 / m))), w = Math.max(.7, Math.min(2.8, s * (s < 1.6 ? .5 : .62)));
+@@ -635,18 +636,18 @@ function side(k, j) { k += r * 5; return (Math.floor((j + k * 1.7) / (1 + k % 3)
+ var most = 0;
+ for (j = 0; j < m; j++) {
+ var up = [], down = [], inn = [];
+-all.forEach(function (t) { if (t.k === j) inn.push(t); else if (Math.abs(t.k - j) <= far) (side(t.k, j) ? up : down).push(t); });
++all.forEach(t => { if (t.k === j) inn.push(t); else if (Math.abs(t.k - j) <= far) (side(t.k, j) ? up : down).push(t); });
+ var spill = inn.splice(cap);
+-inn.forEach(function (t, i) { t.y[j] = (i - (inn.length - 1) / 2) * s; });
+-spill.forEach(function (t, i) { t.y[j] = -(A + rim * 2 + 3 + i * Math.max(s, 2)); });
++inn.forEach((t, i) => { t.y[j] = (i - (inn.length - 1) / 2) * s; });
++spill.forEach((t, i) => { t.y[j] = -(A + rim * 2 + 3 + i * Math.max(s, 2)); });
+ var over = spill.length * Math.max(s, 2);
+-up.forEach(function (t, i) { t.y[j] = -(A + rim * 1.5 + 6 + over + (up.length - 1 - i) * ls); });
+-down.forEach(function (t, i) { t.y[j] = A + rim * 1.5 + 6 + i * ls; });
++up.forEach((t, i) => { t.y[j] = -(A + rim * 1.5 + 6 + over + (up.length - 1 - i) * ls); });
++down.forEach((t, i) => { t.y[j] = A + rim * 1.5 + 6 + i * ls; });
+ most = Math.max(most, up.length * ls + over, down.length * ls);
+ }
+ var mid = A + rim * 1.5 + 6 + most + 5, H = mid * 2;
+ var box = el('div', 'deck' + (far === m ? '' : ' local')), svg = sv('svg', { viewBox: '0 0 ' + W + ' ' + H, width: W, height: H, role: 'img',
+-'aria-label': set.map(function (g) { return g.bare ? 'No notes file yet: 0 of ' + cap : g.name + ': ' + g.facts.length + ' of ' + cap; }).join('; ') });
++'aria-label': set.map(g => g.bare ? 'No notes file yet: 0 of ' + cap : g.name + ': ' + g.facts.length + ' of ' + cap).join('; ') });
+ var defs = sv('defs', {}, svg);
+ [['n', 'core1', 'corem'], ['f', 'corem', 'core2']].forEach(function (c) {
+ var lg = sv('linearGradient', { id: c[0] + from }, defs);
+@@ -732,7 +733,7 @@ if (t) { var b = box.getBoundingClientRect(), x = e.clientX - b.left; var tw = t
+ if (l < z && l + tw > a) l = x >= X(t.k) && z + tw < W - 24 || a - tw < 24 ? Math.min(z + 8, W - tw - 16) : a - tw - 8;
+ tip.style.left = l + 'px'; tip.style.top = (b.bottom + tip.offsetHeight < innerHeight ? box.offsetHeight - 4 : -tip.offsetHeight + 4) + 'px'; }
+ });
+-svg.addEventListener('pointerleave', function () { point(D, null); });
++svg.addEventListener('pointerleave', () => { point(D, null); });
+ svg.addEventListener('click', function (e) { var t = near(e); if (t) { point(D, null); jump(t.id); } });
+ }
+ var tip = el('div', 'tip hidden');
+@@ -740,7 +741,7 @@ function point(D, t) {
+ if (D.cur === t) return; D.cur = t;
+ while (D.hot.firstChild) D.hot.removeChild(D.hot.firstChild);
+ tip.classList.toggle('hidden', !t); D.svg.classList.toggle('pointed', !!t);
+-for (var k = D.from; k < D.from + D.m; k++) rings[k].forEach(function (x) { x.classList.toggle('its', !!t && k === D.from + t.k); });
++for (var k = D.from; k < D.from + D.m; k++) rings[k].forEach(x => { x.classList.toggle('its', !!t && k === D.from + t.k); });
+ if (!t) return;
+ var hit = wire(t.d, t.f.kind, D.w + 2, D.hot, 7);
+ if (D.box.classList.contains('local')) hit.children[1].setAttribute('style', 'stroke:url(#' + D.ends(t.k, t.f.kind) + ')'); sv('path', { 'class': 'bead', d: t.d, 'stroke-width': D.w + 2, pathLength: 1 }, D.hot);
+@@ -782,7 +783,7 @@ var s = sv('svg', { width: 0, height: 0, 'aria-hidden': 'true', style: 'position
+ function collar(g, x, t) {
+ var s = sv('svg', { 'class': 'collar', 'aria-hidden': 'true', focusable: 'false' }), small = G() < 60, w = G(), h = small ? 54 : 62, cy = 26, ry = small ? 6 : 12, rim = small ? 4 : 8;
+ sv('path', { stroke: 'url(#turn)', fill: 'none', 'stroke-width': rim, d: 'M0 ' + cy + 'A' + w / 2 + ' ' + ry + ' 0 0 1 ' + w + ' ' + cy }, s);
+-g.facts.forEach(function (f, i) { wire('M' + x(i).toFixed(1) + ' 0V' + h, f.kind, t, s); });
++g.facts.forEach((f, i) => { wire('M' + x(i).toFixed(1) + ' 0V' + h, f.kind, t, s); });
+ sv('path', { 'class': 'near', 'stroke-width': rim, d: 'M0 ' + cy + 'A' + w / 2 + ' ' + ry + ' 0 0 0 ' + w + ' ' + cy }, s);
+ return s;
+ }
+@@ -793,7 +794,7 @@ var g = G(), n = Math.min(cap, L.g.facts.length), s = Math.min(g > 60 ? 9 : 5, (
+ if (s >= 2) s = Math.floor(s);
+ var t = Math.max(1, Math.min(g > 60 ? 2.2 : 1.6, s * .6)), x0 = Math.floor((g - (n - 1) * s) / 2) + .5;
+ function x(i) { return i < n ? x0 + (n - 1 - i) * s : -8.5 - (i - n) * s; }
+-L.loom.classList.toggle('crowd', L.rows.filter(function (d) { return !d.classList.contains('hidden'); }).length > 10);
++L.loom.classList.toggle('crowd', L.rows.filter(d => !d.classList.contains('hidden')).length > 10);
+ if (L.w !== g) {
+ L.w = g;
+ if (L.col) { L.head.removeChild(L.col); L.loom.removeChild(L.run); }
+@@ -812,9 +813,9 @@ wire('M' + x(i).toFixed(2) + ' 0V9Q' + x(i).toFixed(2) + ' 20.5 ' + (x(i) + 11).
+ sv('circle', { 'class': 'pin p-' + k, cx: end, cy: 20.5, r: 3.2 }, p);
+ });
+ }
+-var seen = L.rows.filter(function (d) { d.classList.remove('end'); return !d.classList.contains('hidden'); }); if (seen.length) seen[seen.length - 1].classList.add('end');
++var seen = L.rows.filter(d => { d.classList.remove('end'); return !d.classList.contains('hidden'); }); if (seen.length) seen[seen.length - 1].classList.add('end');
+ [L.col, L.run].forEach(function (s) {
+-Array.prototype.forEach.call(s.querySelectorAll('.wire'), function (w, k) { w.classList.toggle('hidden', L.rows[k].classList.contains('hidden')); });
++Array.prototype.forEach.call(s.querySelectorAll('.wire'), (w, k) => { w.classList.toggle('hidden', L.rows[k].classList.contains('hidden')); });
+ });
+ }
+ var VAR = { you: 'you', claude: 'claude', none: 'bare' };
+@@ -849,8 +850,8 @@ fact.textContent = acts.textContent = was.textContent = ''; rich(fact, e && e.te
+ d.setAttribute('data-text', words + (e ? ' ' + e.text.toLowerCase() : ''));
+ sign.textContent = (out ? 'Removed' : 'Changed') + ' here, not saved yet'; if (e) sum.appendChild(sign); else sign.remove();
+ was.classList.toggle('hidden', !e || out); add(was, 'Saved as: ', el('span', 'gone', f.text));
+-if (!out) add(acts, button('key full', e ? 'Change again' : 'Change', function () { write(e ? e.text : f.text); }));
+-add(acts, button('key', !e ? 'Remove' : out ? 'Keep the note' : 'Take it back', function () { to(e ? '' : 'remove'); }), copyNote);
++if (!out) add(acts, button('key full', e ? 'Change again' : 'Change', () => { write(e ? e.text : f.text); }));
++add(acts, button('key', !e ? 'Remove' : out ? 'Keep the note' : 'Take it back', () => { to(e ? '' : 'remove'); }), copyNote);
+ });
+ }
+ 
+@@ -863,7 +864,7 @@ head.appendChild(top);
+ var meta = el('div', 'file-meta');
+ meta.appendChild(el('span', 'sub' + (n >= cap ? ' over' : '') + (n > cap ? ' much' : ''), fill(n)));
+ meta.appendChild(el('span', 'sub file-path', g.path));
+-if (g.path) meta.appendChild(button('link', 'Copy path', function () { copy(g.path, 'File path copied'); }));
++if (g.path) meta.appendChild(button('link', 'Copy path', () => { copy(g.path, 'File path copied'); }));
+ head.appendChild(meta); sec.appendChild(head);
+ if (!n) sec.appendChild(el('p', 'none', 'No notes in this file.'));
+ var loom = el('div', 'loom'), L = { g: g, head: head, loom: loom, rows: [] };
+@@ -884,7 +885,7 @@ else if (f.kind === 'claude') p.textContent = 'Claude found this, but no proof c
+ else if (f.kind === 'you') p.textContent = 'You told Claude this' + (f.month ? ' in ' + month(f.month) : '') + '.';
+ else p.textContent = 'No source recorded. Someone typed this line by hand.';
+ more.appendChild(p);
+-var acts = el('div', 'acts'), copyNote = button('link', 'Copy note', function () { copy(f.text, 'Note copied'); });
++var acts = el('div', 'acts'), copyNote = button('link', 'Copy note', () => { copy(f.text, 'Note copied'); });
+ more.appendChild(acts);
+ if (g.path && !data.key) {
+ more.insertBefore(el('p', 'help', 'Copy a request, paste it into Claude Code, and the note is reworded or removed.'), acts);
+@@ -901,7 +902,7 @@ indexed('w' + gi, g.name, n);
+ });
+ if (hasSkills) {
+ var made = 0, mended = 0;
+-skills.forEach(function (s) { if (s.mark === 'created') made++; else if (s.mark === 'fixed') mended++; });
++skills.forEach(s => { if (s.mark === 'created') made++; else if (s.mark === 'fixed') mended++; });
+ var sw = el('section', 'file'); sw.id = 'wskills';
+ var sh = el('div', 'file-head'), stop = el('div', 'file-top'); stop.appendChild(el('h2', 'file-name', 'skills')); sh.appendChild(stop);
+ var smeta = el('div', 'file-meta');
+@@ -934,7 +935,7 @@ why.textContent = 'Last change logged' + (ld.date ? ' ' + ld.date : '') + ': ' +
+ more.appendChild(why);
+ if (s.path) {
+ var sacts = el('div', 'acts');
+-sacts.appendChild(button('key', 'Copy path', function () { copy(s.path, 'Skill path copied'); }));
++sacts.appendChild(button('key', 'Copy path', () => { copy(s.path, 'Skill path copied'); }));
+ more.appendChild(sacts);
+ }
+ d.appendChild(more); sw.appendChild(d);
+@@ -948,13 +949,13 @@ function stored() { try { return JSON.parse(sessionStorage.getItem(KEEP) || 'nul
+ var k0 = stored(), fresh = !(k0 && k0.to);
+ if (!groups.length) $('rail').classList.add('bare');
+ weave(fresh);
+-window.addEventListener('resize', function () { weave(false); looms.forEach(strand); apply(); });
++window.addEventListener('resize', () => { weave(false); looms.forEach(strand); apply(); });
+ 
+ var ticking = false;
+ function place() {
+ ticking = false; var cur = null;
+-links.forEach(function (l) { var b = $(l.id).getBoundingClientRect(); if (b.height && b.top < 170) cur = l; });
+-links.forEach(function (l) { l.a.classList.toggle('here', l === cur); });
++links.forEach(l => { var b = $(l.id).getBoundingClientRect(); if (b.height && b.top < 170) cur = l; });
++links.forEach(l => { l.a.classList.toggle('here', l === cur); });
+ }
+ window.addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(place); } }, { passive: true });
+ 
+@@ -962,7 +963,7 @@ function jump(id) {
+ var d = $(id); if (!d) return;
+ if (d.classList.contains('hidden')) { q.value = ''; source = 'all'; paintChips(); apply(); }
+ d.open = true; d.scrollIntoView({ block: 'center' });
+-d.classList.add('row-hit'); setTimeout(function () { d.classList.remove('row-hit'); }, 1200);
++d.classList.add('row-hit'); setTimeout(() => { d.classList.remove('row-hit'); }, 1200);
+ }
+ 
+ var stat = $('stat'), today0 = new Date(); today0.setHours(0, 0, 0, 0);
+@@ -986,16 +987,16 @@ once.appendChild(li); seen++;
+ if (seen) $('onceblock').classList.remove('hidden');
+ 
+ var own = $('own');
+-data.own.slice(0, 13).forEach(function (l) { var li = el('li'); li.appendChild(el('span', null, l)); own.appendChild(li); });
++data.own.slice(0, 13).forEach(l => { var li = el('li'); li.appendChild(el('span', null, l)); own.appendChild(li); });
+ if (own.children.length) $('ownblock').classList.remove('hidden');
+ 
+-var log = $('log'), shown = 8, older = button('link', 'Older changes', function () { shown += 20; paintLog(); });
+-var entries = data.log.filter(function (l) { return l.trim() && !/^\s*#/.test(l) && !NOCHANGE.test(l) && /[^\s\-*]/.test(l); })
++var log = $('log'), shown = 8, older = button('link', 'Older changes', () => { shown += 20; paintLog(); });
++var entries = data.log.filter(l => l.trim() && !/^\s*#/.test(l) && !NOCHANGE.test(l) && /[^\s\-*]/.test(l))
+ .map(function (l) { return { text: l.replace(/^\s*[-*]\s*/, '') }; }).reverse();
+ if (data.key) changes.forEach(function (c) {
+ c.parts.slice().reverse().forEach(function (p) {
+ var x = parseLine(p.now), say = c.undoes !== '0' ? 'undid change ' + c.undoes + ' (' : p.op === 'add' ? 'added "' + (x ? x.text : p.now) + '"' : p.op === 'remove' ? 'removed "' + p.old + '"' : 'replaced "' + p.old + '" with "' + p.now + '"';
+-entries.some(function (en) { return !en.c && en.text.indexOf(c.date) === 0 && en.text.indexOf(say) > 0 && (en.c = c); });
++entries.some(en => !en.c && en.text.indexOf(c.date) === 0 && en.text.indexOf(say) > 0 && (en.c = c));
+ });
+ });
+ function paintLog() {
+@@ -1008,7 +1009,7 @@ else li.appendChild(el('span'));
+ sp = rich(el('span'), short(text, 240)); if (text.length > 240) sp.title = text;
+ if (c && c.gone) sp = add(el('span'), sp, ' Taken back.');
+ else if (stands(c)) {
+-var e = editOf(c.n, ''), b = button('link', e ? 'Keep the change' : 'Undo', function () { setEdit(e ? '' : 'undo', c.n, ''); aim(log.querySelector('[data-n="' + c.n + '"]')); });
++var e = editOf(c.n, ''), b = button('link', e ? 'Keep the change' : 'Undo', () => { setEdit(e ? '' : 'undo', c.n, ''); aim(log.querySelector('[data-n="' + c.n + '"]')); });
+ b.setAttribute('data-n', c.n); b.setAttribute('aria-label', b.textContent + ': ' + short(text, 99));
+ sp.className = e ? 'gone' : ''; sp = add(el('span'), sp, ' ', e && el('span', 'open', 'Taken back here, not saved yet'), b);
+ }
+@@ -1017,7 +1018,7 @@ li.appendChild(sp); log.appendChild(li);
+ if (data.key && entries.length > shown) log.parentNode.appendChild(older); else older.remove();
+ }
+ if (data.key) {
+-painters.push(function (again) { if (!again) paintLog(); });
++painters.push(again => { if (!again) paintLog(); });
+ $('how').textContent = 'Open a note to change or remove it, or undo a recent change. Copy your edits and paste them into Claude Code: the plugin checks them for secrets, saves and logs them. Until then they are in this tab only.';
+ } else paintLog();
+ save(edits); if (news()) toast(news());
+@@ -1029,6 +1030,13 @@ var rx = (w, at) => new RegExp(at + w.replace(/\W/g, '\\$&'), 'g');
+ if (rows.some(d => d.dataset.text.includes(t))) return [rx(t, '')];
+ return t.split(/\s+/).map(w => { var s = w.replace(/(ies|ing|ed|es|s|y)$/, ''); if (s[3]) w = s; return rx(w, w.length < 4 && /^\w/.test(w) ? '(?:\\b|_)' : ''); });
+ }
++function nearest(rows, terms) {
++var by = terms.map(x => rows.filter(d => d.dataset.text.match(x))), long = terms.map(x => x.source[0] !== '(' && x.source[3]), most = Math.max(3, rows.length / 20), need = long.filter(Boolean).length > 3 ? 2 : 1;
++return rows.map(d => {
++var sum = 0, tell = 0; by.forEach((b, i) => { if (b.includes(d)) { sum += 1 / b.length; if (long[i] && b.length <= most) tell++; } });
++return [d, tell < need ? 0 : sum];
++}).filter(p => p[1]).sort((a, b) => b[1] - a[1]).slice(0, 5).map(p => p[0]);
++}
+ function mark(terms) {
+ if (!window.Highlight || !CSS.highlights) return;
+ CSS.highlights.delete('found'); if (!terms[0]) return;
+@@ -1040,34 +1048,35 @@ terms.forEach(x => { low.replace(x, (m, i) => { var r = new Range(); r.setStart(
+ }
+ CSS.highlights.set('found', hl);
+ }
+-function paintChips() { chipEls.forEach(function (c) { c.setAttribute('aria-pressed', c.getAttribute('data-src') === source ? 'true' : 'false'); }); }
+-var tally = $('tally');
++function paintChips() { chipEls.forEach(c => { c.setAttribute('aria-pressed', c.getAttribute('data-src') === source ? 'true' : 'false'); }); }
++var tally = $('tally'), none0 = $('nomatch').textContent, best;
+ function apply() {
+ var hits = { all: 0, you: 0, claude: 0, none: 0 };
+-var rows = Array.from(document.querySelectorAll('.row')), terms = wanted(rows), active = !!terms[0] || source !== 'all', any = false, found = 0, notes = 0;
++var rows = Array.from(document.querySelectorAll('.row')), terms = wanted(rows), all = rows.filter(d => terms.every(x => d.dataset.text.match(x))), near = !all[0] && terms[1] ? nearest(rows, terms) : [], active = !!terms[0] || source !== 'all', any = false, found = 0, notes = 0;
++best = near[0]; files.classList.toggle('nearest', !!best); near.reverse().forEach((d, i) => { d.closest('.file').style.order = 9 - i; });
+ rows.forEach(function (d) {
+-var has = terms.every(x => d.dataset.text.match(x)), hit = has && (source === 'all' || d.getAttribute('data-kind') === source);
++var has = all.concat(near).includes(d), hit = has && (source === 'all' || d.getAttribute('data-kind') === source);
+ d.classList.toggle('hidden', !hit);
+ if (wires[d.id] && has) { hits.all++; hits[d.getAttribute('data-kind')]++; }
+ if (wires[d.id]) wires[d.id].classList.toggle('off', !hit);
+ if (hit) { any = true; found++; if (wires[d.id]) notes++; }
+ });
+-chipEls.forEach(function (c) { c.lastChild.data = c.getAttribute('data-name') + ' ' + hits[c.getAttribute('data-src')]; });
++chipEls.forEach(c => { c.lastChild.data = c.getAttribute('data-name') + ' ' + hits[c.getAttribute('data-src')]; });
+ links.forEach(function (l) {
+ var sec = $(l.id), k = sec.querySelectorAll('.row:not(.hidden)').length;
+ sec.classList.toggle('hidden', active && !k); l.a.parentNode.classList.toggle('hidden', active && !k);
+ l.a.lastChild.textContent = active ? k : l.t;
+ });
+-looms.forEach(function (L, i) { strand(L); var none = active && !L.rows.some(function (d) { return !d.classList.contains('hidden'); }); rings[i].forEach(function (x) { x.classList.toggle('dim', none); });
+-var sub = rings[i][rings[i].length - 1].lastChild; sub.textContent = active ? L.rows.filter(function (d) { return !d.classList.contains('hidden'); }).length + (sub.parentNode.classList.contains('tight') ? '' : ' found') : sub.getAttribute('data-n'); });
+-$('nomatch').classList.toggle('hidden', any || !active);
++looms.forEach(function (L, i) { strand(L); var none = active && !L.rows.some(d => !d.classList.contains('hidden')); rings[i].forEach(x => { x.classList.toggle('dim', none); });
++var sub = rings[i][rings[i].length - 1].lastChild; sub.textContent = active ? L.rows.filter(d => !d.classList.contains('hidden')).length + (sub.parentNode.classList.contains('tight') ? '' : ' found') : sub.getAttribute('data-n'); });
++$('nomatch').classList.toggle('hidden', any && !best || !active); $('nomatch').textContent = best ? 'Nothing has all of these words. These have some of them:' : none0;
+ tally.textContent = active ? [notes && plural(notes, 'note'), found - notes && plural(found - notes, 'skill')].filter(Boolean).join(', ') || 'nothing' : ''; rope.classList.toggle('sift', active); files.classList.toggle('sifted', active); if (terms[0] && found) tally.appendChild(el('span', 'wide', ', Enter opens the first'));
+ mark(terms);
+ }
+ if (total) {
+ [['all', 'All', total, ''], ['you', 'You', by.you, 'you'], ['claude', 'Claude', by.claude, 'claude'], ['none', 'No source', by.none, 'none']].forEach(function (k) {
+ if (!k[2] && k[0] !== 'all') return;
+-var c = button('chip', '', function () { source = k[0]; paintChips(); apply(); });
++var c = button('chip', '', () => { source = k[0]; paintChips(); apply(); });
+ if (k[3]) c.appendChild(sample(k[3]));
+ c.appendChild(document.createTextNode(k[1] + ' ' + k[2]));
+ c.setAttribute('data-src', k[0]); c.setAttribute('data-name', k[1]); chips.appendChild(c); chipEls.push(c);
+@@ -1083,7 +1092,7 @@ if (at > innerHeight * .46 || at < bar) window.scrollBy(0, fits ? rope.getBoundi
+ });
+ document.addEventListener('keydown', function (e) {
+ if (e.key === 'Enter' && document.activeElement === q && q.value.trim()) {
+-var hit = files.querySelector('.row:not(.hidden)'); if (hit) { e.preventDefault(); jump(hit.id); hit.firstChild.focus({ preventScroll: true }); }
++var hit = best && !best.classList.contains('hidden') ? best : files.querySelector('.row:not(.hidden)'); if (hit) { e.preventDefault(); jump(hit.id); hit.firstChild.focus({ preventScroll: true }); }
+ } else if (e.key === '/' && document.activeElement !== q && document.activeElement.tagName !== 'TEXTAREA' && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); q.focus(); }
+ else if (e.key === 'Escape' && (q.value || source !== 'all')) { q.value = ''; source = 'all'; paintChips(); apply(); }
+ });
+@@ -1093,10 +1102,10 @@ if (isObj(kept) && kept.to) {
+ if (kept.to === data.build) {
+ q.value = str(kept.q); source = /^(all|you|claude|none)$/.test(kept.source) ? kept.source : 'all'; paintChips(); apply();
+ var openText = strs(kept.open);
+-Array.prototype.forEach.call(document.querySelectorAll('.row'), function (d) { if (openText.indexOf(d.getAttribute('data-text')) !== -1) d.open = true; });
++Array.prototype.forEach.call(document.querySelectorAll('.row'), d => { if (openText.indexOf(d.getAttribute('data-text')) !== -1) d.open = true; });
+ if (kept.focus) q.focus();
+ var keptY = Number(kept.y) || 0;
+-setTimeout(function () { window.scrollTo(0, keptY); toast(news() || 'Page updated: your notes changed'); }, 0);
++setTimeout(() => { window.scrollTo(0, keptY); toast(news() || 'Page updated: your notes changed'); }, 0);
+ } else store({ skip: kept.to });
+ kept = stored();
+ }
+@@ -1106,20 +1115,20 @@ if (data.build) {
+ window.siStamp = function (id) {
+ if (typeof id !== 'string' || !id || id === data.build || id === skip || editor) return;
+ store({ to: id, q: q.value, source: source, focus: document.activeElement === q, y: window.scrollY,
+-open: Array.prototype.map.call(document.querySelectorAll('.row[open]'), function (d) { return d.getAttribute('data-text'); }) });
++open: Array.prototype.map.call(document.querySelectorAll('.row[open]'), d => d.getAttribute('data-text')) });
+ leaving = true; location.reload();
+ };
+ var ask = function () {
+ if (document.hidden) return;
+ var s = document.createElement('script');
+ s.setAttribute('data-stamp', ''); s.src = 'notes.stamp.js?' + Date.now();
+-s.onload = s.onerror = function () { if (s.parentNode) s.parentNode.removeChild(s); };
++s.onload = s.onerror = () => { if (s.parentNode) s.parentNode.removeChild(s); };
+ document.head.appendChild(s);
+ };
+ setInterval(ask, 4000);
+ document.addEventListener('visibilitychange', ask);
+ }
+-if (/^#r\d+-\d+$|^#sk\d+$/.test(location.hash)) setTimeout(function () { jump(location.hash.slice(1)); }, 0);
++if (/^#r\d+-\d+$|^#sk\d+$/.test(location.hash)) setTimeout(() => { jump(location.hash.slice(1)); }, 0);
+ })();
+ </script>
+ </body>

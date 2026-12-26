@@ -1,0 +1,150 @@
+== probe (macos-15, 32811)
+bash: 40 series, {'commands': 1352, 'did': 851, 'r lost': 366, 'typed': 233, 'put in': 1262, 'put in and found': 1262, 'r: the link': 359, 'r: typed by hand': 163, 'r: a dated note': 357}, 110 s
+ok   bash: 1. no line is lost or moved to another topic without a word, and no error printed | 0 times []
+ok   bash: 2. the same series find losses in r | in 40 of 40 series; put in on purpose 1262, found 1262
+ok   bash: 3. no save, removal or undo that worked is refused | []
+ok   bash: 4. where r loses nothing, both leave the same bytes | 0 []
+ok   bash: 5. not slower: the median of v's time over r's is at most 1.10 | 0.994, medians 0.092 s and 0.092 s, 1352 pairs
+ok   bash: 6. a notes file that is closed to the user keeps every line, and what is said to be saved is saved | lines lost by r in 3 of 6, by v in 0; (True, True, True, 'Not saved: CLAUDE.local.md could not be written.\n') (True, True, True, 'Saved: F91 is new -> ~/.claude/rules/aa-notes.md\n')
+ok   sync: 9. every random series of two computers ends as the model says | wrong in r 0, in v 0 of 30 []
+ok   sync: 10. not slower: the median of v's time over r's is at most 1.10 | 1.018
+ok   sync: 11. a lost first line on one computer deletes nothing on the other | kept by r in 0 of 10, by v in 10
+passed
+== probe (macos-15, 32812)
+bash: 40 series, {'commands': 1346, 'did': 850, 'r lost': 445, 'typed': 237, 'put in': 1260, 'put in and found': 1260, 'r: the link': 435, 'r: typed by hand': 241, 'r: a dated note': 424}, 73 s
+ok   bash: 1. no line is lost or moved to another topic without a word, and no error printed | 0 times []
+ok   bash: 2. the same series find losses in r | in 40 of 40 series; put in on purpose 1260, found 1260
+ok   bash: 3. no save, removal or undo that worked is refused | []
+ok   bash: 4. where r loses nothing, both leave the same bytes | 0 []
+ok   bash: 5. not slower: the median of v's time over r's is at most 1.10 | 0.993, medians 0.061 s and 0.060 s, 1346 pairs
+ok   bash: 6. a notes file that is closed to the user keeps every line, and what is said to be saved is saved | lines lost by r in 3 of 6, by v in 0; (True, True, True, 'Not saved: CLAUDE.local.md could not be written.\n') (True, True, True, 'Saved: F91 is new -> ~/.claude/rules/aa-notes.md\n')
+ok   sync: 9. every random series of two computers ends as the model says | wrong in r 0, in v 0 of 30 []
+ok   sync: 10. not slower: the median of v's time over r's is at most 1.10 | 1.002
+ok   sync: 11. a lost first line on one computer deletes nothing on the other | kept by r in 0 of 10, by v in 10
+passed
+== probe (macos-15, 32813)
+bash: 40 series, {'commands': 1314, 'did': 849, 'r lost': 391, 'put in': 1246, 'put in and found': 1246, 'r: the link': 375, 'typed': 267, 'r: a dated note': 343, 'r: typed by hand': 308}, 75 s
+ok   bash: 1. no line is lost or moved to another topic without a word, and no error printed | 0 times []
+ok   bash: 2. the same series find losses in r | in 40 of 40 series; put in on purpose 1246, found 1246
+ok   bash: 3. no save, removal or undo that worked is refused | []
+ok   bash: 4. where r loses nothing, both leave the same bytes | 0 []
+ok   bash: 5. not slower: the median of v's time over r's is at most 1.10 | 0.989, medians 0.067 s and 0.066 s, 1314 pairs
+ok   bash: 6. a notes file that is closed to the user keeps every line, and what is said to be saved is saved | lines lost by r in 3 of 6, by v in 0; (True, True, True, 'Not saved: CLAUDE.local.md could not be written.\n') (True, True, True, 'Saved: F91 is new -> ~/.claude/rules/aa-notes.md\n')
+ok   sync: 9. every random series of two computers ends as the model says | wrong in r 0, in v 0 of 30 []
+ok   sync: 10. not slower: the median of v's time over r's is at most 1.10 | 1.027
+ok   sync: 11. a lost first line on one computer deletes nothing on the other | kept by r in 0 of 10, by v in 10
+passed
+== probe (ubuntu-24.04, 32811)
+bash: 40 series, {'commands': 1352, 'did': 851, 'r lost': 366, 'typed': 233, 'put in': 1262, 'put in and found': 1262, 'r: the link': 359, 'r: typed by hand': 163, 'r: a dated note': 357}, 42 s
+ok   bash: 1. no line is lost or moved to another topic without a word, and no error printed | 0 times []
+ok   bash: 2. the same series find losses in r | in 40 of 40 series; put in on purpose 1262, found 1262
+ok   bash: 3. no save, removal or undo that worked is refused | []
+ok   bash: 4. where r loses nothing, both leave the same bytes | 0 []
+ok   bash: 5. not slower: the median of v's time over r's is at most 1.10 | 1.001, medians 0.049 s and 0.050 s, 1352 pairs
+ok   bash: 6. a notes file that is closed to the user keeps every line, and what is said to be saved is saved | lines lost by r in 3 of 6, by v in 0; (True, True, True, 'Not saved: CLAUDE.local.md could not be written.\n') (True, True, True, 'Saved: F91 is new -> ~/.claude/rules/aa-notes.md\n')
+ok   sync: 9. every random series of two computers ends as the model says | wrong in r 0, in v 0 of 30 []
+ok   sync: 10. not slower: the median of v's time over r's is at most 1.10 | 1.008
+ok   sync: 11. a lost first line on one computer deletes nothing on the other | kept by r in 0 of 10, by v in 10
+passed
+== probe (ubuntu-24.04, 32812)
+bash: 40 series, {'commands': 1346, 'did': 850, 'r lost': 445, 'typed': 237, 'put in': 1260, 'put in and found': 1260, 'r: the link': 435, 'r: typed by hand': 241, 'r: a dated note': 424}, 30 s
+ok   bash: 1. no line is lost or moved to another topic without a word, and no error printed | 0 times []
+ok   bash: 2. the same series find losses in r | in 40 of 40 series; put in on purpose 1260, found 1260
+ok   bash: 3. no save, removal or undo that worked is refused | []
+ok   bash: 4. where r loses nothing, both leave the same bytes | 0 []
+ok   bash: 5. not slower: the median of v's time over r's is at most 1.10 | 0.993, medians 0.039 s and 0.039 s, 1346 pairs
+ok   bash: 6. a notes file that is closed to the user keeps every line, and what is said to be saved is saved | lines lost by r in 3 of 6, by v in 0; (True, True, True, 'Not saved: CLAUDE.local.md could not be written.\n') (True, True, True, 'Saved: F91 is new -> ~/.claude/rules/aa-notes.md\n')
+ok   sync: 9. every random series of two computers ends as the model says | wrong in r 0, in v 0 of 30 []
+ok   sync: 10. not slower: the median of v's time over r's is at most 1.10 | 1.000
+ok   sync: 11. a lost first line on one computer deletes nothing on the other | kept by r in 0 of 10, by v in 10
+passed
+== probe (ubuntu-24.04, 32813)
+bash: 40 series, {'commands': 1314, 'did': 849, 'r lost': 391, 'put in': 1246, 'put in and found': 1246, 'r: the link': 375, 'typed': 267, 'r: a dated note': 343, 'r: typed by hand': 308}, 44 s
+ok   bash: 1. no line is lost or moved to another topic without a word, and no error printed | 0 times []
+ok   bash: 2. the same series find losses in r | in 40 of 40 series; put in on purpose 1246, found 1246
+ok   bash: 3. no save, removal or undo that worked is refused | []
+ok   bash: 4. where r loses nothing, both leave the same bytes | 0 []
+ok   bash: 5. not slower: the median of v's time over r's is at most 1.10 | 0.995, medians 0.051 s and 0.051 s, 1314 pairs
+ok   bash: 6. a notes file that is closed to the user keeps every line, and what is said to be saved is saved | lines lost by r in 3 of 6, by v in 0; (True, True, True, 'Not saved: CLAUDE.local.md could not be written.\n') (True, True, True, 'Saved: F91 is new -> ~/.claude/rules/aa-notes.md\n')
+ok   sync: 9. every random series of two computers ends as the model says | wrong in r 0, in v 0 of 30 []
+ok   sync: 10. not slower: the median of v's time over r's is at most 1.10 | 0.986
+ok   sync: 11. a lost first line on one computer deletes nothing on the other | kept by r in 0 of 10, by v in 10
+passed
+== probe (windows-2025, 32811)
+Git Bash: 10 series, {'commands': 348, 'did': 209, 'r lost': 103, 'put in': 328, 'put in and found': 328, 'typed': 46, 'r: the link': 100, 'r: typed by hand': 36, 'r: a dated note': 112}, 133 s
+ok   Git Bash: 1. no line is lost or moved to another topic without a word, and no error printed | 0 times []
+ok   Git Bash: 2. the same series find losses in r | in 10 of 10 series; put in on purpose 328, found 328
+ok   Git Bash: 3. no save, removal or undo that worked is refused | []
+ok   Git Bash: 4. where r loses nothing, both leave the same bytes | 0 []
+ok   Git Bash: 5. not slower: the median of v's time over r's is at most 1.10 | 0.991, medians 0.535 s and 0.543 s, 348 pairs
+ok   Git Bash: 6. a notes file that is closed to the user keeps every line, and what is said to be saved is saved | lines lost by r in 0 of 6, by v in 0; (True, True, True, 'Saved: F90 is new -> CLAUDE.local.md\nThe other notes in this file. If the new fa') (True, True, True, 'Saved: F91 is new -> ~/.claude/rules/aa.md\nThe othe
+5.1: 10 series, {'commands': 317, 'did': 225, 'typed': 54, 'put in': 297, 'put in and found': 297, 'r lost': 1, 'r: the link': 1}, 265 s
+ok   5.1: 1. no line is lost or moved to another topic without a word, and no error printed | 0 times []
+ok   5.1: 2. the same series find losses in r | in 1 of 10 series; put in on purpose 297, found 297
+ok   5.1: 3. no save, removal or undo that worked is refused | []
+ok   5.1: 4. where r loses nothing, both leave the same bytes | 0 []
+ok   5.1: 5. not slower: the median of v's time over r's is at most 1.10 | 1.013, medians 1.391 s and 1.418 s, 317 pairs
+ok   5.1: 6. a notes file that is closed to the user keeps every line, and what is said to be saved is saved | lines lost by r in 0 of 6, by v in 0; (True, True, True, 'Nothing changed: Exception calling "ReadAllBytes" with "1" argument(s): "Access ') (True, True, True, 'Nothing changed: Exception calling "ReadAllText" with "1" 
+7: 10 series, {'commands': 305, 'did': 214, 'typed': 63, 'put in': 290, 'put in and found': 290, 'r: the link': 5, 'r: typed by hand': 5, 'r lost': 7}, 290 s
+ok   7: 1. no line is lost or moved to another topic without a word, and no error printed | 0 times []
+ok   7: 2. the same series find losses in r | in 6 of 10 series; put in on purpose 290, found 290
+ok   7: 3. no save, removal or undo that worked is refused | []
+ok   7: 4. where r loses nothing, both leave the same bytes | 0 []
+ok   7: 5. not slower: the median of v's time over r's is at most 1.10 | 1.004, medians 1.510 s and 1.509 s, 305 pairs
+ok   7: 6. a notes file that is closed to the user keeps every line, and what is said to be saved is saved | lines lost by r in 0 of 6, by v in 0; (True, True, True, 'Nothing changed: Exception calling "ReadAllBytes" with "1" argument(s): "Access ') (True, True, True, 'Nothing changed: Exception calling "ReadAllText" with "1" ar
+ok   sync: 9. every random series of two computers ends as the model says | wrong in r 0, in v 0 of 8 []
+ok   sync: 10. not slower: the median of v's time over r's is at most 1.10 | 0.981
+ok   sync: 11. a lost first line on one computer deletes nothing on the other | kept by r in 0 of 4, by v in 4
+passed
+== probe (windows-2025, 32812)
+Git Bash: 10 series, {'put in': 317, 'put in and found': 317, 'commands': 346, 'did': 225, 'r lost': 101, 'r: the link': 94, 'typed': 50, 'r: a dated note': 88, 'r: typed by hand': 47}, 125 s
+ok   Git Bash: 1. no line is lost or moved to another topic without a word, and no error printed | 0 times []
+ok   Git Bash: 2. the same series find losses in r | in 10 of 10 series; put in on purpose 317, found 317
+ok   Git Bash: 3. no save, removal or undo that worked is refused | []
+ok   Git Bash: 4. where r loses nothing, both leave the same bytes | 0 []
+ok   Git Bash: 5. not slower: the median of v's time over r's is at most 1.10 | 1.003, medians 0.530 s and 0.532 s, 346 pairs
+ok   Git Bash: 6. a notes file that is closed to the user keeps every line, and what is said to be saved is saved | lines lost by r in 0 of 6, by v in 0; (True, True, True, 'Saved: F90 is new -> CLAUDE.local.md\nThe other notes in this file. If the new fa') (True, True, True, 'Saved: F91 is new -> ~/.claude/rules/aa.md\nThe othe
+5.1: 10 series, {'commands': 307, 'did': 205, 'r lost': 12, 'typed': 64, 'put in': 283, 'put in and found': 283, 'r: the link': 4, 'r: typed by hand': 16}, 248 s
+ok   5.1: 1. no line is lost or moved to another topic without a word, and no error printed | 0 times []
+ok   5.1: 2. the same series find losses in r | in 6 of 10 series; put in on purpose 283, found 283
+ok   5.1: 3. no save, removal or undo that worked is refused | []
+ok   5.1: 4. where r loses nothing, both leave the same bytes | 0 []
+ok   5.1: 5. not slower: the median of v's time over r's is at most 1.10 | 1.006, medians 1.330 s and 1.349 s, 307 pairs
+ok   5.1: 6. a notes file that is closed to the user keeps every line, and what is said to be saved is saved | lines lost by r in 0 of 6, by v in 0; (True, True, True, 'Nothing changed: Exception calling "ReadAllBytes" with "1" argument(s): "Access ') (True, True, True, 'Nothing changed: Exception calling "ReadAllText" with "1" 
+7: 10 series, {'typed': 56, 'put in': 292, 'put in and found': 292, 'commands': 310, 'did': 212, 'r lost': 6, 'r: typed by hand': 5, 'r: the link': 5}, 293 s
+ok   7: 1. no line is lost or moved to another topic without a word, and no error printed | 0 times []
+ok   7: 2. the same series find losses in r | in 5 of 10 series; put in on purpose 292, found 292
+ok   7: 3. no save, removal or undo that worked is refused | []
+ok   7: 4. where r loses nothing, both leave the same bytes | 0 []
+ok   7: 5. not slower: the median of v's time over r's is at most 1.10 | 0.998, medians 1.460 s and 1.476 s, 310 pairs
+ok   7: 6. a notes file that is closed to the user keeps every line, and what is said to be saved is saved | lines lost by r in 0 of 6, by v in 0; (True, True, True, 'Nothing changed: Exception calling "ReadAllBytes" with "1" argument(s): "Access ') (True, True, True, 'Nothing changed: Exception calling "ReadAllText" with "1" ar
+ok   sync: 9. every random series of two computers ends as the model says | wrong in r 0, in v 0 of 8 []
+ok   sync: 10. not slower: the median of v's time over r's is at most 1.10 | 1.010
+ok   sync: 11. a lost first line on one computer deletes nothing on the other | kept by r in 0 of 4, by v in 4
+passed
+== probe (windows-2025, 32813)
+Git Bash: 10 series, {'commands': 339, 'did': 217, 'r lost': 97, 'put in': 326, 'put in and found': 326, 'r: the link': 93, 'r: a dated note': 108, 'typed': 57, 'r: typed by hand': 36}, 98 s
+ok   Git Bash: 1. no line is lost or moved to another topic without a word, and no error printed | 0 times []
+ok   Git Bash: 2. the same series find losses in r | in 10 of 10 series; put in on purpose 326, found 326
+ok   Git Bash: 3. no save, removal or undo that worked is refused | []
+ok   Git Bash: 4. where r loses nothing, both leave the same bytes | 0 []
+ok   Git Bash: 5. not slower: the median of v's time over r's is at most 1.10 | 1.007, medians 0.435 s and 0.413 s, 339 pairs
+ok   Git Bash: 6. a notes file that is closed to the user keeps every line, and what is said to be saved is saved | lines lost by r in 0 of 6, by v in 0; (True, True, True, 'Saved: F90 is new -> CLAUDE.local.md\nThe other notes in this file. If the new fa') (True, True, True, 'Saved: F91 is new -> ~/.claude/rules/aa.md\nThe othe
+5.1: 10 series, {'commands': 312, 'did': 213, 'r lost': 7, 'put in': 297, 'put in and found': 297, 'typed': 62, 'r: typed by hand': 4, 'r: the link': 5}, 191 s
+ok   5.1: 1. no line is lost or moved to another topic without a word, and no error printed | 0 times []
+ok   5.1: 2. the same series find losses in r | in 4 of 10 series; put in on purpose 297, found 297
+ok   5.1: 3. no save, removal or undo that worked is refused | []
+ok   5.1: 4. where r loses nothing, both leave the same bytes | 0 []
+ok   5.1: 5. not slower: the median of v's time over r's is at most 1.10 | 1.002, medians 0.993 s and 0.984 s, 312 pairs
+ok   5.1: 6. a notes file that is closed to the user keeps every line, and what is said to be saved is saved | lines lost by r in 0 of 6, by v in 0; (True, True, True, 'Nothing changed: Exception calling "ReadAllBytes" with "1" argument(s): "Access ') (True, True, True, 'Nothing changed: Exception calling "ReadAllText" with "1" 
+7: 10 series, {'commands': 320, 'did': 212, 'r lost': 5, 'typed': 64, 'put in': 296, 'put in and found': 296, 'r: the link': 3, 'r: typed by hand': 6}, 203 s
+ok   7: 1. no line is lost or moved to another topic without a word, and no error printed | 0 times []
+ok   7: 2. the same series find losses in r | in 3 of 10 series; put in on purpose 296, found 296
+ok   7: 3. no save, removal or undo that worked is refused | []
+ok   7: 4. where r loses nothing, both leave the same bytes | 0 []
+ok   7: 5. not slower: the median of v's time over r's is at most 1.10 | 1.005, medians 1.081 s and 1.101 s, 320 pairs
+ok   7: 6. a notes file that is closed to the user keeps every line, and what is said to be saved is saved | lines lost by r in 0 of 6, by v in 0; (True, True, True, 'Nothing changed: Exception calling "ReadAllBytes" with "1" argument(s): "Access ') (True, True, True, 'Nothing changed: Exception calling "ReadAllText" with "1" ar
+ok   sync: 9. every random series of two computers ends as the model says | wrong in r 0, in v 0 of 8 []
+ok   sync: 10. not slower: the median of v's time over r's is at most 1.10 | 1.037
+ok   sync: 11. a lost first line on one computer deletes nothing on the other | kept by r in 0 of 4, by v in 4
+passed

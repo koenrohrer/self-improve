@@ -42,7 +42,7 @@ class Page(HTMLParser):
             return
         f = next((f for _, f in self.stack if f), None)
         if f:
-            self.fields[(self.now, f)] = self.fields.get((self.now, f), "") + s + ("" if f != "record" else "\1")
+            self.fields[(self.now, f)] = self.fields.get((self.now, f), "") + s + ("" if f != "record" else " ")
         else:
             self.rest.append(s)
 
@@ -54,7 +54,7 @@ def plain(md):
 
 def words(s):
     """Words and numbers in order, in small letters (the page begins a line with a capital). A number keeps its point, comma, sign and percent sign."""
-    return re.findall(r"[-+]?\d+(?:[.,:/]\d+)*%?|[^\W\d_]+", s.replace("\1", " ").lower())
+    return re.findall(r"[-+]?\d+(?:[.,:/]\d+)*%?|[^\W\d_]+", s.lower())
 
 
 def compare(page):
@@ -96,7 +96,7 @@ def compare(page):
     size = lambda t: sum(x == t for _, x in p.shape.values())
     totals = [n, rel, n - rel, SESSIONS, TURNS, *VERSION.split("."), n, rel, n - rel, *(size(t) for t in TOPICS)]
     left = re.sub(r"e12\b", "", " ".join(p.rest))                      # the example in the search field
-    same("the totals", [x for x in re.findall(r"\d[\d,]*", left)], [str(t) for t in totals])
+    same("the totals", re.findall(r"\d[\d,]*", left), [str(t) for t in totals])
     same("things loaded from elsewhere", p.loads + re.findall(r"url\((?!data:)[^)]*\)|@import[^;]*", page), [])
     return bad
 
@@ -124,6 +124,9 @@ unsorted_ = sorted(int(k[1:]) for k in RES if re.fullmatch(r"E\d+", k) and int(k
 ok("every experiment has a topic: add its number to one list in evals/data/topics.json", not unsorted_, unsorted_)
 twice = [n for n in TOPIC if sum(n in ns for ns in TOPICS.values()) > 1]
 ok("no experiment has two topics", not twice, twice)
+# the page takes both totals from one sentence of evals/README.md; 184 sessions and 3,289 turns of it are from before results.json gave them for each experiment
+sums = [f"{b + sum(d.get(k) or 0 for d in RES.values()):,}" for b, k in ((184, "sessions"), (3289, "turns"))]
+ok("the totals of sessions and turns are what the experiments add up to", sums == [SESSIONS, TURNS], f"{sums} against {[SESSIONS, TURNS]}")
 faults = compare(PAGE)
 ok("every text and every number on the page is the repo's", not faults, "; ".join(faults[:5]))
 sys.path.insert(0, str(ROOT / "evals")); sys.dont_write_bytecode = True

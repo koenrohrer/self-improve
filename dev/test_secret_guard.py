@@ -254,6 +254,20 @@ SAFE = {
     "a tenant id as before": "Workspace id is 3f2a9c1e-7b4d-4e8a-9c2f-1a2b3c4d5e6f",
 }
 
+# settings.md, and whether a secret is then refused (2) or let through (0). dev/test_windows.py asks the PowerShell guard the same
+SWITCH = [("commented out", b"mode: auto\n# secret_guard: off\n", 2), ("commented out, no blank", b"#secret_guard: off\n", 2), ("off, and on further down", b"secret_guard: off\nsecret_guard: on\n", 2),
+          ("off with a dash, and on further down", b"- secret_guard: off\r\n- secret_guard: on\r\n", 2), ("two dashes", b"-- secret_guard: off\n", 2), ("in capitals, which si.sh does not take", b"secret_guard: OFF\n", 2), ("off, and a remark behind it", b"secret_guard: off for now\n", 2),
+          ("on, and off further down", b"secret_guard: on\nsecret_guard: off\n", 0), ("off, and a commented on", b"secret_guard: off\n# secret_guard: on\n", 0), ("a dash", b"- secret_guard: off\n", 0), ("blanks around it", b"  -  secret_guard:   off \t\n", 0),
+          ("no blank, no line end", b"mode: auto\nsecret_guard:off", 0), ("a byte order mark in front", b"\xef\xbb\xbfsecret_guard: off\r\n", 0)]
+
+# a typed backslash with n, r or t behind it is part of the value, in a file and in the note command: it was read as a line end or a blank, and the value was cut in two
+TYPED = {f"{n}, a typed \\{x}": s % (("Hu\\%s7Kp4" % x) + "xW9q") for x in "nrt" for n, s in (("password", "DB password: %s"), ("in a sentence", "- the wiki password is %s (2026-12, told by user)"), ("in angle brackets", "password: <%s>"), ("in a URL", "postgres://svc:%s@db.internal.example/x"),
+         ("on the line below its name", "- fact\n- DB password:\r\n\r\n%s\r\n- fact"), ("behind a line that ends in a backslash", "run this \\\n  --password: %s"))}
+TYPED.update({"two backslashes and an n": "DB password: Hu\\\\n7Kp4" "xW9q", "a typed \\n twice": "DB password: Hu\\n7Kp4\\txW" "9q", "after a line of paths": "- see C:\\new\\tools\n- DB password: Hu\\n7Kp4" "xW9q"})
+# what stands behind such a pair is a line end, or the pair is no part of a value: these stay as they were
+UNTYPED = {n: s for n, s in (("a Windows path", "- the password file is C:\\new\\tools7\\readme.md (2026-12, told by user)"), ("a path in the home folder", "- the password is described in ~\\notes\\n8n.md"), ("a path behind a variable", "password file: $env:TEMP\\n8n\\t3.txt"),
+           ("a path in .claude", "- credentials: see .claude\\rules\\n8n.md"), ("a number and a line end", "print(\"password: 1234567\\n\")"), ("a placeholder and a line end", "printf 'password: %s\\n2 tries left'"), ("a variable and a line end", "echo -e \"DB_PASSWORD=${PW}\\nDB_HOST=db1\""),
+           ("a name and a tab", "print(\"Login\\npassword:\\t{pw1}\\n\\n1) keep it\")"), ("a pattern", "- the token is matched by ^\\w+\\t\\d+\\n$ (2026-12, found by Claude)"), ("a line that ends in a backslash", "curl https://x.example \\\n  --token-file /run/t2 \\\n  -o out7"))}
 
 def payload(tool, **tool_input):
     # transcript_path is where Claude Code really keeps it: under .claude/projects
@@ -360,6 +374,11 @@ def main():
         ("long safe file", 0, payload("Write", file_path=RULES, content="- fact line number one (2026-12, told by user)\n" * 4000), {}, None),
         ("content with quotes and backslashes, safe", 0, payload("Write", file_path=RULES, content='- Run `grep -n "make_gateway_client" src\\llm\\part01.py` (2026-12, found by Claude, check: `dir src\\llm`)'), {}, None),
     ]
+    for name, s in TYPED.items(): cases += [(f"{t} a value with {name}", 2, payload(t, file_path=RULES, **x), {}, None) for t, x in (("Write", {"content": s}), ("Edit", {"old_string": "a", "new_string": s}))]
+    cases += [(f"Write with a typed \\n, \\r or \\t that is no value: {n}", 0, payload("Write", file_path=RULES, content=s), {}, None) for n, s in UNTYPED.items()]
+    cases += [("NotebookEdit a value with a typed \\n", 2, payload("NotebookEdit", notebook_path="/home/kr/.claude/skills/x/a.ipynb", new_source=TYPED["password, a typed \\n"]), {}, None),      # and in a command it stays a line end, for printf
+              *[(f"Bash printf, a secret behind {x}", 2, payload("Bash", command=f"printf 'Portkey{x}token: {V32}{x}' >> ~/.claude/rules/portkey.md"), {}, V32) for x in ("\\n", "\\r\\n", "\\t")],
+              ("Bash printf, two plain lines", 0, payload("Bash", command="printf 'Portkey\\npassword: see the vault\\nport 2\\n' >> ~/.claude/rules/portkey.md"), {}, None)]
     esc = lambda s: json.dumps(payload("Write", file_path=RULES, content=s)).replace("<", "\\u003c").replace(">", "\\u003e")
     raw_cases = [(f"{n}, sent as it is", 2, json.dumps(payload("Write", file_path=RULES, content=s), ensure_ascii=False)) for n, s in {**UNSEEN, **LETTERS}.items()] + [(n + ", sent as it is", 0, json.dumps(payload("Write", file_path=RULES, content=s), ensure_ascii=False)) for n, s in CALM.items()] + [
         ("a password in the memory of a project whose folder has such a letter", 2, json.dumps(payload("Write", file_path="/home/kr/.claude/projects/voil\u00e0-app/memory/MEMORY.md", content="password: Hunt7" "Kp4xW"), ensure_ascii=False)), ("signs that nobody sees in an emoji, sent as they are", 0, json.dumps(payload("Write", file_path=RULES, content=SAFE["signs that nobody sees in an emoji"]), ensure_ascii=False)), ("a token between escaped angle brackets", 2, esc("<" + FAKE["github token"] + ">")), ("a placeholder between escaped angle brackets", 0, esc("token: <your-token>")), ("empty input", 0, ""), ("not JSON", 0, "hello world sk-ant-" "api03-FAKE0aaaa1111bbbb2222cccc3333dddd"), ("truncated JSON", 0, '{"tool_name":"Write","tool_input":{"file_path":"')]
@@ -402,6 +421,26 @@ def main():
         if code != 0:
             fails += 1
             print("FAIL off switch under USERPROFILE")
+
+    # The switch is read as the plugin reads its settings: the last line wins, behind blanks or one dash. A line that is commented out is none.
+    for label, body, want in SWITCH:
+        with tempfile.TemporaryDirectory() as home:
+            d = Path(home) / ".claude" / "self-improve"
+            d.mkdir(parents=True)
+            (d / "settings.md").write_bytes(body)
+            code, _ = run(blocked, home=home, env_extra={"USERPROFILE": ""})
+            if code != want:
+                fails += 1
+                print(f"FAIL off switch, {label}: wanted {want}, got {code}")
+
+    # The note command asks the same guard: a typed \n in a value is refused there too, and one in a path is saved
+    for text, want in ((TYPED["password, a typed \\n"], False), (TYPED["in a sentence, a typed \\t"], False), (UNTYPED["a path in the home folder"].lstrip("- "), True)):
+        with tempfile.TemporaryDirectory() as home:
+            p = subprocess.run([BASH, (GUARD.parent / "si.sh").as_posix(), "note", "wiki"], input=text + "\n", capture_output=True, text=True, cwd=home, env={**os.environ, "HOME": home, "USERPROFILE": home})
+            f = Path(home) / ".claude/rules/wiki.md"; saved = f.exists() and text in f.read_text(encoding="utf-8")
+        if saved != want or ("looks like it contains" in p.stdout) == want:
+            fails += 1
+            print(f"FAIL the note command and a typed backslash: wanted saved {want}, got {saved}: {(p.stdout + p.stderr)[:300]}")
 
     # A call that has nothing to do with the notes must start no other program.
     p = subprocess.run([BASH, str(GUARD)], input=json.dumps(payload("Bash", command="ls -la")), capture_output=True, text=True, env={"PATH": "/nonexistent"})
@@ -559,12 +598,19 @@ def main():
     m = _re.fullmatch(r"secret guard speed: (\d+) ms per call\none program start: \d+ ms\nreading 4000 characters one at a time: \d+ ms\n", sp.stdout)
     if not m or int(m.group(1)) > 1000:
         fails += 1; print("FAIL --speed:", sp.stdout.strip(), sp.stderr.strip())
+    # a Mac's bash has no clock in milliseconds: there the number must not go in steps of 200
+    with tempfile.TemporaryDirectory() as d:
+        old = Path(d) / "secret-guard.sh"; old.write_bytes(GUARD.read_bytes().replace(b"${EPOCHREALTIME", b"${NO_SUCH_CLOCK"))
+        sp = subprocess.run([PBASH, str(old), "--speed"], capture_output=True, text=True); m = _re.match(r"secret guard speed: (\d+) ms per call\n", sp.stdout)
+    extra += 1
+    if not m or int(m.group(1)) % 200 == 0:
+        fails += 1; print("FAIL --speed on an old bash:", sp.stdout.strip(), sp.stderr.strip())
     # the app takes "> file" off a shell command before it compares it with "if", so a filter would hide `echo ... > note` (experiment 215)
     extra += 1
     sh = [h for g in json.loads((GUARD.parent / "hooks.json").read_text(encoding="utf-8"))["hooks"]["PreToolUse"] if "Bash" in g["matcher"].split("|") for h in g["hooks"]]
     if len(sh) != 1 or "if" in sh[0] or "secret-guard.sh" not in sh[0]["command"]:
         fails += 1; print("FAIL the guard is not called for every shell command")
-    total = len(cases) + len(raw_cases) + 4 + 2 + 4 + extra
+    total = len(cases) + len(raw_cases) + 4 + len(SWITCH) + 3 + 2 + 4 + extra
     print(f"{total - fails}/{total} passed, about {per_call * 1000:.0f} ms per call")
     sys.exit(1 if fails else 0)
 

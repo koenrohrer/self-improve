@@ -1,0 +1,135 @@
+# e331 (macos-15, bash, 3311)
+{"seed": 3311, "engine": "bash", "kind": "after a save", "cases": 24, "v as it should": 24, "r took the old line away": 0}
+{"seed": 3311, "engine": "bash", "kind": "after a save, with words", "cases": 12, "v as it should": 12, "r took the old line away": 0}
+{"seed": 3311, "engine": "bash", "kind": "ask mode, agreed", "cases": 12, "v as it should": 12, "r took the old line away": 0}
+{"seed": 3311, "engine": "bash", "kind": "ask mode, not agreed", "cases": 12, "v as it should": 12, "r took the old line away": 0}
+{"seed": 3311, "engine": "bash", "kind": "another rule", "cases": 24, "v as it should": 24, "r took the old line away": 0}
+{"seed": 3311, "engine": "bash", "kind": "only found", "cases": 6, "v as it should": 6, "r took the old line away": 0}
+{"seed": 3311, "engine": "bash", "kind": "notes page", "cases": 6, "v as it should": 6, "r took the old line away": 0}
+HOLDS
+# e331 (macos-15, bash, 3312)
+{"seed": 3312, "engine": "bash", "kind": "after a save", "cases": 24, "v as it should": 24, "r took the old line away": 0}
+{"seed": 3312, "engine": "bash", "kind": "after a save, with words", "cases": 12, "v as it should": 12, "r took the old line away": 0}
+{"seed": 3312, "engine": "bash", "kind": "ask mode, agreed", "cases": 12, "v as it should": 12, "r took the old line away": 0}
+{"seed": 3312, "engine": "bash", "kind": "ask mode, not agreed", "cases": 12, "v as it should": 12, "r took the old line away": 0}
+{"seed": 3312, "engine": "bash", "kind": "another rule", "cases": 24, "v as it should": 24, "r took the old line away": 0}
+{"seed": 3312, "engine": "bash", "kind": "only found", "cases": 6, "v as it should": 6, "r took the old line away": 0}
+{"seed": 3312, "engine": "bash", "kind": "notes page", "cases": 6, "v as it should": 6, "r took the old line away": 0}
+HOLDS
+# e331 (macos-15, bash, 3313)
+{"seed": 3313, "engine": "bash", "kind": "after a save", "cases": 24, "v as it should": 24, "r took the old line away": 0}
+{"seed": 3313, "engine": "bash", "kind": "after a save, with words", "cases": 12, "v as it should": 12, "r took the old line away": 0}
+{"seed": 3313, "engine": "bash", "kind": "ask mode, agreed", "cases": 12, "v as it should": 12, "r took the old line away": 0}
+{"seed": 3313, "engine": "bash", "kind": "ask mode, not agreed", "cases": 12, "v as it should": 12, "r took the old line away": 0}
+{"seed": 3313, "engine": "bash", "kind": "another rule", "cases": 24, "v as it should": 24, "r took the old line away": 0}
+{"seed": 3313, "engine": "bash", "kind": "only found", "cases": 6, "v as it should": 6, "r took the old line away": 0}
+{"seed": 3313, "engine": "bash", "kind": "notes page", "cases": 6, "v as it should": 6, "r took the old line away": 0}
+HOLDS
+# e331 (ubuntu-24.04, bash, 3311)
+{"seed": 3311, "engine": "bash", "kind": "after a save", "cases": 24, "v as it should": 24, "r took the old line away": 0}
+{"seed": 3311, "engine": "bash", "kind": "after a save, with words", "cases": 12, "v as it should": 12, "r took the old line away": 0}
+{"seed": 3311, "engine": "bash", "kind": "ask mode, agreed", "cases": 12, "v as it should": 12, "r took the old line away": 0}
+{"seed": 3311, "engine": "bash", "kind": "ask mode, not agreed", "cases": 12, "v as it should": 12, "r took the old line away": 0}
+{"seed": 3311, "engine": "bash", "kind": "another rule", "cases": 24, "v as it should": 24, "r took the old line away": 0}
+{"seed": 3311, "engine": "bash", "kind": "only found", "cases": 6, "v as it should": 6, "r took the old line away": 0}
+{"seed": 3311, "engine": "bash", "kind": "notes page", "cases": 6, "v as it should": 6, "r took the old line away": 0}
+HOLDS
+# e331 (ubuntu-24.04, bash, 3312)
+{"seed": 3312, "engine": "bash", "kind": "after a save", "cases": 24, "v as it should": 24, "r took the old line away": 0}
+{"seed": 3312, "engine": "bash", "kind": "after a save, with words", "cases": 12, "v as it should": 12, "r took the old line away": 0}
+{"seed": 3312, "engine": "bash", "kind": "ask mode, agreed", "cases": 12, "v as it should": 12, "r took the old line away": 0}
+{"seed": 3312, "engine": "bash", "kind": "ask mode, not agreed", "cases": 12, "v as it should": 12, "r took the old line away": 0}
+{"seed": 3312, "engine": "bash", "kind": "another rule", "cases": 24, "v as it should": 24, "r took the old line away": 0}
+{"seed": 3312, "engine": "bash", "kind": "only found", "cases": 6, "v as it should": 6, "r took the old line away": 0}
+{"seed": 3312, "engine": "bash", "kind": "notes page", "cases": 6, "v as it should": 6, "r took the old line away": 0}
+HOLDS
+# e331 (ubuntu-24.04, bash, 3313)
+{"seed": 3313, "engine": "bash", "kind": "after a save", "cases": 24, "v as it should": 24, "r took the old line away": 0}
+{"seed": 3313, "engine": "bash", "kind": "after a save, with words", "cases": 12, "v as it should": 12, "r took the old line away": 0}
+{"seed": 3313, "engine": "bash", "kind": "ask mode, agreed", "cases": 12, "v as it should": 12, "r took the old line away": 0}
+{"seed": 3313, "engine": "bash", "kind": "ask mode, not agreed", "cases": 12, "v as it should": 12, "r took the old line away": 0}
+{"seed": 3313, "engine": "bash", "kind": "another rule", "cases": 24, "v as it should": 24, "r took the old line away": 0}
+{"seed": 3313, "engine": "bash", "kind": "only found", "cases": 6, "v as it should": 6, "r took the old line away": 0}
+{"seed": 3313, "engine": "bash", "kind": "notes page", "cases": 6, "v as it should": 6, "r took the old line away": 0}
+HOLDS
+# e331 (windows-2025, 5.1, 3311)
+{"seed": 3311, "engine": "5.1", "kind": "after a save", "cases": 24, "v as it should": 24, "r took the old line away": 0}
+{"seed": 3311, "engine": "5.1", "kind": "after a save, with words", "cases": 12, "v as it should": 12, "r took the old line away": 0}
+{"seed": 3311, "engine": "5.1", "kind": "ask mode, agreed", "cases": 12, "v as it should": 12, "r took the old line away": 0}
+{"seed": 3311, "engine": "5.1", "kind": "ask mode, not agreed", "cases": 12, "v as it should": 12, "r took the old line away": 0}
+{"seed": 3311, "engine": "5.1", "kind": "another rule", "cases": 24, "v as it should": 24, "r took the old line away": 0}
+{"seed": 3311, "engine": "5.1", "kind": "only found", "cases": 6, "v as it should": 6, "r took the old line away": 0}
+{"seed": 3311, "engine": "5.1", "kind": "notes page", "cases": 6, "v as it should": 6, "r took the old line away": 0}
+HOLDS
+# e331 (windows-2025, 5.1, 3312)
+{"seed": 3312, "engine": "5.1", "kind": "after a save", "cases": 24, "v as it should": 24, "r took the old line away": 0}
+{"seed": 3312, "engine": "5.1", "kind": "after a save, with words", "cases": 12, "v as it should": 12, "r took the old line away": 0}
+{"seed": 3312, "engine": "5.1", "kind": "ask mode, agreed", "cases": 12, "v as it should": 12, "r took the old line away": 0}
+{"seed": 3312, "engine": "5.1", "kind": "ask mode, not agreed", "cases": 12, "v as it should": 12, "r took the old line away": 0}
+{"seed": 3312, "engine": "5.1", "kind": "another rule", "cases": 24, "v as it should": 24, "r took the old line away": 0}
+{"seed": 3312, "engine": "5.1", "kind": "only found", "cases": 6, "v as it should": 6, "r took the old line away": 0}
+{"seed": 3312, "engine": "5.1", "kind": "notes page", "cases": 6, "v as it should": 6, "r took the old line away": 0}
+HOLDS
+# e331 (windows-2025, 5.1, 3313)
+{"seed": 3313, "engine": "5.1", "kind": "after a save", "cases": 24, "v as it should": 24, "r took the old line away": 0}
+{"seed": 3313, "engine": "5.1", "kind": "after a save, with words", "cases": 12, "v as it should": 12, "r took the old line away": 0}
+{"seed": 3313, "engine": "5.1", "kind": "ask mode, agreed", "cases": 12, "v as it should": 12, "r took the old line away": 0}
+{"seed": 3313, "engine": "5.1", "kind": "ask mode, not agreed", "cases": 12, "v as it should": 12, "r took the old line away": 0}
+{"seed": 3313, "engine": "5.1", "kind": "another rule", "cases": 24, "v as it should": 24, "r took the old line away": 0}
+{"seed": 3313, "engine": "5.1", "kind": "only found", "cases": 6, "v as it should": 6, "r took the old line away": 0}
+{"seed": 3313, "engine": "5.1", "kind": "notes page", "cases": 6, "v as it should": 6, "r took the old line away": 0}
+HOLDS
+# e331 (windows-2025, 7, 3311)
+{"seed": 3311, "engine": "7", "kind": "after a save", "cases": 24, "v as it should": 24, "r took the old line away": 0}
+{"seed": 3311, "engine": "7", "kind": "after a save, with words", "cases": 12, "v as it should": 12, "r took the old line away": 0}
+{"seed": 3311, "engine": "7", "kind": "ask mode, agreed", "cases": 12, "v as it should": 12, "r took the old line away": 0}
+{"seed": 3311, "engine": "7", "kind": "ask mode, not agreed", "cases": 12, "v as it should": 12, "r took the old line away": 0}
+{"seed": 3311, "engine": "7", "kind": "another rule", "cases": 24, "v as it should": 24, "r took the old line away": 0}
+{"seed": 3311, "engine": "7", "kind": "only found", "cases": 6, "v as it should": 6, "r took the old line away": 0}
+{"seed": 3311, "engine": "7", "kind": "notes page", "cases": 6, "v as it should": 6, "r took the old line away": 0}
+HOLDS
+# e331 (windows-2025, 7, 3312)
+{"seed": 3312, "engine": "7", "kind": "after a save", "cases": 24, "v as it should": 24, "r took the old line away": 0}
+{"seed": 3312, "engine": "7", "kind": "after a save, with words", "cases": 12, "v as it should": 12, "r took the old line away": 0}
+{"seed": 3312, "engine": "7", "kind": "ask mode, agreed", "cases": 12, "v as it should": 12, "r took the old line away": 0}
+{"seed": 3312, "engine": "7", "kind": "ask mode, not agreed", "cases": 12, "v as it should": 12, "r took the old line away": 0}
+{"seed": 3312, "engine": "7", "kind": "another rule", "cases": 24, "v as it should": 24, "r took the old line away": 0}
+{"seed": 3312, "engine": "7", "kind": "only found", "cases": 6, "v as it should": 6, "r took the old line away": 0}
+{"seed": 3312, "engine": "7", "kind": "notes page", "cases": 6, "v as it should": 6, "r took the old line away": 0}
+HOLDS
+# e331 (windows-2025, 7, 3313)
+{"seed": 3313, "engine": "7", "kind": "after a save", "cases": 24, "v as it should": 24, "r took the old line away": 0}
+{"seed": 3313, "engine": "7", "kind": "after a save, with words", "cases": 12, "v as it should": 12, "r took the old line away": 0}
+{"seed": 3313, "engine": "7", "kind": "ask mode, agreed", "cases": 12, "v as it should": 12, "r took the old line away": 0}
+{"seed": 3313, "engine": "7", "kind": "ask mode, not agreed", "cases": 12, "v as it should": 12, "r took the old line away": 0}
+{"seed": 3313, "engine": "7", "kind": "another rule", "cases": 24, "v as it should": 24, "r took the old line away": 0}
+{"seed": 3313, "engine": "7", "kind": "only found", "cases": 6, "v as it should": 6, "r took the old line away": 0}
+{"seed": 3313, "engine": "7", "kind": "notes page", "cases": 6, "v as it should": 6, "r took the old line away": 0}
+HOLDS
+# e331 (windows-2025, bash, 3311)
+{"seed": 3311, "engine": "bash", "kind": "after a save", "cases": 24, "v as it should": 24, "r took the old line away": 0}
+{"seed": 3311, "engine": "bash", "kind": "after a save, with words", "cases": 12, "v as it should": 12, "r took the old line away": 0}
+{"seed": 3311, "engine": "bash", "kind": "ask mode, agreed", "cases": 12, "v as it should": 12, "r took the old line away": 0}
+{"seed": 3311, "engine": "bash", "kind": "ask mode, not agreed", "cases": 12, "v as it should": 12, "r took the old line away": 0}
+{"seed": 3311, "engine": "bash", "kind": "another rule", "cases": 24, "v as it should": 24, "r took the old line away": 0}
+{"seed": 3311, "engine": "bash", "kind": "only found", "cases": 6, "v as it should": 6, "r took the old line away": 0}
+{"seed": 3311, "engine": "bash", "kind": "notes page", "cases": 6, "v as it should": 6, "r took the old line away": 0}
+HOLDS
+# e331 (windows-2025, bash, 3312)
+{"seed": 3312, "engine": "bash", "kind": "after a save", "cases": 24, "v as it should": 24, "r took the old line away": 0}
+{"seed": 3312, "engine": "bash", "kind": "after a save, with words", "cases": 12, "v as it should": 12, "r took the old line away": 0}
+{"seed": 3312, "engine": "bash", "kind": "ask mode, agreed", "cases": 12, "v as it should": 12, "r took the old line away": 0}
+{"seed": 3312, "engine": "bash", "kind": "ask mode, not agreed", "cases": 12, "v as it should": 12, "r took the old line away": 0}
+{"seed": 3312, "engine": "bash", "kind": "another rule", "cases": 24, "v as it should": 24, "r took the old line away": 0}
+{"seed": 3312, "engine": "bash", "kind": "only found", "cases": 6, "v as it should": 6, "r took the old line away": 0}
+{"seed": 3312, "engine": "bash", "kind": "notes page", "cases": 6, "v as it should": 6, "r took the old line away": 0}
+HOLDS
+# e331 (windows-2025, bash, 3313)
+{"seed": 3313, "engine": "bash", "kind": "after a save", "cases": 24, "v as it should": 24, "r took the old line away": 0}
+{"seed": 3313, "engine": "bash", "kind": "after a save, with words", "cases": 12, "v as it should": 12, "r took the old line away": 0}
+{"seed": 3313, "engine": "bash", "kind": "ask mode, agreed", "cases": 12, "v as it should": 12, "r took the old line away": 0}
+{"seed": 3313, "engine": "bash", "kind": "ask mode, not agreed", "cases": 12, "v as it should": 12, "r took the old line away": 0}
+{"seed": 3313, "engine": "bash", "kind": "another rule", "cases": 24, "v as it should": 24, "r took the old line away": 0}
+{"seed": 3313, "engine": "bash", "kind": "only found", "cases": 6, "v as it should": 6, "r took the old line away": 0}
+{"seed": 3313, "engine": "bash", "kind": "notes page", "cases": 6, "v as it should": 6, "r took the old line away": 0}
+HOLDS

@@ -72,6 +72,11 @@ write_index() {  # rewrite the index of topics that are not loaded; no such topi
   write_file "$INDEX"
   W=("${keys[@]}"); write_file "$COLD/.keys"
 }
+own_words() {  # own_words LINE...: the first of these that is no note, no title and not the first line of a notes file is the user's own -> true
+  local l
+  for l in "$@"; do [[ $l != *[![:space:]]* || $l == "# "* || $l == *"$MARK"* ]] || is_fact "$l" || return 0; done
+  return 1
+}
 layer_notes() {  # move topics out of, or back into, the folder that loads in every session
   local budget f first name total=0 names=() sizes=() body pins=" " line i order re='^[[:space:]]*-?[[:space:]]*pin:[[:space:]]*([A-Za-z0-9_-]+)'
   setting loaded_notes 3000; budget="$V"
@@ -96,11 +101,11 @@ layer_notes() {  # move topics out of, or back into, the folder that loads in ev
     read_lines "$f"; b=("${L[@]}")
     W=("${a[@]}")
     for line in "${b[@]}"; do
-      is_fact "$line" || continue
+      is_fact "$line" || own_words "$line" || continue
       i=0; for body in "${a[@]}"; do [ "$body" = "$line" ] && i=1; done
       [ "$i" = 0 ] && W+=("$line")
     done
-    write_file "$RULES/$name" && rm -f "$f" 2>/dev/null
+    [ -r "$f" ] && write_file "$RULES/$name" && rm -f "$f" 2>/dev/null
   done
   if [ "$budget" -gt 0 ]; then
     for f in "$RULES"/*.md; do
@@ -112,6 +117,7 @@ layer_notes() {  # move topics out of, or back into, the folder that loads in ev
       case "$name" in working-style|working-style-notes|conventions|conventions-notes|about-me|about-me-notes) continue ;; esac
       [[ $pins == *" $name "* ]] && continue
       [ -e "$COLD/$name.md" ] && continue
+      [ -L "$f" ] && continue                                    # a link that names its file from where it lies would lead nowhere from there
       names+=("$name"); sizes+=("${#body}")
     done
     if [ -f "$INDEX" ]; then body="$(<"$INDEX")"; total=$((total + ${#body})); fi

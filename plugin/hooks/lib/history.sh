@@ -4,7 +4,7 @@
 # One block per changed line in $HIST: "@ID DATE OP LINE UNDOES WHERE", then the old line behind "-" and the new one
 # behind "+". OP is add, replace or remove; LINE counts from 0; UNDOES is the change this one took back, or 0; WHERE is
 # a topic, or the path of a CLAUDE.local.md. The lines of one command share its ID. A file that a removal emptied stands
-# in the block behind " ", so that it can come back as it was.
+# in the block behind " ", so that it can come back as it was, and behind "=" its form (file_form), when it has one.
 hist_load() { read_lines "$HIST"; HI=("${L[@]}"); HMAX=0; local l; for l in "${HI[@]}"; do [[ $l =~ ^@([0-9]+)\  ]] && HMAX="${BASH_REMATCH[1]}"; done; return 0; }
 hist_save() {  # append the blocks in HNEW, keep the last 100 changes
   local l keep=() low=$((HMAX - 99)) on=1
@@ -14,7 +14,7 @@ hist_save() {  # append the blocks in HNEW, keep the last 100 changes
   done
   W=("${keep[@]}"); write_file "$HIST"; HNEW=()
 }
-hist_read() {  # hist_read -> one entry per block: HID HDATE HOP HLINE HUND HWHERE HOLD HADD HREST; HGONE holds the ids taken back
+hist_read() {  # hist_read -> one entry per block: HID HDATE HOP HLINE HUND HWHERE HOLD HADD HREST HFORM; HGONE holds the ids taken back
   HID=(); HDATE=(); HOP=(); HLINE=(); HUND=(); HWHERE=(); HOLD=(); HADD=(); HREST=(); HFORM=()
   local l n=-1 i re='^@([0-9]+) ([0-9-]+) (add|replace|remove) ([0-9]+) ([0-9]+) (.*)$'
   for l in "${HI[@]}"; do
@@ -76,7 +76,6 @@ mode_undo() {  # undo [ID] [--session ID] [--answer WORDS]: take back one change
     for line in "${L[@]}"; do [ "$line" = "${HADD[$i]}" ] && k=1; done
     [ "$k" = 1 ] || { fact_text "${HADD[$i]}"; echo "Not undone: \"$FT\" is not in $shown any more as it was saved. It was changed or removed since; history shows what came after change $want."; note_unlock; return 0; }
     if [ "$mode" = ask ] && [ -n "$sid${CLAUDE_CODE_SESSION_ID:-}${CLAUDECODE:-}" ] && own_line "${HADD[$i]}"; then
-      undo_file "${HWHERE[$i]}"
       own_asked "$answer" "$sid" "${HADD[$i]}" "${name%.md}" undo "$given" || { own_shown "${HADD[$i]}"; echo "Not undone: the user told you this line, and in ask mode it goes only when they say so: \"$FT\" ($shown). $WHY"; note_unlock; return 0; }
     fi
   done
@@ -152,10 +151,10 @@ hist_add() {  # hist_add OP LINE UNDOES WHERE OLD NEW: one block for HNEW; NP_RE
   local l; if [ "$1" = remove ]; then for l in "${NP_REST[@]}"; do HNEW+=(" $l"); done; [ -z "$NP_FORM" ] || HNEW+=("=$NP_FORM"); fi
   NP_REST=(); NP_FORM=""
 }
-note_put() {  # note_put FILE SHOWN: write W; a topic file with no note left goes away, and what it held besides stands in NP_REST
+note_put() {  # note_put FILE SHOWN: write W; a topic file with nothing left but its title goes away, and that stands in NP_REST. Words of the user's own keep it, and a link stays: its file would keep the note
   local l; NP_REST=(); NP_FORM=""; NP_N=0
   for l in "${W[@]}"; do is_fact "$l" && NP_N=$((NP_N + 1)); done
-  if [ "$NP_N" = 0 ] && [ "$2" != CLAUDE.local.md ]; then NP_REST=("${W[@]}"); NP_FORM="$FORM"; rm -f "$1" 2>/dev/null; return 0; fi
+  if [ "$NP_N" = 0 ] && [ "$2" != CLAUDE.local.md ] && [ ! -L "$1" ] && ! own_words "${W[@]}"; then NP_REST=("${W[@]}"); NP_FORM="$FORM"; rm -f "$1" 2>/dev/null; return 0; fi
   write_file "$1" "$FORM"
 }
 old_line() {  # old_line LINE -> OLD: a line that goes, for the log and the reply; one that looks like it holds a secret is not repeated.
