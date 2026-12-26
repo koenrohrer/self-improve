@@ -63,3 +63,21 @@ It goes into the next version when all of these hold, and otherwise is dropped:
 - **Not tested at all: a real Claude Code on Windows with the variable set**, so whether the new filters in `hooks.json` match a Windows path there is not known.
 - That Git Bash no longer crashes: it does, with the change and without it.
 - Any real user's two setups side by side, and whether a real model asks about the old notes in the words it is given.
+
+## Result: passed (2026-12-26, commit 2930496f, runs 51918407075 and 51918405560, each once)
+
+All four conditions hold. No job was run again.
+
+1. `test_config_dir.py`: 100 of 100 on Linux and on macOS, 86 of 86 on Windows with Git Bash, 76 of 76 in PowerShell 5.1 and in 7. Without the change 71 of 100 fail, 8 of them for the save, 9 for the guard, 8 for the no in ask mode.
+2. `app.py` ok in 24 of 24 and `loads.py` 4 of 4, inside and outside the home folder, on Linux and on macOS, with Claude Code 2.1.358.
+3. With the variable unset the hook took as long as an empty shell: 0.8 ms on Linux, 4.1 on macOS. Told only: 30.9 on Windows with Git Bash, the same as an empty shell there. With the variable set 7.2, 14.3 and 75.7 ms.
+4. 65 of 66 jobs of the script checks passed. The one that failed is the number of checks in the changelog alone (it says 1,552, 1,554 ran), which is written at the release. Git Bash did not crash in the series of killed syncs, so the rule for
+   that was not needed.
+
+What ran is `plugin/` and `test_sync.py` of 00863014. Beside it, `test_docs.py` and `test_try.py` had two repairs from main (row 105, and the check for the marks of a merge). Still not tested: a real Claude Code on Windows with the variable set.
+
+**Judged a second time** on 2026-12-26 by the session that joins, from the logs of both runs: the same result, passed.
+
+- The counted commit has `plugin/`, `test_sync.py`, `test_config_dir.py` and `test_hook_text.py` of 00863014, and the job and the scripts of the plan. Beside them, `test_docs.py` is main's and `test_try.py` differs from 00863014's by main's repair for row 105 alone.
+- Every number above was found again in the logs. In both runs each job ran once, and only `docs` was not green: 29 of 30, the count in the changelog. No crash of Git Bash was printed anywhere.
+- Against main's test files, no check is missing in the counted tree: the 13 lines of main that are not in it were altered, and ask the same or more.

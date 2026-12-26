@@ -19,7 +19,7 @@ Written on 2026-12-26. 326, 341, 344 and 345 have passed; row 107 is a small rep
 ### With `CLAUDE_CONFIG_DIR` set, the plugin works in that folder
 - **Whom it concerns.** Only those who set this variable, which gives Claude Code another folder than `~/.claude`.
 - **What was wrong.** The plugin saved in `~/.claude` all the same. You read "Saved:", and the note never came back. The secret guard did not watch the real folder, so a key could be written there. Since 0.2.132 the note command in ask mode could also remove a line after your no.
-- **Now** notes, skills, settings and the guard use the folder the variable names. Your settings are copied there once. Notes that an older version left in `~/.claude` stay there: the plugin asks once whether to copy them, and copies nothing without your yes.
+- **Now** notes, skills, settings and the guard use the folder the variable names. Your settings are copied there once. Notes that an older version left in `~/.claude` stay there: the plugin asks whether to copy them, at most once a week until you answer, and copies nothing without your yes. On Windows without Git Bash it asks once.
 - **What to do** if you had the variable set: look for keys in that folder yourself. The plugin does not search it for old ones.
 - **The evidence.** Experiment 345, the second attempt, after 329: 100 of 100 script checks on Linux and macOS, 86 of 86 on Windows with Git Bash and 76 of 76 in each PowerShell; without the change 71 of the 100 fail. The real Claude Code 2.1.358, with a stand-in for the model, loaded the notes and skills in 24 of 24 runs on Linux and macOS. Without the variable nothing is slower.
 - **Not tested:** a real Claude Code on Windows with the variable set.
