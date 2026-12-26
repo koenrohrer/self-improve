@@ -1,0 +1,115 @@
+diff --git a/dev/notes-page.src.html b/dev/notes-page.src.html
+index dfb49be..bfcfc50 100644
+--- a/dev/notes-page.src.html
++++ b/dev/notes-page.src.html
+@@ -1082,15 +1082,23 @@
+ 
+   /* Filter: the text box and the source buttons work together. */
+   var q = $('q'), chips = $('chips'), source = 'all', chipEls = [];
++  /* What is typed is looked for as it stands. When no note has it like that, word by word: each of them, in any order, and the ending
++     of a long word may differ. A word of up to three letters counts only where a word starts: "ops" is not in "stops". */
++  function wanted(rows) {
++    var t = q.value.trim().toLowerCase(); if (!t) return [];
++    var rx = (w, at) => new RegExp(at + w.replace(/\W/g, '\\$&'), 'g');
++    if (rows.some(d => d.dataset.text.includes(t))) return [rx(t, '')];
++    return t.split(/\s+/).map(w => { var s = w.replace(/(ies|ing|ed|es|s|y)$/, ''); if (s[3]) w = s; return rx(w, w.length < 4 && /^\w/.test(w) ? '(?:\\b|_)' : ''); });
++  }
+   /* The words that matched are lit in place, without touching the text of a note. */
+-  function mark(term) {
++  function mark(terms) {
+     if (!window.Highlight || !CSS.highlights) return;
+-    CSS.highlights.delete('found'); if (!term) return;
+-    var hl = new Highlight(), n, i, w = document.createTreeWalker(files, NodeFilter.SHOW_TEXT);
++    CSS.highlights.delete('found'); if (!terms[0]) return;
++    var hl = new Highlight(), n, w = document.createTreeWalker(files, NodeFilter.SHOW_TEXT);
+     while ((n = w.nextNode())) {
+       if (!n.parentNode.closest('.row-fact, .sk-body, .file-name')) continue;
+       var low = n.data.toLowerCase(); if (low.length !== n.data.length) continue;
+-      for (i = low.indexOf(term); i !== -1; i = low.indexOf(term, i + term.length)) { var r = new Range(); r.setStart(n, i); r.setEnd(n, i + term.length); hl.add(r); }
++      terms.forEach(x => { low.replace(x, (m, i) => { var r = new Range(); r.setStart(n, i); r.setEnd(n, i + m.length); hl.add(r); }); });
+     }
+     CSS.highlights.set('found', hl);
+   }
+@@ -1098,11 +1106,11 @@
+   var tally = $('tally');
+   function apply() {
+     var hits = { all: 0, you: 0, claude: 0, none: 0 };
+-    var term = q.value.trim().toLowerCase(), active = !!term || source !== 'all', any = false, found = 0, notes = 0;
+-    Array.prototype.forEach.call(document.querySelectorAll('.row'), function (d) {
+-      var hit = (!term || d.getAttribute('data-text').indexOf(term) !== -1) && (source === 'all' || d.getAttribute('data-kind') === source);
++    var rows = Array.from(document.querySelectorAll('.row')), terms = wanted(rows), active = !!terms[0] || source !== 'all', any = false, found = 0, notes = 0;
++    rows.forEach(function (d) {
++      var has = terms.every(x => d.dataset.text.match(x)), hit = has && (source === 'all' || d.getAttribute('data-kind') === source);
+       d.classList.toggle('hidden', !hit);
+-      if (wires[d.id] && (!term || d.getAttribute('data-text').indexOf(term) !== -1)) { hits.all++; hits[d.getAttribute('data-kind')]++; }
++      if (wires[d.id] && has) { hits.all++; hits[d.getAttribute('data-kind')]++; }
+       if (wires[d.id]) wires[d.id].classList.toggle('off', !hit);
+       if (hit) { any = true; found++; if (wires[d.id]) notes++; }
+     });
+@@ -1115,8 +1123,8 @@
+     looms.forEach(function (L, i) { strand(L); var none = active && !L.rows.some(function (d) { return !d.classList.contains('hidden'); }); rings[i].forEach(function (x) { x.classList.toggle('dim', none); });
+       var sub = rings[i][rings[i].length - 1].lastChild; sub.textContent = active ? L.rows.filter(function (d) { return !d.classList.contains('hidden'); }).length + (sub.parentNode.classList.contains('tight') ? '' : ' found') : sub.getAttribute('data-n'); });
+     $('nomatch').classList.toggle('hidden', any || !active);
+-    tally.textContent = active ? [notes && plural(notes, 'note'), found - notes && plural(found - notes, 'skill')].filter(Boolean).join(', ') || 'nothing' : ''; rope.classList.toggle('sift', active); files.classList.toggle('sifted', active); if (term && found) tally.appendChild(el('span', 'wide', ', Enter opens the first'));
+-    mark(term);
++    tally.textContent = active ? [notes && plural(notes, 'note'), found - notes && plural(found - notes, 'skill')].filter(Boolean).join(', ') || 'nothing' : ''; rope.classList.toggle('sift', active); files.classList.toggle('sifted', active); if (terms[0] && found) tally.appendChild(el('span', 'wide', ', Enter opens the first'));
++    mark(terms);
+   }
+   if (total) {
+     [['all', 'All', total, ''], ['you', 'You', by.you, 'you'], ['claude', 'Claude', by.claude, 'claude'], ['none', 'No source', by.none, 'none']].forEach(function (k) {
+diff --git a/plugin/skills/notes-page/scripts/notes-page.template.html b/plugin/skills/notes-page/scripts/notes-page.template.html
+index a801245..a2756d7 100644
+--- a/plugin/skills/notes-page/scripts/notes-page.template.html
++++ b/plugin/skills/notes-page/scripts/notes-page.template.html
+@@ -1025,14 +1025,20 @@ $('how').textContent = 'Open a note to change or remove it, or undo a recent cha
+ save(edits); if (news()) toast(news());
+ 
+ var q = $('q'), chips = $('chips'), source = 'all', chipEls = [];
+-function mark(term) {
++function wanted(rows) {
++var t = q.value.trim().toLowerCase(); if (!t) return [];
++var rx = (w, at) => new RegExp(at + w.replace(/\W/g, '\\$&'), 'g');
++if (rows.some(d => d.dataset.text.includes(t))) return [rx(t, '')];
++return t.split(/\s+/).map(w => { var s = w.replace(/(ies|ing|ed|es|s|y)$/, ''); if (s[3]) w = s; return rx(w, w.length < 4 && /^\w/.test(w) ? '(?:\\b|_)' : ''); });
++}
++function mark(terms) {
+ if (!window.Highlight || !CSS.highlights) return;
+-CSS.highlights.delete('found'); if (!term) return;
+-var hl = new Highlight(), n, i, w = document.createTreeWalker(files, NodeFilter.SHOW_TEXT);
++CSS.highlights.delete('found'); if (!terms[0]) return;
++var hl = new Highlight(), n, w = document.createTreeWalker(files, NodeFilter.SHOW_TEXT);
+ while ((n = w.nextNode())) {
+ if (!n.parentNode.closest('.row-fact, .sk-body, .file-name')) continue;
+ var low = n.data.toLowerCase(); if (low.length !== n.data.length) continue;
+-for (i = low.indexOf(term); i !== -1; i = low.indexOf(term, i + term.length)) { var r = new Range(); r.setStart(n, i); r.setEnd(n, i + term.length); hl.add(r); }
++terms.forEach(x => { low.replace(x, (m, i) => { var r = new Range(); r.setStart(n, i); r.setEnd(n, i + m.length); hl.add(r); }); });
+ }
+ CSS.highlights.set('found', hl);
+ }
+@@ -1040,11 +1046,11 @@ function paintChips() { chipEls.forEach(function (c) { c.setAttribute('aria-pres
+ var tally = $('tally');
+ function apply() {
+ var hits = { all: 0, you: 0, claude: 0, none: 0 };
+-var term = q.value.trim().toLowerCase(), active = !!term || source !== 'all', any = false, found = 0, notes = 0;
+-Array.prototype.forEach.call(document.querySelectorAll('.row'), function (d) {
+-var hit = (!term || d.getAttribute('data-text').indexOf(term) !== -1) && (source === 'all' || d.getAttribute('data-kind') === source);
++var rows = Array.from(document.querySelectorAll('.row')), terms = wanted(rows), active = !!terms[0] || source !== 'all', any = false, found = 0, notes = 0;
++rows.forEach(function (d) {
++var has = terms.every(x => d.dataset.text.match(x)), hit = has && (source === 'all' || d.getAttribute('data-kind') === source);
+ d.classList.toggle('hidden', !hit);
+-if (wires[d.id] && (!term || d.getAttribute('data-text').indexOf(term) !== -1)) { hits.all++; hits[d.getAttribute('data-kind')]++; }
++if (wires[d.id] && has) { hits.all++; hits[d.getAttribute('data-kind')]++; }
+ if (wires[d.id]) wires[d.id].classList.toggle('off', !hit);
+ if (hit) { any = true; found++; if (wires[d.id]) notes++; }
+ });
+@@ -1057,8 +1063,8 @@ l.a.lastChild.textContent = active ? k : l.t;
+ looms.forEach(function (L, i) { strand(L); var none = active && !L.rows.some(function (d) { return !d.classList.contains('hidden'); }); rings[i].forEach(function (x) { x.classList.toggle('dim', none); });
+ var sub = rings[i][rings[i].length - 1].lastChild; sub.textContent = active ? L.rows.filter(function (d) { return !d.classList.contains('hidden'); }).length + (sub.parentNode.classList.contains('tight') ? '' : ' found') : sub.getAttribute('data-n'); });
+ $('nomatch').classList.toggle('hidden', any || !active);
+-tally.textContent = active ? [notes && plural(notes, 'note'), found - notes && plural(found - notes, 'skill')].filter(Boolean).join(', ') || 'nothing' : ''; rope.classList.toggle('sift', active); files.classList.toggle('sifted', active); if (term && found) tally.appendChild(el('span', 'wide', ', Enter opens the first'));
+-mark(term);
++tally.textContent = active ? [notes && plural(notes, 'note'), found - notes && plural(found - notes, 'skill')].filter(Boolean).join(', ') || 'nothing' : ''; rope.classList.toggle('sift', active); files.classList.toggle('sifted', active); if (terms[0] && found) tally.appendChild(el('span', 'wide', ', Enter opens the first'));
++mark(terms);
+ }
+ if (total) {
+ [['all', 'All', total, ''], ['you', 'You', by.you, 'you'], ['claude', 'Claude', by.claude, 'claude'], ['none', 'No source', by.none, 'none']].forEach(function (k) {

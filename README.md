@@ -70,11 +70,11 @@ One HTML file on your computer. A ring is a file, a wire a note you can change o
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/readme/board-dark.svg">
-    <img src="assets/readme/board-light.svg" width="880" alt="The same tasks with a feature and without it. A fix it found is right on the first attempt two days later: 35 of 36 against 13 of 36. Rules said in a long session are saved after compaction, on a small model: 16 of 16 against 0 of 16. A subagent follows your rules: 6 of 6 against 0 of 6. An outdated rule is caught: 80 of 80 lines against 54 of 80. A pinned topic is applied: 16 of 16 against 4 of 16. Repo notes stay out of git, on a small model: 36 of 36 against 21 of 36.">
+    <img src="assets/readme/board-light.svg" width="880" alt="The same tasks with a feature and without it. A fix it found is right on the first attempt two days later: 35 of 36 against 13 of 36. Rules said in a long session are saved after compaction, on a small model: 16 of 16 against 0 of 16. An outdated rule is caught: 80 of 80 lines against 54 of 80. A pinned topic is applied: 16 of 16 against 4 of 16. Repo notes stay out of git, on a small model: 36 of 36 against 21 of 36.">
   </picture>
 </p>
 
-<sub>Each pair is one experiment (171, 159, 48, 134, 143, 162), with the feature and without.</sub>
+<sub>Each pair is one experiment (171, 159, 134, 143, 162), with the feature and without.</sub>
 
 It has been through 310 controlled experiments, more than 16,800 turns. About two in three changed nothing. [Every result](evals/README.md).
 

@@ -1,18 +1,31 @@
-  # The count of experiment 323, conditions 1 to 5. The two commits are r and v of the plan
+  # The count of experiment 323, conditions 1 to 6, on the commits r and v of the plan. For a trial: CASES cases-trial.json and SEEDS of its own
   e323:
-    strategy: {fail-fast: false, matrix: {os: [ubuntu-24.04, macos-15, windows-2025]}}
-    runs-on: ${{ matrix.os }}
+    strategy: {fail-fast: false, matrix: {include: [{on: ubuntu-24.04, name: ubuntu-24.04}, {on: ubuntu-24.04, name: ubuntu-bwrap}, {on: macos-15, name: macos-15}, {on: windows-2025, name: windows-2025}]}}
+    name: e323 (${{ matrix.name }})
+    runs-on: ${{ matrix.on }}
     timeout-minutes: 45
-    env: {PYTHONUTF8: "1", CASES: cases-count.json, SYSTEM: "${{ matrix.os }}", SHELLS: "${{ matrix.os == 'windows-2025' && 'bash,5.1,7' || 'bash' }}", PY: "${{ matrix.os == 'windows-2025' && 'python' || 'python3' }}"}
+    env: {PYTHONUTF8: "1", BOXED: "1", CASES: cases-count.json, SEEDS: "3231 3232 3233", SYSTEM: "${{ matrix.name }}", SHELLS: "${{ matrix.name == 'windows-2025' && 'bash,5.1,7' || 'bash' }}", PY: "${{ matrix.name == 'windows-2025' && 'python' || 'python3' }}"}
     steps:
       - uses: actions/checkout@v5
         with: {fetch-depth: 0}
+      # As in experiment 296. The user allowed this for GitHub's throwaway Linux test machines only: bwrap, and a profile for /usr/bin/bwrap alone. When it is not enough the job fails here; then ask, do not widen it
+      - if: matrix.name == 'ubuntu-bwrap'
+        shell: bash
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q bubblewrap
+          box() { /usr/bin/bwrap --ro-bind / / --dev /dev --proc /proc --unshare-net --die-with-parent true; }
+          if box; then echo "bwrap works as delivered, nothing is loosened"; exit 0; fi
+          printf '%s\n' 'abi <abi/4.0>,' 'include <tunables/global>' 'profile bwrap /usr/bin/bwrap flags=(unconfined) {' '  userns,' '}' | sudo tee /etc/apparmor.d/bwrap > /dev/null
+          sudo apparmor_parser -r /etc/apparmor.d/bwrap
+          box && echo "bwrap works with a profile of its own"
       - shell: bash
         run: |
           mkdir ../r ../v
-          git archive -o ../r.tar ffead965501145e29dc561e5292ce3d206c1c902 plugin && tar -xf ../r.tar -C ../r
-          git archive -o ../v.tar 970a47198f81a4abbb46580fcc0da5d55fbee2ae plugin && tar -xf ../v.tar -C ../v
+          git archive -o ../r.tar ffead965501145e29dc561e5292ce3d206c1c902 plugin
+          git archive -o ../v.tar 2380bb70bd6649f9c0d69256df9f5b36d7ac11db plugin
+          tar -xf ../r.tar -C ../r
+          tar -xf ../v.tar -C ../v
           $PY -B dev/drafts/out-of-the-copy/probe.py ../v/plugin ../r/plugin
-      - if: matrix.os == 'macos-15'
+      - if: always() && (matrix.name == 'ubuntu-bwrap' || matrix.name == 'macos-15')
         shell: bash
-        run: BOXED=1 $PY -B dev/drafts/out-of-the-copy/probe.py ../v/plugin ../r/plugin
+        run: for s in $SEEDS; do SEED=$s $PY -B evals/analysis/experiments/200-299/E236-probe.py ../r/plugin ../v/plugin; done

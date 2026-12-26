@@ -1,0 +1,22 @@
+name: experiment 328      # the deciding run, once: this file goes to .github/workflows/ on that branch for one push. BASE: the joined 0.2.138 that the patch was made against; the branch this runs on has the patch applied
+on:
+  push:
+    branches: ["koen/project-thread-9hm9ru"]
+env: {PYTHONUTF8: "1", BASE: "ffead965"}
+jobs:
+  probe:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2025, macos-15, ubuntu-24.04]
+        seed: [32801, 32802, 32803]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    defaults: {run: {shell: bash}}
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
+      - run: git diff "$BASE" HEAD -- plugin | diff --strip-trailing-cr - dev/drafts/lost-notes/variant.patch      # what runs is the base with the patch and nothing else
+      - run: mkdir r && git archive "$BASE" plugin | tar -x -C r
+      - run: python3 dev/drafts/lost-notes/probe.py r/plugin plugin
+        env: {SEED: "${{ matrix.seed }}"}

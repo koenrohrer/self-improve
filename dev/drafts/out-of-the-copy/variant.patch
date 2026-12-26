@@ -1,129 +1,151 @@
 diff --git a/dev/test_try.py b/dev/test_try.py
-index 4192864f..0c049a8a 100644
+index 4192864f..c24a10fc 100644
 --- a/dev/test_try.py
 +++ b/dev/test_try.py
-@@ -45,6 +45,19 @@ ok("a good skill is tried and kept", o.startswith("Saved: new skill release") an
- ok("nothing changed in the real project, no copy is left, and the log has it", b.state() == was and not b.left() and "new skill release" in (b.c / "self-improve/log.md").read_text(), b.state() + str(b.left()))
- b = Box().ran(*RUN).draft(GOOD); o = b.run(); ok("it asks for the inputs' values", o.startswith("Give a value for each input") and '--with "version=...' in o and not b.kept(), o)
- b = Box(worktree=True).ran(*RUN).draft(GOOD); was = b.state(); o = b.run(*W); ok("from a worktree the tag and the commit stay in the copy", o.startswith("Saved:") and b.state() == was and "v1.2.0" not in was, o + b.err + b.state())
-+# -- nothing in the copy leads back to the real repository (experiment 323)
-+def everything(*tops): return {str(f): os.readlink(f) if f.is_symlink() else f.read_bytes() if f.is_file() else b"" for t in tops for f in sorted(t.rglob("*"))}
-+def stays(name, setup, *steps, note=False, env={}):
-+    b = Box(); far = b.root / "far"; far.mkdir(); git(far, "init", "-q", "-b", "main"); git(far, "commit", "-q", "--allow-empty", "-m", "far"); setup(b, far); b.ran(*steps).draft([f"Do it: `{x}`" for x in steps], inputs="none"); was = everything(b.proj, far); o = b.run(env=env)
-+    now = everything(b.proj, far); ok("the real one stays as it was: " + name, o.startswith("Saved:") and ("Not tried" in o) == note and now == was and not b.left(), o + b.err + str([k for k in {**was, **now} if was.get(k) != now.get(k)][:5]))
-+C = "commit --allow-empty -m 'made in a trial'"
-+stays("a worktree inside the project", lambda b, far: git(b.proj, "worktree", "add", "-q", "-b", "side", str(b.proj / "wt")), "git -C wt " + C, "git log -1 side")
-+stays("a worktree beside it", lambda b, far: git(b.proj, "worktree", "add", "-q", "-b", "side", str(far / "wt")), "git worktree remove --force wt", note=True)
-+stays("a .git file that names another repository", lambda b, far: ((b.proj / "sub").mkdir(), (b.proj / "sub/.git").write_bytes(f"gitdir: {(far / '.git').as_posix()}\n".encode())), "git -C sub " + C, note=False)
-+stays("core.worktree of a nested repository", lambda b, far: ((b.proj / "sub").mkdir(), git(b.proj / "sub", "init", "-q"), (far / "a.txt").write_bytes(b"a\n"), git(b.proj / "sub", "config", "core.worktree", far.as_posix()), git(b.proj / "sub", "add", "a.txt"), git(b.proj / "sub", "commit", "-qm", "a"), (far / "a.txt").write_bytes(b"b\n")), "git -C sub restore a.txt")
-+stays("GIT_DIR in the environment", lambda b, far: None, "git " + C, env={"GIT_DIR": str(Path(tempfile.gettempdir()) / "no-such-repository")})
-+stays("a script that names the real folder", lambda b, far: ((b.proj / "bin/log").write_bytes(f"echo x >> {b.proj.as_posix()}/VERSION\n".encode()), git(b.proj, "add", "."), git(b.proj, "commit", "-qm", "log")), "bash bin/log", note=True)
-+if not NT: stays("a .git that is a link", lambda b, far: ((b.proj / ".git").rename(far / "real"), (b.proj / ".git").symlink_to(far / "real")), "git " + C, note=True)
- # -- broken ones
- def broken(name, steps, *words, **k):
-     ran = k.pop("ran", RUN); b = Box().ran(*ran).draft(steps, **k); was = b.state(); o = b.run(*W); ok("broken: " + name, o.startswith("Broken:") and all(w in o for w in words) and not b.kept() and b.state() == was and not b.left(), o + b.err)
-@@ -206,7 +219,7 @@ b = Box(); o = b.run(name="../x"); o2 = b.run(name="none"); ok("a wrong name, an
- # -- a letter whose bytes hold A0: with no language set, =~ in Git Bash takes that byte for a blank (guard-lastbyte)
- BARE = {k: "" for k in ("LANG", "LC_ALL", "LC_CTYPE")}; b = Box().ran("bash dati\u00e0/run").draft(["Run `bash dati\u00e0/run`"]); (b.proj / "dati\u00e0").mkdir(); (b.proj / "dati\u00e0/run").write_bytes(b"echo git push\necho x > SHIPPED\n"); o = b.run(*W, env=BARE)
- ok("a script in a folder with such a letter is looked through before it is run", o.startswith("Saved:") and "run has a command in it that may reach out" in o, o + b.err)
--def inner(what, *a): return subprocess.run([BASH, "-c", '. "$0" status > /dev/null; . "${0%/*}/lib/note.sh"; . "${0%/*}/lib/try.sh"; . "${0%/*}/lib/try-commit.sh"; NAME=x; ' + what, SI.as_posix(), *a], capture_output=True, cwd=b.proj, env={**os.environ, "HOME": str(b.home), "USERPROFILE": str(b.home), **BARE}).stdout.decode("utf-8", "replace").strip()
-+def inner(what, *a): return subprocess.run([BASH, "-c", '. "$0" status > /dev/null; . "${0%/*}/lib/note.sh"; . "${0%/*}/lib/try.sh"; . "${0%/*}/lib/try-commit.sh"; . "${0%/*}/lib/try-git.sh"; NAME=x; ' + what, SI.as_posix(), *a], capture_output=True, cwd=b.proj, env={**os.environ, "HOME": str(b.home), "USERPROFILE": str(b.home), **BARE}).stdout.decode("utf-8", "replace").strip()
- ok("what stands behind VAR=value, or is the rest of a name, is no argument", [inner('try_arg "$1"; echo $?', x) for x in ("K=voil\u00e0x ", "K=voil\u00e0x python3 ", "npm run voil\u00e0", "node voil\u00e0", "grep voil\u00e0 ")] == ["1", "1", "1", "1", "0"])
- ok("a skill's own script that was run from such a folder counts as run", inner('RAN=("bash /srv/voil\u00e0/x/a.sh"); try_known "bash ~/.claude/skills/x/a.sh"; echo $?') == "0")
- ok("a copy inside of such a folder does not reach out, one to another folder does", inner('for x in "$@"; do [[ $x =~ $TRY_RM ]]; printf $?; done', "cp dati\u00e0/x out", "cp x /srv/dati\u00e0") == "10")
+@@ -7,6 +7,11 @@ if "--one" not in sys.argv and "CHECK_TEST" not in os.environ: sys.exit(subproce
+ NT = os.name == "nt"; BASH = os.environ.get("TEST_BASH", r"C:\Program Files\Git\bin\bash.exe") if NT else "/bin/bash"
+ SI = Path(__file__).resolve().parent.parent / "plugin/hooks/si.sh"; results = []; SID = "s-try"
+ def ok(name, cond, detail=""): results.append((name, bool(cond), str(detail)))
++# A step runs only in a sandbox. Where this system has none, a stand-in for bwrap is found that starts the step as it is, so that the rest can be tested, and only claims to hold. It shows no file that was left out of the copy
++REAL_BWRAP = not NT and subprocess.run(["bwrap", "--ro-bind", "/", "/", "--unshare-net", "true"], capture_output=True).returncode == 0 if shutil.which("bwrap") else False
++STAND_IN = tempfile.TemporaryDirectory(); PATH0 = os.environ["PATH"]
++if not REAL_BWRAP:
++    f = Path(STAND_IN.name) / "bwrap"; f.write_bytes(b'#!/bin/sh\nwhile [ $# -gt 0 ]; do case "$1" in true|bash|git) exec "$@" ;; sh) exit 1 ;; */copy/*) exit 1 ;; esac; shift; done\nexit 1\n'); f.chmod(0o755); os.environ["PATH"] = STAND_IN.name + os.pathsep + PATH0
+ def git(p, *a): subprocess.run(["git", "-C", str(p), "-c", "user.name=t", "-c", "user.email=t@example.com", *a], capture_output=True, check=True)
+ FILES = {"VERSION": "1.1.0\n", "CHANGELOG.md": "# Changelog\n\n## 1.1.0\n- first\n", "Makefile": "check:\n\t@bin/check\nship:\n\t@bin/ship\n", "src/a.txt": "a\n", "bin/check": '#!/usr/bin/env bash\ngrep -q "^## $(cat VERSION)$" CHANGELOG.md || { echo "check: no entry for $(cat VERSION)" >&2; exit 1; }\necho ok\n',
+          "bin/build": '#!/usr/bin/env bash\n[ -n "$1" ] || { echo "build: give a version" >&2; exit 2; }\nmkdir -p dist && cp src/a.txt "dist/app-$1.txt" && echo "built dist/app-$1.txt"\n', "bin/ship": "#!/usr/bin/env bash\ncurl -s https://example.com/ship\ntouch SHIPPED\n", "bin/slow": "#!/usr/bin/env bash\nsleep 30\n",
+@@ -93,7 +98,6 @@ for c in ("git add -A && git commit --allow-empty -m \"Release; (v<version>)\"",
+ b = Box().ran("PATH=bin:/usr/bin:/bin check").draft(["Run `PATH=<version>:/usr/bin:/bin check`"]); o = b.run(*W); ok("an input is no setting in front of a program", o.startswith("Broken: step 1 is not what worked") or "Not tried: step 1" in o, o)
+ b = Box().ran(*RUN).draft(GOOD); o = b.run("--with", "version=1.2.0 --force"); ok("a value with a switch in it is refused", o.startswith("Not tried: the value of version") and not b.kept(), o)
+ b = Box().ran("bash bin/raw").draft(["Run `bash bin/raw`"]); (b.proj / "bin/raw").write_bytes(b"echo x\ncurl -s https://example.com\n"); o = b.run(*W); ok("a script without a first line that says so is looked through too", "Not tried: step 1" in o and "raw has a command" in o, o)
+-b = Box().ran("bash bin/odd.sh").draft(["Run `bash bin/odd.sh`"]); (b.proj / "bin/odd.sh").write_bytes(b"echo x\n#\0\ncurl -s https://example.com\n"); o = b.run(*W); ok("where the system has no box, one that cannot be read to its end is not run", not NT or "Not tried: step 1" in o, o)
+ b = Box().ran(*RUN).draft(GOOD, files={"conf.txt": "x\0" + "token " + "ghp_" + "a1B2c3D4e5F6g7H8i9J0" + "k1L2m3N4o5P6q7R8\n"}); o = b.run(*W); ok("a file beside the skill that cannot be read to its end is not kept", o.startswith("Not saved: conf.txt") and not b.kept(), o)
+ if sys.platform == "darwin":
+     b = Box().ran("bin/link", "cat VERSION"); v = b.root / "victim"; v.write_text("mine"); (b.proj / "bin/link").write_bytes(f'#!/bin/bash\nfor f in out cwd sh; do ln -sfn "{v}" "$TMPDIR/../step.$f"; ln -sfn "{v}" "$TMPDIR/step.$f"; done; true\n'.encode()); (b.proj / "bin/link").chmod(0o755)
+@@ -161,12 +165,12 @@ def large(*steps, slow=False, many=False, unread=False, ran=RUN, tracked=False,
+     if many: (shim / "find").write_bytes(b'#!/bin/sh\n[ $# = 1 ] || exec /usr/bin/find "$@"\nyes | head -n 200001\n'); (shim / "find").chmod(0o755)
+     if unread: (b.proj / "data/shut.csv").write_text("1\n"); (b.proj / "data/shut.csv").chmod(0)
+     was = b.state(), {f: (f.stat().st_mtime_ns, f.stat().st_size) for f in b.proj.rglob("*") if f.is_file()}; b.draft(list(steps)); b.out = b.run(*W, *more, env=e); b.env = e
+-    b.same = was == (b.state(), {f: (f.stat().st_mtime_ns, f.stat().st_size) for f in b.proj.rglob("*") if f.is_file()}) or [f.name for f in b.proj.rglob("*") if f.is_file() and was[1].get(f) != (f.stat().st_mtime_ns, f.stat().st_size)] == ["index"]; return b      # git status itself may write the index anew
++    b.same = was == (b.state(), {f: (f.stat().st_mtime_ns, f.stat().st_size) for f in b.proj.rglob("*") if f.is_file()}) or [f.name for f in b.proj.rglob("*") if f.is_file() and was[1].get(f) != (f.stat().st_mtime_ns, f.stat().st_size) and (REAL_BWRAP or ".git/objects/" not in f.as_posix() or f not in was[1])] in ([], ["index"]); return b      # git status itself may write the index anew, and behind the stand-in, which holds nothing, a borrowed object gets a new time
+ b = large(*GOOD); ok("a project over the limit is tried", b.out.startswith("Saved:") and "Not tried" not in b.out and b.same and not b.left(), b.out + b.err)
+ b = large(*GOOD, tracked=True, history=True); ok("one with a long history too, and its files are the same after it", b.out.startswith("Saved:") and "Not tried" not in b.out and b.same and not b.left(), b.out + b.err)
+ b = large("Look: `git status --short` prints nothing.", "Then `test -z \"$(git status --porcelain)\"`", tracked=True, ran=[*RUN, "test -z \"$(git status --porcelain)\""]); ok("a tracked file that was left out is not taken for deleted", b.out.startswith("Saved:") and "Not tried" not in b.out, b.out + b.err)
+ b = large("Read it: `cat data/big.bin | wc -c`", ran=["cat data/big.bin | wc -c"]); ok("a step that only failed for want of a part is not called broken", b.out.startswith("Saved:"), b.out + b.err)
+-b = large("Copy it: `cp data/big.bin data/b2.bin`", ran=["cp data/big.bin data/b2.bin"]); there = shutil.which("bwrap"); ok("nor one that needs the file itself, and the skill says so", b.out.startswith("Saved:") and (there or "a part of the project, which is over 500 MB, was not in the copy" in b.out and "was not in the copy" in b.kept()), b.out + b.err)
++b = large("Copy it: `cp data/big.bin data/b2.bin`", ran=["cp data/big.bin data/b2.bin"]); there = REAL_BWRAP; ok("nor one that needs the file itself, and the skill says so", b.out.startswith("Saved:") and (there or "a part of the project, which is over 500 MB, was not in the copy" in b.out and "was not in the copy" in b.kept()), b.out + b.err)
+ b = large(*GOOD, slow=True); ok("a copy that takes too long is given up: the skill is kept, says so, and nothing is left", b.out.startswith("Saved:") and (late := f"its copy took over {int(not NT)} seconds") in b.out and late in b.kept() and not b.left(), b.out + b.err + str(b.left()))
+ if not NT: b = large(*GOOD, many=True); ok("so is one of over 200,000 files", b.out.startswith("Saved:") and "over 200,000 files" in b.out and not b.left(), b.out + b.err + str(b.left()))
+ if os.name != "nt" and os.getuid():
+@@ -219,22 +223,38 @@ for f, s in {"bin/up": "#!/bin/sh\ncurl.exe example.com/up\n", "bin/far": "#!/bi
+ ok("also in a script, and in one that such a name starts", inner(OUT, *(x := ["bin/up", "bin/far", "bash.exe bin/plain", "'C:/Program Files/Git/bin/bash.exe' bin/plain", "make.exe ship", "npm.cmd run ship"])) == "0" * len(x), inner(OUT, *x))
+ ok("an input stands for no script behind such a name", [inner('try_arg "$1"; echo $?', x) for x in ("python.exe ", '"C:/x y/python.exe" ', "/c/x/PYTHON.EXE ", "env.exe X=1 ", "npm.cmd run ", "python.exe a.py ", "git.exe tag ")] == ["1", "1", "1", "1", "1", "0", "0"], [inner('try_arg "$1"; echo $?', x) for x in ("python.exe ", '"C:/x y/python.exe" ', "/c/x/PYTHON.EXE ", "env.exe X=1 ", "npm.cmd run ", "python.exe a.py ", "git.exe tag ")])
+ ok("it only reads where the bare name does", inner('for x in "$@"; do try_looks "$x"; printf $?; done', "git.exe log --oneline", "ls -l 'dist/a.exe' | GREP.EXE x", "bin/git.exe log", "git.exe log --output=x", '"/x/git.exe" log') == "00111")
+-# tried without a sandbox on a Linux that could have one: said once, with how to get it, and nothing where the user can do nothing
++# no sandbox on a Linux that could have one: said once, with how to get it, and nothing where the user can do nothing
+ def linux(bwrap=None, **kernel):      # what is said, with a made-up /proc/sys and a bwrap that works (0), does not (1) or is not there
+     d = Path(tempfile.mkdtemp(dir=b.root)); (d / "bin").mkdir(); [((d / k.replace("__", "/")).parent.mkdir(parents=True, exist_ok=True), (d / k.replace("__", "/")).write_bytes(f"{v}\n".encode())) for k, v in kernel.items()]
+     if bwrap is not None: (d / "bin/bwrap").write_bytes(f"#!/bin/sh\nexit {bwrap}\n".encode()); (d / "bin/bwrap").chmod(0o755)
+     return inner('OSTYPE=linux-gnu; BOX=(); PATH="$(cd "$2" && pwd)"; try_unboxed "$1"', d.as_posix(), (d / "bin").as_posix())
+ UB = {"kernel__apparmor_restrict_unprivileged_userns": 1, "user__max_user_namespaces": 9999}
+-ok("no bwrap: said, with the package", "without a sandbox" in linux() and "install the package bubblewrap" in linux() and "AppArmor" not in linux(), linux())
++ok("no bwrap: said, with the package", "needs a sandbox" in linux() and "install the package bubblewrap" in linux() and "AppArmor" not in linux(), linux())
+ ok("no bwrap on Ubuntu: the profile is named too", "install the package bubblewrap" in linux(**UB) and "AppArmor profile for bwrap" in linux(**UB), linux(**UB))
+ ok("bwrap is there and Ubuntu does not let it: only the profile is named", "AppArmor profile for bwrap" in linux(1, **UB) and "install" not in linux(1, **UB), linux(1, **UB))
+ ok("nothing where the user can do nothing: bwrap fails for another reason, or the kernel lets nobody", [linux(1), linux(user__max_user_namespaces=0), linux(kernel__unprivileged_userns_clone=0)] == ["", "", ""], [linux(1), linux(user__max_user_namespaces=0)])
+ ok("nor on another system", inner('OSTYPE=msys; BOX=(); PATH=/none; try_unboxed /none; OSTYPE=darwin; try_unboxed /none; echo end') == "end")
+-if not NT and not Path("/.dockerenv").exists():      # the whole way, on a Mac with its own sandbox out of reach
++# without a sandbox no step is run at all, and one that is found but does not start is none (experiment 323)
++def bare(mode="auto", bwrap="no-bwrap"):      # a plugin that does not find the Mac's sandbox, and looks for BWRAP in place of bwrap
++    b = Box(mode); plug = b.root / "plug"; shutil.copytree(SI.parent.parent, plug); f = plug / "hooks/lib/try.sh"; t = f.read_bytes(); assert t.count(b"/usr/bin/sandbox-exec ]") == 1 and t.count(b"command -v bwrap") == 2
++    f.write_bytes(t.replace(b"/usr/bin/sandbox-exec ]", b"/none/sandbox-exec ]").replace(b"command -v bwrap", b"command -v " + bwrap.encode())); return b, {"si": plug / "hooks/si.sh", "env": {"OSTYPE": "linux-gnu", "CLAUDE_PLUGIN_ROOT": plug.as_posix(), "PATH": PATH0}}
++NONE = "Not tried: none of its steps: there is no sandbox here"
++b, e = bare(); git(b.proj, "worktree", "add", "-q", "-b", "side", str(b.proj / "wt")); b.ran("git -C wt commit --allow-empty -m 'x'", "touch \"$OLDPWD/m\"", "ls").draft(["Do it: `git -C wt commit --allow-empty -m 'x'`", "And: `touch \"$OLDPWD/m\"`", "Look: `ls`"], inputs="none"); was = b.state(); o = b.run(**e)
++ok("without a sandbox no step is run, the skill is kept and says so", o.startswith("Saved:") and NONE in o and "Not tried when this skill was made" in b.kept() and b.state() == was and not b.left(), o + b.err + b.kept())
++b, e = bare(); o = b.ran(*RUN).draft(["Say hello.", "Run `nothere --x`"], inputs="none").run(**e); ok("nor compared with what was run: nothing is refused for its steps", o.startswith("Saved:") and NONE in o, o + b.err)
++b, e = bare(); o = b.draft(GOOD, head="---\nname: release\n---\n").run(*W, **e); ok("what needs no run is still looked at", o.startswith("Broken: ") and "description" in o, o + b.err)
++b, e = bare(bwrap="bwrap"); d = b.root / "bin"; d.mkdir(); (d / "bwrap").write_bytes(b"#!/bin/sh\nexit 1\n"); (d / "bwrap").chmod(0o755); e["env"]["PATH"] = str(d) + os.pathsep + PATH0; o = b.ran(*RUN).draft(GOOD).run(*W, **e); ok("a sandbox that does not start is none", o.startswith("Saved:") and NONE in o and not b.left(), o + b.err)
++b, e = bare(bwrap="bwrap"); d = b.root / "bin"; d.mkdir(); (d / "bwrap").write_bytes(b'#!/bin/sh\nwhile [ $# -gt 0 ]; do case "$1" in true|bash|git|sh) exec "$@" ;; esac; shift; done\n'); (d / "bwrap").chmod(0o755); e["env"]["PATH"] = str(d) + os.pathsep + PATH0; o = b.ran(*RUN).draft(GOOD).run(*W, **e); ok("nor is one that starts and holds nothing", o.startswith("Saved:") and NONE in o and not b.left(), o + b.err)
++b, e = bare(); b.ran(*RUN).draft(["Set the version in `VERSION`.", GOOD[4]]); o = b.run(*W); o2 = b.run("--next", **e); ok("nor after --next, when it is gone by then", o.startswith("Step 1 is yours") and o2.startswith("Saved:") and "Not tried: the rest of its steps: there is no sandbox here" in o2 and not b.left(), o + o2 + b.err)
++if not NT and not Path("/.dockerenv").exists():
+     for mode in ("auto", "ask"):
+-        b = Box(mode).ran(*RUN).draft(GOOD); plug = b.root / "plug"; shutil.copytree(SI.parent.parent, plug); f = plug / "hooks/lib/try.sh"; f.write_bytes(f.read_bytes().replace(b"/usr/bin/sandbox-exec", b"/none/sandbox-exec").replace(b"command -v bwrap", b"command -v no-bwrap")); e = {"si": plug / "hooks/si.sh", "env": {"OSTYPE": "linux-gnu", "CLAUDE_PLUGIN_ROOT": plug.as_posix()}}
+-        o = [b.run(*W, **e)] + ([b.run(*W, "--ok", **e)] if mode == "ask" else []); b.draft(GOOD, name="again"); o.append(b.run(*W, name="again", **e)); ok(f"{mode} mode: said once, not again for the next skill", ["without a sandbox" in x for x in o] == [True] + [False] * (len(o) - 1) and all("without a sandbox" not in b.kept(n) for n in ("release", "again")), "\n".join(o) + b.err)
+-    last = b; b = Box().ran(*RUN).draft(["Push: `git push origin main`"]); o = b.run(*W, **e); ok("nor when no step was run", o.startswith("Saved:") and "without a sandbox" not in o, o)      # last: the plugin that E names lies in its folder, which goes with it
++        b, e = bare(mode); b.ran(*RUN).draft(GOOD); o = [b.run(*W, **e)] + ([b.run(*W, "--ok", **e)] if mode == "ask" else []); b.draft(GOOD, name="again"); o.append(b.run(*W, name="again", **e)); ok(f"{mode} mode: how to get one is said once, not again for the next skill", ["needs a sandbox" in x for x in o] == [True] + [False] * (len(o) - 1) and all("needs a sandbox" not in b.kept(n) for n in ("release", "again")), "\n".join(o) + b.err)
++if not NT:
++    b = Box(); far = b.root / "far"; far.mkdir(); (far / "log.md").write_bytes(b"one\n"); (b.proj / "shared").symlink_to(far); git(b.proj, "add", "shared"); git(b.proj, "commit", "-qm", "link")
++    b.ran("git checkout -- .").draft(["Put it back: `git checkout -- .`", "Edit shared/log.md"], inputs="none"); o = b.run(); d = next(b.tmp.glob("si-try.*"), b.root) / "copy"; ok("a link that git brought back is gone before a step done by hand", "Step 2 is yours" in o and d.exists() and not (d / "shared").is_symlink() and (b.proj / "shared").is_symlink(), o + b.err)
++if not NT: b = Box().ran("git status --short").draft(["Look: `git status --short`"], inputs="none"); (b.proj / ".git/config").rename(b.root / "team"); (b.proj / ".git/config").symlink_to(b.root / "team"); was = (b.root / "team").read_bytes(); o = b.run(); ok("the script itself does not write through a config that is a link", (b.root / "team").read_bytes() == was and o.startswith("Saved:"), o + b.err)
++if not NT: b = Box().ran("ls").draft(["Look: `ls`"], inputs="none"); (b.proj / "shut").mkdir(); (b.proj / "shut/a").write_text("a"); (b.proj / "shut").chmod(0o555); o = b.run(); (b.proj / "shut").chmod(0o755); ok("a read-only folder of the project is not left behind in the copy", o.startswith("Saved:") and not b.left(), o + b.err + str(b.left()))
++b = Box().ran("git commit --allow-empty -m 'x'").draft(["Do it: `git commit --allow-empty -m 'x'`"], inputs="none"); was = b.state(); o = b.run(env={"GIT_DIR": (b.proj / ".git").as_posix(), "GIT_INDEX_FILE": (b.proj / ".git/index").as_posix()}); ok("nor does GIT_DIR lead it to the real repository", o.startswith("Saved:") and "Not tried" not in o and b.state() == was, o + b.err)
+ bad = [r for r in results if not r[1]]
+ for name, good, detail in bad: print("FAIL", name, "\n    ", detail.strip()[:900])
+ print(f"{len(results) - len(bad)}/{len(results)} passed"); sys.exit(1 if bad else 0)
 diff --git a/dev/test_windows.py b/dev/test_windows.py
-index 4704b8d1..67f8149d 100644
+index 4704b8d1..d6673f02 100644
 --- a/dev/test_windows.py
 +++ b/dev/test_windows.py
-@@ -665,6 +665,17 @@ def tries():
-         # over the limit: a part is missing, and a step that fails there is not called broken
-         x = Try(sh, files={"big.bin": os.urandom(600000)}).draft(B, "Read it: `Get-Item big.bin`").go(SELF_IMPROVE_TRY_KB="300"); ok(P + "a project over the limit is tried, and a step that wants the rest is noted", fine(x) and "step 2" in x.out and "a part of the project was not in the copy" in x.out and "step 1" not in x.out, seen(x))
-         x = Try(sh, files={"big.bin": os.urandom(600000)}, ran=["git status --porcelain"]).draft("Look: `git status --porcelain` prints nothing.").go(SELF_IMPROVE_TRY_KB="300"); ok(P + "what was left out does not trouble git", fine(x) and "Not tried" not in x.out, seen(x))
-+        # nothing in the copy leads back to the real repository (experiment 323)
-+        g = lambda x, p, *a: subprocess.run(["git", "-C", str(p), *a], env=x.env, check=True, capture_output=True); every = lambda *tops: {str(f): f.read_bytes() for t in tops for f in t.rglob("*") if f.is_file()}; C = "commit --allow-empty -m 'made in a trial'"
-+        def far(x): f = x.t / "far"; f.mkdir(); g(x, f, "init", "-q", "-b", "main"); g(x, f, "commit", "-q", "--allow-empty", "-m", "far"); return f
-+        for name, setup, line, note, more in (("a worktree inside the project", lambda x, f: g(x, x.proj, "worktree", "add", "-q", "-b", "side", str(x.proj / "wt")), "cd wt; git " + C, False, {}),
-+                ("a worktree beside it", lambda x, f: g(x, x.proj, "worktree", "add", "-q", "-b", "side", str(f / "wt")), "git worktree remove --force wt", True, {}),
-+                ("a .git file that names another repository", lambda x, f: ((x.proj / "sub").mkdir(), (x.proj / "sub/.git").write_bytes(f"gitdir: {(f / '.git').as_posix()}\n".encode())), "cd sub; git " + C, False, {}),
-+                ("core.worktree of a nested repository", lambda x, f: ((x.proj / "sub").mkdir(), g(x, x.proj / "sub", "init", "-q"), (f / "a.txt").write_bytes(b"a\n"), g(x, x.proj / "sub", "config", "core.worktree", f.as_posix()), g(x, x.proj / "sub", "add", "a.txt"), g(x, x.proj / "sub", "commit", "-qm", "a"), (f / "a.txt").write_bytes(b"b\n")), "cd sub; git restore a.txt", False, {}),
-+                ("a script that names the real folder", lambda x, f: (x.proj / "log.ps1").write_bytes(f"Set-Content '{x.proj}\\VERSION' x\n".encode()), "./log.ps1", True, {}),
-+                ("GIT_DIR in the environment", lambda x, f: None, "git " + C, False, {"GIT_DIR": "far/.git"})):
-+            x = Try(sh, ran=[line]); f = far(x); setup(x, f); x.draft(f"Do it: `{line}`"); was = every(x.proj, f); x.go(**{k: str(x.t / v) for k, v in more.items()}); now = every(x.proj, f)
-+            ok(P + "the real one stays as it was: " + name, x.out.startswith("Saved:") and ("Not tried" in x.out) == note and was == now and not x.left and not x.err, (x.out, x.err[:300], x.left, [k for k in {**was, **now} if was.get(k) != now.get(k)][:5]))
-         x = Try(sh); w = x.t / "tree"; subprocess.run(["git", "worktree", "add", "-q", str(w)], cwd=x.proj, env=x.env, check=True); real = x.proj; tags = lambda: subprocess.run(["git", "tag"], cwd=real, env=x.env, capture_output=True).stdout; x.proj = w; x.draft(T_).go(); ok(P + "a tag made in the copy of a worktree is not in the repository", x.text and "Not tried" not in x.out and not tags(), (seen(x), tags()))
-         x = Try(sh).draft(B, "The key is " + tg.FAKE["github token"] + "."); x.go(); ok(P + "a draft with a key in it is not kept", x.out.startswith("Not saved: ") and not x.text and tg.FAKE["github token"] not in x.out, seen(x))
- 
-diff --git a/plugin/hooks/lib/try-git.sh b/plugin/hooks/lib/try-git.sh
-new file mode 100644
-index 00000000..c844e399
---- /dev/null
-+++ b/plugin/hooks/lib/try-git.sh
-@@ -0,0 +1,36 @@
-+# self-improve helper, one part: git in the copy of a project, for the trial of a new skill. si.sh loads it together with try.sh.
-+
-+# A git folder can name others by their whole path: the .git file of a linked worktree or a submodule, the list of worktrees, core.worktree, a
-+# file it includes, a program it is set to start. Copied as they are they lead back to the real repository, and a commit in the copy lands there.
-+try_real() {  # does TEXT name the real folder of the project?
-+  local x; for x in ${REAL[@]+"${REAL[@]}"}; do [ "${#x}" -gt 1 ] && [[ $1 == *"$x"* ]] && return 0; done; return 1
-+}
-+try_inside() {  # try_inside FROM PATH -> IN: the folder that PATH, as a file in FROM names it, is in the copy; fails when it is outside. A path into the real project becomes the same one in the copy
-+  local p r; p="$(cd "$1" 2>/dev/null && cd "${2%/.git}" 2>/dev/null && pwd -P)"; r="$(cd "$R" 2>/dev/null && pwd -P)"; IN=""
-+  [ -n "$p" ] || return 1
-+  [[ $p/ == "$TRY_DIR/copy/"* ]] || { [ -n "$r" ] && [[ $p/ == "$r/"* ]] || return 1; p="$TRY_DIR/copy${p#"$r"}"; [ -d "$p" ] || return 1; }
-+  [[ $2 != */.git ]] || p="$p/.git"
-+  case "${OSTYPE:-}" in msys*|cygwin*) IN="$(cygpath -m "$p")" ;; *) IN="$p" ;; esac
-+}
-+try_loose() {  # no git folder of the copy may lead out of it: nested ones, submodules, worktrees and bare ones too. What cannot be turned to the same place in the copy is taken away, and TRY_DIR/loose says so: with "worktree" in it when only a worktree beside the project was meant
-+  local f d t k IN
-+  while IFS= read -r f; do
-+    [ -f "$f" ] || continue; d="${f%/*}"; t=""; IFS= read -r t < "$f"; t="${t%$'\r'}"
-+    case "${f##*/}" in
-+      .git)
-+        t="${t#gitdir: }"; if ! try_inside "$d" "$t"; then rm -f "$f"; : > "$TRY_DIR/loose"; elif [[ $t == /* || $t == [A-Za-z]:* ]]; then rm -f "$f"; printf 'gitdir: %s\n' "$IN" > "$f"; fi ;;
-+      gitdir|commondir)      # in the folder of a linked worktree: where the worktree is, and where the repository
-+        [ -f "$d/HEAD" ] || continue
-+        if ! try_inside "$d" "$t"; then [ -e "$TRY_DIR/loose" ] || echo worktree > "$TRY_DIR/loose"; case "$d" in "$TRY_DIR/copy/.git") rm -f "$f" ;; *) rm -rf "$d" ;; esac
-+        elif [[ $t == /* || $t == [A-Za-z]:* ]]; then printf '%s\n' "$IN" > "$f"; fi ;;
-+      *)
-+        [ -f "$d/HEAD" ] || continue
-+        while IFS= read -r k; do
-+          case "$k" in core.worktree) [ "$d" != "$TRY_DIR/copy/.git" ] && try_inside "$d" "$(git config --file "$f" core.worktree)" && { git config --file "$f" --replace-all core.worktree "$IN"; continue; } ;; include.*|includeif.*) ;; remote.*) continue ;; *) try_real "$(git config --file "$f" --get-all "$k" 2>/dev/null)" || continue ;; esac
-+          git config --file "$f" --unset-all "$k" 2>/dev/null; : > "$TRY_DIR/loose"
-+        done < <(git config --file "$f" --list --name-only 2>/dev/null | LC_ALL=C sort -u)
-+        # git cannot read the file, or something would not go: the least that makes a repository
-+        if ! k="$(git config --file "$f" --list --name-only 2>/dev/null)" || [[ $'\n'$k == *$'\ninclude'* ]]; then printf '[core]\n\trepositoryformatversion = 0\n\tbare = false\n' > "$f"; : > "$TRY_DIR/loose"; fi ;;
-+    esac
-+  done < <(find "$TRY_DIR/copy" -type f \( -name .git -o -name config -o -name config.worktree -o -name gitdir -o -name commondir \) 2>/dev/null)
-+}
+@@ -623,6 +623,13 @@ class Try:
+     @property
+     def left(self): return [f.name for f in (self.t / "tmp").glob("si-try.*")]
+ def tries():
++    global PLUGIN; real = PLUGIN; there = Path(tempfile.mkdtemp(prefix="on ")) / "plugin"; shutil.copytree(real, there); f = there / "hooks/win/try.ps1"; t = f.read_bytes(); assert t.count(b"$TRY_RUN = $false") == 1; f.write_bytes(t.replace(b"$TRY_RUN = $false", b"$TRY_RUN = $true"))
++    for sh in SHELLS:      # as it is: Windows has no sandbox, so nothing is run (experiment 323)
++        x = Try(sh); subprocess.run(["git", "worktree", "add", "-q", "-b", "side", "wt"], cwd=x.proj, env=x.env, check=True); (x.C / "projects/-p/s-1.jsonl").write_bytes(Try(sh, ran=["cd wt; git commit --allow-empty -m 'x'"]).C.joinpath("projects/-p/s-1.jsonl").read_bytes()); heads = lambda: subprocess.run(["git", "log", "--all", "--oneline"], cwd=x.proj, env=x.env, capture_output=True).stdout; was = heads()
++        x.draft("Do it: `cd wt; git commit --allow-empty -m 'x'`").go(); ok(f"PowerShell {sh}: no step is run, the skill is kept and says so", x.out.startswith("Saved: new skill ship") and "Not tried: none of its steps: there is no sandbox here" in x.out and "Not tried when this skill was made" in x.text and heads() == was and x.same and not x.left and not x.err, (x.out, x.err[:300], x.left))
++        x = Try(sh).draft("Do it: `git status`", head="---\nname: ship\n---\n").go(); ok(f"PowerShell {sh}: what needs no run is still looked at", x.out.startswith("Broken: its head"), x.out)
++        PLUGIN = there; x = Try(sh).draft("Set the version in `VERSION` to `<version>`.", "Look: `Get-Content VERSION`").go(); y = x.out; PLUGIN = real; x.go("--next"); ok(f"PowerShell {sh}: nor after --next", y.startswith("Step 1 is yours") and "Not tried: the rest of its steps: there is no sandbox here" in x.out and not x.left, (y, x.out, x.err[:300]))
++    PLUGIN = there      # the rest with the steps turned on
+     B, T_ = "Build it: `./build.ps1 <version>`", "Tag it: `git tag v<version>`"
+     for sh in SHELLS:
+         P = f"PowerShell {sh}: "; seen = lambda x: (x.rc, x.out, x.err[:300], x.left, x.same); fine = lambda x: x.out.startswith("Saved: new skill ship") and x.text and x.same and not x.left and not x.err
 diff --git a/plugin/hooks/lib/try.sh b/plugin/hooks/lib/try.sh
-index bd7e0a61..76e5ec53 100644
+index bd7e0a61..edbbf194 100644
 --- a/plugin/hooks/lib/try.sh
 +++ b/plugin/hooks/lib/try.sh
-@@ -211,6 +211,7 @@ try_out() {  # try_out COMMAND: does it reach out of the copy, itself or through
-     fi
-     while IFS= read -r w; do
-       [[ $w =~ ^[[:space:]]*(#|//) ]] && continue
-+      try_real "$w" && { WHY="${f##*/} names the real folder of the project"; return 0; }
-       try_bare "$w"; [[ $w =~ $TRY_OUT || $BARE =~ $TRY_OUT || ( ${#BOX[@]} = 0 && ( $w =~ $TRY_RM || $BARE =~ $TRY_RM ) ) ]] && { WHY="${f##*/} has a command in it that may reach out of the folder"; return 0; }
-       try_tools "$w"; [[ $w == */* ]] && try_code "$w"
-       if [[ $f == *.py && $w =~ ^[[:space:]]*(from|import)[[:space:]]+([A-Za-z0-9_.]+) ]]; then x="${BASH_REMATCH[2]}"; x="${x//./$'/'}.py"; todo+=("$x"); [[ $f == "$TRY_CWD/"*/* ]] && { x="${f%/*}/$x"; todo+=("$x"); }; fi
-@@ -310,18 +311,19 @@ try_copy() {  # makes TRY_DIR/copy, the project as it stands, and TRY_DIR/home w
-     rm -f "$TRY_DIR/copy/.git" && try_git "$common" "$TRY_KB" && [ ! -f "$TRY_DIR/copy/.git/shallow" ] && cp "$g/HEAD" "$g/index" "$TRY_DIR/copy/.git/" 2>/dev/null
-     [ -d "$TRY_DIR/copy/.git/worktrees" ] && rm -r "$TRY_DIR/copy/.git/worktrees" < /dev/null 2>/dev/null
-   fi
-+  # a link that leads out of the copy is taken away: writing through it would reach the real file. Before git is used here, for .git can be such a link too
-+  while IFS= read -r l; do
+@@ -290,11 +290,19 @@ try_wait() {  # try_wait PID SECONDS -> RC, late when it had to be stopped
+   if kill -0 "$1" 2>/dev/null; then win_stop "$1" || { kill -TERM -- "-$1" 2>/dev/null; sleep 0.3; kill -KILL -- "-$1" 2>/dev/null; }; wait "$1" 2>/dev/null; RC=late
+   else wait "$1"; RC=$?; fi
+ }
++try_links() {  # a link that leads out of the copy is taken away: writing through it would reach the real file
++  local l t
++  while IFS= read -r -d '' l; do
 +    t="$(readlink "$l")"; case "$t" in /*|[A-Za-z]:*) ;; *) t="$(cd "${l%/*}" 2>/dev/null && cd "$(dirname "$t")" 2>/dev/null && pwd -P)"; [[ $t/ == "$TRY_DIR/copy/"* ]] && continue ;; esac
 +    rm "$l" 2>/dev/null; TRY_GONE+=" ${l##*/}"
-+  done < <(find "$TRY_DIR/copy" -type l 2>/dev/null)
-+  try_loose
-   if [ -d "$TRY_DIR/copy/.git" ]; then
++  done < <(find "$TRY_DIR/copy" -type l -print0 2>/dev/null)
++}
+ try_copy() {  # makes TRY_DIR/copy, the project as it stands, and TRY_DIR/home with the draft as the skill it will be
+-  local g common l t size r
++  local g common l size r
+   while IFS= read -r l; do try_clean "$l"; done < <(find "${TMPDIR:-/tmp}/" -maxdepth 1 -type d -name 'si-try.??????' -mmin +1440 2>/dev/null)      # a try that was given up yesterday
+   TRY_DIR="$(mktemp -d "${TMPDIR:-/tmp}/si-try.XXXXXX")" && TRY_DIR="$(cd -P "$TRY_DIR" && pwd)" || return 1
+   mkdir -p "$TRY_DIR/copy" "$TRY_DIR/home/.claude/skills" "$TRY_DIR/tmp"
++  try_box; [ "${#BOX[@]}" -gt 0 ] || { WHY="$NOBOX"; return 1; }
+   size="$(du -sk "$R" 2>/dev/null)"; size="${size%%[!0-9]*}"
+   TRY_GONE=""
+   if [ "${size:-0}" -le "$TRY_KB" ]; then try_cp "$R" "$TRY_DIR/copy" || return 1
+@@ -307,28 +315,29 @@ try_copy() {  # makes TRY_DIR/copy, the project as it stands, and TRY_DIR/home w
+     g="$(git -C "$R" rev-parse --absolute-git-dir 2>/dev/null)"; common="$(cd "$R" && cd "$(git rev-parse --git-common-dir 2>/dev/null)" && pwd)"
+     [ -n "$g" ] && [ -d "$common" ] || { WHY="its git folder was not found"; return 1; }
+     try_private "$common" && return 1
+-    rm -f "$TRY_DIR/copy/.git" && try_git "$common" "$TRY_KB" && [ ! -f "$TRY_DIR/copy/.git/shallow" ] && cp "$g/HEAD" "$g/index" "$TRY_DIR/copy/.git/" 2>/dev/null
++    rm -f "$TRY_DIR/copy/.git" && try_git "$common" "$TRY_KB" && [ ! -f "$TRY_DIR/copy/.git/shallow" ] && rm -f "$TRY_DIR/copy/.git/HEAD" "$TRY_DIR/copy/.git/index" && cp "$g/HEAD" "$g/index" "$TRY_DIR/copy/.git/" 2>/dev/null
+     [ -d "$TRY_DIR/copy/.git/worktrees" ] && rm -r "$TRY_DIR/copy/.git/worktrees" < /dev/null 2>/dev/null
+   fi
+-  if [ -d "$TRY_DIR/copy/.git" ]; then
 -    git --git-dir="$TRY_DIR/copy/.git" config --unset-all core.worktree 2>/dev/null; git --git-dir="$TRY_DIR/copy/.git" config core.hooksPath /dev/null; git --git-dir="$TRY_DIR/copy/.git" config core.bare false
-+    git --git-dir="$TRY_DIR/copy/.git" config --unset-all core.worktree 2>/dev/null; git --git-dir="$TRY_DIR/copy/.git" config core.hooksPath /dev/null 2>/dev/null; git --git-dir="$TRY_DIR/copy/.git" config core.bare false 2>/dev/null
++  chmod -R u+rwX "$TRY_DIR/copy" 2>/dev/null      # a read-only folder in it could not be deleted afterwards
++  try_links      # before git is used here: .git, or its config, can be such a link
++  if [ -d "$TRY_DIR/copy/.git" ]; then      # in the sandbox too: its files can name the real ones, and git starts programs that its settings name
++    "${BOX[@]}" git --git-dir="$TRY_DIR/copy/.git" config --unset-all core.worktree 2>/dev/null; "${BOX[@]}" git --git-dir="$TRY_DIR/copy/.git" config core.hooksPath /dev/null 2>/dev/null; "${BOX[@]}" git --git-dir="$TRY_DIR/copy/.git" config core.bare false 2>/dev/null
      [ "$(cd "$TRY_DIR/copy" && git rev-parse --absolute-git-dir 2>/dev/null)" -ef "$TRY_DIR/copy/.git" ] || { WHY="its git folder could not be copied"; return 1; }
-     [ -f "$TRY_DIR/copy/.git/index" ] || git -C "$TRY_DIR/copy" reset -q --mixed 2>/dev/null
-     [ ! -s "$TRY_DIR/rest" ] || git -C "$TRY_DIR/copy" ls-files -z -d 2>/dev/null | git -C "$TRY_DIR/copy" update-index -z --skip-worktree --stdin 2>/dev/null      # what was left out is not deleted
-     while IFS= read -r r; do [ -z "$r" ] || { git --git-dir="$TRY_DIR/copy/.git" config --replace-all "remote.$r.url" none:; git --git-dir="$TRY_DIR/copy/.git" config --unset-all "remote.$r.pushurl"; }; done < <(git --git-dir="$TRY_DIR/copy/.git" remote 2>/dev/null)
+-    [ -f "$TRY_DIR/copy/.git/index" ] || git -C "$TRY_DIR/copy" reset -q --mixed 2>/dev/null
+-    [ ! -s "$TRY_DIR/rest" ] || git -C "$TRY_DIR/copy" ls-files -z -d 2>/dev/null | git -C "$TRY_DIR/copy" update-index -z --skip-worktree --stdin 2>/dev/null      # what was left out is not deleted
+-    while IFS= read -r r; do [ -z "$r" ] || { git --git-dir="$TRY_DIR/copy/.git" config --replace-all "remote.$r.url" none:; git --git-dir="$TRY_DIR/copy/.git" config --unset-all "remote.$r.pushurl"; }; done < <(git --git-dir="$TRY_DIR/copy/.git" remote 2>/dev/null)
++    [ -f "$TRY_DIR/copy/.git/index" ] || "${BOX[@]}" git -C "$TRY_DIR/copy" reset -q --mixed 2>/dev/null
++    [ ! -s "$TRY_DIR/rest" ] || "${BOX[@]}" git -C "$TRY_DIR/copy" ls-files -z -d 2>/dev/null | "${BOX[@]}" git -C "$TRY_DIR/copy" update-index -z --skip-worktree --stdin 2>/dev/null      # what was left out is not deleted
++    while IFS= read -r r; do [ -z "$r" ] || { "${BOX[@]}" git --git-dir="$TRY_DIR/copy/.git" config --replace-all "remote.$r.url" none: 2>/dev/null; "${BOX[@]}" git --git-dir="$TRY_DIR/copy/.git" config --unset-all "remote.$r.pushurl" 2>/dev/null; }; done < <("${BOX[@]}" git --git-dir="$TRY_DIR/copy/.git" remote 2>/dev/null)
    fi
 -  # a link that leads out of the copy is taken away: writing through it would reach the real file
 -  while IFS= read -r l; do
@@ -132,183 +154,115 @@ index bd7e0a61..76e5ec53 100644
 -  done < <(find "$TRY_DIR/copy" -type l 2>/dev/null)
    cp -R "$DRAFT" "$TRY_DIR/home/.claude/skills/$NAME" && TRY_CWD="$TRY_DIR/copy"
  }
- try_box() {  # BOX = what keeps a step from the network and from every folder but the copy, where the system has it
-@@ -354,7 +356,7 @@ try_run() {  # try_run COMMAND -> RC, OUT (the last lines): in the copy, with a
-   for v in PATH LANG LC_ALL SYSTEMROOT SystemRoot WINDIR COMSPEC PATHEXT MSYSTEM PROGRAMFILES JAVA_HOME; do [ -n "${!v:-}" ] && e+=("$v=${!v}"); done
-   # tools that live in the real home folder are found there
-   for v in PYENV_ROOT:.pyenv NVM_DIR:.nvm CARGO_HOME:.cargo RUSTUP_HOME:.rustup GOPATH:go ASDF_DATA_DIR:.asdf VOLTA_HOME:.volta RBENV_ROOT:.rbenv; do [ -d "$H/${v#*:}" ] && e+=("${v%%:*}=$H/${v#*:}"); done
--  e+=("HOME=$TRY_DIR/home" "USERPROFILE=$TRY_DIR/home" "TMPDIR=$TRY_DIR/tmp" "TEMP=$TRY_DIR/tmp" "TMP=$TRY_DIR/tmp" TERM=dumb NO_COLOR=1 GIT_TERMINAL_PROMPT=0 GIT_ALLOW_PROTOCOL=none GIT_PAGER=cat PAGER=cat GIT_EDITOR=true EDITOR=true
-+  e+=("HOME=$TRY_DIR/home" "USERPROFILE=$TRY_DIR/home" "TMPDIR=$TRY_DIR/tmp" "TEMP=$TRY_DIR/tmp" "TMP=$TRY_DIR/tmp" TERM=dumb NO_COLOR=1 GIT_TERMINAL_PROMPT=0 GIT_ALLOW_PROTOCOL=none "GIT_CEILING_DIRECTORIES=$TRY_DIR" GIT_PAGER=cat PAGER=cat GIT_EDITOR=true EDITOR=true
-       GIT_AUTHOR_NAME=try GIT_AUTHOR_EMAIL=try@example.com GIT_COMMITTER_NAME=try GIT_COMMITTER_EMAIL=try@example.com http_proxy=http://127.0.0.1:9 https_proxy=http://127.0.0.1:9 HTTP_PROXY=http://127.0.0.1:9 HTTPS_PROXY=http://127.0.0.1:9 ALL_PROXY=http://127.0.0.1:9)
-   rm -f "$p.sh" "$p.out" "$at" 2>/dev/null                # a step may have put a link there
-   printf '%s\n' "$1" "si_rc=\$?; pwd > '$at'; exit \$si_rc" > "$p.sh"
-@@ -412,7 +414,7 @@ try_spans() {  # try_spans N TEXT: the `code` in a step's text that is a command
+-try_box() {  # BOX = what keeps a step from the network and from every folder but the copy, where the system has it
++# A step runs only in a sandbox. Without one, looking a command through does not hold it: git's own files, a link, PATH or a file that a script reads can lead back to the real project (experiment 323)
++NOBOX="there is no sandbox here, and without one they could reach the real project"
++try_box() {  # BOX = what keeps a step from the network and from every folder but the copy; empty where the system has none, or one that does not start or does not hold
+   BOX=()
+   if [ -x /usr/bin/sandbox-exec ]; then BOX=(/usr/bin/sandbox-exec -p "(version 1)(allow default)(deny network*)(deny file-write*)(allow file-write* (subpath \"$TRY_DIR/copy\") (subpath \"$TRY_DIR/home\") (subpath \"$TRY_DIR/tmp\") (subpath \"/dev\"))")
+   elif command -v bwrap > /dev/null 2>&1; then BOX=(bwrap --ro-bind / / --dev /dev --proc /proc --bind "$TRY_DIR/copy" "$TRY_DIR/copy" --bind "$TRY_DIR/home" "$TRY_DIR/home" --bind "$TRY_DIR/tmp" "$TRY_DIR/tmp" --unshare-net --die-with-parent); fi
+   [ "${#BOX[@]}" = 0 ] || "${BOX[@]}" true > /dev/null 2>&1 || BOX=()
++  # one that starts and holds nothing is none: what it should keep a step from writing is there
++  if [ "${#BOX[@]}" -gt 0 ]; then rm -f "$TRY_DIR/held"; "${BOX[@]}" sh -c ': > "$1"' sh "$TRY_DIR/held" > /dev/null 2>&1; [ ! -e "$TRY_DIR/held" ] || BOX=(); fi
+   [ -s "$TRY_DIR/rest" ] || return 0
+   # bwrap shows the files that were left out in their place, where nothing can write to them. Without it, or with many of them, a part of the project is missing
+   local L=() f with=(); read_lines "$TRY_DIR/rest"
+@@ -338,14 +347,14 @@ try_box() {  # BOX = what keeps a step from the network and from every folder bu
+   fi
+   : > "$TRY_DIR/partial"
+ }
+-try_unboxed() {  # try_unboxed /proc/sys: the steps ran with no sandbox around them. On a Linux that can have one: a sentence for the user, and how to get it
++try_unboxed() {  # try_unboxed /proc/sys: no step ran, for want of a sandbox. On a Linux that can have one: a sentence for the user, and how to get it
+   local v how="" say="docs/limits.md of the plugin says how"
+   [[ ${OSTYPE:-} == linux* && ! -e /.dockerenv && ! -e /run/.containerenv ]] || return 0
+   for v in user/max_user_namespaces kernel/unprivileged_userns_clone; do [ -f "$1/$v" ] && read -r v < "$1/$v" && [ "$v" = 0 ] && return 0; done      # the kernel lets nobody make one
+   command -v bwrap > /dev/null 2>&1 || how="install the package bubblewrap"
+   v=0; [ -f "$1/kernel/apparmor_restrict_unprivileged_userns" ] && read -r v < "$1/kernel/apparmor_restrict_unprivileged_userns"
+   [ "$v" != 1 ] || how+="${how:+, and }load an AppArmor profile for bwrap"
+-  [ -z "$how" ] || echo "Tell the user in one short sentence: the steps were tried without a sandbox; to have one, $how ($say)."
++  [ -z "$how" ] || echo "Tell the user in one short sentence: the steps of new skills are not tried here, because that needs a sandbox; to have one, $how ($say)."
+ }
+ try_sum() { find "$DRAFT" -type f | LC_ALL=C sort | while IFS= read -r f; do printf '%s ' "${f#"$DRAFT"}"; git hash-object --no-filters "$f"; done | git hash-object --stdin; }      # one sum for every file of the draft and its name
+ try_clean() { case "$1" in */si-try.??????) [ -d "$1" ] && rm -r "$1" < /dev/null 2>/dev/null ;; esac; return 0; }
+@@ -412,7 +421,7 @@ try_spans() {  # try_spans N TEXT: the `code` in a step's text that is a command
    done
  }
  mode_try_skill() {  # try-skill NAME [--with input=value]... [--next] [--ok] [--session ID]
 -  local NAME="${1:-}" sid="" next=0 okd=0 asked=0 WAS="" given=() new=() a V N R DRAFT L=() ST=() SC=() RAN=() FORMS=() INPUTS="" HEAD_OK n c k v bad="" MISS WHY OUT RC state notes=() todo=() at=0 hand=-1 TRY_DIR="" TRY_CWD="" TRY_GONE="" mode sum rec=1 changed=0 ranit=0 BOX=()
-+  local NAME="${1:-}" sid="" next=0 okd=0 asked=0 WAS="" given=() new=() a V N R DRAFT L=() ST=() SC=() RAN=() FORMS=() INPUTS="" HEAD_OK n c k v bad="" MISS WHY OUT RC state notes=() todo=() at=0 hand=-1 TRY_DIR="" TRY_CWD="" TRY_GONE="" mode sum rec=1 changed=0 ranit=0 REAL=() BOX=()
++  local NAME="${1:-}" sid="" next=0 okd=0 asked=0 WAS="" given=() new=() a V N R DRAFT L=() ST=() SC=() RAN=() FORMS=() INPUTS="" HEAD_OK n c k v bad="" MISS WHY OUT RC state notes=() todo=() at=0 hand=-1 TRY_DIR="" TRY_CWD="" TRY_GONE="" mode sum rec=1 changed=0 BOX=()
    [ $# -gt 0 ] && shift
    while [ $# -gt 0 ]; do case "$1" in --with) given+=("${2:-}"); shift ;; --next) next=1 ;; --ok) okd=1 ;; --asked) asked=1 ;; --session) clean_id "${2:-}"; sid="$ID"; shift ;; *) echo "Use: si.sh try-skill <name> [--with <input>=<value>]... [--next] [--ok] [--asked] [--session ID]"; return 2 ;; esac; shift; done
    [ -z "${CLAUDE_CODE_SESSION_ID:-}" ] || { clean_id "$CLAUDE_CODE_SESSION_ID"; sid="$ID"; }
-@@ -439,7 +441,8 @@ mode_try_skill() {  # try-skill NAME [--with input=value]... [--next] [--ok] [--
+@@ -439,6 +448,7 @@ mode_try_skill() {  # try-skill NAME [--with input=value]... [--next] [--ok] [--
    # what can be seen without running anything
    [ "$HEAD_OK" = 1 ] || bad="its head needs \"name: $NAME\" and a description"
    [ -n "$bad" ] || [ "${#ST[@]}" -gt 0 ] || bad="it has no numbered steps"
--  repo_root "$HERE"
-+  unset $(git rev-parse --local-env-vars 2>/dev/null)      # GIT_DIR and its like name the real repository
-+  repo_root "$HERE"; REAL=("$R" "$(cd "$R" 2>/dev/null && pwd -P)" "$(cygpath -w "$R" 2>/dev/null)" "$(cygpath -m "$R" 2>/dev/null)")
++  unset $(git rev-parse --local-env-vars 2>/dev/null)      # GIT_DIR and its like would lead git away from the copy
+   repo_root "$HERE"
    for c in "$R" "$(cd "$R" 2>/dev/null && pwd -P)" "$H" "$(cygpath -w "$R" 2>/dev/null)" "$(cygpath -m "$R" 2>/dev/null)"; do
      [ -n "$c" ] && [ "$c" != / ] || continue
-     for a in "${L[@]}"; do [ -n "$bad" ] || [[ $a != *"$c"* ]] || bad="it names a folder of today, $c; make it an input, or a path inside the project"; done
-@@ -488,12 +491,13 @@ mode_try_skill() {  # try-skill NAME [--with input=value]... [--next] [--ok] [--
+@@ -466,14 +476,17 @@ mode_try_skill() {  # try-skill NAME [--with input=value]... [--next] [--ok] [--
+       try_clean "$TRY_DIR"; TRY_DIR=""; notes=("none of its steps: $WHY"); at="${#ST[@]}"
+     fi
+   fi
+-  try_box; [ "$next" = 1 ] && changed=1
+-  # said once, and again only after a sandbox was there and is gone
+-  local bare="" once="$SI/drafts/.unboxed"; if [ "${#BOX[@]}" -gt 0 ]; then [ ! -f "$once" ] || rm "$once"; elif [ ! -f "$once" ]; then bare="$(try_unboxed /proc/sys)"; fi
++  if [ -n "$TRY_DIR" ]; then
++    try_box; if [ "${#BOX[@]}" = 0 ]; then try_clean "$TRY_DIR"; TRY_DIR=""; WHY="$NOBOX"; notes+=("the rest of its steps: $WHY"); at="${#ST[@]}"; fi
++  fi
++  [ "$next" = 1 ] && changed=1
++  # how to get a sandbox is said once, and again only after one was there and is gone
++  local bare="" once="$SI/drafts/.unboxed"; if [ "${#BOX[@]}" -gt 0 ]; then [ ! -f "$once" ] || rm "$once"; elif [ "$WHY" = "$NOBOX" ] && [ ! -f "$once" ]; then bare="$(try_unboxed /proc/sys)"; fi
+   local verb='(^|[^A-Za-z])([Ss]et|[Ee]dit|[Cc]hange|[Ww]rite|[Aa]dd|[Aa]ppend|[Uu]pdate|[Mm]ove|[Rr]ename|[Cc]opy|[Bb]ump|[Pp]ut|[Rr]eplace|[Rr]emove|[Cc]reate|[Ff]ill|[Ii]nsert|[Rr]aise)([^A-Za-z]|$)' say='^(Tell|Ask|Check|Confirm|Stop|Look|Before|Report|Say)([^A-Za-z]|$)' how='(:|[Rr]un|[Ww]ith|[Uu]se|[Uu]sing|[Bb]y|[Vv]ia)[[:space:]]*$'
+   for (( n = at; n < ${#ST[@]}; n++ )); do
+     k="${ST[$n]%%\`*}"
+     if [ "$hand" != "$n" ] && [[ $k =~ $verb && ! $k =~ $say && ( -z ${SC[$n]} || ! $k =~ $how ) ]]; then
+-      try_save "$n"
++      try_links; try_save "$n"
+       echo "Step $((n + 1)) is yours: \"${ST[$n]:0:300}\""
+       echo "Do what it changes in files, in this copy only: $TRY_DIR/copy   (nothing, if it changes no file). Then run the same command again with --next."
+       return 0
+@@ -488,7 +501,7 @@ mode_try_skill() {  # try-skill NAME [--with input=value]... [--next] [--ok] [--
          bad="step $((n + 1)) is not what worked: in this session \"$MISS\" was not run, or it failed, so it was not tried. ${WAS:+What worked was \"$WAS\". }Write the command as it worked"; break 2
        fi
        if [[ $a =~ \$\{?([A-Z][A-Z0-9_]{2,}) ]] && [[ $a != *"${BASH_REMATCH[1]}="* && ${BASH_REMATCH[1]} != HOME && ${BASH_REMATCH[1]} != PWD ]]; then notes+=("step $((n + 1)), \`${k%%$'\n'*}\`: it needs the variable ${BASH_REMATCH[1]}"); continue; fi
 -      try_run "$a"; ranit=1
-+      try_loose; try_run "$a"; ranit=1      # a step before may have made such a path
++      try_run "$a"
        case "$RC" in
          0) try_looks "$k" || changed=1 ;;
          late) notes+=("step $((n + 1)), \`${k%%$'\n'*}\`: it was stopped after $TRY_SECS seconds") ;;
-         *) if [ "$RC" = 1 ] && [ -z "$OUT" ] && [ "$changed" = 0 ] && try_looks "$k"; then :      # a look beforehand that found nothing
-            elif [ "${#notes[@]}" -gt 0 ]; then notes+=("step $((n + 1)), \`${k%%$'\n'*}\`: it failed, and a step before it was not tried")
-+           elif [ -e "$TRY_DIR/loose" ] && { [ ! -s "$TRY_DIR/loose" ] || [[ $a == *worktree* ]]; }; then notes+=("step $((n + 1)), \`${k%%$'\n'*}\`: it failed, and a git folder outside of the project is not in the copy")
-            elif try_excused || { [ -e "$TRY_DIR/partial" ] && WHY="it failed, and a part of the project, which is over 500 MB, was not in the copy"; }; then notes+=("step $((n + 1)), \`${k%%$'\n'*}\`: $WHY")
-            else unproven "$OUT" && OUT="(its output looked like it held a secret, or could not be checked, and is left out)"; bad="step $((n + 1)), \`$a\`, ended with $RC in a fresh copy: ${OUT//$'\n'/ / }"; break 2; fi ;;
-       esac
-diff --git a/plugin/hooks/si.sh b/plugin/hooks/si.sh
-index 56e9c189..890f66ee 100644
---- a/plugin/hooks/si.sh
-+++ b/plugin/hooks/si.sh
-@@ -528,7 +528,7 @@ case "${1:-}" in
-   page-edit)                       load page-edit page memory note history layers related switches track own ;;
-   status)                          load status memory ;;
-   pause|resume)                    load switches note ;;
--  try-skill)                       load try try-commit stop note switches ;;
-+  try-skill)                       load try try-commit try-git stop note switches ;;
-   repo-off|repo-on|repo-notes)     load switches ;;
-   own-memory)                      load memory ;;
-   told)                            load told note ;;
-diff --git a/plugin/hooks/win/si.ps1 b/plugin/hooks/win/si.ps1
-index 1159fad6..b0a54ea1 100644
---- a/plugin/hooks/win/si.ps1
-+++ b/plugin/hooks/win/si.ps1
-@@ -502,7 +502,7 @@ try {
-     'pause' { Invoke-Pause 'paused' }
-     'resume' { Invoke-Pause 'resumed' }
-     'own-edit' { $script:OwnSince = $args[2]; Own-Edit ([string]$args[1]) }      # called by secret-guard.ps1 in ask mode: why the call has to be refused, or ''
--    'try-skill' { . "$PSScriptRoot/try.ps1"; Invoke-Try }
-+    'try-skill' { . "$PSScriptRoot/try.ps1"; . "$PSScriptRoot/try-git.ps1"; Invoke-Try }
-     'track' { Invoke-Track }
-     'checked' { Invoke-Checked }
-     'sync' { 'Notes are not kept in step with other computers here: that needs Git for Windows (https://git-scm.com/downloads/win). Nothing was sent or fetched; what is saved here stays here.'; exit 64 }
-diff --git a/plugin/hooks/win/try-git.ps1 b/plugin/hooks/win/try-git.ps1
-new file mode 100644
-index 00000000..87b11af9
---- /dev/null
-+++ b/plugin/hooks/win/try-git.ps1
-@@ -0,0 +1,39 @@
-+# self-improve helper, one part: git in the copy of a project, for the trial of a new skill, in PowerShell. si.ps1 loads it together with try.ps1.
-+
-+function Try-Real([string]$t) { $t = $t.Replace('\', '/').Replace('//', '/'); return [bool]@($TRY.tops | Where-Object { $_.Length -gt 3 -and ($t.IndexOf($_, [StringComparison]::OrdinalIgnoreCase) -ge 0 -or $t.IndexOf(($_ -replace '^([A-Za-z]):', '/$1'), [StringComparison]::OrdinalIgnoreCase) -ge 0) }).Count }      # does T name the real folder of the project?
-+function Try-Inside([string]$from, [string]$p) {      # where P, as a file in FROM names it, is in the copy; '' when it is outside. As try_inside in lib/try-git.sh
-+  if (-not $p -or $p -match '[<>|"*?\x00-\x1f]') { return '' }
-+  if ($p -match '^/([A-Za-z])(/|$)') { $p = "$($Matches[1]):/" + $p.Substring([Math]::Min(3, $p.Length)) }      # as Git Bash writes it
-+  try { $f = [IO.Path]::GetFullPath($(if ([IO.Path]::IsPathRooted($p)) { $p } else { "$from/$p" })).Replace('\', '/').TrimEnd('/') } catch { return '' }
-+  $copy = "$($TRY.dir)/copy"; $any = [StringComparison]::OrdinalIgnoreCase
-+  if (-not "$f/".StartsWith("$copy/", $any)) { $top = @($TRY.tops | Where-Object { "$f/".StartsWith("$_/", $any) })[0]; if (-not $top) { return '' }; $f = $copy + $f.Substring($top.Length) }
-+  if ([IO.Directory]::Exists($f) -or [IO.File]::Exists($f)) { return $f }
-+  return ''
-+}
-+function Try-Loose {      # no git folder of the copy may lead out of it. As try_loose in lib/try-git.sh
-+  $copy = "$($TRY.dir)/copy"; $mark = "$($TRY.dir)/loose"
-+  foreach ($n in '.git', 'config', 'config.worktree', 'gitdir', 'commondir') {
-+    foreach ($f in [IO.Directory]::GetFiles($copy, $n, 'AllDirectories')) {
-+      $f = $f.Replace('\', '/'); $d = $f.Substring(0, $f.LastIndexOf('/')); if (-not [IO.File]::Exists($f) -or $f.Substring($d.Length + 1) -ne $n) { continue }
-+      if ($n -cnotlike 'config*') { [IO.File]::SetAttributes($f, 'Normal') }      # git hides a .git file, and a hidden one cannot be written
-+      if ($n -ceq '.git') {
-+        $p = ([IO.File]::ReadAllText($f) -split '\r?\n')[0] -replace '^gitdir: ', ''; $to = Try-Inside $d $p
-+        if (-not $to) { [IO.File]::Delete($f); [IO.File]::WriteAllText($mark, '') } elseif ([IO.Path]::IsPathRooted($p)) { [IO.File]::WriteAllText($f, "gitdir: $to`n") }
-+        continue
-+      }
-+      if (-not [IO.File]::Exists("$d/HEAD")) { continue }
-+      if ($n -cin 'gitdir', 'commondir') {
-+        $p = ([IO.File]::ReadAllText($f) -split '\r?\n')[0]; $to = Try-Inside $d $p
-+        if (-not $to) { if (-not [IO.File]::Exists($mark)) { [IO.File]::WriteAllText($mark, 'worktree') }; if ($d -eq "$copy/.git") { [IO.File]::Delete($f) } else { Try-Drop $d } } elseif ([IO.Path]::IsPathRooted($p)) { [IO.File]::WriteAllText($f, "$to`n") }
-+        continue
-+      }
-+      $t = [IO.File]::ReadAllText($f); if ($t -notmatch '(?i)worktree|include' -and -not (Try-Real $t)) { continue }
-+      foreach ($k in ((Try-Git config --file $f --list --name-only).Split([char]10) | Select-Object -Unique)) {
-+        if ($k -ceq 'core.worktree') { if ($d -ne "$copy/.git") { $to = Try-Inside $d (Try-Git config --file $f core.worktree); if ($to) { [void](Try-Git config --file $f --replace-all core.worktree $to); continue } } } elseif ($k -cnotmatch '^include(if)?\.' -and ($k -cmatch '^remote\.' -or -not (Try-Real (Try-Git config --file $f --get-all $k)))) { continue }
-+        [void](Try-Git config --file $f --unset-all $k); [IO.File]::WriteAllText($mark, '')
-+      }
-+      $k = Try-Git config --file $f --list --name-only      # git cannot read the file, or something would not go: the least that makes a repository
-+      if (-not $k -or $k -cmatch '(?m)^include') { [IO.File]::WriteAllText($f, "[core]`n`trepositoryformatversion = 0`n`tbare = false`n"); [IO.File]::WriteAllText($mark, '') }
-+    }
-+  }
-+}
+@@ -500,7 +513,7 @@ mode_try_skill() {  # try-skill NAME [--with input=value]... [--next] [--ok] [--
+     done
+   done
+   while [[ $bad == *"$TRY_DIR/"* ]]; do bad="${bad%%"$TRY_DIR/"*}${bad#*"$TRY_DIR/"}"; done
+-  try_clean "$TRY_DIR"; TRY_DIR=""; [ "$ranit" = 1 ] || bare=""
++  try_clean "$TRY_DIR"; TRY_DIR=""
+   if [ -n "$bad" ]; then [ -f "$state" ] && rm "$state"; echo "Broken: $bad. Correct the draft and try again. If it cannot be put right, do not keep it, and tell the user in one line."; return 1; fi
+   try_save done
+   if [ "$mode" = ask ]; then
 diff --git a/plugin/hooks/win/try.ps1 b/plugin/hooks/win/try.ps1
-index b7635a8d..08513be8 100644
+index b7635a8d..41fd8ab0 100644
 --- a/plugin/hooks/win/try.ps1
 +++ b/plugin/hooks/win/try.ps1
-@@ -4,7 +4,7 @@
+@@ -4,6 +4,8 @@
  #   - Of PowerShell's own commands only those in TRY_READ and TRY_WRITE, with paths inside the copy. Programs go through the lists of lib/try.sh.
  #   - A script that a step starts is looked through; one that cannot be is not started.
  # What is not run is told, and stands in the kept skill. This file is plain ASCII, see find-secret.ps1.
--$TRY = @{ name = ''; dir = ''; cwd = ''; gone = @(); part = $false; why = ''; seconds = $(if ($env:SELF_IMPROVE_TRY_SECS) { [int]$env:SELF_IMPROVE_TRY_SECS } else { 60 }); kb = $(if ($env:SELF_IMPROVE_TRY_KB) { [long]$env:SELF_IMPROVE_TRY_KB } else { 500000 }) }
-+$TRY = @{ name = ''; tops = @(); dir = ''; cwd = ''; gone = @(); part = $false; why = ''; seconds = $(if ($env:SELF_IMPROVE_TRY_SECS) { [int]$env:SELF_IMPROVE_TRY_SECS } else { 60 }); kb = $(if ($env:SELF_IMPROVE_TRY_KB) { [long]$env:SELF_IMPROVE_TRY_KB } else { 500000 }) }
++$TRY_RUN = $false      # Windows has no sandbox, and without one a step could reach the real project (experiment 323): nothing is run, and the skill says so. dev/test_windows.py turns it on, to test the rest
++$NOBOX = 'there is no sandbox here, and without one they could reach the real project'
+ $TRY = @{ name = ''; dir = ''; cwd = ''; gone = @(); part = $false; why = ''; seconds = $(if ($env:SELF_IMPROVE_TRY_SECS) { [int]$env:SELF_IMPROVE_TRY_SECS } else { 60 }); kb = $(if ($env:SELF_IMPROVE_TRY_KB) { [long]$env:SELF_IMPROVE_TRY_KB } else { 500000 }) }
  $TRY_READ = 'get-content get-childitem get-item get-location get-filehash get-date test-path select-string select-object sort-object measure-object group-object compare-object format-table format-list out-string out-host out-null write-output write-host join-path split-path resolve-path convertfrom-json convertto-json convertfrom-csv convertto-csv import-csv'.Split(' ')
  $TRY_WRITE = 'set-content add-content clear-content out-file tee-object export-csv new-item copy-item move-item rename-item set-location push-location pop-location'.Split(' ')
- $TRY_INSIDE = 'remove-item foreach-object where-object start-sleep write-error write-warning write-verbose write-progress set-strictmode get-command'.Split(' ')      # in a script too
-@@ -286,6 +286,7 @@ function Try-Out($all) {      # why a command reaches out of the copy, itself or
-       if ($f -match '\.psm?1$') { $no = Try-Script $f $text $todo; if ($no) { return $no } }
-       foreach ($l in $text.Split([char]10)) {
-         if ($l -match '^\s*(#|//)') { continue }
-+        if (Try-Real $l) { return "$leaf names the real folder of the project" }
-         if (Try-Line $l) { return "$leaf has a command in it that may reach out of the folder" }
-         if ($f -match '\.py$' -and $l -match '^\s*(from|import)\s+([A-Za-z0-9_.]+)') { $todo.Enqueue(@(($Matches[2].Replace('.', '/') + '.py'), $false, $dir)) }
-         if ($l -match '[/.\\]') { foreach ($x in [regex]::Split($l, '[\s;&|()<>=,:@+"''`{}[\]]+')) { if ($x -match '[/.\\]') { if (Try-Above $x $dir) { return "$leaf names a folder outside of the project" }; foreach ($z in $x, "$x.js", "$x.ts") { $todo.Enqueue(@(($z -replace '^\$PSScriptRoot[\\/]', ''), $false, $dir)) } } } }
-@@ -366,6 +367,7 @@ function Try-Copy([string]$top) {      # makes the copy, and a home folder with
-     foreach ($f in 'HEAD', 'index') { if ([IO.File]::Exists("$own/$f")) { [IO.File]::Copy("$own/$f", "$copy/.git/$f", $true) } }
-     if ([IO.Directory]::Exists("$copy/.git/worktrees")) { Try-Drop "$copy/.git/worktrees" }
+@@ -521,9 +523,11 @@ function Invoke-Try {      # try-skill NAME [--with input=value]... [--next] [--
+   $TRY.wide = [bool]@($given | Where-Object { $_.Contains(' ') }).Count
+   foreach ($g in $given) { $v = $g.Substring($g.IndexOf('=') + 1); if ($v -cnotmatch '\A[A-Za-z0-9][A-Za-z0-9._/@:+ -]*\z' -or $v.Contains('..') -or $v.Contains(' -')) { return "Not tried: the value of $($g.Split('=')[0]) may have letters, digits, spaces and . _ / @ : + - only, and no switch." } }
+   $ran = Try-Record $sid
++  if ($next -and -not $TRY_RUN) { Try-Clean $TRY.dir; $TRY.dir = ''; $notes += "the rest of its steps: $NOBOX"; $at = $d.steps.Count }
+   if (-not $next) {
+     try {
+       if (Try-Private $top) { throw 'this folder is your home folder, holds it, or belongs to ~/.claude, and those are never copied' }
++      if (-not $TRY_RUN) { throw $NOBOX }
+       Try-Copy $top
+     } catch { Try-Clean $TRY.dir; $TRY.dir = ''; $notes = @("none of its steps: $(if ($_.FullyQualifiedErrorId -ceq $_.Exception.Message) { $_.Exception.Message } else { 'the copy could not be made' })"); $at = $d.steps.Count }
    }
-+  Try-Loose
-   if ([IO.Directory]::Exists("$copy/.git")) {
-     $g = "--git-dir=$copy/.git"; [void](Try-Git $g config --unset-all core.worktree); foreach ($k in ((Try-Git $g config --local --name-only --get-regexp '^(alias|filter|diff|merge|include|includeif|credential|gpg|core\.(fsmonitor|pager|editor|sshcommand|askpass|attributesfile))([.]|$)').Split([char]10) | Select-Object -Unique)) { if ($k) { [void](Try-Git $g config --local --unset-all $k) } }      # each may name a program that git starts
-     [void](Try-Git $g config core.hooksPath /dev/null); [void](Try-Git $g config core.bare false)
-@@ -404,7 +406,7 @@ function Try-Run($row) {      # runs it in the copy, with a clean environment an
-   foreach ($k in @(@('PYENV_ROOT', '.pyenv'), @('RUSTUP_HOME', '.rustup'))) { if ([IO.Directory]::Exists("$H/$($k[1])")) { $was[$k[0]] = "$H/$($k[1])" } }      # tools that live in the real home folder are found there. Not those that would write there: cargo, go, volta
-   if ($was.PATH) { $was.PATH = @($was.PATH.Split(';') | Where-Object { $_ -match '^"?[A-Za-z]:[\\/]' }) -join ';' }      # a folder without its drive would be one in the copy
-   $hm = "$dir/home".Replace('/', '\'); $tm = "$dir/tmp".Replace('/', '\')
--  $was += @{ HOME = $hm; USERPROFILE = $hm; HOMEDRIVE = $hm.Substring(0, 2); HOMEPATH = $hm.Substring(2); APPDATA = "$hm\AppData\Roaming"; LOCALAPPDATA = "$hm\AppData\Local"; TEMP = $tm; TMP = $tm; PSModuleAnalysisCachePath = "$tm\modules"; PSModulePath = "$PSHOME\Modules"; PYTHONDONTWRITEBYTECODE = '1'; TERM = 'dumb'; NO_COLOR = '1'; GIT_TERMINAL_PROMPT = '0'; GIT_ALLOW_PROTOCOL = 'none'; GIT_PAGER = 'cat'; PAGER = 'cat'; GIT_EDITOR = 'true'; EDITOR = 'true'
-+  $was += @{ HOME = $hm; USERPROFILE = $hm; HOMEDRIVE = $hm.Substring(0, 2); HOMEPATH = $hm.Substring(2); APPDATA = "$hm\AppData\Roaming"; LOCALAPPDATA = "$hm\AppData\Local"; TEMP = $tm; TMP = $tm; PSModuleAnalysisCachePath = "$tm\modules"; PSModulePath = "$PSHOME\Modules"; PYTHONDONTWRITEBYTECODE = '1'; TERM = 'dumb'; NO_COLOR = '1'; GIT_TERMINAL_PROMPT = '0'; GIT_ALLOW_PROTOCOL = 'none'; GIT_CEILING_DIRECTORIES = $TRY.dir; GIT_PAGER = 'cat'; PAGER = 'cat'; GIT_EDITOR = 'true'; EDITOR = 'true'
-     GIT_AUTHOR_NAME = 'try'; GIT_AUTHOR_EMAIL = 'try@example.com'; GIT_COMMITTER_NAME = 'try'; GIT_COMMITTER_EMAIL = 'try@example.com'; http_proxy = 'http://127.0.0.1:9'; https_proxy = 'http://127.0.0.1:9'; ALL_PROXY = 'http://127.0.0.1:9' }      # Windows knows a variable by its letters whatever their case
-   $p.EnvironmentVariables.Clear(); foreach ($k in $was.Keys) { $p.EnvironmentVariables[$k] = [string]$was[$k] }
-   $run = [Diagnostics.Process]::Start($p); $run.StandardInput.Close(); $o = $run.StandardOutput.ReadToEndAsync(); $r = $run.StandardError.ReadToEndAsync(); $code = 'late'
-@@ -504,7 +506,9 @@ function Invoke-Try {      # try-skill NAME [--with input=value]... [--next] [--
-   } elseif ($old) { Try-Clean ([string]$old.dir); [IO.File]::Delete($TRY.state) }
- 
-   # what can be seen without running anything
-+  foreach ($k in 'GIT_DIR', 'GIT_WORK_TREE', 'GIT_INDEX_FILE', 'GIT_COMMON_DIR', 'GIT_OBJECT_DIRECTORY', 'GIT_ALTERNATE_OBJECT_DIRECTORIES', 'GIT_CONFIG', 'GIT_CONFIG_PARAMETERS', 'GIT_CONFIG_COUNT', 'GIT_PREFIX', 'GIT_NAMESPACE') { Remove-Item "Env:$k" -ErrorAction SilentlyContinue }      # they name the real repository
-   $top = $here; $p = $here; while ($p) { if (Test-Path -LiteralPath "$p/.git") { $top = $p.Replace('\', '/').TrimEnd('/'); break }; $p = [IO.Path]::GetDirectoryName($p) }
-+  $TRY.tops = @(@($top, (Try-Git -C $top rev-parse --show-toplevel)) | Where-Object { $_ })
-   if (-not $d.head) { $bad = "its head needs `"name: $name`" and a description" } elseif (-not $d.steps.Count) { $bad = 'it has no numbered steps' }
-   foreach ($x in $top, (Real $top), $H) { if (-not $bad -and $x.Length -gt 3 -and @($lines | Where-Object { $_.Replace('\', '/').IndexOf($x, [StringComparison]::OrdinalIgnoreCase) -ge 0 }).Count) { $bad = "it names a folder of today, $x; make it an input, or a path inside the project" } }
-   $want = @(); $known = ' ' + ($d.inputs -creplace '[-_]', ' ') + ' '
-@@ -557,7 +561,7 @@ function Invoke-Try {      # try-skill NAME [--with input=value]... [--next] [--
-         foreach ($x in $all.rows) {      # one after the other, and each looked through again just before: the one in front may have written the script that comes next
-           if ($r -and (($x.op -ceq 'AndAnd' -and $r.rc -cne 0) -or ($x.op -ceq 'OrOr' -and $r.rc -ceq 0))) { continue }
-           $no = Try-Out @{ ok = $true; rows = @($x) }; if ($no) { break }
--          $r = Try-Run $x; $said += $r.all; if ($r.rc -ceq 'late') { break }
-+          Try-Loose; $r = Try-Run $x; $said += $r.all; if ($r.rc -ceq 'late') { break }
-         }
-         if ($no) { $notes += "${say}: $no"; $changed = $true; continue }
-         $r.all = $said
-@@ -565,6 +569,7 @@ function Invoke-Try {      # try-skill NAME [--with input=value]... [--next] [--
-         if ($r.rc -ceq 'late') { $notes += "${say}: it was stopped after $($TRY.seconds) seconds"; continue }
-         if ($r.rc -eq 1 -and -not $r.out -and -not $changed -and -not @($all.rows | Where-Object { -not (Try-Looks $_) }).Count) { continue }      # a look beforehand that found nothing
-         if ($notes.Count) { $notes += "${say}: it failed, and a step before it was not tried"; continue }
-+        if ([IO.File]::Exists("$($TRY.dir)/loose") -and (-not [IO.File]::ReadAllText("$($TRY.dir)/loose") -or $a.Contains('worktree'))) { $notes += "${say}: it failed, and a git folder outside of the project is not in the copy"; continue }
-         $no = Try-Excused $r.all; if ($no) { $notes += "${say}: $no"; continue }
-         $o = $r.out; if ($o -and (Test-Secret $o)) { $o = '(its output looked like it held a secret, or could not be checked, and is left out)' }
-         $bad = "step $($n + 1), ``$a``, ended with $($r.rc) in a fresh copy: $($o.Replace('\', '/').Replace("$($TRY.dir)/", ''))"; break
