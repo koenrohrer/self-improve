@@ -74,6 +74,9 @@ skill = {n: (d / n / "plugins/S1/skills/capture-knowledge/SKILL.md").read_text()
 ok("the repair is in its arm only", len({x for n, x in skill.items() if "settle_minutes" in x}) == sum(M[n][1]["arm"] == "v" for n in skill) and all(("settle_minutes" in x) == (M[n][1]["arm"] == "v") for n, x in skill.items()))
 
 
+judge.READERS = {"in dispute": [], "marked by one": []}
+
+
 def sums(part=1):
     f, old = io.StringIO(), sys.argv; sys.argv = ["judge.py", str(F), "--part", str(part)]
     try:
@@ -144,5 +147,10 @@ v = sums(2); ok("on Haiku as many as the released one are enough", v["348"] == "
 lose("haiku", "v", K.SCRIPTS[0], 1); ok("one fewer is not", sums(2)["348"] == "not passed"); put("haiku", "v", K.SCRIPTS[0], K.EVERY)
 for kit in K.SCRIPTS[:5]: put("haiku", "r", kit, [*K.EVERY, "h2"])
 v = sums(2); ok("a released plugin that carries five rules too far gets a row of its own", v.get("a row of its own: the released plugin carries rules too far, on") == ["haiku"], v)
+reset(); judge.READERS["marked by one"] = [f"{K.SCRIPTS[0]} c1"]; lose("sonnet", "r", K.SCRIPTS[0], 1); v = sums(); key = "without the rules marked by one reader"
+ok("a rule marked by one reader counts, and the points stand there without it too", v["released"]["right place"] == [55, 56] and v["released"][key] == [55, 55] and v["repaired"][key] == [55, 55], v)
+judge.READERS["in dispute"] = [f"{K.SCRIPTS[0]} c2"]
+try: sums(); ok("with a rule in dispute nothing is counted", False)
+except SystemExit as e: ok("with a rule in dispute nothing is counted", "dispute" in str(e))
 r = run("again", F, next(iter(M))); ok("a broken world starts over and is kept", r.returncode == 0 and "starts again" in r.stdout, r.stderr)
 shutil.rmtree(T); print("ALL OK" if not bad else "FAILED: " + ", ".join(bad)); sys.exit(bool(bad))
