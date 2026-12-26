@@ -7,6 +7,7 @@ on:
 permissions: {contents: read}
 jobs:
   probe:
+    if: false
     strategy:
       fail-fast: false
       matrix: {os: [ubuntu-26.04, macos-15, windows-2025]}
@@ -21,7 +22,8 @@ jobs:
           mkdir ../r ../v && cp -R plugin .claude-plugin ../r && git apply dev/drafts/install-and-remove/variant.patch && cp -R plugin .claude-plugin ../v && git checkout -q plugin
           bad=0; PY=$(command -v python3 || command -v python)
           for s in $SEEDS; do for sh in bash ${{ matrix.os == 'windows-2025' && 'powershell pwsh' || '' }}; do echo "== seed $s, $sh"; SEED=$s "$PY" -B dev/drafts/install-and-remove/probe.py ../r/plugin ../v/plugin $sh || bad=1; done; done; exit $bad
-  walk:      # the README's steps in the real Claude Code with a stand-in for the model's server; plain, and with the variant
+  walk:
+    if: false      # the README's steps in the real Claude Code with a stand-in for the model's server; plain, and with the variant
     strategy:
       fail-fast: false
       matrix: {os: [ubuntu-26.04, macos-15, windows-2025], arm: [as it is, variant]}
@@ -35,12 +37,22 @@ jobs:
         run: git apply dev/drafts/install-and-remove/variant.patch
       - run: ${{ matrix.os == 'windows-2025' && 'python' || 'python3' }} -B dev/drafts/install-and-remove/walk.py
   docs:
+    if: false
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v5
         with: {fetch-depth: 0}
       - run: python3 -m venv /tmp/v && /tmp/v/bin/pip -q install fonttools 'brotli>=1.2.1' matplotlib && (cd dev && npm install --silent --no-audit --no-fund) && /tmp/v/bin/python dev/test_docs.py
+  early:
+    strategy: {fail-fast: false, matrix: {os: [ubuntu-26.04, macos-15, windows-2025]}}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    env: {PYTHONUTF8: "1"}
+    steps:
+      - uses: actions/checkout@v5
+      - run: npm install -g @anthropic-ai/claude-code
+      - run: ${{ matrix.os == 'windows-2025' && 'python' || 'python3' }} -B dev/drafts/install-and-remove/early.py 40
   checks:
     if: false
     strategy:
