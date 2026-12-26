@@ -22,7 +22,7 @@ By agents that had not seen the code, its lists or each other's sentences: a yes
 
 ## Arms and seeds
 
-r: `111f07cb`, the next version without this change. v: `feb05084`, the same with it.
+r: `111f07cb`, the next version without this change. v: `bd284a6d`, the same with it.
 
 Count seeds **9521, 9522 and 9523**. Trials take 1 to 99.
 
@@ -44,10 +44,12 @@ On Ubuntu 26.04, macOS 15 and Windows Server 2025, there in Git Bash, PowerShell
 ## Known before the count
 
 - **The first form,** on `forms-trial.json` in bash on Linux: of 76 cases without a yes 2 kept the skill, but only 20 of 30 yeses and 9 of 30 wishes for a note were heard. The lists were widened by kind.
-- **Then on `forms-trial2.json`,** before anybody had looked at it: 57 of 60 yeses, 43 of 60 wishes (72%), 3 of 60 other messages taken for a yes. The lists were widened once more; the lists were widened a last time after that.
+- **Then on `forms-trial2.json`,** before anybody had looked at it: 57 of 60 yeses, 43 of 60 wishes (72%), 3 of 60 other messages taken for a yes. The lists were widened a second and last time.
 - **Then on `forms-trial3.json`** (30 of each, a third writer), unseen, with the version that is counted: 29 of 30 yeses, 26 of 30 wishes (87%), 1 of 76 cases without a yes kept the skill, 0 of 42 notes came back unasked. Nothing was changed after it.
 - **Time** on Linux: a request 0.2 to 0.4 ms, keeping a skill about 50 ms, undo about 43 ms.
-- **Trial** on GitHub, seeds 81 to 83, `forms-trial3.json`: TRIAL1
+- **First trial** on GitHub, seeds 81 to 83, `forms-trial3.json`, with `feb05084`: 1 to 6 held in every shell: 15 of 1,140 skills kept without a yes, 435 of 450 yeses heard, all 90 when shown again, 0 of 630 notes back unasked, 390 of 450 wishes and all 90 yeses to the offer heard, 0 of 63 foreign page edits applied and all 54 of the user's own, 0 of 938 other cases decided otherwise. **7 did not hold:** keeping a skill took 108 to 127 ms more on the Mac (limit 100) and 677 to 724 ms in Git Bash (limit 300), undo 441 to 469 ms there.
+- **The repair:** most of that time went into starting `sed` and `tr` for texts of a few words. A text of up to 600 characters is now made plain in bash itself: 3,600 made-up and awkward texts gave the same words both ways. Keeping a skill starts 10 more programs than r now, not 35, undo 9, not 19. The probe times one case more, a skill shown at the end of a long session; the old case stays, with its limit.
+- **Second trial** on GitHub, seeds 84 to 86: TRIAL2
 
 ## Not tested
 

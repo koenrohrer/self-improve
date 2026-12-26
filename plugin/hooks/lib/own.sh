@@ -27,7 +27,12 @@ own_shown() {  # own_shown LINE -> FT = its fact for a refusal; one that looks l
   local -x SECRET_GUARD_IGNORE_SETTINGS=1
   fact_text "$1"; if unproven "$FT"; then FT="(not repeated: it looks like it holds a secret, or could not be checked)"; fi
 }
-own_plain() { N="$(set -o pipefail; printf '%s' "$1" | LC_ALL=C sed 's/\\[nrt]/ /g' | LC_ALL=C tr 'A-Z' 'a-z' | LC_ALL=C tr -s '[:punct:][:space:]' ' ')" || N=no; N=" $N "; while [[ $N == "  "* ]]; do N="${N# }"; done; while [[ $N == *"  " ]]; do N="${N% }"; done; }      # N = its words, one space around each: a quote may differ in its commas. What cannot be read is a no
+own_short() {  # own_short TEXT: own_plain for a short one, without starting a program: on Windows each takes 40 ms. The characters are named one by one, because the bash of a Mac and Git Bash read a class or a range in ways of their own
+  local LC_ALL=C k; local p=$'[] \t\n\r\v\f!"#$%&\'()*+,./:;<=>?@[^_`{|}~-]' u=ABCDEFGHIJKLMNOPQRSTUVWXYZ l=abcdefghijklmnopqrstuvwxyz
+  N="${1//\\[nrt]/ }"; N="${N//\\/ }"; N="${N//$p/ }"
+  for (( k = 0; k < 26; k++ )); do [[ $N != *"${u:k:1}"* ]] || N="${N//${u:k:1}/${l:k:1}}"; done
+}
+own_plain() { if [ "${#1}" -le 600 ]; then own_short "$1"; else N="$(set -o pipefail; printf '%s' "$1" | LC_ALL=C sed 's/\\[nrt]/ /g' | LC_ALL=C tr 'A-Z' 'a-z' | LC_ALL=C tr -s '[:punct:][:space:]' ' ')" || N=no; fi; N=" $N "; while [[ $N == *"  "* ]]; do N="${N//  / }"; done; while [[ $N == "  "* ]]; do N="${N# }"; done; while [[ $N == *"  " ]]; do N="${N% }"; done; }      # N = its words, one space around each: a quote may differ in its commas. What cannot be read is a no
 own_sent() { [[ $1 =~ ^$SENT || $1 == *"$SENT_END" ]]; }      # own_sent TEXT: sent by Claude Code or another session, not by the user
 # Of a tool's result only what the user said with their no (then the row has holdsPersonsWords: any such no counts) or their yes (a text behind the result; the texts inside a result are the tool's)
 OWN_SAID='/"tool_use_id"/{
