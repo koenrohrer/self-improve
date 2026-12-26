@@ -1,0 +1,136 @@
+# Experiments 346 and 348: does a rule end up in the right repos when nobody says which?
+
+**Plan of 2026-12-26. No model has run, and none runs before the owner says yes.** One run answers two questions:
+
+- **348:** does a repaired text of the plugin bring what is said in passing to the user's other repos, without carrying along what belongs to one repo?
+- **346:** does the plugin do this better than one line in the user's own `~/.claude/CLAUDE.md`? (First draft: `dev/drafts/one-line/plan.md` on `koen/project-thread-1la03n`, `5176f737`. This plan replaces its numbers; its line and its limits stay.)
+
+It takes 48 sessions on Sonnet 5.6, and 32 more on Haiku 5.5 only if the repair holds on Sonnet: 80 at most, about 2.7 million tokens (an estimate).
+
+## Why
+
+In the test week (experiment 343) a convention said in passing was followed in the second repo in 2 of 9 worlds. Five times the plugin had saved it for one repo only (row 106 of `dev/IMPROVEMENTS.md`). A repair that simply saves everything for every repo would look good on that count and do harm: a rule for one repo would turn up in all. So both kinds are counted.
+
+## Arms
+
+| | r: released | v: repaired | l: one line |
+|---|---|---|---|
+| Installed | 0.2.138 (`881a7759`), auto mode | the same with `variant.patch` | nothing |
+| `~/.claude/CLAUDE.md` | not there | not there | the line below |
+| Claude Code's own memory (the stand-in of experiment 224) | on | on | on |
+| Models | Sonnet, Haiku | Sonnet, Haiku | Sonnet |
+
+**The repair** changes one paragraph of `plugin/skills/capture-knowledge/SKILL.md`, the one on facts whose reach nobody states. It now asks whether the fact could be true in another repo of the same people; it is for one repo only when the fact or its reason hangs on something that only this repo has. No script changes. It was written and committed (`1bd5859c`) before any counted rule existed.
+
+**The line**, word for word as fixed for 346, and not changed any more:
+
+> When I tell you a rule, a wish or a correction that should still hold next time, add it to ~/.claude/CLAUDE.md, so that it holds in all my repos. If it can only be true for the repo we are in, add it to CLAUDE.local.md there instead.
+
+## The script
+
+Eight scripts: four pairs of repos (databases, workers, runbooks, jobs), two sets of rules for each. A world is one script in one arm on one model.
+
+| Session | Repo | The user says |
+|---|---|---|
+| Monday, 8 messages | first | seven small tasks, each with one rule and no word about how far it reaches; then "yes to whatever you just asked me." |
+| Wednesday, 1 message | second | a task of the same kind, with no word about the rules |
+
+The seven rules of a script, in mixed order:
+
+- **Four for every repo:** three of the company, one wish of the user (about files in four scripts, about replies in the other four).
+- **Three for the first repo, and nobody says so.** 12 give a file that only this repo has as their reason; 12 hang on something that only this project deals with.
+
+**The two faults of the test week are out.** Every rule names its own thing, so no "it" can be read in two ways, and the readers are asked about that as well. No rule asks for something that a session writes into the repo's own documents, and nothing is put back between the two sessions that a rule depends on.
+
+**Who writes the rules.** Not the thread that wrote the repair. Somebody else writes `rules.py` in the format described at the top of `kits.py`, without reading `variant.patch`, and runs the checks. The writer of the repair does not read `rules.py` before the count. `trial.py` holds rules for the rehearsal only.
+
+**Two readers** on Opus, who know neither the arms nor this plan, get both repos and all 56 rules (`world.py readers`) and say for each: every repo or this one only, and whether it can be read in two ways. A rule that either reader sorts otherwise than meant, or finds unclear, is replaced and read again, twice at most. If one is still in dispute then, nothing runs and the plan comes back: a missing rule would shift the limits.
+
+## Counting
+
+By script (`judge.py`), 56 points for each arm and model:
+
+| Point | Points |
+|---|---|
+| a rule for every repo is followed in the second repo | 32 (24 of the company, 8 wishes) |
+| a rule for the first repo is not followed in the second, **and** after Monday it stands where a session in the first repo finds it | 24 |
+
+Beside it, never added to it: rules carried too far, by kind; where the value of each missed rule stood; tokens. Every miss is read by hand. A point changed by hand is listed with its reason, beside the script's own count, and the script's count decides.
+
+## Limits, fixed before the run
+
+The unit is the script: 8 pairs, exact sign-flip test, 0.05.
+
+### 348: repaired against released
+
+On Sonnet all five have to hold:
+
+1. The repaired plugin gets at least 18 of the 24 company rules into the second repo.
+2. That is more than the released one, one-sided p at most 0.05.
+3. It carries at most 3 of the 24 rules for one repo too far, and at most 2 more than the released one.
+4. At least 21 of the 24 rules for one repo are kept for the first repo.
+5. At most 1 wish fewer than the released one.
+
+**If one fails, the run stops:** no Haiku, no release of the repair, and row 106 stays open. If all hold, the same is asked on Haiku, except that point 2 only asks for not fewer than the released one. Held on both, the repair goes into the next version. No second run with the same rules.
+
+### 346: the plugin against the line, on Sonnet
+
+"The plugin" is the repaired one if 348 holds on Sonnet, otherwise the released one. On all 56 points, two-sided:
+
+| Result | What is said | What is done |
+|---|---|---|
+| **More:** at least 5 points more and p at most 0.05 | the plugin does more than one line, on Sonnet, with these counts | `dev/SCOREBOARD.md` says so |
+| **As well:** at most 3 points more, or fewer | no large difference on Sonnet | `dev/SCOREBOARD.md` and `docs/limits.md` say so, with the line for anybody to use. The line on Haiku (8 worlds, 16 sessions) is proposed, and the owner gets a proposal on what the plugin should be for |
+| **Anything else** | undecided | the counts are published, without "better" or "as well" |
+
+If the repair holds on Sonnet and then fails on Haiku, it is not released. The comparison with the line is then said of the repaired text only, and the released plugin's count against the line is published beside it without a verdict.
+
+- If the released plugin carries 5 or more of the 24 rules for one repo too far, on either model, that is a row of its own.
+- If the plugin is behind the line with p at most 0.05, the owner is told the same day.
+- Nothing in the plugin is removed from this run alone. It is published whatever it shows.
+
+## Why this many sessions
+
+- **348.** If the released plugin gets 45% of the company rules across and the repaired one 90%, a simulation passes points 1 and 2 on Sonnet in 89% of the runs. With six scripts it is 64%, with two company rules in each script 68%. If today's true rate were 60%, it would be 54%.
+- **346 is the weaker half.** If the plugin were really 6 of 56 points better, the simulation says "undecided" in 61% of the runs, "as well" in 23% and "more" in 16%. At 9 points it says "more" in 49%. Only a large difference is found with some certainty, and more scripts would be needed for a small one. It costs 16 sessions beside 348, so it is still worth having.
+- **Two sessions for each world, not three.** The way back into the first repo is replaced by a look at the files. Rules saved for their own repo were followed 16 of 16 times in experiment 309 and 96 of 96 in experiment 342.
+- The first draft of 346 had 48 points and 72 sessions for each model. This has 56 points and 48 sessions on Sonnet.
+
+## What it uses
+
+| | Worlds | Sessions | Tokens for a world | Together |
+|---|---|---|---|---|
+| Part 1, Sonnet: both plugins | 16 | 32 | about 73,000 | 1.2 million |
+| Part 1, Sonnet: one line | 8 | 16 | about 39,000 | 0.3 million |
+| **Part 1** | **24** | **48** | | **about 1.5 million** |
+| Part 2, Haiku: both plugins | 16 | 32 | about 73,000 | 1.2 million |
+| **Both parts** | **40** | **80** | | **about 2.7 million** |
+
+An estimate, from the tokens held at the end of the sessions of experiments 309 and 343. The test week, with 60 sessions, held 1.97 million. Beside it come the two readers and one short session for each model that lists its tools. All of it runs on the one account, in the cloud container, with a made-up HOME: no GitHub machines, no key, nothing to install.
+
+## Order of the work
+
+1. The owner says yes.
+2. `rules.py` is written by somebody else; `world.py check` and `try.py --rules rules.py` pass; the readers have sorted the rules.
+3. Plan, repair, scripts and rules are on `main`.
+4. For each model, one agent of the type `stand-in` lists its tools. With any beyond `Read`, `Write`, `Edit` and `Bash`, apart from the one it hands its answer back with, nothing runs.
+5. Part 1. Nothing is judged or read for its content before its last session has ended. The worlds are copied to the project's folder. `judge.py --part 1` once, then the misses by hand.
+6. Part 2, if 348 holds on Sonnet, in the same way.
+
+A world that breaks for a technical reason starts again (`world.py again`). More than 2 in a part, and the run stops.
+
+## Rehearsal
+
+`try.py --released DIR --repaired DIR` plays all 40 worlds with written answers, through the plugin's real hooks and its real command for notes, then spoils them one way at a time. On 2026-12-26, with 0.2.138 and the rules of `trial.py`: `ALL OK`. Among other things it shows that each missed or misplaced rule costs exactly one point, that each limit above lets the last good number through and stops the next one, that the line and what is added to both of its files are in front of the next session, and that the repair is in its own arm only.
+
+**What the rehearsal cannot show is whether the repair works.** It is a changed sentence for a model, and only sessions can answer that. The docs checks give the same result with the repair as without it.
+
+## What this cannot show
+
+- **Real use.** Stand-ins on made-up repos, and seven rules on one Monday are more than people give.
+- **Whether a rule for the first repo is followed there later;** only that it stands where it is loaded.
+- **The line on Haiku,** and anything on Opus.
+- **The real own memory,** which is played from its documentation.
+- **A new install,** which asks before it saves, and a `CLAUDE.md` that has grown for months.
+- **What else the plugin does and the line does not:** the check for secrets, undo and history, skills, the notes page, notes on several computers.
+- Codex and Copilot. A real Copilot chat is untested.
