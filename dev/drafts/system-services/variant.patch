@@ -1,5 +1,5 @@
 diff --git a/dev/test_try.py b/dev/test_try.py
-index 8f4c3876..516a7d03 100644
+index 29c4109c..fe7b3c4e 100644
 --- a/dev/test_try.py
 +++ b/dev/test_try.py
 @@ -44,6 +44,16 @@ class Box:
@@ -29,7 +29,7 @@ index 8f4c3876..516a7d03 100644
  for f, s in {"bin/up": "#!/bin/sh\ncurl.exe example.com/up\n", "bin/far": "#!/bin/sh\nRM.EXE -r /srv/x\n", "bin/plain": "curl example.com/up\n", "package.json": '{\n  "scripts": {\n    "ship": "vercel.cmd --prod"\n  }\n}\n'}.items(): (b.proj / f).write_bytes(s.encode())
  ok("also in a script, and in one that such a name starts", inner(OUT, *(x := ["bin/up", "bin/far", "bash.exe bin/plain", "'C:/Program Files/Git/bin/bash.exe' bin/plain", "make.exe ship", "npm.cmd run ship"])) == "0" * len(x), inner(OUT, *x))
 diff --git a/plugin/hooks/lib/try.sh b/plugin/hooks/lib/try.sh
-index eb023699..dff33345 100644
+index 57af3002..a8753a4f 100644
 --- a/plugin/hooks/lib/try.sh
 +++ b/plugin/hooks/lib/try.sh
 @@ -9,7 +9,7 @@
@@ -41,7 +41,7 @@ index eb023699..dff33345 100644
  TRY_WORD='(^|[^A-Za-z0-9])(deploy|publish|push|upload|delete|destroy|drop|purge|wipe|notify|send|rm|rmdir|prod|production)([^A-Za-z0-9]|$)|--hard|-delete|branch[[:space:]]+-[dD]|tag[[:space:]]+-d'      # in the step itself; in a script "delete" is often only a word
  TRY_RM='(^|[^A-Za-z0-9_.-])(rm|rmdir|rmtree|mv|cp)[^;&|]*(['"$SP"'(]["'"'"']?(/|~|\$)|\.\.)'      # in a script: only what may lie elsewhere
  TRY_LOOK='^(git (status|log|diff|show|describe|rev-parse|ls-files)|ls|cat|head|tail|wc|grep|test|pwd)( +([A-Za-z0-9_./:@^~=%#*{},+-]+|"[^"$`\\]*"|'"'[^']*'"'))*$'      # commands that only read, in plain words
-@@ -321,21 +321,41 @@ try_copy() {  # makes TRY_DIR/copy, the project as it stands, and TRY_DIR/home w
+@@ -325,21 +325,41 @@ try_copy() {  # makes TRY_DIR/copy, the project as it stands, and TRY_DIR/home w
    chmod -R u+rwX "$TRY_DIR/copy" 2>/dev/null      # a read-only folder in it could not be deleted afterwards
    try_links      # before git is used here: .git, or its config, can be such a link
    if [ -d "$TRY_DIR/copy/.git" ]; then      # in the sandbox too: its files can name the real ones, and git starts programs that its settings name
@@ -89,7 +89,7 @@ index eb023699..dff33345 100644
    # one that starts and holds nothing is none: what it should keep a step from writing is there
    if [ "${#BOX[@]}" -gt 0 ]; then rm -f "$TRY_DIR/held"; "${BOX[@]}" sh -c ': > "$1"' sh "$TRY_DIR/held" > /dev/null 2>&1; [ ! -e "$TRY_DIR/held" ] || BOX=(); fi
    [ -s "$TRY_DIR/rest" ] || return 0
-@@ -359,23 +379,30 @@ try_unboxed() {  # try_unboxed /proc/sys: no step ran, for want of a sandbox. On
+@@ -363,23 +383,30 @@ try_unboxed() {  # try_unboxed /proc/sys: no step ran, for want of a sandbox. On
  try_sum() { find "$DRAFT" -type f | LC_ALL=C sort | while IFS= read -r f; do printf '%s ' "${f#"$DRAFT"}"; git hash-object --no-filters "$f"; done | git hash-object --stdin; }      # one sum for every file of the draft and its name
  try_clean() { case "$1" in */si-try.??????) [ -d "$1" ] && rm -r "$1" < /dev/null 2>/dev/null ;; esac; return 0; }
  try_run() {  # try_run COMMAND -> RC, OUT (the last lines): in the copy, with a clean environment, nothing on stdin and TRY_SECS to finish
@@ -126,7 +126,7 @@ index eb023699..dff33345 100644
    for v in $TRY_GONE; do [[ $all == *"$v"* ]] && { WHY="it needs $v, a link to another folder"; return 0; }; done
    while IFS= read -r v; do
      case "$v" in HOME|PATH|USER|LANG|TERM|PWD|OLDPWD|SHELL|SHLVL|LOGNAME|TMPDIR|TEMP|TMP|_|?|??) continue ;; esac
-@@ -504,6 +531,7 @@ mode_try_skill() {  # try-skill NAME [--with input=value]... [--next] [--ok] [--
+@@ -508,6 +535,7 @@ mode_try_skill() {  # try-skill NAME [--with input=value]... [--next] [--ok] [--
        try_run "$a"
        case "$RC" in
          0) try_looks "$k" || changed=1 ;;
