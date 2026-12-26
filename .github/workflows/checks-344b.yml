@@ -1,0 +1,22 @@
+name: PowerShell checks of 344, complete
+on:
+  push:
+    branches: ["koen/project-thread-9hm9ru"]
+env: {PYTHONUTF8: "1", SYNC_SERIES: "40"}
+jobs:
+  powershell:
+    strategy:
+      fail-fast: false
+      matrix: {part: [both 5.1, both 7, alone 5.1, alone 7]}
+    runs-on: windows-2025
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+      - if: startsWith(matrix.part, 'alone')
+        shell: pwsh
+        run: |
+          foreach ($d in 'C:\Program Files\Git', 'C:\Program Files (x86)\Git', 'C:\msys64', 'C:\cygwin64') { if (Test-Path $d) { Rename-Item $d ($d + '.away') } }
+          $wsl = 'C:\Windows\System32\bash.exe'
+          if (Test-Path $wsl) { takeown /f $wsl | Out-Null; icacls $wsl /grant 'Administrators:F' | Out-Null; Rename-Item $wsl 'bash.exe.away' }
+      - shell: pwsh
+        run: python dev/test_windows.py ${{ matrix.part }}
