@@ -30,6 +30,8 @@ def main():
     ways = [] if NT else [("as it is", "")] + ([("as 5.0", "50")] if "version 3." not in subprocess.run([BASH, "--version"], capture_output=True, text=True).stdout else [])
     def one(c): return [ask(R, c)[0], ask(V, c)[0], *[x for _, k in ways for x in (ask(R, c, True, k)[0], ask(V, c, True, k)[0])]]
     with ThreadPoolExecutor(4) as pool: got = list(pool.map(one, cmds))
+    # "more than could be checked in time" is an answer about the machine: a wildcard in 100 KB takes 4 s alone, with and without the repair, and past 15 s with others beside it. Such a command is asked again by itself
+    late = [i for i, g in enumerate(got) if any("checked in time" in x for x in g)]; got = [one(c) if i in late else g for i, (c, g) in enumerate(zip(cmds, got))]; print(f"asked again by themselves, because the time ran out beside the others: {len(late)}")
     no = lambda x: '"deny"' in x; ref = sum(no(g[0]) for g in got)
     print(f"{n} commands, {ref} refused and {n - ref} let through without the repair, with room"); differ = [c for c, g in zip(cmds, got) if g[0] != g[1]]; print(f"with room: {len(differ)} answers differ with the repair"); bad |= bool(differ) or not n * 0.3 < ref < n * 0.7
     for i, (w, _) in enumerate(ways):
