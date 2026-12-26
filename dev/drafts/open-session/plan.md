@@ -1,0 +1,64 @@
+# Experiment 370: asked first after an install in an open session
+
+Row 123 of `dev/IMPROVEMENTS.md`, the part that 367 leaves open. Written on 2026-12-26, before the count. No session with a model. The base is f7298718 (0.2.139).
+
+## The question
+
+Someone installs the plugin while a session is open, and types `/reload-plugins` there. From then on its skills and its hook on a request work, but no session has started, so nothing was set up: no settings, no welcome. A missing settings file means `auto`, so the plugin saves without asking.
+The save writes the log, and with a log every later session counts as "used before": it never asks and never welcomes. The README says that a new install asks first. Seen in the real Claude Code 2.1.358. Does the variant ask there, and does it leave everybody alone who has settings or a log?
+
+## The change
+
+`variant.patch`: where a request arrives and there is neither a settings file nor a log, that request is the first run. In bash the hook writes the settings file with `mode: ask` and notes that the welcome is owed; the code for the welcome, already there, then adds it to the same request. In PowerShell the hook calls `Get-Welcome`, as the start of a session does. A message that Claude Code or another session sends is no request and sets nothing up.
+
+**It works with and without the patch of 367**, and applies in either order. There is one difference, for homes where notes were kept and settings and log are gone:
+
+| Notes kept, no settings, no log | bash | PowerShell |
+|---|---|---|
+| 370 alone | asks first from the first request on, also when a session was started before it | as released: `Get-Welcome` takes the notes for use here, and does not ask |
+| with 367 | asks first | asks first |
+
+So 370 alone brings a part of what 367 decides, in bash only. The clean way is to take both, or 367 first.
+
+## Who uses the plugin today
+
+Could the repair take somebody's automatic mode away, or show the welcome again? Only somebody without settings **and** without log. Each version writes the log with a save (0.2.3 to 0.2.6 by the skill's own steps, later ones by the script), and from 0.2.7 on the first session writes the settings file. Checked by running the scripts of 0.2.7 to 0.2.14 and of every eighth version from 0.2.20 to 0.2.132, each with a first session and a request, with and without a save: a settings file in all of them.
+What is left is a home whose `~/.claude/self-improve` was deleted, which is the uninstall guide's own step, and there asking first is right; and somebody who came from 0.2.6 or before, had never saved anything and never had a first session of a later version.
+
+## The six older checks
+
+The repair made six checks in `dev/test_si.py` fail. Each home was made by hand: nobody had started a session, and there were no settings. In none of them is that what the check is about, and none stands for a user of today, because their notes were either written by the test without a log, or not there yet. They get a settings file with `mode: auto`, the mode they ran in until now; the checks themselves are word for word the same.
+
+| Check | What it is about | Why it failed |
+|---|---|---|
+| cue: the hook's answer is still one line | the reminder of a told line stays on one line | the welcome came along, which has several |
+| cue: quotes, backticks, a dollar sign and a backslash are passed on | the same, and the characters | the same |
+| loaded topics: with no notes an ordinary request still gets nothing | an ordinary request is quiet when there are no notes | it was the first request in an empty home, so now the first run |
+| loaded topics: an ordinary request names them, in one line | naming the saved topics | the home of the check before was now in ask mode, so its test notes were proposed and not saved |
+| loaded topics: on the full level the sentence follows the quiet line | the same on the other level | the same |
+| loaded topics: three are listed with commas and one "and" | the list of three | the same |
+
+The checks that are about somebody without settings ("existing user without settings", with a log) pass unchanged. `checks.patch` adds one of that kind for the hook on a request, and the same with automatic mode, ask mode and a settings file without a mode.
+
+## The count
+
+`run.yml`, seeds 3701, 3702 and 3703, none of them run before. Trials use 11 and 12.
+
+- `probe.py`: released beside variant on the same made-up homes, on Ubuntu 26.04 and macOS 15 in bash, on Windows in Git Bash, PowerShell 5.1 and 7; once with 370 alone and once with 367 too. New homes and homes that were used, some with `CLAUDE_CONFIG_DIR`. In PowerShell without 367 the homes with kept notes are left out, see the table above.
+- `session.py`: the real Claude Code with a stand-in for the model's server, on the three systems and on Windows without any bash: a session stays open, the plugin is installed by another process, `/reload-plugins`, a fact in passing with a save, a yes, and the next session. Released, 370 alone, and with 367.
+- The repo's script checks with `checks.patch`, alone and with both patches of 367.
+- `blind`: the new checks without the repair. Three have to fail in bash and two in PowerShell.
+
+## What follows, fixed beforehand
+
+It passes when every job passes. The probe and `session.py` fail by themselves when the variant misses one case, and when the released plugin does **not** show the fault in every case where it should. A job that fails and passes when it is run once more on the same commit counts as passed and is named.
+Then the repair is ready for a release, which the release thread makes, with the entry in `docs/limits.md` taken out. If it fails, it stays out and the entry stays. A fault of the test itself is named and repaired openly, with both readings.
+
+**The count does not start before plan, patches, probe and `session.py` are on `main`**, which is after the release of 0.2.139.
+
+## What this cannot show
+
+- Whether a model shows the welcome or keeps to ask mode; only what it is handed.
+- The window of the app: `session.py` sends the messages of an open session through `claude -p --input-format stream-json`. In a terminal window `running.py` beside 367 showed the fault, and an earlier form of the repair, on Linux only.
+- In such a session the plugin's rules, and on Windows without Git Bash the line that says how to run its commands there, still arrive only with the next start of a session. The README's "start a new session" stays the right way.
+- Between the reload and the first request nothing is set up. Nothing of the plugin's is asked to save there.
