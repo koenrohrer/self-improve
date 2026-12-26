@@ -66,10 +66,11 @@ Nine changes and one small repair. Two of them close faults that could do harm w
 - **What stays.** Every word has to be in the note. The first count had failed on one of eight conditions: a search with one word in two forms, "repo repos", showed 49 of 360 notes (experiment 330). The second was made with other notes and without such searches, so this is still so. Only Chromium was tried.
 
 ### On Windows with Git Bash: no more waiting for five minutes
-- **What was wrong.** When the plugin stopped a program that took too long, it could wait about five minutes for a half-started one that was left. That showed in the trial of a new skill, in 28 of 300 tries that ran out of time.
-- **Now** it is found and ended, and nothing that the plugin did not start: 0 of 300 tries waited, and none of the programs beside it was ended in 400 stops (experiment 327).
-- **What it is good for now.** Skills are no longer tried on Windows, so this matters for the sync and the update of the team's notes, which stop programs the same way. Whether one of these ever waited like that is not known.
-- **Open.** On one of four busy machines 31 of 100 stops took over 30 seconds. `<what the look at it found>`
+- **What was wrong.** When the plugin stopped a program that took too long, such as one in a sync or in the update of the team's notes, it could wait about five minutes for a half-started one that was left. It was found in the trial of a new skill, which no longer runs on Windows.
+- **Now** the half-started program is found and ended, and nothing that the plugin did not start.
+- **The evidence.** Experiment 327, by script on GitHub's Windows machines: in trials of a skill that ran out of time 28 of 300 waited before and 0 of 300 now; in the sync and the team's notes 0 of 120 stops took over 30 seconds now, and the version before was not counted there. None of the programs beside it was ended in 400 stops.
+- **The price.** Stopping a job on Windows takes about 0.1 seconds longer, and about twice as long when very many programs are starting at the same time.
+- **Not explained.** On one of four busy machines 31 of 100 stops took over 30 seconds. It did not come back in a second look, where the longest took 10 seconds. Whether a real sync ever waited five minutes is not known.
 
 ### Without Git Bash, ask mode sees commands that run inside the notes' folder
 - **What was wrong.** When the session's shell stood in `~/.claude`, `rm rules/gateway.md` went through in ask mode without your yes.
