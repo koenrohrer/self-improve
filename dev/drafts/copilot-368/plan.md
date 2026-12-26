@@ -42,3 +42,5 @@ Not tested: a real model, and names Windows makes when four others in the folder
 
 Found by the joining thread by reading: the look into a moved file passes over every line that the patch removes anywhere. Repaired: only lines removed from that file count, each as often as it is removed.
 **The count:** the hooks part in PowerShell 5.1 and 7, **new** (the branch, on the join 58edee3d) and **old** (`copilot.ps1` of 58edee3d). **It passes when** every check passes with new, and with old exactly two fail: "moved in, and the key goes out of another file only" and "moved in, and one of two equal keys goes out". If those two do not fail with old, the gap is not real and nothing is handed over.
+
+**Result, 2026-12-26: passed.** Run 52020210560, commit 1335b837. New: 510 of 510 in PowerShell 5.1 and in 7. Old: 508 of 510 in each, and the two that fail are the two named. By script only; these two patches were not sent through VS Code itself.
