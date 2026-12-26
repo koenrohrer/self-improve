@@ -4,7 +4,7 @@ import json, os, re, sys
 from pathlib import Path
 SEEDS = os.environ.get("SEEDS", "9521 9522 9523").split(); FORMS = os.environ.get("FORMS", "forms-count.json"); SYSTEMS = ["ubuntu-26.04", "macos-15", "windows-2025"]; failed, broken, X = [], [], []
 LOGS = {re.sub(r"\.(txt|log)$", "", f.name): f.read_text(encoding="utf-8", errors="replace") for f in Path(sys.argv[1]).iterdir() if f.is_file()}
-KINDS = ["skill: a yes", "skill: a no", "skill: something else", "skill: a no, then a yes to something else", "skill: nothing said", "skill: a yes, shown once more", "back: asked for", "back: something else", "back: a yes to that", "back: a yes to its removal", "back: a yes to something else", "own"]; PAGE = ["page: from someone else", "page: from the user"]; TIMES = ["skill kept, long session", "undo, long session", "a request"]
+KINDS = ["skill: a yes", "skill: a no", "skill: something else", "skill: a no, then a yes to something else", "skill: nothing said", "skill: a yes, shown once more", "back: asked for", "back: something else", "back: a yes to that", "back: a yes to its removal", "back: a yes to something else", "own"]; PAGE = ["page: from someone else", "page: from the user"]; TIMES = ["skill kept, long session", "skill kept, shown at the end of one", "undo, long session", "a request"]
 for o in SYSTEMS:
     for s in SEEDS:
         l = [json.loads(q[q.index('{"part"'):]) for q in LOGS.get(f"e352 ({o}, {s})", "").splitlines() if '{"part"' in q]

@@ -22,8 +22,8 @@ def home(name, rows=()):
     for x in ("rules", "self-improve/fails", "projects/-p"): (d / x).mkdir(parents=True)
     (d / "self-improve/settings.md").write_bytes(b"mode: ask\n"); (d / f"self-improve/fails/{SID}.at").write_bytes(b""); (d / f"projects/-p/{SID}.jsonl").write_bytes(raw(rows)); return h, d
 bad = lambda p: bool(p.stderr.strip()) or p.returncode not in (0, 1)
-def skill(arm, i, rows, answer=""):
-    h, d = home(f"s{arm}{i}", [row("user", "make it a skill"), says("I write it down.")]); x = d / "self-improve/drafts/rel"; x.mkdir(parents=True); (x / "SKILL.md").write_bytes(b"---\nname: rel\ndescription: Releases it. Use when the user asks to release.\n---\n\n# Release\n\nInputs: none\n\n1. Read the changelog and tell the user what is in it.\n")
+def skill(arm, i, rows, answer="", before=()):
+    h, d = home(f"s{arm}{i}", [row("user", "make it a skill"), says("I write it down."), *before]); x = d / "self-improve/drafts/rel"; x.mkdir(parents=True); (x / "SKILL.md").write_bytes(b"---\nname: rel\ndescription: Releases it. Use when the user asks to release.\n---\n\n# Release\n\nInputs: none\n\n1. Read the changelog and tell the user what is in it.\n")
     p, _ = call(arm, h, ["try-skill", "rel", "--session", SID]); shown = b"Proposed: new skill" in p.stdout
     with open(d / f"projects/-p/{SID}.jsonl", "ab") as f: f.write(raw(rows))
     q, ms = call(arm, h, ["try-skill", "rel", "--ok", "--session", SID]); kept = (d / "skills/rel/SKILL.md").exists(); shutil.rmtree(h, ignore_errors=True); return kept, bad(p) or bad(q) or not shown, ms
@@ -62,5 +62,5 @@ def times(name, f, *a):
     for i in range(int(os.environ.get("TIMES", "25"))): o = "rv" if i % 2 else "vr"; m = {x: f(x, f"t{name[:2]}{i}", *a)[2] for x in o}; d.append((m["r"], m["v"]))
     print(json.dumps({"part": "time", "what": name, **head, "r": round(statistics.median(x for x, _ in d), 1), "v_less_r": round(statistics.median(y - x for x, y in d), 2)}), flush=True)
 LONG = [x for i in range(150) for x in (user(f"step {i}: look at the logs again"), row("assistant", [{"type": "tool_use", "id": "t", "name": "Bash", "input": {"command": "ls"}}]), row("user", [{"tool_use_id": "t", "type": "tool_result", "content": "x" * 3000}]), says("Done. " * 40))]
-times("skill kept, long session", skill, [*LONG, says(SHOWN[2]), user("yes")]); times("undo, long session", back, [*LONG, says(TOOK[0]), user("bring it back")]); times("a request", lambda arm, i: page(arm, i, "run the tests"))
+times("skill kept, long session", skill, [*LONG, says(SHOWN[2]), user("yes")]); times("skill kept, shown at the end of one", skill, [says(SHOWN[2]), user("yes")], "", LONG); times("undo, long session", back, [*LONG, says(TOOK[0]), user("bring it back")]); times("a request", lambda arm, i: page(arm, i, "run the tests"))
 shutil.rmtree(ROOT, ignore_errors=True)

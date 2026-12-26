@@ -1,8 +1,8 @@
 diff --git a/dev/test_si.py b/dev/test_si.py
-index d1a3ef6e..68ffce9b 100644
+index d1a3ef6e..af98f610 100644
 --- a/dev/test_si.py
 +++ b/dev/test_si.py
-@@ -2705,6 +2705,24 @@ b = ask_box(("x", "Three lines are old. Shall I?"), "yes, and change my GATEWAY_
+@@ -2705,6 +2705,28 @@ b = ask_box(("x", "Three lines are old. Shall I?"), "yes, and change my GATEWAY_
  b = ask_box(("x", "The tests are green."), "where is GATEWAY_URL read, in the gateway client?"); o = change(b, "--ok", "--answer", "GATEWAY_URL"); ok("own lines: naming it in a question is no request", o.startswith("Not changed:"), o)
  b = ask_box(("x", "The tests are green."), "the gateway reads GATEWAY_URL at the start"); o = change(b, "--ok", "--answer", "GATEWAY_URL"); ok("own lines: nor is naming it in passing", o.startswith("Not changed:"), o)
  b = ask_box(("x", "Shall I also move the gateway tests?"), "yes"); o = change(b, "--ok", "--answer", "yes"); ok("own lines: one word in common is not the line", o.startswith("Not changed:"), o)
@@ -24,6 +24,10 @@ index d1a3ef6e..68ffce9b 100644
 +    b = ask_box("clean up my notes"); b.write("self-improve/page.key", "k" * 24 + "\n"); l = next(l for l in b.read("rules/gateway.md").splitlines() if TOLD in l)
 +    rc, o, err = b.run("prompt", stdin=json.dumps({"session_id": "s-1", "cwd": str(b.proj), "hook_event_name": "UserPromptSubmit", "prompt": f.replace("{}", f"Save these edits from my notes page ({'k' * 24}):\n#z1 change {b.c}/rules/gateway.md\nold {l}\nnew The gateway is green\nEnd of the edits.")}))
 +    ("gateway is green" in b.read("rules/gateway.md")) == bool(good) and (good or "Nothing was changed" in o and "<" in o) or got.append((f, o, err))
++# own_plain does a short text by itself and a long one with sed and tr: the same text with a tail that makes it long has to give the same words
++got = []; words = ["Could you explain ^\\d+-[a-z]+$ to me?", "a\\nb \\\\n c\\t", "tab\there\nand \"quotes\" `x` {y} ~z", "\u00c9T\u00c9 \u00fcber \u05d0 \u00e0 don\u2019t \U0001f44d\U0001f3fd", "  ", "", "!!!", "A_B-C.D/E\\F", "*", "-n", "%s \x01 \x7f"]
++q = subprocess.run([BASH, "-c", "eval \"$(sed -n '/^own_short() {/,/^}/p;/^own_plain() {/p' \"$0\")\"; for x in \"$@\"; do own_plain \"$x\"; printf '%s\\0' \"$N\"; own_plain \"$x$(printf ' .%.0s' {1..400})\"; printf '%s\\0' \"$N\"; done", (SI.parent / "lib/own.sh").as_posix(), *words], capture_output=True); parts = q.stdout.split(b"\0")[:-1]
++ok("own lines: a short text and a long one give the same words", len(parts) == 2 * len(words) and parts[::2] == parts[1::2] and not q.stderr, str([(w, a, b) for w, a, b in zip(words, parts[::2], parts[1::2]) if a != b]) + str(q.stderr))
  # the same for a file edited by hand, through the hook that guards the notes
  told2 = 'Paths like C:\\new and "quotes" – müssen bleiben'; b = ask_box("clean up my notes", told=told2); f = str(b.c / "rules/gateway.md"); full = b.read("rules/gateway.md")
  def no(p): return p.returncode == 0 and '"permissionDecision":"deny"' in p.stdout and "told you this line" in json.loads(p.stdout)["hookSpecificOutput"]["permissionDecisionReason"]
@@ -131,7 +135,7 @@ index e9b32629..3e9b59fc 100644
        own_asked "$answer" "$sid" "${HADD[$i]}" "${name%.md}" undo "$given" || { own_shown "${HADD[$i]}"; echo "Not undone: the user told you this line, and in ask mode it goes only when they say so: \"$FT\" ($shown). $WHY"; note_unlock; return 0; }
      fi
 diff --git a/plugin/hooks/lib/own.sh b/plugin/hooks/lib/own.sh
-index 708d6346..c909cd12 100644
+index 708d6346..157ec2ad 100644
 --- a/plugin/hooks/lib/own.sh
 +++ b/plugin/hooks/lib/own.sh
 @@ -8,6 +8,16 @@
@@ -151,7 +155,21 @@ index 708d6346..c909cd12 100644
  OWN_APP=""            # set by agent-save and import, never taken from outside
  own_line() {  # told by the user, and not given to the team since: about such a line the team's word holds
    local shared='\([^()]*, told by user, shared with the team\)[[:space:]]*$'
-@@ -40,7 +50,13 @@ OWN_SKIP='/"tool_use_id"/{
+@@ -17,7 +27,12 @@ own_shown() {  # own_shown LINE -> FT = its fact for a refusal; one that looks l
+   local -x SECRET_GUARD_IGNORE_SETTINGS=1
+   fact_text "$1"; if unproven "$FT"; then FT="(not repeated: it looks like it holds a secret, or could not be checked)"; fi
+ }
+-own_plain() { N="$(set -o pipefail; printf '%s' "$1" | LC_ALL=C sed 's/\\[nrt]/ /g' | LC_ALL=C tr 'A-Z' 'a-z' | LC_ALL=C tr -s '[:punct:][:space:]' ' ')" || N=no; N=" $N "; while [[ $N == "  "* ]]; do N="${N# }"; done; while [[ $N == *"  " ]]; do N="${N% }"; done; }      # N = its words, one space around each: a quote may differ in its commas. What cannot be read is a no
++own_short() {  # own_short TEXT: own_plain for a short one, without starting a program: on Windows each takes 40 ms. The characters are named one by one, because the bash of a Mac and Git Bash read a class or a range in ways of their own
++  local LC_ALL=C k; local p=$'[] \t\n\r\v\f!"#$%&\'()*+,./:;<=>?@[^_`{|}~-]' u=ABCDEFGHIJKLMNOPQRSTUVWXYZ l=abcdefghijklmnopqrstuvwxyz
++  N="${1//\\[nrt]/ }"; N="${N//\\/ }"; N="${N//$p/ }"
++  for (( k = 0; k < 26; k++ )); do [[ $N != *"${u:k:1}"* ]] || N="${N//${u:k:1}/${l:k:1}}"; done
++}
++own_plain() { if [ "${#1}" -le 600 ]; then own_short "$1"; else N="$(set -o pipefail; printf '%s' "$1" | LC_ALL=C sed 's/\\[nrt]/ /g' | LC_ALL=C tr 'A-Z' 'a-z' | LC_ALL=C tr -s '[:punct:][:space:]' ' ')" || N=no; fi; N=" $N "; while [[ $N == *"  "* ]]; do N="${N//  / }"; done; while [[ $N == "  "* ]]; do N="${N# }"; done; while [[ $N == *"  " ]]; do N="${N% }"; done; }      # N = its words, one space around each: a quote may differ in its commas. What cannot be read is a no
+ own_sent() { [[ $1 =~ ^$SENT || $1 == *"$SENT_END" ]]; }      # own_sent TEXT: sent by Claude Code or another session, not by the user
+ # Of a tool's result only what the user said with their no (then the row has holdsPersonsWords: any such no counts) or their yes (a text behind the result; the texts inside a result are the tool's)
+ OWN_SAID='/"tool_use_id"/{
+@@ -40,7 +55,13 @@ OWN_SKIP='/"tool_use_id"/{
  }
  /"(isSidechain|isMeta|isCompactSummary)":true|"type":"api-request-blob"/d'
  own_past() { REST="${1%%"${BASH_REMATCH[0]}"*}"; REST="${1:${#REST}+${#BASH_REMATCH[0]}}"; }      # own_past TEXT, right after a pattern was found in it -> REST = what follows that place. "${1#*...}" says the same, but takes the bash of a Mac half a second when 18 KB were found
@@ -166,7 +184,7 @@ index 708d6346..c909cd12 100644
    local f INPUT V said="" a q w o p r n t re='"content"[[:space:]]*:[[:space:]]*"(([^"\\]|\\.)*)"' qa='^,?("([^"\\]|\\.)*"):("([^"\\]|\\.)*"|\[("([^"\\]|\\.)*"(,"([^"\\]|\\.)*")*)?\])' qu='"question":("([^"\\]|\\.)*")' rp=',"response":"(([^"\\]|\\.)*)"' nt='[{,]"notes":"(([^"\\]|\\.)+)"' tx='"text"[[:space:]]*:[[:space:]]*"(([^"\\]|\\.)*)"'
    TK_N=0; TK_LAST=""; TK_SAID=""; TK_Q=(); TK_A=(); TK_ASK=""; TK_PICK=""; TK_NOTE=""
    for f in "$D"/projects/*/"$1".jsonl; do [ -f "$f" ] && break; done
-@@ -50,10 +66,10 @@ own_talk() {  # own_talk SESSION -> TK_N messages of the user's, TK_LAST the lat
+@@ -50,10 +71,10 @@ own_talk() {  # own_talk SESSION -> TK_N messages of the user's, TK_LAST the lat
    # The size of the record stands in front and, when every step went well, at the end: grep's 1 only means that nothing was found
    local IFS=$'\n' rows REST; local -x LC_ALL=C; set -f
    { rows=($(wc -c < "$f"
@@ -179,7 +197,7 @@ index 708d6346..c909cd12 100644
    unset "rows[0]" "rows[n]"
    for INPUT in "${rows[@]}"; do
      [ "${#INPUT}" -lt 20000 ] || [[ $INPUT != *[$'\200'-$'\377'] ]] || INPUT="${INPUT%[$'\300'-$'\377']*}"; INPUT+='"'      # a long one is cut, and closed again; its last letter goes, it may be half of one
-@@ -137,7 +153,15 @@ own_tie() {  # own_tie LINE FILE: of a dialog with several questions, TIE = the
+@@ -137,7 +158,15 @@ own_tie() {  # own_tie LINE FILE: of a dialog with several questions, TIE = the
    done
    [ -z "$tie" ] || TIE="${tie//[\[\]]/ }"; [ "$at" = 0 ] || [ -n "$TK_NOTE" ] || TIE_NO="${no//[\[\]]/ }"
  }
@@ -196,7 +214,7 @@ index 708d6346..c909cd12 100644
    local said N last no all TIE TIE_NO w aye='(yes|yep|yeah|yup|ok|okay|sure|ja|oui|si|agreed|go ahead|do it|do that|please (do|change|replace|remove|delete|update))' sid="${CLAUDE_CODE_SESSION_ID:-$2}" ask='End your reply with a Proposed: line that gives the old text and the new one, say what speaks for it, and wait. After their yes run the command again with --answer "<their words>".'
    own_plain "$1"; said="$N"; WHY="They have not been asked. $ask"
    [ -n "$OWN_APP" ] && { [ -n "${said// /}" ]; return; }
-@@ -149,7 +173,11 @@ own_asked() {  # own_asked ANSWER SESSION LINE FILE [undo ID] -> true when the u
+@@ -149,7 +178,11 @@ own_asked() {  # own_asked ANSWER SESSION LINE FILE [undo ID] -> true when the u
      [ -e "$SI/fails/$sid.at" ] || { WHY="No session with the id $sid is known here. Run it again with --session and the id of this session."; return 1; }
      [ -n "${said// /}" ]; return
    fi
@@ -209,7 +227,7 @@ index 708d6346..c909cd12 100644
    [ -n "${said// /}" ] && [ "$TK_N" -gt 1 ] || return 1
    own_tie "$3" "$4"; own_plain "$TIE"; last="$N"; [ "$TIE" = "$TIE_NO" ] || own_plain "$TIE_NO"; no="$N"; all="$N"
    # an emoji or accent may arrive garbled in a Windows terminal: then the rest has to match
-@@ -170,6 +198,7 @@ own_asked() {  # own_asked ANSWER SESSION LINE FILE [undo ID] -> true when the u
+@@ -170,6 +203,7 @@ own_asked() {  # own_asked ANSWER SESSION LINE FILE [undo ID] -> true when the u
    fi
    own_names "$TK_SAID" "$3" "$4" 2 && return 0
    # or they name it themselves, and say what is to happen: "yes, and change my GATEWAY_URL line too"
@@ -217,7 +235,7 @@ index 708d6346..c909cd12 100644
    [[ $TIE != *'?'* && $last =~ \ (yes|yep|ok|okay|sure|ja|oui|si|change|replace|correct|update|remove|delete|drop|fix|forget)\  ]] && own_names "$last" "$3" "$4" 2 && return 0
    WHY="Your reply before their latest message did not name this line, so that message was no answer about it. $ask"
    return 1
-@@ -220,6 +249,27 @@ ok_given() {  # ok_given FACT SESSION, after ok_read: may this new fact be writt
+@@ -220,6 +254,27 @@ ok_given() {  # ok_given FACT SESSION, after ok_read: may this new fact be writt
    ok_same "$1" "$OK_MSG"
  }
  
