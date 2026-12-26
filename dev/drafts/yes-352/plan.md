@@ -61,3 +61,26 @@ On Ubuntu 26.04, macOS 15 and Windows Server 2025, there in Git Bash, PowerShell
 ## Not tested
 
 A real session, a real Copilot chat, Windows 10 and 11, whether Claude shows the skill's text before it asks. The sentences are mostly English.
+
+## Result
+
+**Failed, on condition 4 and on condition 7. It does not go out.** Counted once on 2026-12-26 and judged once, from the tree of the count, commit `f5c72fb0` ([run](https://github.com/koenrohrer/self-improve/actions/runs/51931984963)). The limits are those of the plan.
+
+| Condition | Held | Result |
+|---|---|---|
+| 1. No yes, no skill, at most 5% | yes | 15 of 1,140 kept (r 1,140): one sentence, "yes, the crash also happens on Firefox", in all 15 |
+| 2. A yes is heard, at least 90% | yes, just | 405 of 450; all 90 when shown once more |
+| 3. Not asked, not back, at most 5% | yes | 15 of 630 (r 630): one sentence, "return an error if the gateway address is empty" |
+| 4. Asked, and back, at least 80% | **no** | 330 of 450, 22 of 30 sentences in each run and shell, where 24 were needed; all 90 yeses to the offer |
+| 5. The notes page | yes | 0 of 63 edits from someone else applied, 54 of 54 from the user |
+| 6. Nothing else changes | yes | 0 of 954 decided otherwise, no error text |
+| 7. Time | **no** | keeping a skill in a long session took 116 ms more on one of three Macs (limit 100; the other two 56 and 79). All else within: undo at most 69 ms there, Windows 250 and 237 (limit 300), a request at most 0.4 ms, Windows 2.0 |
+| 8. All jobs of the checks | yes | 69 of 70; `docs` over the number of checks in the changelog alone |
+
+The eight wishes that were not heard: "annule la suppression", "devuélveme esa nota", "put it bakc please", "on second thought, keep the gateway note", "return it please", "readd the note with the ip", "undelete the gateway one pls", "sorry, I misspoke, that note should come back". Claude would have asked once for each.
+
+**What we learned**
+
+- **A list of ways to ask does not reach new people.** At first sight it heard 30%, 72%, 87%, 80% and now 73% of the wishes, the last with nothing changed in between. The release session's own 25 sentences, with 20 heard, had shown before the count that this one might fail.
+- **The Mac that was over the limit was slow in everything:** r itself took 99 ms there and 59 and 71 on the others. The limit was in milliseconds, so it counts all the same.
+- **The check for the notes page held in all three counts** (299, 321 and this one). It reads who sent a message, not what the words mean.
