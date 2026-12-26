@@ -1,0 +1,22 @@
+{"part": "start", "seed": 9224, "plugin": "0.2.137", "mac": "26.6.2", "chip": "arm64", "cores": 10, "bash": "GNU bash, version 3.2.57(1)-release (arm64-apple-darwin25)", "documents": 385, "bytes": 3080478, "load": 1.21}
+{"part": "notes", "ms_and_answers": {"The gateway listens on 8787; token: <your-token>": [12.7, ["allowed"]], "Releases go out on Tuesdays, never on Fridays": [7.1, ["allowed"]], "Alerts go to #platform-alerts (owner: Dana)": [7.1, ["allowed"]], "The staging database is read only: ask Sam for write access": [7.1, ["allowed"]], "Retries are set to 3 in config/gateway.yml": [7.2, ["allowed"]]}}
+{"part": "long", "kind": "documents", "bytes": 200168, "median_ms": 4320, "all_ms": [4321, 4320, 4321, 4320, 4319], "first_ms": 4319, "answers": ["allowed"], "load": 1.42}
+{"part": "long", "kind": "documents", "bytes": 200006, "median_ms": 5397, "all_ms": [5397, 5405, 5399, 5395, 5394], "first_ms": 5427, "answers": ["allowed"], "load": 1.33}
+{"part": "long", "kind": "documents", "bytes": 200028, "median_ms": 4422, "all_ms": [4427, 4423, 4419, 4421, 4422], "first_ms": 4428, "answers": ["allowed"], "load": 1.27}
+{"part": "long", "kind": "documents", "bytes": 200239, "median_ms": 2824, "all_ms": [2821, 2824, 2831, 2826, 2823], "first_ms": 2823, "answers": ["allowed"], "load": 1.2}
+{"part": "long", "kind": "documents", "bytes": 200001, "median_ms": 3203, "all_ms": [3203, 3203, 3200, 3201, 3203], "first_ms": 3203, "answers": ["allowed"], "load": 1.83}
+{"part": "long", "kind": "documents", "bytes": 200074, "median_ms": 3792, "all_ms": [3792, 3798, 3792, 3801, 3790], "first_ms": 3791, "answers": ["allowed"], "load": 1.75}
+{"part": "long", "kind": "documents", "bytes": 200043, "median_ms": 4602, "all_ms": [4600, 4609, 4603, 4602, 4600], "first_ms": 4602, "answers": ["allowed"], "load": 1.45}
+{"part": "long", "kind": "documents", "bytes": 200000, "median_ms": 3270, "all_ms": [3268, 3271, 3275, 3270, 3270], "first_ms": 3268, "answers": ["allowed"], "load": 1.4}
+{"part": "long", "kind": "documents", "bytes": 200016, "median_ms": 5639, "all_ms": [5638, 5639, 5638, 5646, 5643], "first_ms": 5642, "answers": ["allowed"], "load": 1.32}
+{"part": "long", "kind": "documents", "bytes": 200000, "median_ms": 5713, "all_ms": [5715, 5713, 5713, 5716, 5710], "first_ms": 5711, "answers": ["allowed"], "load": 1.38}
+{"part": "long", "kind": "documents", "bytes": 200628, "median_ms": 2045, "all_ms": [2048, 2043, 2045, 2045, 2044], "first_ms": 2044, "answers": ["allowed"], "load": 1.45}
+{"part": "long", "kind": "documents", "bytes": 200047, "median_ms": 5345, "all_ms": [5347, 5343, 5343, 5345, 5348], "first_ms": 5351, "answers": ["allowed"], "load": 1.38}
+{"part": "long", "kind": "made up", "bytes": 200060, "median_ms": 907, "all_ms": [907, 906, 907, 906, 912], "first_ms": 909, "answers": ["allowed"], "load": 1.51}
+{"part": "long", "kind": "made up", "bytes": 200007, "median_ms": 900, "all_ms": [900, 900, 903, 900, 900], "first_ms": 901, "answers": ["allowed"], "load": 1.47}
+{"part": "long", "kind": "made up", "bytes": 200087, "median_ms": 908, "all_ms": [907, 907, 921, 908, 910], "first_ms": 910, "answers": ["allowed"], "load": 1.43}
+{"part": "long", "kind": "made up", "bytes": 200010, "median_ms": 906, "all_ms": [906, 904, 906, 906, 904], "first_ms": 904, "answers": ["allowed"], "load": 1.4}
+{"part": "end", "refused_and_left_out": 3, "slowest_ms": 5713, "middle_ms": 3531.0, "load": 1.4}
+condition 1: NO, 200 KB under 1.5 s for each of 16 texts; 12 wrong: ["documents: 4320 ms, ['allowed']", "documents: 5397 ms, ['allowed']", "documents: 4422 ms, ['allowed']", "documents: 2824 ms, ['allowed']"]
+condition 2: yes, a note under 15 ms for each of 5
+FAILED
