@@ -76,8 +76,8 @@ agents_md() {  # agents_md DIR, before the first CLAUDE.local.md there: with one
   local d="$1" s re='"instructionFiles"[[:space:]]*:[[:space:]]*"([^"]*)"'
   AG=(); ABOVE=""
   while :; do
-    for s in CLAUDE.md .claude/CLAUDE.md CLAUDE.local.md; do      # one of these: it was not loaded before either. ~/.claude/CLAUDE.md does not count
-      [ -f "$d/$s" ] && ! [ "$d/$s" -ef "$D/CLAUDE.md" ] && has_text "$d/$s" && { AG=(); ABOVE=""; return 0; }
+    for s in CLAUDE.md .claude/CLAUDE.md CLAUDE.local.md; do      # one of these: it was not loaded before either. The CLAUDE.md of ~/.claude does not count, nor that of the folder CLAUDE_CONFIG_DIR names
+      [ -f "$d/$s" ] && ! [ "$d/$s" -ef "$D/CLAUDE.md" ] && ! [ "$d/$s" -ef "$H/.claude/CLAUDE.md" ] && has_text "$d/$s" && { AG=(); ABOVE=""; return 0; }
     done
     for s in AGENTS.md .claude/AGENTS.md; do
       [ -f "$d/$s" ] || continue

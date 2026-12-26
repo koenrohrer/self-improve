@@ -181,9 +181,9 @@ function Get-RepoFile([string]$dir) {      # the CLAUDE.local.md of this repo, w
 
 function Has-Text([string]$f) { return [regex]::Replace([IO.File]::ReadAllText($f), '(?s)\A(---[^\S\n]*\n.*?---)?\s*(<!--.*?-->\s*)*', '') -match '\S' }      # more than front matter, blanks and comments (has_text in lib/note.sh)
 function Get-AgentsMd([string]$dir) {      # before the first CLAUDE.local.md in DIR: with one, Claude Code no longer loads AGENTS.md by itself (agents_md in lib/note.sh). The lines that load it again, and one in a folder further up
-  $ag = @(); $above = ''; $mine = Norm (Real "$CONF/CLAUDE.md"); $d = $dir
+  $ag = @(); $above = ''; $mine = @("$CONF/CLAUDE.md", "$H/.claude/CLAUDE.md" | ForEach-Object { Norm (Real $_) }); $d = $dir
   while ($d) {
-    foreach ($s in 'CLAUDE.md', '.claude/CLAUDE.md', 'CLAUDE.local.md') { if ([IO.File]::Exists("$d/$s") -and (Norm (Real "$d/$s")) -cne $mine -and $(try { Has-Text "$d/$s" } catch { $true })) { return @{ lines = @(); above = '' } } }      # one of these: it was not loaded before either
+    foreach ($s in 'CLAUDE.md', '.claude/CLAUDE.md', 'CLAUDE.local.md') { if ([IO.File]::Exists("$d/$s") -and $mine -cnotcontains (Norm (Real "$d/$s")) -and $(try { Has-Text "$d/$s" } catch { $true })) { return @{ lines = @(); above = '' } } }      # one of these: it was not loaded before either
     foreach ($s in 'AGENTS.md', '.claude/AGENTS.md') { if ([IO.File]::Exists("$d/$s")) { if ($d -ceq $dir) { $ag += "@$s" } elseif (-not $above) { $above = "$d/$s" } } }
     $k = $d.LastIndexOf('/'); $d = if ($k -gt 0) { $d.Substring(0, $k) }
   }
