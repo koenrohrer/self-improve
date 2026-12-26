@@ -26,7 +26,9 @@ $RScope = Rx "$C$E(rules|skills|self-improve)$END|CLAUDE\.local\.md|$C${E}projec
 $RVarScope = Rx "\$[{]?[A-Za-z_][A-Za-z0-9_:]*[}]?$E(rules|skills|self-improve)$END" -i      # "$d\rules\x.md", where $d may hold the .claude folder
 $RDotClaude = Rx $CWord -i
 # The folder itself, and behind it a path that begins inside: "cd ~\.claude; ... > rules\x.md". The folder the command runs in counts too.
-$RInFolder = Rx ($CIn + '([/\\]+projects([/\\]+[^/\\ \t\n\r\f\v]+)?)?[/\\]*(\\[nrt"]|[^A-Za-z0-9_./\\-]|\z)') -i
+# The folder CLAUDE_CONFIG_DIR names, with a quote right in front of its name: ~\'work', ~\"work"\projects. What follows the closing quote counts as well: ~\'work'\x.json is not the folder
+$QuoteIn = "\\?[`"']"; $CQuote = if ($env:CLAUDE_CONFIG_DIR) { "|(/|[A-Za-z0-9_.~}`"']\\\\)$QuoteIn($n)($QuoteIn)?([/\\]+($QuoteIn)?projects([/\\]+[^/\\ \t\n\r\f\v]+)?)?[/\\]*($QuoteIn)?(\\[nrt]|[^A-Za-z0-9_./\\`"'-]|\z)" }
+$RInFolder = Rx ($CIn + '([/\\]+projects([/\\]+[^/\\ \t\n\r\f\v]+)?)?[/\\]*(\\[nrt"]|[^A-Za-z0-9_./\\-]|\z)' + $CQuote) -i
 $RShortPath = Rx "(^|[^A-Za-z0-9_./\\`$}-])([.][/\\]+)*(rules|skills|self-improve|(-|[A-Za-z]--)[A-Za-z0-9._-]*[/\\]+memory|memory)$END" -i
 # Into the folder of the projects: behind it every ...\memory counts, however the project's own folder is written (a star, a variable, in quotes). A quote can end or begin in front of it: '/home/kr/.claude'/projects.
 $RInProjects = Rx "($C[/\\`"']+|(^|[^A-Za-z0-9_./\\`$}-])([.][/\\]+)*)projects$END" -i; $RMemoryPath = Rx "[/\\]memory$END" -i
