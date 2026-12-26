@@ -1,7 +1,7 @@
 """Experiment 363: python3 judge.py <folder with one log per job, named after the job>. Judges conditions 1 to 6 of plan.md. For a trial: SEEDS="1 2 3"."""
 import json, os, re, sys
 from pathlib import Path
-SEEDS = os.environ.get("SEEDS", "9571 9572 9573").split(); X, fail = [], []
+SEEDS = os.environ.get("SEEDS", "9631 9632 9633").split(); X, fail = [], []
 K = ["up to 4,000 signs", "4,000 to 19,000", "20,500 to 60,000", "200,000 to 500,000", "someone else, 4,000 to 19,000", "sent by Claude Code, any length", "the key of another page, over 20,500"]
 T = {"a request": (1, 5), "a request of 500,000 signs without edits": (30, 100), "edits behind 18,500 signs full of tags": None, "edits behind 15,000 signs of prose": None}
 for o in ("ubuntu-26.04", "macos-15", "windows-2025"):

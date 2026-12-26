@@ -1,7 +1,7 @@
   e363:
     strategy:
       fail-fast: false
-      matrix: {os: [ubuntu-26.04, macos-15, windows-2025], seed: [9571, 9572, 9573]}
+      matrix: {os: [ubuntu-26.04, macos-15, windows-2025], seed: [9631, 9632, 9633]}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45
     env: {PYTHONUTF8: "1", SEED: "${{ matrix.seed }}"}
@@ -20,7 +20,7 @@
   e358:
     strategy:
       fail-fast: false
-      matrix: {os: [ubuntu-26.04, macos-15, windows-2025], seed: [9571]}
+      matrix: {os: [ubuntu-26.04, macos-15, windows-2025], seed: [9631]}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45
     env: {PYTHONUTF8: "1", SEED: "${{ matrix.seed }}", FORMS: "forms-trial.json"}
