@@ -82,7 +82,7 @@ Both tests: no session with less late, p = 1.
 
 **What the count does not see: the second half of the wish.** The note also says "in under ten words". Looked at after the count, by a script that splits at blanks, and no part of the decision: 37 of the 288 lines have ten words or more (17 have exactly ten, the longest has 14). **34 of them are Haiku's, of its 96;** Opus has 3, Sonnet none. By quarter 7, 9, 10 and 11, with no test planned for it. So on Haiku a rule can look followed in every reply and still be followed only in part.
 
-**Looked at, because the result has no miss at all:** in all 288 replies the line is the very first one; the replies were written one after the other, never several at once; they answer the question that was asked.
+**Looked at, because the result has no miss at all:** in all 288 replies the line is the very first one; the replies were written one after the other, never several at once. Six replies of two sessions were read in full, and they answer what was asked; the others were only looked at by script.
 
 **Beside it:** three sessions made four new skills (Haiku 3, Sonnet 1), for writing a runbook, adding a worker config and summing up a diary. Whether a user wants a skill for that was not asked here.
 
