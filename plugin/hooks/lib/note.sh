@@ -36,7 +36,10 @@ note_lock() {  # note_lock [TRIES]: the lock is a file, not a folder: the mkdir 
   NOTE_LOCKED=1
   return 0
 }
-note_unlock() { [ "${NOTE_LOCKED:-0}" = 1 ] && lock_drop; NOTE_LOCKED=0; }
+note_unlock() {  # a signal has to wait while the lock is given back: between the file and the mark below, a trap that calls this again would take away the lock of the next program
+  [ "${NOTE_LOCKED:-0}" = 1 ] && { trap '' HUP INT TERM; lock_drop; NOTE_LOCKED=0; trap - HUP INT TERM; }      # no caller has a trap of its own on these three
+  NOTE_LOCKED=0
+}
 fact_text() {  # fact_text LINE -> FT = the fact without its leading "- " and its closing "(2026-12, told by user)"
   FT="${1#- }"
   local re='^(.*'"$INK"')[[:space:]]*\(20[0-9][0-9]-[0-9][0-9], (told by user[^)]*|found by Claude[^)]*)\)[[:space:]]*$'
