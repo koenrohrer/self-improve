@@ -14,7 +14,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   look349:
-    strategy: {fail-fast: false, matrix: {seed: [51, 52, 53]}}
+    strategy: {fail-fast: false, matrix: {seed: [1, 2, 3, 4]}}
     runs-on: macos-15
     timeout-minutes: 45
     env: {PYTHONUTF8: "1", SEED: "${{ matrix.seed }}", FORMS: "forms-trial.json"}
@@ -23,21 +23,8 @@ jobs:
         with: {fetch-depth: 0}
       - shell: bash
         run: |
-          git fetch -q origin side/own-yes-352
+          git fetch -q origin side/round-349
           get() { mkdir -p ../$1; git archive -o ../$1.tar $2 plugin; tar -xf ../$1.tar -C ../$1; }
-          get r 0def6774; get v f1a14239
-          python3 -B dev/drafts/round-349/probe.py ../r/plugin ../v/plugin | grep '"time"'
-  look352:
-    strategy: {fail-fast: false, matrix: {seed: [90, 91], shell: [pwsh, powershell]}}
-    runs-on: windows-2025
-    timeout-minutes: 45
-    env: {PYTHONUTF8: "1", SEED: "${{ matrix.seed }}", FORMS: "forms-trial3.json", SHELL_: "${{ matrix.shell }}"}
-    steps:
-      - uses: actions/checkout@v5
-        with: {fetch-depth: 0}
-      - shell: bash
-        run: |
-          git fetch -q origin side/own-yes-352
-          get() { mkdir -p ../$1; git archive -o ../$1.tar $2 plugin; tar -xf ../$1.tar -C ../$1; }
-          get r 111f07cb; get v 7e6b0261
-          python -B dev/drafts/yes-352/look.py ../r/plugin ../v/plugin | grep '"look"'
+          get r 0def6774; get v 0260568b; get w f1a14239
+          python3 -B dev/drafts/round-349/look.py ../r/plugin ../v/plugin | grep '"look"'
+          python3 -B dev/drafts/round-349/look.py ../r/plugin ../w/plugin | grep '"look"'
