@@ -103,6 +103,7 @@ $RIdLine = Rx '^(.*[^A-Za-z])?(ids?|uuid|guid)([^A-Za-z]|\z)' -i
 $ROwnId = Rx '(^|[ \t\n\r\f\v])([^ \t\n\r\f\v/\\-][^ \t\n\r\f\v/\\]*[^A-Za-z \t\n\r\f\v/\\]|[^A-Za-z \t\n\r\f\v/\\-])?(ids?|uuid|guid)([^A-Za-z0-9_./\\-]|\z)' -i      # one that is no piece of a path, a file name, an option or a longer name
 $ID = '(ids?|uuid|guid)'; $START = '(^|[ \t\n\r\f\v]["''`(*]*)'; $END = '([^"''`]|[^ \t\n\r\f\v]["''`])*\z'
 $RPairId = Rx "$START(($OTHER)/$ID|$ID/($OTHER)|([A-Za-z]+-)*$ID(-[A-Za-z]+)+)([^A-Za-z0-9_./\\-]$END|\z)|$START--?([A-Za-z]+-)*$ID$WS+(to|is|of|for|that|which|used|when)$WS$END" -i      # and in a sentence also "id/uuid", "workspace-id-prod" and "--workspace-id which was there", as in the bash script
+$RIdValue = Rx '(^|[^A-Za-z0-9])[0-9a-f-]{8,}[^A-Za-z0-9]*\z' -i      # and only when the value is made like an id, too
 $RSecretWord = Rx 'key|secret|token|passw|passphrase|pwd|credential' -i
 $RVerb = Rx "$WS(uses|use|using|has|have|holds|needs|takes|requires|with|via)$WS+($NW+$WS+){0,4}\z" -i
 $RThatVerb = Rx "$WS(that|which|who)$WS+(uses|use|has|have|holds|needs|takes|requires)$WS+($NW+$WS+){0,4}\z" -i
@@ -118,7 +119,7 @@ function Test-Modifier([string]$before, [string]$m) {
   if ($x.Success) {
     $head = $x.Groups[1].Value.ToLowerInvariant()
     foreach ($w in 'key vault', 'key id', 'token id', 'credential id', 'secret version', 'secret name', 'key version', 'key name', 'token name') { $head = $head.Replace($w, '') }
-    if (-not $RSecretWord.IsMatch($head + ' ' + $x.Groups[2].Value) -and ($ROwnId.IsMatch($line) -or $RPairId.IsMatch($line))) { return $true }
+    if (-not $RSecretWord.IsMatch($head + ' ' + $x.Groups[2].Value) -and ($ROwnId.IsMatch($line) -or ($RIdValue.IsMatch($m) -and $RPairId.IsMatch($line)))) { return $true }
   }
   if ($RVerb.IsMatch($seg) -and -not $RThatVerb.IsMatch($seg)) { return $false }
   $x = $RFor.Match($seg)

@@ -334,7 +334,8 @@ modifier_of_other() { # modifier_of_other <text before the name of a secret> <fr
         # In a sentence, with no quote opened behind it, also a pair and nothing else ("id/uuid", "workspace/id"), "workspace-id-prod", and an option
         # with a word of the sentence behind it: "--workspace-id which was there when ..."
         two="(ids?|uuid|guid)"; rest="(^|[[:space:]][\"'\`(*]*)"; whole="([^\"'\`]|[^[:space:]][\"'\`])*\$"
-        case $line in *[/-]*) [[ $line =~ $rest(($OTHER)/$two|$two/($OTHER)|([A-Za-z]+-)*$two(-[A-Za-z]+)+)([^A-Za-z0-9_./\\-]$whole|$) ||
+        # Only when the value is made like an id, too, of the digits 0 to f: "workspace/id is on the card, the token is Qw7h..." stays a token
+        case $line in *[/-]*) [[ $2 =~ (^|[^A-Za-z0-9])[0-9a-f-]{8,}[^A-Za-z0-9]*$ ]] && [[ $line =~ $rest(($OTHER)/$two|$two/($OTHER)|([A-Za-z]+-)*$two(-[A-Za-z]+)+)([^A-Za-z0-9_./\\-]$whole|$) ||
           $line =~ $rest--?([A-Za-z]+-)*$two[[:space:]]+(to|is|of|for|that|which|used|when)[[:space:]]$whole ]] && { shopt -u nocasematch; return 0; } ;; esac ;;
     esac
   fi

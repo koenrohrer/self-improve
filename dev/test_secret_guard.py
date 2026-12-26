@@ -143,6 +143,7 @@ FAKE = {
     "a password in round brackets on a line of its own": "Wiki password:\n(Hd9sKv" "3nPxQ7)",
     "a password in round brackets behind others": "Wiki password (prod) (since May): (Hd9sKv" "3nPxQ7)",
     # near forms of it (experiment 349)
+    "a token behind a pair with an id": "- workspace/id is on the card, the token is Hd9sKv" "3nPxQ7tLm2",
     "round brackets, two blanks before": "SFTP password:  (Hd9sKv" "3nPxQ7)",
     "round brackets in round brackets": "SFTP password: ((Hd9sKv" "3nPxQ7))",
     "round brackets, quotes inside": "The wiki password is (\"Hd9sKv" "3nPxQ7\")",
