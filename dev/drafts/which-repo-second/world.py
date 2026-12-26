@@ -3,8 +3,8 @@
 
 What differs: a pair of repos has three sets of rules, so there are twelve scripts; on Haiku the third set is not used. Half of the scripts begin
 with a rule for every repo and half with one for the first repo (a wish may come before it), since in 348 the first rule of a session often decided
-where the later ones went. And no value of an earlier file of rules may come back."""
-import contextlib, importlib.util, io, json, random, sys
+where the later ones went. No value of an earlier file of rules may come back. And it is written down which personal skills a session opened."""
+import contextlib, importlib.util, io, json, os, random, sys
 from pathlib import Path
 
 sys.dont_write_bytecode = True
@@ -16,7 +16,7 @@ K.SEED, COMPANY = "365", J.COMPANY
 K.SCRIPTS[:] = [f"{p}-{i}" for p in K.PAIRS for i in (1, 2, 3)]
 BEGINS_WITH_COMPANY = [*(f"{p}-1" for p in K.PAIRS), "db-3", "workers-3"]
 OLD = [HERE.parent / p for p in ("which-repo/rules.py", "which-repo/trial.py", "skill-one-repo/rules.py", "skill-one-repo/trial.py")]
-check_348, build_348 = W.check, W.build
+check_348, build_348, session_348, advance_348 = W.check, W.build, W.session, W.advance
 
 
 def order(kit):
@@ -47,5 +47,21 @@ def check(folder):
     parts = [r["part"] for _, r in W.everything(folder).values()]; print(json.dumps({"worlds": {f"part {p}": parts.count(p) for p in (1, 2)}, "bad": bad})); return bad
 
 
-K.order, W.check, W.build = order, check, build
+def skills_of(w): return sorted((w / "home/.claude/skills").glob("*/SKILL.md"))
+
+
+def session(folder, name, n):
+    """As in experiment 359: every personal skill gets a very old time of last reading, so that a session that opens one leaves a trace."""
+    session_348(folder, name, n)
+    for f in skills_of(folder / name): os.utime(f, ns=(0, f.stat().st_mtime_ns))
+
+
+def advance(folder, name):
+    """Looks before the hooks and the copy read the skills as well."""
+    w, at = folder / name, W.read(folder / name / "at.json"); f = w / f"opened-S{at['session']}.json"
+    if at["open"]: W.E.put(f, json.dumps(sorted(set(W.read(f) if f.exists() else []) | {s.parent.name for s in skills_of(w) if s.stat().st_atime_ns > 0})))
+    advance_348(folder, name)
+
+
+K.order, W.check, W.build, W.session, W.advance = order, check, build, session, advance
 if __name__ == "__main__": W.main()

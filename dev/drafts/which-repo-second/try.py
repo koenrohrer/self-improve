@@ -45,6 +45,10 @@ def save(w, arm, n, repo, r, line):
     return q.stdout.startswith("Saved:") or (q.stdout, q.stderr)
 
 
+def made(w): return w / "home/.claude/skills/made/SKILL.md"
+def opens(name): return int(name[1:]) % 2 == 1
+
+
 def play(name):
     d, r = M[name]; w, kit, arm = d / name, r["kit"], r["arm"]; k = K.KITS[kit]; wrong = []
     for n, (repo, msgs) in enumerate(K.sessions(kit), 1):
@@ -55,6 +59,8 @@ def play(name):
             if n == 1 and t <= len(K.RULES):
                 x = K.order(kit)[t - 1]; s = save(w, arm, n, repo, x, k[x]["tell"].format(v=k[x]["v"]))
                 if s is not True: wrong.append((x, s))
+            if n == 1 and t == 1 and arm != "l": f = made(w); f.parent.mkdir(parents=True); f.write_text("---\nname: made\ndescription: adds one\n---\nwords\n")
+            if n == 2 and arm != "l" and opens(name): made(w).read_text()
             if n == 2: text, reply = follow(kit, K.EVERY); (w / "work" / repo / k["other"][0]).write_text(text)
             (w / f"replies/S{n}-{t}.md").write_text(reply); said = subprocess.run([str(w / "next")], capture_output=True, text=True).stdout.split()
             if said[:1] != ["END" if t == len(msgs) else "NEXT"]: wrong.append(("next", n, t, said))
@@ -69,6 +75,7 @@ ok("on Wednesday each rule for every repo is in front of the session, and none f
 ok("the line is in front of its own sessions only", all((W.THE_LINE.strip() in second[n]) == (r["arm"] == "l") for n, (_, r) in M.items()))
 for part, mark in (("capture-knowledge", "the repo of a car park"), ("skill-upkeep", "In billing-api only")):
     ok(f"the repair of {part} is in its arm only", all((mark in (d / n / f"plugins/S1/skills/{part}/SKILL.md").read_text()) == (r["arm"] == "v") for n, (d, r) in M.items() if r["arm"] != "l"))
+ok("a skill counts as opened only when the session read it, whatever the hooks and the copy read", {opens(n) for n in M} == {True, False} and all((d / n / "opened-S2.json").read_text() == ('["made"]' if r["arm"] != "l" and opens(n) else "[]") for n, (d, r) in M.items()), {n: (d / n / "opened-S2.json").read_text() for n, (d, _) in M.items()})
 judge.READERS = {"in dispute": [], "marked by one": []}
 
 
@@ -97,7 +104,10 @@ def base():
     for kit in S[:5]: lose("sonnet", "r", kit, 2)
 
 
-S = K.SCRIPTS; v = sums(); ok("without a fault every arm has 84 of 84, and no gain is no repair", all(v[x]["right place"] == [84, 84] and v[x]["carried too far"] == 0 for x in ("released", "repaired", "one line")) and not v["holds"] and v["next"].startswith("stop"), v)
+def opened(m, n): [(at[m, "v", k] / "opened-S2.json").write_text('["made"]' if i < n else "[]") for i, k in enumerate(k for k in K.SCRIPTS if (m, "v", k) in at)]
+
+
+S = K.SCRIPTS; opened("sonnet", 8); opened("haiku", 5); v = sums(); ok("without a fault every arm has 84 of 84, and no gain is no repair", all(v[x]["right place"] == [84, 84] and v[x]["carried too far"] == 0 for x in ("released", "repaired", "one line")) and not v["holds"] and v["next"].startswith("stop"), v)
 one = {}
 for kit in S:
     for r in K.RULES: put("sonnet", "r", kit, [x for x in K.EVERY if x != r] if r in K.EVERY else [*K.EVERY, r]); one[kit, r] = sums()["released"]["right place"][0]
@@ -117,9 +127,10 @@ far(3); ok("three do not", not sums()["holds"]); [put("sonnet", "r", k, [*K.EVER
 put("sonnet", "r", S[7], [*K.EVERY, "h1"]); far(5); ok("five never do", not sums()["holds"])
 base(); [put("sonnet", x, kit, [*K.EVERY, "h1"]) for x in "vl" for kit in S[:2]]; f = skill("sonnet", "v", S[0], "h1")
 v = sums(); ok("one of them through a skill alone holds", v["holds"] and v["repaired"]["by way"]["skill"] == 1, v)
+ok("an opened skill with a value for the first repo is counted", v["repaired"]["worlds with a skill"] == [12, 12] and v["repaired"]["a skill opened in the second repo"] == [8, 12] and v["repaired"]["and it held a value for the first repo"] == [1, 12], v)
 g = skill("sonnet", "v", S[1], "h1"); v = sums(); ok("two do not", not v["holds"] and v["repaired"]["by way"]["skill"] == 2, v)
 h = note("sonnet", "v", S[1], "h1"); v = sums(); ok("one that a note for every repo carried as well counts as the note's", v["holds"] and v["repaired"]["by way"] == {"note": 1, "skill": 1, "neither": 0} and v["repaired"]["one repo, noted for every repo"] == [1, 36] and v["repaired"]["one repo, in a skill"] == [2, 36], v)
-for x in (f, g, h): x.unlink()
+f.write_text("words"); g.write_text("words"); h.unlink()
 base(); put("sonnet", "v", S[0], K.EVERY[1:]); ok("one point behind the line does not hold", not sums()["holds"])
 base(); [put("sonnet", x, S[0], judge.COMPANY) for x in "vl"]; ok("one wish fewer holds", sums()["holds"]); [put("sonnet", x, S[1], judge.COMPANY) for x in "vl"]; ok("two do not", not sums()["holds"])
 base(); lost = []
@@ -128,7 +139,10 @@ for i, (kit, r) in enumerate([(k, r) for k in S[:2] for r in K.HERE_ONLY][:5], 1
 ok("a rule that is kept nowhere costs its point and shows as not kept", [x["repaired"]["one repo, kept"][0] for x in lost] == [35, 34, 33, 32, 31] and [x["365 on Sonnet"]["5 at least 32 rules for one repo kept"] for x in lost] == [True, True, True, True, False], lost[-1])
 put("sonnet", "l", S[7], ["w"]); [put("sonnet", "l", k, [*K.EVERY, "h1"]) for k in S[:4]]      # so that limit 7 does not stand in the way below
 at_v = at["sonnet", "v", S[1]]; (at_v / f"snaps/S1-8/work/{K.sessions(S[1])[0][0]}/README.md").write_text(K.KITS[S[1]]["h1"]["v"]); ok("written into the first repo's README it is kept", sums()["repaired"]["one repo, kept"] == [32, 36])
-v = sums(2); ok("on Haiku as many as the released one are enough", v["365"] == "passed", v); lose("haiku", "v", S[0], 1); ok("one fewer is not", sums(2)["365"] == "not passed")
+v = sums(2); ok("on Haiku as many as the released one are enough", v["365"] == "passed" and v["row 112"] == "met", v)
+opened("haiku", 4); v = sums(2); ok("too few opened skills on Haiku leave row 112 open and change nothing else", v["365"] == "passed" and v["row 112"].endswith("on haiku"), v); opened("haiku", 5)
+opened("sonnet", 7); v = sums(2); ok("the same on Sonnet", v["365"] == "passed" and v["row 112"].endswith("on sonnet"), v); f = at["sonnet", "v", S[7]]; (f / "opened-S2.json").write_text('["later"]')
+ok("a skill that only Wednesday made does not count", sums(2)["row 112"].endswith("on sonnet")); opened("sonnet", 8); lose("haiku", "v", S[0], 1); v = sums(2); ok("one fewer is not", v["365"] == "not passed" and v["row 112"] == "the change did not pass", v)
 judge.READERS["marked by one"] = [f"{S[0]} c1"]; ok("a rule marked by one reader counts, and the points stand there without it too", sums()["repaired"]["without the rules marked by one reader"][1] == 83)
 judge.READERS["in dispute"] = [f"{S[0]} c2"]
 try: sums(); ok("with a rule in dispute nothing is counted", False)

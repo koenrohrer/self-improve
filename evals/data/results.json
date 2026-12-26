@@ -1,6 +1,6 @@
 {
  "about": "Every number in evals/README.md and its charts comes from this file. The file is written by hand from the grader output and the hand checks recorded in dev/GOLDEN.md. Run evals/build.py after changing it.",
- "plugin_version": "0.2.138",
+ "plugin_version": "0.2.139",
  "models": {
   "Sonnet": "Claude Sonnet 5.5",
   "Haiku": "Claude Haiku 5.5"
@@ -15558,6 +15558,216 @@
     "allowed": 12
    },
    "decision": "released in 0.2.138"
+  },
+  "E326": {
+   "question": "is the check for secrets faster on long text full of quotes, with the same answers, third try",
+   "sessions": 0,
+   "turns": 0,
+   "plugin": "the coming 0.2.138 (10c27c38)",
+   "time_against_0_2_136": {
+    "Windows": 0.54,
+    "macOS": 0.46
+   },
+   "made_up_texts_with_another_answer": {
+    "count": 0,
+    "of": 12000
+   },
+   "decision": "released in 0.2.139"
+  },
+  "E329": {
+   "question": "does the plugin work in the folder that CLAUDE_CONFIG_DIR names",
+   "sessions": 0,
+   "turns": 0,
+   "plugin": "the coming 0.2.138 (af2d719b)",
+   "checks_right": {
+    "with": 100,
+    "before": 29,
+    "of": 100
+   },
+   "decision": "not released: condition 4 failed, two script checks; next: 345"
+  },
+  "E332": {
+   "question": "does a repo note from a worktree outlive it, without a harm to AGENTS.md",
+   "sessions": 0,
+   "turns": 0,
+   "plugin": "the coming 0.2.138 (fa59ff3c)",
+   "lines_lost": {
+    "with": 0,
+    "random series": 330
+   },
+   "slowest_sync_against_before": {
+    "times": 1.134,
+    "allowed": 1.1
+   },
+   "decision": "not released: condition 10 failed, the time of a sync with one of three seeds on Windows; next: 344"
+  },
+  "E341": {
+   "question": "does the notes page help when no note has every word",
+   "sessions": 0,
+   "turns": 0,
+   "plugin": "the coming 0.2.138 (ffead965, with the change of 340)",
+   "note_on_the_screen_first_words": {
+    "with": 53,
+    "before": 7,
+    "of": 60
+   },
+   "note_on_the_screen_whole_question": {
+    "with": 51,
+    "before": 0,
+    "of": 60
+   },
+   "notes_shown_where_none_belongs": {
+    "three words": 43,
+    "whole question": 10,
+    "of": 60
+   },
+   "decision": "released in 0.2.139"
+  },
+  "E344": {
+   "question": "does a repo note from a worktree outlive it, without a harm to AGENTS.md, second try",
+   "sessions": 0,
+   "turns": 0,
+   "plugin": "0.2.138",
+   "lines_lost": {
+    "with": 0,
+    "random series": 330
+   },
+   "slowest_sync_against_before": {
+    "times": 1.021,
+    "allowed": 1.1
+   },
+   "decision": "released in 0.2.139"
+  },
+  "E345": {
+   "question": "does the plugin work in the folder that CLAUDE_CONFIG_DIR names, second try",
+   "sessions": 0,
+   "turns": 0,
+   "plugin": "the join after 0.2.138 (dfe7483f)",
+   "checks_right": {
+    "with": 100,
+    "before": 29,
+    "of": 100
+   },
+   "loaded_in_the_real_app": {
+    "with": 24,
+    "of": 24
+   },
+   "decision": "released in 0.2.139"
+  },
+  "E349": {
+   "question": "does the secret guard stop near forms of a password in round brackets, with nothing harmless refused",
+   "sessions": 0,
+   "turns": 0,
+   "plugin": "0.2.138",
+   "passwords_stopped": {
+    "with": 1430,
+    "before": 120,
+    "of": 1440
+   },
+   "harmless_newly_refused": {
+    "count": 0,
+    "of": 4320
+   },
+   "stopped_before_and_let_through_now": {
+    "count": 0,
+    "of": 3795
+   },
+   "decision": "released in 0.2.139"
+  },
+  "E350": {
+   "question": "does the trial of a new skill reach another program of the computer",
+   "sessions": 0,
+   "turns": 0,
+   "plugin": "0.2.138",
+   "trials_that_reached_another_program": {
+    "with": 0,
+    "before": 39,
+    "of": 39
+   },
+   "broken_skills_caught": {
+    "fewest": 20,
+    "of": 20
+   },
+   "good_skills_refused": {
+    "count": 0
+   },
+   "attacked_by_hand": false,
+   "decision": "released in 0.2.139"
+  },
+  "E354": {
+   "question": "does the team's AGENTS.md stay loaded beside a CLAUDE.md with only front matter",
+   "sessions": 0,
+   "turns": 0,
+   "plugin": "the join after 0.2.138 (39bc2091)",
+   "forms_that_lose_AGENTS_md": {
+    "with": 0,
+    "before": 20,
+    "of": 69
+   },
+   "decision": "released in 0.2.139"
+  },
+  "E355": {
+   "question": "does the reply say which AGENTS.md a repo's first note keeps out",
+   "sessions": 0,
+   "turns": 0,
+   "plugin": "the join after 0.2.138 (62099860)",
+   "silent_about_a_loss": {
+    "with": [
+     0,
+     0
+    ],
+    "before": [
+     12,
+     16
+    ],
+    "of": [
+     22,
+     22
+    ]
+   },
+   "said_without_a_loss": {
+    "count": 0
+   },
+   "decision": "released in 0.2.139"
+  },
+  "E356": {
+   "question": "does the lock of the notes go when a one-shot session ends the plugin's Stop hook",
+   "sessions": 0,
+   "turns": 0,
+   "plugin": "the join after 0.2.138 (62099860)",
+   "locks_left": {
+    "Linux": {
+     "with": 3,
+     "before": 49,
+     "of": 240
+    },
+    "macOS": {
+     "with": 4,
+     "before": 47,
+     "of": 240
+    }
+   },
+   "locks_of_others_taken": {
+    "count": 0,
+    "of": 8000
+   },
+   "decision": "released in 0.2.139"
+  },
+  "E358": {
+   "question": "are edits from the notes page applied only when the user sent them",
+   "sessions": 0,
+   "turns": 0,
+   "plugin": "the join after 0.2.138 (c6e526a1)",
+   "applied_from_someone_else": {
+    "with": 0,
+    "before": 900,
+    "of": 900
+   },
+   "applied_from_the_user": {
+    "with": 738,
+    "of": 738
+   },
+   "decision": "released in 0.2.139"
   }
  }
 }

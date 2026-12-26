@@ -1,6 +1,8 @@
-# Experiment 345: the second attempt at 329, the folder CLAUDE_CONFIG_DIR names (row 87)
+# Experiment 345: The plugin works in the folder that CLAUDE_CONFIG_DIR names, second attempt
 
-329 did not pass (`plan.md`): the repair did what it should on every system, but two script checks failed. That result stands. This is a new count of everything, with the same four conditions and the same limits.
+**Released in 0.2.139.** The plan was on `main` before the count, first written in `0f88350c`, then in `dev/drafts/config-dir/plan-345.md`. Its scripts and patches now lie in `E345-set/`, as they were; where they name a path, it is the old one.
+
+329 did not pass (`E329-the-folder-claude-config-dir-names.md`): the repair did what it should on every system, but two script checks failed. That result stands. This is a new count of everything, with the same four conditions and the same limits.
 
 **This is the last attempt.** By the owner's rule an idea is dropped after two failed tries. If 345 does not pass, the repair is dropped, the known limit stays in `docs/limits.md`, and only the owner can take it up again.
 
