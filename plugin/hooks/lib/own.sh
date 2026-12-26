@@ -311,9 +311,13 @@ own_vars() {  # names set in the same command c: F=...; rm "$F", for f in ...; d
     own_put "$w" "$b"
   done
 }
+own_folder() {  # the folder Claude Code uses, as a pattern; one that CLAUDE_CONFIG_DIR names by its last name, behind a link by both
+  local n="${D##*/}" m; [ -n "$OLD" ] || { printf %s '\.claude'; return; }
+  m="$(cd -P "$D" 2>/dev/null && printf %s "${PWD##*/}")"; m="${m:-$n}"; printf %s "(\\.claude|${n//[^A-Za-z0-9]/[^A-Za-z0-9]+}|${m//[^A-Za-z0-9]/[^A-Za-z0-9]+})"
+}
 own_record() {  # own_record COMMAND (from own_bare): would it write to, move or remove a file named like the record of the session sid, in Claude Code's folder of records? Without a record an answer is taken as given. Reading and copying away are no matter. The usual ways only
-  local c="$1" r=1 k t re b="(^|[^A-Za-z0-9_-])" d="\\.claude[\"']?[/\\\\]+[\"']?projects" s="[[:space:]]" x="[^;&|]*" q="[\"']" cp e w z="[\\\\\"')]*"
-  own_vars; own_put CLAUDE_CODE_SESSION_ID "$sid"; own_put env:CLAUDE_CODE_SESSION_ID "$sid"
+  local c="$1" r=1 k t re b="(^|[^A-Za-z0-9_-])" d="$(own_folder)[\"']?[/\\\\]+[\"']?projects" s="[[:space:]]" x="[^;&|]*" q="[\"']" cp e w z="[\\\\\"')]*"
+  own_vars; own_put CLAUDE_CODE_SESSION_ID "$sid"; own_put env:CLAUDE_CODE_SESSION_ID "$sid"; own_put CLAUDE_CONFIG_DIR "$D"; own_put env:CLAUDE_CONFIG_DIR "$D"
   shopt -s nocasematch
   k="$sid$q?\\.jsonl"; w="([^;&|#]|[^[:space:];&|]#)*"; cp="$b(cp|mv|rsync|install|ln|Copy-Item|Move-Item)$s$w"; e="$z$s*(\$|[[:space:];&|)<>\`])"
   t="(\"([^\"[:space:]][^\"]*)?|'([^'[:space:]][^']*)?|([^[:space:]\"';&|<>]|\"[^\"[:space:]][^\"]*\"|'[^'[:space:]][^']*')*)$d[^[:space:];&|<>]*$k"      # its path as a word, with quotes round all or a part of it; a quote with a blank behind it ends a text: grep '>' "..."
@@ -374,7 +378,7 @@ mode_own_edit() {  # mode_own_edit SECONDS-GONE, the hook's JSON in INPUT: print
       hook_dir; repo_root "$DIR"; files=("$RULES"/*.md "$COLD"/*.md "$DIR/CLAUDE.local.md"); [ "$R" -ef "$DIR" ] || files+=("$R/CLAUDE.local.md")
       f="$R"; main_root "$f"; [ "$R" = "$f" ] || files+=("$R/CLAUDE.local.md") ;;      # a worktree's repo notes lie in the main folder: mode_repo_notes
     *) jfield file_path; files=("${V//\\\\//}")
-      shopt -s nocasematch; [[ -n $sid && $files == */.claude/projects/*/"$sid".jsonl ]]; i=$?; shopt -u nocasematch
+      shopt -s nocasematch; [[ -n $sid && $files == */.claude/projects/*/"$sid".jsonl || ( -n $sid && -n $OLD && $files == */projects/*/"$sid".jsonl ) ]]; i=$?; shopt -u nocasematch
       [ "$i" = 0 ] && { own_deny "$record"; return 0; } ;;
   esac
   for f in "${files[@]}"; do
@@ -383,7 +387,7 @@ mode_own_edit() {  # mode_own_edit SECONDS-GONE, the hook's JSON in INPUT: print
     read_lines "$f"
     [ "$name" = CLAUDE.local.md ] || [[ ${L[0]:-} == *"$MARK"* ]] || continue
     case "$tool" in
-      Bash|PowerShell) dir=""; case "$f" in "$RULES"/*) dir=".claude/rules" ;; "$COLD"/*) dir="self-improve/notes" ;; esac
+      Bash|PowerShell) dir=""; case "$f" in "$RULES"/*) dir=".claude/rules"; [ -z "$OLD" ] || dir=rules ;; "$COLD"/*) dir="self-improve/notes" ;; esac
         own_late && return 0
         own_a1 "$name"; own_shell "$cmd" "$N" "$dir"; i=$?; shopt -u nocasematch; [ "$i" = 0 ] || continue; text="" ;;
       Write) jfield content; text="$V" ;;

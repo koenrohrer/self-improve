@@ -76,6 +76,41 @@
           },
           {
             "type": "command",
+            "if": "Edit(//**/rules/**)",
+            "command": "echo \"\\\" <# \" >/dev/null\n[ -n \"$CLAUDE_CONFIG_DIR\" ] || exit 0\nf=\"${CLAUDE_PLUGIN_ROOT}/hooks/secret-guard.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) trap 'exit 0' EXIT; . \"$f\" ;; *) bash \"$f\" ;; esac || true\nexit\n: <<'PS'\n#> > $null\nif (-not $env:CLAUDE_CONFIG_DIR) { exit 0 }\n& \"${CLAUDE_PLUGIN_ROOT}/hooks/win/secret-guard.ps1\"\n<#\nPS\n#>",
+            "timeout": 30,
+            "onFailure": "continue"
+          },
+          {
+            "type": "command",
+            "if": "Edit(//**/skills/**)",
+            "command": "echo \"\\\" <# \" >/dev/null\n[ -n \"$CLAUDE_CONFIG_DIR\" ] || exit 0\nf=\"${CLAUDE_PLUGIN_ROOT}/hooks/secret-guard.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) trap 'exit 0' EXIT; . \"$f\" ;; *) bash \"$f\" ;; esac || true\nexit\n: <<'PS'\n#> > $null\nif (-not $env:CLAUDE_CONFIG_DIR) { exit 0 }\n& \"${CLAUDE_PLUGIN_ROOT}/hooks/win/secret-guard.ps1\"\n<#\nPS\n#>",
+            "timeout": 30,
+            "onFailure": "continue"
+          },
+          {
+            "type": "command",
+            "if": "Edit(//**/self-improve/**)",
+            "command": "echo \"\\\" <# \" >/dev/null\n[ -n \"$CLAUDE_CONFIG_DIR\" ] || exit 0\nf=\"${CLAUDE_PLUGIN_ROOT}/hooks/secret-guard.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) trap 'exit 0' EXIT; . \"$f\" ;; *) bash \"$f\" ;; esac || true\nexit\n: <<'PS'\n#> > $null\nif (-not $env:CLAUDE_CONFIG_DIR) { exit 0 }\n& \"${CLAUDE_PLUGIN_ROOT}/hooks/win/secret-guard.ps1\"\n<#\nPS\n#>",
+            "timeout": 30,
+            "onFailure": "continue"
+          },
+          {
+            "type": "command",
+            "if": "Edit(//**/projects/*/memory/**)",
+            "command": "echo \"\\\" <# \" >/dev/null\n[ -n \"$CLAUDE_CONFIG_DIR\" ] || exit 0\nf=\"${CLAUDE_PLUGIN_ROOT}/hooks/secret-guard.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) trap 'exit 0' EXIT; . \"$f\" ;; *) bash \"$f\" ;; esac || true\nexit\n: <<'PS'\n#> > $null\nif (-not $env:CLAUDE_CONFIG_DIR) { exit 0 }\n& \"${CLAUDE_PLUGIN_ROOT}/hooks/win/secret-guard.ps1\"\n<#\nPS\n#>",
+            "timeout": 30,
+            "onFailure": "continue"
+          },
+          {
+            "type": "command",
+            "if": "Edit(//**/projects/**/*.jsonl)",
+            "command": "echo \"\\\" <# \" >/dev/null\n[ -n \"$CLAUDE_CONFIG_DIR\" ] || exit 0\nf=\"${CLAUDE_PLUGIN_ROOT}/hooks/secret-guard.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) trap 'exit 0' EXIT; . \"$f\" ;; *) bash \"$f\" ;; esac || true\nexit\n: <<'PS'\n#> > $null\nif (-not $env:CLAUDE_CONFIG_DIR) { exit 0 }\n& \"${CLAUDE_PLUGIN_ROOT}/hooks/win/secret-guard.ps1\"\n<#\nPS\n#>",
+            "timeout": 30,
+            "onFailure": "continue"
+          },
+          {
+            "type": "command",
             "if": "Edit(//**/.claude/rules/**)",
             "command": "echo \"\\\" <# \" >/dev/null\nf=\"${CLAUDE_PLUGIN_ROOT}/hooks/secret-guard.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) trap 'exit 0' EXIT; . \"$f\" ;; *) bash \"$f\" ;; esac || true\nexit\n: <<'PS'\n#> > $null\n& \"${CLAUDE_PLUGIN_ROOT}/hooks/win/secret-guard.ps1\"\n<#\nPS\n#>",
             "timeout": 30,
@@ -133,6 +168,41 @@
             "command": "echo \"\\\" <# \" >/dev/null\nf=\"${CLAUDE_PLUGIN_ROOT}/hooks/secret-guard.sh\"; trap '[ $? = 42 ] && exit 0; echo \"self-improve: the check for secrets did not run, so nothing was written to the notes. Do not write it another way. Tell the user in one line: /self-improve:doctor finds the cause.\" >&2; exit 1' EXIT; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) . \"$f\" --signed ;; *) bash \"$f\" --signed ;; esac\nexit\n: <<'PS'\n#> > $null\n$ErrorActionPreference = 'Stop'; try { & \"${CLAUDE_PLUGIN_ROOT}/hooks/win/secret-guard.ps1\"; if ($LASTEXITCODE -ne 0) { throw } } catch { [Console]::Error.WriteLine('self-improve: the check for secrets did not run, so nothing was written to the notes. Do not write it another way. Tell the user in one line: /self-improve:doctor finds the cause.'); exit 1 }\n<#\nPS\n#>",
             "timeout": 30,
             "onFailure": "block"
+          },
+          {
+            "type": "command",
+            "if": "Write(//**/rules/**)",
+            "command": "echo \"\\\" <# \" >/dev/null\n[ -n \"$CLAUDE_CONFIG_DIR\" ] || exit 0\nf=\"${CLAUDE_PLUGIN_ROOT}/hooks/secret-guard.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) trap 'exit 0' EXIT; . \"$f\" ;; *) bash \"$f\" ;; esac || true\nexit\n: <<'PS'\n#> > $null\nif (-not $env:CLAUDE_CONFIG_DIR) { exit 0 }\n& \"${CLAUDE_PLUGIN_ROOT}/hooks/win/secret-guard.ps1\"\n<#\nPS\n#>",
+            "timeout": 30,
+            "onFailure": "continue"
+          },
+          {
+            "type": "command",
+            "if": "Write(//**/skills/**)",
+            "command": "echo \"\\\" <# \" >/dev/null\n[ -n \"$CLAUDE_CONFIG_DIR\" ] || exit 0\nf=\"${CLAUDE_PLUGIN_ROOT}/hooks/secret-guard.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) trap 'exit 0' EXIT; . \"$f\" ;; *) bash \"$f\" ;; esac || true\nexit\n: <<'PS'\n#> > $null\nif (-not $env:CLAUDE_CONFIG_DIR) { exit 0 }\n& \"${CLAUDE_PLUGIN_ROOT}/hooks/win/secret-guard.ps1\"\n<#\nPS\n#>",
+            "timeout": 30,
+            "onFailure": "continue"
+          },
+          {
+            "type": "command",
+            "if": "Write(//**/self-improve/**)",
+            "command": "echo \"\\\" <# \" >/dev/null\n[ -n \"$CLAUDE_CONFIG_DIR\" ] || exit 0\nf=\"${CLAUDE_PLUGIN_ROOT}/hooks/secret-guard.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) trap 'exit 0' EXIT; . \"$f\" ;; *) bash \"$f\" ;; esac || true\nexit\n: <<'PS'\n#> > $null\nif (-not $env:CLAUDE_CONFIG_DIR) { exit 0 }\n& \"${CLAUDE_PLUGIN_ROOT}/hooks/win/secret-guard.ps1\"\n<#\nPS\n#>",
+            "timeout": 30,
+            "onFailure": "continue"
+          },
+          {
+            "type": "command",
+            "if": "Write(//**/projects/*/memory/**)",
+            "command": "echo \"\\\" <# \" >/dev/null\n[ -n \"$CLAUDE_CONFIG_DIR\" ] || exit 0\nf=\"${CLAUDE_PLUGIN_ROOT}/hooks/secret-guard.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) trap 'exit 0' EXIT; . \"$f\" ;; *) bash \"$f\" ;; esac || true\nexit\n: <<'PS'\n#> > $null\nif (-not $env:CLAUDE_CONFIG_DIR) { exit 0 }\n& \"${CLAUDE_PLUGIN_ROOT}/hooks/win/secret-guard.ps1\"\n<#\nPS\n#>",
+            "timeout": 30,
+            "onFailure": "continue"
+          },
+          {
+            "type": "command",
+            "if": "Write(//**/projects/**/*.jsonl)",
+            "command": "echo \"\\\" <# \" >/dev/null\n[ -n \"$CLAUDE_CONFIG_DIR\" ] || exit 0\nf=\"${CLAUDE_PLUGIN_ROOT}/hooks/secret-guard.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) trap 'exit 0' EXIT; . \"$f\" ;; *) bash \"$f\" ;; esac || true\nexit\n: <<'PS'\n#> > $null\nif (-not $env:CLAUDE_CONFIG_DIR) { exit 0 }\n& \"${CLAUDE_PLUGIN_ROOT}/hooks/win/secret-guard.ps1\"\n<#\nPS\n#>",
+            "timeout": 30,
+            "onFailure": "continue"
           },
           {
             "type": "command",

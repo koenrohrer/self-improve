@@ -1164,13 +1164,14 @@ body = {m[1]: (k, m[0]) for k, s in bare.items() for m in re.finditer(r"^([a-z_0
 ok("parts: every function is in one of them only", len(body) == sum(len(re.findall(r"^[a-z_0-9]+\(\) \{", s, re.M)) for s in bare.values()))
 def uses(t): return {f for f in body if re.search(r"(^|[;&|({!]|\bthen|\bdo|\belse|\bif|\bwhile|\buntil)[ \t]*" + f + r"(?=[\s;)&|]|$)", t, re.M)}
 listed = {c: set(m[2].split()) for m in re.finditer(r"^  (\S+)\)\s+load (.*?) ;;", src["si"], re.M) for c in m[1].split("|")}; starts = {m[1]: m[2] for m in re.finditer(r"^  (\S+)\)\s+(?:shift; )?(mode_\w+|self_test|speed_test)\b", src["si"], re.M)}
+ALWAYS = {"si", "config-dir"}; ok("parts: si.sh reads config-dir itself, whenever CLAUDE_CONFIG_DIR is set", re.search(r'^\[ -z "\$\{CLAUDE_CONFIG_DIR:-\}" \] \|\| \. "\$LIB/config-dir\.sh"$', src["si"], re.M))
 for c, f in starts.items():
     seen_, todo = set(), [f]
     while todo:
         x = todo.pop()
         if x not in seen_: seen_.add(x); todo += uses(body[x][1])
     need = {body[x][0] for x in seen_} | {k for n, k in const.items() if any(re.search(r"\$\{?[#!]?" + n + r"\b", body[x][1]) for x in seen_)}
-    ok(f"parts: '{c}' loads every part it can reach", need - {"si"} <= listed.get(c, set()), f"missing {sorted(need - {'si'} - listed.get(c, set()))}")
+    ok(f"parts: '{c}' loads every part it can reach", need - ALWAYS <= listed.get(c, set()), f"missing {sorted(need - ALWAYS - listed.get(c, set()))}")
 gone = Box(); half = gone.root / "half"; shutil.copytree(PLUGIN, half); (half / "hooks/lib/prompt.sh").unlink()
 for name, sh, extra in SHELLS:
     rc, out, err = run_cmd_in(sh, hook_cmd("UserPromptSubmit"), json.dumps({"session_id": "s", "cwd": str(gone.proj), "prompt": "hello"}), gone.home, {**extra, "CLAUDE_PLUGIN_ROOT": str(half)})
@@ -1537,15 +1538,15 @@ for name, files, home, first in (("AGENTS.md", {"AGENTS.md": "- x\n"}, (), "@AGE
     ok(f"note repo: {name}: the new file starts as it has to", x.startswith(first) and ("loads it as before" in out) == first.startswith("@") and "Saved: one -> CLAUDE.local.md" in out, out + x)
     rc, out, err = note(b, "repo", "two"); ok(f"note repo: {name}: the second note adds nothing but itself", (b.proj / "CLAUDE.local.md").read_text() == x + x[x.index("- one"):].replace("- one", "- two") and "AGENTS.md" not in out, out)
 b = repo_box({"AGENTS.md": "- x\n"}); note(b, "repo", "one"); b.run("undo"); x = (b.proj / "CLAUDE.local.md").read_text(); ok("note repo: after an undo AGENTS.md is still loaded", x.strip() == "@AGENTS.md", x)
-b = repo_box({}); (b.proj.parent / "AGENTS.md").write_text("- up\n"); rc, out, err = note(b, "repo", "one"); ok("note repo: an AGENTS.md further up is named, with the setting that brings it back", "/AGENTS.md here" in out and "claude-md-and-agents-md" in out and (b.proj / "CLAUDE.local.md").read_text().startswith("- one"), out)
+b = repo_box({}); (b.proj.parent / "AGENTS.md").write_text("- up\n"); rc, out, err = note(b, "repo", "one"); ok("note repo: an AGENTS.md further up is named, with the setting that brings it back", "/AGENTS.md here" in out and "claude-md-and-agents-md" in out and "all of the user's repos" in out and (b.proj / "CLAUDE.local.md").read_text().startswith("- one"), out)
 for z in (None, "- z\n"):      # a session in a worktree inside the repo passes over the main folder's CLAUDE.md
     kw = tree_box(**{"AGENTS.md": "- x\n"}); (kw.main / "CLAUDE.md").write_text("- y\n"); z and (kw.proj / "CLAUDE.md").write_text(z); rc, out, err = note(kw, "repo", "one"); ok(f"worktree: beside a main folder with a CLAUDE.md, {'one' if z else 'none'} in the worktree: AGENTS.md {'needs no line' if z else 'gets its line'}", local(kw.proj).startswith("- one" if z else "@AGENTS.md\n\n- one") and not err, out + err + local(kw.proj))
 T = ".claude/worktrees/x/"      # an AGENTS.md that only a session in a subfolder or in a worktree loses is named (experiment 355)
 for name, files, far in (("in a subfolder", {"p/AGENTS.md": "- x\n"}, "/p/AGENTS.md in a"), ("in .claude of one, and a second", {"p/.claude/AGENTS.md": "- x\n", "q/AGENTS.md": "- x\n"}, "/p/.claude/AGENTS.md (and 1 more) in a"), ("in a worktree whose branch has no CLAUDE.md", {"CLAUDE.md": "- y\n", "AGENTS.md": "- x\n", T + "AGENTS.md": "- x\n"}, T + "AGENTS.md in a"),
-                         ("beside a CLAUDE.md there", {"p/AGENTS.md": "- x\n", "p/CLAUDE.md": "- y\n"}, ""), ("under a CLAUDE.md", {"CLAUDE.md": "- y\n", "p/AGENTS.md": "- x\n"}, ""), ("in a worktree with a CLAUDE.md", {"CLAUDE.md": "- y\n", T + "AGENTS.md": "- x\n", T + "CLAUDE.md": "- y\n"}, "")):
+                         ("in a worktree in .worktrees", {"CLAUDE.md": "- y\n", ".worktrees/z/AGENTS.md": "- x\n"}, ".worktrees/z/AGENTS.md in a"), ("beside a CLAUDE.md there", {"p/AGENTS.md": "- x\n", "p/CLAUDE.md": "- y\n"}, ""), ("under a CLAUDE.md", {"CLAUDE.md": "- y\n", "p/AGENTS.md": "- x\n"}, ""), ("in a worktree with a CLAUDE.md", {"CLAUDE.md": "- y\n", T + "AGENTS.md": "- x\n", T + "CLAUDE.md": "- y\n"}, "")):
     b = repo_box(files)
-    for w in (T, ""): [git(b.proj / w, *a) for a in (("init", "-q"), ("add", "-A", "--", ".", ":!.claude/worktrees")) if (b.proj / w).is_dir()]
-    rc, out, err = note(b, "repo", "one"); ok(f"note repo: an AGENTS.md {name} is {'named' if far else 'not named'}", (far + " session started there. In /config" in out if far else "AGENTS.md" not in out) and not err, out + err)
+    for w in (T, ".worktrees/z", ""): [git(b.proj / w, *a) for a in (("init", "-q"), ("add", "-A", "--", ".", ":!.claude/worktrees", ":!.worktrees")) if (b.proj / w).is_dir()]
+    rc, out, err = note(b, "repo", "one"); ok(f"note repo: an AGENTS.md {name} is {'named' if far else 'not named'}", (far + " session started there. In /config" in out and "all of the user's repos" in out if far else "AGENTS.md" not in out) and not err, out + err)
     rc, out, err = note(b, "repo", "two"); ok(f"note repo: an AGENTS.md {name}: the second note says nothing of it", "AGENTS.md" not in out, out)
 # ---- two layers of notes (0.2.40)
 def fill(box, topic, n=8, text="must follow the platform standard for alerting zones and owners"):

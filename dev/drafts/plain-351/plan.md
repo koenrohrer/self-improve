@@ -80,32 +80,3 @@ Each ran once, with seed 9514, after the plan was on `main`; none was stopped or
 ## Not tested
 
 A real session, a real Copilot chat, Windows 10 and 11, texts in other languages than English.
-
-## Result
-
-**Failed, on condition 2 alone. It does not go out.** One of the 110 new harmless sentences is refused in every run and every shell: "login banner / Easter2026 campaign ends on Monday". Eight of nine conditions hold. Counted once on 2026-12-26, v `6c833b64`, on commit `fe79cdcd` ([run](https://github.com/koenrohrer/self-improve/actions/runs/51919907970), 11 jobs, all through; the counts of the two halves and three systems are added up):
-
-```
-condition 1: yes, stopped, r and v, of: changed 0 and 1585 of 1595, reads 0 and 1555 of 1630, square 0 and 1275 of 1275, first 0 and 1485 of 1630, login 0 and 1615 of 1615, nextline 0 and 1465 of 1615
-condition 2: NO, harmless, refused by v and not by r: harmless 15 of 1650, kept 0 of 31095, repo 0 of 26115; 15 wrong, in each of the 15 runs the same sentence
-condition 3: yes, checksums refused, r 480 and v 0 of 480; values with another remark stopped by v 270 of 270
-condition 4: yes, stopped by r and not by v: 0 of 13225 that r stops
-condition 5: yes, v less r, at most: a note 0.64 ms, a note with the word 1.71 ms, 30 KB of lines with the words 209.31 ms, 200 KB of documents, 1 51.52 ms, 200 KB of documents, 2 61.31 ms, 200 KB of documents, 3 223.53 ms, 200 KB of documents, 4 -15.76 ms
-condition 6: yes, CredData, [caught, false alarms, of, of]: held r [2628, 608, 5398, 19716], held v [2628, 608, 5398, 19716], tune r [8415, 322, 9887, 25997], tune v [8415, 322, 9887, 25997]; false alarms of v alone: none
-   told, not judged: a word and a year in square brackets, stopped 120 of 330
-condition 7, the 200 KB on a quiet Mac, and condition 8, the jobs of the checks: see the plan
-FAILED: 2
-```
-
-- **Condition 1:** 8,980 of 9,360 passwords stopped, 96%, and 0 with r. The lowest way is the name on one line and the password on the next, 1,465 of 1,615, 91%. What passed, in bash: "the password line reads X", "X is the vpn password after all", "X is the correct password again", two titles ("password till 2", "Pasword and passphrase stuff, the password for the vault"), and a few values of "... keypad password got changed to X?" with the question mark right behind.
-- **Condition 7,** on a quiet Mac with bash 3.2, seed 9514, once, load 1.04 and 1.28 at the start of the two scripts: holds. All 16 texts of 200 KB allowed, the slowest 1,129 ms, the middle one 769; notes 7.2 to 12.2 ms.
-- **Condition 8:** holds. All 61 jobs of the checks are green on the commit of the count ([run](https://github.com/koenrohrer/self-improve/actions/runs/51919907911)).
-- **Condition 9,** same Mac and seed, once, nothing stopped or repeated: holds. 0.2.138, r, v and 0.2.138 again: the slowest text 1,150, 1,144, 1,125 and 1,153 ms, the middle one 915, 859, 767 and 914. So v is 2.2% and 16.2% faster than 0.2.138 (noise 0.3% and 0.1%), and 1.7% and 10.7% faster than r.
-- **Told, not judged:** of the passwords made of a word and a year in square brackets 120 of 330 are stopped, those with a "!" behind the year.
-
-**Judged a second time** on 2026-12-26 by the session that joins, with `main`'s `judge.py` on the logs of the run: the same numbers, the same one failure. The counted commit has the plan's files from `main`, the plugin of 6c833b64 and the sealed sentences with the checksum in the plan. Both runs went through at the first attempt, and there was one count. On the owner's Mac the sentence is refused by v and allowed by r as well.
-
-**What we learned**
-
-- The sentence is a word and a year behind "login <word> /". In square brackets a word and a year was let through on purpose, because it looks like a source or an event; behind "login ... /" the same thing was forgotten. No other harmless text was refused, of 110 new ones, 2,073 kept ones and 1,741 lines of this repo.
-- The faster look at each line (part 4 of the change) has nothing to do with the failure. By itself it was not counted.

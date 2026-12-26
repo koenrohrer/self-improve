@@ -1,0 +1,41 @@
+--- x/dev/drafts/front-matter/probe.py
++++ x/dev/drafts/front-matter/probe.py
+@@ -13,7 +13,7 @@
+ PIECES = ["---", "---", "---", "---", "--- ", " ---", "----", "", "", "  ", "a: b", "a: b ---", "a---b", "words", "<!-- x -->", "<!-- x -->", "<!-- a", "b -->", "- a line", "# A title", "<!-- x --> y"]; rnd = random.Random(f"forms {SEED}"); DRAWN = 40
+ for i in range(DRAWN): nl = rnd.choice(["\n", "\n", "\r\n"]); n = rnd.randint(1, 6); FORMS[f"drawn {i}"] = nl.join(([rnd.choice(["---", "--- "])] if rnd.random() < .6 else []) + [rnd.choice(PIECES) for _ in range(n)]) + rnd.choice([nl, nl, ""])
+ OLD = list(KINDS); FM = "---\nowner: team\n---\n"
+-FRONT = {"front matter, .claude/CLAUDE.md": ({D: 1, ".claude/CLAUDE.md": FM, A: 1}, {}, {}, None), "front matter in CLAUDE.md": ({C: FM, A: 1, D: 1}, {}, {}, None), "front matter in the notes file": ({A: 1}, {"CLAUDE.local.md": FM}, {}, None)}
++FRONT = {"front matter, .claude/CLAUDE.md": ({D: 1, ".claude/CLAUDE.md": FM, A: 1}, {}, {}, None), "front matter in CLAUDE.md": ({C: FM, A: 1, D: 1}, {}, {}, None), "front matter in the notes file": ({A: 1}, {"CLAUDE.local.md": FM}, {}, None), "old home CLAUDE.md": ({A: 1}, {}, {"../.claude/CLAUDE.md": 1}, None), "conf CLAUDE.md": ({A: 1}, {}, {"../conf/CLAUDE.md": 1}, None)}
+ KINDS = {**KINDS, **FRONT, **{f"form: {k}": ({C: "", A: 1}, {}, {}, None) for k in FORMS}}; WATCH = ("AGENTS.md, notes",)
+ def form(job):      # the first note of a repo, taught in the main folder: what is loaded before and after it?
+     k, arm, shell = job; w = World("-".join((shell, arm, "form", str(list(FORMS).index(k)))).replace(" ", ""), f"form: {k}", arm, shell); (w.main / C).write_bytes(FORMS[k].encode()); before = w.session(".")[0]; said = w.note("NOTE-MARK the deploy goes out on Monday", "."); after = w.session(".")
+@@ -31,4 +31,9 @@
+     cut = lambda r: (r["in"], r["file"], "goes when the worktree" in r["said"], "loads it as before" in r["said"], r["later"], r["before"], r["after"])
+     bad = [k for k in OLD if cut(G(k, "b")) != cut(G(k, "v"))]; hold(f"{s}: 5. in the 20 kinds of 344, with a note from a worktree, all is as with b", not bad, bad)
+     bad = [(k, p) for k in FRONT for p in PLACES(k) if not G(k, "v")["before"][p.replace(Y, X)] <= G(k, "v")["after"][p][0]] + [k for k in FRONT if not G(k, "v")["after"][X][1]]; seen = [k for k in FRONT if any(not G(k, "b")["before"][p.replace(Y, X)] <= G(k, "b")["after"][p][0] for p in PLACES(k))]; hold(f"{s}: 6. a note from a worktree leaves the rules loaded beside front matter in each of three places", not bad, (bad, "with b lost in", seen))
++
++for s in SHELLS:
++    for k in ("AGENTS.md", "old home CLAUDE.md", "conf CLAUDE.md"):
++        g = got[k, "v", s]; print("SEE", s, k, "before", {p: sorted(x) for p, x in g["before"].items()}, "after", {p: (sorted(x[0]), x[1]) for p, x in g["after"].items()}, "file", g["file"], "|", g["said"][:300])
++        f = (lambda w: (w.session(".")[0], w.note("NOTE-MARK first in main", "."), (w.main / "CLAUDE.local.md").read_text(), w.session("."), [str(q.relative_to(w.h)) for q in (w.h / ".claude").rglob("*") if q.is_file()]))(World(f"see-{s}-{k}".replace(" ", ""), k, "v", s)); print("SEE first note in the main folder", s, k, f)
+ shutil.rmtree(top, ignore_errors=True); print("passed" if not wrong else f"NOT PASSED: {wrong}"); sys.exit(bool(wrong))
+--- x/dev/drafts/worktree-agents/probe.py
++++ x/dev/drafts/worktree-agents/probe.py
+@@ -42,7 +42,7 @@
+ PLACES = lambda kind: (X, ".", Y, *((f"{X}/{S}", S, f"{Y}/{S}") if "subfolder" in kind else ()))      # where sessions start; a new worktree has no "before" of its own
+ class World:
+     def __init__(self, name, kind, arm, shell):
+-        tracked, main, above, setting = KINDS[kind]; self.arm = arm; self.shell = shell; self.name = name; self.marks = []; self.t = top / name; self.h = self.t / "home"; self.c = self.h / ".claude"; self.main = self.h / "work/repo"; self.n = 0
++        tracked, main, above, setting = KINDS[kind]; self.arm = arm; self.shell = shell; self.name = name; self.marks = []; self.t = top / name; self.h = self.t / "home"; self.c = self.h / "conf"; self.main = self.h / "work/repo"; self.n = 0
+         for d in (self.c / "rules", self.c / "self-improve", self.main): d.mkdir(parents=True)
+         self.mode("auto"); self.git("init", "-q")
+         if setting: (self.c / "settings.json").write_text(json.dumps({"pluginConfigs": {"cc-plugin-agents-md@builtin": {"options": {"instructionFiles": setting}}}}))
+@@ -52,7 +52,7 @@
+         for f, x in main.items(): self.rule(self.main / f, f"main-{f}") if x == 1 else (self.main / f).write_text(x)
+     def rule(self, f, name): m = "RULE-" + name.replace("/", "-").replace(".", "-") + "-END"; self.marks.append(m); f.parent.mkdir(parents=True, exist_ok=True); f.write_text(f"The team's rule is {m}.\n")
+     def mode(self, m): (self.c / "self-improve/settings.md").write_bytes(f"mode: {m}\nsecret_guard: on\n".encode())
+-    def env(self): return {**{k: v for k, v in os.environ.items() if not k.startswith(("CLAUDE", "ANTHROPIC", "GITHUB_", "RUNNER_", "ACTIONS_")) and k.upper() not in ("HOME", "PSMODULEPATH")}, "HOME": self.h.as_posix(), "USERPROFILE": str(self.h), "SELF_IMPROVE_TODAY": "2026-12-08"}
++    def env(self): return {**{k: v for k, v in os.environ.items() if not k.startswith(("CLAUDE", "ANTHROPIC", "GITHUB_", "RUNNER_", "ACTIONS_")) and k.upper() not in ("HOME", "PSMODULEPATH")}, "HOME": self.h.as_posix(), "USERPROFILE": str(self.h), "SELF_IMPROVE_TODAY": "2026-12-08", "CLAUDE_CONFIG_DIR": (self.h / "conf").as_posix()}
+     def git(self, *a): return subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@example.com", *a], cwd=self.main, env=self.env(), capture_output=True, check=True, text=True).stdout
+     def session(self, at):      # -> the rules, and whether the note, that a new session there is given
+         self.n += 1; k = f"{self.name}-{self.n}"; HEARD[k] = ""; e = {**self.env(), "ANTHROPIC_BASE_URL": f"http://127.0.0.1:{srv.server_port}", "ANTHROPIC_API_KEY": "not-a-key", "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1", "DISABLE_AUTOUPDATER": "1"}

@@ -1,13 +1,14 @@
 # Draft of the changelog for 0.2.139, and what else the release changes
 
-Written on 2026-12-26. 326, 341 and 344 have passed; row 107 is a small repair without a count. `<350>` marks what waits for that experiment: if it does not pass, there is no release yet. 345 and 348 get a section of their own if they have passed by then.
+Written on 2026-12-26. 326, 341, 344, 345 and 354 have passed; row 107 is a small repair without a count, and so is the one between 344 and 345. `<350>` marks what waits for that experiment: if it does not pass, there is no release yet. 348 and 357 get a section of their own if they have passed by then.
 
 ## 0.2.139
 <350: the opening line. It closes a gap in the sandbox of 0.2.138, so it comes first.>
 
 - <350: one line.>
+- With `CLAUDE_CONFIG_DIR` set, notes, skills and the secret guard work in the folder Claude Code really uses.
 - A repo note you teach in a worktree is kept in the main folder, when that has notes already.
-- An `AGENTS.md` stays loaded beside an empty `CLAUDE.md` when the first repo note is saved.
+- An `AGENTS.md` stays loaded beside an empty `CLAUDE.md`, or one with only front matter, when the first repo note is saved.
 - The search on the notes page shows the nearest notes when none has all of your words.
 - The check for secrets takes about half the time on long text full of quotes.
 - The plugin's log no longer says that a new skill was tried when it was not.
@@ -15,11 +16,21 @@ Written on 2026-12-26. 326, 341 and 344 have passed; row 107 is a small repair w
 ### <350>
 <Its text: what a trial could change from inside the sandbox, what holds it now, how to see whether something was changed, the evidence, what is not covered.>
 
+### With `CLAUDE_CONFIG_DIR` set, the plugin works in that folder
+- **Whom it concerns.** Only those who set this variable, which gives Claude Code another folder than `~/.claude`.
+- **What was wrong.** The plugin saved in `~/.claude` all the same. You read "Saved:", and the note never came back. The secret guard did not watch the real folder, so a key could be written there. Since 0.2.132 the note command in ask mode could also remove a line after your no.
+- **Now** notes, skills, settings and the guard use the folder the variable names. Your settings are copied there once. Notes that an older version left in `~/.claude` stay there: the plugin asks whether to copy them, at most once a week until you answer, and copies nothing without your yes. On Windows without Git Bash it asks once.
+- **What to do** if you had the variable set: look for keys in that folder yourself. The plugin does not search it for old ones.
+- **The evidence.** Experiment 345, the second attempt, after 329: 100 of 100 script checks on Linux and macOS, 86 of 86 on Windows with Git Bash and 76 of 76 in each PowerShell; without the change 71 of the 100 fail. The real Claude Code 2.1.358, with a stand-in for the model, loaded the notes and skills in 24 of 24 runs on Linux and macOS. Without the variable nothing is slower.
+- **A repair without a count of its own.** When this was joined with the change for `AGENTS.md` below, a `CLAUDE.md` in `~/.claude` made the first repo note end the loading of the team's `AGENTS.md`. It was repaired before the release. Script checks hold it in bash and PowerShell; in the real Claude Code it was tried on Linux only.
+- **Not tested:** a real Claude Code on Windows with the variable set.
+
 ### Repo notes from a worktree, and an empty `CLAUDE.md`
 - **What was wrong.** A repo note taught in a worktree such as `.claude/worktrees/x` lay in a file that git ignores, and went away with the worktree. From there ask mode also let a shell command delete the main folder's repo notes. And in a repo with an `AGENTS.md` and an empty `CLAUDE.md`, the first repo note made Claude Code stop loading `AGENTS.md`, without a word.
-- **Now** such a note goes into the main folder's `CLAUDE.local.md`, when that file has text in it. Ask mode refuses the command from the worktree too. A `CLAUDE.md` with only blanks and comments counts as none, so `AGENTS.md` stays loaded.
+- **Now** such a note goes into the main folder's `CLAUDE.local.md`, when that file has text in it. Ask mode refuses the command from the worktree too. A `CLAUDE.md` with only blanks, comments and front matter (the lines from `---` to `---` at its top) counts as none, so `AGENTS.md` stays loaded.
 - **What stays.** The first repo note of a repo still goes with its worktree, and the reply says so: a new file in the main folder would end the loading of `AGENTS.md` elsewhere in the repo. So does a note in a worktree beside the repo. A `CLAUDE.local.md` made before this version is not changed.
 - **The evidence.** Experiment 344, by script on Windows with and without Git Bash, macOS and Linux: no line was lost in 330 random series, and rules and notes were loaded as they should be in the real Claude Code 2.1.358 with a stand-in for the model. A sync takes as long as before (at most 1.02 times). It is the second attempt: the first (332) failed on that time, which was measured unevenly.
+- **Front matter** is experiment 354: beside 69 forms of a `CLAUDE.md`, the team's `AGENTS.md` was lost in 20 after the first note before, and in none now, on the same systems. Still wrong in two rare forms: a no-break space in such a file, and in PowerShell a byte order mark before a comment.
 - **Not tested:** an interactive session, whether Claude Code really removes a clean worktree at the end, and a user's own Windows computer.
 
 ### The search on the notes page shows the nearest notes
@@ -39,13 +50,13 @@ Written on 2026-12-26. 326, 341 and 344 have passed; row 107 is a small repair w
 - **Now** the log says "not tried" and why. The same holds when no copy could be made. Old lines in the log stay as they are.
 - **The evidence.** A repair without an experiment of its own. Two script checks in bash and four in PowerShell fail without it. The scripted test week with 0.2.138 found the fault (experiment 343).
 
-Script checks: <1571 with 344, on GitHub's Ubuntu in run 51910874832; count again with 350>.
+Script checks: <1579 with 344, 345 and 354, on GitHub's Ubuntu in run 51925543708; count again with 350>.
 
 ## What else the release commit changes
 
-- **Done on this branch already:** `docs/limits.md` for 341 and 344 (it says 0.2.139), rows 74, 88, 94, 103, 105 and 107 of `dev/IMPROVEMENTS.md` as "waits for the version after 0.2.138", which become done with 0.2.139.
-- **Under `plugin/`, in no counted patch,** to be named in the release: the words on the nearest notes in `skills/notes-page/SKILL.md`, the comment on subagents in `hooks/lib/rules.sh`, and row 107 in `hooks/lib/try.sh` and `hooks/win/try.ps1`.
-- **`evals/data/results.json`:** E326, E341, E344 (and 332, which failed) and `<350>`. Then `evals/build.py` and the README's pictures, where matplotlib and fonttools are there.
+- **Done on this branch already:** `docs/limits.md` for 341, 344, 345 and 354, `docs/reference.md` for 345, rows 74, 87, 88, 94, 103, 105 and 107 of `dev/IMPROVEMENTS.md` as "waits for the version after 0.2.138", which become done with 0.2.139.
+- **Under `plugin/`, in no counted patch,** to be named in the release: the words on the nearest notes in `skills/notes-page/SKILL.md`, the comment on subagents in `hooks/lib/rules.sh`, row 107 in `hooks/lib/try.sh` and `hooks/win/try.ps1`, and the repair between 344 and 345 in `hooks/lib/note.sh` and `hooks/win/si.ps1`.
+- **`evals/data/results.json`:** E326, E341, E344, E345, E354 (and 329 and 332, which failed) and `<350>`. Then `evals/build.py` and the README's pictures, where matplotlib and fonttools are there.
 - **`dev/SCOREBOARD.md`:** 341, first words 53 of 60, with the 43 and 10 of 60 beside it.
-- **`dev/HANDOFF.md`, `dev/ROADMAP.md`, `evals/analysis/README.md`:** the lines that say "the next version" about 326, 341 and 344.
-- **Drafts** of the released experiments, `slow-checks`, `notes-page-nearest`, `worktree-agents` and `worktree-second`, move to `evals/analysis/experiments/` with their records. 347 was not run and stays a draft.
+- **`dev/HANDOFF.md`, `dev/ROADMAP.md`, `evals/analysis/README.md`:** the lines that say "the next version" about 326, 341, 344, 345 and 354.
+- **Drafts** of the released experiments, `slow-checks`, `notes-page-nearest`, `worktree-agents`, `worktree-second`, `config-dir` and `front-matter`, move to `evals/analysis/experiments/` with their records. 347 was not run and stays a draft.

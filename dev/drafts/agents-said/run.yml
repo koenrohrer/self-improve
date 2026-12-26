@@ -1,8 +1,8 @@
-name: experiment 355      # the deciding run, once: this file goes to .github/workflows/ on that branch for one push. BASE: the join after 0.2.138; 354 is put on it
+name: experiment 355      # the deciding run, once: this file goes to .github/workflows/ on that branch for one push. BASE: the join after 0.2.138
 on:
   push:
     branches: ["koen/project-thread-9hm9ru"]
-env: {PYTHONUTF8: "1", BASE: "39bc209185c5a03ab670b6b0bd40cbcefe0d2b5a"}
+env: {PYTHONUTF8: "1", BASE: "bf2dbee744fec76486956c913624219c3c918cf5"}
 defaults: {run: {shell: bash}}
 jobs:
   app:      # the real Claude Code, with a stand-in for the model's server; nothing is logged in
@@ -16,11 +16,28 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with: {fetch-depth: 0}
-      - run: git diff --exit-code 331f4c77 HEAD -- dev/test_sync.py      # the one that prints the code of a crash
-      - run: |      # b is BASE with the change of 354, v is b with variant.patch and has to be what is on this branch
+      - run: git diff --exit-code "$BASE" HEAD -- dev/test_sync.py
+      - run: |      # b is BASE, v is b with variant.patch and has to be what is on this branch
           git config core.autocrlf false; git config core.eol lf
-          for d in b v; do mkdir $d; git archive "$BASE" plugin | tar -x -C $d; git show HEAD:dev/drafts/front-matter/variant.patch | (cd $d && patch -s -p1); done; mkdir here; git archive HEAD plugin | tar -x -C here
+          for d in b v; do mkdir $d; git archive "$BASE" plugin | tar -x -C $d; done; mkdir here; git archive HEAD plugin | tar -x -C here
           git show HEAD:dev/drafts/agents-said/variant.patch | (cd v && patch -s -p1); diff -r v/plugin here/plugin
       - run: npm install -g @anthropic-ai/claude-code@2.1.358 && claude --version
       - run: python3 dev/drafts/agents-said/probe.py b/plugin v/plugin
         env: {SEED: "${{ matrix.seed }}"}
+  moved:      # the join's own rules for the first repo note, with CLAUDE_CONFIG_DIR set and without: this change rewrites the code they are about
+    strategy:
+      fail-fast: false
+      matrix:
+        conf: [set, unset]
+        on: [{os: ubuntu-24.04, sh: bash}, {os: windows-2025, sh: "5.1"}, {os: windows-2025, sh: "7"}]
+    runs-on: ${{ matrix.on.os }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
+      - run: |      # o the released 0.2.138, w the join without its repair, v this branch
+          git config core.autocrlf false; git config core.eol lf
+          for x in o:881a7759 w:500d8262 v:HEAD; do mkdir "${x%%:*}"; git archive "${x#*:}" plugin | tar -x -C "${x%%:*}"; done
+      - run: npm install -g @anthropic-ai/claude-code@2.1.358 && claude --version
+      - run: python3 dev/drafts/join-139/probe.py o/plugin w/plugin v/plugin
+        env: {SEED: "35503", CONF: "${{ matrix.conf }}", SHELL_ONLY: "${{ matrix.on.sh }}"}
