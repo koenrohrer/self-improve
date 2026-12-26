@@ -12,7 +12,7 @@ does it; what comes after it counts as before. Without a second `---` the file c
 
 - In the real Claude Code 2.1.358 on Linux: 329 files, 29 written by hand and 300 drawn at random, 52 of them none for Claude Code. `has_text` and the pattern of `Has-Text`, run by Python, agree in all. A first draft that asked for a line with nothing but `---` was wrong in 3 of 40 drawn ones; the rule was then
   read off 22 more files.
-- Run 51917305340, commit e45f0c77, 14 of 14 jobs: `probe.py` with seed 35497 passed on Windows in all three shells, on macOS and on Ubuntu; b lost the `AGENTS.md` in 20 of 69 forms, v in none. The script checks named below passed.
+- Run 51917305340, commit e45f0c77, 14 of 14 jobs: `probe.py` with seed 35497 passed on Windows in all three shells, on macOS and on Ubuntu; b lost the `AGENTS.md` in 20 of 69 forms, v in none. `test_si.py` passed on macOS and in Git Bash, and `test_windows.py` whole in both PowerShells. The other script checks were not run with the change.
 - With the change taken out, exactly the new check fails in "alone" in both PowerShells, and one in bash on Linux.
 - Against `39bc2091` no script check is missing. Three lines are altered: the lists of repos for a first note got three cases each, and a count's name says 10 where it said 7.
 
@@ -21,7 +21,8 @@ does it; what comes after it counts as before. Without a second `---` the file c
 `run.yml` in this folder, once, on `koen/project-thread-9hm9ru`. b is the join, v is the join with `variant.patch`; the run first checks that v is what lies on the branch. Homes, repos, notes and keys are made up; nothing is logged in and no model takes part.
 
 - **app**, seeds 35401 and 35402, on Windows (Git Bash, PowerShell 5.1 and 7), macOS and Linux: `probe.py`. The first repo note beside 29 forms of a `CLAUDE.md` written by hand and 40 drawn with the seed; the 20 kinds of repo of 344, with a note from a worktree; and front matter in three places.
-- **Script checks:** `test_si.py` on macOS and in Git Bash, and `test_windows.py` "both", "alone" and "locks" in both PowerShells. The rest of the checks does not call the changed lines; they run on the join before a release.
+- **Script checks:** all of them, beside it, on the same commit: `.github/workflows/checks.yml`, copied to `checks-354.yml` for that push, with this branch in `push` and nothing else changed. A first form of this plan left out all but `test_si.py` and `test_windows.py`, because the others did not call the
+  changed lines. That was wrong: `test_import.py` does.
 
 ## What follows, fixed beforehand
 
@@ -33,9 +34,10 @@ It passes when all of these hold for every system, shell and seed. 1 to 6 are ju
 4. Where b loses nothing, b and v write the same bytes.
 5. In the 20 kinds of 344 all is as with b: where the note is, what is loaded, and what the reply says.
 6. With front matter in `CLAUDE.md`, in `.claude/CLAUDE.md` or in the main folder's `CLAUDE.local.md`, a note from a worktree leaves the rules loaded and is loaded itself.
-7. Every script check passes.
+7. Every job of the script checks passes, except `docs`: that one compares the number of checks with the changelog, which is written when the change is joined. It is read, and may fail by that number only. A job that fails by a fault that row 104 or 105 describes, which is there without this change, is run again
+   once and then has to pass; the result names it.
 
-If one of them fails, the change is not released and the fault stays a named limit. It is judged once. A job that GitHub ends for a reason of its own is run again with the same seed; nothing else is repeated.
+If one of them fails, the change is not released and the fault stays a named limit. It is judged once. A job that GitHub ends for a reason of its own is run again with the same seed; nothing else is repeated but what 7 allows.
 
 ## Not tested, and what stays open
 
