@@ -86,6 +86,8 @@ r: 0.2.138 with `../notes-page-find/variant.patch` if it does not have it yet; b
 
 The numbers for questions elsewhere stand beside the result, whatever it is, and go into `docs/limits.md` with a release.
 
+This goes into `docs/limits.md` too: "When no note has all the words you typed, the page shows up to five that have some of them. One ordinary word such as `with` or `when` can be enough for that, so these notes may have nothing to do with what you look for."
+
 All hold: the change can go into a release after or together with 340's. One does not: it stays out, and 340's change is not touched by that. A second try would need notes that nobody has used, and I found no such set left in the repo; making one takes a model.
 
 ## How to run it
@@ -115,5 +117,6 @@ The limits were set after a trial. `test_page.py` 810 of 810 and `test_page_edit
 - The first two kinds rest on 60 requests by a model, each written to share a word with its note.
 - Quite different words: idea 1 finds next to nothing there.
 - Other languages than English, Safari and Firefox. On a phone the nearest note is often on the screen, but seldom all five.
+- **An ordinary word of four letters or more still makes notes near.** "walrus with" or "when saffron" shows the notes that have "with" or "when", as long as few notes have it. A review of this plan found that in about 40% of its tries, 21% with 6 notes and 49% with 120. Tried again by script on the practice notes, "walrus" beside each of 70 such words: 14 with 6 notes, 20 with 30, 33 with 120, 42 with 240. No condition looks at it: the common words of condition 4 are those that many of the notes have. A list of such words is not worth it here: 33 different ones did it with 120 notes, and 96 bytes are left for about seven.
 - **A short word alone does not lead to a note:** "api walrus" shows nothing, although a note may be about the API. The same for a word that many notes have.
 - One word that no note has: there is nothing near it, so nothing is shown.
