@@ -1,5 +1,5 @@
 diff --git a/dev/test_try.py b/dev/test_try.py
-index 8bcd9fd9..2ca48b42 100644
+index 8f4c3876..516a7d03 100644
 --- a/dev/test_try.py
 +++ b/dev/test_try.py
 @@ -44,6 +44,16 @@ class Box:

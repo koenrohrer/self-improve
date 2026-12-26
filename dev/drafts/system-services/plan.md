@@ -20,7 +20,7 @@ A compiled program got through as well, so a list of names cannot close it.
 
 ## Arms
 
-r: `dad63c24277de436c22826ba356fb09453201e8e`, the join after 0.2.138, with row 107. v: `64caeae3b9bbb30ee5a2a58053c0badcc53d80b5`, the same with the change (`variant.patch`: `plugin/hooks/lib/try.sh` and `dev/test_try.py`).
+r: `39bc209185c5a03ab670b6b0bd40cbcefe0d2b5a`, the join after 0.2.138, with row 107 and experiment 344. v: `9a93bfd8b7cf9c1fbe2f28a0744e2a391bb3c2f7`, the same with the change (`variant.patch`: `plugin/hooks/lib/try.sh` and `dev/test_try.py`).
 
 ## Cases
 
@@ -34,11 +34,11 @@ r: `dad63c24277de436c22826ba356fb09453201e8e`, the join after 0.2.138, with row 
 
 ## Trials
 
-Not counted, on GitHub's machines, each showing something that was then mended:
+Not counted, on GitHub's machines, each showing something that was then mended: They ran on an earlier join (r `dad63c24`; v `64caeae3` in 3 and 4). The two arms above have the same `try.sh` as those.
 
 1. Seed 1, an earlier version. Mac: r reached the system in 21 of 21 "reach" trials, v in 0. `mdls` was refused as broken, so its name and three like it went on the list. Linux: Docker and the user's services were reached by r and not by v. While sockets moved, 30 of 40 skills were left untried and one was refused, so a start that failed is now repeated.
 2. Stopped before its end, because the change went on.
-3. [Seed 2](https://github.com/koenrohrer/self-improve/actions/runs/51904452720), v as above. Mac: 21 of 21 with r, 0 with v; the 15 plain commands kept and left untried; ordinary work the same with both. Linux: 40 of 40 kept and tried while sockets moved. 20 of 20 broken skills caught on both, no good one refused. In the middle 0.02 s longer on the Mac and 0.09 s on Linux. Of the extra tools `loginctl`, `hostnamectl` and `timedatectl` are now left untried on Linux, and `mdls`, `simctl` and `security list-keychains` on the Mac; none is refused that was kept before.
+3. [Seed 2](https://github.com/koenrohrer/self-improve/actions/runs/51904452720), v `64caeae3`. Mac: 21 of 21 with r, 0 with v; the 15 plain commands kept and left untried; ordinary work the same with both. Linux: 40 of 40 kept and tried while sockets moved. 20 of 20 broken skills caught on both, no good one refused. In the middle 0.02 s longer on the Mac and 0.09 s on Linux. Of the extra tools `loginctl`, `hostnamectl` and `timedatectl` are now left untried on Linux, and `mdls`, `simctl` and `security list-keychains` on the Mac; none is refused that was kept before.
 4. [Seed 4](https://github.com/koenrohrer/self-improve/actions/runs/51905995432), Linux alone, the same v: r reached the six kinds in 18 of 18 trials, v in 0. Ordinary work the same with both, 40 of 40 kept and tried while sockets moved, 20 of 20 broken skills caught, no good one refused, 0.05 s longer.
 
 The four programs that listen on Linux tested nothing in trials 1 to 3: the plugin knows the word `socket` and left them untried, with r and with v. The probe now puts the word together from pieces. `judge.py` was tried with 12 planted faults and found each.

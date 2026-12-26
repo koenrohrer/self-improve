@@ -21,8 +21,8 @@
       - shell: bash
         run: |
           mkdir ../r ../v
-          git archive -o ../r.tar dad63c24277de436c22826ba356fb09453201e8e plugin
-          git archive -o ../v.tar 64caeae3b9bbb30ee5a2a58053c0badcc53d80b5 plugin
+          git archive -o ../r.tar 39bc209185c5a03ab670b6b0bd40cbcefe0d2b5a plugin
+          git archive -o ../v.tar 9a93bfd8b7cf9c1fbe2f28a0744e2a391bb3c2f7 plugin
           tar -xf ../r.tar -C ../r
           tar -xf ../v.tar -C ../v
           python3 -B dev/drafts/system-services/probe.py ../r/plugin ../v/plugin
