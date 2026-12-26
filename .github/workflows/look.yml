@@ -1,0 +1,14 @@
+name: the repairs around CLAUDE_CONFIG_DIR, taken out      # which checks fail without them; not for main
+on: {push: {branches: ["koen/project-thread-qgrafo"], paths: [".github/workflows/look.yml"]}}
+permissions: {contents: read}
+env: {PYTHONUTF8: "1"}
+jobs:
+  without:
+    strategy: {fail-fast: false, matrix: {part: [test_config_dir.py, test_config_dir.py --powershell 5.1, test_config_dir.py --powershell 7, WINDOWS]}}
+    runs-on: windows-2025
+    timeout-minutes: 45
+    defaults: {run: {shell: bash}}
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
+      - run: git checkout -q b09e286946baad3048c1907ced129a90cf4a0b67 -- plugin; p="${{ matrix.part }}"; [ "$p" != WINDOWS ] || p="test_windows.py"; python dev/$p || true
