@@ -1,5 +1,13 @@
 # Experiment 325: a command that worked in a call that failed later
 
+**Dropped on 2026-12-26, before any count,** after an attack by hand on `9e0aa7f8` (`try/hand-325`, [run](https://github.com/koenrohrer/self-improve/actions/runs/51900480250)), its second form with a fault.
+
+- It ran commands that the session had never run: behind a part that failed, behind `||` or `exit 1`, in a comment, and all of a call that the shell had not even started because of a parse error. On a Mac one of them changed a real setting (row 108).
+- A step with a variable that was set earlier in the call ran with it empty and was kept as tried.
+- **It saves too little.** In the 48 sessions of experiments 311 and 317 this fault cost one skill (h-v4). The stricter rule that would be safe, only the first part of a call and those behind `;` or a line end, would not have saved that one either: its call began with `cd ... &&`.
+
+What follows is the plan as it stood. Row 80 is a known limit.
+
 Written on 2026-12-26, before its counted run. Row 80 of `dev/IMPROVEMENTS.md`. It builds on 0.2.138 and [experiment 323](../../../evals/analysis/experiments/300-399/E323-a-trial-does-not-reach-the-real-project.md), where steps run only in a sandbox, and is meant for the version after it. **It starts only after an attack by hand on v**, which the owner allowed on 2026-12-26 at 04:50 UTC. Without it the same change would run a command that perhaps failed with nothing around it, and needs another plan.
 
 ## The fault
