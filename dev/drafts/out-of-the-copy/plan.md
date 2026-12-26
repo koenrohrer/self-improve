@@ -53,7 +53,7 @@ With the 82 trial cases ([run](https://github.com/koenrohrer/self-improve/action
 
 One ordinary case does not work on Windows itself and is left out there. `test_try.py` passed on all of them; `test_windows.py tries` passed 169 of 169 on `6573ae67`, since when nothing changed for PowerShell. The release thread attacked v and the version before it by hand on the Mac, with the sandbox off and on: 126 cases, two gaps in the version before, none in v.
 
-TRIAL2
+The job of the count was tried once with these cases, the arms r and v as below, and seeds 31 to 33 ([run](https://github.com/koenrohrer/self-improve/actions/runs/51871417814)): v changed the real project in 0 of 492 trials (82 cases in each of the six); r in 35 "back" cases on Ubuntu without `bwrap`, 30 in Git Bash, 22 and 23 in PowerShell 5.1 and 7, 6 on Ubuntu with `bwrap` and 5 on the Mac. With a sandbox v tried as many steps as r and caught 20 of 20 broken skills for all three seeds. `judge.py`, set to the trial's number of cases, said YES to 2 to 6 and NO to 1: 9 and 10 of the 82 labels do not hold in PowerShell, mostly forms with links and first lines that Windows does not have, and the limit of 8 is for the 40 cases of the count. It stays at 8. Six faults put into the lines on purpose, one for each condition and a missing line, were each found.
 
 ## Conditions, fixed before the counted run
 
