@@ -395,8 +395,9 @@ unwrap_round() { # unwrap_round TEXT: adds to OUT the same for a generated value
   local IFS=$'\n' near="" left=0 open=0; set -f; a=(${1//$'\n\n'/$'\n.\n'}); set +f      # a blank line stays one between two others
   shopt -s nocasematch
   for p in "${a[@]}"; do
-    if [[ $p =~ $NAMED ]]; then left=1; elif [ "$left" = 1 ]; then left=0
-    else [ "$open" = 0 ] || case $p in *[\(\)]*) open=0; case ${p%%\(*} in *\)*) near+=$')\n' ;; esac ;; esac; continue; fi      # the end of a bracket that opened in a line kept
+    case $p in *pass*|*pwd*|*secret*|*token*|*key*|*credential*|*auth*|*verifier*|*salt*|*nonce*|*seed*|pw*|pat*|*[!a-z]pw*|*[!a-z]pat*) left=1 ;;      # NAMED once more, without =~: a Mac needs 50 us to make that ready, for each line
+      *) if [ "$left" = 1 ]; then left=0
+         else [ "$open" = 0 ] || case $p in *[\(\)]*) open=0; case ${p%%\(*} in *\)*) near+=$')\n' ;; esac ;; esac; continue; fi ;; esac      # the end of a bracket that opened in a line kept
     near+=$p$'\n'; case $p in *[\(\)]*) case ${p##*\(} in *\)*) open=0 ;; *) open=1 ;; esac ;; esac
   done
   shopt -u nocasematch
