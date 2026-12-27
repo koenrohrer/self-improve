@@ -56,8 +56,20 @@ The checks that are about somebody without settings ("existing user without sett
 
 ## What follows, fixed beforehand
 
-It passes when every job passes. The probe and `session.py` fail by themselves when the variant misses one case, and when the released plugin does **not** show the fault in every case where it should. A job that fails and passes when it is run once more on the same commit counts as passed and is named.
-Then the repair is ready for a release, which the release thread makes, with the entry in `docs/limits.md` taken out. If it fails, it stays out and the entry stays. A fault of the test itself is named and repaired openly, with both readings.
+Whether the result of 367 may count is the owner's decision, and it is open while this is written. So both cases are counted in the same run, and each gets its own verdict:
+
+| | 370 alone | 370 with 367 |
+|---|---|---|
+| Used for a release when | 367 is not taken | 367 is taken, before 370 or together with it |
+| Jobs that decide | `probe (.., alone)`, `checks (.., alone)`, the `variant ../v/plugin` part of every `session`, `blind` | `probe (.., with-367)`, `checks (.., with-367)`, the `variant ../b/plugin` part of every `session`, `blind` |
+| New home, no notes of the plugin's | asks first, in all five shells | the same |
+| Notes kept, no settings, no log | asks first in bash; in PowerShell not counted, it stays as released | asks first in all five shells |
+| Settings or a log | nothing changes | nothing changes |
+
+The `released` part of every `session` and the released arm of every probe have to show the fault in both cases. This run says nothing about the other things 367 changes (the start of a session beside old notes, and Codex and Copilot after a removal): a pass here does not stand in for the count of 367. If 367 is not taken and the owner does not want homes with kept notes to be asked in bash either, 370 alone is not released as it is; the narrower form would be a new plan.
+
+A case passes when all its jobs and parts pass. The probe and `session.py` fail by themselves when the variant misses one case, and when the released plugin does **not** show the fault in every case where it should. A job that fails and passes when it is run once more on the same commit counts as passed and is named.
+Then the repair is ready for a release in that case, which the release thread makes, with the entry in `docs/limits.md` taken out. A case that fails stays out, and the entry stays; it does not pull the other case down. A fault of the test itself is named and repaired openly, with both readings.
 
 **The count does not start before plan, patches, probe and `session.py` are on `main`**, which is after the release of 0.2.139.
 
