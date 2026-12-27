@@ -289,7 +289,7 @@ html{scroll-behavior: auto;}
 <section><h2>Changing a note</h2>
 <p class="help" id="how">Open a note and copy a removal or change request. Paste it into Claude Code: the note is removed or reworded, and the change is logged.</p>
 <p class="help">Each file is plain text, so you can also edit it by hand.</p>
-<p class="help">This page keeps itself current: it is rebuilt after a turn that changed something, and an open tab reloads within a few seconds.</p></section>
+<p class="help">After a turn that changed something this page is rebuilt, and an open tab reloads within a few seconds. Not with page_refresh: off in the settings.</p></section>
 </div>
 <div class="f-side">
 <section class="hidden" id="onceblock"><h2>Seen once</h2><ul class="log" id="once"></ul>
@@ -325,15 +325,16 @@ build: str(d0.build), key: /^[A-Za-z0-9]{24}$/.test(str(d0.key)) ? d0.key : '', 
 var FACT = /^(.*)\s\((?:since\s+)?(\d{4})-(\d{2})(?:-\d{2})?\s*,\s*(told by user|found by Claude)\b(.*)\)\s*$/i;
 var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 var NOCHANGE = /\(not applied|\(unanswered|:\s*asked about\s|:\s*proposed\s|notes check[,:]? nothing/i;
+function idle(l) { return NOCHANGE.test(l.replace(/".*"/, '')); }
 var root = document.documentElement;
 
 function parseLine(line) {
 if (!/^-\s+\S/.test(line)) return null;
 var text = line.replace(/^-\s+/, '').replace(/\s+$/, ''), m = FACT.exec(text);
 if (!m) return { raw: text, text: text, month: '', kind: 'none', check: '' };
-var mm = parseInt(m[3], 10), c = /^\s*[,;]\s*check:\s*(.*)$/i.exec(m[5]);
-return { raw: text, text: m[1].trim(), month: mm >= 1 && mm <= 12 ? m[2] + '-' + m[3] : '', kind: /claude/i.test(m[4]) ? 'claude' : 'you',
-check: c ? c[1].trim().replace(/^`+|`+$/g, '') : '' };
+var mm = parseInt(m[3], 10), c = /^(.*?)[,;]\s*check:\s*(.*)$/i.exec(m[5]), rest = (c ? c[1] : m[5]).replace(/^[\s,;]+/, '');
+return { raw: text, text: m[1].trim() + (rest && ' (' + rest + ')'), month: mm >= 1 && mm <= 12 ? m[2] + '-' + m[3] : '', kind: /claude/i.test(m[4]) ? 'claude' : 'you',
+check: c ? c[2].trim().replace(/^`+|`+$/g, '') : '' };
 }
 function parseFile(f, where) {
 var facts = [];
@@ -396,7 +397,7 @@ made: new RegExp('\\b(?:(?:new|created)\\s+(?:(?:an?|the|new|personal)\\s+)*(?:s
 });
 log.forEach(function (l) {
 try {
-if (!l.trim() || /^\s*#/.test(l) || NOCHANGE.test(l)) return;
+if (!l.trim() || /^\s*#/.test(l) || idle(l)) return;
 var hits = res.filter(r => r.has.test(l));
 if (!hits.length) return;
 if (/skill/i.test(l)) {
@@ -489,15 +490,15 @@ var hasSkills = !!data.skills;
 var skills = hasSkills ? data.skills.map(parseSkill).filter(s => s) : [];
 markSkills(skills, data.log);
 
-var edits = [], saved_ = 0, refused = 0, painters = [], editor = null, leaving = false, changes = [], lines = {};
+var edits = [], saved_ = 0, refused = 0, painters = [], editor = null, leaving = false, lost = false, changes = [], lines = {};
 function add(p) { for (var i = 1; i < arguments.length; i++) if (arguments[i]) p.appendChild(typeof arguments[i] === 'string' ? document.createTextNode(arguments[i]) : arguments[i]); return p; }
 function aim(x) { x.focus({ preventScroll: true }); }
 function same(a, b) { return a.replace(/\s+/g, ' ').trim() === b.replace(/\s+/g, ' ').trim(); }
 data.history.forEach(function (l) {
-var m = /^@(\d+) (\S+) (add|replace|remove) \d+ (\d+) /.exec(l), c = changes[changes.length - 1], p = c && c.parts[c.parts.length - 1];
+var m = /^@(\d+) (\S+) (add|replace|remove) \d+ (\d+) (.*)/.exec(l), c = changes[changes.length - 1], p = c && c.parts[c.parts.length - 1];
 if (m) {
 if (!c || c.n !== m[1]) changes.push(c = { n: m[1], date: m[2], undoes: m[4], parts: [] });
-c.parts.push({ op: m[3], old: '', now: '' });
+c.parts.push({ op: m[3], at: /\//.test(m[5]) ? 'CLAUDE.local.md' : m[5], old: '', now: '' });
 } else if (p) p[l.charAt(0) === '-' ? 'old' : 'now'] = l.slice(1);
 });
 function change(n) { return changes.filter(c => c.n === n)[0]; }
@@ -505,7 +506,7 @@ changes.reverse().forEach(c => { var u = change(c.undoes); if (u && !c.gone) u.g
 data.files.concat(data.repo || [], data.repos).forEach(function (f) { f.lines.forEach(l => { lines['l' + l] = 1; }); });
 function stands(c) { return !!c && !c.gone && c.parts.every(p => !/\(not repeated:/.test(p.old + p.now) && (p.op === 'remove' || lines['l' + p.now])); }
 function known(e) { return e.op === 'undo' ? stands(change(e.path)) : groups.some(g => { return g.at === e.path && g.facts.some(f => same(f.raw, e.old)); }); }
-groups.forEach(g => { g.at = g.path.replace('/self-improve/notes/', '/rules/'); });
+groups.forEach(g => { g.at = g.where === 'file' ? g.path.replace('/self-improve/notes/', '/rules/') : g.path; });
 if (data.key) {
 try { edits = arr(JSON.parse(sessionStorage.getItem('si-edits'))).filter(isObj); } catch (e) {}
 edits = edits.map(function (e) { return { id: str(e.id), op: str(e.op), path: flat(e.path), old: flat(e.old), text: flat(e.text), why: str(e.why), copied: !!e.copied }; }).filter(function (e) {
@@ -518,11 +519,12 @@ return /^[a-z0-9]+$/.test(e.id) && /^(change|remove|undo)$/.test(e.op);
 }
 function save(list) {
 edits = list;
-try { sessionStorage.setItem('si-edits', JSON.stringify(edits, function (k, v) { return k === 'text' && /secret value/.test(this.why) ? '' : v; })); } catch (e) {}
+try { sessionStorage.setItem('si-edits', JSON.stringify(edits, function (k, v) { return k === 'text' && /secret value/.test(this.why) ? '' : v; })); } catch (e) { lost = true; }
 paintEdits();
 }
 function news() { return (saved_ ? plural(saved_, 'edit') + ' saved' : '') + (saved_ && refused ? ', ' : '') + (refused ? refused + ' not saved' : ''); }
 function pending() { return edits.filter(e => !e.why); }
+function unsent() { return pending().some(e => !e.copied); }
 function editOf(path, old) { return pending().filter(e => e.path === path && same(e.old, old))[0]; }
 function setEdit(op, path, old, text) {
 var was = editOf(path, old), rest = edits.filter(e => e !== was);
@@ -559,7 +561,7 @@ add(list, add(el('div'), el('p', 'open', (e.op === 'undo' ? 'Undo' : e.op === 'r
 e.old && el('p', 'help', 'The note was: ' + e.old), e.text && el('p', null, 'You wrote: ' + e.text), a));
 });
 }
-window.addEventListener('beforeunload', function (e) { if (!leaving && pending().some(x => !x.copied)) { e.preventDefault(); e.returnValue = ''; } });
+window.addEventListener('beforeunload', function (e) { if (!leaving && unsent()) { e.preventDefault(); e.returnValue = ''; } });
 
 if (data.generated) {
 $('snap').textContent = 'Snapshot ' + data.generated;
@@ -704,7 +706,7 @@ if (tight) {
 var low = (k + flip) % 2, last = !k || k === m - 1; lab.style.maxWidth = gap * (last ? (low ? 1.7 : 1.5) : 2) - 14 + 'px'; lab.style.top = low * 22 + 6 + 'px';
 var tick = el('i', 'tick'); tick.style.left = X(k) + 'px'; tick.style.height = low * 22 + 8 + 'px'; foot.appendChild(tick);
 } else lab.style.maxWidth = gap - 10 + 'px';
-lab.style.width = Math.ceil(lab.getBoundingClientRect().width) + 'px'; lab.lastChild.setAttribute('data-n', lab.lastChild.textContent);
+lab.style.width = Math.ceil(lab.getBoundingClientRect().width) + 'px'; lab.lastChild.dataset.n = lab.lastChild.textContent;
 lab.style.left = Math.max(inset(), Math.min(X(k) - lab.offsetWidth / 2, W - lab.offsetWidth - inset())) + 'px';
 });
 var D = { all: all, svg: svg, hot: hot, box: box, w: w, H: H, from: from, m: m, cur: null }; decks.push(D);
@@ -815,13 +817,13 @@ sv('circle', { 'class': 'pin p-' + k, cx: end, cy: 20.5, r: 3.2 }, p);
 }
 var seen = L.rows.filter(d => { d.classList.remove('end'); return !d.classList.contains('hidden'); }); if (seen.length) seen[seen.length - 1].classList.add('end');
 [L.col, L.run].forEach(function (s) {
-Array.prototype.forEach.call(s.querySelectorAll('.wire'), (w, k) => { w.classList.toggle('hidden', L.rows[k].classList.contains('hidden')); });
+s.querySelectorAll('.wire').forEach((w, k) => { w.classList.toggle('hidden', L.rows[k].classList.contains('hidden')); });
 });
 }
 var VAR = { you: 'you', claude: 'claude', none: 'bare' };
 
 function editable(g, f, d, fact, proof, acts, copyNote) {
-var sum = d.firstChild, more = d.lastChild, sign = el('span', 'open'), was = el('p', 'proof'), words = d.getAttribute('data-text');
+var sum = d.firstChild, more = d.lastChild, sign = el('span', 'open'), was = el('p', 'proof'), words = d.dataset.text;
 more.insertBefore(was, proof);
 function to(op, text) { setEdit(op, g.at, f.raw, text); aim(acts.firstChild); }
 function write(text) {
@@ -845,9 +847,9 @@ acts.classList.add('hidden'); more.appendChild(form); editor = close; fit(); box
 painters.push(function (again) {
 if (again) { if (g.at !== again.path || !same(f.raw, again.old)) return false; jump(d.id); write(again.text); return true; }
 var e = editOf(g.at, f.raw), out = !!e && e.op === 'remove', now = e ? e.op + e.text : '-';
-if (d.getAttribute('data-edit') === now) return; d.setAttribute('data-edit', now);
+if (d.dataset.edit === now) return; d.dataset.edit = now;
 fact.textContent = acts.textContent = was.textContent = ''; rich(fact, e && e.text || f.text); fact.classList.toggle('gone', out);
-d.setAttribute('data-text', words + (e ? ' ' + e.text.toLowerCase() : ''));
+d.dataset.text = words + (e ? ' ' + e.text.toLowerCase() : '');
 sign.textContent = (out ? 'Removed' : 'Changed') + ' here, not saved yet'; if (e) sum.appendChild(sign); else sign.remove();
 was.classList.toggle('hidden', !e || out); add(was, 'Saved as: ', el('span', 'gone', f.text));
 if (!out) add(acts, button('key full', e ? 'Change again' : 'Change', () => { write(e ? e.text : f.text); }));
@@ -870,8 +872,8 @@ if (!n) sec.appendChild(el('p', 'none', 'No notes in this file.'));
 var loom = el('div', 'loom'), L = { g: g, head: head, loom: loom, rows: [] };
 g.facts.forEach(function (f, fi) {
 var d = el('details', 'row'); d.id = 'r' + gi + '-' + fi; d.style.setProperty('--c', 'var(--' + VAR[f.kind] + ')');
-d.setAttribute('data-text', (f.raw + ' ' + g.name + ' ' + g.tag).toLowerCase());
-d.setAttribute('data-kind', f.kind);
+d.dataset.text = (f.raw + ' ' + g.name + ' ' + g.tag).toLowerCase();
+d.dataset.kind = f.kind;
 var s = el('summary', 'row-sum');
 s.appendChild(el('i', 'cut'));
 var fact = rich(el('span', 'row-fact'), f.text); fact.setAttribute('data-fact', f.text); s.appendChild(fact);
@@ -913,8 +915,8 @@ if (!skills.length) sh.appendChild(el('p', 'none', 'No personal skills yet. Ask 
 skills.forEach(function (s, si) {
 var label = s.mark === 'created' ? 'Created by plugin' : (s.mark === 'fixed' ? 'Fixed by plugin' : '');
 var d = el('details', 'row row-sk'); d.id = 'sk' + si;
-d.setAttribute('data-text', (s.name + ' ' + s.desc + ' ' + label + ' skill').toLowerCase());
-d.setAttribute('data-kind', 'skill');
+d.dataset.text = (s.name + ' ' + s.desc + ' ' + label + ' skill').toLowerCase();
+d.dataset.kind = 'skill';
 var sum = el('summary', 'row-sum'), body = el('span', 'sk-body');
 sum.appendChild(coil(s.mark));
 body.appendChild(el('span', 'sk-name', s.name));
@@ -991,12 +993,12 @@ data.own.slice(0, 13).forEach(l => { var li = el('li'); li.appendChild(el('span'
 if (own.children.length) $('ownblock').classList.remove('hidden');
 
 var log = $('log'), shown = 8, older = button('link', 'Older changes', () => { shown += 20; paintLog(); });
-var entries = data.log.filter(l => l.trim() && !/^\s*#/.test(l) && !NOCHANGE.test(l) && /[^\s\-*]/.test(l))
+var entries = data.log.filter(l => l.trim() && !/^\s*#/.test(l) && !idle(l) && /[^\s\-*]/.test(l))
 .map(function (l) { return { text: l.replace(/^\s*[-*]\s*/, '') }; }).reverse();
 if (data.key) changes.forEach(function (c) {
 c.parts.slice().reverse().forEach(function (p) {
 var x = parseLine(p.now), say = c.undoes !== '0' ? 'undid change ' + c.undoes + ' (' : p.op === 'add' ? 'added "' + (x ? x.text : p.now) + '"' : p.op === 'remove' ? 'removed "' + p.old + '"' : 'replaced "' + p.old + '" with "' + p.now + '"';
-entries.some(en => !en.c && en.text.indexOf(c.date) === 0 && en.text.indexOf(say) > 0 && (en.c = c));
+entries.some(en => !en.c && en.text.indexOf(c.date + ' ' + p.at) === 0 && en.text.indexOf(say) > 0 && (en.c = c));
 });
 });
 function paintLog() {
@@ -1010,7 +1012,7 @@ sp = rich(el('span'), short(text, 240)); if (text.length > 240) sp.title = text;
 if (c && c.gone) sp = add(el('span'), sp, ' Taken back.');
 else if (stands(c)) {
 var e = editOf(c.n, ''), b = button('link', e ? 'Keep the change' : 'Undo', () => { setEdit(e ? '' : 'undo', c.n, ''); aim(log.querySelector('[data-n="' + c.n + '"]')); });
-b.setAttribute('data-n', c.n); b.setAttribute('aria-label', b.textContent + ': ' + short(text, 99));
+b.dataset.n = c.n; b.setAttribute('aria-label', b.textContent + ': ' + short(text, 99));
 sp.className = e ? 'gone' : ''; sp = add(el('span'), sp, ' ', e && el('span', 'open', 'Taken back here, not saved yet'), b);
 }
 li.appendChild(sp); log.appendChild(li);
@@ -1048,27 +1050,27 @@ terms.forEach(x => { low.replace(x, (m, i) => { var r = new Range(); r.setStart(
 }
 CSS.highlights.set('found', hl);
 }
-function paintChips() { chipEls.forEach(c => { c.setAttribute('aria-pressed', c.getAttribute('data-src') === source ? 'true' : 'false'); }); }
+function paintChips() { chipEls.forEach(c => { c.setAttribute('aria-pressed', c.dataset.src === source ? 'true' : 'false'); }); }
 var tally = $('tally'), none0 = $('nomatch').textContent, best;
 function apply() {
 var hits = { all: 0, you: 0, claude: 0, none: 0 };
 var rows = Array.from(document.querySelectorAll('.row')), terms = wanted(rows), all = rows.filter(d => terms.every(x => d.dataset.text.match(x))), near = !all[0] && terms[1] ? nearest(rows, terms) : [], active = !!terms[0] || source !== 'all', any = false, found = 0, notes = 0;
 best = near[0]; files.classList.toggle('nearest', !!best); near.reverse().forEach((d, i) => { d.closest('.file').style.order = 9 - i; });
 rows.forEach(function (d) {
-var has = all.concat(near).includes(d), hit = has && (source === 'all' || d.getAttribute('data-kind') === source);
+var has = all.concat(near).includes(d), hit = has && (source === 'all' || d.dataset.kind === source);
 d.classList.toggle('hidden', !hit);
-if (wires[d.id] && has) { hits.all++; hits[d.getAttribute('data-kind')]++; }
+if (wires[d.id] && has) { hits.all++; hits[d.dataset.kind]++; }
 if (wires[d.id]) wires[d.id].classList.toggle('off', !hit);
 if (hit) { any = true; found++; if (wires[d.id]) notes++; }
 });
-chipEls.forEach(c => { c.lastChild.data = c.getAttribute('data-name') + ' ' + hits[c.getAttribute('data-src')]; });
+chipEls.forEach(c => { c.lastChild.data = c.dataset.name + ' ' + hits[c.dataset.src]; });
 links.forEach(function (l) {
 var sec = $(l.id), k = sec.querySelectorAll('.row:not(.hidden)').length;
 sec.classList.toggle('hidden', active && !k); l.a.parentNode.classList.toggle('hidden', active && !k);
 l.a.lastChild.textContent = active ? k : l.t;
 });
 looms.forEach(function (L, i) { strand(L); var none = active && !L.rows.some(d => !d.classList.contains('hidden')); rings[i].forEach(x => { x.classList.toggle('dim', none); });
-var sub = rings[i][rings[i].length - 1].lastChild; sub.textContent = active ? L.rows.filter(d => !d.classList.contains('hidden')).length + (sub.parentNode.classList.contains('tight') ? '' : ' found') : sub.getAttribute('data-n'); });
+var sub = rings[i][rings[i].length - 1].lastChild; sub.textContent = active ? L.rows.filter(d => !d.classList.contains('hidden')).length + (sub.parentNode.classList.contains('tight') ? '' : ' found') : sub.dataset.n; });
 $('nomatch').classList.toggle('hidden', any && !best || !active); $('nomatch').textContent = best ? 'Nothing has all of these words. These have some of them:' : none0;
 tally.textContent = active ? [notes && plural(notes, 'note'), found - notes && plural(found - notes, 'skill')].filter(Boolean).join(', ') || 'nothing' : ''; rope.classList.toggle('sift', active); files.classList.toggle('sifted', active); if (terms[0] && found) tally.appendChild(el('span', 'wide', ', Enter opens the first'));
 mark(terms);
@@ -1079,7 +1081,7 @@ if (!k[2] && k[0] !== 'all') return;
 var c = button('chip', '', () => { source = k[0]; paintChips(); apply(); });
 if (k[3]) c.appendChild(sample(k[3]));
 c.appendChild(document.createTextNode(k[1] + ' ' + k[2]));
-c.setAttribute('data-src', k[0]); c.setAttribute('data-name', k[1]); chips.appendChild(c); chipEls.push(c);
+c.dataset.src = k[0]; c.dataset.name = k[1]; chips.appendChild(c); chipEls.push(c);
 });
 if (chipEls.length > 2) { chips.className = 'chips'; paintChips(); }
 }
@@ -1102,7 +1104,7 @@ if (isObj(kept) && kept.to) {
 if (kept.to === data.build) {
 q.value = str(kept.q); source = /^(all|you|claude|none)$/.test(kept.source) ? kept.source : 'all'; paintChips(); apply();
 var openText = strs(kept.open);
-Array.prototype.forEach.call(document.querySelectorAll('.row'), d => { if (openText.indexOf(d.getAttribute('data-text')) !== -1) d.open = true; });
+document.querySelectorAll('.row').forEach(d => { if (openText.indexOf(d.dataset.text) !== -1) d.open = true; });
 if (kept.focus) q.focus();
 var keptY = Number(kept.y) || 0;
 setTimeout(() => { window.scrollTo(0, keptY); toast(news() || 'Page updated: your notes changed'); }, 0);
@@ -1113,9 +1115,9 @@ var skip = isObj(kept) && kept.skip ? kept.skip : '';
 if (skip) store({ skip: skip });
 if (data.build) {
 window.siStamp = function (id) {
-if (typeof id !== 'string' || !id || id === data.build || id === skip || editor) return;
+if (typeof id !== 'string' || !id || id === data.build || id === skip || editor || lost && unsent()) return;
 store({ to: id, q: q.value, source: source, focus: document.activeElement === q, y: window.scrollY,
-open: Array.prototype.map.call(document.querySelectorAll('.row[open]'), d => d.getAttribute('data-text')) });
+open: Array.from(document.querySelectorAll('.row[open]'), d => d.dataset.text) });
 leaving = true; location.reload();
 };
 var ask = function () {

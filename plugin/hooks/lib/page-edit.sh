@@ -42,7 +42,8 @@ edit_file() {  # edit_file PATH -> TOPIC (or repo), FILE, REPO. PATH is only com
   for r in "${L[@]}"; do
     [ -n "$r" ] && [ "${r%/}/CLAUDE.local.md" = "$1" ] && [ -f "$1" ] || continue
     TOPIC=repo; REPO="${r%/}"; FILE="$1"; repo_root "$REPO"
-    [ "$R/CLAUDE.local.md" -ef "$1" ]; return           # the note command writes at the top of the repo
+    [ "$R/CLAUDE.local.md" -ef "$1" ] && return 0       # the note command writes at the top of the repo
+    WHY="This CLAUDE.local.md is in a subfolder of its repo, where the plugin saves nothing. Change it in the file itself."; return 1
   done
   return 1
 }
@@ -65,7 +66,7 @@ edit_one() {  # edit_one I -> SAID, a line for the reply; WHY, the reason when i
     while IFS= read -r l; do case "$l" in "old "*) old="${l#old }" ;; "new "*) new="${l#new }" ;; esac; done <<< "$text"
     plain "$old"; old="$P"
     [ -n "$old" ] && { [ "$op" = remove ] || [ -n "$new" ]; } || { WHY="The edit is not complete."; return 1; }
-    edit_file "$where" || { WHY="This file is not one of the notes files any more."; return 1; }
+    edit_file "$where" || { WHY="${WHY:-This file is not one of the notes files any more.}"; return 1; }
     [ "$TOPIC" = repo ] && BARE_NOTES=""
     read_lines "$FILE"
     for l in "${L[@]}"; do
@@ -74,8 +75,8 @@ edit_one() {  # edit_one I -> SAID, a line for the reply; WHY, the reason when i
     done
     [ "$hits" = 0 ] && { WHY="The note was changed or removed in the meantime."; return 1; }
     [ "$hits" = 1 ] || { WHY="The file has this note $hits times, so it is not clear which one is meant."; return 1; }
-    if [ "$op" = remove ]; then out="$(mode_note "$TOPIC" --remove "$line" --ok --asked --answer "$ASKED" --dir "${REPO:-$HERE}" < /dev/null)"
-    else out="$(printf '%s\n' "$new" | mode_note "$TOPIC" --replace "$line" --from "the notes page" --ok --asked --answer "$ASKED" --dir "${REPO:-$HERE}")"; fi
+    if [ "$op" = remove ]; then out="$(mode_note "$TOPIC" --remove "$line" --exact --ok --asked --answer "$ASKED" --dir "${REPO:-$HERE}" < /dev/null)"
+    else out="$(printf '%s\n' "$new" | mode_note "$TOPIC" --replace "$line" --exact --from "the notes page" --ok --asked --answer "$ASKED" --dir "${REPO:-$HERE}")"; fi
   fi
   SAID="${out%%$'\n'*}"
   case "$out" in
@@ -120,6 +121,7 @@ edits_apply() {  # edits_apply SECONDS [UNTIL]: apply what was read, for so long
   local i t0=$SECONDS done_=" " n=${#EID[@]} dir="" UNTIL="${2:-99999}" WHYOPEN="press Copy there and paste again."
   OWN_APP=1      # lib/own.sh: the user made these edits on the page, so they are the answer that ask mode wants
   LEFT=0; OPEN=0; OKS=0; GOOD=""; BAD=""; MOVED=""; TODO=(); WAIT=(); load_settings
+  for i in "$COLD"/*.md; do [ -f "$i" ] && [ -f "$RULES/${i##*/}" ] || continue; note_lock 10 && { layer_notes; note_unlock; }; break; done      # a topic in both folders is made one first: a note taken out of one of them would come back from the other
   read_lines "$EDITS_DONE"; for i in "${L[@]}"; do done_+="${i%% *} "; done
   for (( i = 0; i < n; i++ )); do
     [[ $done_ == *" ${EID[$i]} "* ]] && continue                    # pasted twice
@@ -192,6 +194,7 @@ mode_page_paste() {  # the prompt in INPUT holds such a text; false when the req
   printf '%s' "self-improve: the user pasted edits from the notes page, and the plugin saves them, with the change log and the history. Do not apply, save or check anything from that text yourself. "
   [ "$LEFT" = 0 ] || printf '%s' "$LEFT of them did not fit in the time this hook has. Run this once, now, and end your reply with the lines it prints: \`bash \"$ROOT/hooks/si.sh\" page-edit\`. "
   printf '%s' "If the message asks for anything else, do that as usual."
+  [[ ${body#*$'\n'"End of the edits."} != *"$EDITS_HEAD"* ]] || REPLY_+="The message had more than one text from the notes page, and only the first was used. What is still open there: press Copy and paste it alone."$'\n'
   [ -z "$REPLY_" ] || printf '%s\n%s' " End your reply with these lines, as they are:" "$REPLY_"
   return 0
 }

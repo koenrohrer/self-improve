@@ -405,6 +405,69 @@ def _():
     ok("tracked: an undo leaves a file alone that git tracks by now", b"Fixtures stay" in before and f.read_bytes() == before and "Git tracks this" in out, out); quiet("tracked", pg); h.close()
 
 
+@scenario("right file")
+def _():
+    # the line as it is in the file, and the file by its own name
+    h = Home(); f = h.notes("My_Tool", [you("one"), you("two")]); g = h.notes("my-tool", [you("one")]); n = h.notes("node.js", ["- use tabs", "- use tabs in Go files", "-   three blanks", "-\ta tab"]); pg = B.open(h.build())
+    at = lambda name, i: "#" + pg.evaluate(f"Array.from(document.querySelectorAll('.file')).find(s => s.querySelector('.file-name').textContent === '{name}').querySelectorAll('.row')[{i}].id")
+    remove(pg, at("My_Tool", 0)); remove(pg, at("node.js", 0)); reword(pg, at("node.js", 2), "3 blanks"); reword(pg, at("node.js", 3), "one tab"); out = h.paste(copied(pg))
+    ok("right file: a note goes from the file it was shown in, not from one with a similar name", h.facts(f) == [you("two")] and h.facts(g) == [you("one")], f"{h.facts(f)} {h.facts(g)} {out}")
+    ok("right file: a note whose words begin another one can be removed, and one with more blanks changed", h.facts(n) == ["- use tabs in Go files", you("3 blanks", "2026-12"), you("one tab", "2026-12")], f"{h.facts(n)} {out}"); quiet("right file", pg); h.close()
+    # one topic in both folders
+    h = Home(); f = h.notes("t", [you("one"), you("a")]); cold = h.c / "self-improve/notes"; cold.mkdir(); (cold / "t.md").write_text(f"{MARK}\n# t\n{you('one')}\n{you('b')}\n"); pg = B.open(h.build())
+    remove(pg, "#r0-0"); reword(pg, "#r1-1", "b2"); out = h.paste(copied(pg)); ok("right file: a note that lies in both folders does not come back", h.facts(f) == [you("a"), you("b2", "2026-12")] and "Not saved" not in out, f"{h.facts(f)} {out}"); quiet("right file 2", pg); h.close()
+    # a repo in a folder that is called like the plugin's own, and a file in a subfolder of a repo
+    h = Home(); r = h.tmp / "self-improve/notes"; r.mkdir(parents=True); (r / "CLAUDE.local.md").write_text(you("n") + "\n"); (h.c / "self-improve/repos.list").write_text(f"{r}\n"); pg = B.open(h.build()); remove(pg, "#r0-0"); out = h.paste(copied(pg))
+    ok("right file: a repo in a folder called self-improve/notes", "Saved: removed: n" in out, out); quiet("right file 3", pg); h.close()
+    h = Home(); subprocess.run(["git", "init", "-q"], cwd=h.repo, check=True); h.repo = h.repo / "pkg"; h.repo.mkdir(); (h.repo / "CLAUDE.local.md").write_text(you("n") + "\n"); pg = B.open(h.build()); remove(pg, "#r0-0"); out = h.paste(copied(pg))
+    ok("right file: a refusal in a subfolder of a repo gives the real reason", "is in a subfolder of its repo" in out and "not one of the notes files" not in out, out); quiet("right file 4", pg); h.close()
+
+
+@scenario("right change")
+def _():
+    h = Home(); a = h.notes("a", [you("q")]); b = h.notes("b", [you("q"), you("Same words", "2026-12")]); h.run("note", "a", stdin="Same words"); log = h.c / "self-improve/log.md"
+    log.write_text(log.read_text() + '- 2026-12-08 b.md: added "Same words"\n'); h.run("note", "a", stdin="Status: proposed ADRs go to docs/adr"); log.write_text(log.read_text() + '- 2026-12-08 x skill: proposed "a line" (not applied)\n'); pg = B.open(h.build())
+    rows = pg.evaluate("Array.from(document.querySelectorAll('#log li')).map(l => l.textContent.replace(/^.*?Dec/, ''))")
+    ok("right change: Undo stands beside the change it takes back, not beside the same words in another file", 'b.md: added "Same words"' in rows and 'a.md: added "Same words" Undo' in rows, rows)
+    ok("right change: a change is listed whatever the words of its note, a mere proposal is not", 'a.md: added "Status: proposed ADRs go to docs/adr" Undo' in rows and len(rows) == 3, rows)
+    ok("right change: the home screen lists it too", "Status: proposed ADRs" in h.run("status", "s1", str(h.repo)) and "a line" not in h.run("status", "s1", str(h.repo)), h.run("status", "s1", str(h.repo))); quiet("right change", pg); h.close()
+
+
+@scenario("whole truth")
+def _():
+    h = Home(); f = h.notes("tool", ["- Freeze on Fridays (2026-11, told by user, until March)", "- Slow (2026-11, found by Claude, only on staging, check: `x`)", you("plain")]); pg = B.open(h.build())
+    ok("whole truth: a remark behind the source is shown", [fact(pg, f"#r0-{i}") for i in range(3)] == ["Freeze on Fridays (until March)", "Slow (only on staging)", "plain"], text(pg, "#files")); open_row(pg, "#r0-1"); ok("whole truth: and so is the check behind it", "proved it with$ x" in text(pg, "#r0-1"), text(pg, "#r0-1"))
+    reword(pg, "#r0-0", "Freeze on Thursdays (until March)"); h.paste(copied(pg)); ok("whole truth: and it is in the wording to change", h.facts(f)[0] == you("Freeze on Thursdays (until March)", "2026-12"), h.facts(f)); quiet("whole truth", pg); h.close()
+    # the same repo by a link, and a notes file that is deleted by hand
+    if os.name != "nt":
+        h = Home(); (h.repo / "CLAUDE.local.md").write_text(you("n") + "\n"); (h.c / "self-improve/repos.list").write_text(f"{h.repo}\n"); link = h.tmp / "link"; link.symlink_to(h.repo); real, h.repo = h.repo, link; pg = B.open(h.build())
+        ok("whole truth: a repo reached by a link is counted once", "1 note in 1 file" in text(pg, "#lede"), text(pg, "#lede")); quiet("whole truth 2", pg); h.close()
+    h = Home(); h.notes("t", [you("x")]); m = h.repo / "CLAUDE.local.md"; m.write_text(you("gone soon") + "\n"); page = h.build(); m.unlink(); h.run("page-refresh", stdin=json.dumps({"cwd": str(h.repo), "session_id": "s1"}))
+    ok("whole truth: a repo's notes that were deleted by hand leave the page", "gone soon" not in page.read_text(), ""); h.close()
+
+
+@scenario("not lost")
+def _():
+    h = Home(); f = h.notes("t", [you("one"), you("two")]); pg = B.open(h.build(), init="Object.defineProperty(window, 'sessionStorage', { get() { throw new DOMException('blocked', 'SecurityError'); } });")
+    reword(pg, "#r0-0", "one b"); h.run("note", "t", stdin="three"); h.run("page", str(h.repo)); pg.wait_for_timeout(4600)
+    ok("not lost: a browser that keeps nothing for a page does not reload over an edit that was not copied", "1 edit, not saved yet" in text(pg, "#traytext"), text(pg, "#traytext"))
+    h.paste(copied(pg)); pg.wait_for_timeout(4600); ok("not lost: once it is copied the page renews itself", fact(pg, "#r0-0") == "one b" and not shown(pg, "#tray"), text(pg, "#traytext")); quiet("not lost", pg); h.close()
+    h = Home(); f = h.notes("t", [you("one"), you("two")]); pg = B.open(h.build()); reword(pg, "#r0-0", "one b"); first = copied(pg); reword(pg, "#r0-1", "two b"); out = h.paste(first + "\n\n" + copied(pg))
+    ok("not lost: with two texts in one message the reply says that only the first was used", h.facts(f)[0] == you("one b", "2026-12") and "only the first was used" in out, out); ok("not lost: and one text says nothing of the kind", "only the first" not in h.paste(copied(pg)), ""); quiet("not lost 2", pg); h.close()
+
+
+@scenario("exact name")
+def _():
+    # --exact takes a file's name as it is: only of a file that is there, and never a way out of the notes folders
+    h = Home(); h.notes("My_Tool", [you("one"), you("two")]); (h.home / "evil.md").write_text(f"{MARK}\n{you('mine')}\n"); (h.c / "projects.md").write_text(f"{MARK}\n{you('mine')}\n"); h.build()
+    files = lambda: {p.relative_to(h.tmp).as_posix(): p.read_bytes() for p in h.tmp.rglob("*") if p.is_file()}; before = files(); said = []
+    for name in ("../../evil", "../../new", "../projects", "../self-improve/settings", "..\\..\\evil", "..\\self-improve\\settings", str(h.home / "evil"), "sub/x", "not-there", ".."):
+        said += [h.run("note", name, "--exact", "--ok", stdin="a new line"), h.run("note", name, "--exact", "--ok", "--replace", you("mine"), stdin="changed"), h.run("note", name, "--exact", "--ok", "--remove", you("mine"))]
+    now = files(); ok("exact name: a name that leads elsewhere or that no file has changes, adds and removes nothing", now == before, [k for k in {**now, **before} if now.get(k) != before.get(k)])
+    ok("exact name: and the answer says so", all(s.startswith("Not changed: no notes file") for s in said), said); ok("exact name: so there is nothing to undo", "no change is left" in h.run("undo") and files().keys() == before.keys(), "")
+    out = h.run("note", "My_Tool", "--exact", "--ok", "--remove", you("one")); back = h.run("undo"); ok("exact name: a file that is there is changed, and undo brings the note back into it", "Removed: one" in out and "saved again: one" in back and h.facts(h.c / "rules/My_Tool.md") == [you("one"), you("two")] and not (h.c / "rules/my-tool.md").exists(), out + back); h.close()
+
+
 @scenario("private")
 def _():
     h = Home(); h.notes("tool", [you("one"), you("two")]); page = h.build()
