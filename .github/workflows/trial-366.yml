@@ -17,10 +17,6 @@ jobs:
           import shutil
           p = "dev/test_page_edit.py"; s = open(p, encoding="utf-8", newline="").read(); n = s.count('subprocess.run(["bash", '); print(n, "calls")
           s = s.replace('subprocess.run(["bash", ', 'subprocess.run([' + repr(shutil.which("bash")) + ', ')
-          s = s.replace("str(SI)", "SI.as_posix()").replace("CLAUDE_PLUGIN_ROOT=str(ROOT)", "CLAUDE_PLUGIN_ROOT=ROOT.as_posix()")
-          a = '        self.err = r.stderr.decode(errors="replace")\n'; assert a in s
-          s = s.replace(a, a + '        if r.returncode or self.err: print("SAID", args[:2], r.returncode, self.err[:300], flush=True)\n')
           open(p, "w", encoding="utf-8", newline="").write(s)
           X
-          B=$($P -c "import shutil; print(shutil.which('bash'))"); mkdir -p h/.claude; for q in "$PWD/plugin" "$(cygpath -w "$PWD/plugin")"; do echo "== $q"; HOME="$PWD/h" USERPROFILE="$PWD/h" CLAUDE_PLUGIN_ROOT="$q" "$B" "$q/hooks/si.sh" status; echo "exit $?"; done
           $P dev/test_page_edit.py | tee out.txt; grep -q passed out.txt
