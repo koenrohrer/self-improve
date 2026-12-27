@@ -216,8 +216,8 @@ mode_note() {
     name="${name//[^a-z0-9]/-}"
     while [[ $name == *--* ]]; do name="${name//--/-}"; done
     name="${name#-}"; name="${name%-}"
-    if [ "$exact" = 1 ]; then      # only a file that is there, in one of the two notes folders: the name goes into a path as it is, and on Windows a \ leads out of a folder too
-      [[ $where != *[/\\]* ]] && { [ -f "$RULES/$where.md" ] || [ -f "$COLD/$where.md" ]; } || { echo "Not changed: no notes file has exactly this name."; return 2; }
+    if [ "$exact" = 1 ]; then      # with .md behind it, since "repo" is a repo's own notes. Only a file that is there, in one of the two notes folders: the name goes into a path as it is, and on Windows a \ leads out of a folder too
+      where="${where%.md}"; [[ $where != *[/\\]* ]] && { [ -f "$RULES/$where.md" ] || [ -f "$COLD/$where.md" ]; } || { echo "Not changed: no notes file has exactly this name."; return 2; }
       name="$where"
     fi
     case "$name" in ""|self-improve-state|claude) echo "Not saved: name the topic (the tool or activity the fact is about, such as portkey or releases), or repo for a fact that holds only in this repo."; return 2 ;; esac
@@ -257,6 +257,7 @@ mode_note() {
     note_off "$sid" "$dir" "$asked" || { note_unlock; return 0; }
     otherwise="$OTHERWISE"
   fi
+  one_place
   # Look again where the topic lives now that the lock is held: another session may have moved its file in the meantime.
   if [ -n "$topic" ]; then note_target "$topic"; f="$NT_FILE"; shown="$NT_SHOWN"; name="$NT_NAME"; fi
   mkdir -p "$RULES" "$SI" 2>/dev/null

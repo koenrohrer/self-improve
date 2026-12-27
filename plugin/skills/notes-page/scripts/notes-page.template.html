@@ -332,7 +332,7 @@ function parseLine(line) {
 if (!/^-\s+\S/.test(line)) return null;
 var text = line.replace(/^-\s+/, '').replace(/\s+$/, ''), m = FACT.exec(text);
 if (!m) return { raw: text, text: text, month: '', kind: 'none', check: '' };
-var mm = parseInt(m[3], 10), c = /^(.*?)[,;]\s*check:\s*(.*)$/i.exec(m[5]), rest = (c ? c[1] : m[5]).replace(/^[\s,;]+/, '');
+var mm = parseInt(m[3], 10), c = /^(.*?)[,;]\s*check:\s*(.*)$/i.exec(m[5]), rest = (c ? c[1] : m[5]).replace(/[\s,;]*shared with the team/, '').replace(/^[\s,;]+/, '');
 return { raw: text, text: m[1].trim() + (rest && ' (' + rest + ')'), month: mm >= 1 && mm <= 12 ? m[2] + '-' + m[3] : '', kind: /claude/i.test(m[4]) ? 'claude' : 'you',
 check: c ? c[2].trim().replace(/^`+|`+$/g, '') : '' };
 }

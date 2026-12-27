@@ -8,7 +8,7 @@ Needs `pip install playwright` and a Chrome or Chromium. Without them the script
 Run: python3 dev/test_page_edit.py [-v] [-k word] [--shots DIR]
 PAGE_BROWSER=firefox or webkit runs it in that engine (playwright install firefox webkit).
 """
-import json, os, re, shutil, subprocess, sys, tempfile, time
+import json, os, re, shutil, subprocess, sys, tempfile, threading, time
 from pathlib import Path
 
 ROOT = Path(os.environ.get("SI_PLUGIN_ROOT") or Path(__file__).resolve().parent.parent / "plugin").resolve()
@@ -422,6 +422,16 @@ def _():
     # one topic in both folders
     h = Home(); f = h.notes("t", [you("one"), you("a")]); cold = h.c / "self-improve/notes"; cold.mkdir(); (cold / "t.md").write_text(f"{MARK}\n# t\n{you('one')}\n{you('b')}\n"); pg = B.open(h.build())
     remove(pg, "#r0-0"); reword(pg, "#r1-1", "b2"); out = h.paste(copied(pg)); ok("right file: a note that lies in both folders does not come back", h.facts(f) == [you("a"), you("b2", "2026-12")] and "Not saved" not in out, f"{h.facts(f)} {out}"); quiet("right file 2", pg); h.close()
+    # the same while another session saves, and by the note command and undo without the page
+    h = Home(); f = h.notes("t", [you("one"), you("a")]); cold = h.c / "self-improve/notes"; cold.mkdir(); (cold / "t.md").write_text(f"{MARK}\n# t\n{you('one')}\n{you('b')}\n"); pg = B.open(h.build()); lock = h.c / "self-improve/note.lock"
+    remove(pg, "#r0-0"); reword(pg, "#r1-1", "b2"); lock.write_text("1\n"); out = h.paste(copied(pg), rest=False); free = threading.Timer(4, lock.unlink); free.start(); out += h.run("page-edit"); free.join()
+    ok("right file: nor when another session was saving at that moment", h.facts(f) == [you("a"), you("b2", "2026-12")] and not (cold / "t.md").exists() and "Saved: removed: one" in out and "Not saved" not in out, f"{h.facts(f)} {out}"); quiet("right file 5", pg); h.close()
+    h = Home(); f = h.notes("t", [you("one"), you("a")]); cold = h.c / "self-improve/notes"; cold.mkdir(); (cold / "t.md").write_text(f.read_text()); out = h.run("note", "t", "--ok", "--remove", "one"); one = h.facts(f)
+    h.run("note", "t", "--ok", stdin="new"); cold.mkdir(exist_ok=True); (cold / "t.md").write_text(f.read_text()); out += h.run("undo"); ok("right file: nor after Claude's own removal or an undo", one == [you("a")] and h.facts(f) == [you("a")] and "Removed: one" in out and "no longer saved: new" in out, f"{one} {h.facts(f)} {out}"); h.close()
+    # a file that is called repo.md is not the repo's own notes, which have the same line
+    h = Home(); f = h.notes("repo", [you("one"), you("two"), "- three"]); m = h.repo / "CLAUDE.local.md"; m.write_text(you("one") + "\n" + you("two") + "\n"); own = m.read_bytes(); pg = B.open(h.build()); at = "#" + pg.evaluate("Array.from(document.querySelectorAll('.file')).find(s => s.querySelector('.file-name').textContent === 'repo').querySelector('.row').id")[:-1]
+    remove(pg, at + "0"); reword(pg, at + "1", "two b"); reword(pg, at + "2", "three b"); out = h.paste(copied(pg)); renewed(pg); ok("right file: a note goes from a file called repo.md, and the repo's own notes stay", h.facts(f) == [you("two b", "2026-12"), you("three b", "2026-12")] and m.read_bytes() == own, f"{h.facts(f)} {m.read_text()} {out}")
+    pg.click('#log [data-n="1"]'); out = h.paste(copied(pg)); ok("right file: and undo brings it back there", h.facts(f)[0] == you("one") and m.read_bytes() == own, f"{h.facts(f)} {m.read_text()} {out}"); quiet("right file 6", pg); h.close()
     # a repo in a folder that is called like the plugin's own, and a file in a subfolder of a repo
     h = Home(); r = h.tmp / "self-improve/notes"; r.mkdir(parents=True); (r / "CLAUDE.local.md").write_text(you("n") + "\n"); (h.c / "self-improve/repos.list").write_text(f"{r}\n"); pg = B.open(h.build()); remove(pg, "#r0-0"); out = h.paste(copied(pg))
     ok("right file: a repo in a folder called self-improve/notes", "Saved: removed: n" in out, out); quiet("right file 3", pg); h.close()
@@ -444,6 +454,8 @@ def _():
     h = Home(); f = h.notes("tool", ["- Freeze on Fridays (2026-11, told by user, until March)", "- Slow (2026-11, found by Claude, only on staging, check: `x`)", you("plain")]); pg = B.open(h.build())
     ok("whole truth: a remark behind the source is shown", [fact(pg, f"#r0-{i}") for i in range(3)] == ["Freeze on Fridays (until March)", "Slow (only on staging)", "plain"], text(pg, "#files")); open_row(pg, "#r0-1"); ok("whole truth: and so is the check behind it", "proved it with$ x" in text(pg, "#r0-1"), text(pg, "#r0-1"))
     reword(pg, "#r0-0", "Freeze on Thursdays (until March)"); h.paste(copied(pg)); ok("whole truth: and it is in the wording to change", h.facts(f)[0] == you("Freeze on Thursdays (until March)", "2026-12"), h.facts(f)); quiet("whole truth", pg); h.close()
+    h = Home(); f = h.notes("t", ["- Routes have a cost_center (2026-11, told by user, shared with the team)", "- Freeze (2026-11, told by user, until March, shared with the team)"]); pg = B.open(h.build()); open_row(pg, "#r0-0"); press(pg, "#r0-0", "Change"); was = pg.input_value("#r0-0 textarea"); press(pg, "#r0-0", "Cancel")
+    reword(pg, "#r0-0", was.replace("cost_center", "team_code")); reword(pg, "#r0-1", fact(pg, "#r0-1").replace("March", "May")); h.paste(copied(pg)); ok("whole truth: the mark of a note that was given to the team is no part of its words", h.facts(f) == [you("Routes have a team_code", "2026-12"), you("Freeze (until May)", "2026-12")], h.facts(f)); quiet("whole truth 3", pg); h.close()
     # the same repo by a link, and a notes file that is deleted by hand
     if os.name != "nt":
         h = Home(); (h.repo / "CLAUDE.local.md").write_text(you("n") + "\n"); (h.c / "self-improve/repos.list").write_text(f"{h.repo}\n"); link = h.tmp / "link"; link.symlink_to(h.repo); real, h.repo = h.repo, link; pg = B.open(h.build())
@@ -468,10 +480,10 @@ def _():
     h = Home(); h.notes("My_Tool", [you("one"), you("two")]); (h.home / "evil.md").write_text(f"{MARK}\n{you('mine')}\n"); (h.c / "projects.md").write_text(f"{MARK}\n{you('mine')}\n"); h.build()
     files = lambda: {p.relative_to(h.tmp).as_posix(): p.read_bytes() for p in h.tmp.rglob("*") if p.is_file()}; before = files(); said = []
     for name in ("../../evil", "../../new", "../projects", "../self-improve/settings", "..\\..\\evil", "..\\self-improve\\settings", str(h.home / "evil"), "sub/x", "not-there", ".."):
-        said += [h.run("note", name, "--exact", "--ok", stdin="a new line"), h.run("note", name, "--exact", "--ok", "--replace", you("mine"), stdin="changed"), h.run("note", name, "--exact", "--ok", "--remove", you("mine"))]
+        said += [h.run("note", name + ".md", "--exact", "--ok", stdin="a new line"), h.run("note", name + ".md", "--exact", "--ok", "--replace", you("mine"), stdin="changed"), h.run("note", name + ".md", "--exact", "--ok", "--remove", you("mine"))]
     now = files(); ok("exact name: a name that leads elsewhere or that no file has changes, adds and removes nothing", now == before, [k for k in {**now, **before} if now.get(k) != before.get(k)])
     ok("exact name: and the answer says so", all(s.startswith("Not changed: no notes file") for s in said), said); ok("exact name: so there is nothing to undo", "no change is left" in h.run("undo") and files().keys() == before.keys(), "")
-    out = h.run("note", "My_Tool", "--exact", "--ok", "--remove", you("one")); back = h.run("undo"); ok("exact name: a file that is there is changed, and undo brings the note back into it", "Removed: one" in out and "saved again: one" in back and h.facts(h.c / "rules/My_Tool.md") == [you("one"), you("two")] and not (h.c / "rules/my-tool.md").exists(), out + back); h.close()
+    out = h.run("note", "My_Tool.md", "--exact", "--ok", "--remove", you("one")); back = h.run("undo"); ok("exact name: a file that is there is changed, and undo brings the note back into it", "Removed: one" in out and "saved again: one" in back and h.facts(h.c / "rules/My_Tool.md") == [you("one"), you("two")] and not (h.c / "rules/my-tool.md").exists(), out + back); h.close()
 
 
 @scenario("private")

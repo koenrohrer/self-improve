@@ -77,6 +77,10 @@ own_words() {  # own_words LINE...: the first of these that is no note, no title
   for l in "$@"; do [[ $l != *[![:space:]]* || $l == "# "* || $l == *"$MARK"* ]] || is_fact "$l" || return 0; done
   return 1
 }
+one_place() {  # with the lock held: a topic that lies in both notes folders is made one file first. A note taken out of one of them would come back from the other
+  local i
+  for i in "$COLD"/*.md; do [ -f "$i" ] && [ -f "$RULES/${i##*/}" ] || continue; layer_notes; break; done
+}
 layer_notes() {  # move topics out of, or back into, the folder that loads in every session
   local budget f first name total=0 names=() sizes=() body pins=" " line i order re='^[[:space:]]*-?[[:space:]]*pin:[[:space:]]*([A-Za-z0-9_-]+)'
   setting loaded_notes 3000; budget="$V"
