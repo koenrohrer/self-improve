@@ -5,7 +5,7 @@ on:
     branches: [koen/project-thread-lggfpp]
     paths: [.github/workflows/e370.yml]
 permissions: {contents: read}
-env: {PYTHONUTF8: "1", SEEDS: "16", I: dev/drafts/install-and-remove, O: dev/drafts/open-session}
+env: {PYTHONUTF8: "1", SEEDS: "3701 3702 3703", I: dev/drafts/install-and-remove, O: dev/drafts/open-session}
 jobs:
   probe:
     strategy:

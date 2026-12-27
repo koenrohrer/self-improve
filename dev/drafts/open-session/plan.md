@@ -52,6 +52,8 @@ The checks that are about somebody without settings ("existing user without sett
 
 **The second reading** by the joining thread then found that the variant of these two trials left one way open: it set nothing up when the first message came from Claude Code itself, so a save in that turn went through unasked and wrote the log, and the next request counted as "used before". A check and a line of the probe even called that right. The variant, the checks, the probe and `session.py` were changed for it, so both trials say nothing about the present variant.
 
+**The third trial, seed 16** ([run 52030597223](https://github.com/koenrohrer/self-improve/actions/runs/52030597223), commit 14a11ac4), with the present variant: 38 of 38 jobs passed, none run twice. Since then only this text and the seeds in `run.yml` have changed.
+
 - `probe.py`: released beside variant on the same made-up homes, on Ubuntu 26.04 and macOS 15 in bash, on Windows in Git Bash, PowerShell 5.1 and 7; once with 370 alone and once with 367 too. New homes and homes that were used, some with `CLAUDE_CONFIG_DIR`. In PowerShell without 367 the homes with kept notes are left out, see the table above.
 - `session.py`: the real Claude Code with a stand-in for the model's server, on the three systems and on Windows without any bash: a session stays open, the plugin is installed by another process, `/reload-plugins`, a fact in passing with a save, a yes, and the next session; and the same once more with a first turn that Claude Code starts itself and a save in it (`sent`). It prints the version of Claude Code, because the newest one is installed. Released, 370 alone, and with 367.
 - The repo's script checks with `checks.patch`, alone and with both patches of 367.
