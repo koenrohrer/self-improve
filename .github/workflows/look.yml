@@ -1,0 +1,16 @@
+name: a look at row 130      # not for main
+on: {push: {branches: ["koen/project-thread-qgrafo"], paths: [".github/workflows/look.yml"]}}
+permissions: {contents: read}
+env: {PYTHONUTF8: "1"}
+jobs:
+  without:      # which checks fail when only the plugin is the one before
+    strategy: {fail-fast: false, matrix: {include: [{os: macos-15, part: test_si.py}, {os: windows-2025, part: test_si.py}, {os: windows-2025, part: test_windows.py both 5.1}, {os: windows-2025, part: test_windows.py both 7}]}}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    defaults: {run: {shell: bash}}
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
+      - run: |
+          git checkout -q 20bf471f -- plugin
+          ${{ matrix.os == 'windows-2025' && 'python' || 'python3' }} dev/${{ matrix.part }} || true
