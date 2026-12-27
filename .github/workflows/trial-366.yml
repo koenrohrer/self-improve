@@ -15,7 +15,7 @@ jobs:
           $P -c "import shutil; print('by name:', shutil.which('bash'))"
           $P - <<'X'
           import shutil
-          p = "dev/test_page_edit.py"; s = open(p, encoding="utf-8").read(); n = s.count('subprocess.run(["bash", '); print(n, "calls")
+          p = "dev/test_page_edit.py"; s = open(p, encoding="utf-8", newline="").read(); n = s.count('subprocess.run(["bash", '); print(n, "calls")
           s = s.replace('subprocess.run(["bash", ', 'subprocess.run([' + repr(shutil.which("bash")) + ', ')
           s = s.replace("str(SI)", "SI.as_posix()").replace("CLAUDE_PLUGIN_ROOT=str(ROOT)", "CLAUDE_PLUGIN_ROOT=ROOT.as_posix()")
           a = '        self.err = r.stderr.decode(errors="replace")\n'; assert a in s
