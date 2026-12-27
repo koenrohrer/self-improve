@@ -1,16 +1,19 @@
-name: a look at row 130      # not for main
+name: a look at row 130 without Git Bash      # not for main
 on: {push: {branches: ["koen/project-thread-qgrafo"], paths: [".github/workflows/look.yml"]}}
 permissions: {contents: read}
 env: {PYTHONUTF8: "1"}
 jobs:
   without:      # which checks fail when only the plugin is the one before
-    strategy: {fail-fast: false, matrix: {include: [{os: macos-15, part: test_si.py}, {os: windows-2025, part: test_si.py}, {os: windows-2025, part: test_windows.py both 5.1}, {os: windows-2025, part: test_windows.py both 7}]}}
-    runs-on: ${{ matrix.os }}
+    strategy: {fail-fast: false, matrix: {sh: ["5.1", "7"]}}
+    runs-on: windows-2025
     timeout-minutes: 45
-    defaults: {run: {shell: bash}}
     steps:
       - uses: actions/checkout@v5
         with: {fetch-depth: 0}
-      - run: |
-          git checkout -q 20bf471f -- plugin
-          ${{ matrix.os == 'windows-2025' && 'python' || 'python3' }} dev/${{ matrix.part }} || true
+      - shell: pwsh
+        run: |
+          git -c core.autocrlf=false checkout -q 20bf471f -- plugin
+          foreach ($d in 'C:\Program Files\Git', 'C:\Program Files (x86)\Git', 'C:\msys64', 'C:\cygwin64') { if (Test-Path $d) { Rename-Item $d ($d + '.away') } }
+          $wsl = 'C:\Windows\System32\bash.exe'
+          if (Test-Path $wsl) { takeown /f $wsl | Out-Null; icacls $wsl /grant 'Administrators:F' | Out-Null; Rename-Item $wsl 'bash.exe.away' }
+          python dev/test_windows.py alone ${{ matrix.sh }}; exit 0
