@@ -55,7 +55,7 @@ mode_undo() {  # undo [ID] [--session ID] [--answer WORDS]: take back one change
   today; T0="$T"
   note_lock || { echo "Not undone: another session is writing notes and did not finish. Try again."; return 1; }
   trap note_unlock EXIT
-  hist_load; hist_read; load_settings; setting mode auto; mode="$V"
+  hist_load; hist_read; load_settings; one_place; setting mode auto; mode="$V"
   if [ -z "$want" ]; then
     for (( i = ${#HID[@]} - 1; i >= 0; i-- )); do [ "${HUND[$i]}" = 0 ] && [[ $HGONE != *" ${HID[$i]} "* ]] && { want="${HID[$i]}"; break; }; done
     [ -n "$want" ] || { echo "Not undone: no change is left that could be taken back."; note_unlock; return 0; }

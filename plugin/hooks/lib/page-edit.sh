@@ -29,14 +29,14 @@ edits_read() {  # edits_read TEXT -> EID EOP EWHERE ETEXT, one entry per edit; f
   done <<< "$1"
   return 1
 }
-edit_file() {  # edit_file PATH -> TOPIC (or repo), FILE, REPO. PATH is only compared with the files a page shows, never used
+edit_file() {  # edit_file PATH -> TOPIC (the name of the file, or repo for a repo's own notes: a file may be called repo.md), FILE, REPO. PATH is only compared with the files a page shows, never used
   local f r base="${1##*/}"
   TOPIC=""; FILE=""; REPO=""
   for f in "$RULES"/*.md "$COLD"/*.md; do
     [ -f "$f" ] && [ "${f##*/}" = "$base" ] || continue
     [ "$1" = "$RULES/$base" ] || [ "$1" = "$COLD/$base" ] || continue      # it may have moved from one folder to the other since
     read_lines "$f"; [[ ${L[0]:-} == *"$MARK"* ]] || continue
-    TOPIC="${f##*/}"; TOPIC="${TOPIC%.md}"; note_target "$TOPIC"; FILE="$NT_FILE"; return 0
+    TOPIC="${f##*/}"; note_target "${TOPIC%.md}"; FILE="$NT_FILE"; return 0
   done
   read_lines "$SI/repos.list"; [ -f "$SI/notes.dir" ] && { IFS= read -r r < "$SI/notes.dir"; L+=("$r"); }
   for r in "${L[@]}"; do
@@ -121,7 +121,7 @@ edits_apply() {  # edits_apply SECONDS [UNTIL]: apply what was read, for so long
   local i t0=$SECONDS done_=" " n=${#EID[@]} dir="" UNTIL="${2:-99999}" WHYOPEN="press Copy there and paste again."
   OWN_APP=1      # lib/own.sh: the user made these edits on the page, so they are the answer that ask mode wants
   LEFT=0; OPEN=0; OKS=0; GOOD=""; BAD=""; MOVED=""; TODO=(); WAIT=(); load_settings
-  for i in "$COLD"/*.md; do [ -f "$i" ] && [ -f "$RULES/${i##*/}" ] || continue; note_lock 10 && { layer_notes; note_unlock; }; break; done      # a topic in both folders is made one first: a note taken out of one of them would come back from the other
+  note_lock "${2:+10}" && { one_place; note_unlock; }      # so that each note is found in the file that it is changed in
   read_lines "$EDITS_DONE"; for i in "${L[@]}"; do done_+="${i%% *} "; done
   for (( i = 0; i < n; i++ )); do
     [[ $done_ == *" ${EID[$i]} "* ]] && continue                    # pasted twice
