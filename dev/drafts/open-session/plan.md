@@ -52,7 +52,7 @@ The checks that are about somebody without settings ("existing user without sett
 
 **The second reading** by the joining thread then found that the variant of these two trials left one way open: it set nothing up when the first message came from Claude Code itself, so a save in that turn went through unasked and wrote the log, and the next request counted as "used before". A check and a line of the probe even called that right. The variant, the checks, the probe and `session.py` were changed for it, so both trials say nothing about the present variant.
 
-**The third trial, seed 16** ([run 52030597223](https://github.com/koenrohrer/self-improve/actions/runs/52030597223), commit 14a11ac4), with the present variant: 38 of 38 jobs passed, none run twice. Since then only this text and the seeds in `run.yml` have changed.
+**The third trial, seed 16** ([run 52030597223](https://github.com/koenrohrer/self-improve/actions/runs/52030597223), commit 14a11ac4), with the present variant: 38 of 38 jobs passed, none run twice. Since then only this text and the seeds in `run.yml` have changed. The joining thread read the plan again after it and found the gap closed.
 
 - `probe.py`: released beside variant on the same made-up homes, on Ubuntu 26.04 and macOS 15 in bash, on Windows in Git Bash, PowerShell 5.1 and 7; once with 370 alone and once with 367 too. New homes and homes that were used, some with `CLAUDE_CONFIG_DIR`. In PowerShell without 367 the homes with kept notes are left out, see the table above.
 - `session.py`: the real Claude Code with a stand-in for the model's server, on the three systems and on Windows without any bash: a session stays open, the plugin is installed by another process, `/reload-plugins`, a fact in passing with a save, a yes, and the next session; and the same once more with a first turn that Claude Code starts itself and a save in it (`sent`). It prints the version of Claude Code, because the newest one is installed. Released, 370 alone, and with 367.
@@ -83,5 +83,7 @@ Then the repair is ready for a release in that case, which the release thread ma
 - A full disk: the settings file can then be left empty, and an empty one means automatic mode. The start of a session has the same gap in the released plugin; this repair does not close it.
 - Whether a model shows the welcome or keeps to ask mode; only what it is handed.
 - The window of the app: `session.py` sends the messages of an open session through `claude -p --input-format stream-json`. In a terminal window `running.py` beside 367 showed the fault, and an earlier form of the repair, on Linux only.
+- A real background task that ends: in `session.py` the turn "that Claude Code starts itself" is a typed message that looks like one of its own.
+- Another program that holds `welcome-pending` just when the PowerShell hook reads or empties it: the hook then fails for that one request. Found by reading, very rare, left as it is.
 - In such a session the plugin's rules, and on Windows without Git Bash the line that says how to run its commands there, still arrive only with the next start of a session. The README's "start a new session" stays the right way.
 - Between the reload and the first request nothing is set up. Nothing of the plugin's is asked to save there.
