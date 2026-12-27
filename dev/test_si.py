@@ -111,6 +111,10 @@ ok("existing user without settings: no welcome", out == "" and rc == 0, out)
 ok("existing user without settings: settings not created", b.read("self-improve/settings.md") is None)
 ok("existing user: state file created", b.read("rules/self-improve-state.md") is not None)
 
+for what, put in (("notes", lambda b: b.notes()), ("the state file", lambda b: b.state("2027-01-07", "2026-12-15")), ("both", lambda b: (b.notes(), b.state("2027-01-07", "2026-12-15")))):      # kept from an earlier install, or brought from another computer
+    b = Box(); put(b); was = b.read("rules/portkey.md"); rc, out, err = b.hook("session-start")
+    ok(f"{what} but no settings and no log: a new install, which asks first", "self-improve is installed." in out and (b.read("self-improve/settings.md") or "").startswith("mode: ask\n") and b.read("rules/portkey.md") == was, out)
+    rc, out, err = b.run("note", "ci", stdin="we deploy on Tuesdays\n"); ok(f"{what} but no settings and no log: nothing is saved without a yes", "Ask mode: nothing was written" in out and b.read("rules/ci.md") is None, out + err)
 b = Box(); b.write("self-improve/settings.md", "mode: auto\n")
 rc, out, err = b.hook("session-start")
 ok("existing settings: no welcome, mode kept", out == "" and b.read("self-improve/settings.md") == "mode: auto\n")
@@ -591,7 +595,7 @@ ok("refresh: page_refresh off leaves the page alone", page.stat().st_mtime == be
 rc, out, err = b.run("page")
 d, _ = page_data(b)
 ok("page on request still builds when refresh is off", any("another fact" in l for l in d["files"][0]["lines"]))
-b3 = Box(); b3.notes(); b3.state("2027-01-05", "2026-12-12")
+b3 = Box(); b3.write("self-improve/settings.md", "mode: auto\n"); b3.notes(); b3.state("2027-01-05", "2026-12-12")
 rc, out, err = b3.hook("page-refresh")
 ok("refresh: no page yet, none is created", rc == 0 and out == "" and not (b3.c / "self-improve/notes.html").exists())
 rc, out, err = b3.run("page-refresh", stdin="not json at all")
@@ -1380,6 +1384,13 @@ got = {c: by_shell(c) for c in (f"rm {m_}/CLAUDE.local.md", "rm ../../../CLAUDE.
 ok("worktree, ask mode: a shell command that would lose a told line in the main folder is refused", all("the user told you this line" in x for x in got.values()), got)
 got = {c: by_shell(c) for c in (f"cat {m_}/CLAUDE.local.md", f"rm {m_}/README.md", f"sed -i s/a/b/ {m_}/app.py", f"mv {m_}/a.md {m_}/b.md", f"echo x > {m_}/notes.txt", f"grep VPN {m_}/CLAUDE.local.md > out.txt", f"echo x >> {m_}/CLAUDE.md", "git status")}
 ok("worktree, ask mode: reading it, and commands on the main folder's other files, go through", not any(got.values()), got)
+# a full disk: bash cannot make the temporary file it wants for <<<, as the bash of a Mac does for every one, and a newer one for a long text or when told to be 5.0. No file may grow here, which comes to the same
+if not NT:
+    kw = Box(); kw.write("self-improve/settings.md", "mode: ask\n"); kw.write("rules/ci.md", "<!-- managed by self-improve -->\n# CI\n- builds run at night (2026-12, told by user)\n"); f = f"{kw.c}/rules/ci.md"; long_ = "echo 'some text of a long command'\n" * 3000
+    def by_full(c, compat): r = subprocess.run([BASH, "-c", "trap '' XFSZ; ulimit -f 0; exec \"$0\" \"$1\" own-edit 0", BASH, str(SI)], input=json.dumps({"session_id": "s-1", "cwd": str(kw.proj), "tool_name": "Bash", "tool_input": {"command": c}}), capture_output=True, text=True, cwd=kw.proj, env={"HOME": str(kw.home), "PATH": os.environ["PATH"], "CLAUDE_PLUGIN_ROOT": str(PLUGIN), **compat}); return r.stdout + r.stderr
+    got = {(c[-60:], *k): by_full(c, k) for k in ({"BASH_COMPAT": "50"}, {}) for c in (f"rm {f}", f"echo x > '{f}'", f"rm {kw.c}/rules/c*.md", f"sed -i 2d \"{f}\"", f"{long_}rm {f}")}
+    ok("ask mode without a temporary file: a shell command that would lose a told line is refused", all("the user told you this line" in x for x in got.values()), {c: x for c, x in got.items() if "the user told you this line" not in x})
+    got = {(c[-60:], *k): by_full(c, k) for k in ({"BASH_COMPAT": "50"}, {}) for c in (f"cat {f}", f"{long_}cat '{f}'", "git status")}; ok("ask mode without a temporary file: reading goes through, with no error text", not any(got.values()), got)
 # a line that holds a secret goes for good: not into the log, not into the reply (0.2.120)
 sv = "a7" + "Vq3Zk9Lm2Xw8" * 2 + "Q9"      # made up, and put together here
 for how, opts, fact in (("--remove", ("--remove", "api key"), ""), ("--replace", ("--replace", "api key"), "The key for sentry lives in the vault under ops/sentry")):
@@ -1410,6 +1421,13 @@ for off in ("off", "gone"):      # the guard switched off, or its file missing: 
     if off == "gone": (plug / "hooks/secret-guard.sh").unlink()
     rc, out, err = note(sb2, "sentry", "", "--remove", "api key", script=plug / "hooks/si.sh", plugin=plug); held = [f.name for f in (sb2.c / "self-improve").iterdir() if f.is_file() and f"removed \"- the sentry api key: {sv}" in f.read_text(errors="replace")]
     ok(f"note: with the secret guard {off}, a removed secret is not copied", sv not in out + err and "not repeated" in out and not held and (off == "gone" or not any(sv in f.read_text(errors="replace") for f in sb2.root.rglob("*") if f.is_file())), out + err + str(held))
+# another app gets the notes only while the plugin is installed and switched on in Claude Code: after a removal Claude Code leaves the plugin's files for days
+for what, installed, on, gets in (("installed", '{"plugins": {"self-improve@m": [{}]}}', "true", 1), ("removed", '{"plugins": {"other@m": [{}]}}', "", 0), ("switched off", '{"plugins": {"self-improve@m": [{}]}}', "false", 0), ("installed, and Claude Code keeps no list", None, "true", 1)):
+    b = Box(); plug = b.c / "plugins/cache/m/self-improve/0.2.1"; shutil.copytree(PLUGIN, plug); kw = {"script": plug / "hooks/si.sh", "plugin": ""}; b.notes(1); b.write("self-improve/settings.md", "codex_notes: save\n"); was = b.read("rules/portkey.md")
+    b.write("settings.json", '{"enabledPlugins": {"other@m": false%s}}' % (f', "self-improve@m": {on}' if on else ""))
+    if installed: b.write("plugins/installed_plugins.json", installed)
+    rc, out, err = b.run("agent-start", "codex", stdin='{"source":"startup"}', **kw); ok(f"agents: the plugin is {what}: a new session of the app gets {'the notes' if gets else 'nothing'}", rc == 0 and ("fact 0" in out if gets else out == ""), out + err)
+    rc, out, err = b.run("agent-save", "codex", "portkey", "--ok", stdin="a new fact\n", **kw); ok(f"agents: the plugin is {what}: a save from there is {'made' if gets else 'refused, with the reason'}", ("a new fact" in b.read("rules/portkey.md") and out.startswith("Saved:")) if gets else (b.read("rules/portkey.md") == was and out.startswith("Not saved: self-improve is switched off or removed")), out + err)
 # the secret guard gives no answer: nothing is saved, and nothing unchecked is shown (0.2.131)
 guard_ = (PLUGIN / "hooks/secret-guard.sh").read_text(encoding="utf-8"); SILENT = {"dies": "kill -9 $$\n", "gone": None, "speaks nonsense and dies": "echo hm\nexit 3\n", "is empty": "", "ends at once, without an error": "exit 0\n",
          "is cut short": "".join(guard_.splitlines(True)[:20]), "is cut before its last lines": "".join(guard_.splitlines(True)[:-12]), **({} if NT else {"has Windows line endings": guard_.replace("\n", "\r\n")})}      # Git Bash reads such a copy as it is
@@ -1619,7 +1637,7 @@ own = Box(); own.write("rules/terraform.md", "# mine\n" + "x" * 5000 + "\n"); fi
 ok("layers: a file of the user's own is never moved or counted", "terraform.md" in hot(own) and (own.c / "rules/terraform.md").read_text().startswith("# mine"), str(hot(own)))
 only = Box(); (only.c / "self-improve/notes").mkdir(parents=True); (only.c / "self-improve/notes/dynatrace.md").write_text("<!-- managed by self-improve -->\n# Dynatrace\n- Dynatrace: alert names start with the team (2026-11, told by user)\n")
 rc, out, err = only.hook("session-start")
-ok("layers: a profile whose notes are all in the second folder is not a first run", "first session since the plugin was installed" not in out, out[:200])
+ok("layers: a profile whose notes are all in the second folder, with no settings and no log, is a first run", "first session since the plugin was installed" in out, out[:200])
 # ---- what the user typed in recent sessions (0.2.41)
 def transcript(box, project, name, lines):
     d = box.c / "projects" / project; d.mkdir(parents=True, exist_ok=True)

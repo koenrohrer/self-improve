@@ -8,7 +8,7 @@
 param([string]$Mode)
 function Read-Input { return (New-Object IO.StreamReader([Console]::OpenStandardInput(), (New-Object Text.UTF8Encoding($false)))).ReadToEnd() }      # as bytes: the console's own encoding is an old code page on most machines
 $App = if ($Mode -cmatch '\A--[a-z]+\z') { $Mode.Substring(2) }
-if ($App) { $json = Read-Input; if (-not $env:CLAUDE_CONFIG_DIR -and $json -notmatch '\.claude|CLAUDE\.local') { exit 0 } }      # it asks at every edit and command: out before the rules are loaded
+if ($App) { $json = Read-Input; if (-not $env:CLAUDE_CONFIG_DIR -and $json -notmatch '\.claude|CLAUDE\.local|CLAUDE~\d') { exit 0 } }      # it asks at every edit and command: out before the rules are loaded. CLAUDE~1: the short name Windows gives .claude; the app's file writes it out
 . "$PSScriptRoot/find-secret.ps1"
 
 $E = '[^A-Za-z0-9]{1,4}'; $END = '([^A-Za-z0-9.-]|\z)'
@@ -18,7 +18,7 @@ if ($env:CLAUDE_CONFIG_DIR) {
   $n = @($env:CLAUDE_CONFIG_DIR); $c1 = $n[0]; if ($c1 -notmatch '\A([/\\]|[a-z]:)' -and $env:CLAUDE_PROJECT_DIR) { $c1 = "$env:CLAUDE_PROJECT_DIR/$c1" }
   try { $i = Get-Item -LiteralPath $c1 -Force -ErrorAction Stop; $n += $i.Name; if ($i.LinkType) { $n += @($i.Target) } } catch { }
   $n = @($n | ForEach-Object { ([string]$_).Replace('\', '/').TrimEnd('/') -creplace '\A.*/', '' } | Where-Object { $_ -notmatch '\A[.]{0,2}\z' } | ForEach-Object {
-    if ($_ -cmatch '[A-Za-z0-9]') { $_ -creplace '[^A-Za-z0-9]+', '[^A-Za-z0-9]+' } else { ($_ -creplace '[^ -~]+', 'X' -creplace '[^X]', 'P').Replace('P', '[^A-Za-z0-9 \t\r\n]').Replace('X', '[^ -~\t\r\n]+') } } | Select-Object -Unique)      # the second for a name without one plain letter or digit
+    if ($_ -cmatch '[A-Za-z0-9]') { $_ -creplace '[^A-Za-z0-9]+', '[^A-Za-z0-9]+' } else { ($_ -creplace '[^ -~]+', 'X' -creplace '[^X]', 'P').Replace('P', $(if ($_ -match '[^!-~]') { '[^A-Za-z0-9]+' } else { '[^A-Za-z0-9 \t\r\n]' })).Replace('X', '[^ -~\t\r\n]+') } } | Select-Object -Unique)      # the second for a name without one plain letter or digit
   $n = if ($n.Count) { $n -join '|' } else { 'CLAUDE_CONFIG_DIR' }
   $C = "(\.claude|CLAUDE_CONFIG_DIR[}]?|(\A|[^A-Za-z0-9_.-])($n))"; $CIn = "(\.claude|CLAUDE_CONFIG_DIR[}]?|([/\\]|(cd|pushd|Set-Location)$E)($n))"; $CWord = "\.claude|CLAUDE_CONFIG_DIR|(\A|[^A-Za-z0-9_.-])($n)[.]*([^A-Za-z0-9_.-]|\z)"
 }
@@ -26,10 +26,12 @@ $RScope = Rx "$C$E(rules|skills|self-improve)$END|CLAUDE\.local\.md|$C${E}projec
 $RVarScope = Rx "\$[{]?[A-Za-z_][A-Za-z0-9_:]*[}]?$E(rules|skills|self-improve)$END" -i      # "$d\rules\x.md", where $d may hold the .claude folder
 $RDotClaude = Rx $CWord -i
 # The folder itself, and behind it a path that begins inside: "cd ~\.claude; ... > rules\x.md". The folder the command runs in counts too.
-$RInFolder = Rx ($CIn + '([/\\]+projects([/\\]+[^/\\ \t\n\r\f\v]+)?)?[/\\]*(\\[nrt"]|[^A-Za-z0-9_./\\-]|\z)') -i
+# The folder CLAUDE_CONFIG_DIR names, with a quote right in front of its name: ~\'work', ~\"work"\projects. What follows the closing quote counts as well: ~\'work'\x.json is not the folder
+$QuoteIn = "\\?[`"']"; $CQuote = if ($env:CLAUDE_CONFIG_DIR) { "|(/|[A-Za-z0-9_.~}`"']\\\\)$QuoteIn($n)($QuoteIn)?([/\\]+($QuoteIn)?projects([/\\]+[^/\\ \t\n\r\f\v]+)?)?[/\\]*($QuoteIn)?(\\[nrt]|[^A-Za-z0-9_./\\`"'-]|\z)" }
+$RInFolder = Rx ($CIn + '([/\\]+projects([/\\]+[^/\\ \t\n\r\f\v]+)?)?[/\\]*(\\[nrt"]|[^A-Za-z0-9_./\\-]|\z)' + $CQuote) -i
 $RShortPath = Rx "(^|[^A-Za-z0-9_./\\`$}-])([.][/\\]+)*(rules|skills|self-improve|(-|[A-Za-z]--)[A-Za-z0-9._-]*[/\\]+memory|memory)$END" -i
-# Into the folder of the projects: behind it every ...\memory counts, however the project's own folder is written (a star, a variable, in quotes).
-$RInProjects = Rx "($C[/\\]+|(^|[^A-Za-z0-9_./\\`$}-])([.][/\\]+)*)projects$END" -i; $RMemoryPath = Rx "[/\\]memory$END" -i
+# Into the folder of the projects: behind it every ...\memory counts, however the project's own folder is written (a star, a variable, in quotes). A quote can end or begin in front of it: '/home/kr/.claude'/projects.
+$RInProjects = Rx "($C[/\\`"']+|(^|[^A-Za-z0-9_./\\`$}-])([.][/\\]+)*)projects$END" -i; $RMemoryPath = Rx "[/\\]memory$END" -i
 function Test-Scope([string]$t) {      # does a command, or the whole input, name one of the plugin's folders
   try {
     if ($RScope.IsMatch($t)) { return $true }

@@ -30,8 +30,8 @@ if [ -n "$CONF" ]; then
   case "$CONF" in /*|[A-Za-z]:/*) ;; *) CONF="${CLAUDE_PROJECT_DIR:-$PWD}/$CONF" ;; esac
   while [[ $CONF == */ && ${#CONF} -gt 1 ]]; do CONF="${CONF%/}"; done
   conf_names() { local LC_ALL=C b n=""; for b in "$CONF" "$(cd -P "$CONF" 2>/dev/null && printf '%s' "$PWD")"; do b="${b##*/}"; case $b in *[A-Za-z0-9]*) b="${b//[^A-Za-z0-9]/[^A-Za-z0-9]+}" ;; ""|.|..) continue ;; *) other_letters ;; esac; n+="${n:+|}$b"; done; NAMES="${n:-CLAUDE_CONFIG_DIR}"; }
-  # a name like 工作, without one plain letter or digit: X = a run of other letters, P = a sign. Byte by byte (LC_ALL=C of conf_names)
-  other_letters() { b="${b//[^ -~]/X}"; while [[ $b == *XX* ]]; do b="${b//XX/X}"; done; b="${b//[!X]/P}"; b="${b//P/[^A-Za-z0-9[:space:]]}"; b="${b//X/[^[:space:] -~]+}"; }
+  # a name like 工作, without one plain letter or digit: X = a run of other letters, P = a sign; beside letters or a blank any signs will do, for a command can write \ or a quote there. Byte by byte (LC_ALL=C of conf_names)
+  other_letters() { local p; b="${b//[^ -~]/X}"; while [[ $b == *XX* ]]; do b="${b//XX/X}"; done; b="${b//[[:space:]]/S}"; b="${b//[!XS]/P}"; p="[^A-Za-z0-9[:space:]]"; [[ $b != *X* && $b != *S* ]] || p="[^A-Za-z0-9]+"; b="${b//[PS]/$p}"; b="${b//X/[^[:space:] -~]+}"; }
   conf_names
   C='(\.claude|CLAUDE_CONFIG_DIR[}]?|(^|[^A-Za-z0-9_.-])('"$NAMES"'))'
   CIN='(\.claude|CLAUDE_CONFIG_DIR[}]?|([/\]|(cd|pushd|Set-Location)[^A-Za-z0-9]{1,4})('"$NAMES"'))'
@@ -44,9 +44,11 @@ VARSCOPE='\$[{]?[A-Za-z_][A-Za-z0-9_:]*[}]?[^A-Za-z0-9]{1,4}(rules|skills|self-i
 # The folder .claude itself (or a project's folder in it), and behind it a path that begins inside: "cd ~/.claude; ... > rules/x.md". The
 # folder the command runs in counts too. Two searches, one behind the other: a single one takes time with the square of the length.
 INFOLDER="$CIN"'([/\]+projects([/\]+[^/\[:space:]]+)?)?[/\]*(\\[nrt"]|[^A-Za-z0-9_./\-]|$)'
+# The folder CLAUDE_CONFIG_DIR names, with a quote right in front of its name: ~/'work', ~/"work"/projects. What follows the closing quote counts as well: ~/'work'/x.json is not the folder
+[ -z "$CONF" ] || INFOLDER+='|(/|[A-Za-z0-9_.~}"'"'"'][\][\])[\]?["'"'"']('"$NAMES"')([\]?["'"'"'])?([/\]+([\]?["'"'"'])?projects([/\]+[^/\[:space:]]+)?)?[/\]*([\]?["'"'"'])?(\\[nrt]|[^A-Za-z0-9_./\"'"'"'-]|$)'
 SHORTPATH='(^|[^A-Za-z0-9_./\$}-])([.][/\]+)*(rules|skills|self-improve|(-|[A-Za-z]--)[A-Za-z0-9._-]*[/\]+memory|memory)([^A-Za-z0-9.-]|$)'
-# Into the folder of the projects: behind it every .../memory counts, however the project's own folder is written (a star, a variable, in quotes).
-INPROJECTS='('"$C"'[/\]+|(^|[^A-Za-z0-9_./\$}-])([.][/\]+)*)projects([^A-Za-z0-9.-]|$)'
+# Into the folder of the projects: behind it every .../memory counts, however the project's own folder is written (a star, a variable, in quotes). A quote can end or begin in front of it: '/home/kr/.claude'/projects.
+INPROJECTS='('"$C"'[/\"'"'"']+|(^|[^A-Za-z0-9_./\$}-])([.][/\]+)*)projects([^A-Za-z0-9.-]|$)'
 MEMORYPATH='[/\]memory([^A-Za-z0-9.-]|$)'
 Q="[\"'\`*]"       # the quoting characters that may surround a value
 NQ="[^[:space:]\"'\`*]"
@@ -839,7 +841,7 @@ as_saved() { local had=${LC_ALL+x} old=${LC_ALL-}; LC_ALL=C; plain_signs "$1"; i
 scan() { # scan [FILE...]: the lines already saved that look like they hold a secret, by file and number, never the value. Without a file:
   # the notes, the log, the backups, the skills and the CLAUDE.local.md of this folder. An older guard may have let one in.
   # Of related.txt only the words: the note behind them is named in its own file, and its line here goes at the end of the turn in which that is changed. told.cache follows the notes too, and so does the page unless page_refresh is off.
-  local home="${HOME:-${USERPROFILE:-}}" conf="${CONF:-${HOME:-${USERPROFILE:-}}/.claude}" f line files=0 hits=0 at more i show words
+  local home="${HOME:-${USERPROFILE:-}}" conf="${CONF:-${HOME:-${USERPROFILE:-}}/.claude}" f line last files=0 hits=0 at more i show words
   local -a list L
   list=("$@")
   if [ $# = 0 ]; then
@@ -848,9 +850,10 @@ scan() { # scan [FILE...]: the lines already saved that look like they hold a se
   fi
   for f in "${list[@]}"; do
     [ -f "$f" ] && [ -r "$f" ] || continue
-    files=$((files + 1)); at=0; more=1; show=$f; words=""
+    files=$((files + 1)); at=0; more=1; show=$f; words=""; last=""
     case $f in "$home"/*) show="~/${f#"$home"/}" ;; esac
     [ "$f" != "$conf/self-improve/related.txt" ] || words=1
+    if (( BASH_VERSINFO[0] < 4 )); then exec 4< <(LC_ALL=C tr -d '\000' < "$f"); else exec 4< "$f"; fi          # bash 3.2 ends a line at a zero byte and does not see the rest of it; a later one leaves the byte out
     while [ "$more" = 1 ]; do
       L=()
       while [ "${#L[@]}" -lt 40 ]; do
@@ -859,7 +862,7 @@ scan() { # scan [FILE...]: the lines already saved that look like they hold a se
         L+=("$line"); [ "$more" = 1 ] || break
       done
       [ "${#L[@]}" -gt 0 ] || break
-      SECONDS=0; printf -v line '%s\n' "${L[@]}"; as_saved "$line"; find_in_parts "$OUT"          # forty lines at once; one by one only where there is something
+      SECONDS=0; printf -v line '%s\n' ${last:+"$last"} "${L[@]}"; as_saved "$line"; find_in_parts "$OUT"          # forty lines at once, behind the one before them, for a value can stand on the line after its name; one by one only where there is something
       if [ -n "$KIND" ]; then
         local all=$KIND before=$hits
         for i in "${!L[@]}"; do
@@ -867,10 +870,12 @@ scan() { # scan [FILE...]: the lines already saved that look like they hold a se
           SECONDS=0; as_saved "${L[i]}"; find_in_parts "$OUT"
           [ -z "$KIND" ] || { hits=$((hits + 1)); echo "$show:$((at + i + 1)): $KIND"; }
         done
-        [ "$hits" -gt "$before" ] || { hits=$((hits + 1)); echo "$show:$((at + 1)) to $((at + ${#L[@]})): $all"; }
+        [ "$hits" -gt "$before" ] || { hits=$((hits + 1)); echo "$show:$([ -n "$last" ] && echo "$at" || echo $((at + 1))) to $((at + ${#L[@]})): $all"; }
       fi
+      last="${L[${#L[@]}-1]}"; [ -z "$KIND" ] || last=""          # named already
       at=$((at + ${#L[@]}))
-    done < "$f"
+    done <&4
+    exec 4<&-; [ "$at" -gt 0 ] || [ ! -s "$f" ] || files=$((files - 1))          # nothing came: not looked at
   done
   if [ "$hits" = 0 ]; then echo "secret guard scan: nothing that looks like a secret in $files files"
   else
