@@ -75,7 +75,8 @@ mode_session_start() {
   today
   is_date "$T" || return 0
   local first_run=0
-  if [ ! -f "$SETTINGS" ] && [ ! -f "$LOG" ] && [ ! -f "$STATE" ] && ! has_notes; then first_run=1; fi
+  # Notes or a state file without settings and log: kept from an earlier install, or brought from another computer. The user has chosen nothing here, so that is a first run too
+  if [ ! -f "$SETTINGS" ] && [ ! -f "$LOG" ]; then first_run=1; fi
 
   mkdir -p "$SI" "$RULES" 2>/dev/null
   write_state

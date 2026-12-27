@@ -30,7 +30,22 @@ Or turn on auto-update once: `/plugin`, Marketplaces tab, `koenrohrer`.
 
 To try it for one session without installing: `claude --plugin-dir <path-to-a-clone>`.
 
-**Uninstall:** `claude plugin uninstall self-improve@koenrohrer`. Your notes stay in `~/.claude/rules` and keep loading; delete those files too if you do not want them. Settings, log, backups and the notes page stay in `~/.claude/self-improve`. If the doctor copied the rules into `~/.claude/CLAUDE.md`, remove that block as well. Also delete `~/.claude/rules/self-improve-state.md`; otherwise it keeps loading and points Claude at a digest skill that is gone.
+**Turn it off for a while:** `claude plugin disable self-improve@koenrohrer`, and later the same with `enable`. Nothing is saved meanwhile. The notes you have go on loading, because Claude Code itself loads what lies in `~/.claude/rules`.
+
+**Uninstall:**
+
+1. If you use your notes in Codex or Copilot, first say "stop giving my notes to Codex" (or Copilot). Otherwise its hook stays behind; up to 0.2.139 that app even went on getting your notes, and saving, after the removal.
+2. `claude plugin uninstall self-improve@koenrohrer`
+3. `claude plugin marketplace remove koenrohrer` also takes away Claude Code's clone of this repo, about 50 MB.
+
+What you taught Claude stays, and Claude Code goes on using most of it without the plugin:
+
+- **Your notes** lie in two folders. Those in `~/.claude/rules` keep loading. Once you have more than about 3,000 characters of notes, the older topics lie in `~/.claude/self-improve/notes`, and `~/.claude/rules/self-improve-index.md` names them. **To keep them all, move the `.md` files from there into `~/.claude/rules` before you delete `~/.claude/self-improve`**, and delete the index. If a file with the same name is there already, do not overwrite it: add the lines to it.
+- **Notes for one repo** are in the `CLAUDE.local.md` of that repo. `~/.claude/self-improve/repos.list` names those repos.
+- **Skills** it made are in `~/.claude/skills`; `~/.claude/self-improve/log.md` names them.
+- **Settings, log, backups and the notes page** are in `~/.claude/self-improve`.
+
+Delete what you do not want. Delete `~/.claude/rules/self-improve-state.md` in any case; otherwise it keeps loading and points Claude at a digest skill that is gone. If the doctor copied the rules into `~/.claude/CLAUDE.md`, remove that block as well.
 
 ## What it does
 

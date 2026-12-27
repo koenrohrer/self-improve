@@ -495,9 +495,7 @@ function Mark-Session([string]$sid, [int]$days) {      # that there is such a se
   if ($sid -and [IO.Directory]::Exists($SI)) { try { [void][IO.Directory]::CreateDirectory("$SI/fails"); [IO.File]::WriteAllText("$SI/fails/$sid.at", ''); [IO.File]::SetLastWriteTimeUtc("$SI/fails/$sid.at", [DateTime]::UtcNow.AddDays($days)) } catch { } }
 }
 function Get-Welcome([string]$here) {      # on the first session: the settings file, and the text that shows the welcome with the line HERE in it
-  $first = -not [IO.File]::Exists($SETTINGS) -and -not [IO.File]::Exists($LOG) -and -not [IO.File]::Exists("$RULES/self-improve-state.md")
-  if ($first) { foreach ($d in $RULES, $COLD) { if ([IO.Directory]::Exists($d)) { foreach ($f in [IO.Directory]::GetFiles($d, '*.md')) { if (Test-Managed $f) { $first = $false } } } } }
-  if (-not $first) { return '' }
+  if ([IO.File]::Exists($SETTINGS) -or [IO.File]::Exists($LOG)) { return '' }      # notes without either: kept from an earlier install, or from another computer; nothing was chosen here (mode_session_start in lib/session-start.sh)
   [void][IO.Directory]::CreateDirectory($SI); [void][IO.Directory]::CreateDirectory($RULES)
   [IO.File]::WriteAllText($SETTINGS, "mode: ask`ncap: 30`npage_refresh: on`nsecret_guard: on`n")
   return "self-improve: this is the first session since the plugin was installed. Do what the user asks as usual. Then end your first reply with the welcome below, word for word, once. Do not show it again in later replies.`n`n" +
