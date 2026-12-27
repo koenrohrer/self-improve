@@ -55,14 +55,14 @@ NQ="[^[:space:]\"'\`*]"
 VAL='[A-Za-z0-9/+_.=-]{16,}'
 
 in_scope() { # in_scope TEXT TOOL : does it name one of the plugin's folders? In any capitals: .Claude/Rules is the same folder on a Mac and on Windows
-  local r=1 x had=${LC_ALL+x} old=${LC_ALL-}; shopt -s nocasematch; LC_ALL=C      # byte by byte: every pattern here is ASCII, and it is faster
+  local r=1 x y had=${LC_ALL+x} old=${LC_ALL-}; shopt -s nocasematch; LC_ALL=C      # byte by byte: every pattern here is ASCII, and it is faster
   [[ $1 =~ $SCOPE ]] && r=0
   [ $r = 0 ] || case $2 in Bash|PowerShell|any) if [[ $1 == *.claude* || ( -n $CONF && $1 =~ $CWORD ) ]]; then
     if [[ $1 == *\$* && $1 =~ $VARSCOPE ]]; then r=0
     elif [[ ( $OSTYPE == msys* || $OSTYPE == cygwin* ) && $1 != *rules* && $1 != *skills* && $1 != *self-improve* && $1 != *memory* ]]; then :      # in Git Bash the next search takes 12 ms for 30 KB, these four 2
-    elif [[ $1 =~ $INFOLDER ]]; then x=${BASH_REMATCH[0]}; x+=${1#*"$x"}
-      if [[ ${x#*"${BASH_REMATCH[0]}"} =~ $SHORTPATH ]]; then r=0
-      elif [[ $x =~ $INPROJECTS ]]; then [[ ${x#*"${BASH_REMATCH[0]}"} =~ $MEMORYPATH ]] && r=0; fi
+    elif [[ $1 =~ $INFOLDER ]]; then x=${1%%"${BASH_REMATCH[0]}"*}; x=${1:${#x}}      # from the match on. Not with ${1#*...}: that reads the text again for each of its characters, 9 s when the match ends 90,000 characters in
+      if [[ ${x:${#BASH_REMATCH[0]}} =~ $SHORTPATH ]]; then r=0
+      elif [[ $x =~ $INPROJECTS ]]; then y=${x%%"${BASH_REMATCH[0]}"*}; [[ ${x:$((${#y}+${#BASH_REMATCH[0]}))} =~ $MEMORYPATH ]] && r=0; fi
     fi
   fi ;; esac
   shopt -u nocasematch; if [ -n "$had" ]; then LC_ALL=$old; else unset LC_ALL; fi; return $r
