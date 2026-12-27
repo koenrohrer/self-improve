@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Draws the README's pictures: five plates, each in a light and a dark version, into assets/readme/.
+"""Draws the READMEs' pictures, each in a light and a dark version, into assets/readme/: the plates of the front page, and one banner for
+the README of each folder.
 
     python3 dev/readme_art.py            # write the pictures
     python3 dev/readme_art.py --check    # exit 1 if the files on disk are not what this script draws
@@ -140,26 +141,111 @@ DRAW = ("@keyframes run{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}.run{st
 
 
 def hero(t, F):
-    """The name, and the same week twice: without the plugin the rule ends with Monday's session, with it the wire goes on to Friday."""
+    """The name, and one wire: a rule said on Monday goes through the ring of its file and is there on Friday."""
     b = [text(MONO, "a plugin for Claude Code", 56, 52, 21, t["mute"]), text(MONO, F["version"], 944, 52, 21, t["mute"], "end")]
     b.append(text(WORDMARK, "self-improve", 54, 170, 888 / WORDMARK.width("self-improve", 1), t["ink"]))
     b.append(text(MED, "Say it once. Claude Code still knows it next week.", 56, 238, 28, t["text"]))
-    top, h = 270, 348; b.append(case(top, h, t)); L, M = 244, 612
+    top, h = 270, 312; b.append(case(top, h, t)); R, cy = 598, top + 208
     pale, dim = t["cclaude"], t["core1"]
-    b.append(text(MONO, "without it", L, top + 42, 22, dim)); b.append(text(MONO, "with it", M, top + 42, 22, dim))
-    rows = (("Monday", top + 92), ("Friday", top + 218))
-    for (day, y), left, right in zip(rows, (("we never deploy on", "Fridays after 14:00"), ("deploys at 15:10")), (("we never deploy on", "Fridays after 14:00"), ("holds the deploy:", "your rule says no"))):
-        b.append(text(STRAND, day, 56, y + 6, 36, pale))
-        for x, lines in ((L, left if isinstance(left, tuple) else (left,)), (M, right)):
-            for k, l in enumerate(lines): b.append(text(MED, l, x, y + k * 32, 24, pale))
-    y1, y2 = top + 84, top + 210; cy = top + 163
-    b.append(f'<path d="M{L - 14} {y1}Q{L - 26} {y1} {L - 26} {y1 + 12}V{cy - 4}" fill="none" stroke="{t["cyou"]}" stroke-width="4.5"/><circle cx="{L - 26}" cy="{cy - 2}" r="5" fill="{t["cyou"]}"/>')
-    x = M - 34
-    lie = lambda k, s: f'<path d="M{x - 30} {cy}A30 10 0 0 {s} {x + 30} {cy}" fill="none" stroke="{t[k]}" stroke-width="8"/>'
-    b.append(lie("corem", 1)); b.append(wire(f"M{M - 14} {y1}H{x + 14}Q{x} {y1} {x} {y1 + 14}V{y2 - 14}Q{x} {y2} {x + 14} {y2}H{M - 14}", t, "you", 4.5, True, .2)); b.append(lie("core1", 0))
-    b.append(f'<circle cx="{M - 14}" cy="{y2}" r="5" fill="{t["cyou"]}"/>')
-    b.append(text(MONO, "The note in between is one line in a file you can read.", L, top + 316, 21, dim))
+    b.append(text(STRAND, "Monday", 56, top + 58, 40, pale)); b.append(text(STRAND, "Friday", R, top + 58, 40, pale))
+    for x, lines in ((56, ("we never deploy on", "Fridays after 14:00")), (R, ("It is Friday, 15:10.", "Your rule says no."))):
+        for k, l in enumerate(lines): b.append(text(MED, l, x, top + 104 + k * 34, 25, pale))
+    far, near = ring(466, cy, 27, 58, 13, dict(t, near=(t["core1"], t["corem"]), far=(t["corem"], t["core2"])), "h")
+    b.append(far + wire(f"M62 {cy}H998", t, "you", 7, True, .2) + near)
+    b.append(f'<circle cx="62" cy="{cy}" r="9" fill="{t["cyou"]}"/><circle cx="{R + 6}" cy="{cy}" r="9" fill="{t["cyou"]}"/>')
+    for x, l in ((56, "you say it once"), (R, "new session, the deploy waits")): b.append(text(MONO, l, x, cy + 50, 21, dim))
+    b.append(text(MONO, "deploys.md", 466, cy + 86, 21, dim, "middle"))
     return plate(top + h + 28, t, "".join(b), "self-improve: say it once, and Claude Code still knows it next week", DRAW)
+
+
+# ------------------------------------------------------------------ the banner of each folder's README: a path, a title, one line, and a strip of the rope
+def banner(crumb, title, line, strip):
+    def draw(t, F):
+        b = [text(MONO, crumb, 56, 50, 21, t["mute"]), text(MONO, "self-improve", 944, 50, 21, t["mute"], "end")]
+        b.append(text(STRAND, title, 54, 122, 72, t["ink"])); b.append(text(MED, line, 56, 170, 25, t["text"]))
+        c = dict(t, near=(t["core1"], t["corem"]), far=(t["corem"], t["core2"])); b.append(case(200, 96, t)); b.append(strip(c, 248))
+        return plate(320, t, "".join(b), f"{title}: {line}")
+    return draw
+
+
+def threaded(t, xs, wires, rx=13, ry=30, rim=7):
+    """Rings with wires through them: every wire is drawn between the far and the near halves."""
+    halves = [ring(x, 248, rx, ry, rim, t, f"b{i}") for i, x in enumerate(xs)]
+    return "".join(f for f, _ in halves) + "".join(wires) + "".join(n_ for _, n_ in halves)
+
+
+def dot(x, y, t, kind="cyou"): return f'<circle cx="{n(x)}" cy="{n(y)}" r="6" fill="{t[kind]}"/>'
+
+
+def weave(t, cy, xs, hit, w, away=36, flat=10):
+    """One wire from edge to edge: through the rings in `hit`, around the others."""
+    return wire(swing([(2, cy, 0)] + [(x, cy if i in hit else cy + (-away if i % 2 else away), flat if i in hit else 2) for i, x in enumerate(xs)] + [(998, cy, 0)]), t, "you", w, True)
+
+
+def s_evals(t, cy):                                     # the scripted weeks: through the ring where every criterion was met, around it where one was missed
+    weeks = json.loads((ROOT / "evals/data/results.json").read_text())["weeks"]; xs = [92 + 816 / (len(weeks) - 1) * i for i in range(len(weeks))]
+    return threaded(t, xs, [weave(t, cy, xs, {i for i, w in enumerate(weeks) if all(r["s"] == "pass" for r in w["results"].values())}, 5, 40)])
+
+
+def s_experiments(t, cy):                               # many tries, one in three goes through
+    xs = [40 + 40 * i for i in range(24)]; return threaded(t, xs, [weave(t, cy, xs, {i for i in range(24) if i % 3 == 1}, 3.5, 24, 7)], 6, 15, 4.5)
+
+
+def s_analysis(t, cy):                                  # many turns, read as one
+    ways = [wire(swing([(2, cy + d, 0), (300, cy + d, 40), (700, cy + d / 9, 298)]), t, "you" if i % 2 else "claude", 3.5, True) for i, d in enumerate((-36, -24, -12, 0, 12, 24, 36))]
+    return threaded(t, [700], ways, 17, 34, 8)
+
+
+def s_guard(t, cy):                                     # a note goes in, a secret is stopped in front of the ring
+    note = wire(swing([(2, cy + 20, 0), (300, cy + 20, 60), (700, cy + 4, 298)]), t, "claude", 5, True); end = 520
+    stop = wire(swing([(2, cy - 20, 0), (300, cy - 20, end - 300)]), t, "you", 5, True) + f'<path d="M{end} {cy - 36}V{cy - 4}" stroke="{t["cyou"]}" stroke-width="6" stroke-linecap="round"/>'
+    return threaded(t, [700], [note], 17, 34, 8) + stop
+
+
+def s_harness(t, cy):                                   # six days, one after the other
+    return threaded(t, [125 + 150 * i for i in range(6)], [wire(f"M2 {cy}H998", t, "you", 6, True)])
+
+
+def s_prefs(t, cy):                                     # said on one day, there on the next
+    return threaded(t, [250, 750], [wire(f"M250 {cy}C400 {cy + 52} 600 {cy + 52} 750 {cy}", t, "you", 6, True), dot(250, cy, t), dot(750, cy, t)], 17, 34, 8)
+
+
+def s_skills(t, cy):                                    # the same routine again: a coil
+    c = "".join(wire(f"M{x - q} {cy}a{q} {q} 0 1 1 {2 * q} 0a{q} {q} 0 1 1 {-2 * q} 0", t, "you", 5, True) for x in (200, 400, 600, 800) for q in (32, 21, 10))
+    return wire(f"M2 {cy}H168M232 {cy}H368M432 {cy}H568M632 {cy}H768M832 {cy}H998", t, "you", 5, True) + c
+
+
+def s_dev(t, cy):                                       # the rope being made
+    xs = [200, 400, 600, 800]
+    ws = [wire(swing([(2, cy + a, 0)] + [(x, cy + d, 8) for x, d in zip(xs, ds)] + [(998, cy + z, 0)]), t, k, 4, True)
+          for k, a, ds, z in (("claude", 30, (-14, 14, -14, 14), -30), ("you", -30, (14, -14, 14, -14), 30), ("claude", 10, (0, 5, 0, -5), 10), ("you", -10, (-5, 0, 5, 0), -10))]
+    return threaded(t, xs, ws, 15, 34, 8)
+
+
+def s_meaning(t, cy):                                   # other words, the same note
+    return threaded(t, [500], [wire(swing([(2, cy - 28, 0), (180, cy - 28, 40), (400, cy, 40), (998, cy, 0)]), t, "you", 5, True), wire(swing([(2, cy + 28, 0), (180, cy + 28, 40), (400, cy + 7, 40), (998, cy + 7, 0)]), t, "claude", 5, True)], 17, 34, 8)
+
+
+def s_planted(t, cy):                                   # some notes stay, some should go
+    xs = [150 + 140 * i for i in range(6)]; out = []
+    for i, x in enumerate(xs):
+        if i in (1, 4): out.append(wire(f"M{x - 34} {cy - 6}Q{x} {cy - 6} {x + 16} {cy + 38}", t, "claude", 5, True) + dot(x + 16, cy + 38, t, "cclaude"))
+        else: out.append(wire(f"M{x - 46} {cy}H{x + 46}", t, "you", 6, True) + dot(x - 46, cy, t) + dot(x + 46, cy, t))
+    return threaded(t, xs, out)
+
+
+BANNERS = {
+    "evals": ("evals", "The evals", "What the plugin learns, and where it fails.", s_evals),
+    "guard": ("evals / guard", "The secret guard", "Tried on 25,114 lines of other people's code.", s_guard),
+    "harness": ("evals / harness", "The harness", "Invented weeks of work, real hooks, every turn checked.", s_harness),
+    "prefs": ("evals / prefs", "Said once", "Twelve preferences, needed again the next day.", s_prefs),
+    "skills": ("evals / skills", "Skills at work", "The same result, sooner. Not a better one.", s_skills),
+    "analysis": ("evals / analysis", "All turns together", "What the recorded turns say when they are read as one.", s_analysis),
+    "experiments": ("evals / analysis / experiments", "The experiments", "First the plan, then the run, then what came out.", s_experiments),
+    "dev": ("dev", "The workshop", "How the plugin is built, tested and released.", s_dev),
+    "meaning": ("dev / meaning", "In other words", "Finding a note when the request shares no word with it.", s_meaning),
+    "planted": ("dev / planted", "Planted notes", "Which saved notes should go, and which should stay.", s_planted),
+}
 
 
 def session(t, F):
@@ -250,7 +336,7 @@ PAIRS = [
     ("A fix it found is right first time", "two days later, first attempts, three models", 13, 35, 36, 171),
     ("Rules outlive a long session", "saved after a compaction, small model", 0, 16, 16, 159),
     ("An outdated rule is caught in time", "lines right where the repo had moved on", 54, 80, 80, 134),
-    ("A pinned topic is always applied", "sixty topics, the request names none", 4, 16, 16, 143),
+    ("A pinned topic is applied", "sixty topics, the request names none", 4, 16, 16, 143),
     ("Repo notes stay out of git", "written by hand, small model", 21, 36, 36, 162),
 ]
 ALWAYS = [("60/60", "a fact you state", "is saved"), ("0/62", "one-offs kept", "as a rule"), ("36/36", "ask mode waits", "for your yes")]
@@ -276,7 +362,7 @@ def board(t, F):
     return plate(y + 104, t, "".join(b), "What it changes: five features, each tested on the same tasks with it and without it")
 
 
-PLATES = {"hero": hero, "session": session, "ways": ways, "evidence": evidence, "board": board}
+PLATES = {"hero": hero, "session": session, "ways": ways, "evidence": evidence, "board": board, **{f"banner-{k}": banner(*v) for k, v in BANNERS.items()}}
 
 
 def build():

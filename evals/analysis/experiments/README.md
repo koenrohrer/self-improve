@@ -1,4 +1,11 @@
-# The experiments
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="../../../assets/readme/banner-experiments-dark.svg">
+    <img src="../../../assets/readme/banner-experiments-light.svg" width="880" alt="The experiments. First the plan, then the run, then what came out. A wire goes through some of the rings in a long row and around the others.">
+  </picture>
+</p>
+
+**About two in three of these changed nothing, and they are all here.** A change goes into the plugin only when a plan, written down before the run, says that the result calls for it.
 
 Each record holds the plan, which was committed before the experiment ran, and the result below it. They lie in folders by hundred.
 The files beside a record are the change that was tested (`E<number>-variant.patch`) and the script that counted (`E<number>-probe.py` or another name). They are kept as they ran. Experiments 1 to 248 were moved into these folders later, so a script among them that looks for the repo from its own place needs the commit it ran on.
@@ -344,3 +351,7 @@ This list is built by `evals/experiments_page.py`.
 | [3](000-099/E3-statement-with-a-task.md) | Is a fact saved less often when it arrives together with a task? | no |
 | [2](000-099/E2-wide-test-on-haiku.md) | The same question on Claude Haiku 5.5 | no |
 | [1](000-099/E1-wide-test-on-sonnet.md) | Does the hook's line make Claude Sonnet save more of what it is told? | no |
+
+## Look around
+
+[Front page](../../../README.md) · [The evals](../../README.md) · [The secret guard](../../guard/README.md) · [Said once](../../prefs/README.md) · [Skills at work](../../skills/README.md) · [The harness](../../harness/README.md) · [All turns together](../README.md)

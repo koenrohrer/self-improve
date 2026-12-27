@@ -1,6 +1,15 @@
-# What the recorded turns say when taken together
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/banner-analysis-dark.svg">
+    <img src="../../assets/readme/banner-analysis-light.svg" width="880" alt="All turns together. What the recorded turns say when they are read as one. Seven wires run together and go through one ring.">
+  </picture>
+</p>
 
-Every round so far was read on its own: one script, one run, a handful of counts. This folder treats the
+**One good run proves little, so here every recorded turn is counted together.** The two findings that matter most: a single small round is weak evidence, and our own tests make the plugin's hook look better than it is.
+
+This is the long read, the working record behind [the evals](../README.md). For one line per experiment, go to [the experiments](experiments/README.md).
+
+Every round before was read on its own: one script, one run, a handful of counts. This folder treats the
 recorded turns as one dataset, puts intervals on the counts, and measures the plugin's hook on messages that
 nobody here wrote its patterns on. Three scripts, none of which needs a model:
 
@@ -1643,7 +1652,7 @@ In the order of what it would change:
 7. **Whether the hook's cue is needed at all.** If statements with a task are saved as well without it, the wide
    test and most of the patterns can go.
 
-## Run it
+## Run it yourself
 
 ```
 python3 evals/analysis/ledgers.py                                   # needs the rounds under /tmp/sim (SIM_BASE)
@@ -1653,3 +1662,7 @@ python3 evals/analysis/heldout.py evals/analysis/data/heldout.json --list
 
 `data/heldout.json` is ours (written for this by a separate session, MIT like the rest); even positions are the
 half the hook was tuned on, odd positions the half that was not.
+
+## Look around
+
+[Front page](../../README.md) · [The evals](../README.md) · [The secret guard](../guard/README.md) · [Said once](../prefs/README.md) · [Skills at work](../skills/README.md) · [The harness](../harness/README.md) · [The experiments](experiments/README.md)

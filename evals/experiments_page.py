@@ -142,14 +142,26 @@ def index():
         if folder != box:
             box = folder; out.append(f"\n## {box.replace('-', ' to ')}\n\n| | What was asked | Released |\n|---|---|---|")
         out.append(f"| [{x['n']}]({folder}/{name}) | {x['title'][:1].upper() + x['title'][1:]} | {x['version'] or 'no'} |")
-    return """# The experiments
+    return """<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="../../../assets/readme/banner-experiments-dark.svg">
+    <img src="../../../assets/readme/banner-experiments-light.svg" width="880" alt="The experiments. First the plan, then the run, then what came out. A wire goes through some of the rings in a long row and around the others.">
+  </picture>
+</p>
+
+**About two in three of these changed nothing, and they are all here.** A change goes into the plugin only when a plan, written down before the run, says that the result calls for it.
 
 Each record holds the plan, which was committed before the experiment ran, and the result below it. They lie in folders by hundred.
 The files beside a record are the change that was tested (`E<number>-variant.patch`) and the script that counted (`E<number>-probe.py` or another name). They are kept as they ran. Experiments 1 to 248 were moved into these folders later, so a script among them that looks for the repo from its own place needs the commit it ran on.
 To search and filter them, open `evals/experiments.html` from a copy of this repo in a browser.
 
 This list is built by `evals/experiments_page.py`.
-""" + "\n".join(out) + "\n"
+""" + "\n".join(out) + """
+
+## Look around
+
+[Front page](../../../README.md) · [The evals](../../README.md) · [The secret guard](../../guard/README.md) · [Said once](../../prefs/README.md) · [Skills at work](../../skills/README.md) · [The harness](../../harness/README.md) · [All turns together](../README.md)
+"""
 
 
 def main():
