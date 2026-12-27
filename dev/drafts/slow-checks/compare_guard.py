@@ -4,12 +4,12 @@
 Each text goes through the parser (tool, path, command, folder, content) and the unescaping of both guards, in the bash of this machine, with no
 language set and with a UTF-8 one. Every answer must be the same, byte for byte. A third guard with a fault put in on purpose must be found out.
 It writes only into a folder of its own that Python makes and takes away again."""
-import json, random, subprocess, sys, tempfile
+import json, os, random, subprocess, sys, tempfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 OLD, NEW, SEED, COUNT = sys.argv[1], sys.argv[2], int(sys.argv[3]), int(sys.argv[4])
-BASH = "/bin/bash"; END = "\x1e"      # END stands between two texts and two answers
+WIN = os.name == "nt"; BASH = r"C:\Program Files\Git\bin\bash.exe" if WIN else "/bin/bash"; END = "\x1e"      # END stands between two texts and two answers
 UTF8 = "en_US.UTF-8" if sys.platform == "darwin" else "C.UTF-8"
 r = random.Random(SEED)
 BITS = ['"', "\\", "\\\\", '\\"', '\\\\"', '\\\\\\"', "\n", "\t", "\r", " ", "a", "n", "r", "t", "u", "content", '"content":', '":"', "{", "}", "é", "\u2028", "\u2014", "\u2192",
@@ -42,9 +42,9 @@ with tempfile.TemporaryDirectory() as d:
         s = Path(guard).read_text(encoding="utf-8"); mark = '\nif [ "${1:-}" = "--parse" ]'; assert s.count(mark) == 1; return s[:s.index(mark)] + "\n"
     new = functions(NEW); fast = r"i*[!\\]\\|i*[!\\]\\\\\\)"; assert new.count(fast) == 1
     arms = {"old": functions(OLD), "new": new, "faulty": new.replace(fast, r"i*\\)")}
-    for name, s in arms.items(): (d / f"{name}.sh").write_text(s + LOOP, encoding="utf-8")
+    for name, s in arms.items(): (d / f"{name}.sh").write_bytes((s + LOOP).encode("utf-8"))      # as bytes: Python on Windows would write its own line ends
     def answers(job):
-        name, lang = job; p = subprocess.run([BASH, str(d / f"{name}.sh")], input=feed, capture_output=True, env={"PATH": "/usr/bin:/bin", "HOME": str(d), "LANG": lang})
+        name, lang = job; p = subprocess.run([BASH, str(d / f"{name}.sh")], input=feed, capture_output=True, env={**({k: v for k, v in os.environ.items() if k.upper() in ("SYSTEMROOT", "TEMP", "TMP")} if WIN else {}), "PATH": "/usr/bin:/bin", "HOME": str(d), "LANG": lang})
         return p.stdout.split(END.encode())[:-1], p.stderr.decode("utf-8", "replace")
     jobs = [(name, lang) for lang in ("C", UTF8) for name in arms]
     with ThreadPoolExecutor(3) as ex: got = dict(zip(jobs, ex.map(answers, jobs)))

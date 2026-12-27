@@ -76,6 +76,7 @@ def first_patch(k):
     return min([x for x in (c, next((h for h, p in drafted if d and fnmatchcase(p, d + "/variant*.patch")), None)) if x], key=order.get, default=None)
 
 EXCUSED = {("0.2.135", k): "its plan was on a public side branch before the run and came to main with the result; it failed and nothing of it is released (the owner, 2026-12-24)" for k in (272, 273)}
+EXCUSED["0.2.139", 345] = "its plan was on main from 2026-12-26 07:53:36 UTC (c36b36be), before the count began at 07:55:55; it came by a side line, and the first-parent line, which is what is read here, has it only from the merge 09880ee5, with the result (the owner, 2026-12-27)"
 checks = ["version", "docs", "plan", "patch", "commit"]
 tally = {c: [0, 0] for c in checks}; breaches = []; forward = []; excused = []; newest_bad = []
 with ThreadPoolExecutor(8) as ex: trees = dict(zip([h for h, _, _ in releases], ex.map(lambda r: git("ls-tree", "-r", "--name-only", r[0]).split("\n"), releases)))

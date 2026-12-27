@@ -128,6 +128,8 @@ mode_session_start() {
   # The notes page: normally rebuilt at the end of a turn; this catches edits made outside a session.
   hook_dir; refresh_page "$DIR"
 
+  [ -z "$OLD" ] || printf '%s\n' "self-improve: CLAUDE_CONFIG_DIR is set, so Claude Code's folder here is $D. Wherever this plugin's rules, skills or reminders say ~/.claude or %USERPROFILE%\\.claude, use $D instead."
+  old_notes_say
   jfield transcript_path; own_memory "$DIR" "$V"
   if [ "$AM" = on ] && ! repo_off "$DIR"; then printf '%s\n' "$AM_LINE"; fi
   company_block "$msid"
@@ -144,7 +146,7 @@ mode_session_start() {
   fi
 
   local fails=() first=""
-  [ -d "$SI" ] && [ -d "$RULES" ] || fails+=("Check failed: could not create the notes folders under ~/.claude. Run /self-improve:doctor.")
+  [ -d "$SI" ] && [ -d "$RULES" ] || fails+=("Check failed: could not create the notes folders under $SHOW. Run /self-improve:doctor.")
   if ! printf 'mode: ask\ncap: 30\npage_refresh: on\nsecret_guard: on\n' > "$SETTINGS" 2>/dev/null; then
     fails+=("Check failed: could not write the settings file. Run /self-improve:doctor.")
   fi
@@ -160,7 +162,7 @@ mode_session_start() {
   fi
   if [ -f "$D/skills/self-improve/.claude-plugin/plugin.json" ]; then
     norm "$ROOT/"; local a="$N"; norm "$D/skills/self-improve"
-    [[ $a == "$N" || $a == "$N"/* ]] || fails+=("Check failed: an older copy is in ~/.claude/skills/self-improve. Delete that folder so the plugin does not load twice.")
+    [[ $a == "$N" || $a == "$N"/* ]] || fails+=("Check failed: an older copy is in $SHOW/skills/self-improve. Delete that folder so the plugin does not load twice.")
   fi
   [ "${#fails[@]}" = 0 ] || printf '%s\n' "${fails[@]:0:3}" >> "$SI/welcome-pending" 2>/dev/null
 
@@ -169,6 +171,6 @@ mode_session_start() {
   [ "${#fails[@]}" = 0 ] || printf '%s\n' "${fails[@]:0:3}"
   printf '%s\n' "$W2"
   printf '%s\n\n' "$W3"
-  printf '%s\n' "The setting is already \`mode: ask\` in ~/.claude/self-improve/settings.md, $WELCOME_ASK $WELCOME_ANSWER"
+  printf '%s\n' "The setting is already \`mode: ask\` in $SHOW/self-improve/settings.md, $WELCOME_ASK $WELCOME_ANSWER"
   return 0
 }
