@@ -61,7 +61,7 @@ The checks that are about somebody without settings ("existing user without sett
 
 ## What follows, fixed beforehand
 
-Whether the result of 367 may count is the owner's decision, and it is open while this is written. So both cases are counted in the same run, and each gets its own verdict:
+The owner decided on 2026-12-27, before this count, that the result of 367 counts, and its two repairs are being joined. So the case **with 367** decides about the release. This plan was written while that was open, and both cases are still counted in the same run, each with its own verdict; 370 alone matters only if the repairs of 367 are taken out again:
 
 | | 370 alone | 370 with 367 |
 |---|---|---|
