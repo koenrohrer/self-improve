@@ -1,4 +1,6 @@
-# Experiment 356: the Stop hook gives its lock back when it is ended (row 110)
+# Experiment 356: The Stop hook gives its lock back when it is ended
+
+**Released in 0.2.139.** The plan was on `main` before the count, first written in `a196a2ba`, then in `dev/drafts/lock-left/plan.md`. Its scripts and patches now lie in `E356-set/`, as they were; where they name a path, it is the old one.
 
 ## What is wrong
 

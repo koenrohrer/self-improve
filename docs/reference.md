@@ -30,7 +30,22 @@ Or turn on auto-update once: `/plugin`, Marketplaces tab, `koenrohrer`.
 
 To try it for one session without installing: `claude --plugin-dir <path-to-a-clone>`.
 
-**Uninstall:** `claude plugin uninstall self-improve@koenrohrer`. Your notes stay in `~/.claude/rules` and keep loading; delete those files too if you do not want them. Settings, log, backups and the notes page stay in `~/.claude/self-improve`. If the doctor copied the rules into `~/.claude/CLAUDE.md`, remove that block as well. Also delete `~/.claude/rules/self-improve-state.md`; otherwise it keeps loading and points Claude at a digest skill that is gone.
+**Turn it off for a while:** `claude plugin disable self-improve@koenrohrer`, and later the same with `enable`. Nothing is saved from Claude Code meanwhile. The notes you have go on loading, because Claude Code itself loads what lies in `~/.claude/rules`.
+
+**Uninstall:**
+
+1. If you use your notes in Codex or Copilot, first say "stop giving my notes to Codex" (or Copilot). Otherwise that app can go on getting them, and saving, after the removal.
+2. `claude plugin uninstall self-improve@koenrohrer`
+3. `claude plugin marketplace remove koenrohrer` also takes away Claude Code's clone of this repo, about 50 MB.
+
+What you taught Claude stays, and Claude Code goes on using most of it without the plugin:
+
+- **Your notes** lie in two folders. Those in `~/.claude/rules` keep loading. Once you have more than about 3,000 characters of notes, the older topics lie in `~/.claude/self-improve/notes`, and `~/.claude/rules/self-improve-index.md` names them. **To keep them all, move the `.md` files from there into `~/.claude/rules` before you delete `~/.claude/self-improve`**, and delete the index. If a file with the same name is there already, do not overwrite it: add the lines to it.
+- **Notes for one repo** are in the `CLAUDE.local.md` of that repo. `~/.claude/self-improve/repos.list` names those repos.
+- **Skills** it made are in `~/.claude/skills`; `~/.claude/self-improve/log.md` names them.
+- **Settings, log, backups and the notes page** are in `~/.claude/self-improve`.
+
+Delete what you do not want. Delete `~/.claude/rules/self-improve-state.md` in any case; otherwise it keeps loading and points Claude at a digest skill that is gone. If the doctor copied the rules into `~/.claude/CLAUDE.md`, remove that block as well.
 
 ## What it does
 
@@ -151,7 +166,7 @@ Optional. They live in `~/.claude/self-improve/settings.md` as `key: value` line
 
 ## Where things are written
 
-`~/.claude` is `%USERPROFILE%\.claude` on Windows.
+`~/.claude` is `%USERPROFILE%\.claude` on Windows. When `CLAUDE_CONFIG_DIR` is set, Claude Code uses the folder it names, and so does the plugin: read that folder wherever this page says `~/.claude`. Your settings are copied there once. Notes that an earlier version saved in `~/.claude` stay there; the plugin asks whether to copy them, and nothing is copied without your yes (`si.sh old-notes` lists them, `si.sh old-notes copy` copies them, `si.sh old-notes leave` ends the question).
 
 | Path | Contents |
 |---|---|
@@ -167,6 +182,7 @@ Optional. They live in `~/.claude/self-improve/settings.md` as `key: value` line
 | `~/.claude/self-improve/told.cache` | The key words of the lines you told Claude, so the prompt hook does not read every notes file on every request. Rebuilt when a notes file changes. Holds the lines themselves; safe to delete. |
 | `~/.claude/self-improve/related.txt` | The words of eight example requests for each note, one line per note: how somebody may ask who needs the note and does not use its words. Written by Claude when it saves, checked for secrets like the note. A line goes when its note goes. Safe to delete; the notes check fills it again. |
 | `~/.claude/self-improve/track.tsv`, `track.new`, `track.keys`, `track.look` | How often each note came up, was corrected and re-checked; what came up since the last count; the telling words of each topic, and on Windows without Git Bash the same words as one pattern. Hold words of your notes, never your requests. Safe to delete: counting starts again. |
+| `~/.claude/self-improve/old-notes.txt` | Only with `CLAUDE_CONFIG_DIR` set: when you were asked about notes left in `~/.claude`, and what you said. |
 | `~/.claude/self-improve/welcome-pending` | Marks that the welcome is still owed. Emptied once it was shown. |
 | `~/.claude/self-improve/log.md` | One line per change. |
 | `~/.claude/self-improve/seen.log` | The plain words of recent short requests (no numbers, paths or names with digits; a request that mentions a password, key or token is kept only up to that word, or not at all when it could carry the value; nothing while saving is off). Used only to notice that you asked for the same kind of thing in an earlier session. At most 300 lines, 90 days. Safe to delete. |

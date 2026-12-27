@@ -4,11 +4,11 @@ Written while the count ran and filled in from its lines. The form for a fail is
 
 ### CHANGELOG.md, line in the short list
 
-- Trying a new skill no longer changes your computer's settings, your clipboard or your network settings, and on Linux no longer reaches Docker.
+- The known ways in which trying a new skill could change your computer's settings, clipboard or services are closed.
 
 ### CHANGELOG.md, section
 
-### Trying a new skill reaches no other program of your computer
+### The known ways out of the sandbox for new skills are closed
 - **What was wrong.** Since 0.2.132 the steps of a new skill are run once more in a sandbox. It held back files and the network, but not other programs that are already running and do the work when asked. So a step such as `defaults write` really changed the setting, with the value chosen for the try, and nothing said so. On a Mac this was seen with settings, the clipboard and the DNS servers, and through small programs also with the volume and opening an app. On Linux with `bwrap` it was seen with Docker and the user's services.
 - **Now** the sandbox closes these ways itself, for compiled programs too. On a Mac a step can look up six services of the system and no others. On Linux the files through which programs are asked are empty inside the sandbox. Commands known for this, such as `defaults write`, `pbcopy`, `networksetup` and `gsettings`, are not run; the skill is kept and says so.
 - **Was something changed on your computer?** Only what a new skill's own steps do can be there, since 0.2.132. `~/.claude/self-improve/log.md` names each new skill that was tried.

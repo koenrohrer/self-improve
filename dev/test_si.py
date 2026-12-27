@@ -1164,13 +1164,14 @@ body = {m[1]: (k, m[0]) for k, s in bare.items() for m in re.finditer(r"^([a-z_0
 ok("parts: every function is in one of them only", len(body) == sum(len(re.findall(r"^[a-z_0-9]+\(\) \{", s, re.M)) for s in bare.values()))
 def uses(t): return {f for f in body if re.search(r"(^|[;&|({!]|\bthen|\bdo|\belse|\bif|\bwhile|\buntil)[ \t]*" + f + r"(?=[\s;)&|]|$)", t, re.M)}
 listed = {c: set(m[2].split()) for m in re.finditer(r"^  (\S+)\)\s+load (.*?) ;;", src["si"], re.M) for c in m[1].split("|")}; starts = {m[1]: m[2] for m in re.finditer(r"^  (\S+)\)\s+(?:shift; )?(mode_\w+|self_test|speed_test)\b", src["si"], re.M)}
+ALWAYS = {"si", "config-dir"}; ok("parts: si.sh reads config-dir itself, whenever CLAUDE_CONFIG_DIR is set", re.search(r'^\[ -z "\$\{CLAUDE_CONFIG_DIR:-\}" \] \|\| \. "\$LIB/config-dir\.sh"$', src["si"], re.M))
 for c, f in starts.items():
     seen_, todo = set(), [f]
     while todo:
         x = todo.pop()
         if x not in seen_: seen_.add(x); todo += uses(body[x][1])
     need = {body[x][0] for x in seen_} | {k for n, k in const.items() if any(re.search(r"\$\{?[#!]?" + n + r"\b", body[x][1]) for x in seen_)}
-    ok(f"parts: '{c}' loads every part it can reach", need - {"si"} <= listed.get(c, set()), f"missing {sorted(need - {'si'} - listed.get(c, set()))}")
+    ok(f"parts: '{c}' loads every part it can reach", need - ALWAYS <= listed.get(c, set()), f"missing {sorted(need - ALWAYS - listed.get(c, set()))}")
 gone = Box(); half = gone.root / "half"; shutil.copytree(PLUGIN, half); (half / "hooks/lib/prompt.sh").unlink()
 for name, sh, extra in SHELLS:
     rc, out, err = run_cmd_in(sh, hook_cmd("UserPromptSubmit"), json.dumps({"session_id": "s", "cwd": str(gone.proj), "prompt": "hello"}), gone.home, {**extra, "CLAUDE_PLUGIN_ROOT": str(half)})
@@ -1356,6 +1357,29 @@ if not NT:      # a notes file that is a link into the user's own dotfiles
     if os.geteuid():      # nothing is unreadable to root
         kw = Box(); f = kw.proj / "CLAUDE.local.md"; f.write_text("my own text\n"); f.chmod(0); rc, out, err = note(kw, "repo", "One"); f.chmod(0o600)
         ok("a file that cannot be read is not replaced", f.read_text() == "my own text\n" and out.startswith("Not saved:"), out + f.read_text())
+# a worktree inside the repo's main folder is thrown away with all that git ignores
+def tree_box(main=None, **files):      # a repo with a worktree inside it and one beside it, and the session in the first; main: what is in the main folder's CLAUDE.local.md
+    b = Box(); b.main = b.proj; git(b.main, "init", "-q"); [(b.main / f).write_text(x) for f, x in files.items()]; git(b.main, "add", "-A"); git(b.main, "-c", "user.name=t", "-c", "user.email=t@example.com", "commit", "-q", "--allow-empty", "-m", "one")
+    git(b.main, "worktree", "add", "-q", ".claude/worktrees/x"); git(b.main, "worktree", "add", "-q", "../beside"); b.proj = b.main / ".claude/worktrees/x"
+    if main is not None: (b.main / "CLAUDE.local.md").write_text(main)
+    return b
+local = lambda d: (d / "CLAUDE.local.md").read_text() if (d / "CLAUDE.local.md").exists() else ""; GOES = "goes when the worktree is removed"
+kw = tree_box("- the older one (2026-10, told by user)\n"); rc, out, err = note(kw, "repo", "Deploys need the VPN"); ok("worktree: a repo note taught in one inside the repo outlives it, when the main folder has such notes", "Deploys need the VPN" in local(kw.main) and "the older one" in local(kw.main) and not local(kw.proj) and "CLAUDE.local.md" not in git(kw.main, "status", "--short").stdout and GOES not in out and not err, out + err)
+rc, out, err = kw.run("repo-notes"); ok("worktree: repo-notes names the same file", out.rstrip().endswith(f"{kw.main.name}/CLAUDE.local.md.") and not err, out + err)
+dotgit = lambda d, x: ((d / ".git").unlink(), (d / ".git").write_text(f"gitdir: {x}\n"))      # a new file: git hides its own on Windows, and Python cannot open a hidden one to write
+dotgit(kw.proj, "../../../.git/worktrees/x"); rc, out, err = note(kw, "repo", "Relative too"); ok("worktree: also when git wrote the way to the main folder relative to the worktree", "Relative too" in local(kw.main) and not local(kw.proj) and not err, out + err)
+kw.proj = kw.main.parent / "beside"; dotgit(kw.proj, f"../{kw.main.name}/.git/worktrees/beside"); rc, out, err = note(kw, "repo", "Here only"); ok("worktree: in one beside the repo the note stays where Claude Code loads it", "Here only" in local(kw.proj) and "Here only" not in local(kw.main) and GOES in out, out)
+for what, main in (("none", None), ("an empty one", ""), ("one with blanks and a comment", "\n <!-- mine\n\nlater -->\n")):      # a file there with text in it would end the loading of every AGENTS.md in the repo (experiment 332)
+    kw = tree_box(main, **{"AGENTS.md": "the team's rules\n"}); rc, out, err = note(kw, "repo", "Deploys need the VPN"); ok(f"worktree: the note stays there when the main folder has no notes file, or no text in it: {what}", "Deploys need the VPN" in local(kw.proj) and local(kw.proj).startswith("@AGENTS.md\n") and local(kw.main) == (main or "") and (main is not None or not (kw.main / "CLAUDE.local.md").exists()) and out.count(GOES) == 1 and not err, out + err)
+    rc, out, err = note(kw, "repo", "A second one"); ok(f"worktree: and only the first note says that it goes with it: {what}", "A second one" in local(kw.proj) and GOES not in out and not err, out + err)
+kw = Box(); top = kw.proj; git(top, "init", "-q"); git(top, "-c", "user.name=t", "-c", "user.email=t@example.com", "commit", "-q", "--allow-empty", "-m", "one"); (top / "CLAUDE.local.md").write_text("- Deploys need the VPN (2026-12, told by user)\n")
+# in ask mode the notes in the main folder are watched from its worktree too, where they come from
+kw.proj = top; git(top, "worktree", "add", "-q", ".claude/worktrees/y"); kw.proj = top / ".claude/worktrees/y"; kw.write("self-improve/settings.md", "mode: ask\n"); m_ = top.as_posix()
+by_shell = lambda c: kw.run("own-edit", "0", stdin=json.dumps({"session_id": "s-1", "cwd": kw.proj.as_posix(), "hook_event_name": "PreToolUse", "tool_name": "Bash", "tool_input": {"command": c}}))[1]
+got = {c: by_shell(c) for c in (f"rm {m_}/CLAUDE.local.md", "rm ../../../CLAUDE.local.md", f"sed -i 1,9d '{m_}/CLAUDE.local.md'", f"mv {m_}/CLAUDE.local.md /tmp/x", f"echo x > {m_}/CLAUDE.local.md", f'cd {m_} && printf x > CLAUDE.local.md')}
+ok("worktree, ask mode: a shell command that would lose a told line in the main folder is refused", all("the user told you this line" in x for x in got.values()), got)
+got = {c: by_shell(c) for c in (f"cat {m_}/CLAUDE.local.md", f"rm {m_}/README.md", f"sed -i s/a/b/ {m_}/app.py", f"mv {m_}/a.md {m_}/b.md", f"echo x > {m_}/notes.txt", f"grep VPN {m_}/CLAUDE.local.md > out.txt", f"echo x >> {m_}/CLAUDE.md", "git status")}
+ok("worktree, ask mode: reading it, and commands on the main folder's other files, go through", not any(got.values()), got)
 # a line that holds a secret goes for good: not into the log, not into the reply (0.2.120)
 sv = "a7" + "Vq3Zk9Lm2Xw8" * 2 + "Q9"      # made up, and put together here
 for how, opts, fact in (("--remove", ("--remove", "api key"), ""), ("--replace", ("--replace", "api key"), "The key for sentry lives in the vault under ops/sentry")):
@@ -1510,13 +1534,22 @@ def repo_box(files, home=()):
     return b
 SET = '{"pluginConfigs": {"cc-plugin-agents-md@builtin": {"options": {"instructionFiles": "%s"}}}}'
 for name, files, home, first in (("AGENTS.md", {"AGENTS.md": "- x\n"}, (), "@AGENTS.md\n\n- one ("), (".claude/AGENTS.md too", {"AGENTS.md": "- x\n", ".claude/AGENTS.md": "- y\n"}, (("CLAUDE.md", "- mine\n"),), "@AGENTS.md\n@.claude/AGENTS.md\n\n- one ("),
-                                 ("a CLAUDE.md beside it", {"AGENTS.md": "- x\n", "CLAUDE.md": "- y\n"}, (), "- one ("), ("a .claude/CLAUDE.md beside it", {"AGENTS.md": "- x\n", ".claude/CLAUDE.md": "- y\n"}, (), "- one ("), ("no AGENTS.md", {"README.md": "x\n"}, (), "- one ("),
+                                 ("a CLAUDE.md beside it", {"AGENTS.md": "- x\n", "CLAUDE.md": "- y\n"}, (), "- one ("), *((f"a CLAUDE.md with {w}", {"AGENTS.md": "- x\n", "CLAUDE.md": t}, (), f) for w, t, f in (("nothing in it", "", "@AGENTS.md\n\n- one ("), ("blanks and comments", " \r\n<!-- a\nb -->\n  <!-- c -->\n", "@AGENTS.md\n\n- one ("), ("text after a comment", "<!-- a --> y\n", "- one ("), ("a comment without an end", "<!-- a\n", "- one ("), ("only front matter", "---\npaths: x\n---  \n\n<!-- a -->\n", "@AGENTS.md\n\n- one ("), ("front matter and text", "---\na: b\n---\ny\n", "- one ("), ("front matter without an end", "---\na: b\n", "- one ("))), ("a .claude/CLAUDE.md beside it", {"AGENTS.md": "- x\n", ".claude/CLAUDE.md": "- y\n"}, (), "- one ("), ("no AGENTS.md", {"README.md": "x\n"}, (), "- one ("),
                                  ("the default, written down", {"AGENTS.md": "- x\n"}, (("settings.json", SET % "claude-md-or-agents-md"),), "@AGENTS.md\n\n- one ("), ("the user wants no AGENTS.md", {"AGENTS.md": "- x\n"}, (("settings.json", SET % "claude-md"),), "- one ("), ("the user has both loaded", {"AGENTS.md": "- x\n"}, (("settings.json", SET % "claude-md-and-agents-md"),), "- one (")):
     b = repo_box(files, home); rc, out, err = note(b, "repo", "one"); x = (b.proj / "CLAUDE.local.md").read_text()
     ok(f"note repo: {name}: the new file starts as it has to", x.startswith(first) and ("loads it as before" in out) == first.startswith("@") and "Saved: one -> CLAUDE.local.md" in out, out + x)
     rc, out, err = note(b, "repo", "two"); ok(f"note repo: {name}: the second note adds nothing but itself", (b.proj / "CLAUDE.local.md").read_text() == x + x[x.index("- one"):].replace("- one", "- two") and "AGENTS.md" not in out, out)
 b = repo_box({"AGENTS.md": "- x\n"}); note(b, "repo", "one"); b.run("undo"); x = (b.proj / "CLAUDE.local.md").read_text(); ok("note repo: after an undo AGENTS.md is still loaded", x.strip() == "@AGENTS.md", x)
-b = repo_box({}); (b.proj.parent / "AGENTS.md").write_text("- up\n"); rc, out, err = note(b, "repo", "one"); ok("note repo: an AGENTS.md further up is named, with the setting that brings it back", "/AGENTS.md here" in out and "claude-md-and-agents-md" in out and (b.proj / "CLAUDE.local.md").read_text().startswith("- one"), out)
+b = repo_box({}); (b.proj.parent / "AGENTS.md").write_text("- up\n"); rc, out, err = note(b, "repo", "one"); ok("note repo: an AGENTS.md further up is named, with the setting that brings it back", "/AGENTS.md here" in out and "claude-md-and-agents-md" in out and "all of the user's repos" in out and (b.proj / "CLAUDE.local.md").read_text().startswith("- one"), out)
+for z in (None, "- z\n"):      # a session in a worktree inside the repo passes over the main folder's CLAUDE.md
+    kw = tree_box(**{"AGENTS.md": "- x\n"}); (kw.main / "CLAUDE.md").write_text("- y\n"); z and (kw.proj / "CLAUDE.md").write_text(z); rc, out, err = note(kw, "repo", "one"); ok(f"worktree: beside a main folder with a CLAUDE.md, {'one' if z else 'none'} in the worktree: AGENTS.md {'needs no line' if z else 'gets its line'}", local(kw.proj).startswith("- one" if z else "@AGENTS.md\n\n- one") and not err, out + err + local(kw.proj))
+T = ".claude/worktrees/x/"      # an AGENTS.md that only a session in a subfolder or in a worktree loses is named (experiment 355)
+for name, files, far in (("in a subfolder", {"p/AGENTS.md": "- x\n"}, "/p/AGENTS.md in a"), ("in .claude of one, and a second", {"p/.claude/AGENTS.md": "- x\n", "q/AGENTS.md": "- x\n"}, "/p/.claude/AGENTS.md (and 1 more) in a"), ("in a worktree whose branch has no CLAUDE.md", {"CLAUDE.md": "- y\n", "AGENTS.md": "- x\n", T + "AGENTS.md": "- x\n"}, T + "AGENTS.md in a"),
+                         ("in a worktree in .worktrees", {"CLAUDE.md": "- y\n", ".worktrees/z/AGENTS.md": "- x\n"}, ".worktrees/z/AGENTS.md in a"), ("beside a CLAUDE.md there", {"p/AGENTS.md": "- x\n", "p/CLAUDE.md": "- y\n"}, ""), ("under a CLAUDE.md", {"CLAUDE.md": "- y\n", "p/AGENTS.md": "- x\n"}, ""), ("in a worktree with a CLAUDE.md", {"CLAUDE.md": "- y\n", T + "AGENTS.md": "- x\n", T + "CLAUDE.md": "- y\n"}, "")):
+    b = repo_box(files)
+    for w in (T, ".worktrees/z", ""): [git(b.proj / w, *a) for a in (("init", "-q"), ("add", "-A", "--", ".", ":!.claude/worktrees", ":!.worktrees")) if (b.proj / w).is_dir()]
+    rc, out, err = note(b, "repo", "one"); ok(f"note repo: an AGENTS.md {name} is {'named' if far else 'not named'}", (far + " session started there. In /config" in out and "all of the user's repos" in out if far else "AGENTS.md" not in out) and not err, out + err)
+    rc, out, err = note(b, "repo", "two"); ok(f"note repo: an AGENTS.md {name}: the second note says nothing of it", "AGENTS.md" not in out, out)
 # ---- two layers of notes (0.2.40)
 def fill(box, topic, n=8, text="must follow the platform standard for alerting zones and owners"):
     return note(box, topic, "".join(f"{topic}: item {i} of the {topic} checklist {text}\n" for i in range(n)))
@@ -2490,6 +2523,26 @@ lm.notes(); (lm.c / "self-improve/note.lock").mkdir(parents=True)
 rc, out, err = lm.run("note", "portkey", stdin="The gateway listens on 8787", path=f"{lbin}:{os.environ['PATH']}")
 ok("lock: a note waits for another session's lock and gives up, whatever mkdir answers", out.startswith("Not saved: another session") and "8787" not in lm.read("rules/portkey.md") and (lm.c / "self-improve/note.lock").is_dir(), out + err)
 
+# --- a one-shot session ends the Stop hook in the middle of its work (row 110): its own lock goes with it, another program's stays
+for whose in ("its own", "another program's"):
+    lk = Box(); lk.notes(); lk.run("note", "portkey", stdin="The gateway listens on 8787"); lock = lk.c / "self-improve/note.lock"; hit = lk.root / "hit"; shim = lk.root / "shim"
+    end = f'{{ [ ! -e "{lock.as_posix()}" ] || : > "{hit.as_posix()}"; [ ! -e "{hit.as_posix()}" ] || kill -TERM $$; }}'
+    shim.write_bytes((f'mv() {{ {end}; command mv "$@"; }}\n' if whose == "its own" else f'sleep() {{ {end}; command sleep "$@"; }}\n').encode())
+    if whose != "its own": lock.write_text("")
+    rc, out, err = lk.run("page-refresh", stdin=json.dumps({"session_id": "sess-1", "cwd": str(lk.proj)}), env={"BASH_ENV": shim.as_posix()})
+    ok(f"lock: a Stop hook that is ended meanwhile: {whose} lock {'is given back' if whose == 'its own' else 'stays'}", hit.exists() and lock.exists() == (whose != "its own") and out == "", f"held: {hit.exists()}, there: {lock.exists()}, {rc} {out} {err}")
+
+for how, said in (("page-refresh", json.dumps({"session_id": "sess-1", "cwd": "."})), ("note", "Retries are set to 3")):      # another program takes the lock at the moment it is given back, and just then the signal comes
+    lk = Box(); lk.notes(); lk.run("note", "portkey", stdin="The gateway listens on 8787"); lock = lk.c / "self-improve/note.lock"; shim = lk.root / "shim"
+    shim.write_bytes(f'rm() {{ command rm "$@"; case "$*" in *note.lock*) [ -n "$ONCE" ] || {{ ONCE=1; echo rival > "{lock.as_posix()}"; kill -TERM $$; }} ;; esac; }}\n'.encode())
+    rc, out, err = lk.run(how, *(["portkey"] if how == "note" else []), stdin=said, env={"BASH_ENV": shim.as_posix()})
+    ok(f"lock: {how}, ended while it gives its lock back, leaves the next program's lock alone", lock.exists() and lock.read_text() == "rival\n", f"there: {lock.exists()}, {rc} {out} {err}")
+
+lk = Box(); lk.notes(); lk.run("note", "portkey", stdin="The gateway listens on 8787"); lock = lk.c / "self-improve/note.lock"; seen = lk.root / "seen"; shim = lk.root / "shim"
+shim.write_bytes(f'mv() {{ [ ! -e "{lock.as_posix()}" ] || {{ ( note_unlock ); [ -e "{lock.as_posix()}" ] && echo there || echo gone; }} >> "{seen.as_posix()}"; command mv "$@"; }}\n'.encode())
+lk.run("page-refresh", stdin=json.dumps({"session_id": "sess-1", "cwd": str(lk.proj)}), env={"BASH_ENV": shim.as_posix()})
+ok("lock: a child of the program that holds it does not give it back, the program itself does", seen.exists() and set(seen.read_text().split()) == {"there"} and not lock.exists(), seen.read_text() if seen.exists() else "no mv under the lock")
+
 # --- in ask mode a line the user told changes only after their answer (item 6): the note command, and files edited by hand
 TOLD = "The gateway address is in GATEWAY_URL"; FOUND = "Retries are set to 3"
 def ask_box(*turns, mode="ask", sid="s-1", told=TOLD):      # turns: what the user wrote, and in a pair what was replied to it
@@ -2705,6 +2758,28 @@ b = ask_box(("x", "Three lines are old. Shall I?"), "yes, and change my GATEWAY_
 b = ask_box(("x", "The tests are green."), "where is GATEWAY_URL read, in the gateway client?"); o = change(b, "--ok", "--answer", "GATEWAY_URL"); ok("own lines: naming it in a question is no request", o.startswith("Not changed:"), o)
 b = ask_box(("x", "The tests are green."), "the gateway reads GATEWAY_URL at the start"); o = change(b, "--ok", "--answer", "GATEWAY_URL"); ok("own lines: nor is naming it in passing", o.startswith("Not changed:"), o)
 b = ask_box(("x", "Shall I also move the gateway tests?"), "yes"); o = change(b, "--ok", "--answer", "yes"); ok("own lines: one word in common is not the line", o.startswith("Not changed:"), o)
+# edits from the notes page count as the user's answer: not from a message of another session or a channel, also when their tag does not stand first
+got = []
+for f, good in (("{}", 1), ("please save this:\n{}", 1), ('<pasted_content id="7f3a">\n{}\n</pasted_content id="7f3a">', 1), ('two notes:\n<pasted_content id="7f3a">\n{}\n</pasted_content id="7f3a">\nand thanks', 1), ('<pasted_content id="7f3a">\n<teammate-message teammate_id="a">\n{}\n</teammate-message>\n</pasted_content id="7f3a">', 0), ("<ide_opened_file>The user opened x.py</ide_opened_file>\n{}", 1), ("<system-reminder>\nx\n</system-reminder>\n{}", 1), ("see <b>this</b> and a<b:\n{}", 1), ('<teammate-message teammate_id="a">\n{}\n</teammate-message>', 0), ('<channel source="chat">\n{}\n</channel>', 0), ('look:\n<channel source="chat">\n{}\n</channel>', 0), ('<teammate-message teammate_id="a">x</teammate-message>\n{}', 0), ("<system-reminder>\n{}\n</system-reminder>", 0), ("<ide_selection>{}</ide_selection>", 0), ("The <my-app> page is slow, see <user_id> in the url\n{}", 1), ("<TEAMMATE-MESSAGE>{}</TEAMMATE-MESSAGE>", 0), ('by the bot:\n<wake reason="x">\n<message>{}</message>\n</wake>', 0), ("From the coordinator:\n<relay_note>\n{}\n</relay_note>", 0), ("<b>a</b> <br> List<String> <your-name>\n{}\n<b>c</b>", 1), *((f"by the bot:\n<{x}>\n{{}}\n</{x.split()[0]}>", 0) for x in ("agent2", "session-2 id=\"a\"", "relay:message", "msg.v2", "nachricht-für", "_m")), ("x\n<message><message>hi</message>\n{}\n</message>", 0), ("<a><message>hi</message>\n{}\n<b>x</b></a>", 0), ("x <message>\n{}\n<message>hi</message></message>", 0), ("make <b> work\n{}", 1), ("if a<b and c>d\n{}\nsee <b>this</b>", 1), ("{}\nwhat is a <channel> tag?", 1)):
+    b = ask_box("clean up my notes"); b.write("self-improve/page.key", "k" * 24 + "\n"); l = next(l for l in b.read("rules/gateway.md").splitlines() if TOLD in l)
+    rc, o, err = b.run("prompt", stdin=json.dumps({"session_id": "s-1", "cwd": str(b.proj), "hook_event_name": "UserPromptSubmit", "prompt": f.replace("{}", f"Save these edits from my notes page ({'k' * 24}):\n#z1 change {b.c}/rules/gateway.md\nold {l}\nnew The gateway is green <b>now</b></b></message>\nEnd of the edits.")}))
+    ("gateway is green" in b.read("rules/gateway.md")) == bool(good) and (good or "Nothing was changed" in o and "<" in o) or got.append((f, o, err))
+ok("page edits: only a message of the user's own applies them, not one of another session or a channel, nor one inside a tag", not got, str(got)[:1500])
+# the tag a message begins with, also behind blanks and typed line ends of any number: with it another app sent the message. And the walk over the tags within the 5 seconds of the hook: the bash of a Mac took 4 to 6 for 3,600 signs
+UTF8 = {"HOME": str(b.home), "PATH": os.environ["PATH"], "LC_ALL": "en_US.UTF-8" if sys.platform == "darwin" else "C.UTF-8", "CLAUDE_PLUGIN_ROOT": str(PLUGIN)}
+def theirs(before, wait=60):
+    q = json.dumps({"prompt": before})[:-2]
+    try: return subprocess.run([BASH, "-c", 'S="$(sed -n "/^edits_tags()/,/^}/p; /^edits_theirs()/,/^}/p" "$1")"; eval "$S"; if edits_theirs "$2" " ok"; then echo "theirs $TAG"; else echo own; fi', "x", (PLUGIN / "hooks/lib/page-edit.sh").as_posix(), q], capture_output=True, text=True, env=UTF8, timeout=wait).stdout.strip()
+    except subprocess.TimeoutExpired: return "no answer in time"
+got = [(k, n, o) for k in ("\n", " \n", "\t", " ") for n in (0, 1, 49, 99, 100, 101, 149, 150, 151, 400) for w, want in (("", "theirs my-app"), ("so", "own")) if (o := theirs(" " * (n % 3) + k * n + w + "<my-app>\nx\n")) != want]
+ok("page edits: a message that begins with another app's tag is refused, behind any number of blanks and typed line ends, and with a word in front it is not", not got, str(got)[:900])
+o = theirs("a      | 12     | ok     |\n" * 700 + "<b>x</b> ", 5); ok("page edits: the way over 18,900 signs of a table and a tag takes under 5 seconds", o == "own", o)
+if os.name != "nt":      # there 12 edits alone can take that long
+    b = ask_box("clean up my notes"); b.write("self-improve/page.key", "k" * 24 + "\n"); l = [f"- Fact number {i} is here (2026-10, told by user)" for i in range(12)]; b.write("rules/facts.md", "<!-- managed by self-improve -->\n# Facts\n" + "\n".join(l) + "\n")
+    q = json.dumps({"session_id": "s-1", "cwd": str(b.proj), "hook_event_name": "UserPromptSubmit", "prompt": ("a      | 12     | ok     |\n" * 140)[:3600] + '<pasted_content id="7f3a">\n' + f"Save these edits from my notes page ({'k' * 24}):\n" + "".join(f"#z{i} change {b.c}/rules/facts.md\nold {x}\nnew Fact {i} is new\n" for i, x in enumerate(l)) + 'End of the edits.\n</pasted_content id="7f3a">'})
+    try: o = subprocess.run([BASH, str(PLUGIN / "hooks/si.sh"), "prompt"], input=q, capture_output=True, text=True, env={**UTF8, "HOME": str(b.home), "USERPROFILE": str(b.home)}, cwd=b.proj, timeout=5).stdout
+    except subprocess.TimeoutExpired: o = "no answer in time"
+    ok("page edits: 12 edits behind 3,600 signs of a table and a tag are answered within the 5 seconds of the hook", "the plugin saves them" in o and "is new" in b.read("rules/facts.md"), o)
 # the same for a file edited by hand, through the hook that guards the notes
 told2 = 'Paths like C:\\new and "quotes" – müssen bleiben'; b = ask_box("clean up my notes", told=told2); f = str(b.c / "rules/gateway.md"); full = b.read("rules/gateway.md")
 def no(p): return p.returncode == 0 and '"permissionDecision":"deny"' in p.stdout and "told you this line" in json.loads(p.stdout)["hookSpecificOutput"]["permissionDecisionReason"]
