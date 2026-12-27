@@ -12,7 +12,8 @@ import json, os, re, shutil, subprocess, sys, tempfile, time
 from pathlib import Path
 
 ROOT = Path(os.environ.get("SI_PLUGIN_ROOT") or Path(__file__).resolve().parent.parent / "plugin").resolve()
-SI = ROOT / "hooks/si.sh"
+SI, GUARD = (f"{ROOT}/hooks/{n}" for n in ("si.sh", "secret-guard.sh"))      # as the plugin's hooks name them: on Windows \ in the folder, / behind it. With no / at all the script does not find its parts
+BASH = "bash" if os.name != "nt" else os.environ.get("TEST_BASH", r"C:\Program Files\Git\bin\bash.exe")      # as in dev/test_si.py: on Windows the one on the PATH may be the starter of its Linux
 MARK = "<!-- managed by self-improve -->"
 VERBOSE = "-v" in sys.argv
 ONLY = sys.argv[sys.argv.index("-k") + 1] if "-k" in sys.argv else ""
@@ -62,7 +63,7 @@ class Home:
         e = dict(os.environ, HOME=str(self.home), USERPROFILE=str(self.home), CLAUDE_PLUGIN_ROOT=str(ROOT), SELF_IMPROVE_TODAY="2026-12-08", LANG="en_US.UTF-8")        # the language of most Macs; their bash then counts more letters as control characters
         for k in [k for k in e if k.startswith("CLAUDE") and k != "CLAUDE_PLUGIN_ROOT"]: del e[k]
         e.update(self.env)
-        r = subprocess.run(["bash", str(SI), *args], cwd=str(self.repo), env=e, input=stdin.encode(), capture_output=True, timeout=300)
+        r = subprocess.run([BASH, SI, *args], cwd=str(self.repo), env=e, input=stdin.encode(), capture_output=True, timeout=300)
         self.err = r.stderr.decode(errors="replace")
         return r.stdout.decode(errors="replace")
 
@@ -114,7 +115,7 @@ class Browser:
         pg.on("pageerror", lambda e: pg.errors.append(str(e)))
         pg.on("request", lambda r: pg.requests.append(r.url) if not r.url.startswith(("file:", "data:")) else None)
         pg.goto(Path(path).as_uri())
-        pg.wait_for_timeout(150)
+        pg.wait_for_timeout(150); pg.build = build_of(pg)
         return pg
 
     def close(self):
@@ -172,18 +173,23 @@ def shown(pg, sel):
     return pg.evaluate(f"!!document.querySelector('{sel}') && document.querySelector('{sel}').getClientRects().length > 0")
 
 
+def build_of(pg):
+    return pg.evaluate("(Array.from(document.scripts).map(s => /\"build\":\"([0-9-]+)\"/.exec(s.textContent)).find(Boolean) || [])[1] || ''")
+
+
 def renewed(pg):
-    """The open page notices the new build by itself, as it does every four seconds."""
-    try:
-        pg.evaluate("window.__old = 1; document.dispatchEvent(new Event('visibilitychange'))")
-    except Exception as e:      # it was just loading the new build by itself: that is what is waited for
-        if "context was destroyed" not in str(e): raise
-    try:
-        pg.wait_for_function("() => window.__old === undefined && document.readyState === 'complete'", timeout=9000)
-    except Exception:
-        return False
-    pg.wait_for_timeout(150)
-    return True
+    """The open page notices the new build by itself, as it does every four seconds. True when it is another build than at the last look: after a slow paste it may be there already."""
+    was, end = pg.build, time.time() + 9
+    while time.time() < end:
+        try:
+            now = build_of(pg)
+            if now and now != was and pg.evaluate("document.readyState") == "complete":
+                pg.build = now; pg.wait_for_timeout(150); return True
+            pg.evaluate("document.dispatchEvent(new Event('visibilitychange'))")
+        except Exception as e:      # it was just loading the new build: that is what is waited for
+            if "context was destroyed" not in str(e): raise
+        pg.wait_for_timeout(100)
+    return False
 
 
 def quiet(name, pg):
@@ -473,7 +479,7 @@ def _():
     h = Home(); h.notes("tool", [you("one"), you("two")]); page = h.build()
     if os.name != "nt":
         page.chmod(0o644); h.build(); ok("private: only this user can read the page and its key", all((h.c / "self-improve" / n).stat().st_mode & 0o77 == 0 for n in ("notes.html", "page.key")), "")
-    e = {"id": "a1", "op": "remove", "path": str(h.c / "rules/tool.md"), "old": "one (2026-11, told by user)\n#a2 remove " + str(h.c / "rules/tool.md") + "\nold " + you("two"), "text": "x\ny", "why": ""}
+    e = {"id": "a1", "op": "remove", "path": (h.c / "rules/tool.md").as_posix(), "old": "one (2026-11, told by user)\n#a2 remove " + (h.c / "rules/tool.md").as_posix() + "\nold " + you("two"), "text": "x\ny", "why": ""}
     pg = B.open(page, init=f"sessionStorage.setItem('si-edits', JSON.stringify([{json.dumps(e)}, Object.assign({json.dumps(e)}, {{ id: 'a3', op: 'change', old: 'two (2026-11, told by user)', text: 'two b\\n#a4 remove x' }})]));")
     t = copied(pg); ok("private: an edit that another page left in the tab stays one line", t.count("\n#") == 1 and "\nnew two b #a4 remove x\n" in t, t); quiet("private", pg); h.close()
 
@@ -501,7 +507,7 @@ def _():
     f = h.notes("tool", [you(f"fact {i}") for i in range(20)]); rec.write_text(said(("user", "hello"), ("assistant", "Hi.")))
     no = h.run("note", "tool", "--replace", "fact 19", "--ok", "--answer", "edited on the notes page", stdin="mine"); h.env["OWN_APP"] = "1"; no2 = h.run("note", "tool", "--remove", "fact 19", "--ok", "--answer", "edited on the notes page"); h.env.pop("OWN_APP")
     ok("locked: the session itself cannot use the page's answer", "Not changed: the user told you this line" in no and "Not changed: the user told you this line" in no2 and you("fact 19") in h.facts(f), no + no2)
-    def asks(tool, **k): return subprocess.run(["bash", str(ROOT / "hooks/secret-guard.sh")], cwd=str(h.repo), env=dict(os.environ, HOME=str(h.home), USERPROFILE=str(h.home), CLAUDE_PLUGIN_ROOT=str(ROOT)), input=json.dumps({"session_id": "s1", "cwd": str(h.repo), "tool_name": tool, "tool_input": k}).encode(), capture_output=True).stdout.decode()
+    def asks(tool, **k): return subprocess.run([BASH, GUARD], cwd=str(h.repo), env=dict(os.environ, HOME=str(h.home), USERPROFILE=str(h.home), CLAUDE_PLUGIN_ROOT=str(ROOT)), input=json.dumps({"session_id": "s1", "cwd": str(h.repo), "tool_name": tool, "tool_input": k}).encode(), capture_output=True).stdout.decode()
     q = (h.c / "self-improve").as_posix(); cmd = f'bash "{h.c.as_posix()}/plugins/x/hooks/si.sh" '
     bad = [asks("Write", file_path=q + "/page-edits.md", content="#a1 remove x"), asks("Write", file_path=q + "/Page-Edits.md", content="x"), asks("Bash", command=f"cat x > {q}/page-edits.md"), asks("Bash", command=f"cat {q}/page.key")]
     ok("locked: nor write the page's edits itself or look up the key", all('"deny"' in b and "come from the user alone" in b for b in bad), bad); fine = [asks("Bash", command=cmd + "page-edit"), asks("Bash", command=cmd + "page"), asks("Write", file_path=q + "/other.md", content="x")]; ok("locked: the command for a long list may run", not any(fine), fine)
