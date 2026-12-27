@@ -1,0 +1,12 @@
+# Review of the version after 0.2.139
+
+The joined version (53115c0c) beside the draft of 0.2.139 (f7298718). Made-up homes, keys and notes only, no session with a model. First unpack both:
+
+    export RV=/tmp/rv; for v in old:f7298718 new:53115c0c; do mkdir -p $RV/${v%%:*}; git archive ${v##*:} | tar -x -C $RV/${v%%:*}; done
+
+- `old-skill.sh`: `old-notes copy` and a password behind a blank line at the border of forty lines
+- `shared-mark.js`: the page puts "(shared with the team)" into a note that is changed (`node`, needs Playwright)
+- `repo-topic.sh`: an edit of `rules/repo.md` changes the repo's `CLAUDE.local.md`
+- `both-folders.sh`: a removed note comes back when another session holds the lock
+- `scope.py SEED N`: what the guard looks at, old beside new, for folders of nine names; `PWSH=powershell` or `pwsh` asks the PowerShell guard
+- `scan.py`, `edits.py new SEED N [ask]`, `copilot.py 5.1|7 SEED N`: the check of files, edits from the page, patches in Copilot on Windows

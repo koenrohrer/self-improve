@@ -1,0 +1,5 @@
+# an edit of rules/repo.md on the notes page, with the same line in this repo's CLAUDE.local.md: which of the two goes?
+for v in old new; do H=$(mktemp -d $RV/rt-XXXX); C=$H/.claude; mkdir -p $C/rules $C/self-improve $H/proj; printf '%s\n' '<!-- managed by self-improve -->' '# repo' '' '- use the gateway (2026-11, told by user)' > $C/rules/repo.md; printf '%s\n' '- use the gateway (2026-11, told by user)' '- other (2026-11, told by user)' > $H/proj/CLAUDE.local.md
+cd $H/proj; E="env -i PATH=$PATH HOME=$H CLAUDE_PLUGIN_ROOT=$RV/$v/plugin bash $RV/$v/plugin/hooks/si.sh"; $E page $H/proj > /dev/null
+printf '{"session_id":"s","cwd":"%s","hook_event_name":"UserPromptSubmit","prompt":"Save these edits from my notes page (%s):\\n#a1 remove %s\\nold - use the gateway (2026-11, told by user)\\nEnd of the edits."}' $H/proj $(cat $C/self-improve/page.key) $C/rules/repo.md | $E prompt | grep Saved
+echo "$v: rules/repo.md still has it: $(grep -c gateway $C/rules/repo.md), CLAUDE.local.md: $(grep -c gateway CLAUDE.local.md)"; cd /; rm -rf $H; done
