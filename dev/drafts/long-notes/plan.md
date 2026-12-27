@@ -38,7 +38,11 @@ On Linux, bash 5.2:
 - **The alternative** with seed 5: it fails conditions 1 to 3, as it has to.
 - **Script checks** (on 47cccba): `test_page_edit.py` 201 of 201, `test_page.py` 810 of 810, `test_si.py` 1603 of 1603, `test_sync.py` 155 of 155, `test_team.py` 64 of 64, `test_import.py` 235 of 235. The first form made `si.sh` longer than the 600 lines a check allows, so the function stands in `note.sh`. Of the six new checks in `test_page_edit.py` five fail without the change; the sixth asks that the page has no script errors.
 
-On GitHub's machines, run 52019596284 (on 47cccba), seeds 36696 and 36697: all seven conditions held in all six jobs, on Windows (Git Bash), macOS (bash 3.2) and Linux. Building the page took 0.99 to 1.03 times as long, replacing a note 1.00 to 1.02 times. The script checks of BASE without this change passed in all 66 jobs (run 52021986308, on f01172e4), `docs` included. With this change they have not run on macOS and Windows; that is condition 8.
+On GitHub's machines, run 52019596284 (on 47cccba), seeds 36696 and 36697: all seven conditions held in all six jobs, on Windows (Git Bash), macOS (bash 3.2) and Linux. Building the page took 0.99 to 1.03 times as long, replacing a note 1.00 to 1.02 times. The script checks of BASE without this change passed in all 66 jobs (run 52021986308, on f01172e4), `docs` included. With both patches all 66 passed too (run 52025033061, on 3f5a84a2). These were trials; condition 8 counts on the final BASE.
+
+The probe on that commit, run 52025033017, seeds 36690 and 36691: all seven conditions held in all six jobs. Building the page took 0.99 to 1.03 times as long, replacing a note 0.99 to 1.02 times.
+
+**The page edit checks beyond Linux** (`test_page_edit.py`, Chrome, both patches; `checks.yml` runs them on Linux only): macOS 208 of 208. On Windows with Git Bash 200 of 204, "exact name" and "long note" among those that passed (run 52029212919). Two earlier runs there told nothing, because the check file hands the script a path of backslashes only, which `si.sh` cannot find its parts from; the plugin's own hooks do not. The four that failed look like faults of the check file on Windows, by reading and not proven: two start the guard with such a path, one builds a note's path with backslashes, and one waits for a renewal that the page had already made. The change itself is the same in all of them.
 
 ## The count
 
