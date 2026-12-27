@@ -24,7 +24,7 @@ What you say once becomes one line in a notes file, and the next session starts 
 
 Trouble? `/self-improve:doctor`.
 
-[Older versions, updating, uninstalling, a refused install](docs/reference.md#installing-updating-uninstalling)
+[Older versions, updating, turning it off, uninstalling, a refused install](docs/reference.md#installing-updating-uninstalling)
 
 ## Three ways it learns
 
