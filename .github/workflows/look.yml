@@ -1,0 +1,22 @@
+name: a look at row 131      # not for main
+on: {push: {branches: ["koen/project-thread-qgrafo"], paths: [".github/workflows/look.yml"]}}
+permissions: {contents: read}
+env: {PYTHONUTF8: "1"}
+jobs:
+  look:
+    strategy: {fail-fast: false, matrix: {where: [{os: ubuntu-24.04, sh: ""}, {os: macos-15, sh: ""}, {os: windows-2025, sh: ""}, {os: windows-2025, sh: powershell}, {os: windows-2025, sh: pwsh}]}}
+    runs-on: ${{ matrix.where.os }}
+    timeout-minutes: 45
+    defaults: {run: {shell: bash}}
+    env: {PWSH: "${{ matrix.where.sh }}", PY: "${{ matrix.where.os == 'windows-2025' && 'python' || 'python3' }}"}
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
+      - run: |
+          git config core.autocrlf false; git config core.eol lf; mkdir o v; r=0
+          git archive -o o.tar aea0ab9e plugin; git archive -o v.tar HEAD plugin; tar -xf o.tar -C o; tar -xf v.tar -C v
+          echo "== before"; $PY dev/drafts/slashes-131/speed.py o/plugin/hooks 16000 90000
+          echo "== now"; $PY dev/drafts/slashes-131/speed.py v/plugin/hooks 16000 90000
+          [ -n "$PWSH" ] || for s in 1 2; do $PY dev/drafts/slashes-131/compare.py o/plugin/hooks v/plugin/hooks 40000 $s || r=1; done
+          [ -n "$PWSH" ] || $PY dev/drafts/quote-129/compare.py o/plugin/hooks v/plugin/hooks 12000 3 || r=1
+          exit $r
