@@ -155,6 +155,8 @@ def hooks(sh):
         ("a plain file moved into the notes", 0, move("plain.md", note_)), ("a file with a key moved within the project", 0, move("k.md", "k2.md")), ("a note with an old key moved within the notes", 0, move(R / "has.md", R / "had.md")), ("the same, moved out", 0, move(R / "has.md", "had.md")), ("a file that is not there", 0, move("none.md", note_))):
         r = hook(sh, GUARD, d, env); ok(P + f"guard, {name}: wanted {want}", denied(r) == want and tg.FAKE["github token"] not in r[1], r)
     (R / "has.md").unlink()
+    with open(proj / "k.md", "a"), open(proj / "plain.md", "a"): r, p_ = [hook(sh, GUARD, move(x, note_), env) for x in ("k.md", "plain.md")]      # as a program does that is writing to them
+    ok(P + "guard, a file with a key moved into the notes while another program writes to it: wanted 2", denied(r) == 2 and tg.FAKE["github token"] not in r[1], r); ok(P + "guard, a plain file moved in while another program writes to it: wanted 0", denied(p_) == 0, p_)
     for name, raw in (("nothing", b""), ("no JSON", b"{\"toolArgs\": .claude/rules"), ("a list", b"[1, \".claude/rules\"]"), ("nulls", b'{"toolName":null,"toolArgs":null,"cwd":".claude/rules"}')): r = hook(sh, GUARD, raw, env); ok(P + f"guard, an input of {name} blocks nothing", denied(r) == 0, r)
     r = hook(sh, GUARD, call("create", {"path": note_, "file_text": "- a fact\n" * 20000 + KEY}, proj), env); ok(P + f"guard, 180 KB with a key at the end ({r[3]:.1f} s)", denied(r) == 2 and r[3] < 9, r[:3])
     ok(P + "the guard's only filter is the tool's name", len(HOOKS["preToolUse"]) == 1 and set(GUARD) == {"type", "matcher", "bash", "powershell", "timeoutSec"} and re.fullmatch(r"[a-z_|]+", GUARD["matcher"]), GUARD)

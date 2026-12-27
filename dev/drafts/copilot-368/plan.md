@@ -44,3 +44,10 @@ Found by the joining thread by reading: the look into a moved file passes over e
 **The count:** the hooks part in PowerShell 5.1 and 7, **new** (the branch, on the join 58edee3d) and **old** (`copilot.ps1` of 58edee3d). **It passes when** every check passes with new, and with old exactly two fail: "moved in, and the key goes out of another file only" and "moved in, and one of two equal keys goes out". If those two do not fail with old, the gap is not real and nothing is handed over.
 
 **Result, 2026-12-26: passed.** Run 52020210560, commit 1335b837. New: 510 of 510 in PowerShell 5.1 and in 7. Old: 508 of 510 in each, and the two that fail are the two named. By script only; these two patches were not sent through VS Code itself.
+
+# Fourth part: a moved file that another program is writing to (row 128, b)
+
+Found by the review of 0.2.140 (`dev/drafts/review-140/copilot.py` on koen/project-thread-byxjm8): the guard cannot read such a file and lets the patch through. Repaired: it is opened in a way that allows the other program its writing.
+**The count:** the hooks part in PowerShell 5.1 and 7 and `app.cjs` with gpt-5.5 as the stand-in's name, **new** (the branch, on the join 53115c00) and **old** (`copilot.ps1` of 53115c00). **It passes when** every check passes with new; with old exactly one fails in each shell, "a file with a key moved into the notes while another program writes to it"; and in the app that key gets into the notes with old and not with new, while the plain file is moved in both. If the app does not move such a file, the repair is not needed and is not handed over.
+
+**Result, 2026-12-27: passed.** Run 52069817146, commit 2b69f3ec, each job once. New: 512 of 512 in PowerShell 5.1 and in 7, and in VS Code 1.151.1 the patch with the key was refused and the plain one taken. Old: 511 of 512 in each, the one that fails is the one named, and in VS Code the key got into the notes. Not tested: a file that another program keeps to itself alone, which the guard still cannot read.
