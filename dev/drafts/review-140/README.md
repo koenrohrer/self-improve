@@ -10,3 +10,5 @@ The joined version (53115c0c) beside the draft of 0.2.139 (f7298718). Made-up ho
 - `both-folders.sh`: a removed note comes back when another session holds the lock
 - `scope.py SEED N`: what the guard looks at, old beside new, for folders of nine names; `PWSH=powershell` or `pwsh` asks the PowerShell guard
 - `scan.py`, `edits.py new SEED N [ask]`, `copilot.py 5.1|7 SEED N`: the check of files, edits from the page, patches in Copilot on Windows
+
+Run on macOS (bash 3.2), Git Bash and PowerShell 5.1 and 7: [run](https://github.com/koenrohrer/self-improve/actions/runs/52069305788); its workflow is taken away again. Found there in addition: a file with a key that another program has open for writing is moved into the notes by a Copilot patch without a refusal (`copilot.py`, last lines), and one made-up command of 32,000 in PowerShell 7 that the draft of 0.2.139 looked at and the joined version does not, no command a person would write.
