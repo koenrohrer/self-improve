@@ -9,7 +9,8 @@ The save writes the log, and with a log every later session counts as "used befo
 
 ## The change
 
-`variant.patch`: where a request arrives and there is neither a settings file nor a log, that request is the first run. In bash the hook writes the settings file with `mode: ask` and notes that the welcome is owed; the code for the welcome, already there, then adds it to the same request. In PowerShell the hook calls `Get-Welcome`, as the start of a session does. A message that Claude Code or another session sends is no request and sets nothing up.
+`variant.patch`: where a message arrives and there is neither a settings file nor a log, that message is the first run. In bash the hook writes the settings file with `mode: ask` and notes that the welcome is owed; the code for the welcome, already there, adds it to the same request. In PowerShell the hook calls `Get-Welcome`, as the start of a session does, and keeps its text in `welcome-pending` until a request takes it.
+The first message may be one that Claude Code itself sends, such as a finished background task. It starts a turn too, in which Claude can save. So it also sets ask mode; it gets no answer, as before, and the welcome comes with the user's next request. In PowerShell the welcome also waits while the session is paused; bash shows it there, as it did before.
 
 **It works with and without the patch of 367**, and applies in either order. There is one difference, for homes where notes were kept and settings and log are gone:
 
@@ -43,16 +44,18 @@ The checks that are about somebody without settings ("existing user without sett
 
 ## The count
 
-`run.yml`, seeds 3701, 3702 and 3703, none of them run before. Trials use 11, 12 and 13.
+`run.yml`, seeds 3701, 3702 and 3703, none of them run before. Trials use 11 to 16.
 
 **The first trial, seed 12** ([run 52025898142](https://github.com/koenrohrer/self-improve/actions/runs/52025898142), commit d0da9cd4): 32 of 34 jobs passed, among them every probe, every `session.py` and both `blind`. The two that failed were the same check, with and without 367: the last one in the table above. Its home now has a settings file; the variant was not changed.
 
-**The second trial, seed 13** ([run 52027177379](https://github.com/koenrohrer/self-improve/actions/runs/52027177379), commit 6c9b782e): 34 of 34 jobs passed, none run twice. Since then only this text, the seeds in `run.yml`, `dev/IMPROVEMENTS.md` and `docs/limits.md` have changed.
+**The second trial, seed 13** ([run 52027177379](https://github.com/koenrohrer/self-improve/actions/runs/52027177379), commit 6c9b782e): 34 of 34 jobs passed, none run twice.
+
+**The second reading** by the joining thread then found that the variant of these two trials left one way open: it set nothing up when the first message came from Claude Code itself, so a save in that turn went through unasked and wrote the log, and the next request counted as "used before". A check and a line of the probe even called that right. The variant, the checks, the probe and `session.py` were changed for it, so both trials say nothing about the present variant.
 
 - `probe.py`: released beside variant on the same made-up homes, on Ubuntu 26.04 and macOS 15 in bash, on Windows in Git Bash, PowerShell 5.1 and 7; once with 370 alone and once with 367 too. New homes and homes that were used, some with `CLAUDE_CONFIG_DIR`. In PowerShell without 367 the homes with kept notes are left out, see the table above.
-- `session.py`: the real Claude Code with a stand-in for the model's server, on the three systems and on Windows without any bash: a session stays open, the plugin is installed by another process, `/reload-plugins`, a fact in passing with a save, a yes, and the next session. Released, 370 alone, and with 367.
+- `session.py`: the real Claude Code with a stand-in for the model's server, on the three systems and on Windows without any bash: a session stays open, the plugin is installed by another process, `/reload-plugins`, a fact in passing with a save, a yes, and the next session; and the same once more with a first turn that Claude Code starts itself and a save in it (`sent`). It prints the version of Claude Code, because the newest one is installed. Released, 370 alone, and with 367.
 - The repo's script checks with `checks.patch`, alone and with both patches of 367.
-- `blind`: the new checks without the repair. Three have to fail in bash and two in PowerShell.
+- `blind`: the new checks without the repair. Six have to fail in bash and four in PowerShell.
 
 ## What follows, fixed beforehand
 
@@ -68,13 +71,14 @@ Whether the result of 367 may count is the owner's decision, and it is open whil
 
 The `released` part of every `session` and the released arm of every probe have to show the fault in both cases. This run says nothing about the other things 367 changes (the start of a session beside old notes, and Codex and Copilot after a removal): a pass here does not stand in for the count of 367. If 367 is not taken and the owner does not want homes with kept notes to be asked in bash either, 370 alone is not released as it is; the narrower form would be a new plan.
 
-A case passes when all its jobs and parts pass. The probe and `session.py` fail by themselves when the variant misses one case, and when the released plugin does **not** show the fault in every case where it should. A job that fails and passes when it is run once more on the same commit counts as passed and is named.
+A case passes when all its jobs and parts pass. The probe and `session.py` fail by themselves when the variant misses one case, and when the released plugin does **not** show the fault in every case where it should. A `checks` job that fails and passes when it is run once more on the same commit counts as passed and is named. A `probe`, `session` or `blind` job is run again only when GitHub ended it before it tested anything: their seeds and steps are fixed, so a second try could hide a real miss. Any other failure there counts.
 Then the repair is ready for a release in that case, which the release thread makes, with the entry in `docs/limits.md` taken out. A case that fails stays out, and the entry stays; it does not pull the other case down. A fault of the test itself is named and repaired openly, with both readings.
 
 **The count does not start before plan, patches, probe and `session.py` are on `main`**, which is after the release of 0.2.139.
 
 ## What this cannot show
 
+- A full disk: the settings file can then be left empty, and an empty one means automatic mode. The start of a session has the same gap in the released plugin; this repair does not close it.
 - Whether a model shows the welcome or keeps to ask mode; only what it is handed.
 - The window of the app: `session.py` sends the messages of an open session through `claude -p --input-format stream-json`. In a terminal window `running.py` beside 367 showed the fault, and an earlier form of the repair, on Linux only.
 - In such a session the plugin's rules, and on Windows without Git Bash the line that says how to run its commands there, still arrive only with the next start of a session. The README's "start a new session" stays the right way.

@@ -1,11 +1,11 @@
-# Experiment 370: the workflow (plan.md). For a run it is copied to .github/workflows/e370.yml on the branch koen/project-thread-lggfpp; SEEDS says whether it is a trial (12, 13) or the count (3701 3702 3703)
+# Experiment 370: the workflow (plan.md). For a run it is copied to .github/workflows/e370.yml on the branch koen/project-thread-lggfpp; SEEDS says whether it is a trial (16) or the count (3701 3702 3703)
 name: e370
 on:
   push:
     branches: [koen/project-thread-lggfpp]
     paths: [.github/workflows/e370.yml]
 permissions: {contents: read}
-env: {PYTHONUTF8: "1", SEEDS: "3701 3702 3703", I: dev/drafts/install-and-remove, O: dev/drafts/open-session}
+env: {PYTHONUTF8: "1", SEEDS: "16", I: dev/drafts/install-and-remove, O: dev/drafts/open-session}
 jobs:
   probe:
     strategy:
@@ -26,7 +26,8 @@ jobs:
       matrix:
         os: [ubuntu-26.04, macos-15, windows-2025]
         bash: [with bash]
-        include: [{os: windows-2025, bash: without bash}]
+        first: [request, sent]      # who starts the first turn after the reload: the user, or Claude Code itself
+        include: [{os: windows-2025, bash: without bash, first: request}, {os: windows-2025, bash: without bash, first: sent}]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 25
     steps:
@@ -43,7 +44,7 @@ jobs:
       - shell: pwsh
         run: |
           $py = if ($IsWindows) { 'python' } else { 'python3' }; $bad = 0
-          foreach ($x in @('released', '../r/plugin'), @('variant', '../v/plugin'), @('variant', '../b/plugin')) { "== $x"; & $py -B "$env:O/session.py" $x[0] $x[1]; if ($LASTEXITCODE) { $bad = 1 } }
+          foreach ($x in @('released', '../r/plugin'), @('variant', '../v/plugin'), @('variant', '../b/plugin')) { "== $x"; & $py -B "$env:O/session.py" $x[0] $x[1] ${{ matrix.first }}; if ($LASTEXITCODE) { $bad = 1 } }
           exit $bad
   checks:
     strategy:
@@ -77,11 +78,11 @@ jobs:
       - uses: actions/checkout@v5
       - run: git apply dev/drafts/open-session/checks.patch
       - if: matrix.os == 'ubuntu-26.04'
-        run: python3 dev/check.py --si "installed in an open" | tee out.txt; [ "$(grep -c '^FAIL installed in an open' out.txt)" = 3 ]
+        run: python3 dev/check.py --si "installed in an open" | tee out.txt; [ "$(grep -c '^FAIL installed in an open' out.txt)" = 6 ]
       - if: matrix.os == 'windows-2025'
         shell: pwsh
         run: |
           foreach ($d in 'C:\Program Files\Git', 'C:\Program Files (x86)\Git', 'C:\msys64', 'C:\cygwin64') { if (Test-Path $d) { Rename-Item $d ($d + '.away') } }
           $wsl = 'C:\Windows\System32\bash.exe'
           if (Test-Path $wsl) { takeown /f $wsl | Out-Null; icacls $wsl /grant 'Administrators:F' | Out-Null; Rename-Item $wsl 'bash.exe.away' }
-          python dev/test_windows.py alone 5.1 | Tee-Object out.txt; if (@(Select-String -Path out.txt -Pattern '^FAIL.*installed in an open').Count -ne 2) { exit 1 }; exit 0
+          python dev/test_windows.py alone 5.1 | Tee-Object out.txt; if (@(Select-String -Path out.txt -Pattern '^FAIL.*installed in an open').Count -ne 4) { exit 1 }; exit 0

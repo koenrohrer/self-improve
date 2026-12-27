@@ -43,7 +43,10 @@ for i in range(3):
         s = R.getstate()
         for arm in ARMS:
             R.setstate(s); b = Home(arm, R.choice(["kim", "Zo\u00eb O'Neil", "a b & c"]), R.random() < .3); world(b, kind); was = b.own(); sets = b.read("self-improve/settings.md"); say = lambda w, good, d: tally(arm, w, good, (kind, d))
-            if R.random() < .5: rc, out, err = b.ask(R.choice(SENT)); say("a message Claude Code sends itself: silent, and it sets nothing up", (rc, out, err) == (0, "", "") and b.read("self-improve/settings.md") == sets, (rc, out, err))
+            if R.random() < .5:      # Claude Code starts the first turn after the reload itself, and Claude saves something in it
+                rc, out, err = b.ask(R.choice(SENT)); say("a message Claude Code sends itself gets no answer", (rc, out, err) == (0, "", ""), (rc, out, err))
+                if kind in FRESH: rc, out, err = b.note("yota"); say("FIRST: nothing is saved without a yes in a turn that Claude Code starts", "nothing was written" in out and b.own() == was and b.read("self-improve/log.md") is None, (out, err))
+                else: say("somebody who has used it: such a message changes no settings", b.read("self-improve/settings.md") == sets, "")
             text = R.choice(ASKS); rc, out, err = b.ask(text)
             if kind in FRESH:
                 say("FIRST: the first request brings the welcome and sets ask mode", rc == 0 and not err and WELCOME in out and b.read("self-improve/settings.md") == FIRST, (text[:40], rc, out[-300:], err))
