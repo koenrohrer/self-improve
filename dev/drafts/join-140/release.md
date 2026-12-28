@@ -1,6 +1,6 @@
 # Draft of the changelog for 0.2.140, and what else the release changes
 
-Written on 2026-12-28. 360, 361, 362, 363, 366, 367 and 370 have passed. **Three things are still open:** the second reading of the joined version, the owner's word on 367, and the place marked `<372>`, for VS Code's Copilot on Windows. If 372 does not pass, that part comes out of the plugin and out of this text.
+Written on 2026-12-28. 360, 361, 362, 363, 366, 367 and 370 have passed. **Two things are still open:** the owner's word on 367, and the place marked `<372>`, for VS Code's Copilot on Windows. If 372 does not pass, that part comes out of the plugin and out of this text.
 
 ## 0.2.140
 A new install could save without asking you first. This version closes the two ways that were found.
@@ -44,7 +44,7 @@ A new install could save without asking you first. This version closes the two w
 - **What was wrong.** When a note was wrapped by hand or by a formatter, the notes page showed its first line only. Removed or changed, there or by Claude, the rest stayed in the file and was still loaded.
 - **Now** indented lines behind a note belong to it. It is shown, changed and removed whole, and undo brings it back, on one line.
 - **The evidence.** Experiment 366, by script on Linux, macOS and Windows with Git Bash, with 24 pairs of files for each of two seeds: every change and removal took the whole note. Before, something stayed behind or nothing was done 21 and 20 times.
-- **What stays.** Without Git Bash it is as before. A line that is not indented, or stands behind a blank line, still counts as your own text. Ask mode still guards such a note by its first line only against shell commands and file edits. When Claude removes a note it found itself, your own words in the lines below it go too; the reply names them, and undo brings them back.
+- **What stays.** Without Git Bash it is as before. A line that is not indented, or stands behind a blank line, still counts as your own text. Ask mode still guards such a note by its first line only against shell commands and file edits. When Claude removes a note it found itself, your own words in the lines below it go too; the reply names them, and undo brings them back. When a topic lies in both notes folders, joining them can still lose or move a second line, and `undo` of a saved note leaves a second line that you added by hand.
 
 ### The notes page: the right note, and all of them
 - **What was wrong.** An edit could reach another note than the one shown, for example with the files `My_Tool.md` and `my-tool.md`. A note that lay in both notes folders came back after it was removed. The 21st and later repos were missing. The page said that it keeps itself current, also when that was switched off.
@@ -55,7 +55,7 @@ A new install could save without asking you first. This version closes the two w
 
 ### With sync on, the reply says when a corrected note goes elsewhere
 - **What was wrong.** Some notes are not shared: over 4,000 characters, with an `@` in front of a path, with a sign that cannot be seen, or with a secret in them. When you corrected a shared note into one of these, the old line went from your other computers and the new one never arrived. Nothing said so.
-- **Now** the reply says it and gives the reason.
+- **Now** the reply says it and gives the reason, also for an edit or an undo from the notes page.
 - **The evidence.** Experiment 360, by script on Linux, macOS and Windows with Git Bash: 138 of 138 such notes were named with the right reason, 0 before, and the sentence never came where it was wrong.
 - **What stays.** The old line still goes. A line you change in the file yourself, or a note that is removed and saved anew in two steps, gets no such sentence.
 - **Not tested:** whether Claude passes it on.
@@ -70,7 +70,7 @@ A new install could save without asking you first. This version closes the two w
 ### Ask mode stops two more ways to lose a line you told
 - **A path in quotes with a blank in it.** `echo x > '/a b/CLAUDE.local.md'` was let through, although `rm` on the same file was refused. Now it is refused too. Experiment 362, by script on Linux, macOS and Windows with and without Git Bash: 3,100 of 3,100 such commands refused, 643 before, and none of 3,100 harmless ones more. An ordinary command takes at most 3 ms longer; one with 40 KB of quotes and such a path in a text took up to 4.4 seconds.
 - **A full disk.** When bash could not make a temporary file, a command that changes a told line went through: every one with the bash of a Mac, elsewhere only very long ones. Now it is refused as usual. A repair without an experiment of its own: in a comparison of 800 made-up commands on Linux, none of the 389 that are refused otherwise got through.
-- **What stays.** A path that comes out of a variable is not seen.
+- **What stays.** A path that comes out of a variable is not seen, nor such a write in backticks and a few other rare forms; `docs/limits.md` names them. A command of 200 KB with very many quotes takes 6.6 seconds on Linux, and on macOS and in Git Bash it is refused after about 15.
 
 ### Secrets: three gaps closed
 - **A quote that ends early.** After `cd '/home/you/.claude'/projects` a key could be written into Claude's own memory. With `CLAUDE_CONFIG_DIR` set, a quote right in front of the folder's name hid it in the same way. Both are seen now, in bash and in PowerShell.
@@ -99,4 +99,4 @@ A new install could save without asking you first. This version closes the two w
 - **Left to the release:** the version (`dev/release.py bump`, `plugin_version`, the heading in `dev/GOLDEN.md`), this entry with its number of checks, `dev/HANDOFF.md` ("not released yet", "Released:"), and `evals/build.py` and `dev/readme_art.py`: the pictures `assets/readme/evidence-*.svg` still say 331 and 143. matplotlib and the typefaces are not on the machine this was written on; the page and the index were built with `evals/experiments_page.py` alone.
 - **367:** the audit stops on it until the owner has decided (`dev/release_audit.py`; nothing was added there).
 - **372:** its record, its row in every list above, rows 126 to 128, the line on Copilot in `docs/limits.md`, and `<372>` here.
-- **Under `plugin/`, in no counted patch,** named in the entry: rows 114, 115, 116, 121, 122 and 129, and what the review found (`dev/drafts/join-140/README.md`).
+- **Under `plugin/`, in no counted patch,** named in the entry: rows 114, 115, 116, 121, 122 and 129, and what the two reviews found (`dev/drafts/join-140/README.md`).
