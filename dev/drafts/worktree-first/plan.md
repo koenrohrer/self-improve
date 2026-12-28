@@ -1,7 +1,7 @@
 # Experiment 353: the first repo note, taught in a worktree. Dropped on 2026-12-26, not counted
 
 344 keeps the first note of a repo in the worktree where it was taught, and the reply says that it goes with it. This was to put it into the main folder when a `CLAUDE.md` with text lies there and in the worktree. The change is `variant.patch`, with its script checks in
-`checks.patch`, on top of the two patches of 344 in `../worktree-agents/`.
+`checks.patch`, on top of the two patches of 344 in `evals/analysis/experiments/300-399/E332-set/`.
 
 ## Why it was dropped
 

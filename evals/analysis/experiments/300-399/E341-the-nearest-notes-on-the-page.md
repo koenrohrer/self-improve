@@ -1,6 +1,8 @@
-# Experiment 341: on the notes page, the nearest notes when no note has every word
+# Experiment 341: The notes page shows the nearest notes when none has every word
 
-**Written on 2026-12-26, before the count. By script, no session with a model. The searcher is a script, not a person.** It builds on [experiment 340](../../../evals/analysis/experiments/300-399/E340-finding-a-note-on-the-page-again.md), whose change finds a note by its words in any order and waits for a release.
+**Released in 0.2.139.** The plan was on `main` before the count, first written in `40f7f049`, then in `dev/drafts/notes-page-nearest/plan.md`. Its scripts and patches now lie in `E341-set/`, as they were; where they name a path, it is the old one.
+
+**Written on 2026-12-26, before the count. By script, no session with a model. The searcher is a script, not a person.** It builds on [experiment 340](E340-finding-a-note-on-the-page-again.md), whose change finds a note by its words in any order and waits for a release.
 
 ## Why
 
@@ -140,7 +142,7 @@ no condition: any words: 245 desktop 14 -> 47 of 60; 245 phone 14 -> 39 of 60; 2
 
 Condition 8: `test_page.py` with both `tests.patch` files 810 of 810 and `test_page_edit.py` 169 of 169, on v.
 
-**All eight conditions hold: the change can go into a release after or together with 340's**, with every check of `dev/RELEASING.md` on that commit. What the release needs is in [texts.md](texts.md).
+**All eight conditions hold: the change can go into a release after or together with 340's**, with every check of `dev/RELEASING.md` on that commit. What the release needs is in [texts.md](E341-set/texts.md).
 
 **To be read with it:**
 
