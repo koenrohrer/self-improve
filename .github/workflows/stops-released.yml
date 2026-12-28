@@ -10,7 +10,7 @@ jobs:
       fail-fast: false
       matrix:
         sh: ["5.1", "7"]
-        seed: [1, 2]
+        seed: [3]
     runs-on: windows-2025
     timeout-minutes: 30
     steps:
@@ -20,4 +20,4 @@ jobs:
           git config core.autocrlf false; git config core.eol lf
           mkdir b; git archive 137c48fd127fa5755cb3312405e6afdb0defccb5 plugin | tar -x -C b
       - run: python3 dev/drafts/cut-undo-second/released.py b/plugin b/plugin
-        env: {SEED: "${{ matrix.seed }}", SHELL_ONLY: "${{ matrix.sh }}", MINUTES: "14"}
+        env: {SEED: "${{ matrix.seed }}", SHELL_ONLY: "${{ matrix.sh }}", MINUTES: "6"}

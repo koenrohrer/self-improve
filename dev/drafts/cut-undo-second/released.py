@@ -216,7 +216,7 @@ def pace(n):
 
 SAVES = {"save": (("note", "TOPIC", "--ok", "--asked"), "N1 is new\n"), "correction": (("note", "TOPIC", "--ok", "--asked", "--replace", "K1 stands"), "K1 stands corrected\n"), "undo": (("undo",), "")}
 EXE = {"5.1": "powershell", "7": "pwsh"}[PS]
-def files(w): return {f.relative_to(w.now).as_posix(): (f.stat().st_size, f.read_bytes()[-160:]) for f in sorted(w.now.rglob("*")) if f.is_file() and ".git/" not in f.as_posix() and "AppData" not in f.as_posix() and ".cache" not in f.as_posix()}
+def files(w): return {f.relative_to(w.now).as_posix(): (f.stat().st_size, f.read_bytes()[-160:]) for f in sorted(w.now.rglob("*")) if f.is_file() and not re.search(r"(^|/)(\.git|AppData|\.cache)/", f.relative_to(w.now).as_posix())}
 def look(f):      # the notes file as it is, a missing one told apart from an empty one
     try: return f.read_bytes()
     except FileNotFoundError: return None
@@ -238,11 +238,13 @@ def plugin(k):      # the plugin itself: an ordinary command on a file with the 
             every = files(w); o = w.si("b", "note", "zz", "--ok", "--asked", facts="Next one\n"); x1 = look(f); o2 = w.si("b", "note", topic, "--ok", "--asked", facts="Into the same\n"); x2 = look(f); C[topic, n, "back after the next commands" if old(x2) else "stays lost"] += 1
             if len(saw) < 3: saw.append((topic, n, how, f"{s:.4f}", state, every, o[-300:], x1 and x1[-200:], o2[-300:], x2 and x2[-300:]))
     return C, saw
-LOOP = "$f='FILE'; $t='TEMP'; $u=New-Object Text.UTF8Encoding($false); for($i=0;;$i++){ [IO.File]::WriteAllText($t, \"start $i`n\" + ('x' * 700) + \"`nend $i`n\", $u); if (-not [IO.File]::Exists($f)) { [IO.File]::Move($t,$f) } else { [IO.File]::Replace($t,$f,[NullString]::Value) } }"
+MOVE = {"5.1": "[Microsoft.VisualBasic.FileIO.FileSystem]::MoveFile($t,$f,$true)", "7": "[IO.File]::Move($t,$f,$true)"}[PS]
+LOOP = "Add-Type -AssemblyName Microsoft.VisualBasic; $f='FILE'; $t='TEMP'; $u=New-Object Text.UTF8Encoding($false); for($i=0;;$i++){ [IO.File]::WriteAllText($t, \"start $i`n\" + ('x' * 700) + \"`nend $i`n\", $u); if (-not [IO.File]::Exists($f)) { [IO.File]::Move($t,$f) } else { HOW } }"
+HOWS = {"Replace": "[IO.File]::Replace($t,$f,[NullString]::Value)", "Replace with a backup": "[IO.File]::Replace($t,$f,$f+'.was')", "move": MOVE}
 def bare(k):      # nothing but the replacing, all the time, ended at random
-    r = random.Random(f"bare {SEED} {k}"); d = top / f"bare{k}"; C = collections.Counter(); saw = []
+    name = list(HOWS)[k]; r = random.Random(f"bare {SEED} {k}"); d = top / f"bare{k}"; C = collections.Counter(); saw = []
     while time.time() < STOP:
-        shutil.rmtree(d, True); d.mkdir(); f = d / "aa.md"; f.write_bytes(b"first\n"); p = subprocess.Popen([EXE, "-NoProfile", "-Command", LOOP.replace("FILE", str(f)).replace("TEMP", str(d / "write.tmp"))], stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+        shutil.rmtree(d, True); d.mkdir(); f = d / "aa.md"; f.write_bytes(b"first\n"); p = subprocess.Popen([EXE, "-NoProfile", "-Command", LOOP.replace("HOW", HOWS[name]).replace("FILE", str(f)).replace("TEMP", str(d / "write.tmp"))], stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
         t = time.time()
         while time.time() - t < 20 and p.poll() is None:
             try:
@@ -252,12 +254,12 @@ def bare(k):      # nothing but the replacing, all the time, ended at random
         try: x = f.read_bytes(); m = re.fullmatch(rb"start (\d+)\nx{700}\nend (\d+)\n", x); state = "whole" if m and m[1] == m[2] else "first again" if x == b"first\n" else "file empty" if not x.strip(b"\0") else "other"
         except OSError: state = "file missing"
         C[state] += 1
-        if state != "whole" and len(saw) < 4: saw.append(("bare", state, names, {n: (d / n).read_bytes()[:40] for n in names if (d / n).exists()}, told[-300:]))
-    return C, saw
+        if state != "whole" and len(saw) < 4: saw.append((name, state, names, {n: (d / n).read_bytes()[:40] for n in names if (d / n).exists()}, told[-300:]))
+    return C, saw, name
 STOP = time.time() + 60 * float(os.environ.get("MINUTES", "12"))
 try:
-    with ThreadPoolExecutor(5) as ex: P = [ex.submit(plugin, k) for k in range(4)]; B = ex.submit(bare, 0); P = [p.result() for p in P]; B = B.result()
-    print("plugin", {str(k): v for k, v in sorted(sum((c for c, _ in P), collections.Counter()).items())}); print("bare", dict(B[0]))
-    for _, saw in [*P, B]:
+    with ThreadPoolExecutor(5) as ex: P = [ex.submit(plugin, k) for k in range(2)]; B = [ex.submit(bare, k) for k in range(3)]; P = [p.result() for p in P]; B = [b.result() for b in B]
+    print("plugin", {str(k): v for k, v in sorted(sum((c for c, _ in P), collections.Counter()).items())}); [print("bare", b[2], dict(b[0])) for b in B]
+    for _, saw, *_ in [*P, *B]:
         for x in saw: print("SAW", *x, sep="\n   ")
 finally: shutil.rmtree(top, True)
