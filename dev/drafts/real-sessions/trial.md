@@ -49,3 +49,13 @@ The environment was made. No session started and no message was sent, so nothing
 - A scheduled task that opens a new session: auto mode refused it twice, then the owner allowed it on a decision card. The task was made, and the answer said that a run of it starts a thread in this project, with the project's own settings, and does not use the environment named. That is not a user with the plugin installed, so the task was deleted without a run.
 
 So from this project no cloud session with the test environment can be started without the owner by the two ways tried. A start by hand at claude.ai/code is still open, and untested.
+
+## The trial moves to a made-up home on the Mac, written before it runs
+
+On 2026-12-28 the owner chose "Yes, for this one trial" on a card: they sign in once with their own account in a made-up home, as an exception to the rule against a separate login, and sign out there afterwards. The exception covers this trial alone.
+
+- **How:** `trial.py`, in `~/self-improve-trial`. The real Claude Code of the Mac, the plugin of 137c48fd installed from a local copy, nothing downloaded or updated, an environment built from nothing. `CLAUDE_CONFIG_DIR` names the `.claude` of the made-up home, so that the sign-in there and the owner's own are kept apart. Before the owner signs in, the made-up home must say that it is not signed in. If it says it is, the trial stops.
+- **The messages** are the ones above, word for word, without the two `/clear`: three conversations of 2, 3 and 3 messages take their place, 8 messages in all. "yes" is left out if the line was saved without it. Each conversation is one `claude -p` that stays open and gets its messages one by one. The model is the one Claude Code picks.
+- **Tools:** shell and file tools without asking, no web, no connectors. A made-up home keeps Claude from the owner's notes by its paths, not by a wall: it runs as the same user of the Mac. The record is searched afterwards for paths outside of the folder.
+- **What decides** stays 1 to 5 above. For `/clear` read "a new conversation". Added: 6. the owner's own sign-in still works afterwards, and their `~/.claude` was not used by the test.
+- The script was tried on Linux without a sign-in: the plugin installs, its three hooks run, and the first message ends with "Not logged in". No message has reached a model.
