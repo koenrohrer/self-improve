@@ -514,6 +514,7 @@ def main():
     # ---- what the plugin does besides: the text of conflicts, the track record, ask mode, the team's notes, Windows without Git Bash
     if section("no longer shared"):
         SAY = "Say so in one sentence: sync is on, and the old line goes from the user's other computers too"
+        YOU = "Sync is on: the old line goes from your other computers too"
         with Box() as root:
             a, b, c = pair(root, "folder"); a.note("portkey", "one", "two", "three"); settle(a, b, c); text = lambda h: {x[2:].split(" (")[0] for x in h.lines().get("portkey", [])}
             put = lambda old, new: a.note("portkey", new, opt=("--ok", "--replace", old))
@@ -525,7 +526,9 @@ def main():
             o = a.note("repo", "a fact", opt=("--ok",)) + a.note("repo", "see @~/x", opt=("--ok", "--replace", "a fact")); ok("a repo's own notes are never shared: nothing is told", o.count("Saved: ") == 2 and SAY not in o, o)
             a.note("portkey", "typed", "on the page"); settle(a, b, c); (a.c / "self-improve/page.key").write_bytes(b"k" * 24 + b"\n"); f = a.path("portkey.md").as_posix()
             say = lambda *e: a.run("prompt", stdin=json.dumps({"session_id": "s", "cwd": str(a.p), "hook_event_name": "UserPromptSubmit", "prompt": "\n".join(["Save these edits from my notes page (" + "k" * 24 + ")", *e, "End of the edits."])}))
-            o = say(f"#e1 change {f}", "old - typed (2026-12, told by user)", "new see @~/x/w.md", f"#e2 change {f}", "old - on the page (2026-12, told by user)", "new worded again"); o += a.run("page-edit"); settle(a, b, c); ok("an edit from the notes page is told, once and only the one it is about", o.count(SAY) == 1 and "typed" not in text(b) and "worded again" in text(b), o)
+            o = say(f"#e1 change {f}", "old - typed (2026-12, told by user)", "new see @~/x/w.md", f"#e2 change {f}", "old - on the page (2026-12, told by user)", "new worded again"); o += a.run("page-edit"); settle(a, b, c); ok("an edit from the notes page is told, once and only the one it is about, in words for the user, not for Claude", o.count(YOU) == 1 and SAY not in o and "because it has an @ in front of a path." in o and "typed" not in text(b) and "worded again" in text(b), o)
+            put("see @~/x/w", "plain once more"); settle(a, b, c); h = (a.c / "self-improve/history.md").read_text(encoding="utf-8").split("\n@")[-1].split("\n")
+            o = say(f"#e3 undo {h[0].split()[0].lstrip('@')}", *["old " + l[1:] for l in h if l[:1] == "-"], *["new " + l[1:] for l in h if l[:1] == "+"]); o += a.run("page-edit"); settle(a, b, c); ok("an undo from the notes page is told in the same words", "Undone: " in o and o.count(YOU) == 1 and SAY not in o and "plain once more" not in text(b), o)
             a.setting("secret_guard", "off"); a.note("portkey", "a key"); o = put("a key", "key ghp_" + "a1B2c3D4e5" * 4); settle(a, b, c); ok("a secret, with the guard switched off, is told", "Saved: " in o and o.count(SAY) == 1 and "looks like it contains a secret" in o and "ghp_" not in str(b.lines()), o)
             a.sync("off"); a.note("portkey", "four"); o = put("four", "see @~/w"); ok("sync is off: nothing is told", "Saved: " in o and SAY not in o, o)
     if section("first line lost"):

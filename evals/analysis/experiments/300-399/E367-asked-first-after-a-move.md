@@ -55,4 +55,4 @@ The 90 are the homes without any notes of the plugin's, where the released one a
 
 Beside the count: the walk through the README in the real Claude Code 2.1.358 passed 11 of 11 steps on Ubuntu, macOS and Windows with Git Bash, with and without the variant. `early.py`: with an answer at once 17 of 20 sessions on Ubuntu did not save what "remember that ..." asked for, 0 of 20 on macOS and Windows; with 0.2 seconds or more, 0 of 180 on the three together.
 
-`variant.patch` and `checks.patch` are joined for the version after 0.2.139, which is not released yet. Not shown: what the section above names.
+`variant.patch` and `checks.patch` are in the plugin since 0.2.140. Not shown: what the section above names.

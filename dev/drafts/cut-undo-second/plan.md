@@ -4,7 +4,7 @@
 
 ## What changes
 
-`variant.patch` and `checks.patch`, on the released 0.2.140 at `BASE_140`; in bash (`lib/history.sh`) and PowerShell (`win/si.ps1`). What the change does, and which smaller ways it was compared with, stands in the plan of 364 and is the same here.
+`variant.patch` and `checks.patch`, on the released 0.2.140 at `137c48fd127fa5755cb3312405e6afdb0defccb5`; in bash (`lib/history.sh`) and PowerShell (`win/si.ps1`). What the change does, and which smaller ways it was compared with, stands in the plan of 364 and is the same here.
 
 **The patch is not that of 364, byte for byte.** 0.2.140 has other changes in the same places, so it had to be fitted:
 
@@ -22,6 +22,7 @@
 - **A trial on GitHub's machines,** runs 52356214037 (probe) and 52356213790 (script checks), seed 37181, on `f53a3b35`: all script checks passed on every system, `docs` but for the number in the changelog. On Windows that is every job, in Git Bash and both PowerShells, with the corrected check and the new one; this is what 364 had left out. The probe held conditions 1 to 5 and 7 in all six jobs, and condition 6 in the four on Windows and with PowerShell on Linux.
 - **What that trial corrected in the probe:** in bash on Linux and macOS only 2 undos told of the other computers, where 3 are asked for. Which series have sync on was drawn by chance, and in ask mode the corrections before such an undo are refused. Now every second series has sync on, in automatic mode, and every system runs 16 series. In 12 more seeds on Linux, the series alone: 8 to 11 such undos, 13 to 22 undone lines beside a note that goes on in an indented line, 55 to 123 undone lines in all, no difference between b and v.
 - **The probe of this plan, on GitHub's machines,** run 52363324809, seed 37182, on `f53a3b35`: all conditions held in all six jobs. One line took 1.02 to 1.10 times as long, 60 lines 0.65 to 0.87 times. In bash 8 to 10 undos told of the other computers, and 70 to 98 lines were undone in each job. b could not finish 6 to 12 of 12 stops over three topics. In both PowerShells on Windows 12 undos were stopped between two files, and the next undo finished each.
+- **On the released 0.2.140,** the base, in bash on Linux only: the probe held all conditions with seed 83, `test_si.py` 1646 of 1646. Between the join of the trials and the release only `lib/page-edit.sh` changed in four lines, and the version numbers.
 
 ## The count
 

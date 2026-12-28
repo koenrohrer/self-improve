@@ -1,6 +1,6 @@
 # Experiment 362: in ask mode a `>` into a quoted path with a blank is seen (row 95)
 
-**Passed on 2026-12-28, not released yet:** see "Result" at the end. Everything above that part stood before the count and has not been changed, but for this line.
+**Passed on 2026-12-28, in the plugin since 0.2.140:** see "Result" at the end. Everything above that part stood before the count and has not been changed, but for this line.
 
 ## What is wrong
 

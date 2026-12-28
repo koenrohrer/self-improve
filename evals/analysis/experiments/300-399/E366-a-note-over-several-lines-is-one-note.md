@@ -67,7 +67,7 @@ If one fails, 366 is not released and row 120 stays a named limit. It is judged 
 
 ## Result
 
-**Passed on 2026-12-28**, judged once, with this plan on `main` (`8cb5d401`). Commit `1e823e2a` on `koen/project-thread-siaqap`: BASE `4348a45e` plus the two patches, which the first job of the run confirmed. No job was run twice, no limit was changed, no session with a model. It is **not released**; it goes into the version after 0.2.139.
+**Passed on 2026-12-28**, judged once, with this plan on `main` (`8cb5d401`). Commit `1e823e2a` on `koen/project-thread-siaqap`: BASE `4348a45e` plus the two patches, which the first job of the run confirmed. No job was run twice, no limit was changed, no session with a model. It is in the plugin since 0.2.140.
 
 [The probe, run 52327013193](https://github.com/koenrohrer/self-improve/actions/runs/52327013193): conditions 1 to 7 held in all six jobs.
 
@@ -81,7 +81,7 @@ Each seed had 24 pairs of files with 36 or more changes, 35 or more removals and
 
 Condition 8: [every script check, run 52327013048](https://github.com/koenrohrer/self-improve/actions/runs/52327013048), on the same commit: 67 of 68 jobs passed. The one that failed is `docs`, by the number of checks in the changelog only (it says 1605, 1622 ran), as the condition allows.
 
-**Still to do when it is joined:** both patches and `limits.patch`, which names in `docs/limits.md` what stays open. When 360 or 364 is in the same version, the probe runs once more on the joined commit, with seeds written down before.
+**On the joined commit,** with 360 in it, the probe ran once more with seeds written down before: all conditions held in all six jobs ([run 52349848319](https://github.com/koenrohrer/self-improve/actions/runs/52349848319)).
 
 ## Not tested, and what stays open
 

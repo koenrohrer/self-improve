@@ -1,6 +1,6 @@
 # Experiment 363: edits from the notes page behind a long text
 
-**Passed on 2026-12-28; waits for the version after 0.2.139.** Counted once and judged once (run 52319769963, commit `53324d42`, seeds 9631 to 9633; `count.txt` holds what the judges said). The plan was on `main` before the count, in `e3350046`. All nine conditions hold:
+**Passed on 2026-12-28; in the plugin since 0.2.140.** Counted once and judged once (run 52319769963, commit `53324d42`, seeds 9631 to 9633; `count.txt` holds what the judges said). The plan was on `main` before the count, in `e3350046`. All nine conditions hold:
 
 - **All 1,206 messages were right with v** on Linux, macOS and Windows with Git Bash. Of the 504 with the user's own edits behind 4,000 to 19,000 signs 0.2.139 applies 5, and v all of them; behind more than 20,500 signs Claude was told in 270 of 270 that they were not applied, with 0.2.139 in none. 144 of 144 edits inside someone else's tag were refused.
 - **Time.** An ordinary request takes at most 0.2 ms longer, one of 500,000 signs 16.5 ms. The longest call took 2.8 s with two edits and 3.6 s with 12, both on Windows; Claude Code ends the hook after 5 s, and none was ended.
@@ -91,3 +91,7 @@ It goes on top of 0.2.139. For `docs/limits.md`, behind the sentences of 358: "B
 ## Not tested
 
 A real session, and whether Claude passes the sentence on to the user. PowerShell without Git Bash has no notes page.
+
+## Result
+
+**Passed on 2026-12-28, all nine conditions,** counted once and judged once: the numbers stand at the top of this record, and `E363-set/count.txt` holds what the judges said. On the joined commit the probe ran once more, seed 36391 on three systems: 402 of 402 messages right, the longest call 2.9 s ([run 52326705521](https://github.com/koenrohrer/self-improve/actions/runs/52326705521)).

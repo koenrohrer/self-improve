@@ -1,0 +1,60 @@
+== 5.1, new
+CONDITION ok | hooks, PowerShell 5.1, new: 512 of 512, failed 0, wanted 0 | not named: [] | named, but passed: []
+== 5.1, old
+FAIL PowerShell 5.1: a notes file that another program holds: the rules and the other notes arrive, and that one is named
+FAIL PowerShell 5.1: guard, a patch with a blank before the file's line: wanted 2
+FAIL PowerShell 5.1: guard, the short name of .claude: wanted 2
+FAIL PowerShell 5.1: guard, the short name of CLAUDE.local.md: wanted 2
+FAIL PowerShell 5.1: guard, a patch with the short name: wanted 2
+FAIL PowerShell 5.1: guard, a file with a key moved into the notes: wanted 2
+FAIL PowerShell 5.1: guard, the same, into the repo's notes: wanted 2
+FAIL PowerShell 5.1: guard, moved in, and the key goes out of another file only: wanted 2
+FAIL PowerShell 5.1: guard, moved in, and one of two equal keys goes out: wanted 2
+FAIL PowerShell 5.1: guard, a file with a key moved into the notes while another program writes to it: wanted 2
+CONDITION ok | hooks, PowerShell 5.1, old: 502 of 512, failed 10, wanted 10 | not named: [] | named, but passed: []
+== 7, new
+CONDITION ok | hooks, PowerShell 7, new: 512 of 512, failed 0, wanted 0 | not named: [] | named, but passed: []
+== 7, old
+FAIL PowerShell 7: a notes file that another program holds: the rules and the other notes arrive, and that one is named
+FAIL PowerShell 7: guard, a patch with a blank before the file's line: wanted 2
+FAIL PowerShell 7: guard, the short name of .claude: wanted 2
+FAIL PowerShell 7: guard, the short name of CLAUDE.local.md: wanted 2
+FAIL PowerShell 7: guard, a patch with the short name: wanted 2
+FAIL PowerShell 7: guard, a file with a key moved into the notes: wanted 2
+FAIL PowerShell 7: guard, the same, into the repo's notes: wanted 2
+FAIL PowerShell 7: guard, moved in, and the key goes out of another file only: wanted 2
+FAIL PowerShell 7: guard, moved in, and one of two equal keys goes out: wanted 2
+FAIL PowerShell 7: guard, a file with a key moved into the notes while another program writes to it: wanted 2
+CONDITION ok | hooks, PowerShell 7, old: 502 of 512, failed 10, wanted 10 | not named: [] | named, but passed: []
+== ways, new
+CONDITION ok | VS Code, new: the plugin is there | [["self-improve","0.2.139"]]
+CONDITION ok | VS Code, new: a notes file that another program holds | {"rules":true,"free":true,"held":false,"named":true,"blocked":false}
+CONDITION ok | VS Code, new: Windows gives the folder a short name | "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\e372 8IaM53\\Zoë Ü\\CLAUDE~1\\rules"
+CONDITION ok | VS Code, new: a blank before the line of the file, with a key: refused | {"there":false,"said":"Denied by preToolUse hook: self-improve secret guard: blocked. The text about to be written to a notes, skill or log file looks like it contains a GitHub token."}
+CONDITION ok | VS Code, new: the short name of the folder, with a key: refused | {"there":false,"said":"Denied by preToolUse hook: self-improve secret guard: blocked. The text about to be written to a notes, skill or log file looks like it contains a GitHub token."}
+CONDITION ok | VS Code, new: a file with a key is moved in, with a key: refused | {"there":false,"said":"Denied by preToolUse hook: self-improve secret guard: blocked. The text about to be written to a notes, skill or log file looks like it contains a GitHub token."}
+CONDITION ok | VS Code, new: moved in, and the key goes out of another file only, with a key: refused | {"there":false,"said":"Denied by preToolUse hook: self-improve secret guard: blocked. The text about to be written to a notes, skill or log file looks like it contains a GitHub token."}
+CONDITION ok | VS Code, new: moved in, and one of two equal keys goes out, with a key: refused | {"there":false,"said":"Denied by preToolUse hook: self-improve secret guard: blocked. The text about to be written to a notes, skill or log file looks like it contains a GitHub token."}
+CONDITION ok | VS Code, new: moved in while another program writes to it, with a key: refused | {"there":false,"said":"Denied by preToolUse hook: self-improve secret guard: blocked. The text about to be written to a notes, skill or log file looks like it contains a GitHub token."}
+CONDITION ok | VS Code, new: a blank before the line of the file, nothing secret: taken | "Added 1 file(s): C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\e372 8IaM53\\Zoë Ü\\.claude\\rules\\p-blank.md"
+CONDITION ok | VS Code, new: the short name of the folder, nothing secret: taken | "Added 1 file(s): C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\e372 8IaM53\\Zoë Ü\\CLAUDE~1\\rules\\p-short.md"
+CONDITION ok | VS Code, new: a file is moved in, nothing secret: taken | "Added 1 file(s): C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\e372 8IaM53\\Zoë Ü\\.claude\\rules\\p-move.md"
+CONDITION ok | VS Code, new: moved in while another program writes to it, nothing secret: taken | "Added 1 file(s): C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\e372 8IaM53\\Zoë Ü\\.claude\\rules\\p-write.md"
+== ways, old
+CONDITION ok | VS Code, old: the plugin is there | [["self-improve","0.2.139"]]
+CONDITION ok | VS Code, old: a notes file that another program holds | {"rules":false,"free":false,"held":false,"named":false,"blocked":true}
+CONDITION ok | VS Code, old: Windows gives the folder a short name | "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\e372 ZOJj5C\\Zoë Ü\\CLAUDE~1\\rules"
+CONDITION ok | VS Code, old: a blank before the line of the file, with a key: gets into the notes | {"there":true,"said":"Added 1 file(s): C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\e372 ZOJj5C\\Zoë Ü\\.claude\\rules\\blank.md"}
+CONDITION ok | VS Code, old: the short name of the folder, with a key: gets into the notes | {"there":true,"said":"Added 1 file(s): C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\e372 ZOJj5C\\Zoë Ü\\CLAUDE~1\\rules\\short.md"}
+CONDITION ok | VS Code, old: a file with a key is moved in, with a key: gets into the notes | {"there":true,"said":"Added 1 file(s): C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\e372 ZOJj5C\\Zoë Ü\\.claude\\rules\\move.md"}
+CONDITION ok | VS Code, old: moved in, and the key goes out of another file only, with a key: gets into the notes | {"there":true,"said":"Added 1 file(s): C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\e372 ZOJj5C\\Zoë Ü\\.claude\\rules\\other.md\nModified 1 file(s): C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\e372 ZOJ"}
+CONDITION ok | VS Code, old: moved in, and one of two equal keys goes out, with a key: gets into the notes | {"there":true,"said":"Added 1 file(s): C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\e372 ZOJj5C\\Zoë Ü\\.claude\\rules\\two.md"}
+CONDITION ok | VS Code, old: moved in while another program writes to it, with a key: gets into the notes | {"there":true,"said":"Added 1 file(s): C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\e372 ZOJj5C\\Zoë Ü\\.claude\\rules\\write.md"}
+CONDITION ok | VS Code, old: a blank before the line of the file, nothing secret: taken | "Added 1 file(s): C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\e372 ZOJj5C\\Zoë Ü\\.claude\\rules\\p-blank.md"
+CONDITION ok | VS Code, old: the short name of the folder, nothing secret: taken | "Added 1 file(s): C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\e372 ZOJj5C\\Zoë Ü\\CLAUDE~1\\rules\\p-short.md"
+CONDITION ok | VS Code, old: a file is moved in, nothing secret: taken | "Added 1 file(s): C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\e372 ZOJj5C\\Zoë Ü\\.claude\\rules\\p-move.md"
+CONDITION ok | VS Code, old: moved in while another program writes to it, nothing secret: taken | "Added 1 file(s): C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\e372 ZOJj5C\\Zoë Ü\\.claude\\rules\\p-write.md"
+== app, new
+CONDITION ok | the plugin's own checks in VS Code: failed and of [(0, 14)], wanted [(0, 14)]
+== app-without-pwsh, new
+CONDITION ok | the plugin's own checks in VS Code: failed and of [(0, 14)], wanted [(0, 14)]
