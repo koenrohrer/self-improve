@@ -135,7 +135,7 @@ try {
   $json = $json.Replace('<', '\u003c')
 
   # Where this script builds the page there is no Git Bash, so no hook rebuilds it: the page must not say so.
-  $html = [System.IO.File]::ReadAllText($template) -replace 'After a turn that changed something this page is rebuilt,[^<]*', 'This page is not rebuilt by itself on a computer without Git Bash. To see later changes, ask Claude for your notes page.'
+  $html = [System.IO.File]::ReadAllText($template) -replace 'After a turn that changed something this page is rebuilt,[^<]*', 'This page is not rebuilt by itself on a computer without Git Bash. To see later changes, ask your agent for your notes page.'
   $html = $html.Replace('__DATA__', $json)
   [System.IO.Directory]::CreateDirectory($stateDir) | Out-Null
   [System.IO.File]::WriteAllText($outFile, $html, (New-Object System.Text.UTF8Encoding($false)))
