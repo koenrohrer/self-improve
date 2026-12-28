@@ -1,0 +1,24 @@
+name: experiment 376      # the deciding run, once: this file goes to .github/workflows/ on that branch for one push. BASE: the released 0.2.140
+on:
+  push:
+    branches: ["koen/project-thread-9hm9ru"]
+env: {PYTHONUTF8: "1", BASE: "137c48fd127fa5755cb3312405e6afdb0defccb5"}
+defaults: {run: {shell: bash}}
+jobs:
+  probes:
+    strategy:
+      fail-fast: false
+      matrix:
+        on: [{os: windows-2025, sh: "5.1"}, {os: windows-2025, sh: "7"}, {os: ubuntu-24.04, sh: "7"}]
+        seed: [37611, 37612]
+    runs-on: ${{ matrix.on.os }}
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
+      - run: |      # b is BASE, v is b with variant.patch and has to be what is on this branch
+          git config core.autocrlf false; git config core.eol lf
+          for d in b v; do mkdir $d; git archive "$BASE" plugin | tar -x -C $d; done; mkdir here; git archive HEAD plugin | tar -x -C here
+          git show HEAD:dev/drafts/one-step-write/variant.patch | (cd v && patch -s -p1); diff -r v/plugin here/plugin
+      - run: python3 dev/drafts/one-step-write/probe.py b/plugin v/plugin
+        env: {SEED: "${{ matrix.seed }}", SHELL_ONLY: "${{ matrix.on.sh }}"}
