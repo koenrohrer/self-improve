@@ -67,3 +67,14 @@ The ten checks named above are the ones that failed there with 0.2.139, in both 
 - How much longer the guard takes on a patch that moves a file: it reads that file now. Not measured.
 - The rest that `docs/limits.md` names: a shell command that uses the short name, a moved file above 200 KB or one that nobody else may read, a patch that is refused as a whole, and tasks in the older "Local" kind of chat.
 - Whether the join as a whole is good to release: that is for its own checks.
+
+## Result, 2026-12-28: passed
+
+Run [52359536322](https://github.com/koenrohrer/self-improve/actions/runs/52359536322), commit `630cb3fd`, started 18:35:43 UTC; the plan was on `main` since 18:35:21 UTC (`a094633d`). Eight jobs, each ran once, nothing was repeated. The condition lines and the names of the failed checks are in `count.txt`.
+
+1. **hooks, new:** 512 of 512 in PowerShell 5.1 and in 7.
+2. **hooks, old:** 502 of 512 in each, and the ten that fail are the ten named.
+3. **ways:** with 0.2.139 all six patches brought the key into the notes, and the chat beside a held notes file got no rules and no notes. With the join all six were refused, and that chat got the rules and the other note and named the file. The four patches with nothing secret were taken in both.
+4. **app:** 14 checks ran and 0 failed, with and without PowerShell 7.
+
+Before each job the folder was the same as on `main`, both patches came off `ebb5ac59`, and `copilot.ps1` was then that of 0.2.139. The joined plugin still calls itself 0.2.139 in the logs, because its number is raised at the release. What the plan names as not tested stays so.
