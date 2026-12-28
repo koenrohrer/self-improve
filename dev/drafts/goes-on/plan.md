@@ -8,7 +8,7 @@ Experiment 366 made a note over several lines one note on the notes page and for
 
 ## What changes
 
-`variant.patch` (bash, 23 lines in, 17 out, one new function, of one line) and `checks.patch`. Everything uses `whole_notes` of 366.
+`variant.patch` (bash) and `checks.patch`. Everything uses `whole_notes` of 366. It moves with `fact_text`, unchanged, from `note.sh` into a small part of its own, `whole.sh`, so that a Codex session need not load the whole note command; `si.sh` lists that part wherever it lists `note`. Without the move about 25 lines change.
 
 - **Joining:** each note of the second file is compared and taken with its indented lines, written as they were. What the loaded file has stays byte for byte. If the copies hold a note once with and once without its second line, both stay: the plugin can't know which is meant.
 - **`undo` of a save** whose note goes on by now changes nothing and says that the note was changed. A note that comes back never lands between another note and its second line.
@@ -24,13 +24,19 @@ Experiment 366 made a note over several lines one note on the notes page and for
 
 ## Seen before the plan
 
-On Linux, bash 5.2, on `6fc142c1` (the join of 0.2.140):
+On Linux, bash 5.2, on `ebb5ac59` (the join of 0.2.140):
 
 - `goes-on.sh`: every one of the cases 1 to 6 goes wrong without the change and right with it.
-- **Checks:** 10 new ones; 9 fail without the change, and the tenth asks that nothing is added for a note of one line. `test_si.py` 1647 of 1647, `test_config_dir.py` 136 of 136, `test_page_edit.py` 213 of 213, `test_page.py` 811 of 811, `test_sync.py` 165 of 165, `test_team.py` 64 of 64, `test_import.py` 237 of 237, `test_track.py` 24 of 24, `test_meaning.py` 40 of 40, `test_stale.py` 18 of 18. All but `test_si.py` and `test_config_dir.py` ran on the finished change or on the one before its last edit, which touches only what Codex gets.
-- **The probe:** seeds 5 to 9 held all conditions in the end. Its first run failed condition 7: a new Codex session took 1.12 to 1.15 times as long, because the whole part with the note command was loaded each time. Now it is loaded only when a file has an indented line: 0.98 to 1.02 times.
+- **Checks:** 11 new ones; 10 fail without the change, and one asks that nothing is added for a note of one line. `test_si.py` 1648 of 1648, `test_config_dir.py` 136 of 136, `test_page_edit.py` 213 of 213, `test_page.py` 811 of 811, `test_sync.py` 166 of 166, `test_team.py` 64 of 64, `test_import.py` 237 of 237, `test_track.py` 24 of 24, `test_meaning.py` 40 of 40, `test_stale.py` 18 of 18, `test_try.py` 219 of 219, `test_first_note.py` 157 of 157, `test_secret_guard.py` 520 of 520.
+- **The probe:** seeds 5 and 10 held all conditions, and with an earlier form of the change seeds 5 to 9.
 
-**On GitHub's machines:** the trial with seeds 37391 and 37392 is to come; its result goes here.
+**What went wrong on the way,** all of it repaired before the count:
+
+- The first probe failed condition 7: a new Codex session took 1.12 to 1.15 times as long, because the note command was loaded each time. Loading it only for a file with an indented line was fast, but broke the rule that a command names every part it can reach.
+- **The first trial on GitHub** (`58e09431`): the probe held all conditions in all six jobs, seeds 37391 and 37392 (run 52357840018). Of the script checks 61 of 68 jobs passed (run 52357840082). Four failed by the rule above. Two failed because "Already saved" showed the words of the file, with its capitals, where it had shown the words given; now it does so only for a note that goes on. `docs` failed by numbers and pictures that are drawn from the repo.
+- The move into `whole.sh` first forgot `own-edit`, the guard of the user's own lines in ask mode. Three checks showed it. One of the new checks now asks that every command that loads `note` loads `whole` too.
+
+**The second trial on GitHub:** to come; its result goes here.
 
 ## The count
 
