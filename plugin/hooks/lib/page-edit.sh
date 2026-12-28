@@ -68,7 +68,7 @@ edit_one() {  # edit_one I -> SAID, a line for the reply; WHY, the reason when i
     [ -n "$old" ] && { [ "$op" = remove ] || [ -n "$new" ]; } || { WHY="The edit is not complete."; return 1; }
     edit_file "$where" || { WHY="${WHY:-This file is not one of the notes files any more.}"; return 1; }
     [ "$TOPIC" = repo ] && BARE_NOTES=""
-    read_lines "$FILE"
+    read_lines "$FILE"; whole_notes
     for l in "${L[@]}"; do
       is_fact "$l" || continue
       plain "$l"; [ "$P" = "$old" ] && { hits=$((hits + 1)); line="$l"; }

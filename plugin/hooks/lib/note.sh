@@ -49,6 +49,21 @@ fact_text() {  # fact_text LINE -> FT = the fact without its leading "- " and it
   [[ $FT =~ $re ]] && FT="${BASH_REMATCH[1]}"
   return 0
 }
+whole_notes() {  # whole_notes [1]: in L, a note that goes on in indented lines right behind it becomes one line, its source at the end; TALL[i] = how many lines of the file entry i is, nothing for one. With 1, or BARE_NOTES set, every line with a dash is a note; otherwise an indented list belongs only to a line in the fact format, since the list may be the user's own
+  local BARE_NOTES="${1:-$BARE_NOTES}" l t n=-1 open=0 out=() src
+  TALL=(); printf -v t '%s\n' "${L[@]}"; [[ $t == *$'\n'[[:blank:]]* ]] || return 0      # nearly every file: no indented line, each entry is one line
+  for l in "${L[@]}"; do
+    if [ "$open" = 1 ] && [[ $l == [[:blank:]]*[![:space:]]* ]]; then
+      t="${l#"${l%%[![:space:]]*}"}"
+      if [[ $t != [-*+][[:space:]]* ]] || is_fact "${out[$n]}"; then
+        fact_text "${out[$n]}"; src="${out[$n]#"- $FT"}"; [ "$src" != "${out[$n]}" ] || src=""
+        out[$n]="${out[$n]%"$src"} ${t%"${t##*[![:space:]]}"}$src"; TALL[$n]=$((TALL[$n] + 1)); continue
+      fi
+    fi
+    n=$((n + 1)); out[$n]="$l"; TALL[$n]=1; open=0; [[ $l != -[[:space:]]*[![:space:]]* ]] || open=1
+  done
+  L=(${out[@]+"${out[@]}"})
+}
 note_secret() {  # note_secret TEXT -> true when the secret guard would refuse it; KIND says what it looks like; 2 when the guard did not answer
   KIND=""
   local g="$ROOT/hooks/secret-guard.sh" out
@@ -267,18 +282,19 @@ mode_note() {
   local cur=("${L[@]}") i hits=() n out=() said=() k low ops=()
   # --remove and --replace name a line by a part of it
   if [ -n "$remove$replace" ]; then
-    low="$remove$replace"
+    low="$remove$replace"; L=("${cur[@]}"); whole_notes; local all=("${L[@]}")
     shopt -s nocasematch
-    for (( i = 0; i < ${#cur[@]}; i++ )); do
-      is_fact "${cur[$i]}" && [[ ${cur[$i]} == *"$low"* ]] && { [ "$exact" = 0 ] || [ "${cur[$i]}" = "$low" ]; } && hits+=("$i")
+    for (( i = 0; i < ${#all[@]}; i++ )); do
+      is_fact "${all[$i]}" && [[ ${all[$i]} == *"$low"* ]] && { [ "$exact" = 0 ] || [ "${all[$i]}" = "$low" ]; } && hits+=("$i")
     done
     shopt -u nocasematch
     if [ "${#hits[@]}" != 1 ]; then
       if [ "${#hits[@]}" = 0 ]; then echo "Not changed: no note in $shown contains \"$low\". Its notes:"; else echo "Not changed: ${#hits[@]} notes in $shown contain \"$low\". Give a part that only one of them has:"; fi
-      for line in "${cur[@]}"; do is_fact "$line" && echo "  $line"; done
+      for line in "${all[@]}"; do is_fact "$line" && echo "  $line"; done
       note_unlock; return 0
     fi
-    k="${hits[0]}"
+    k=0; for (( i = 0; i < hits[0]; i++ )); do k=$((k + ${TALL[$i]:-1})); done
+    cur=("${cur[@]:0:$k}" "${all[${hits[0]}]}" "${cur[@]:$((k + ${TALL[${hits[0]}]:-1}))}")      # the note that goes is one line from here on, so all of it goes, and undo brings all of it back
     if [ "$mode" = ask ] && own_line "${cur[$k]}" && ! own_asked "$answer" "$sid" "${cur[$k]}" "$topic"; then
       own_shown "${cur[$k]}"; echo "Not changed: the user told you this line, and in ask mode it changes only after their answer: \"$FT\" ($shown). $WHY"
       note_unlock; return 0
