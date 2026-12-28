@@ -75,3 +75,24 @@ When it passes, `limits.patch` changes the entry of row 118 in `docs/limits.md`:
 - **An undo that an older version left halfway** is not mended.
 - A computer that loses power: what the system had not written to the disk yet can be lost. The probe only ends programs.
 - A user's own Windows computer.
+
+## Result
+
+**Not passed, by condition 8.** Counted once on 2026-12-28 at `db382f3c`, runs 52341221031 (`probe.py`) and 52341221234 (script checks). So 364 is not released, and row 118 stays a named limit. Nothing was run again, and no limit was changed.
+
+- **What failed:** the job `windows (check.py --si --shard 1/3)`, 848 of 849 checks. The one is new with this change: "a file that cannot be written waits". The other 65 jobs: 64 passed, `docs` failed by the number of checks in the changelog only, which the plan allows.
+- **Conditions 1 to 7 held in all 12 jobs of the probe:**
+
+| Seeds 36401 and 36402 | b: undos over three topics that stayed stuck, of 12 | v: any left stuck or in between | time of one line in v (limit 1.25) | of 60 lines (limit 1.05) |
+|---|---|---|---|---|
+| bash, Linux | 11, 11 | 0 | 1.07, 1.06 | 0.72, 0.73 |
+| bash, macOS | 8, 9 | 0 | 1.04, 1.14 | 0.68, 0.68 |
+| Git Bash, Windows | 7, 10 | 0 | 1.09, 1.12 | 0.71, 0.76 |
+| PowerShell 5.1, Windows | 7, 9 | 0 | 1.05, 1.06 | 0.75, 0.75 |
+| PowerShell 7, Windows | 5, 7 | 0 | 1.05, 1.04 | 0.72, 0.74 |
+| PowerShell 7, Linux | 6, 6 | 0 | 1.03, 1.04 | 0.88, 0.92 |
+
+- **Why it failed: the check, not the repair.** It puts a stand-in for `mv` in front of the `PATH`. Git's `bin\bash.exe` puts `/usr/bin` ahead of that, so the real `mv` ran, nothing was held, and the undo was finished at once. Run 52349696206 on Windows, after the count and not part of it, shows that order. There the same check with a shell function in place of the stand-in passed with the change (849 of 849) and failed without it, together with the five other new ones that can fail (843 of 849). In the count itself the probe held a file open for real in Git Bash, and condition 7 held.
+- **The omission:** `test_si.py` had not run on Windows with the new checks before the count. The trials ran it on macOS and Linux only, and the plan did not name that gap.
+
+A second try, the last one, needs a number, a plan and seeds of its own, the corrected check, and every script check tried on Windows before its count.
