@@ -12,6 +12,8 @@ Begun on 2026-12-28 on `koen/project-thread-gzlx75`, on the released 0.2.140 (`1
 
 **With row 136, at `ed86d9a5`:** GitHub's full run 52372229809. First attempt 66 of 68: `docs`, as above, and `copilot-windows (hooks 7)`, where one of 512 checks failed, "neither bash nor Claude Code is on this machine": the job puts every bash away before the test, and this time the test still found one. Which one, the test does not say, so the cause is not known. The machine image and the test were the same as in the run before, where it passed. The failed jobs ran once more on the same commit: that job passed, only `docs` was left. On Linux `dev/test_page.py` 811 of 811, `dev/test_page_edit.py` 213 of 213, and the page's template built anew is the same to the byte.
 
-**To come, each only when the coordinator says so:** 371 and 373, if their counts pass. Both change undo, so their patches go in with `git apply --3way`. 373 changes `hooks/si.sh` and moves `fact_text` and `whole_notes` into a new part, `whole.sh`. On the joined state the probe of 371 needs 373 on both sides, old and new; otherwise its condition 3 fails, because the replies differ on purpose.
+**To come, only when the coordinator says so:** 373, if its count passes. It changes `hooks/si.sh` and moves `fact_text` and `whole_notes` into a new part, `whole.sh`.
+
+**Left out for good:** 371 did not pass its count (2026-12-28). Row 118, an undo that is cut short, stays a known limit.
 
 The changelog text for row 136 is in `dev/drafts/your-agent/texts.md`.
