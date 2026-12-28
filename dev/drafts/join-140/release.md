@@ -1,6 +1,6 @@
 # Draft of the changelog for 0.2.140, and what else the release changes
 
-Written on 2026-12-28. 360, 361, 362, 363, 366, 367, 370 and 372 have passed. **Still open:** the owner's word on 367, and on the sentence that names 368.
+Written on 2026-12-28. 360, 361, 362, 363, 366, 367, 370 and 372 have passed. The owner said yes to the exceptions for 367 and 368 on 2026-12-28.
 
 ## 0.2.140
 A new install could save without asking you first. This version closes the two ways that were found.
@@ -98,7 +98,6 @@ A new install could save without asking you first. This version closes the two w
 ## What else the release commit changes
 
 - **Done on this branch already:** the eight records in `evals/analysis/experiments/300-399/`, `evals/data/results.json`, `topics.json`, the experiments page and its index, `dev/GOLDEN.md` (but the version in its heading), `dev/ROADMAP.md`, `evals/analysis/README.md`, `dev/SCOREBOARD.md` (362), the rows of `dev/IMPROVEMENTS.md`, `docs/limits.md`, `docs/reference.md`, and the count on the front page and in `evals/README.md`: **339 experiments, 151 changed the plugin, 188 changed nothing.**
-- **Left to the release:** the version (`dev/release.py bump`, `plugin_version`, the heading in `dev/GOLDEN.md`), this entry with its number of checks, `dev/HANDOFF.md` ("not released yet", "Released:"), and `evals/build.py` and `dev/readme_art.py`: the pictures `assets/readme/evidence-*.svg` still say 331 and 143. matplotlib and the typefaces are not on the machine this was written on; the page and the index were built with `evals/experiments_page.py` alone.
-- **367:** the audit stops on it until the owner has decided (`dev/release_audit.py`; nothing was added there).
-- **368:** the audit stops on the sentence that names it, too. It names only the first breach of a step, so 368 shows up only once 367 is settled (tried in a throwaway copy, 2026-12-28). The owner decides on both.
+- **Done in the release commit:** the version (`dev/release.py bump`, `plugin_version`, the heading in `dev/GOLDEN.md`), this entry with its number of checks, `dev/HANDOFF.md` ("not released yet", "Released:"), and the pictures by `evals/build.py` and `dev/readme_art.py`.
+- **367 and 368:** excused in `dev/release_audit.py` for 0.2.140 alone, by the owner's word of 2026-12-28; the release says so.
 - **Under `plugin/`, in no counted patch,** named in the entry: rows 114, 115, 116, 121, 122 and 129, and what the two reviews found (`dev/drafts/join-140/README.md`).
