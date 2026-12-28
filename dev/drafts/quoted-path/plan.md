@@ -1,6 +1,6 @@
 # Experiment 362: in ask mode a `>` into a quoted path with a blank is seen (row 95)
 
-The trials are done and the limits below are fixed. One thing is still open: BASE, which is set to the released commit of 0.2.139 before this plan goes to main. Nothing has been counted.
+The trials are done and the limits below are fixed. Nothing has been counted. The count starts once this plan is on main.
 
 ## What is wrong
 
@@ -70,7 +70,7 @@ Two of my own mistakes on the way: the check hung on every command with a here-d
 
 ## The count
 
-`run-362.yml`, once, on `koen/project-thread-jp2q2e`, and `checks.yml` by hand on the same commit. BASE (r) is plain 0.2.139, at the moment f7298718. It is set to the released commit before the plan goes to main. The repair for a full disk is not in it; it comes into the next version by itself, and the probe runs once more on the joined commit.
+`run-362.yml`, once, on `koen/project-thread-jp2q2e`, and `checks.yml` by hand on the same commit. BASE (r) is the released 0.2.139, 4e614fbd. Its plugin, `test_si.py` and `test_windows.py` are the same as in f7298718, on which the last trials ran. The repair for a full disk is not in it; it comes into the next version by itself, and the probe runs once more on the joined commit.
 v is that commit with the change: `variant.patch` for the plugin and `checks.patch` for `test_si.py` and `test_windows.py`. The run first checks that the branch is BASE plus these two; if it is not, nothing is measured. The seeds 36201, 36202, 36211, 36212, 36221 and 36222 have not been used.
 
 | System | Check and tool | Writes and harmless ones, each, for each of two seeds |

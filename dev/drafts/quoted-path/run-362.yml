@@ -4,7 +4,7 @@ on:
     branches: ["koen/project-thread-jp2q2e"]
     paths: [".github/workflows/run-362.yml"]
 permissions: {contents: read}
-env: {PYTHONUTF8: "1", BASE: "f7298718dd05e1a16b7646e108f7b258ef3cb442"}
+env: {PYTHONUTF8: "1", BASE: "4e614fbd7d873ed7a32e76cfb76b615ba7daf72c"}
 jobs:
   patches:      # first: is this branch BASE plus the two patches, and nothing else?
     runs-on: ubuntu-26.04
