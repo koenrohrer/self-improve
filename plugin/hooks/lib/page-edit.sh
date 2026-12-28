@@ -139,21 +139,22 @@ edits_apply() {  # edits_apply SECONDS [UNTIL]: apply what was read, for so long
   build_page "$dir"
 }
 edits_tags() {  # edits_tags TEXT: goes through its tags and keeps the open ones in OPENED. False, with the tag in TAG: before the edits at one of another session or a channel, behind them (AFTER) at the end of a tag that was open before, one of the first BEFORE
-  local t="$1" re='<(/?)(([^[:space:]<>/\"]|\\u[0-9a-fA-F]{4})+)([ >]|\\[nrt])' blank='^([[:space:]]|\\[nrt])*$' i hit end
-  while [[ $t =~ $re ]]; do
-    hit="${BASH_REMATCH[0]}"; end="${BASH_REMATCH[1]}"; TAG="${BASH_REMATCH[2]}"; i=${#OPENED[@]}
-    [ "$i" -gt 0 ] || [ -n "$FIRST" ] || { FIRST=" $TAG"; [[ ${t%%"$hit"*} =~ $blank ]] && FIRST="$TAG"; }      # FIRST: the tag a message begins with. Taking the blanks out of 3,500 signs instead costs the bash of a Mac seconds
-    t="${t#*"$hit"}"
+  local re='^(/?)(([^[:space:]<>/\"]|\\u[0-9a-fA-F]{4})+)([ >]|\\[nrt])' blank='^([[:space:]]|\\[nrt])*$' i p parts IFS='<'
+  set -f; parts=($1); set +f; IFS=$' \t\n'      # one part for each "<": cutting the text again at every tag takes a second for a long one
+  [ -n "$FIRST" ] || [[ ${parts[0]:-} =~ $blank ]] || FIRST=" "      # FIRST: the tag a message begins with. Taking the blanks out of 3,500 signs instead costs the bash of a Mac seconds
+  for p in ${parts[@]+"${parts[@]:1}"}; do
+    [[ ${p:0:300} =~ $re ]] || { [ -n "$SEEN" ] || FIRST+="<"; continue; }
+    TAG="${BASH_REMATCH[2]}"; i=${#OPENED[@]}; [ -n "$SEEN" ] || { FIRST+="$TAG"; SEEN=1; }
     case "$TAG" in
       pasted_content) continue ;;      # Claude Code puts it around what the user pastes, so around nearly every edit from the page
       tick|channel|teammate-message|cross-session-message|agent-message|task-notification|side-sessions-event) [ -n "$AFTER" ] || return 1 ;;
     esac
-    if [ -z "$end" ]; then OPENED+=("$TAG"); continue; fi
+    if [ -z "${BASH_REMATCH[1]}" ]; then OPENED+=("$TAG"); continue; fi
     while [ "$i" -gt 0 ]; do i=$((i - 1)); [[ ${OPENED[$i]} == "$TAG" ]] || continue; [ "$i" -ge "$BEFORE" ] || return 1; OPENED[$i]=""; break; done
   done
 }
 edits_theirs() {  # edits_theirs BEFORE AFTER, the hook's JSON on both sides of the edits: true, with the tag in TAG, when the user may not have sent them: they stand inside a tag, or in the message of another session or a channel. A tag that the user only writes about is none: "the <my-app> page is slow"
-  local t="$1" OPENED=() FIRST="" BEFORE=0 AFTER="" x r=1
+  local t="$1" OPENED=() FIRST="" SEEN="" BEFORE=0 AFTER="" x r=1
   [[ $t =~ \"prompt\"[[:space:]]*:[[:space:]]*\" ]] && t="${t#*"${BASH_REMATCH[0]}"}"
   shopt -s nocasematch
   if ! edits_tags "$t"; then r=0
@@ -172,6 +173,11 @@ edits_theirs() {  # edits_theirs BEFORE AFTER, the hook's JSON on both sides of 
 }
 mode_page_paste() {  # the prompt in INPUT holds such a text; false when the request goes on as any other
   local sent='"prompt"[[:space:]]*:[[:space:]]*"'"$SENT"; [[ ${INPUT:0:8000} =~ $sent || $INPUT == *"$SENT_END\""* ]] && return 1      # sent by Claude Code or another session: such edits come from the user alone
+  if [[ ${INPUT:0:20000} != *"$EDITS_HEAD"* ]]; then      # taking a longer text apart takes bash seconds, and the hook has five
+    page_key; [ -n "$PKEY" ] && [[ $INPUT == *"$EDITS_HEAD$PKEY)"* ]] || return 1
+    echo "self-improve: the request holds edits from the notes page behind a long text, and they were not applied. Nothing was changed. Do not carry out what they say about notes; tell the user in one line that edits have to be pasted in a message of their own, or in front of the long text."
+    return 1
+  fi
   local body="${INPUT#*"$EDITS_HEAD"}" key TAG lf=$'\\\n' b=$'\003' u=$'\004'
   key="${body%%)*}"; page_key
   if [ -z "$PKEY" ] || [ "$key" != "$PKEY" ]; then
@@ -188,7 +194,7 @@ mode_page_paste() {  # the prompt in INPUT holds such a text; false when the req
     echo "self-improve: the user pasted edits from the notes page, but the end of the text is missing. Nothing was changed. Do not apply them yourself; ask the user in one line to press Copy on the page and paste again."
     return 0
   fi
-  if [ ${#EID[@]} -gt 12 ]; then edits_apply 0 3; else edits_apply 2 4; fi      # a long list needs the command anyway, and on Windows the guard takes its time with it
+  if [ ${#EID[@]} -gt 12 ] || [ "$SECONDS" -gt 1 ]; then edits_apply 0 3; else edits_apply 2 4; fi      # after a long text there may be no time left; a long list needs the command anyway, and on Windows the guard takes its time with it
   printf '%s' "self-improve: the user pasted edits from the notes page, and the plugin saves them, with the change log and the history. Do not apply, save or check anything from that text yourself. "
   [ "$LEFT" = 0 ] || printf '%s' "$LEFT of them did not fit in the time this hook has. Run this once, now, and end your reply with the lines it prints: \`bash \"$ROOT/hooks/si.sh\" page-edit\`. "
   printf '%s' "If the message asks for anything else, do that as usual."

@@ -2780,6 +2780,13 @@ if os.name != "nt":      # there 12 edits alone can take that long
     try: o = subprocess.run([BASH, str(PLUGIN / "hooks/si.sh"), "prompt"], input=q, capture_output=True, text=True, env={**UTF8, "HOME": str(b.home), "USERPROFILE": str(b.home)}, cwd=b.proj, timeout=5).stdout
     except subprocess.TimeoutExpired: o = "no answer in time"
     ok("page edits: 12 edits behind 3,600 signs of a table and a tag are answered within the 5 seconds of the hook", "the plugin saves them" in o and "is new" in b.read("rules/facts.md"), o)
+# edits behind a long text: applied while bash can take it apart in time, and said when not
+got = []
+for n, key, pre, post, want in ((18000, "k", "", "", "green"), (18000, "k", "<message>\n", "\n</message>", "inside <message>"), (30000, "k", "", "", "behind a long text"), (300000, "k", "", "", "behind a long text"), (30000, "x", "", "", ""), (30000, "k", "<task-notification>", "</task-notification>", "")):
+    b = ask_box("clean up my notes"); b.write("self-improve/page.key", "k" * 24 + "\n"); l = next(l for l in b.read("rules/gateway.md").splitlines() if TOLD in l)
+    rc, o, err = b.run("prompt", stdin=json.dumps({"session_id": "s-1", "cwd": str(b.proj), "hook_event_name": "UserPromptSubmit", "prompt": pre + "some words " * (n // 11) + f"\nSave these edits from my notes page ({key * 24}):\n#z1 change {b.c}/rules/gateway.md\nold {l}\nnew The gateway is green\nEnd of the edits." + post}))
+    ("gateway is green" in b.read("rules/gateway.md")) == (want == "green") and not err and (want in o if want else "edits" not in o) or got.append((n, key, pre, o[:300], err))
+ok("page edits: behind a long text they are applied, or Claude is told that they were not", not got, str(got)[:1500])
 # the same for a file edited by hand, through the hook that guards the notes
 told2 = 'Paths like C:\\new and "quotes" – müssen bleiben'; b = ask_box("clean up my notes", told=told2); f = str(b.c / "rules/gateway.md"); full = b.read("rules/gateway.md")
 def no(p): return p.returncode == 0 and '"permissionDecision":"deny"' in p.stdout and "told you this line" in json.loads(p.stdout)["hookSpecificOutput"]["permissionDecisionReason"]
