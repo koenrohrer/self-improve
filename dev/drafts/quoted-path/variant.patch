@@ -1,0 +1,144 @@
+diff --git a/plugin/hooks/lib/own.sh b/plugin/hooks/lib/own.sh
+index bb9c8f57..17d4db00 100644
+--- a/plugin/hooks/lib/own.sh
++++ b/plugin/hooks/lib/own.sh
+@@ -247,7 +247,7 @@ own_put() {  # own_put NAME VALUE: $NAME and ${NAME} in c become VALUE
+   for s in "\$$1" "\${$1}"; do o=""; while [[ $c == *"$s"* ]]; do o+="${c%%"$s"*}$2"; c="${c#*"$s"}"; done; c="$o$c"; done
+ }
+ own_a1() { N="$1"; case $OSTYPE in msys*|cygwin*) N="${N//$'\xa0'/$'\xa1'}" ;; esac; }      # N = a text that is only judged, without the byte A0: many letters end in it, and with no language set =~ in Git Bash takes it for a blank. The next letter does as well
+-own_bare() {  # own_bare COMMAND TOOL, the command as it stands in JSON -> N = the command as bash gets it, line ends as ";", where the note commands it begins with have lost their
++own_bare() {  # own_bare COMMAND TOOL, the command as it stands in JSON -> N = the command as bash gets it, line ends as ";" (OWN_CMD: as they are), where the note commands it begins with have lost their
+   # options and their quoted here-document: bash takes those as plain text, so nothing in them is a command. In doubt a part stays, and is looked at; PowerShell quotes in another way, there all of it does
+   local v m end body out="" parts=() p nl=$'\n' var='\$[A-Za-z_]+|\$\{[A-Za-z_]+\}' in w pre note doc
+   # no ${v//}: bash 3.2 needs 26 s for it at 40 KB. %b leaves the backslash in front of a quote, and in JSON every quote has one
+@@ -266,7 +266,7 @@ own_bare() {  # own_bare COMMAND TOOL, the command as it stands in JSON -> N = t
+     elif [[ ${v:0:9} =~ ^[[:blank:]]*(\;|\&\&|\|\||$nl) ]]; then out+="${BASH_REMATCH[0]}"; v="${v:${#BASH_REMATCH[0]}}"
+     else break; fi
+   done
+-  IFS="$nl" read -r -d '' -a parts <<< "$out$v"; printf -v N '%s;' "${parts[@]}"
++  OWN_CMD="$out$v"; IFS="$nl" read -r -d '' -a parts <<< "$OWN_CMD"; printf -v N '%s;' "${parts[@]}"
+ }
+ own_real() { cd -P "$1" 2>/dev/null && R="$PWD"; }      # R = the real path of a folder. It goes there, for a $( ) takes 10 ms in Git Bash: only in a subshell, and with whole paths
+ own_place() {  # own_place PATH -> Q = the path from the folder D on; true only when its real place is in the session's folder (ROOT) or the one for temporary files, and there not in a folder with a dot, as .git, nor in Claude's own (REAL) or a Library of a Mac, from where programs start. A worktree of Claude Code is no such folder
+@@ -352,8 +352,45 @@ own_shell() {  # own_shell COMMAND (from own_bare) NAME FOLDER: would this comma
+   [[ $c =~ (^|[^A-Za-z0-9_-])(rm|mv|truncate|unlink|Remove-Item|Move-Item|Clear-Content|Set-Content|Out-File)[[:space:]]([^\;\&\|]*[[:space:]])?$p || $c =~ (sed|perl)([[:space:]].*)?[[:space:]](-[a-zA-Z0-9]*i|--in-place).*[[:space:]]$p \
+      || $c =~ (^|[^>])\>\|?[[:space:]]*$p || ( -n "$d" && $c =~ (^|[^>])\>\|?[[:space:]]*[^\;\&\|\<\>]*"$d"/([^[:space:]\;\&\|\<\>]*/)?"$n" ) || $c =~ (^|[^A-Za-z0-9_-])(cp|rsync|install|ln)[[:space:]][^\;\&\|]*[[:space:]]$p$q[[:space:]]*($|[\;\&\|\)#]|[12]?\>) || $c =~ (^|[^A-Za-z0-9_-])tee[[:space:]]+([^-[:space:]\;\&\|][^\;\&\|]*[[:space:]])?$p ]]
+ }
++own_near() { local LC_ALL=C; shopt -s nocasematch; [[ $OWN_CMD =~ \>[^\>]*claude[.]local[.]md ]]; }      # is there a CLAUDE.local.md behind a > at all? Asked before own_into, for its subshell takes 15 ms in Git Bash. The caller turns nocasematch off
++own_into() {  # own_into TOOL, after own_bare: is a CLAUDE.local.md written over by a > with its path in quotes, as in > '/a b/CLAUDE.local.md'? own_shell takes the quotes out and then sees where a path ends only when it has no blank. This walks
++  # through the command as the shell reads it, so that a > in a text, a comment or a here-document is none, but one in $( ), in bash -c "..." or in what a shell reads from a here-document is. What it cannot follow it leaves. In a subshell
++  local v="$OWN_CMD" z="" in="" m="" w x p="" WS=() n='(^|[/\\])CLAUDE[.]local[.]md$' e='\\' q nl=$'\n' sh='(^|[^A-Za-z0-9_-])((ba|da|z|k)?sh|powershell|pwsh)([.]exe)?([[:blank:]]+-[A-Za-z]+)*'      # in: one letter for each open " (d) and bracket (b); p: what stands right before v; z: what comes behind it, for a long v is slow to cut
++  shopt -u nocasematch; [ "$1" = Bash ] || e='`'
++  q="([^[:space:];&|<>()\"'$e]|$e.|\"([^\"$e]|$e.)*\"|'[^']*'"; [ "$1" != Bash ] || q+="|$e\"([^\"$e]|$e[^\"])*$e\""; q="^>[|]?[[:blank:]]*($q)*)(\$|[]})\"'\`[:space:];&|<>])"
++  # first, as it is quick: does such a path stand right behind a >, in a text or not?
++  shopt -s nocasematch; IFS=">"; set -f; WS=($v); set +f; IFS=$' \t\n'; for w in "${WS[@]:1}"; do [[ $w == *claude.local.md* && ">${w:0:4000}" =~ $q && "${BASH_REMATCH[1]//[\"\']/}" =~ $n ]] && { m=1; break; }; done; shopt -u nocasematch; [ -n "$m" ] || return 1
++  while :; do
++    if [ "${#v}" -gt 20000 ]; then z="${v:9000}$z"; v="${v:0:9000}"; elif [ "${#v}" -lt 4200 ] && [ -n "$z" ]; then v+="${z:0:9000}"; z="${z:9000}"; own_late > /dev/null && return 0; fi      # out of time: the caller refuses
++    if [[ $in == *d ]]; then m="${v%%[\"\\\$\`]*}"; else m="${v%%[\"\'\\\`()#<>]*}"; fi
++    if [ "${#m}" = "${#v}" ]; then [ -n "$z" ] || return 1; p="$m"; v=""; continue; fi
++    v="${v:${#m}}"; p+="$m"; [ "${#p}" -le 200 ] || p="${p:${#p}-200}"; w="${v:0:1}"; x=1
++    case "$in$w" in
++      *d\") in="${in%d}" ;;
++      *d\$) [ "${v:1:1}" != "(" ] || { in+=b; x=2; } ;;
++      *\\) [ "$1" != Bash ] || x=2 ;;
++      *\`) [ "$1" = Bash ] || x=2 ;;
++      *[\"\']) if [ "$1" != Bash ] && [[ $p == *@ && ${v:1:1} == "$nl" ]]; then v+="$z"; z=""; m="${v%%"$nl$w@"*}"; [ "${#m}" -lt "${#v}" ] || return 1; x=$((${#m} + 3))      # PowerShell's own kind of here-document
++        elif [[ $p =~ ${sh}[[:blank:]]+-[A-Za-z]*[Cc](ommand)?[[:blank:]]*$ || $p =~ (^|[^A-Za-z0-9_-])(eval|iex|Invoke-Expression)[[:blank:]]*$ ]]; then w=";"      # a shell runs what is in it
++        elif [ "$w" = '"' ]; then in+=d
++        else [[ ${v:1} == *"'"* ]] || { v+="$z"; z=""; }; m="${v:1}"; m="${m%%"'"*}"; x=$((${#m} + 2)); [ "$x" -le "${#v}" ] || return 1; fi ;;
++      *"(") in+=b ;;
++      *")") in="${in%b}" ;;
++      *"#") [[ $p && $p != *[[:space:]\;\&\|\(] ]] || { [[ $v == *"$nl"* ]] || { v+="$z"; z=""; }; m="${v%%"$nl"*}"; x="${#m}"; } ;;
++      *"<") if [[ $1 = Bash && ! $p =~ $sh[[:blank:]]*$ && ${v:0:200} =~ ^\<\<(-?)[[:blank:]]*[\"\'\\]?([A-Za-z_][A-Za-z0-9_]*)[\"\']? ]]; then      # the rest of its line is still the command, the text goes
++          v+="$z"; z=""; x="${#BASH_REMATCH[0]}"; w="$nl${BASH_REMATCH[2]}$nl"; [ -z "${BASH_REMATCH[1]}" ] || w="$nl"$'\t'"*${BASH_REMATCH[2]}$nl"; m="$nl${v#*"$nl"}$nl"      # behind <<- tabs may stand in front of the last line
++          [[ $m =~ $w ]] || return 1; w="${m%%"${BASH_REMATCH[0]}"*}"; v="${v%%"$nl"*}$nl${m:${#w}+${#BASH_REMATCH}}"; w="<"
++        elif [[ $v == "<<"* ]]; then x=2; [[ $v != "<<<"* ]] || x=3; fi ;;
++      *">") if [[ $v == ">>"* ]]; then x=2
++        elif [[ ${v:0:4000} =~ $q ]]; then
++          m="${BASH_REMATCH[1]//[\"\']/}"; shopt -s nocasematch; [[ $m =~ $n ]] && return 0; shopt -u nocasematch
++        fi ;;
++    esac
++    v="${v:x}"; p+="$w"
++  done
++}
+ mode_own_edit() {  # mode_own_edit SECONDS-GONE, the hook's JSON in INPUT: prints a refusal when a line the user told would be lost without their answer
+-  local GONE="${1:-0}" tool f files=() line text old new rest sid name lost="" dir N FT no="" i cmd="" OWN_TEAM="" q=0 record='not run. Ask mode is on, and this would change or remove the record of this session, where the answers of the user are read. Reading it is allowed.'
++  local GONE="${1:-0}" OWN_CMD="" into="" tool f files=() line text old new rest sid name lost="" dir N FT no="" i cmd="" OWN_TEAM="" q=0 record='not run. Ask mode is on, and this would change or remove the record of this session, where the answers of the user are read. Reading it is allowed.'
+   load_settings; setting mode auto; [ "$V" = ask ] || return 0
+   [ "${#INPUT}" -le 500000 ] || { own_late now; return 0; }
+   setting company_notes ""; OWN_TEAM="${V/#\~\//$H/}"
+@@ -389,7 +426,7 @@ mode_own_edit() {  # mode_own_edit SECONDS-GONE, the hook's JSON in INPUT: print
+     case "$tool" in
+       Bash|PowerShell) dir=""; case "$f" in "$RULES"/*) dir=".claude/rules"; [ -z "$OLD" ] || dir=rules ;; "$COLD"/*) dir="self-improve/notes" ;; esac
+         own_late && return 0
+-        own_a1 "$name"; own_shell "$cmd" "$N" "$dir"; i=$?; shopt -u nocasematch; [ "$i" = 0 ] || continue; text="" ;;
++        own_a1 "$name"; own_shell "$cmd" "$N" "$dir" || { [ -z "$dir" ] && { [ -n "$into" ] || { own_near && ( LC_ALL=C; own_into "$tool" ); into=$?; }; [ "$into" = 0 ]; }; }; i=$?; shopt -u nocasematch; [ "$i" = 0 ] || continue; text="" ;;
+       Write) jfield content; text="$V" ;;
+       *) # Edit, and MultiEdit with its list: every old text in turn, as the tool will do it
+         text=""
+diff --git a/plugin/hooks/win/own.ps1 b/plugin/hooks/win/own.ps1
+index 855e5a17..327ee6da 100644
+--- a/plugin/hooks/win/own.ps1
++++ b/plugin/hooks/win/own.ps1
+@@ -180,6 +180,7 @@ function Own-Bare([string]$c) {      # a command, as it stands in JSON -> as Pow
+   # PowerShell takes those as plain text, so nothing in them is a command. In doubt a part stays, and is looked at. A curly quote ends a text there like a straight one, and behind --% no quote counts
+   $one = "'\u2018-\u201B"; $two = '"\u201C-\u201E'; $end = "[\r\n][$one]@"; $str = "'[^$one]*'|`"[^$two``$]*`""; $w = "(?:[\p{L}\p{M}\p{N}\p{So}\p{Cs}\u200d_./\\~:+=-]+|$str)"      # a word without quotes: letters of any language, as in C:\srv\caf\u00e9
+   $c = [regex]::Unescape($c) -creplace "(?s)\A[ \t\r\n]*((?:(?i:cd|Set-Location)(?:[ \t]+$w)+[ \t]*(?:;|&&|[\r\n])[ \t\r\n]*)*)(?:@'[ \t]*(?=[\r\n])(?>(?:(?!$end).)*)$end[ \t]*\|[ \t]*)?&[ \t]*(?:'[^$one]*si\.ps1'|`"[^$two``$]*si\.ps1`")[ \t]+note(?:[ \t]+$w(?=[ \t\r\n;|]|\z))*", '$1& si.ps1 note'
++  $script:OwnCmd = $c      # for Own-Into: with its line ends
+   return ($c -creplace '[\r\n]+', ';' -creplace '[^\S ]', ' ') + ';'
+ }
+ function Own-Vars([string]$c) {      # names set in the same command: F=...; rm "$F", for f in ...; do
+@@ -230,6 +231,35 @@ function Own-Shell([string]$c, [string]$n, [string]$d) {      # would this comma
+   return (Has $c "$w_(rm|mv|truncate|unlink|Remove-Item|Move-Item|Clear-Content|Set-Content|Out-File)$O_S([^;&|]*$O_S)?$p") -or (Has $c "(sed|perl)($O_S.*)?$O_S(-[a-zA-Z0-9]*i|--in-place).*$O_S$p") -or
+     (Has $c "(\A|[^>])>\|?$O_S*$p") -or ($d -and (Has $c "(\A|[^>])>\|?$O_S*[^;&|<>]*$D_/($y/)?$N_")) -or (Has $c "$w_(cp|rsync|install|ln)$O_S[^;&|]*$O_S$p$q$O_S*(\z|[;&|)#]|[12]?>)") -or (Has $c "${w_}tee$O_S+([^- \t\n\r\f\v;&|][^;&|]*$O_S)?$p")
+ }
++function Own-Into {      # after Own-Bare: is a CLAUDE.local.md written over by a > with its path in quotes, as in > 'C:\a b\CLAUDE.local.md'? Own-Shell takes the quotes out and then sees where a path ends only when it has no blank. This walks
++  # through the command as PowerShell reads it, so that a > in a text or a comment is none, but one in $( ) or in powershell -Command "..." is. What it cannot follow it leaves. See own_into
++  $v = $script:OwnCmd; if (-not (Has $v '>.*CLAUDE\.local\.md')) { return $false }
++  $one = "'\u2018-\u201B"; $two = '"\u201C-\u201E'; $in = ''; $i = 0; $go = [regex]"[$one$two``()#>]"; $text = [regex]"[$two``$]"      # in: one letter for each open " (d) and bracket (b)
++  $path = New-Object Text.RegularExpressions.Regex("\G>[ \t]*((?:[^\s;&|<>()``$one$two]|``.|[$two](?:[^``$two]|``.)*[$two]|[$one][^$one]*[$one])*)(?=\z|[\s;&|<>})$one$two])", 'Singleline', [TimeSpan]::FromSeconds(3))
++  $is = { param($t, $at) ($k = $path.Match($t, $at)).Success -and ($k.Groups[1].Value -creplace "[$one$two]", '') -match '(\A|[/\\])CLAUDE\.local\.md\z' }
++  $some = $false; foreach ($w in $v.Split('>') | Select-Object -Skip 1) { if ($w -match 'CLAUDE\.local\.md' -and (& $is ">$w" 0)) { $some = $true; break } }; if (-not $some) { return $false }      # first, as it is quick: is there such a > at all, in a text or not?
++  $n = 0
++  while ($true) {
++    if (++$n % 500 -eq 0 -and (Own-Late)) { return $true }      # out of time: the caller refuses
++    $m = $(if ($in.EndsWith('d')) { $text } else { $go }).Match($v, $i); if (-not $m.Success) { return $false }
++    $i = $m.Index; $a = $v[$i]; $was = $v.Substring([Math]::Max(0, $i - 200), $i - [Math]::Max(0, $i - 200)); $i++
++    if ($a -ceq '`') { $i++ }
++    elseif ($a -ceq '$') { if ($i -lt $v.Length -and $v[$i] -ceq '(') { $in += 'b'; $i++ } }
++    elseif ($a -ceq '(') { $in += 'b' }
++    elseif ($a -ceq ')') { if ($in.EndsWith('b')) { $in = $in.Substring(0, $in.Length - 1) } }
++    elseif ($a -ceq '#') { if ($was -match '(\A|[\s;&|(])\z') { $i = $v.IndexOf("`n", $i); if ($i -lt 0) { return $false } } }
++    elseif ($a -ceq '>') {
++      if ($i -lt $v.Length -and $v[$i] -ceq '>') { $i++ }
++      elseif (& $is $v ($i - 1)) { return $true }
++    } elseif ($in.EndsWith('d')) { $in = $in.Substring(0, $in.Length - 1) }
++    elseif ($was.EndsWith('@') -and ($m = [regex]::Match($v.Substring($i), '\A[ \t]*\r?\n')).Success) {      # its own kind of here-document
++      $m = ([regex]"\n$(if ("$a" -match "[$two]") { "[$two]" } else { "[$one]" })@").Match($v, $i + $m.Length - 1); if (-not $m.Success) { return $false }; $i = $m.Index + 3
++    } elseif ($was -match '(\A|[^A-Za-z0-9_-])((ba|da|z|k)?sh|powershell|pwsh)(\.exe)?([ \t]+-[A-Za-z]+)*[ \t]+-[A-Za-z]*c(ommand)?[ \t]*\z|(\A|[^A-Za-z0-9_-])(iex|Invoke-Expression)[ \t]*\z') { }      # a shell runs what is in it
++    elseif ("$a" -match "[$two]") { $in += 'd' }
++    else { $m = ([regex]"[$one]").Match($v, $i); if (-not $m.Success) { return $false }; $i = $m.Index + 1 }
++    if ($i -ge $v.Length) { return $false }
++  }
++}
+ function Own-Late {      # true when the hook's time is nearly over
+   return ([DateTime]::Now - $script:OwnSince).TotalSeconds -ge 15      # as in secret-guard.ps1: only its calls from Claude Code come here
+ }
+@@ -274,7 +304,7 @@ function Own-Edit([string]$json) {      # the reason to refuse the call in the h
+   if ($json.Length -gt 500000) { return $late }
+   $at = { param($t, $k) [regex]::Match($t, "`"$k`"$O_S*:$O_S*$O_STR", 'Singleline').Groups[1].Value }
+   $q = $false; $record = 'not run. Ask mode is on, and this would change or remove the record of this session, where the answers of the user are read. Reading it is allowed.'
+-  $sid = Clean-Id (& $at $json 'session_id'); $tool = & $at $json 'tool_name'; $shell = $tool -cin 'Bash', 'PowerShell'; $talk = $null
++  $into = $null; $sid = Clean-Id (& $at $json 'session_id'); $tool = & $at $json 'tool_name'; $shell = $tool -cin 'Bash', 'PowerShell'; $talk = $null
+   # edits made on the notes page count as the user's answer: a session does not write them itself, nor look up the page's key
+   if ((& $at $json $(if ($shell) { 'command' } else { 'file_path' })) -match 'page-edits\.md|page\.key') { return 'not run. Ask mode is on, and edits from the notes page come from the user alone: they copy them there and paste them. For edits that wait, run "si.sh page-edit".' }
+   $what = & $at $json $(if ($shell) { 'command' } else { 'file_path' })      # nor does it write down itself that the user said yes: the prompt hook does (Ok-Given)
+@@ -304,7 +334,7 @@ function Own-Edit([string]$json) {      # the reason to refuse the call in the h
+     if ($shell) {
+       if (Own-Late) { return $late }
+       $d = if ($f.StartsWith("$RULES/", [StringComparison]::Ordinal)) { if ($CONF_OLD) { 'rules' } else { '.claude/rules' } } elseif ($f.StartsWith("$COLD/", [StringComparison]::Ordinal)) { 'self-improve/notes' } else { '' }
+-      if (-not (Own-Shell $cmd $name $d)) { continue }
++      if (-not ((Own-Shell $cmd $name $d) -or (-not $d -and $(if ($null -eq $into) { $into = Own-Into }; $into)))) { continue }
+       $text = ''
+     } elseif ($tool -ceq 'Write') { $text = & $at $json 'content' }
+     else {      # Edit, and MultiEdit with its list: every old text in turn, as the tool will do it
