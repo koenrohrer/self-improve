@@ -1,4 +1,6 @@
-# Experiment 344: the second attempt at 332 (rows 88, 94 and 103)
+# Experiment 344: Repo notes from a worktree, and an empty `CLAUDE.md`, second attempt
+
+**Released in 0.2.139. The patch is the one of experiment 332, in `E332-set/`.** The plan was on `main` before the count, first written in `31aa36d0`, then in `dev/drafts/worktree-second/plan.md`. Its scripts and patches now lie in `E344-set/`, as they were; where they name a path, it is the old one.
 
 **This is a second attempt after a failed one.** 332 failed on 2026-12-26: 1 of 15 jobs, on 1 of 10 conditions. On Windows with one of three seeds a random series of two computers that sync took 1.134 times as long, by the median of 8 pairs, and
 1.10 is allowed. Everything else held. The change is the same, the limit is the same; what is new is how that one time is measured. If this attempt fails, the change is dropped in this form.

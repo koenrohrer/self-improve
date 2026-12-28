@@ -21,7 +21,9 @@ def ok(name, cond, detail=""):
 def until(cond, secs):
     t = time.time()
     while time.time() - t < secs:
-        if cond(): return True
+        try:
+            if cond(): return True
+        except PermissionError: pass      # Windows: the plugin is just putting this file in place; look again
         time.sleep(.05)
     return False
 def section(title): return not ONLY or any(w in title.lower() for w in ONLY)

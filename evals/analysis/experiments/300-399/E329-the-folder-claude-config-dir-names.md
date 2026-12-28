@@ -1,4 +1,6 @@
-# Experiment 329, plan: the plugin works in the folder CLAUDE_CONFIG_DIR names (row 87)
+# Experiment 329: The plugin works in the folder that CLAUDE_CONFIG_DIR names
+
+**Not released: condition 4 failed. The second try is experiment 345.** The plan was on `main` before the count, first written in `41e88337`, then in `dev/drafts/config-dir/plan.md`. Its scripts and patches now lie in `E345-set/`, as they were; where they name a path, it is the old one.
 
 It goes to `main` before the deciding run, which is judged once. The looks below are not that run. It is for the version after 0.2.138. It stands on af2d719b, the join of 0.2.138 with 323 in it. The count waits
 until 323 is judged: if 323 fails, its commit is taken back and this change moves once more. The change is 4f534400 with the two commits
@@ -60,7 +62,7 @@ It is released when all of these hold, and otherwise stays out:
 - Any real user's two setups side by side.
 - Whether a real model asks about the old notes in the words it is given.
 
-## The result: it did not pass (2026-12-26, commit b4722244, runs 51889876628 and 51889874727, each once)
+## Result: it did not pass (2026-12-26, commit b4722244, runs 51889876628 and 51889874727, each once)
 
 **Condition 4 failed, so the change stays out.** Conditions 1 to 3 hold. Nothing was run again.
 

@@ -43,7 +43,7 @@ Between 19,000 and 20,500 either is right; nobody counts there. There are no sea
 
 ## Arms and seeds
 
-r: `77f05fe9`, the join of 0.2.139 with the repair of row 119. v: the same with this change and nothing else, `b7bd4015` (`variant.patch` is the difference, script checks included).
+r: `77f05fe9`, the join of 0.2.139 with the repair of row 119; the released 0.2.139 (`4e614fbd`) has the same plugin but for the version number in 17 files. v: the same with this change and nothing else, `b7bd4015` (`variant.patch` is the difference, script checks included).
 
 Count seeds **9631, 9632 and 9633**, used by nobody. Trials take 1 to 99.
 
