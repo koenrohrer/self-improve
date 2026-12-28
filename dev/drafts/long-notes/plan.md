@@ -65,6 +65,24 @@ It passes when all of these hold on every system and with every seed. `probe.py`
 
 If one fails, 366 is not released and row 120 stays a named limit. It is judged once. A job that GitHub ends for a reason of its own is run again with the same seed. When it is joined with 364 or 360, the probe runs once more on the joined commit, with new seeds that are written down before.
 
+## Result
+
+**Passed on 2026-12-28**, judged once, with this plan on `main` (`8cb5d401`). Commit `1e823e2a` on `koen/project-thread-siaqap`: BASE `4348a45e` plus the two patches, which the first job of the run confirmed. No job was run twice, no limit was changed, no session with a model. It is **not released**; it goes into the version after 0.2.139.
+
+[The probe, run 52327013193](https://github.com/koenrohrer/self-improve/actions/runs/52327013193): conditions 1 to 7 held in all six jobs.
+
+| | b left something behind or did nothing | Building the page, v to b | Replacing a note, v to b |
+|---|---|---|---|
+| Windows (Git Bash), seeds 36601 and 36602 | 21 and 20 times | 1.00 and 1.01 | 1.00 and 1.02 |
+| macOS (bash 3.2) | 21 and 20 | 1.00 and 1.01 | 1.06 and 1.02 |
+| Linux | 21 and 20 | 1.02 and 1.03 | 1.01 and 1.02 |
+
+Each seed had 24 pairs of files with 36 or more changes, 35 or more removals and 72 undos. v did every one of them as conditions 1 to 3 ask.
+
+Condition 8: [every script check, run 52327013048](https://github.com/koenrohrer/self-improve/actions/runs/52327013048), on the same commit: 67 of 68 jobs passed. The one that failed is `docs`, by the number of checks in the changelog only (it says 1605, 1622 ran), as the condition allows.
+
+**Still to do when it is joined:** both patches and `limits.patch`, which names in `docs/limits.md` what stays open. When 360 or 364 is in the same version, the probe runs once more on the joined commit, with seeds written down before.
+
 ## Not tested, and what stays open
 
 - **Windows without Git Bash:** the PowerShell scripts are not changed. The page there still shows the first line only, and Claude's command still leaves the rest.
