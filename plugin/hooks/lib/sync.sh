@@ -318,7 +318,6 @@ sync_merge() {  # sync_merge [--take-back|--remove-all]: what was changed here a
   GONE=(); GPAIR=(); NEWT=(); NEWX=(); NEWI=(); TOPS=(); HERE_N=0; WROTE=0; ODD=0
   : >> "$SY_STATE"
   note_lock || { PROBLEM="Another session is writing notes and did not finish."; return 1; }
-  undo_mend; [ -z "$WAITS" ] || { PROBLEM="An undo still waits for$WAITS, which could not be written."; note_unlock; return 1; }
   load_settings; sync_fold "$SY_STATE"
   if [ -f "$SY/done" ]; then read_lines "$SY/done"; for line in "${L[@]}"; do sync_done "$line"; done; sync_write state "$SY_STATE" && rm -f "$SY/done" && sync_fold "$SY_STATE"; fi      # the last run was stopped
   sync_files; hist_load; hist_read
