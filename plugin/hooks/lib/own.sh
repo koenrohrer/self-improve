@@ -250,7 +250,7 @@ own_put() {  # own_put NAME VALUE: $NAME and ${NAME} in c become VALUE
   for s in "\$$1" "\${$1}"; do o=""; while [[ $c == *"$s"* ]]; do o+="${c%%"$s"*}$2"; c="${c#*"$s"}"; done; c="$o$c"; done
 }
 own_a1() { N="$1"; case $OSTYPE in msys*|cygwin*) N="${N//$'\xa0'/$'\xa1'}" ;; esac; }      # N = a text that is only judged, without the byte A0: many letters end in it, and with no language set =~ in Git Bash takes it for a blank. The next letter does as well
-own_bare() {  # own_bare COMMAND TOOL, the command as it stands in JSON -> N = the command as bash gets it, line ends as ";", where the note commands it begins with have lost their
+own_bare() {  # own_bare COMMAND TOOL, the command as it stands in JSON -> N = the command as bash gets it, line ends as ";" (OWN_CMD: as they are), where the note commands it begins with have lost their
   # options and their quoted here-document: bash takes those as plain text, so nothing in them is a command. In doubt a part stays, and is looked at; PowerShell quotes in another way, there all of it does
   local v m end body out="" WS=() p nl=$'\n' var='\$[A-Za-z_]+|\$\{[A-Za-z_]+\}' in w pre note doc
   # no ${v//}: bash 3.2 needs 26 s for it at 40 KB. %b leaves the backslash in front of a quote, and in JSON every quote has one
@@ -269,7 +269,7 @@ own_bare() {  # own_bare COMMAND TOOL, the command as it stands in JSON -> N = t
     elif [[ ${v:0:9} =~ ^[[:blank:]]*(\;|\&\&|\|\||$nl) ]]; then out+="${BASH_REMATCH[0]}"; v="${v:${#BASH_REMATCH[0]}}"
     else break; fi
   done
-  own_split "$nl" "$out$v"; printf -v N '%s;' "${WS[@]}"
+  OWN_CMD="$out$v"; own_split "$nl" "$OWN_CMD"; printf -v N '%s;' "${WS[@]}"
 }
 own_real() { cd -P "$1" 2>/dev/null && R="$PWD"; }      # R = the real path of a folder. It goes there, for a $( ) takes 10 ms in Git Bash: only in a subshell, and with whole paths
 own_place() {  # own_place PATH -> Q = the path from the folder D on; true only when its real place is in the session's folder (ROOT) or the one for temporary files, and there not in a folder with a dot, as .git, nor in Claude's own (REAL) or a Library of a Mac, from where programs start. A worktree of Claude Code is no such folder
@@ -355,8 +355,45 @@ own_shell() {  # own_shell COMMAND (from own_bare) NAME FOLDER: would this comma
   [[ $c =~ (^|[^A-Za-z0-9_-])(rm|mv|truncate|unlink|Remove-Item|Move-Item|Clear-Content|Set-Content|Out-File)[[:space:]]([^\;\&\|]*[[:space:]])?$p || $c =~ (sed|perl)([[:space:]].*)?[[:space:]](-[a-zA-Z0-9]*i|--in-place).*[[:space:]]$p \
      || $c =~ (^|[^>])\>\|?[[:space:]]*$p || ( -n "$d" && $c =~ (^|[^>])\>\|?[[:space:]]*[^\;\&\|\<\>]*"$d"/([^[:space:]\;\&\|\<\>]*/)?"$n" ) || $c =~ (^|[^A-Za-z0-9_-])(cp|rsync|install|ln)[[:space:]][^\;\&\|]*[[:space:]]$p$q[[:space:]]*($|[\;\&\|\)#]|[12]?\>) || $c =~ (^|[^A-Za-z0-9_-])tee[[:space:]]+([^-[:space:]\;\&\|][^\;\&\|]*[[:space:]])?$p ]]
 }
+own_near() { local LC_ALL=C; shopt -s nocasematch; [[ $OWN_CMD =~ \>[^\>]*claude[.]local[.]md ]]; }      # is there a CLAUDE.local.md behind a > at all? Asked before own_into, for its subshell takes 15 ms in Git Bash. The caller turns nocasematch off
+own_into() {  # own_into TOOL, after own_bare: is a CLAUDE.local.md written over by a > with its path in quotes, as in > '/a b/CLAUDE.local.md'? own_shell takes the quotes out and then sees where a path ends only when it has no blank. This walks
+  # through the command as the shell reads it, so that a > in a text, a comment or a here-document is none, but one in $( ), in bash -c "..." or in what a shell reads from a here-document is. What it cannot follow it leaves. In a subshell
+  local v="$OWN_CMD" z="" in="" m="" w x p="" WS=() n='(^|[/\\])CLAUDE[.]local[.]md$' e='\\' q nl=$'\n' sh='(^|[^A-Za-z0-9_-])((ba|da|z|k)?sh|powershell|pwsh)([.]exe)?([[:blank:]]+-[A-Za-z]+)*'      # in: one letter for each open " (d) and bracket (b); p: what stands right before v; z: what comes behind it, for a long v is slow to cut
+  shopt -u nocasematch; [ "$1" = Bash ] || e='`'
+  q="([^[:space:];&|<>()\"'$e]|$e.|\"([^\"$e]|$e.)*\"|'[^']*'"; [ "$1" != Bash ] || q+="|$e\"([^\"$e]|$e[^\"])*$e\""; q="^>[|]?[[:blank:]]*($q)*)(\$|[]})\"'\`[:space:];&|<>])"
+  # first, as it is quick: does such a path stand right behind a >, in a text or not?
+  shopt -s nocasematch; IFS=">"; set -f; WS=($v); set +f; IFS=$' \t\n'; for w in "${WS[@]:1}"; do [[ $w == *claude.local.md* && ">${w:0:4000}" =~ $q && "${BASH_REMATCH[1]//[\"\']/}" =~ $n ]] && { m=1; break; }; done; shopt -u nocasematch; [ -n "$m" ] || return 1
+  while :; do
+    if [ "${#v}" -gt 20000 ]; then z="${v:9000}$z"; v="${v:0:9000}"; elif [ "${#v}" -lt 4200 ] && [ -n "$z" ]; then v+="${z:0:9000}"; z="${z:9000}"; own_late > /dev/null && return 0; fi      # out of time: the caller refuses
+    if [[ $in == *d ]]; then m="${v%%[\"\\\$\`]*}"; else m="${v%%[\"\'\\\`()#<>]*}"; fi
+    if [ "${#m}" = "${#v}" ]; then [ -n "$z" ] || return 1; p="$m"; v=""; continue; fi
+    v="${v:${#m}}"; p+="$m"; [ "${#p}" -le 200 ] || p="${p:${#p}-200}"; w="${v:0:1}"; x=1
+    case "$in$w" in
+      *d\") in="${in%d}" ;;
+      *d\$) [ "${v:1:1}" != "(" ] || { in+=b; x=2; } ;;
+      *\\) [ "$1" != Bash ] || x=2 ;;
+      *\`) [ "$1" = Bash ] || x=2 ;;
+      *[\"\']) if [ "$1" != Bash ] && [[ $p == *@ && ${v:1:1} == "$nl" ]]; then v+="$z"; z=""; m="${v%%"$nl$w@"*}"; [ "${#m}" -lt "${#v}" ] || return 1; x=$((${#m} + 3))      # PowerShell's own kind of here-document
+        elif [[ $p =~ ${sh}[[:blank:]]+-[A-Za-z]*[Cc](ommand)?[[:blank:]]*$ || $p =~ (^|[^A-Za-z0-9_-])(eval|iex|Invoke-Expression)[[:blank:]]*$ ]]; then w=";"      # a shell runs what is in it
+        elif [ "$w" = '"' ]; then in+=d
+        else [[ ${v:1} == *"'"* ]] || { v+="$z"; z=""; }; m="${v:1}"; m="${m%%"'"*}"; x=$((${#m} + 2)); [ "$x" -le "${#v}" ] || return 1; fi ;;
+      *"(") in+=b ;;
+      *")") in="${in%b}" ;;
+      *"#") [[ $p && $p != *[[:space:]\;\&\|\(] ]] || { [[ $v == *"$nl"* ]] || { v+="$z"; z=""; }; m="${v%%"$nl"*}"; x="${#m}"; } ;;
+      *"<") if [[ $1 = Bash && ! $p =~ $sh[[:blank:]]*$ && ${v:0:200} =~ ^\<\<(-?)[[:blank:]]*[\"\'\\]?([A-Za-z_][A-Za-z0-9_]*)[\"\']? ]]; then      # the rest of its line is still the command, the text goes
+          v+="$z"; z=""; x="${#BASH_REMATCH[0]}"; w="$nl${BASH_REMATCH[2]}$nl"; [ -z "${BASH_REMATCH[1]}" ] || w="$nl"$'\t'"*${BASH_REMATCH[2]}$nl"; m="$nl${v#*"$nl"}$nl"      # behind <<- tabs may stand in front of the last line
+          [[ $m =~ $w ]] || return 1; w="${m%%"${BASH_REMATCH[0]}"*}"; v="${v%%"$nl"*}$nl${m:${#w}+${#BASH_REMATCH}}"; w="<"
+        elif [[ $v == "<<"* ]]; then x=2; [[ $v != "<<<"* ]] || x=3; fi ;;
+      *">") if [[ $v == ">>"* ]]; then x=2
+        elif [[ ${v:0:4000} =~ $q ]]; then
+          m="${BASH_REMATCH[1]//[\"\']/}"; shopt -s nocasematch; [[ $m =~ $n ]] && return 0; shopt -u nocasematch
+        fi ;;
+    esac
+    v="${v:x}"; p+="$w"
+  done
+}
 mode_own_edit() {  # mode_own_edit SECONDS-GONE, the hook's JSON in INPUT: prints a refusal when a line the user told would be lost without their answer
-  local GONE="${1:-0}" tool f files=() line text old new rest sid name lost="" dir N FT no="" i cmd="" OWN_TEAM="" q=0 record='not run. Ask mode is on, and this would change or remove the record of this session, where the answers of the user are read. Reading it is allowed.'
+  local GONE="${1:-0}" OWN_CMD="" into="" tool f files=() line text old new rest sid name lost="" dir N FT no="" i cmd="" OWN_TEAM="" q=0 record='not run. Ask mode is on, and this would change or remove the record of this session, where the answers of the user are read. Reading it is allowed.'
   load_settings; setting mode auto; [ "$V" = ask ] || return 0
   [ "${#INPUT}" -le 500000 ] || { own_late now; return 0; }
   setting company_notes ""; OWN_TEAM="${V/#\~\//$H/}"
@@ -392,7 +429,7 @@ mode_own_edit() {  # mode_own_edit SECONDS-GONE, the hook's JSON in INPUT: print
     case "$tool" in
       Bash|PowerShell) dir=""; case "$f" in "$RULES"/*) dir=".claude/rules"; [ -z "$OLD" ] || dir=rules ;; "$COLD"/*) dir="self-improve/notes" ;; esac
         own_late && return 0
-        own_a1 "$name"; own_shell "$cmd" "$N" "$dir"; i=$?; shopt -u nocasematch; [ "$i" = 0 ] || continue; text="" ;;
+        own_a1 "$name"; own_shell "$cmd" "$N" "$dir" || { [ -z "$dir" ] && { [ -n "$into" ] || { own_near && ( LC_ALL=C; own_into "$tool" ); into=$?; }; [ "$into" = 0 ]; }; }; i=$?; shopt -u nocasematch; [ "$i" = 0 ] || continue; text="" ;;
       Write) jfield content; text="$V" ;;
       *) # Edit, and MultiEdit with its list: every old text in turn, as the tool will do it
         text=""
