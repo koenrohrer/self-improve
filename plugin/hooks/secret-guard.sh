@@ -22,16 +22,31 @@
 CR_CHECK=
 [ -z "$CR_CHECK" ] || { echo "secret guard: this script has Windows line endings and is not running" >&2; exit 0; } # keep this comment: it absorbs the stray CR
 
-SCOPE='\.claude[^A-Za-z0-9]{1,4}(rules|skills|self-improve)([^A-Za-z0-9.-]|$)|CLAUDE\.local\.md|\.claude[^A-Za-z0-9]{1,4}projects[^A-Za-z0-9]{1,4}[^/\'$' \t\n\r\v\f'']+[^A-Za-z0-9]{1,4}memory([^A-Za-z0-9.-]|$)'
+# The folder Claude Code uses, as a pattern: .claude, or the one CLAUDE_CONFIG_DIR names. That one is known by its last name (behind a link by both), for a command can write the way
+# to it in many forms; a text that names another folder of that name is looked at as well. CIN: the folder with nothing behind it, asked more strictly, for its name may be any word
+C='\.claude'; CIN=$C; CONF="${CLAUDE_CONFIG_DIR:-}"
+if [ -n "$CONF" ]; then
+  case $OSTYPE in msys*|cygwin*) CONF="${CONF//\\//}" ;; esac
+  case "$CONF" in /*|[A-Za-z]:/*) ;; *) CONF="${CLAUDE_PROJECT_DIR:-$PWD}/$CONF" ;; esac
+  while [[ $CONF == */ && ${#CONF} -gt 1 ]]; do CONF="${CONF%/}"; done
+  conf_names() { local LC_ALL=C b n=""; for b in "$CONF" "$(cd -P "$CONF" 2>/dev/null && printf '%s' "$PWD")"; do b="${b##*/}"; case $b in *[A-Za-z0-9]*) b="${b//[^A-Za-z0-9]/[^A-Za-z0-9]+}" ;; ""|.|..) continue ;; *) other_letters ;; esac; n+="${n:+|}$b"; done; NAMES="${n:-CLAUDE_CONFIG_DIR}"; }
+  # a name like 工作, without one plain letter or digit: X = a run of other letters, P = a sign. Byte by byte (LC_ALL=C of conf_names)
+  other_letters() { b="${b//[^ -~]/X}"; while [[ $b == *XX* ]]; do b="${b//XX/X}"; done; b="${b//[!X]/P}"; b="${b//P/[^A-Za-z0-9[:space:]]}"; b="${b//X/[^[:space:] -~]+}"; }
+  conf_names
+  C='(\.claude|CLAUDE_CONFIG_DIR[}]?|(^|[^A-Za-z0-9_.-])('"$NAMES"'))'
+  CIN='(\.claude|CLAUDE_CONFIG_DIR[}]?|([/\]|(cd|pushd|Set-Location)[^A-Za-z0-9]{1,4})('"$NAMES"'))'
+  CWORD='CLAUDE_CONFIG_DIR|(^|[^A-Za-z0-9_.-])('"$NAMES"')[.]*([^A-Za-z0-9_.-]|$)'      # in front of $VARSCOPE: the whole name, for "work" is not named by /workspace
+fi
+SCOPE="$C"'[^A-Za-z0-9]{1,4}(rules|skills|self-improve)([^A-Za-z0-9.-]|$)|CLAUDE\.local\.md|'"$C"'[^A-Za-z0-9]{1,4}projects[^A-Za-z0-9]{1,4}[^/\'$' \t\n\r\v\f'']+[^A-Za-z0-9]{1,4}memory([^A-Za-z0-9.-]|$)'
 # A shell variable followed by one of the plugin's folders ("$d/rules/x.md", "${D}\\skills\\..."). Looked at
 # only when the command also names .claude: the variable may be holding that folder.
 VARSCOPE='\$[{]?[A-Za-z_][A-Za-z0-9_:]*[}]?[^A-Za-z0-9]{1,4}(rules|skills|self-improve)([^A-Za-z0-9.-]|$)'
 # The folder .claude itself (or a project's folder in it), and behind it a path that begins inside: "cd ~/.claude; ... > rules/x.md". The
 # folder the command runs in counts too. Two searches, one behind the other: a single one takes time with the square of the length.
-INFOLDER='\.claude([/\]+projects([/\]+[^/\[:space:]]+)?)?[/\]*(\\[nrt"]|[^A-Za-z0-9_./\-]|$)'
+INFOLDER="$CIN"'([/\]+projects([/\]+[^/\[:space:]]+)?)?[/\]*(\\[nrt"]|[^A-Za-z0-9_./\-]|$)'
 SHORTPATH='(^|[^A-Za-z0-9_./\$}-])([.][/\]+)*(rules|skills|self-improve|(-|[A-Za-z]--)[A-Za-z0-9._-]*[/\]+memory|memory)([^A-Za-z0-9.-]|$)'
 # Into the folder of the projects: behind it every .../memory counts, however the project's own folder is written (a star, a variable, in quotes).
-INPROJECTS='(\.claude[/\]+|(^|[^A-Za-z0-9_./\$}-])([.][/\]+)*)projects([^A-Za-z0-9.-]|$)'
+INPROJECTS='('"$C"'[/\]+|(^|[^A-Za-z0-9_./\$}-])([.][/\]+)*)projects([^A-Za-z0-9.-]|$)'
 MEMORYPATH='[/\]memory([^A-Za-z0-9.-]|$)'
 Q="[\"'\`*]"       # the quoting characters that may surround a value
 NQ="[^[:space:]\"'\`*]"
@@ -40,7 +55,7 @@ VAL='[A-Za-z0-9/+_.=-]{16,}'
 in_scope() { # in_scope TEXT TOOL : does it name one of the plugin's folders? In any capitals: .Claude/Rules is the same folder on a Mac and on Windows
   local r=1 x had=${LC_ALL+x} old=${LC_ALL-}; shopt -s nocasematch; LC_ALL=C      # byte by byte: every pattern here is ASCII, and it is faster
   [[ $1 =~ $SCOPE ]] && r=0
-  [ $r = 0 ] || case $2 in Bash|PowerShell|any) if [[ $1 == *.claude* ]]; then
+  [ $r = 0 ] || case $2 in Bash|PowerShell|any) if [[ $1 == *.claude* || ( -n $CONF && $1 =~ $CWORD ) ]]; then
     if [[ $1 == *\$* && $1 =~ $VARSCOPE ]]; then r=0
     elif [[ ( $OSTYPE == msys* || $OSTYPE == cygwin* ) && $1 != *rules* && $1 != *skills* && $1 != *self-improve* && $1 != *memory* ]]; then :      # in Git Bash the next search takes 12 ms for 30 KB, these four 2
     elif [[ $1 =~ $INFOLDER ]]; then x=${BASH_REMATCH[0]}; x+=${1#*"$x"}
@@ -55,18 +70,22 @@ parse() { # parse: one pass over $INPUT. Sets TOOL, TARGET (the file path), CMD,
   # ends in an odd number of backslashes ends in an escaped quote, so its string goes on. This takes
   # time in proportion to the input. (A regular expression for a whole JSON string, or cutting the
   # input again at each quote, takes time that grows with the square of its length.)
-  local IFS='"' P p idx=-1 mode=out a=0 str="" simple=0 want="" o t k val oldb=0 whole=""
+  local IFS='"' P p idx=-1 mode=out a=0 str="" simple=0 want="" o t k val oldb=0
   (( BASH_VERSINFO[0] < 4 )) && oldb=1
   TOOL=""; TARGET=""; CMD=""; CWD=""; TEXT=""
   set -f; P=($INPUT); set +f
   for p in "${P[@]}"; do
     idx=$((idx + 1))
+    # a text full of quotes is mostly pieces that end in one backslash or three, an escaped quote: they are asked for first and in one step
+    case $mode$p in i*[!\\]\\|i*[!\\]\\\\\\)
+      simple=0; continue ;;
+    esac
     if [ "$mode" = out ]; then
       # p is the text between two strings; str is the string before it, P[a..idx-1]
       if [ "$idx" -gt 0 ]; then
         if [ -n "$want" ]; then
           if [ "$simple" = 1 ]; then val=$str
-          elif [ "$oldb" = 1 ]; then val=$whole      # bash 3.2 puts a stray \177 where a joined piece is empty
+          elif [ "$oldb" = 1 ]; then val="${P[*]:$a:$((idx - a - 1))}\"$str"      # bash 3.2 puts a stray \177 where a joined piece is empty, and only the last one of a string can be
           else val="${P[*]:$a:$((idx - a))}"; fi
           case $want in
             tool_name) [ -n "$TOOL" ] || TOOL=$val ;;
@@ -87,16 +106,15 @@ parse() { # parse: one pass over $INPUT. Sets TOOL, TARGET (the file path), CMD,
           esac
         fi
       fi
-      mode=in; a=$((idx + 1)); simple=1; whole=""
+      mode=in; a=$((idx + 1)); simple=1
       continue
     fi
     # inside a string
     if [[ $p == *\\ ]]; then
       t=$p; k=0
       while [[ $t == *\\ ]]; do t=${t%\\}; k=$((k + 1)); done
-      if (( k % 2 )); then simple=0; [ "$oldb" = 1 ] && whole+=$p\"; continue; fi          # an escaped quote: the string goes on
+      if (( k % 2 )); then simple=0; continue; fi          # an escaped quote: the string goes on
     fi
-    [ "$oldb" = 1 ] && whole+=$p
     str=$p; mode=out
   done
 }
@@ -378,16 +396,21 @@ unwrap() { # unwrap TEXT: OUT = the text, and under it once more each generated 
     first=0; c+=$p; [ "${#c}" -le 200 ] || c=${c:${#c}-200}
   done
 }
-unwrap_round() { # unwrap_round TEXT: adds to OUT the same for a generated value in round brackets that stands right behind ":", "=" or "is", "password: (Qw7h...)".
+unwrap_round() { # unwrap_round TEXT: adds to OUT the same for a generated value that opens a round bracket right behind ":", "=" or "is", "password: (Qw7h...)", also with quotes, a second bracket or words behind it.
   # Elsewhere they hold a remark or the arguments of a call. Judged like a short value in <...>: "(none)", "(see 1Password)" and "(OPS-1234)" are no values.
-  local p v w x c="" b="(" a named NAMED='pass|pwd|secret|token|key|credential|auth|verifier|salt|nonce|seed|(^|[^a-z])(pw|pat)'
+  local p v w x y c="" b="(" a named is=0 NAMED='pass|pwd|secret|token|key|credential|auth|verifier|salt|nonce|seed|(^|[^a-z])(pw|pat)'
   shopt -s nocasematch; [[ $1 =~ $NAMED ]]; named=$?; shopt -u nocasematch; [ "$named" = 0 ] || return      # no name of a secret: no rule would look at the values
   # Only a line with the name of a secret and the one behind it can hold such a value: the others are left out first, for in a build log each bracket costs time
-  local IFS=$'\n' near="" left=0 open=0; set -f; a=(${1//$'\n\n'/$'\n.\n'}); set +f      # a blank line stays one between two others
+  # A blank line stays one between two others. ${1//...} costs the bash of a Mac 150 ms for 6 KB, and to read line by line 2 ms for a note
+  local IFS=$'\n' near="" left=0 open=0
+  if [ "${#1}" -le 600 ]; then set -f; a=(${1//$'\n\n'/$'\n.\n'}); set +f
+  else a=(); { while IFS= read -r p; do a+=("${p:-.}"); done <<< "$1"; } 2>/dev/null
+    [ "${#a[@]}" -gt 0 ] || { set -f; a=($1); set +f; }; fi      # the bash of a Mac needs a temporary file for <<<, and a full disk gives none. Without the blank lines a value counts as nearer to its name, so more is refused, not less
   shopt -s nocasematch
   for p in "${a[@]}"; do
-    if [[ $p =~ $NAMED ]]; then left=1; elif [ "$left" = 1 ]; then left=0
-    else [ "$open" = 0 ] || case $p in *[\(\)]*) open=0; case ${p%%\(*} in *\)*) near+=$')\n' ;; esac ;; esac; continue; fi      # the end of a bracket that opened in a line kept
+    case $p in *pass*|*pwd*|*secret*|*token*|*key*|*credential*|*auth*|*verifier*|*salt*|*nonce*|*seed*|pw*|pat*|*[!a-z]pw*|*[!a-z]pat*) left=1 ;;      # NAMED once more, without =~: a Mac needs 50 us to make that ready, for each line
+      *) if [ "$left" = 1 ]; then left=0
+         else [ "$open" = 0 ] || case $p in *[\(\)]*) open=0; case ${p%%\(*} in *\)*) near+=$')\n' ;; esac ;; esac; continue; fi ;; esac      # the end of a bracket that opened in a line kept
     near+=$p$'\n'; case $p in *[\(\)]*) case ${p##*\(} in *\)*) open=0 ;; *) open=1 ;; esac ;; esac
   done
   shopt -u nocasematch
@@ -395,15 +418,21 @@ unwrap_round() { # unwrap_round TEXT: adds to OUT the same for a generated value
   IFS='('      # b: the text between the last bracket and this one, c: what stands before this one, 200 to 400 signs of it
   set -f; a=($1.); set +f; IFS=$' \t\n'
   for p in "${a[@]}"; do
-    case $b in *[:=]|*[:=][[:space:]]|*[[:space:]]is[[:space:]])
+    case $b in *[[:space:]][[:space:]]) w=${b%"${b##*[![:space:]]}"}; b=${w:-$b}" " ;; esac      # more than one blank before the bracket
+    case $b in ""|[[:space:]]) ;; *[:=]|*[:=][[:space:]]|*[[:space:]]is[[:space:]]) is=1 ;; *) is=0 ;; esac      # is: it stands behind one of the three. One in a bracket stands where the outer one does
+    case $is$p in 1*\)*)
       v=${p%%)*}
-      [ "$v" = "$p" ] || case $v in *[[:space:]\"\']*) ;; *[0-9]*)
+      # y: the first word of it, without quotes. A hex string is a value only when it stands alone: "(56e33f97 was the commit)". In ticks both are looked at
+      y=""; case $v in *[[:space:]\"\'\`]*)
+        y=${v#[[:space:]]}; y=${y#[\"\'\`]}; y=${y%%[[:space:]\"\'\`]*}; y=${y%[,\;:.]}; case $y in *[!0-9a-fA-F-]*) ;; *) y="" ;; esac
+        case $v in *[[:space:]\"\']*) v=$y; y="" ;; esac ;; esac
+      case $v in *[0-9]*)
         w=${c##*$'\n'}; case ${w//[[:space:]]/} in ""|[Ii][Ss]) x=${c%$'\n'*}; [ "$x" = "$c" ] || w=${x##*$'\n'}$'\n'$w ;; esac      # its own line, and the one before when it opens the line: a name further up says nothing about the value
         [ "${#w}" -le 200 ] || w=${w:${#w}-200}
         shopt -s nocasematch; [[ $w =~ $NAMED ]]; named=$?; shopt -u nocasematch
-        [ "$named" = 0 ] && generated "$v" ">" && OUT+=$'\n'$w$v ;; esac ;;
+        [ "$named" != 0 ] || for x in "$v" "$y"; do case $x in *[0-9]*) generated "$x" ">" && OUT+=$'\n'$w$x ;; esac; done ;; esac ;;
     esac
-    [ "$b" = "(" ] && [ -z "$c" ] && c=$p || c+="($p"
+    if [ "$b" = "(" ] && [ -z "$c" ]; then c=$p; elif [ $is = 0 ] || [[ $p == *[![:space:]]* ]]; then c+="($p"; fi
     [ "${#c}" -le 400 ] || c=${c:${#c}-200}
     b=$p
   done
@@ -434,7 +463,7 @@ find_secret() { # find_secret <text>: sets KIND to the kind of secret found, or 
   case $t in *[\<\{]*) case $t in *[\>\}]*) unwrap "$t"; t=$OUT ;; esac ;; esac
   # Is one of the words that name a secret in the text at all, in any of the three lists below? Most notes have none, and then one look does for the three.
   local word=0; shopt -s nocasematch; case $t in *pass*|*pw*|*secret*|*token*|*key*|*credential*|*auth*|*verifier*|*salt*|*nonce*|*seed*|*pat*) word=1 ;; esac; shopt -u nocasematch
-  re='[:=][[:space:]]?\(|[[:space:]]is[[:space:]]\('; [ "$word" = 1 ] && [[ $t =~ $re ]] && { OUT=$t; unwrap_round "$t"; t=$OUT; }
+  re='([:=][[:space:]]*|[[:space:]]is[[:space:]]+)\('; [ "$word" = 1 ] && [[ $t =~ $re ]] && { OUT=$t; unwrap_round "$t"; t=$OUT; }
 
   rest=$t; re='(^|[^A-Za-z0-9])(sk|pk|rk)-([A-Za-z0-9_-]{12,})'
   while [[ $rest == *[spr]k-* && $rest =~ $re ]]; do
@@ -560,24 +589,28 @@ find_secret() { # find_secret <text>: sets KIND to the kind of secret found, or 
   done
 }
 
+conf_dirs() {  # CD: the folders whose settings count: the one CLAUDE_CONFIG_DIR names once it has some, or else ~/.claude (lib/old-notes.sh)
+  CD=(); if [ -n "$CONF" ] && [ -f "$CONF/self-improve/settings.md" ]; then CD=("$CONF"); return; fi
+  [ -z "${HOME:-}" ] || CD+=("$HOME/.claude"); [ -z "${USERPROFILE:-}" ] || CD+=("$USERPROFILE/.claude"); [ "${#CD[@]}" -gt 0 ] || CD=("")
+}
 guard_off() { # true when the user switched the guard off in settings.md, read as setting() in si.sh reads it: the last line wins, and one behind a "#" is none
-  local home line v
+  local home line v CD; conf_dirs
   [ -z "${SECRET_GUARD_IGNORE_SETTINGS:-}" ] || return 1
-  for home in "${HOME:-}" "${USERPROFILE:-}"; do
-    [ -n "$home" ] && [ -f "$home/.claude/self-improve/settings.md" ] || continue
+  for home in "${CD[@]}"; do
+    [ -n "$home" ] && [ -f "$home/self-improve/settings.md" ] || continue
     v=""
-    while IFS= read -r line || [ -n "$line" ]; do line="${line#$'\xef\xbb\xbf'}"; [[ $line =~ ^[[:space:]]*-?[[:space:]]*secret_guard:[[:space:]]*(.*[^[:space:]]) ]] && v="${BASH_REMATCH[1]}"; done < "$home/.claude/self-improve/settings.md"
+    while IFS= read -r line || [ -n "$line" ]; do line="${line#$'\xef\xbb\xbf'}"; [[ $line =~ ^[[:space:]]*-?[[:space:]]*secret_guard:[[:space:]]*(.*[^[:space:]]) ]] && v="${BASH_REMATCH[1]}"; done < "$home/self-improve/settings.md"
     [ "$v" = off ] && return 0
   done
   return 1
 }
 
 ask_mode() { # true when the user wants to be asked before a note is written
-  local home line m
-  for home in "${HOME:-}" "${USERPROFILE:-}"; do
-    [ -n "$home" ] && [ -f "$home/.claude/self-improve/settings.md" ] || continue
+  local home line m CD; conf_dirs
+  for home in "${CD[@]}"; do
+    [ -n "$home" ] && [ -f "$home/self-improve/settings.md" ] || continue
     m=""
-    while IFS= read -r line || [ -n "$line" ]; do line="${line#$'\xef\xbb\xbf'}"; [[ $line =~ ^[[:space:]]*-?[[:space:]]*mode:[[:space:]]*(.*[^[:space:]]) ]] && m="${BASH_REMATCH[1]}"; done < "$home/.claude/self-improve/settings.md"
+    while IFS= read -r line || [ -n "$line" ]; do line="${line#$'\xef\xbb\xbf'}"; [[ $line =~ ^[[:space:]]*-?[[:space:]]*mode:[[:space:]]*(.*[^[:space:]]) ]] && m="${BASH_REMATCH[1]}"; done < "$home/self-improve/settings.md"
     [ "$m" = ask ] && return 0
   done
   return 1
@@ -634,38 +667,31 @@ plain_signs() { # plain_signs TEXT, in the C locale: OUT = the text with "-" for
   case $OSTYPE in msys*|cygwin*) case $OUT in *$'\xa0'*) OUT=${OUT//$'\xa0'/$'\xa1'} ;; esac ;; esac
 }
 unescape_old() { # the same text as unescape gives, for macOS's bash 3.2, where one replacement in a 100 KB text takes over a minute:
-  # the text is split at its backslashes instead, once for the escapes of one letter and once for the doubled backslash.
-  local t=$1 p a first two IFS=$' \t\n'
+  # the text is split at its backslashes instead and walked once. What is done goes to t 1,000 letters or more at a time: this bash copies all of a text to add to it.
+  local t=$1 s="" p a first=1 two=0 IFS=$' \t\n'                 # two: the text so far ends in a backslash that still waits for its second
   case $t in *\\*)
     set -f; IFS='\'; a=($t.); IFS=$' \t\n'; set +f
-    t=""; first=1                                              # in order: bash 3.2 finds a[i] by walking there from the start
+    t=""                                                       # in order: bash 3.2 finds a[i] by walking there from the start
     for p in "${a[@]}"; do
-      if [ "$first" = 1 ]; then t=$p; first=0; continue; fi
+      if [ $first = 1 ]; then t=$p; first=0; continue; fi
       case $p in
-        n*) t+=$'\n'${p#?} ;;
-        [rt]*) t+=" ${p#?}" ;;
-        \"*) t+=$p ;;
-        u201[34]*) t+=-${p#?????} ;;
-        u200[b-fB-F]*|u202[a-eA-E]*|u206*|u[fF][eE][fF][fF]*|u00[aA][dD]*) t+=${p#?????} ;;
-        u1680*|u200[0-9aA]*|u202[89fF]*|u205[fF]*|u3000*|u00[aA]0*|u0085*) t+=" ${p#?????}" ;;
-        u2192*) t+="->${p#?????}" ;;
-        u003[cC]*) t+=${LT:-U}${p#?????} ;;
-        u003[eE]*) t+=${GT:-U}${p#?????} ;;
-        u[0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F]*) t+=U${p#?????} ;;
-        *) t+='\'$p ;;
+        "") if [ $two = 1 ]; then two=0; else s+='\'; two=1; fi; continue ;;      # of two backslashes one is written
+        \"*) s+=$p ;;
+        n*) s+=$'\n'${p#?} ;;
+        [rt]*) s+=" ${p#?}" ;;
+        u201[34]*) s+=-${p#?????} ;;
+        u200[b-fB-F]*|u202[a-eA-E]*|u206*|u[fF][eE][fF][fF]*|u00[aA][dD]*) p=${p#?????}; [ -n "$p" ] || continue; s+=$p ;;
+        u1680*|u200[0-9aA]*|u202[89fF]*|u205[fF]*|u3000*|u00[aA]0*|u0085*) s+=" ${p#?????}" ;;
+        u2192*) s+="->${p#?????}" ;;
+        u003[cC]*) s+=${LT:-U}${p#?????} ;;
+        u003[eE]*) s+=${GT:-U}${p#?????} ;;
+        u[0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F]*) s+=U${p#?????} ;;
+        *) [ $two = 1 ] || s+='\'; s+=$p ;;
       esac
+      two=0
+      case ${#s} in ????*) t+=$s; s="" ;; esac
     done
-    t=${t%.} ;;
-  esac
-  case $t in *'\\'*)
-    set -f; IFS='\'; a=($t.); IFS=$' \t\n'; set +f
-    t=""; first=1; two=0
-    for p in "${a[@]}"; do
-      if [ "$first" = 1 ]; then t=$p; first=0
-      elif [ "$two" = 1 ]; then t+=$p; two=0                   # the second of two backslashes: one was written already
-      else t+='\'$p; [ -z "$p" ] && two=1; fi
-    done
-    t=${t%.} ;;
+    t+=$s; t=${t%.} ;;
   esac
   OUT=$t
 }
@@ -813,18 +839,18 @@ as_saved() { local had=${LC_ALL+x} old=${LC_ALL-}; LC_ALL=C; plain_signs "$1"; i
 scan() { # scan [FILE...]: the lines already saved that look like they hold a secret, by file and number, never the value. Without a file:
   # the notes, the log, the backups, the skills and the CLAUDE.local.md of this folder. An older guard may have let one in.
   # Of related.txt only the words: the note behind them is named in its own file, and its line here goes at the end of the turn in which that is changed. told.cache follows the notes too, and so does the page unless page_refresh is off.
-  local home="${HOME:-${USERPROFILE:-}}" f line files=0 hits=0 at more i show words
+  local home="${HOME:-${USERPROFILE:-}}" conf="${CONF:-${HOME:-${USERPROFILE:-}}/.claude}" f line files=0 hits=0 at more i show words
   local -a list L
   list=("$@")
   if [ $# = 0 ]; then
-    while IFS= read -r f; do list+=("$f"); done < <(find "$home/.claude/rules" "$home/.claude/self-improve" "$home/.claude/skills" -type f \( -name '*.md' -o -name '*.txt' -o -name '*.sh' -o -name '*.py' -o -name '*.ps1' -o -name '*.js' -o -name '*.json' -o -name '*.yml' -o -name '*.yaml' -o -name '*.env' \) 2> /dev/null | LC_ALL=C sort)
+    while IFS= read -r f; do list+=("$f"); done < <(find "$conf/rules" "$conf/self-improve" "$conf/skills" -type f \( -name '*.md' -o -name '*.txt' -o -name '*.sh' -o -name '*.py' -o -name '*.ps1' -o -name '*.js' -o -name '*.json' -o -name '*.yml' -o -name '*.yaml' -o -name '*.env' \) 2> /dev/null | LC_ALL=C sort)
     list+=(CLAUDE.local.md)
   fi
   for f in "${list[@]}"; do
     [ -f "$f" ] && [ -r "$f" ] || continue
     files=$((files + 1)); at=0; more=1; show=$f; words=""
     case $f in "$home"/*) show="~/${f#"$home"/}" ;; esac
-    [ "$f" != "$home/.claude/self-improve/related.txt" ] || words=1
+    [ "$f" != "$conf/self-improve/related.txt" ] || words=1
     while [ "$more" = 1 ]; do
       L=()
       while [ "${#L[@]}" -lt 40 ]; do
@@ -848,8 +874,8 @@ scan() { # scan [FILE...]: the lines already saved that look like they hold a se
   done
   if [ "$hits" = 0 ]; then echo "secret guard scan: nothing that looks like a secret in $files files"
   else
-    [ $# = 0 ] && [ -s "$home/.claude/self-improve/notes.html" ] && [[ $(cat "$home/.claude/self-improve/settings.md" 2> /dev/null) =~ (^|$'\n')[[:space:]]*-?[[:space:]]*page_refresh:[[:space:]]*off ]] &&
-      echo "~/.claude/self-improve/notes.html shows the notes as they were when it was built, and page_refresh is off: once these places are clean, build it again with si.sh page."
+    [ $# = 0 ] && [ -s "$conf/self-improve/notes.html" ] && [[ $(cat "$conf/self-improve/settings.md" 2> /dev/null) =~ (^|$'\n')[[:space:]]*-?[[:space:]]*page_refresh:[[:space:]]*off ]] &&
+      echo "${conf/#"$home"/~}/self-improve/notes.html shows the notes as they were when it was built, and page_refresh is off: once these places are clean, build it again with si.sh page."
     echo "secret guard scan: $hits places that look like a secret, in $files files. The values are not shown."; fi
 }
 
@@ -869,7 +895,7 @@ fi
 read_input
 DONE=0; [ "${1:-}" = --signed ] && DONE=42      # hooks.json asks so for a file edit in the notes folders or of a CLAUDE.local.md, and the plugin for its own saves (note_secret); any other end, a quiet one too, is no answer. lib/import.sh looks whether DONE is set
 # Fast path: most calls never mention these files.
-names_record() { local r t="${INPUT#*\"tool_input\"}"; shopt -s nocasematch; [[ $t == *.jsonl* && $t == *.claude*projects* ]]; r=$?; shopt -u nocasematch; return $r; }      # a record of Claude Code's; that of the session itself stands in front of the tool's input in every call
+names_record() { local r t="${INPUT#*\"tool_input\"}"; shopt -s nocasematch; [[ $t == *.jsonl* && ( $t == *.claude*projects* || ( -n $CONF && $t =~ $C.*projects ) ) ]]; r=$?; shopt -u nocasematch; return $r; }      # a record of Claude Code's; that of the session itself stands in front of the tool's input in every call
 in_scope "$INPUT" any || [[ $INPUT =~ si\.sh.*(note|undo|agent-save|prompt)|agent-notes\.sh ]] || names_record || exit "$DONE"
 [[ $INPUT != *'"session_id"'* ]] || LATE_AT=15      # a call of Claude Code. The same number: lib/own.sh, win/secret-guard.ps1, win/own.ps1. The other 15 seconds are for the start of the shell and the last step
 guard

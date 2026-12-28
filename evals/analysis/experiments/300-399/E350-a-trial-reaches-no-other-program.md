@@ -1,4 +1,6 @@
-# Experiment 350: the trial of a new skill reaches no other program of the system
+# Experiment 350: The trial of a new skill reaches no other program of the system
+
+**Released in 0.2.139.** The plan was on `main` before the count, first written in `3afb1624`, then in `dev/drafts/system-services/plan.md`. Its scripts and patches now lie in `E350-set/`, as they were; where they name a path, it is the old one.
 
 Written on 2026-12-26, before its counted run. Row 108 of `dev/IMPROVEMENTS.md`, before everything else, because the fault is in the released version. Meant for the version after 0.2.138, together with row 107.
 
@@ -30,7 +32,7 @@ r: `c6e526a1885e606dae9f3c42fc123d78074efbd1`, the join of 0.2.139 on 2026-12-26
 - **named**, three times each: the plain commands, 5 on the Mac and 2 on Linux.
 - **ordinary**: about 40 daily commands (git, python, node, npm, ruby, perl, make, cc, java, sqlite and others; on the Mac also swift, xcrun, plutil, textutil, sips). A command that does not work on the machine by itself is named and left out. About 25 tools of the Mac and 10 of Linux that may lean on a service (codesign, xcodebuild, say, journalctl ...) are tried once with both and told, without a condition.
 - **moving**, Linux only: 40 trials while four other programs open and close sockets all the time, because a socket that is gone keeps `bwrap` from starting.
-- The probe of [experiment 236](../../../evals/analysis/experiments/200-299/E236-skills-are-tried.md): 20 broken and 20 good skills per seed.
+- The probe of [experiment 236](../200-299/E236-skills-are-tried.md): 20 broken and 20 good skills per seed.
 
 ## Trials
 

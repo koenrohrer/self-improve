@@ -1,4 +1,6 @@
-# Experiment 354: a `CLAUDE.md` with only front matter (what is left of row 103)
+# Experiment 354: A `CLAUDE.md` with only front matter counts as none
+
+**Released in 0.2.139.** The plan was on `main` before the count, first written in `15442f90`, then in `dev/drafts/front-matter/plan.md`. Its scripts and patches now lie in `E354-set/`, as they were; where they name a path, it is the old one.
 
 Claude Code passes over a `CLAUDE.md` that holds nothing but front matter, and loads the team's `AGENTS.md`. The plugin takes that file for one with text. So the first repo note makes a `CLAUDE.local.md` without the line `@AGENTS.md`, and the `AGENTS.md` is no longer loaded, in the main
 folder too. Nothing says so. That is so in 0.2.138 and in the join after it.

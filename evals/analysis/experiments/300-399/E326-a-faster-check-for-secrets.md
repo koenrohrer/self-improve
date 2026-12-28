@@ -1,6 +1,8 @@
-# Experiment 326: the third and last attempt at a faster check for secrets
+# Experiment 326: The check for secrets is faster on long text full of quotes, third and last attempt
 
-This is the third attempt at what 308 (`plan.md`) and 322 (`second.md`) tried. Both failed at condition 4: 308 by a fault of its test on the Mac, 322 because a trial of a new skill that was given up on
+**Released in 0.2.139.** The plan was on `main` before the count, first written in `9a1bca96`, then in `dev/drafts/slow-checks/third.md`. Its scripts and the patch are still in `dev/drafts/slow-checks/`, beside the two attempts before it.
+
+This is the third attempt at what 308 (`dev/drafts/slow-checks/plan.md`) and 322 (`dev/drafts/slow-checks/second.md`) tried. Both failed at condition 4: 308 by a fault of its test on the Mac, 322 because a trial of a new skill that was given up on
 Windows left its throwaway folder. Those results stand. All of it is run again, and only this run is judged. **If this one fails too, the speed-up is dropped.**
 
 - **The change:** `third.patch`, against 10c27c38, the join of 0.2.138 (its plugin is that of af2d719b). It changes one file, `plugin/hooks/secret-guard.sh`: long text full of backslashes is put together in
