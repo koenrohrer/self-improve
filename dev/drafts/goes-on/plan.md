@@ -65,6 +65,24 @@ It passes when all of these hold on every system and with every seed. `probe.py`
 
 If one fails, 373 is not released, and rows 133 and 134 stay named limits. It is judged once. A job that GitHub ends for a reason of its own is run again with the same seed.
 
+## Result
+
+**Passed on 2026-12-28**, judged once, with this plan on `main` (`e63020f9`). Commit `30794e0d` on `koen/project-thread-siaqap`: BASE `137c48fd` plus the two patches, which the first job of the run confirmed. No job was run twice, neither excuse of condition 9 was used, no limit was changed, no session with a model. It is **not released**; it goes into the version after 0.2.140.
+
+[The probe, run 52376705558](https://github.com/koenrohrer/self-improve/actions/runs/52376705558): conditions 1 to 8 held in all six jobs.
+
+| Seeds 37301 and 37302 | A save, v to b | An undo, v to b | A Codex session, v to b |
+|---|---|---|---|
+| Windows (Git Bash) | 0.99 and 1.00 | 0.97 and 0.97 | 1.00 and 1.00 |
+| macOS (bash 3.2) | 1.00 and 1.01 | 1.00 and 0.97 | 1.02 and 1.01 |
+| Linux | 1.00 and 1.00 | 1.00 and 1.00 | 1.02 and 1.01 |
+
+Each job had 24 rounds. With each seed, on every system, b joined two folders wrongly in 23 of 24 and was wrong in all 24 when a removed note came back, when a first line was saved again, in the copy and for Codex. It left a line behind at every undo of a save whose note went on, 15 and 14 times. v did all of them as the conditions ask.
+
+Condition 9: [every script check, run 52376705463](https://github.com/koenrohrer/self-improve/actions/runs/52376705463), on the same commit: 67 of 68 jobs passed. The one that failed is `docs`, by the number of checks in the changelog only (it says 1640, 1650 ran), as the condition allows.
+
+**Still to do when it is joined:** `variant.patch`, `checks.patch` and `limits.patch`, and with 371 what stands under "Fit with 371". Then `secret-checks.patch`, on top of `checks.patch`: three more checks, which the second reader asked for and which were not part of the count. A made-up secret in the second line of a note does not reach Codex, alone or named in the first line, and keeps the note out of `old-notes copy`. They pass with this change on Linux, and fail in a copy whose step with the secret guard is taken out. They have not run on Windows or macOS.
+
 ## Not tested, and what stays open
 
 - **Windows without Git Bash:** the PowerShell scripts are not changed. There all of it stays as it is.
