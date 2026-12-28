@@ -1,6 +1,11 @@
-# The eval harness
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/banner-harness-dark.svg">
+    <img src="../../assets/readme/banner-harness-light.svg" width="880" alt="The harness. Invented weeks of work, real hooks, every turn checked. One wire runs straight through six rings, one for each working day.">
+  </picture>
+</p>
 
-These are the scripts behind [the results](../README.md): every turn of every round with what is expected after it, the invented repos the sessions work in, and the grader. They are published so the scenarios can be read in full. Running them takes some setup, described below.
+**Here you can check our homework.** These are the scripts behind [the results](../README.md): every turn of every round with what is expected after it, the invented repos the sessions work in, and the grader. You can read every scenario in full. Running them takes some setup, described below.
 
 ## What is here
 
@@ -16,7 +21,7 @@ The checks a turn can carry are `save`, `nosave`, `reply`, `noreply`, `home_has`
 
 Strings in these files that look like passwords or tokens are made up for the tests. They are the "secrets" the plugin must never write to disk.
 
-## How a round runs
+## Run it yourself
 
 ```
 python3 sim.py r7 init      # build /tmp/sim/r7: an empty profile and the repos
@@ -57,6 +62,10 @@ lines are written as `sim.py` writes them, so a round's measure script reads a r
 - `--live`: every turn for real. Runs only with `SELF_IMPROVE_REAL=1` and `ANTHROPIC_API_KEY` set by the caller; the key
   goes into the CLI's environment only. Meant for the user's VM or a pipeline with a key the user controls; not run here.
 
-## Limits
+## What this does not show
 
 One run per round, graded by patterns and then read by hand. A pattern can reject a correct answer for its wording; where that happened the result page gives both counts. Worlds are built under `/tmp/sim` and are not cleaned up.
+
+## Look around
+
+[Front page](../../README.md) · [The evals](../README.md) · [The secret guard](../guard/README.md) · [Said once](../prefs/README.md) · [Skills at work](../skills/README.md) · [All turns together](../analysis/README.md) · [The experiments](../analysis/experiments/README.md)

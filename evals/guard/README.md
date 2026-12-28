@@ -1,4 +1,16 @@
-# The secret guard on a public dataset
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/banner-guard-dark.svg">
+    <img src="../../assets/readme/banner-guard-light.svg" width="880" alt="The secret guard. Tried on 25,114 lines of other people's code. A red wire is stopped in front of a ring; the note beside it goes through.">
+  </picture>
+</p>
+
+**The guard catches about half of the credentials in other people's code. So it is the second line of defence, not the first.** The first is the rule that Claude does not save secret values at all.
+
+| On lines the guard was not tuned on | 0.2.136 |
+|---|---|
+| Credentials refused | 2,628 of 5,398 |
+| Harmless lines refused | 608 of 19,716 |
 
 The secret guard is the script that refuses to write key-shaped text into notes, skills and logs. Until 0.2.43
 it had only been tested on cases we wrote ourselves. This folder scores it on [CredData](https://github.com/Samsung/CredData),
@@ -6,7 +18,7 @@ a public set from Samsung (Apache 2.0): files from 337 public GitHub repositorie
 line that might hold a credential and labelled it as one or not. The values are scrambled by the dataset's own
 script but keep their shape.
 
-## Method
+## How it was tested
 
 Each labelled line is shown to the guard the way a note would be, as the text of a write to a notes file. Two numbers
 come out:
@@ -143,3 +155,7 @@ python3 -I evals/guard/explain.py <path to CredData> --old 3eb079b --new 49959ff
 ```
 
 The dataset is not part of this repository.
+
+## Look around
+
+[Front page](../../README.md) · [The evals](../README.md) · [Said once](../prefs/README.md) · [Skills at work](../skills/README.md) · [The harness](../harness/README.md) · [All turns together](../analysis/README.md) · [The experiments](../analysis/experiments/README.md)
