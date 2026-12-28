@@ -40,3 +40,12 @@ If 1 fails, one other way to install is tried, in the same approval: `/plugin in
 ## What it cannot show
 
 A terminal window, a Mac or Windows, a return days later, messages that a real person wrote, any number of sessions, and a real Copilot chat. A cloud session brings its own instructions from claude.ai, which a user in a terminal does not have.
+
+## What happened, 2026-12-28: no session ran
+
+The environment was made. No session started and no message was sent, so nothing above is answered.
+
+- `claude --cloud` on the owner's Mac (2.1.300), from a shell without a terminal window: "Error: --cloud requires an interactive terminal."
+- A scheduled task that opens a new session: auto mode refused it twice, then the owner allowed it on a decision card. The task was made, and the answer said that a run of it starts a thread in this project, with the project's own settings, and does not use the environment named. That is not a user with the plugin installed, so the task was deleted without a run.
+
+So from this project no cloud session with the test environment can be started without the owner by the two ways tried. A start by hand at claude.ai/code is still open, and untested.
