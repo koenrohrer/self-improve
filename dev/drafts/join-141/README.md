@@ -5,7 +5,11 @@ Begun on 2026-12-28 on `koen/project-thread-gzlx75`, on the released 0.2.140 (`1
 | Part | What | Files under `plugin/` | State |
 |---|---|---|---|
 | none (rows 130 and 131) | a note cannot take the name `self-improve-index`, where it was lost; the secret guard in bash stays fast on commands with many slashes or much text in front of the folder's name | `hooks/lib/note.sh`, `hooks/win/si.ps1`; `hooks/secret-guard.sh` | repairs without an experiment of their own, up to `8f1b6a4f`, joined as one merge, `14e48d16`: `git revert -m 1` on it takes both out |
+| none (row 136) | "Your Agent" instead of "Claude" on the notes page, in the description, the front page, the guides and their pictures; approved by the owner on 2026-12-28 | the notes page's template and `notes-page.ps1`, both `plugin.json` | text and pictures only, no experiment, up to `6822b0ab`, joined as `c96dfb42`. `dev/build.py` strips more blanks now: a change of `dev/notes-page.src.html` is rebuilt with that one; 175 bytes are left |
+| none (row 136), stands alone | the welcome after an install, and the refusal for a team's `CLAUDE.local.md` | `hooks/si.sh`, `hooks/lib/page-edit.sh` | `de7e795a`, **waits for a test with a real model**. `git revert de7e795a` takes out these two lines and nothing else (tried) |
 
 **Checked on 2026-12-28 at `70db19a6`:** GitHub's full run, 67 of 68 (run 52368414249): only `docs`, over the number of checks in the changelog (says 1640, ran 1642). `dev/drafts/slashes-131/compare.py` against the released 0.2.140, seeds 14101 and 14102, on Linux: 0 of 80,000 answers differ. With the released plugin exactly the five new checks fail that Linux can run (two for row 131, by their time; three for row 130).
 
-**To come, each only when the coordinator says so:** the "Your Agent" wording from `koen/project-thread-b8l1nt`, after the owner's yes; 371 and 373, if their counts pass.
+**To come, each only when the coordinator says so:** 371 and 373, if their counts pass. 373 changes `hooks/si.sh` and adds `whole.sh`.
+
+The changelog text for row 136 is in `dev/drafts/your-agent/texts.md`.
