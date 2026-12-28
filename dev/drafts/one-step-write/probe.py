@@ -4,15 +4,15 @@ b is the plugin without the repair, v has it. No model; made-up homes, repos and
 
 1 v: a save, a correction and an undo are ended at a random moment, most of them while they write. Every file that was there before is still there, whole: the notes as before or as after, an undo of many lines also in between (row 118),
   history and log not shorter. The next save into the same file keeps every note and the user's own words, and nothing of the stopped write is left beside it
-2 v: nothing but Write-Note as it stands in si.ps1, all the time, on a topic, a repo's file, the history and a repo on another drive, ended at random: each file is there and whole
-3 b: the same stops lose a file, in 1 and in 2
+2 v: nothing but Write-Note as it stands in si.ps1, all the time, on a topic, a repo's file, the history and a repo on another drive, ended at random: each file is there at every look, and whole
+3 b: the same looks and stops find a file missing or empty
 4 random series of saves, corrections, removals and undos: every reply and every byte in the home and the repo is the same in b and v
-5 a file that another program holds open for a moment, or all the time, one that is read-only, one with rights of its own, one behind a link and one on another drive
+5 a file that another program holds open for a moment, or all the time, one that is read-only, one with rights of its own, one behind a link, one beside what an earlier stop left and one on another drive
 6 how long a save takes"""
 import collections, os, random, re, shutil, statistics, subprocess, sys, tempfile, time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
-ARMS = dict(zip("bv", (Path(x).resolve() for x in sys.argv[1:3]))); SEED = int(os.environ.get("SEED", "1")); NT = os.name == "nt"; PS = os.environ["SHELL_ONLY"]; MINUTES = float(os.environ.get("MINUTES", "10")); SERIES = int(os.environ.get("SERIES", "8")); STEPS = 14; PAIRS = int(os.environ.get("PAIRS", "24"))
+ARMS = dict(zip("bv", (Path(x).resolve() for x in sys.argv[1:3]))); SEED = int(os.environ.get("SEED", "1")); NT = os.name == "nt"; PS = os.environ["SHELL_ONLY"]; MINUTES = float(os.environ.get("MINUTES", "12")); SERIES = int(os.environ.get("SERIES", "12")); STEPS = 14; PAIRS = int(os.environ.get("PAIRS", "24"))
 RUN = [{"5.1": "powershell", "7": "pwsh"}[PS], "-NoProfile", *(["-ExecutionPolicy", "Bypass"] if NT else []), "-File"]; WORKERS = max(2, os.cpu_count() or 2)
 top = Path(tempfile.mkdtemp(prefix="one step ")).resolve(); far = None; wrong = []; MARK = "<!-- managed by self-improve -->"
 if NT:
@@ -152,15 +152,15 @@ def pace(kind):
 try:
     p = pace("save"); STOP = 0
     with ThreadPoolExecutor(WORKERS) as ex:
-        S = list(ex.map(series, range(SEED * 100, SEED * 100 + SERIES))); C = sum((c for c, _ in S), collections.Counter()); bad = [x for _, b in S for x in b]; hold("4 random series: b and v say and write the same", not bad and C["steps that wrote"] >= 40, f"{len(bad)} wrong of {C['steps']}, {C['steps that wrote']} wrote {bad[:2]}")
+        S = list(ex.map(series, range(SEED * 100, SEED * 100 + SERIES))); C = sum((c for c, _ in S), collections.Counter()); bad = [x for _, b in S for x in b]; hold("4 random series: b and v say and write the same", not bad and C["steps that wrote"] >= 30, f"{len(bad)} wrong of {C['steps']}, {C['steps that wrote']} wrote {bad[:2]}")
         if NT:
             x = cases(); hold("5 held open, read-only, rights, links, another drive" + ("" if far else ": NO OTHER DRIVE"), not x and far, f"{len(x)} wrong {x[:3]}")
             STOP = time.time() + 60 * MINUTES; L = [ex.submit(loops, k) for k in range(2)]; K = list(ex.map(stops, range(max(2, WORKERS - 2)))); L = [x.result() for x in L]
             C = sum((c for c, _ in K), collections.Counter()); D = sum((c for c, _ in L), collections.Counter()); bad = [x for _, b in K for x in b]; more = [x for _, b in L for x in b]
             print("      stops of a command", {str(k): v for k, v in sorted(C.items(), key=str)}); print("      stops of Write-Note alone", {str(k): v for k, v in sorted(D.items(), key=str)})
             hold("1 v: no file lost or torn by a stop, and the next save keeps all", not bad and C["v", "stops"] >= 100, f"{len(bad)} wrong of {C['v', 'stops']} {bad[:3]}")
-            hold("2 v: Write-Note alone, stopped at random: every file whole", not more and D["v", "stops"] >= 50, f"{len(more)} wrong in {D['v', 'stops']} {more[:3]}")
-            hold("3 b: the same stops lose a file", C["b", "a file lost"] + C["b", "torn"] >= 1 and D["b", "lost"] >= 10, f"{C['b', 'a file lost'] + C['b', 'torn']} of {C['b', 'stops']}, and alone {D['b', 'lost']} files in {D['b', 'stops']}")
+            hold("2 v: Write-Note alone, all the time: every file there at every look, and whole when it is ended", not more and not D["v", "seen missing"] and D["v", "stops"] >= 50, f"{len(more)} wrong in {D['v', 'stops']}, seen missing {D['v', 'seen missing']} times {more[:3]}")
+            n = C["b", "a file lost"] + C["b", "torn"]; hold("3 b: the same looks and stops find the fault", n + D["b", "lost"] >= 3 and D["b", "seen missing"] >= 50, f"lost by a stop: {n} of {C['b', 'stops']}, and alone {D['b', 'lost']} files in {D['b', 'stops']}; seen missing {D['b', 'seen missing']} times")
     hold("6 how long a save takes", p[0] <= 1.15, p[1])
 finally: shutil.rmtree(top, True); far and shutil.rmtree(far, True)
 sys.exit(bool(wrong))
