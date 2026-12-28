@@ -122,6 +122,8 @@ o = b.save("t", "2,4-5, 4"); ok("single numbers and a range, each once", "Chosen
 ok("the note says which file it came from, and so does the log", "found by Claude, check: `.cursorrules`)" in b.notes("rules/t.md") and "(from .cursorrules)" in b.notes("self-improve/log.md"), b.notes("rules/t.md") + b.notes("self-improve/log.md"))
 o = b.save("t", "all"); n = b.notes("rules/t.md"); ok("all: what is saved already is left out", "Chosen: 3. Saved: 3." in o and "Already" not in o and n.count("\n- ") == 6, o + n)
 ok("a file name with brackets does not break the note", "- Six (2026-12, found by Claude, check: `.cursor/rules/?a? b.mdc`)" in n, n)
+ok("lines from two files: the reply names both undos", "this import is 2 changes, one for each file." in o and "one after the other: undo 3, undo 2. A single undo takes back one file only.\n" in o, o)
+d = Box({".cursorrules": "- One\n- Two\n"}); d.list(); x = d.save("t", "all"); ok("lines from one file: nothing is said of undo", "Saved: 2." in x and "undo" not in x and "@" not in x, x)
 o = b.run("undo"); ok("undo takes back one file's lines", re.findall(r"^- (\w+) ", b.notes("rules/t.md"), re.M) == ["One", "Three", "Four", "Six"], o)
 b.put(b.proj / ".cursorrules", "- New\n- One\n"); o = b.save("t", "1"); ok("a file that changed since the list: nothing is saved", "the files changed" in o and "New" not in b.notes("rules/t.md"), o)
 

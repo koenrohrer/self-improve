@@ -389,7 +389,7 @@ mode_note() {
   done
   write_file "$f" "$FORM" || { echo "Not saved: $shown could not be written."; note_unlock; return 1; }
   n=0; for line in "${W[@]}"; do is_fact "$line" && n=$((n + 1)); done
-  [ "${#HNEW[@]}" -gt 0 ] && { cur=("${W[@]}"); hist_save; W=("${cur[@]}"); }
+  [ "${#HNEW[@]}" -gt 0 ] && { cur=("${W[@]}"); hist_save; W=("${cur[@]}"); [ -z "${IMP_N+x}" ] || echo "@$HMAX"; }      # mode_import reads the number and takes the line out
   layer_notes; MOVED_OUT=("${moved[@]}" "${MOVED_OUT[@]}")
   [ "${#ops[@]}" -gt 0 ] && track_write "$dir" "${ops[@]}"
   note_unlock
