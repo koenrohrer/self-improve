@@ -1189,6 +1189,7 @@ ok("parts: every function is in one of them only", len(body) == sum(len(re.finda
 def uses(t): return {f for f in body if re.search(r"(^|[;&|({!]|\bthen|\bdo|\belse|\bif|\bwhile|\buntil)[ \t]*" + f + r"(?=[\s;)&|]|$)", t, re.M)}
 listed = {c: set(m[2].split()) for m in re.finditer(r"^  (\S+)\)\s+load (.*?) ;;", src["si"], re.M) for c in m[1].split("|")}; starts = {m[1]: m[2] for m in re.finditer(r"^  (\S+)\)\s+(?:shift; )?(mode_\w+|self_test|speed_test)\b", src["si"], re.M)}
 ALWAYS = {"si", "config-dir"}; ok("parts: si.sh reads config-dir itself, whenever CLAUDE_CONFIG_DIR is set", re.search(r'^\[ -z "\$\{CLAUDE_CONFIG_DIR:-\}" \] \|\| \. "\$LIB/config-dir\.sh"$', src["si"], re.M))
+ok("parts: whoever loads the notes loads what a whole note is, own-edit too, which is not looked at below", all("whole" in m for m in re.findall(r"\bload ([^;&\n]*\bnote\b[^;&\n]*)", bare["si"])) and "note" in listed["own-edit"])
 for c, f in starts.items():
     seen_, todo = set(), [f]
     while todo:
@@ -1373,6 +1374,21 @@ ok("own words: removing the last note leaves them, and the reply does not say th
 note(kw, "portkey", "Two"); rc, out, err = kw.run("undo"); ok("own words: undo of the only note leaves them too", "typed by hand" in (kw.read("rules/portkey.md") or "") and "Two" not in kw.read("rules/portkey.md"), out)
 kw.write("self-improve/notes/portkey.md", "<!-- managed by self-improve -->\n# Portkey\n- Three (2026-12, told by user)\n- typed there\n"); note(kw, "other", "Four"); got = kw.read("rules/portkey.md") or ""
 ok("own words: a topic in both folders becomes one file with all of them", all(got.count(x) == 1 for x in ("Three", "typed there", "typed by hand", "A paragraph of mine")) and kw.read("self-improve/notes/portkey.md") is None, got)
+# a note that goes on in indented lines, in the places that are not the notes page (experiment 373)
+def goes_on(there, loaded=None, topic="gw"):
+    b = Box(); hd = "<!-- managed by self-improve -->\n# Gw\n"; b.write("self-improve/settings.md", "mode: auto\ncodex_notes: on\n"); b.write(f"rules/{topic}.md", hd + there); loaded is None or b.write(f"self-improve/notes/{topic}.md", hd + loaded)
+    return b, lambda: (b.read(f"rules/{topic}.md") or "").removeprefix(hd)
+SRC = " (2026-11, told by user)\n"; GW, FRI, NIGHT = "- Deploys go through the gateway" + SRC, "  except on Fridays\n", "- Backups run at night" + SRC
+b, got = goes_on(GW + FRI, NIGHT + FRI); note(b, "other", "x"); ok("goes on: joining two folders, two notes that end in the same words both keep them", got() == GW + FRI + NIGHT + FRI, got())
+b, got = goes_on(GW + NIGHT, GW + FRI); note(b, "other", "x"); ok("goes on: joining two folders, a second line stays behind its own note", got() == GW + NIGHT + GW + FRI, got())
+b, got = goes_on(GW + FRI + "- mine\n  - a\n", "- mine\n  - a\n" + GW + FRI + "- yours\n  - a\n\n  far off\n"); note(b, "other", "x"); ok("goes on: joining two folders, what both have stays once, and the user's own lists stay whole", got() == GW + FRI + "- mine\n  - a\n- yours\n  - a\n\n  far off\n", got())
+b, got = goes_on(NIGHT); note(b, "gw", "Deploys go through the gateway"); was = got() + FRI; b.write("rules/gw.md", b.read("rules/gw.md") + FRI); rc, out, err = b.run("undo")
+ok("goes on: undo of a save leaves a note alone that goes on since, and says so", out.startswith("Not undone:") and got() == was, out + got())
+b, got = goes_on(NIGHT + GW); note(b, "gw", "", "--remove", "gateway"); b.write("rules/gw.md", b.read("rules/gw.md") + FRI); rc, out, err = b.run("undo"); ok("goes on: a note that comes back does not come between another and its second line", got() == NIGHT + FRI + GW, out + got())
+b, got = goes_on(GW + FRI + NIGHT); rc, out, err = note(b, "gw", "Deploys go through the gateway"); ok("goes on: saving its first line alone shows all of it, says that it goes on and changes nothing", "gateway except on Fridays ->" in out and "goes on after the words you gave" in out and got() == GW + FRI + NIGHT, out)
+rc, out, err = note(b, "gw", "Backups run at night"); ok("goes on: nothing is said of it for a note of one line", out.startswith("Already saved") and "goes on" not in out, out)
+rc, out, err = note(b, "gw", "Deploys go through the gateway", "--replace", "at night"); ok("goes on: a change into its first line alone shows all of the one that stays", "this one stays: Deploys go through the gateway except on Fridays)" in out and got() == GW + FRI, out)
+b, got = goes_on(GW + FRI + NIGHT); rc, out, err = b.run("agent-start", "codex", stdin=json.dumps({"source": "startup"})); ok("goes on: another app gets all of it", "Deploys go through the gateway except on Fridays (2026-11" in out and "Backups run at night (2026-11" in out and err == "", out + err)
 if not NT:      # a notes file that is a link into the user's own dotfiles
     kw = Box(); real = kw.root / "dotfiles/portkey.md"; real.parent.mkdir(); real.write_text("<!-- managed by self-improve -->\n# Portkey\n- One (2026-12, told by user)\n"); lk = kw.c / "rules/portkey.md"; lk.parent.mkdir(parents=True); lk.symlink_to("../../../dotfiles/portkey.md")
     note(kw, "portkey", "Two"); ok("link: a save goes into the file the link leads to, and the link stays", lk.is_symlink() and "Two" in real.read_text(), real.read_text())
