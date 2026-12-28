@@ -149,7 +149,7 @@ def index():
   </picture>
 </p>
 
-**About two in three of these changed nothing, and they are all here.** A change goes into the plugin only when a plan, written down before the run, says that the result calls for it.
+**More than half of these changed nothing, and they are all here.** A change goes into the plugin only when a plan, written down before the run, says that the result calls for it.
 
 Each record holds the plan, which was committed before the experiment ran, and the result below it. They lie in folders by hundred.
 The files beside a record are the change that was tested (`E<number>-variant.patch`) and the script that counted (`E<number>-probe.py` or another name). They are kept as they ran. Experiments 1 to 248 were moved into these folders later, so a script among them that looks for the repo from its own place needs the commit it ran on.

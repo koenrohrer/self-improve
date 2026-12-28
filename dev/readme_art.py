@@ -187,8 +187,8 @@ def s_evals(t, cy):                                     # the scripted weeks: th
     return threaded(t, xs, [weave(t, cy, xs, {i for i, w in enumerate(weeks) if all(r["s"] == "pass" for r in w["results"].values())}, 5, 40)])
 
 
-def s_experiments(t, cy):                               # many tries, one in three goes through
-    xs = [40 + 40 * i for i in range(24)]; return threaded(t, xs, [weave(t, cy, xs, {i for i in range(24) if i % 3 == 1}, 3.5, 24, 7)], 6, 15, 4.5)
+def s_experiments(t, cy):                               # many tries, three in seven go through
+    xs = [40 + 40 * i for i in range(24)]; return threaded(t, xs, [weave(t, cy, xs, {i for i in range(24) if i % 7 in (1, 3, 6)}, 3.5, 24, 7)], 6, 15, 4.5)
 
 
 def s_analysis(t, cy):                                  # many turns, read as one

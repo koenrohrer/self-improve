@@ -5,7 +5,7 @@
   </picture>
 </p>
 
-**About two in three of these changed nothing, and they are all here.** A change goes into the plugin only when a plan, written down before the run, says that the result calls for it.
+**More than half of these changed nothing, and they are all here.** A change goes into the plugin only when a plan, written down before the run, says that the result calls for it.
 
 Each record holds the plan, which was committed before the experiment ran, and the result below it. They lie in folders by hundred.
 The files beside a record are the change that was tested (`E<number>-variant.patch`) and the script that counted (`E<number>-probe.py` or another name). They are kept as they ran. Experiments 1 to 248 were moved into these folders later, so a script among them that looks for the repo from its own place needs the commit it ran on.
@@ -17,11 +17,23 @@ This list is built by `evals/experiments_page.py`.
 
 | | What was asked | Released |
 |---|---|---|
+| [358](300-399/E358-edits-from-the-page-only-from-the-user.md) | Edits from the notes page count only when the user sent them | 0.2.139 |
+| [356](300-399/E356-the-stop-hook-gives-its-lock-back.md) | The Stop hook gives its lock back when it is ended | 0.2.139 |
+| [355](300-399/E355-the-reply-names-the-lost-agents-md.md) | The reply says which `AGENTS.md` a repo note keeps out | 0.2.139 |
+| [354](300-399/E354-a-claude-md-with-only-front-matter.md) | A `CLAUDE.md` with only front matter counts as none | 0.2.139 |
+| [350](300-399/E350-a-trial-reaches-no-other-program.md) | The trial of a new skill reaches no other program of the system | 0.2.139 |
+| [349](300-399/E349-a-password-in-round-brackets-with-words-beside-it.md) | A password in round brackets with a blank, a quote or a word beside it | 0.2.139 |
+| [345](300-399/E345-the-folder-claude-config-dir-names-again.md) | The plugin works in the folder that CLAUDE_CONFIG_DIR names, second attempt | 0.2.139 |
+| [344](300-399/E344-repo-notes-from-a-worktree-again.md) | Repo notes from a worktree, and an empty `CLAUDE.md`, second attempt | 0.2.139 |
+| [341](300-399/E341-the-nearest-notes-on-the-page.md) | The notes page shows the nearest notes when none has every word | 0.2.139 |
 | [340](300-399/E340-finding-a-note-on-the-page-again.md) | The search on the notes page, second attempt | 0.2.138 |
+| [332](300-399/E332-repo-notes-from-a-worktree.md) | Repo notes from a worktree, and an empty `CLAUDE.md` | no |
 | [331](300-399/E331-a-line-replaced-right-after-a-save.md) | A line replaced right after a save really goes | 0.2.138 |
 | [330](300-399/E330-finding-a-note-on-the-page.md) | Does somebody who looks for a note find it on the notes page, and change or remove it? | no |
+| [329](300-399/E329-the-folder-claude-config-dir-names.md) | The plugin works in the folder that CLAUDE_CONFIG_DIR names | no |
 | [328](300-399/E328-notes-lost-without-a-word.md) | Notes that were lost or changed without a word | 0.2.138 |
 | [327](300-399/E327-no-wait-of-five-minutes-on-windows.md) | A program that is stopped on Windows is no longer waited for five minutes | 0.2.138 |
+| [326](300-399/E326-a-faster-check-for-secrets.md) | The check for secrets is faster on long text full of quotes, third and last attempt | 0.2.139 |
 | [323](300-399/E323-a-trial-does-not-reach-the-real-project.md) | The trial of a new skill does not reach the real project | 0.2.138 |
 | [319](300-399/E319-two-gaps-in-the-secret-guard.md) | Two gaps in the secret guard, and the other bugs that the audit found in the plugin | 0.2.138 |
 | [317](300-399/E317-a-repeat-becomes-a-skill-again.md) | Does a repeated request become a skill again, with the repair of the trial? | 0.2.138 |

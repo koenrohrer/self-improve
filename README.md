@@ -21,7 +21,7 @@ In scripted tests it saved **60 of 60** plainly stated facts, and none of 62 one
 2. Say "remember that" and one thing Claude should always know. It is saved at once.
 3. Work as usual. A `Proposed:` line waits for your yes or no. Tired of saying yes? Say "save automatically".
 
-For new versions, turn on auto-update: `/plugin`, Marketplaces, `koenrohrer`. Trouble? `/self-improve:doctor`. [Updating, uninstalling, problems](docs/reference.md#installing-updating-uninstalling)
+For new versions, turn on auto-update: `/plugin`, Marketplaces, `koenrohrer`. Trouble? `/self-improve:doctor`. [Updating, turning it off, uninstalling](docs/reference.md#installing-updating-uninstalling)
 
 ## Three ways it learns
 
@@ -100,7 +100,7 @@ When a repo contradicts what you said, Claude shows you both and asks.
 
 [All known limits](docs/limits.md)
 
-319 controlled experiments, more than 16,800 turns; about two in three changed nothing. [Every result](evals/README.md)
+331 controlled experiments, more than 16,800 turns; more than half changed nothing. [Every result](evals/README.md)
 
 ## Look around
 

@@ -44,10 +44,20 @@ class Box:
     def left(self): return [x.name for x in self.tmp.iterdir()]
 W = ("--with", "version=1.2.0"); RUN = ["git log --oneline v1.0.0..HEAD", "bin/build 1.1.0", "git add -A && git commit -m \"release 1.1.0\"", "git tag v1.1.0", "make check 2>&1 | tail -5", "git push origin main"]
 GOOD = ["Before anything is changed: `git status --short` shows what is there.", "Build it: `bin/build <version>`", "Commit: `git add -A && git commit -m \"release <version>\"`", "Tag it: `git tag v<version>`", "Check: `make check` says ok"]
+# -- a bwrap that does not start every time: a socket went away meanwhile
+if not NT and sys.platform != "darwin" and not REAL_BWRAP:
+    d = Path(STAND_IN.name); real = (d / "bwrap").read_bytes()
+    def shaky(times, only=""):      # it fails so many times, and then starts
+        (d / "n").write_text(str(times)); (d / "bwrap").write_bytes(real.replace(b"#!/bin/sh\n", f'#!/bin/sh\nn=$(cat "{d}/n"); case "$*" in *{only}*) [ "$n" -le 0 ] || {{ echo $((n - 1)) > "{d}/n"; echo "bwrap: Can\'t create file at /tmp/x/s: No such file or directory" >&2; exit 1; }} ;; esac\n'.encode()))
+    shaky(3); b = Box().ran(*RUN).draft(GOOD); o = b.run(*W); ok("it is started again, and the skill is tried and kept", o.startswith("Saved:") and "Not tried" not in o, o + b.err)
+    shaky(3, "step.sh"); b = Box().ran(*RUN).draft(GOOD); o = b.run(*W); ok("so is a step, and it runs once", o.startswith("Saved:") and "Not tried" not in o, o + b.err)
+    shaky(999, "step.sh"); b = Box().ran(*RUN).draft(GOOD); o = b.run(*W); ok("a step that never started is no broken one", o.startswith("Saved:") and "the sandbox did not start" in o and not b.left(), o + b.err)
+    shaky(999); b = Box().ran(*RUN).draft(GOOD); o = b.run(*W); ok("one that never starts is no sandbox", o.startswith("Saved:") and "none of its steps" in o, o + b.err); (d / "bwrap").write_bytes(real)
+b = Box().ran('rm -rf "$TMPDIR"; echo x >> n.txt; test $(wc -l < n.txt) = 1').draft(['Run `rm -rf "$TMPDIR"; echo x >> n.txt; test $(wc -l < n.txt) = 1`'], inputs="none"); o = b.run(); ok("a step that empties its temp folder is run once", o.startswith("Saved:"), o + b.err)
 # -- a good skill
 b = Box().ran(*RUN).draft(GOOD); was = b.state(); o = b.run(*W)
 ok("a good skill is tried and kept", o.startswith("Saved: new skill release") and "Not tried" not in o and b.kept() and not (b.c / "self-improve/drafts/release").exists(), o + b.err)
-ok("nothing changed in the real project, no copy is left, and the log has it", b.state() == was and not b.left() and "new skill release" in (b.c / "self-improve/log.md").read_text(), b.state() + str(b.left()))
+ok("nothing changed in the real project, no copy is left, and the log has it", b.state() == was and not b.left() and "new skill release: tried in a copy, 0 commands not tried" in (b.c / "self-improve/log.md").read_text(), b.state() + str(b.left()))
 b = Box().ran(*RUN).draft(GOOD); o = b.run(); ok("it asks for the inputs' values", o.startswith("Give a value for each input") and '--with "version=...' in o and not b.kept(), o)
 b = Box(worktree=True).ran(*RUN).draft(GOOD); was = b.state(); o = b.run(*W); ok("from a worktree the tag and the commit stay in the copy", o.startswith("Saved:") and b.state() == was and "v1.2.0" not in was, o + b.err + b.state())
 # -- broken ones
@@ -200,7 +210,7 @@ kept_away("nor through a link to a folder of it", lambda b: link(b.far / "l", b.
 kept_away("nor through a link to a folder that holds the home folder", lambda b: link(b.far / "l", b.root))
 if (Box().home / ".CLAUDE").exists(): kept_away("nor with other capitals", lambda b: b.home / ".CLAUDE/Plugins")
 kept_away("nor the folder ~/.claude really lies in, where it is a link", lambda b: ((b.root / "dots").mkdir(), b.c.rename(b.root / "dots/claude"), link(b.c, b.root / "dots/claude"), b.root / "dots")[-1])
-kept_away("nor in the folder CLAUDE_CONFIG_DIR names", lambda b: ((b.root / "conf/x").mkdir(parents=True), b.root / "conf/x")[-1], env={"CLAUDE_CONFIG_DIR": "conf"})
+kept_away("nor in the folder CLAUDE_CONFIG_DIR names", lambda b: ((b.root / "conf/x").mkdir(parents=True), shutil.copytree(b.c / "self-improve", b.root / "conf/self-improve"), b.root / "conf/x")[-1], env={"CLAUDE_CONFIG_DIR": "conf"})
 kept_away("nor in a worktree whose git folder is ~/.claude/.git", lambda b: (git(b.c, "init", "-q"), git(b.c, "add", "private.md"), git(b.c, "commit", "-qm", "x"), git(b.c, "worktree", "add", "-q", str(b.root / "tree")), b.root / "tree")[-1])
 kept_away("a project in the home folder is copied as before", lambda b: Path(shutil.copytree(b.proj, b.home / "work")), away=False)
 kept_away("so is one with a link of its own to ~/.claude", lambda b: (link(b.proj / ".claude", b.c), b.proj)[-1], away=False)
@@ -218,6 +228,8 @@ ok("a command behind VAR=value in a step's text is found whole", inner('SC=(); t
 # a name that ends in .exe, .cmd or .bat, as Windows has it, is the bare name wherever a list of names is asked
 OUT = 'TRY_DIR=/none; TRY_CWD="$PWD"; BOX=(); for x in "$@"; do try_out "$x"; printf $?; done'
 ok("it reaches out like the bare name", inner(OUT, *(x := ["curl.exe example.com/x", "/c/Windows/System32/curl.exe example.com/x", "CURL.EXE example.com/x", "'C:/Program Files/x/ssh.exe' host uptime", '"C:\\Program Files\\x\\scp.Exe" a host:/x', "git.exe fetch", "X=1 wget.exe example.com", "true && gh.exe release list", "npm.cmd publish", "gcloud.cmd run x", "rm.exe -r x"])) == "0" * len(x), inner(OUT, *x))
+ok("what asks another program of the system to do it reaches out", inner(OUT, *(x := ["defaults write org.x k -string a", "defaults -currentHost read org.x", "printf x | pbcopy", "/usr/bin/pbpaste > a", "networksetup -setdnsservers Wi-Fi 1.1.1.1", "security add-generic-password -a u -s x -w y", "shortcuts run x", "gsettings set org.x k 1", "dbus-send --system / x", "tmux kill-server"])) == "0" * len(x), inner(OUT, *x))
+ok("a file or a word of such a name does not", inner(OUT, *(x := ["cat config/defaults", "git add defaults.yml security.md", "make security", "cat docs/security notes.md", "ls shortcuts", "cp defaults out", "bin/defaults-write a"])) == "1" * len(x), inner(OUT, *x))
 ok("a file of such a name reaches nowhere", inner(OUT, *(x := ["ls dist/tool.exe", "cat curl.exe.txt", "python.exe build.py", "cp a.exe b.exe"])) == "1" * len(x), inner(OUT, *x))
 for f, s in {"bin/up": "#!/bin/sh\ncurl.exe example.com/up\n", "bin/far": "#!/bin/sh\nRM.EXE -r /srv/x\n", "bin/plain": "curl example.com/up\n", "package.json": '{\n  "scripts": {\n    "ship": "vercel.cmd --prod"\n  }\n}\n'}.items(): (b.proj / f).write_bytes(s.encode())
 ok("also in a script, and in one that such a name starts", inner(OUT, *(x := ["bin/up", "bin/far", "bash.exe bin/plain", "'C:/Program Files/Git/bin/bash.exe' bin/plain", "make.exe ship", "npm.cmd run ship"])) == "0" * len(x), inner(OUT, *x))
@@ -241,11 +253,13 @@ def bare(mode="auto", bwrap="no-bwrap"):      # a plugin that does not find the 
 NONE = "Not tried: none of its steps: there is no sandbox here"
 b, e = bare(); git(b.proj, "worktree", "add", "-q", "-b", "side", str(b.proj / "wt")); b.ran("git -C wt commit --allow-empty -m 'x'", "touch \"$OLDPWD/m\"", "ls").draft(["Do it: `git -C wt commit --allow-empty -m 'x'`", "And: `touch \"$OLDPWD/m\"`", "Look: `ls`"], inputs="none"); was = b.state(); o = b.run(**e)
 ok("without a sandbox no step is run, the skill is kept and says so", o.startswith("Saved:") and NONE in o and "Not tried when this skill was made" in b.kept() and b.state() == was and not b.left(), o + b.err + b.kept())
+said = lambda: [l.split(" new skill release: ")[1] for l in (b.c / "self-improve/log.md").read_text().splitlines() if " new skill release: " in l]
+ok("and the log does not say that it was tried", len(said()) == 1 and said()[0].startswith("not tried: none of its steps: there is no sandbox here"), said())
 b, e = bare(); o = b.ran(*RUN).draft(["Say hello.", "Run `nothere --x`"], inputs="none").run(**e); ok("nor compared with what was run: nothing is refused for its steps", o.startswith("Saved:") and NONE in o, o + b.err)
 b, e = bare(); o = b.draft(GOOD, head="---\nname: release\n---\n").run(*W, **e); ok("what needs no run is still looked at", o.startswith("Broken: ") and "description" in o, o + b.err)
 b, e = bare(bwrap="bwrap"); d = b.root / "bin"; d.mkdir(); (d / "bwrap").write_bytes(b"#!/bin/sh\nexit 1\n"); (d / "bwrap").chmod(0o755); e["env"]["PATH"] = str(d) + os.pathsep + PATH0; o = b.ran(*RUN).draft(GOOD).run(*W, **e); ok("a sandbox that does not start is none", o.startswith("Saved:") and NONE in o and not b.left(), o + b.err)
 b, e = bare(bwrap="bwrap"); d = b.root / "bin"; d.mkdir(); (d / "bwrap").write_bytes(b'#!/bin/sh\nwhile [ $# -gt 0 ]; do case "$1" in true|bash|git|sh) exec "$@" ;; esac; shift; done\n'); (d / "bwrap").chmod(0o755); e["env"]["PATH"] = str(d) + os.pathsep + PATH0; o = b.ran(*RUN).draft(GOOD).run(*W, **e); ok("nor is one that starts and holds nothing", o.startswith("Saved:") and NONE in o and not b.left(), o + b.err)
-b, e = bare(); b.ran(*RUN).draft(["Set the version in `VERSION`.", GOOD[4]]); o = b.run(*W); o2 = b.run("--next", **e); ok("nor after --next, when it is gone by then", o.startswith("Step 1 is yours") and o2.startswith("Saved:") and "Not tried: the rest of its steps: there is no sandbox here" in o2 and not b.left(), o + o2 + b.err)
+b, e = bare(); b.ran(*RUN).draft(["Set the version in `VERSION`.", GOOD[4]]); o = b.run(*W); o2 = b.run("--next", **e); ok("nor after --next, when it is gone by then", o.startswith("Step 1 is yours") and o2.startswith("Saved:") and "Not tried: the rest of its steps: there is no sandbox here" in o2 and not b.left(), o + o2 + b.err); ok("which the log says too", len(said()) == 1 and said()[0].startswith("not tried: the rest of its steps: there is no sandbox here"), said())
 if not NT and not Path("/.dockerenv").exists():
     for mode in ("auto", "ask"):
         b, e = bare(mode); b.ran(*RUN).draft(GOOD); o = [b.run(*W, **e)] + ([b.run(*W, "--ok", **e)] if mode == "ask" else []); b.draft(GOOD, name="again"); o.append(b.run(*W, name="again", **e)); ok(f"{mode} mode: how to get one is said once, not again for the next skill", ["needs a sandbox" in x for x in o] == [True] + [False] * (len(o) - 1) and all("needs a sandbox" not in b.kept(n) for n in ("release", "again")), "\n".join(o) + b.err)
