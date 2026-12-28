@@ -20,7 +20,7 @@ jobs:
           for d in b v; do mkdir $d; git archive "$BASE" plugin | tar -x -C $d; done; mkdir here; git archive HEAD plugin | tar -x -C here
           git show HEAD:dev/drafts/one-step-write/variant.patch | (cd v && patch -s -p1); diff -r v/plugin here/plugin
       - run: python3 dev/drafts/one-step-write/probe.py b/plugin v/plugin
-        env: {SEED: "37601", SHELL_ONLY: "${{ matrix.on.sh }}", MINUTES: "8"}
+        env: {SEED: "37602", SHELL_ONLY: "${{ matrix.on.sh }}", MINUTES: "12"}
   checks:
     strategy:
       fail-fast: false

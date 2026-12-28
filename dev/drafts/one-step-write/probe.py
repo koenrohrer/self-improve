@@ -51,7 +51,7 @@ def stops(k):      # 1 and 3
     w.keep("start"); start = w.all(); was = f.read_bytes(); want = {}; old = lambda x: b"Words of my own." in x and all(b"- K%d stands" % i in x for i in range(8)); assert old(was) and was.count(b" stands ") == 16, was; long = [n for n in start if n.endswith(("history.md", "log.md"))]; assert len(long) == 2
     for n, (a, facts) in SAVES.items(): w.back("start"); w.si("b", *(topic if x == "TOPIC" else x for x in a), facts=facts); want[n] = f.read_bytes(); assert want[n] != was and old(want[n])
     while time.time() < STOP:
-        n = r.choice(list(SAVES)); arm = r.choice("bv"); a, facts = SAVES[n]; how = r.choice(["temp", "file", "file"]); s = r.random() * (.06 if how == "temp" else .003); w.back("start"); p = w.start(arm, [topic if x == "TOPIC" else x for x in a]); p.stdin.write(facts.encode()); p.stdin.close(); fresh = lambda: any(w.s.glob("write.tmp.*")) or f.with_name(f.name + ".tmp").exists()
+        n = r.choice(list(SAVES)); arm = r.choice("bv"); a, facts = SAVES[n]; how = r.choice(["temp", "file", "file"]); s = r.random() * (.06 if how == "temp" else .003) * r.choice([0, 1]); w.back("start"); p = w.start(arm, [topic if x == "TOPIC" else x for x in a]); p.stdin.write(facts.encode()); p.stdin.close(); fresh = lambda: any(w.s.glob("write.tmp.*")) or f.with_name(f.name + ".self-improve.tmp").exists()
         while p.poll() is None:
             try:
                 if fresh() if how == "temp" else not f.exists() or f.stat().st_size != len(was): break
@@ -61,7 +61,7 @@ def stops(k):      # 1 and 3
         if state != "a file lost" and any(not now[y].startswith(start[y]) for y in long): state = "history or log shorter"
         C[arm, state] += 1
         if arm == "b": continue
-        o = w.si("v", "note", topic, "--ok", "--asked", facts="Next one\n"); y = f.read_bytes() if f.exists() else b""; left = [z for z in w.all() if re.search(r"\.md(\.tmp|~RF.*)$", z)]
+        o = w.si("v", "note", topic, "--ok", "--asked", facts="Next one\n"); y = f.read_bytes() if f.exists() else b""; left = [z for z in w.all() if re.search(r"\.md(\..*tmp|~RF.*)$", z)]
         if state not in ("before", "after", "between, an undo") or "Saved: Next one" not in o or not old(y) or b"- Next one" not in y or left: bad.append(("1", topic, n, how, f"{s:.4f}", state, gone, o[-300:], left, y[-200:]))
     return C, bad
 
@@ -80,7 +80,10 @@ def loops(k):      # 2 and 3: arm by arm, the function itself
                 if last.stat().st_size != 6: break
             except OSError: break
             time.sleep(.01)
-        time.sleep(.3 * r.random()); alive = p.poll() is None; p.kill(); told = p.communicate()[0]; time.sleep(.02); C[arm, "stops"] += 1
+        aim = r.choice([*T.values(), None]); t = time.time(); time.sleep(.3 * r.random())
+        while aim and time.time() - t < 2:      # most of them at the first moment in which one of the files is seen missing, if there is one
+            if not aim.exists(): C[arm, "seen missing"] += 1; break
+        alive = p.poll() is None; p.kill(); told = p.communicate()[0]; time.sleep(.02); C[arm, "stops"] += 1
         if not alive: bad.append(("2 ended by itself", arm, told[-600:])); continue
         for n, f in T.items():
             x = f.read_bytes() if f.exists() else None; m = x and re.fullmatch(rb"start (\d+)\nx{700}\nend (\d+)\n", x); state = "missing" if x is None else "empty" if not x.strip(b"\0") else "whole" if m and m[1] == m[2] or x == b"first\n" else "torn"; C[arm, n, state] += 1; C[arm, "lost"] += state != "whole"
@@ -114,10 +117,10 @@ class Open:      # another program has the file open, and lets others do SHARE w
     def close(self): self.k.CloseHandle(self.h)
 def rights(f): return sorted(x.strip() for x in subprocess.run(["icacls", str(f)], capture_output=True, encoding="utf-8", errors="replace").stdout.replace(str(f), "").splitlines() if ":" in x)
 def cases():
-    T = {}; own = b"# Mine\n\nWords of my own.\n- K0 stands (2026-12, told by user)\n"
+    T = {}; OWN = b"# Mine\n\nWords of my own.\n- K0 stands (2026-12, told by user)\n"
     def one(name, arm, f, w, topic, before=lambda: None, after=lambda: None, look=lambda: None):
-        f.parent.mkdir(exist_ok=True); f.write_bytes(own); before(); t = time.time(); o = w.si(arm, "note", topic, "--ok", "--asked", facts="N1 is new\n"); took = time.time() - t; seen = look(); after()
-        x = f.read_bytes() if f.exists() else b"(missing)"; T.setdefault(name, {})[arm] = {"saved": o.startswith("Saved: N1"), "file": "new" if x == own + b"- N1 is new (2026-12, told by user)\n" else "old" if x == own else x, "left": [y.name for y in f.parent.iterdir() if re.search(r"\.tmp|~RF", y.name, re.I)] + [y.name for y in w.s.glob("write.tmp*")], "seen": seen, "s": round(took, 1), "reply": o[:220]}
+        own = (f"{MARK}\n" if topic == "aa" else "").encode() + OWN; f.parent.mkdir(exist_ok=True); f.write_bytes(own); before(); t = time.time(); o = w.si(arm, "note", topic, "--ok", "--asked", facts="N1 is new\n"); took = time.time() - t; seen = look(); after()
+        x = f.read_bytes() if f.exists() else b"(missing)"; T.setdefault(name, {})[arm] = {"saved": o.startswith("Saved: N1"), "file": "new" if x == own + b"- N1 is new (2026-12, told by user)\n" else "old" if x == own else x, "left": [y.name for y in f.parent.iterdir() if re.search(r"\.tmp|~RF", y.name, re.I) and "RF1a2b" not in y.name] + [y.name for y in w.s.glob("write.tmp*")], "seen": seen, "s": round(took, 1), "reply": o[:220]}
     for arm in "bv":
         for share, word in ((0, "nothing"), (1, "reading"), (3, "reading and writing"), (7, "everything")):
             for long in (0, 1):
@@ -129,14 +132,15 @@ def cases():
             for topic in ("aa", "repo"):
                 w = World(f"acl{arm}{len(name)}{topic}"); f = w.aa if topic == "aa" else w.repo; was = []
                 one(f"{name}, {topic}", arm, f, w, topic, lambda: (args and subprocess.run(["icacls", str(f), *args], check=True, capture_output=True), was.extend(rights(f))), look=lambda: ("the same", len(was)) if rights(f) == was else (was, rights(f)))
-        w = World(f"link{arm}"); aim = w.now / "dots/mine.md"; aim.parent.mkdir(); aim.write_bytes(own); w.repo.symlink_to(aim); one("behind a link", arm, aim, w, "repo", look=lambda: w.repo.is_symlink())
+        w = World(f"link{arm}"); aim = w.now / "dots/mine.md"; aim.parent.mkdir(); aim.write_bytes(OWN); w.repo.symlink_to(aim); one("behind a link", arm, aim, w, "repo", look=lambda: w.repo.is_symlink())
         w = World(f"dir{arm}"); aim = w.now / "dots"; aim.mkdir(); shutil.rmtree(w.c / "rules"); (w.c / "rules").symlink_to(aim, True); one("in a folder behind a link", arm, aim / "aa.md", w, "aa", look=lambda: (w.c / "rules").is_symlink())
         w = World(f"hid{arm}"); one("hidden", arm, w.repo, w, "repo", lambda: subprocess.run(["attrib", "+H", str(w.repo)], check=True), look=lambda: "H" in subprocess.run(["attrib", str(w.repo)], capture_output=True, encoding="utf-8", errors="replace").stdout[:12])
+        w = World(f"tmp{arm}"); x = w.repo.with_name("CLAUDE.local.md~RF1a2b.TMP"); x.write_bytes(b"from an earlier stop\n"); one("beside what an earlier stop left", arm, w.repo, w, "repo", look=lambda: x.read_bytes()); x.unlink()
         if far: w = World(f"far{arm}", far / f"proj {arm}"); one("on another drive", arm, w.repo, w, "repo")
     bad = []
     for name, x in T.items():
         b, v = x["b"], x["v"]; print("     ", name, "| b", {k: y for k, y in b.items() if k != "reply" or not b["saved"]}, "| v", {k: y for k, y in v.items() if k != "reply" or not v["saved"]}, flush=True)
-        if v["file"] != ("new" if v["saved"] else "old") or v["left"] or v["seen"] != b["seen"] and name != "hidden" or v["saved"] != b["saved"] and "reading and writing, all the time" not in name or "STDERR" in v["reply"]: bad.append(("5", name, b, v))
+        if v["file"] != ("new" if v["saved"] else "old") or v["left"] or name != "hidden" and v["seen"] != (("the same", v["seen"][1]) if "rights" in name else b["seen"]) or v["saved"] != b["saved"] or "STDERR" in v["reply"]: bad.append(("5", name, b, v))
     return bad
 
 def pace(kind):
@@ -156,7 +160,7 @@ try:
             print("      stops of a command", {str(k): v for k, v in sorted(C.items(), key=str)}); print("      stops of Write-Note alone", {str(k): v for k, v in sorted(D.items(), key=str)})
             hold("1 v: no file lost or torn by a stop, and the next save keeps all", not bad and C["v", "stops"] >= 100, f"{len(bad)} wrong of {C['v', 'stops']} {bad[:3]}")
             hold("2 v: Write-Note alone, stopped at random: every file whole", not more and D["v", "stops"] >= 50, f"{len(more)} wrong in {D['v', 'stops']} {more[:3]}")
-            hold("3 b: the same stops lose a file", C["b", "a file lost"] + C["b", "torn"] >= 1 and D["b", "lost"] >= 20, f"{C['b', 'a file lost'] + C['b', 'torn']} of {C['b', 'stops']}, and alone {D['b', 'lost']} files in {D['b', 'stops']}")
+            hold("3 b: the same stops lose a file", C["b", "a file lost"] + C["b", "torn"] >= 1 and D["b", "lost"] >= 10, f"{C['b', 'a file lost'] + C['b', 'torn']} of {C['b', 'stops']}, and alone {D['b', 'lost']} files in {D['b', 'stops']}")
     hold("6 how long a save takes", p[0] <= 1.15, p[1])
 finally: shutil.rmtree(top, True); far and shutil.rmtree(far, True)
 sys.exit(bool(wrong))

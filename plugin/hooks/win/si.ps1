@@ -62,10 +62,11 @@ function Write-Note([string]$f, $lines, $form = @{}) {      # through a file bes
   $t = @($lines) -join $nl; if (@($lines).Count) { if (-not $form.open) { $t += $nl }; if ($form.bom) { $t = [string][char]0xFEFF + $t } }
   $to = if (Is-Link $f) { Real $f } else { $f }
   if ([IO.File]::Exists($to) -and [IO.File]::GetAttributes($to).HasFlag([IO.FileAttributes]::ReadOnly)) { throw "$f is read-only." }
-  $tmp = if ($to.StartsWith("$SI/", [StringComparison]::Ordinal)) { "$SI/write.tmp.$PID" } else { "$to.tmp" }      # in the same folder: on another drive a move is a copy, and a new file has the rights of its folder
+  $tmp = if ($to.StartsWith("$SI/", [StringComparison]::Ordinal)) { "$SI/write.tmp.$PID" } else { "$to.self-improve.tmp" }      # in the same folder: on another drive a move is a copy, and a new file has the rights of its folder
   try {
-    When-Free { [IO.File]::WriteAllText($tmp, $t, $UTF8) }; Keep-Rights $to $tmp
-    When-Free { if (-not [IO.File]::Exists($to)) { [IO.File]::Move($tmp, $to) } elseif ($PSVersionTable.PSVersion.Major -ge 7) { [IO.File]::Move($tmp, $to, $true) } else { Add-Type -AssemblyName Microsoft.VisualBasic; [Microsoft.VisualBasic.FileIO.FileSystem]::MoveFile($tmp, $to, $true) } } 5      # in one step, and 5 is what Windows answers while the old file is open. Not [IO.File]::Replace: it takes the old file away first, and a save ended just then left none (experiment 376)
+    When-Free { [IO.File]::WriteAllText($tmp, $t, $UTF8) }
+    try { Keep-Rights $to $tmp; When-Free { if (-not [IO.File]::Exists($to)) { [IO.File]::Move($tmp, $to) } elseif ($PSVersionTable.PSVersion.Major -ge 7) { [IO.File]::Move($tmp, $to, $true) } else { Add-Type -AssemblyName Microsoft.VisualBasic; [Microsoft.VisualBasic.FileIO.FileSystem]::MoveFile($tmp, $to, $true) } } 5 }      # in one step; 5 is what Windows answers while the old file is open
+    catch { try { [IO.File]::Replace($tmp, $to, [NullString]::Value) } catch { [IO.File]::Copy($tmp, $to, $true) } }      # still open after 2 seconds, or its rights cannot be read or set. Only then: both take the old text away first, and a save ended just then left no file (experiment 376)
     if ($f -cne $LOG) { $script:WROTE = $true }
   } finally { if ([IO.File]::Exists($tmp)) { When-Free { [IO.File]::Delete($tmp) } } }
 }
