@@ -119,6 +119,26 @@ b = Box(); b.write("self-improve/settings.md", "mode: auto\n")
 rc, out, err = b.hook("session-start")
 ok("existing settings: no welcome, mode kept", out == "" and b.read("self-improve/settings.md") == "mode: auto\n")
 
+# ---- installed while a session was open (experiment 370): /reload-plugins starts no session, so the first the plugin sees is a request
+b = Box(); FIRST = "mode: ask\ncap: 30\npage_refresh: on\nsecret_guard: on\n"
+def first_request(b, what):
+    rc, out, err = b.hook("prompt", prompt="fyi all our calls go through Portkey")
+    ok("installed in an open session" + what + ": the first request sets ask mode and brings the welcome", rc == 0 and not err and b.read("self-improve/settings.md") == FIRST and "end it with the welcome below" in out and "self-improve is installed." in out, out + err)
+    rc, out, err = b.run("note", "portkey", "--session", "sess-1", stdin="All calls go through Portkey\n")
+    ok("installed in an open session" + what + ": a save without a yes is proposed and writes nothing", out.startswith("Proposed:") and b.read("rules/portkey.md") is None, out + err)
+b2 = Box(); rc, out, err = b2.hook("prompt", prompt="<task-notification>\n<summary>Background command \"x\" completed</summary>\n</task-notification>")
+ok("installed in an open session: a message Claude Code sends first gets no answer", (rc, out, err) == (0, "", ""), (out, err))
+rc, out, err = b2.run("note", "builds", "--session", "sess-1", stdin="Builds take ten minutes\n")
+ok("installed in an open session: a save in the turn it starts is proposed and writes nothing", out.startswith("Proposed:") and b2.read("rules/builds.md") is None and b2.read("self-improve/log.md") is None, out + err)
+first_request(b2, ", after a message of Claude Code's"); first_request(b, "")
+rc, out, err = b.hook("prompt", prompt="run the tests")
+ok("installed in an open session: the welcome comes once", "self-improve is installed." not in out, out)
+rc, out, err = b.hook("session-start", source="startup", session_id="sess-2")
+ok("installed in an open session: the next session starts without a welcome, and still asks", rc == 0 and out == "" and b.read("self-improve/settings.md") == FIRST, out)
+for what, rel, text in (("a log and no settings", "self-improve/log.md", LOG_OLD), ("automatic mode", "self-improve/settings.md", "mode: auto\ncap: 40\n"), ("ask mode", "self-improve/settings.md", "mode: ask\n"), ("a settings file without a mode", "self-improve/settings.md", "cap: 40\n")):
+    b = Box(); b.write(rel, text); b.notes(); rc, out, err = b.hook("prompt", prompt="fyi all our calls go through Portkey")
+    ok(f"a request of somebody with {what}: no welcome, and the settings stay", rc == 0 and "self-improve is installed." not in out and b.read("self-improve/settings.md") == (text if "settings" in rel else None) and b.read("self-improve/welcome-pending") is None, out)
+
 b = Box()
 rc, out, err = b.run("session-start", stdin=json.dumps({"session_id": "x", "agent_id": "a1", "agent_type": "general"}))
 ok("subagent session start: nothing written, nothing said", out == "" and not b.c.exists())
@@ -460,7 +480,7 @@ ok("status: digest off is shown", "next weekly digest: off" in out, out)
 # ---- the hook commands as registered
 HOOKS = json.loads((PLUGIN / "hooks/hooks.json").read_text())["hooks"]
 cmd = HOOKS["UserPromptSubmit"][0]["hooks"][0]["command"]
-b = Box(); crlf = b.root / "crlf"; shutil.copytree(PLUGIN, crlf)
+b = Box(); b.write("self-improve/settings.md", "mode: auto\n"); crlf = b.root / "crlf"; shutil.copytree(PLUGIN, crlf)
 (crlf / "hooks/si.sh").write_bytes((crlf / "hooks/si.sh").read_bytes().replace(b"\n", b"\r\n"))
 def run_cmd_in(shell, command, stdin, home, extra=None, cwd=None):
     env = {"PATH": os.environ["PATH"], "HOME": str(home), "CLAUDE_PLUGIN_ROOT": str(PLUGIN), "SELF_IMPROVE_TODAY": TODAY, **(extra or {})}
@@ -2059,7 +2079,7 @@ ok("capture skill: a fact that comes with the yes is saved at once, a task is no
 # ---------- a request the hook saw nothing in names the loaded topics (0.2.88, experiments 113 to 115) ----------
 LOADED_TAIL = (" in your rules. If this task touches one of them, read those notes again before you act and follow the conventions they show here too, "
                "with this repo's own names: a note about a tool holds wherever the tool is used, also when it names the repo it was seen in. Do not mention this reminder in your reply.")
-lt = Box(); lt.steer_auto = True
+lt = Box(); lt.steer_auto = True; lt.write("self-improve/settings.md", "mode: auto\n")      # somebody who uses the plugin: without settings and log the request would be the first after the install
 rc, out, err = lt.hook("prompt", prompt="add a verbose flag to the cli")
 ok("loaded topics: with no notes an ordinary request still gets nothing", out == "", out)
 note(lt, "working-style", "Show the diff before changing a config file")
@@ -2315,6 +2335,7 @@ class PB(TB):
         d = {"session_id": sid, "cwd": str(cwd or self.proj), "prompt": text}
         return subprocess.run([BASH, str(SI), "prompt"], input=json.dumps(d), capture_output=True, text=True, env=self.env()).stdout
     def cmd(self, *a): return subprocess.run([BASH, str(SI), *a], capture_output=True, text=True, env=self.env(), cwd=self.proj)
+    def used(self): (self.c / "self-improve").mkdir(exist_ok=True); (self.c / "self-improve/settings.md").write_text("mode: auto\n"); return self      # somebody who uses the plugin: without settings and log the request would be the first after the install
     def sums(self):
         h = hashlib.sha256()
         for f in sorted((self.c / "rules").rglob("*")):
@@ -2323,7 +2344,7 @@ class PB(TB):
         return h.hexdigest()
 CUE = "This request shares words with a line the user told you"
 
-b = PB(); b.note("rules/team.md", U("Stand-up is at 09:30 in the platform huddle"), U("Budget increases are approved by Sam"))
+b = PB(); b.used(); b.note("rules/team.md", U("Stand-up is at 09:30 in the platform huddle"), U("Budget increases are approved by Sam"))
 before = b.sums(); o = b.prompt("write a short page for a new joiner: when stand-up is and where the huddle happens")
 ok("cue: a request that shares two words with a told line is told so, with the line quoted", CUE + ' ("Stand-up is at 09:30 in the platform huddle")' in o, o)
 ok("cue: it names the command with the plugin's own path, and says what to do with a difference", f'run `bash "{PLUGIN}/hooks/si.sh" told` in the repo' in o and "say in your reply what the note says and what the repo says, and ask which holds; leave that line as it is until they answer." in o and "A line marked found by Claude is not the user's: when the repo shows that it no longer holds, correct it in the notes now, as usual, without asking." in o and "If the user's own message gives the new value, that is their word: update the note as usual." in o, o)
@@ -2363,7 +2384,7 @@ ok("cue: works in a folder that is not a git repository", CUE in o, o)
 b = PB(); b.note("rules/team.md", U("Releases are cut on Thursday"), U("Release notes are cut from the changelog on Thursday at noon"), U("Budget increases are approved by Sam"))
 o = b.prompt("when on Thursday is the release cut, and are the notes cut from the changelog?")
 ok("cue: the line that shares most words is the one quoted, and the others are counted", '("Release notes are cut from the changelog on Thursday at noon", and 1 more of their lines)' in o, o)
-b = PB(); b.note("rules/team.md", U('Say "ship it" in `#deploys` before $HOME/bin/deploy \\ runs, 100% of the time'))
+b = PB(); b.used(); b.note("rules/team.md", U('Say "ship it" in `#deploys` before $HOME/bin/deploy \\ runs, 100% of the time'))
 o = b.prompt("what do I say in the deploys channel before the deploy runs?")
 ok("cue: quotes, backticks, a dollar sign and a backslash in the line are passed on as they are", '`#deploys` before $HOME/bin/deploy \\ runs, 100% of the time' in o and o.count("\n") == 1, o)
 b = PB(); b.note("rules/team.md", U("Stand-up is at 09:30 in the platform huddle")); d = {"cwd": str(b.proj), "prompt": "when is stand-up and where is the huddle?"}
