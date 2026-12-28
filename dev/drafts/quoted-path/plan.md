@@ -1,6 +1,6 @@
 # Experiment 362: in ask mode a `>` into a quoted path with a blank is seen (row 95)
 
-The trials are done and the limits below are fixed. Nothing has been counted. The count starts once this plan is on main.
+**Passed on 2026-12-28, not released yet:** see "Result" at the end. Everything above that part stood before the count and has not been changed, but for this line.
 
 ## What is wrong
 
@@ -109,3 +109,23 @@ If one condition fails, 362 has failed. A second attempt would be the last.
 
 - `docs/limits.md`, the end of "Ask mode, from a session in a worktree": the sentence on `>` and a path with a blank goes. In its place: "Since the version after 0.2.139 a `>` into that file is seen when its path stands in quotes and has a blank in it (experiment 362); not when the path comes out of a variable."
 - Changelog: "In ask mode a command that writes over your `CLAUDE.local.md` is stopped too when the path has a blank in it."
+
+## Result (counted once, 2026-12-28)
+
+**Passed: all six conditions held, for the version after 0.2.139.** Run 52319129397 on 768f4c9e, which is 0.2.139 (4e614fbd) plus the two patches; the plan was on `main` before it (b0788121). All 26 jobs passed at the first try, and none was run again.
+
+| System, check and tool, two seeds together | Writes refused, without the change and with it | Harmless ones newly refused |
+|---|---|---|
+| Linux, bash: Bash tool; PowerShell tool | 108 and 800 of 800; 85 and 300 of 300 | 0 of 800; 0 of 300 |
+| macOS, bash 3.2: the same | 128 and 800 of 800; 65 and 200 of 200 | 0 of 800; 0 of 200 |
+| Windows, Git Bash: the same | 57 and 400 of 400; 69 and 200 of 200 | 0 of 400; 0 of 200 |
+| Windows, PowerShell 7; 5.1 | 67 and 200 of 200; 64 and 200 of 200 | 0 of 200; 0 of 200 |
+| **Together** | **643 and 3,100 of 3,100** | **0 of 3,100** |
+
+1. and 2. Held, see the table. 85 harmless commands were refused with and without the change; that is not new and not repaired here.
+3. Held: nothing that 0.2.139 refuses got through, and no check ended with an error.
+4. Held, in all 8 time jobs. An ordinary command: at most 3 ms more. One that reads the file: at most 2 ms more in bash, 8 ms in PowerShell (of 615). 40 KB: at most 64 ms more. 200 KB of quotes: at most 239 ms more. 40 KB of quotes with such a write in a text: at most 3.8 s more, and the longest answer took 4.4 s, on a Mac, from the subfolder of a worktree.
+5. Held: without the change the two named checks fail and no other.
+6. Held: 65 of 66 jobs passed on the same commit (run 52319125103). The one that failed, `docs`, failed only on the number of checks in the changelog (it says 1605; 1610 ran and passed), which is allowed above.
+
+The run could see the fault: 0.2.139 let 64 to 87% of the writes through in each job, and every planned number was reached.
