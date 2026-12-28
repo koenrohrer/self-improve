@@ -78,6 +78,8 @@ edit_one() {  # edit_one I -> SAID, a line for the reply; WHY, the reason when i
     if [ "$op" = remove ]; then out="$(mode_note "$TOPIC" --remove "$line" --exact --ok --asked --answer "$ASKED" --dir "${REPO:-$HERE}" < /dev/null)"
     else out="$(printf '%s\n' "$new" | mode_note "$TOPIC" --replace "$line" --exact --from "the notes page" --ok --asked --answer "$ASKED" --dir "${REPO:-$HERE}")"; fi
   fi
+  l="Say so in one sentence: sync is on, and the old line goes from the user's other computers too"; i="Sync is on: the old line goes from your other computers too"
+  out="${out//"$l"/$i}"      # what the note command asks Claude to say: these lines go to the user as they are
   SAID="${out%%$'\n'*}"
   case "$out" in
     Saved:*) ;;
@@ -93,7 +95,7 @@ edit_one() {  # edit_one I -> SAID, a line for the reply; WHY, the reason when i
     "Not changed: "*[0-9]" notes "*) WHY="More than one note in the file has these words." ;;
     *) WHY="The file could not be written, or another session was writing. Copy the edit again." ;;
   esac
-  while IFS= read -r l; do [[ $l == Moved:* ]] && MOVED+="${l%% Say so in one line*}"$'\n'; [[ $l != "Say so in one sentence: sync is on,"* || $out == Undone:* ]] || MOVED+="$l"$'\n'; done <<< "$out"
+  while IFS= read -r l; do [[ $l == Moved:* ]] && MOVED+="${l%% Say so in one line*}"$'\n'; [[ $l != "$i"* || $out == Undone:* ]] || MOVED+="$l"$'\n'; done <<< "$out"
   [ -z "$WHY" ]
 }
 edit_do() {  # edit_do I: one edit, and what came of it, for the page and for the reply
