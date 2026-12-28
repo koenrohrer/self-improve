@@ -214,25 +214,29 @@ def pace(n):
         for arm in ("bv", "vb")[i % 2]: w.back("start"); t = time.perf_counter(); o = w.si(arm, "undo"); T[arm].append(time.perf_counter() - t); assert o.count("Undone: ") == n, o
     m = statistics.median(v / b for v, b in zip(T["v"], T["b"])); return m, f"{n} lines: {m:.3f}, b {statistics.median(T['b']) * 1000:.0f} ms, v {statistics.median(T['v']) * 1000:.0f} ms, {len(T['b'])} pairs"
 
-SAVES = {"save": (("note", "aa", "--ok", "--asked"), "N1 is new\n"), "correction": (("note", "aa", "--ok", "--asked", "--replace", "K1 stands"), "K1 stands corrected\n"), "undo": (("undo",), "")}
+SAVES = {"save": (("note", "TOPIC", "--ok", "--asked"), "N1 is new\n"), "correction": (("note", "TOPIC", "--ok", "--asked", "--replace", "K1 stands"), "K1 stands corrected\n"), "undo": (("undo",), "")}
 EXE = {"5.1": "powershell", "7": "pwsh"}[PS]
-def files(w): return {f.relative_to(w.now).as_posix(): f.read_bytes()[-500:] for f in sorted(w.now.rglob("*")) if f.is_file() and ".git/" not in f.as_posix() and "AppData" not in f.as_posix() and ".cache" not in f.as_posix()}
-def plugin(k):      # the plugin itself: an ordinary command on a topic with 16 notes, ended while it writes; then the next command
-    r = random.Random(f"{SEED} {k}"); w = World(f"r{k}", random.Random(f"kill {37102007}")); (w.c / "self-improve/settings.md").write_bytes(b"mode: auto\n"); C = collections.Counter(); saw = []
-    for x in "KM": w.si("b", "note", "aa", "--ok", "--asked", facts="".join(f"{x}{i} stands\n" for i in range(8)))
-    w.keep("start"); was = w.notes(); want = {}; f = w.c / "rules/aa.md"; assert was["aa.md"].count(b" stands ") == 16, was
-    for n, (a, facts) in SAVES.items(): w.back("start"); w.si("b", *a, facts=facts); want[n] = w.notes(); assert want[n] != was
+def files(w): return {f.relative_to(w.now).as_posix(): (f.stat().st_size, f.read_bytes()[-160:]) for f in sorted(w.now.rglob("*")) if f.is_file() and ".git/" not in f.as_posix() and "AppData" not in f.as_posix() and ".cache" not in f.as_posix()}
+def look(f):      # the notes file as it is, a missing one told apart from an empty one
+    try: return f.read_bytes()
+    except FileNotFoundError: return None
+def plugin(k):      # the plugin itself: an ordinary command on a file with the user's own words and 16 notes, ended while it writes; then the next command. Half of them on a topic, half on the repo's CLAUDE.local.md
+    r = random.Random(f"{SEED} {k}"); C = collections.Counter(); saw = []; topic = ("aa", "repo")[k % 2]; w = World(f"r{k}", random.Random(k)); (w.c / "self-improve/settings.md").write_bytes(b"mode: auto\n"); f = w.c / "rules/aa.md" if topic == "aa" else w.proj / "CLAUDE.local.md"
+    if topic == "repo": f.write_bytes(b"# Mine\n\nWords of my own.\n")
+    for x in "KM": w.si("b", "note", topic, "--ok", "--asked", facts="".join(f"{x}{i} stands\n" for i in range(8)))
+    w.keep("start"); was = look(f); want = {}; assert was.count(b" stands ") == 16 and b"Words of my own." in was, was; old = lambda x: x is not None and b"Words of my own." in x and all(b"- K%d stands" % i in x for i in range(8))
+    for n, (a, facts) in SAVES.items(): w.back("start"); w.si("b", *(topic if x == "TOPIC" else x for x in a), facts=facts); want[n] = look(f); assert want[n] != was and old(want[n]), (n, want[n])
     while time.time() < STOP:
-        n = r.choice(list(SAVES)); a, facts = SAVES[n]; w.back("start"); old = f.read_bytes(); how = r.choice(["temp", "file"]); s = r.random() * (.06 if how == "temp" else .004); p = w.start("b", a); p.stdin.write(facts.encode()); p.stdin.close()
+        n = r.choice(list(SAVES)); a, facts = SAVES[n]; w.back("start"); how = r.choice(["temp", "file"]); s = r.random() * (.06 if how == "temp" else .004); p = w.start("b", [topic if x == "TOPIC" else x for x in a]); p.stdin.write(facts.encode()); p.stdin.close()
         while p.poll() is None:
             try:
-                if any((w.c / "self-improve").glob("write.tmp.*")) if how == "temp" else not f.exists() or f.stat().st_size != len(old): break
+                if any((w.c / "self-improve").glob("write.tmp.*")) if how == "temp" else not f.exists() or f.stat().st_size != len(was): break
             except OSError: break
-        time.sleep(s); p.kill(); p.wait(); p.stdout.close(); p.stderr.close(); time.sleep(.02); w.free(); now = w.notes(); C[n, "stops"] += 1
-        state = "as before" if now == was else "as after" if now == want[n] else "file gone" if "aa.md" not in now else "half of the undo, row 118" if n == "undo" and all(b"- K%d stands (" % i in now["aa.md"] for i in range(8)) else "neither"; C[n, state] += 1
-        if state in ("file gone", "neither"):
-            every = files(w); o = w.si("b", "note", "zz", "--ok", "--asked", facts="Next one\n"); o2 = w.si("b", "undo"); later = w.notes().get("aa.md", b""); left = sum(b"- K%d stands" % i in later for i in range(8)); C[n, "next commands bring the older notes back" if left == 8 else "older notes stay lost"] += 1
-            if len(saw) < 3: saw.append((n, how, f"{s:.4f}", state, every, o[-300:], o2[-300:], later[-400:]))
+        gone_seen = not f.exists(); time.sleep(s); p.kill(); p.wait(); p.stdout.close(); p.stderr.close(); time.sleep(.05); w.free(); now = look(f); C[topic, n, "stops"] += 1; C[topic, n, "file missing for a moment, seen from outside"] += gone_seen
+        state = "file missing" if now is None else "file empty" if not now.strip(b"\0\r\n ") else "as before" if now == was else "as after" if now == want[n] else "half of the undo, row 118" if n == "undo" and old(now) else "other"; C[topic, n, state] += 1
+        if state in ("file missing", "file empty", "other"):
+            every = files(w); o = w.si("b", "note", "zz", "--ok", "--asked", facts="Next one\n"); x1 = look(f); o2 = w.si("b", "note", topic, "--ok", "--asked", facts="Into the same\n"); x2 = look(f); C[topic, n, "back after the next commands" if old(x2) else "stays lost"] += 1
+            if len(saw) < 3: saw.append((topic, n, how, f"{s:.4f}", state, every, o[-300:], x1 and x1[-200:], o2[-300:], x2 and x2[-300:]))
     return C, saw
 LOOP = "$f='FILE'; $t='TEMP'; $u=New-Object Text.UTF8Encoding($false); for($i=0;;$i++){ [IO.File]::WriteAllText($t, \"start $i`n\" + ('x' * 700) + \"`nend $i`n\", $u); if (-not [IO.File]::Exists($f)) { [IO.File]::Move($t,$f) } else { [IO.File]::Replace($t,$f,[NullString]::Value) } }"
 def bare(k):      # nothing but the replacing, all the time, ended at random
@@ -245,14 +249,14 @@ def bare(k):      # nothing but the replacing, all the time, ended at random
                 if f.read_bytes() != b"first\n": break
             except OSError: pass
         time.sleep(.01 + .3 * r.random()); alive = p.poll() is None; p.kill(); told = p.communicate()[0]; C["ended"] += 1; C["loop had ended by itself"] += not alive; names = sorted(x.name for x in d.iterdir()); time.sleep(.02)
-        try: x = f.read_bytes(); m = re.fullmatch(rb"start (\d+)\nx{700}\nend (\d+)\n", x); state = "whole" if m and m[1] == m[2] else "first again" if x == b"first\n" else "neither"
-        except OSError: state = "file gone"
+        try: x = f.read_bytes(); m = re.fullmatch(rb"start (\d+)\nx{700}\nend (\d+)\n", x); state = "whole" if m and m[1] == m[2] else "first again" if x == b"first\n" else "file empty" if not x.strip(b"\0") else "other"
+        except OSError: state = "file missing"
         C[state] += 1
         if state != "whole" and len(saw) < 4: saw.append(("bare", state, names, {n: (d / n).read_bytes()[:40] for n in names if (d / n).exists()}, told[-300:]))
     return C, saw
 STOP = time.time() + 60 * float(os.environ.get("MINUTES", "12"))
 try:
-    with ThreadPoolExecutor(WORKERS) as ex: P = [ex.submit(plugin, k) for k in range(max(1, WORKERS - 1))]; B = ex.submit(bare, 0); P = [p.result() for p in P]; B = B.result()
+    with ThreadPoolExecutor(5) as ex: P = [ex.submit(plugin, k) for k in range(4)]; B = ex.submit(bare, 0); P = [p.result() for p in P]; B = B.result()
     print("plugin", {str(k): v for k, v in sorted(sum((c for c, _ in P), collections.Counter()).items())}); print("bare", dict(B[0]))
     for _, saw in [*P, B]:
         for x in saw: print("SAW", *x, sep="\n   ")
