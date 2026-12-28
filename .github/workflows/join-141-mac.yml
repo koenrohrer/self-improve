@@ -1,0 +1,13 @@
+name: join-141-mac
+on:
+  push:
+    branches: [koen/project-thread-gzlx75]
+    paths: [.github/workflows/join-141-mac.yml]
+permissions: {contents: read}
+jobs:
+  config-dir:
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - run: python3 dev/test_config_dir.py
