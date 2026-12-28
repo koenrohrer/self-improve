@@ -486,6 +486,20 @@ def _():
     out = h.run("note", "My_Tool.md", "--exact", "--ok", "--remove", you("one")); back = h.run("undo"); ok("exact name: a file that is there is changed, and undo brings the note back into it", "Removed: one" in out and "saved again: one" in back and h.facts(h.c / "rules/My_Tool.md") == [you("one"), you("two")] and not (h.c / "rules/my-tool.md").exists(), out + back); h.close()
 
 
+@scenario("long note")
+def _():
+    # a note that goes on in indented lines (row 120)
+    h = Home(); f = h.notes("tool", [you("Deploys go through the gateway"), "  except on Fridays", "- Tags start with v,", "  never with a date (2026-11, told by user)", you("last")]); m = h.repo / "CLAUDE.local.md"
+    m.write_text("- my own list\n  - " + you("a line below it")[2:] + "\n" + you("Fixtures stay") + "\n  - also the old ones\n"); own = m.read_text().split("\n")[:2]; pg = B.open(h.build()); first = f.read_text()
+    ok("long note: shown whole, its source at the end", [fact(pg, r) for r in ("#r0-0", "#r0-1", "#r1-0")] == ["Deploys go through the gateway except on Fridays", "Tags start with v, never with a date", "Fixtures stay - also the old ones"], text(pg, "#files"))
+    remove(pg, "#r0-0"); reword(pg, "#r0-1", "Tags start with a date"); remove(pg, "#r1-0"); out = h.paste(copied(pg)); renewed(pg)
+    ok("long note: changed and removed whole", f.read_text() == f"{MARK}\n# tool\n\n{you('Tags start with a date', '2026-12')}\n{you('last')}\n" and "Not saved" not in out, f.read_text() + out)
+    ok("long note: a list of the user's own in a repo's file is no part of a note", m.read_text().split("\n") == [*own, ""], m.read_text())
+    for n in "321": pg.click(f'#log [data-n="{n}"]')
+    h.paste(copied(pg)); ok("long note: undo brings all of it back, on one line", h.facts(f) == [you("Deploys go through the gateway except on Fridays"), you("Tags start with v, never with a date"), you("last")] and you("Fixtures stay - also the old ones") in m.read_text(), f.read_text() + m.read_text())
+    f.write_text(first); out = h.run("note", "tool", "--remove", "never with a date"); ok("long note: Claude's own command takes all of it as well", "Tags" not in f.read_text() and "never" not in f.read_text() and "except on Fridays" in f.read_text(), out + f.read_text()); quiet("long note", pg); h.close()
+
+
 @scenario("private")
 def _():
     h = Home(); h.notes("tool", [you("one"), you("two")]); page = h.build()
