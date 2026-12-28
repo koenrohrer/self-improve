@@ -1,0 +1,152 @@
+diff --git a/plugin/hooks/lib/agents.sh b/plugin/hooks/lib/agents.sh
+index 8e143d8a..7ba6898d 100644
+--- a/plugin/hooks/lib/agents.sh
++++ b/plugin/hooks/lib/agents.sh
+@@ -116,6 +116,7 @@ mode_agent_start() {  # agent-start APP: the hook. Anything unexpected: no notes
+     files+=("$name")
+     read_lines "$f"
+     [[ ${L[0]:-} == "<!-- $MARK"* ]] || continue
++    printf -v line '%s\n' "${L[@]}"; [[ $line != *$'\n'[[:blank:]]* ]] || { load note; whole_notes; }      # nearly every file has no indented line, and does without that part
+     for line in "${L[@]}"; do
+       is_fact "$line" || continue
+       if [[ $line == *", told by user"* ]]; then told+=("- [$name] ${line#- }"); else found+=("- [$name] ${line#- }"); fi
+diff --git a/plugin/hooks/lib/history.sh b/plugin/hooks/lib/history.sh
+index 08e7583d..ced56594 100644
+--- a/plugin/hooks/lib/history.sh
++++ b/plugin/hooks/lib/history.sh
+@@ -66,7 +66,7 @@ mode_undo() {  # undo [ID] [--session ID] [--answer WORDS]: take back one change
+   for i in "${ids[@]}"; do                               # all of the command or nothing: every line it wrote has to be there still
+     [[ ${HOLD[$i]}${HADD[$i]} == *"(not repeated:"* ]] && { echo "Not undone: the old line of change $want was not kept, because it looked like it held a secret or could not be checked for one."; note_unlock; return 0; }
+     [ "${HOP[$i]}" = remove ] && continue
+-    undo_file "${HWHERE[$i]}"; read_lines "$f"; k=0
++    undo_file "${HWHERE[$i]}"; read_lines "$f"; whole_notes; k=0      # one that goes on in a line added by hand is not as it was saved: that line would stay behind, under another note
+     for line in "${L[@]}"; do [ "$line" = "${HADD[$i]}" ] && k=1; done
+     [ "$k" = 1 ] || { fact_text "${HADD[$i]}"; echo "Not undone: \"$FT\" is not in $shown any more as it was saved. It was changed or removed since; history shows what came after change $want."; note_unlock; return 0; }
+     # in ask mode a session takes back what the user told only when they said so. Typed by the user in a terminal, there is no session
+@@ -126,6 +126,7 @@ mode_undo() {  # undo [ID] [--session ID] [--answer WORDS]: take back one change
+           else cur=(); while IFS= read -r line; do cur+=("$line"); done <<< "${HREST[$k]%$'\n'}"; FORM="${HFORM[$k]}"; fi
+         fi
+         [ "$pos" -gt "${#cur[@]}" ] && pos="${#cur[@]}"
++        while [[ ${cur[$pos]:-} == [[:blank:]]*[![:space:]]* ]]; do pos=$((pos + 1)); done      # not between a note and the lines it goes on in
+         W=("${cur[@]:0:$pos}" "$old" "${cur[@]:$pos}")
+         mkdir -p "${f%/*}" 2>/dev/null; write_file "$f" "$FORM" || { echo "Not undone: $shown could not be written."; note_unlock; return 1; }
+         hist_add add "$pos" "$want" "${HWHERE[$i]}" "" "$old" ;;
+diff --git a/plugin/hooks/lib/layers.sh b/plugin/hooks/lib/layers.sh
+index 58a64601..be680fbc 100644
+--- a/plugin/hooks/lib/layers.sh
++++ b/plugin/hooks/lib/layers.sh
+@@ -94,20 +94,23 @@ layer_notes() {  # move topics out of, or back into, the folder that loads in ev
+     name="${f##*/}"; name="${name%.md}"
+     if { [ "$budget" = 0 ] || [[ $pins == *" $name "* ]]; } && [ ! -e "$RULES/$name.md" ]; then mv -f "$f" "$RULES/$name.md" 2>/dev/null; fi
+   done
+-  local a b
++  local a b k n at
+   for f in "$COLD"/*.md; do
+     [ -f "$f" ] || continue
+     name="${f##*/}"
+     [ -f "$RULES/$name" ] || continue
+     IFS= read -r first < "$RULES/$name" || true
+     [[ $first == *"$MARK"* ]] || continue
+-    read_lines "$RULES/$name"; a=("${L[@]}")
+-    read_lines "$f"; b=("${L[@]}")
+-    W=("${a[@]}")
+-    for line in "${b[@]}"; do
++    # note by note, each with the indented lines behind it: two notes may go on in the same words, and a line put behind another note changes that one
++    read_lines "$RULES/$name"; W=("${L[@]}"); whole_notes 1; a=("${L[@]}")
++    read_lines "$f"; b=("${L[@]}"); whole_notes 1; at=0
++    for k in "${!L[@]}"; do
++      line="${L[$k]}"; n="${TALL[$k]:-1}"; at=$((at + n))
+       is_fact "$line" || own_words "$line" || continue
+       i=0; for body in "${a[@]}"; do [ "$body" = "$line" ] && i=1; done
+-      [ "$i" = 0 ] && W+=("$line")
++      [ "$i" = 0 ] || continue
++      [[ $line != [[:blank:]]* ]] || W+=("")      # behind no note there, so behind none here
++      W+=("${b[@]:$((at - n)):$n}")
+     done
+     [ -r "$f" ] && write_file "$RULES/$name" && rm -f "$f" 2>/dev/null
+   done
+diff --git a/plugin/hooks/lib/note.sh b/plugin/hooks/lib/note.sh
+index 8c248e4c..803902ea 100644
+--- a/plugin/hooks/lib/note.sh
++++ b/plugin/hooks/lib/note.sh
+@@ -64,6 +64,7 @@ whole_notes() {  # whole_notes [1]: in L, a note that goes on in indented lines
+   done
+   L=(${out[@]+"${out[@]}"})
+ }
++whole_from() { L=("$@"); whole_notes; fact_text "${L[0]}"; }  # whole_from LINE...: FT = the words of the note in the first line, with the indented lines behind it
+ note_secret() {  # note_secret TEXT -> true when the secret guard would refuse it; KIND says what it looks like; 2 when the guard did not answer
+   KIND=""
+   local g="$ROOT/hooks/secret-guard.sh" out
+@@ -341,7 +342,7 @@ mode_note() {
+     shopt -s nocasematch
+     for (( i = 0; i < ${#cur[@]}; i++ )); do
+       [ "$i" != "$k" ] && is_fact "${cur[$i]}" || continue
+-      fact_text "${cur[$i]}"; [[ $FT == "${facts[0]}" ]] && { own_line "${cur[$i]}" || ! own_line "${cur[$k]}"; } && twin="$FT"
++      fact_text "${cur[$i]}"; [[ $FT == "${facts[0]}" ]] && { own_line "${cur[$i]}" || ! own_line "${cur[$k]}"; } && whole_from "${cur[@]:$i}" && twin="$FT"
+     done
+     shopt -u nocasematch
+     [ -n "$twin" ] && { remove="$replace"; RNEW=(); [ -z "$with" ] || [ -z "$topic" ] || related_add "${name%.md}" "$with" "$twin"; }      # layer_notes keeps the words with the line that stays
+@@ -359,7 +360,7 @@ mode_note() {
+   if [ ! -f "$f" ] && [ "$shown" != CLAUDE.local.md ]; then
+     note_head "$name"; cur=("${HEADING[@]}")
+   fi
+-  local AG=() UNSENT="" ABOVE="" FAR="" tree=""
++  local whole AG=() UNSENT="" ABOVE="" FAR="" tree=""
+   if [ ! -e "$f" ] && [ "$shown" = CLAUDE.local.md ]; then main_root "${f%/*}"; [ "$R" = "${f%/*}" ] || tree="$R"; agents_md "${f%/*}"; [ "${#AG[@]}" -gt 0 ] && cur=("${AG[@]}" ""); fi
+   W=("${cur[@]}"); HNEW=(); hist_load; HMAX=$((HMAX + 1)); RNEW=()
+   [ -n "$topic" ] || with=""      # a repo's own notes are always loaded there
+@@ -367,13 +368,13 @@ mode_note() {
+     fact_text "$line"; low="$FT"
+     [ -z "$with" ] || related_add "${name%.md}" "$with" "$low"
+     # already there, word for word?
+-    n=0
++    n=0; whole=""
+     shopt -s nocasematch
+     for (( i = 0; i < ${#W[@]}; i++ )); do
+-      if is_fact "${W[$i]}"; then fact_text "${W[$i]}"; [[ $FT == "$low" ]] && [ "$i" != "${k:-x}" ] && n=1; fi
++      if is_fact "${W[$i]}"; then fact_text "${W[$i]}"; [[ $FT == "$low" ]] && [ "$i" != "${k:-x}" ] && n=1 && whole_from "${W[@]:$i}" && whole="$FT"; fi
+     done
+     shopt -u nocasematch
+-    if [ "$n" = 1 ]; then said+=("Already saved, nothing written${RNEW[0]:+ but its related words}: $low -> $shown"); continue; fi
++    if [ "$n" = 1 ]; then said+=("Already saved, nothing written${RNEW[0]:+ but its related words}: $whole -> $shown"); [ "${#whole}" = "${#low}" ] || said+=("That note goes on after the words you gave. If they are to hold without the rest, run the command again with --replace \"<part of that note>\"."); continue; fi
+     if [ -n "$replace" ]; then
+       old_line "${W[$k]}"
+       printf '%s\n' "- $T $name: replaced \"$OLD\" with \"$line\"${from:+ (from $from)}" >> "$LOG" 2>/dev/null
+@@ -416,7 +417,7 @@ mode_note() {
+   for line in "${said[@]}"; do [[ $line == Saved:* ]] && wrote=1; done
+   if [ "$wrote" = 1 ] && [ -z "$replace" ] && [ "$n" -gt "${#new[@]}" ] && [ "$n" -le 40 ]; then
+     echo "The other notes in this file. If the new fact makes one of them untrue, run the command again with --replace \"<part of that line>\":"
+-    for line in "${W[@]}"; do
++    L=("${W[@]}"); whole_notes; for line in "${L[@]}"; do
+       is_fact "$line" || continue
+       low=0; for k in "${new[@]}"; do [ "$k" = "$line" ] && low=1; done
+       [ "$low" = 0 ] && echo "  $line"
+diff --git a/plugin/hooks/lib/old-notes.sh b/plugin/hooks/lib/old-notes.sh
+index 0499f6e9..b4e37368 100644
+--- a/plugin/hooks/lib/old-notes.sh
++++ b/plugin/hooks/lib/old-notes.sh
+@@ -7,11 +7,11 @@ old_look() {  # -> OF: the old notes files that hold a note missing here; ON: ho
+   local f line known=$'\n' n BARE_NOTES=1
+   OF=(); ON=0; OS=()
+   [ -n "$OLD" ] || return 1
+-  for f in "$RULES"/*.md "$COLD"/*.md; do [ -f "$f" ] || continue; read_lines "$f"; for line in "${L[@]}"; do known+="$line"$'\n'; done; done
++  for f in "$RULES"/*.md "$COLD"/*.md; do [ -f "$f" ] || continue; read_lines "$f"; whole_notes; for line in "${L[@]}"; do known+="$line"$'\n'; done; done
+   for f in "$OLD/rules"/*.md "$OLD/self-improve/notes"/*.md; do
+     [ -f "$f" ] || continue
+     read_lines "$f"; [[ ${L[0]:-} == *"$MARK"* ]] || continue
+-    n=0; for line in "${L[@]}"; do is_fact "$line" && [[ $known != *$'\n'"$line"$'\n'* ]] && n=$((n + 1)); done
++    whole_notes; n=0; for line in "${L[@]}"; do is_fact "$line" && [[ $known != *$'\n'"$line"$'\n'* ]] && n=$((n + 1)); done
+     [ "$n" = 0 ] || { OF+=("$f"); ON=$((ON + n)); }
+   done
+   read_lines "$OLD/self-improve/log.md"
+@@ -61,8 +61,8 @@ mode_old_notes() {  # old-notes [copy|leave]
+   for f in "${files[@]}"; do
+     topic="${f##*/}"; topic="${topic%.md}"; note_target "$topic"; name="$NT_NAME"; shown="$NT_SHOWN"
+     read_lines "$NT_FILE"; cur=("${L[@]}"); [ -f "$NT_FILE" ] || { note_head "$name"; cur=("${HEADING[@]}"); }
+-    file_form "$NT_FILE"; known=$'\n'; for line in "${cur[@]}"; do known+="$line"$'\n'; done
+-    read_lines "$f"; new=()
++    file_form "$NT_FILE"; known=$'\n'; L=("${cur[@]}"); whole_notes; for line in "${L[@]}"; do known+="$line"$'\n'; done
++    read_lines "$f"; whole_notes; new=()
+     for line in "${L[@]}"; do
+       is_fact "$line" && [[ $known != *$'\n'"$line"$'\n'* ]] || continue
+       note_secret "$line"; k=$?      # an older guard may have let one in
