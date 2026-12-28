@@ -1,0 +1,34 @@
+name: experiment 373      # the deciding run, once: this file goes to .github/workflows/ on that branch for one push
+on:
+  push:
+    branches: ["koen/project-thread-siaqap"]
+env: {PYTHONUTF8: "1", BASE: "137c48fd127fa5755cb3312405e6afdb0defccb5"}
+defaults: {run: {shell: bash}}
+jobs:
+  patches:      # first: is this commit BASE plus the two patches, and nothing else? The script checks run on it
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
+      - run: |
+          git read-tree "$BASE"
+          git apply --cached dev/drafts/goes-on/variant.patch dev/drafts/goes-on/checks.patch
+          git diff --cached --stat --exit-code HEAD -- plugin ':(glob)dev/*.py' .github/workflows/checks.yml && echo "the plugin, its checks and checks.yml are BASE plus the patches"
+  probe:
+    needs: patches
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2025, macos-15, ubuntu-24.04]
+        seed: [37395, 37396]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
+      - run: |      # b is BASE, v is b with variant.patch
+          git config core.autocrlf false; git config core.eol lf
+          for d in b v; do mkdir $d; git archive "$BASE" plugin | tar -x -C $d; done
+          git show HEAD:dev/drafts/goes-on/variant.patch | (cd v && patch -s -p1); ! diff -rq b/plugin v/plugin
+      - run: python3 dev/drafts/goes-on/probe.py b/plugin v/plugin
+        env: {SEED: "${{ matrix.seed }}"}
