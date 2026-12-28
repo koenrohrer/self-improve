@@ -215,7 +215,7 @@ def answers(shell, base, tmp):
     p = tmp / ("plugin-" + shell.replace(".", "")); shutil.copytree(PLUGIN, p); e = {**env_for(tmp, p), "HOME": str(tmp)}; w = [str(base).replace("\\", "/")]
     if shell == "bash":
         d = p / "hooks/drive.sh"; d.write_bytes((p / "hooks/si.sh").read_bytes().split(b'\ncase "${1:-}" in\n')[0] + b"""
-load own note whole || exit 9
+load own note || exit 9
 for d in "$BASE"/*; do
   [ $((10#${d##*/} % 4)) = "$TURN" ] || continue
   H="$d"; D="$d/.claude"; SI="$D/self-improve"; RULES="$D/rules"; COLD="$SI/notes"; SETTINGS="$SI/settings.md"; HIST="$SI/history.md"

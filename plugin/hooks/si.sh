@@ -525,40 +525,40 @@ sync_kick() {  # sync_kick [start]: notes in step with the user's other computer
 }
 case "${1:-}" in
   prompt)                          load rules prompt related ;;
-  session-start)                   load session-start team layers related note whole page memory agents track old-notes ;;
+  session-start)                   load session-start team layers related note page memory agents track old-notes ;;
   rules)                           load rules ;;
   subagent)                        load rules team ;;
-  page-refresh)                    load turn page note whole memory layers related track ;;
+  page-refresh)                    load turn page note memory layers related track ;;
   tool-failed)                     load turn ;;
   pre-compact)                     load turn ;;
-  page)                            load page note whole memory ;;
-  page-edit)                       load page-edit page memory note whole history layers related switches track own ;;
+  page)                            load page note memory ;;
+  page-edit)                       load page-edit page memory note history layers related switches track own ;;
   status)                          load status memory ;;
-  pause|resume)                    load switches note whole ;;
-  try-skill)                       load try try-commit stop note whole switches ;;
-  repo-off|repo-on|repo-notes)     load switches note whole ;;
+  pause|resume)                    load switches note ;;
+  try-skill)                       load try try-commit stop note switches ;;
+  repo-off|repo-on|repo-notes)     load switches note ;;
   own-memory)                      load memory ;;
-  told)                            load told note whole ;;
+  told)                            load told note ;;
   team-update)                     load team stop ;;
-  team-news)                       load team note whole ;;
-  note)                            load note whole history layers related switches track own ;;
-  related)                         load related note whole ;;
-  track|checked)                   load track note whole ;;
+  team-news)                       load team note ;;
+  note)                            load note history layers related switches track own ;;
+  related)                         load related note ;;
+  track|checked)                   load track note ;;
   stale)                           load track stale ;;
-  history)                         load history note whole ;;
-  undo)                            load history note whole layers related track own ;;
-  sync)                            load sync sync-git stop note whole history layers related agents track team ;;
-  sessions)                        load sessions note whole ;;
-  import)                          load import note whole history layers related switches track own ;;
-  agents|agent-start)              load agents whole ;;
-  agent-save)                      load agents note whole history layers related switches track own ;;
-  own-edit)                        load own note whole ;;
-  old-notes)                       load old-notes note whole history layers related track ;;
+  history)                         load history note ;;
+  undo)                            load history note layers related track own ;;
+  sync)                            load sync sync-git stop note history layers related agents track team ;;
+  sessions)                        load sessions note ;;
+  import)                          load import note history layers related switches track own ;;
+  agents|agent-start)              load agents ;;
+  agent-save)                      load agents note history layers related switches track own ;;
+  own-edit)                        load own note ;;
+  old-notes)                       load old-notes note history layers related track ;;
   --self-test|--speed)             load checks ;;
 esac || { return 3 2>/dev/null || exit 3; }
 case "${1:-}" in
   prompt)        read_input
-                 [[ $INPUT == *"$EDITS_HEAD"* ]] && load page-edit page memory note whole history layers related switches track own && mode_page_paste && exit 0
+                 [[ $INPUT == *"$EDITS_HEAD"* ]] && load page-edit page memory note history layers related switches track own && mode_page_paste && exit 0
                  mode_prompt; exit 0 ;;
   session-start) mode_session_start; sync_kick start; exit 0 ;;
   rules)         mode_rules; exit $? ;;
