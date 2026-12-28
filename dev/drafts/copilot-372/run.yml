@@ -6,7 +6,7 @@ on:
 permissions: {contents: read}
 env:
   PYTHONUTF8: "1"
-  NEW: 408ea76c1c96aea99ca38e98ed0e9e2b320ab988      # the join of 0.2.140
+  NEW: SET-WHEN-THE-JOIN-IS-FIXED      # the join of 0.2.140
   OLD: 4e614fbd7d873ed7a32e76cfb76b615ba7daf72c      # the released 0.2.139
   CODE: 1.151.1
 jobs:
