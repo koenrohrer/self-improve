@@ -32,8 +32,8 @@ if ($CONF_OLD -and -not [IO.File]::Exists($SETTINGS) -and [IO.File]::Exists("$CO
 }
 
 # ---------- files ----------
-function When-Free([scriptblock]$do) {      # Windows may have a file in use for a moment, or it is gone for an instant while another session replaces it: wait for up to about 2 seconds, then say so
-  for ($n_ = 0; ; $n_++) { try { return & $do } catch { if ($n_ -ge 40 -or ($_.Exception.GetBaseException().HResult -band 0xFFFF) -notin 2, 32, 33) { throw } }; [Threading.Thread]::Sleep(50) }
+function When-Free([scriptblock]$do, [int]$also = 2) {      # Windows may have a file in use for a moment, or it is gone for an instant while another session replaces it: wait for up to about 2 seconds, then say so
+  for ($n_ = 0; ; $n_++) { try { return & $do } catch { if ($n_ -ge 40 -or ($_.Exception.GetBaseException().HResult -band 0xFFFF) -notin 2, 32, 33, $also) { throw } }; [Threading.Thread]::Sleep(50) }
 }
 function Read-Note([string]$f) {      # the lines of a note file, and its form: byte-order mark, Windows line ends, no line end at the end; written back the same way
   $r = @{ lines = @(); bom = $false; crlf = $false; open = $false }
@@ -50,16 +50,23 @@ function Read-Note([string]$f) {      # the lines of a note file, and its form: 
   return $r
 }
 function Is-Link([string]$f) { try { return [IO.File]::GetAttributes($f).HasFlag([IO.FileAttributes]::ReparsePoint) -and (Get-Item -LiteralPath $f -Force).LinkType -eq 'SymbolicLink' } catch { return $false } }      # a file in OneDrive has the same attribute. A save through a link keeps it as it is (seen in 5.1 and 7, experiment 328)
+function Keep-Rights([string]$from, [string]$to) {      # who may read the file, where someone set that for this file alone
+  if ($env:OS -cne 'Windows_NT' -or -not [IO.File]::Exists($from)) { return }
+  $new = $PSVersionTable.PSVersion.Major -ge 7; $a = [IO.FileInfo]$from; $a = if ($new) { [IO.FileSystemAclExtensions]::GetAccessControl($a, 'Access') } else { $a.GetAccessControl('Access') }
+  if (-not $a.AreAccessRulesProtected -and -not $a.GetAccessRules($true, $false, [Security.Principal.SecurityIdentifier]).Count) { return }
+  $b = New-Object Security.AccessControl.FileSecurity; $b.SetSecurityDescriptorSddlForm($a.GetSecurityDescriptorSddlForm('Access'), 'Access')
+  if ($new) { [IO.FileSystemAclExtensions]::SetAccessControl([IO.FileInfo]$to, $b) } else { ([IO.FileInfo]$to).SetAccessControl($b) }
+}
 function Write-Note([string]$f, $lines, $form = @{}) {      # through a file beside the notes, so that nobody reads half of one
   $nl = if ($form.crlf) { "`r`n" } else { "`n" }
   $t = @($lines) -join $nl; if (@($lines).Count) { if (-not $form.open) { $t += $nl }; if ($form.bom) { $t = [string][char]0xFEFF + $t } }
-  $tmp = "$SI/write.tmp.$PID"
+  $to = if (Is-Link $f) { Real $f } else { $f }
+  if ([IO.File]::Exists($to) -and [IO.File]::GetAttributes($to).HasFlag([IO.FileAttributes]::ReadOnly)) { throw "$f is read-only." }
+  $tmp = if ($to.StartsWith("$SI/", [StringComparison]::Ordinal)) { "$SI/write.tmp.$PID" } else { "$to.self-improve.tmp" }      # in the same folder: on another drive a move is a copy, and a new file has the rights of its folder
   try {
-    [IO.File]::WriteAllText($tmp, $t, $UTF8)
-    When-Free {
-      if (-not [IO.File]::Exists($f)) { [IO.File]::Move($tmp, $f) }
-      else { try { [IO.File]::Replace($tmp, $f, [NullString]::Value) } catch { [IO.File]::Copy($tmp, $f, $true) } }      # another drive: Replace cannot
-    }
+    When-Free { [IO.File]::WriteAllText($tmp, $t, $UTF8) }
+    try { Keep-Rights $to $tmp; When-Free { if (-not [IO.File]::Exists($to)) { [IO.File]::Move($tmp, $to) } elseif ($PSVersionTable.PSVersion.Major -ge 7) { [IO.File]::Move($tmp, $to, $true) } else { Add-Type -AssemblyName Microsoft.VisualBasic; [Microsoft.VisualBasic.FileIO.FileSystem]::MoveFile($tmp, $to, $true) } } 5 }      # in one step; 5 is what Windows answers while the old file is open
+    catch { try { [IO.File]::Replace($tmp, $to, [NullString]::Value) } catch { [IO.File]::Copy($tmp, $to, $true) } }      # still open after 2 seconds, or its rights cannot be read or set. Only then: both take the old text away first, and a save ended just then left no file (experiment 376)
     if ($f -cne $LOG) { $script:WROTE = $true }
   } finally { if ([IO.File]::Exists($tmp)) { When-Free { [IO.File]::Delete($tmp) } } }
 }
