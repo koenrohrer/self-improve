@@ -592,6 +592,7 @@ step behind its own experiment with the plan committed first:
      Experiment 366: a note that goes on in indented lines is one note, shown, changed and removed whole; before, a part stayed behind or nothing was done in 21 and 20 cases of a seed; **0.2.140**.
      Experiment 367: a new install beside old notes asks first, 315 of 315 instead of 90, and after a removal Codex and Copilot get no notes; its plan was on a branch before the run, not on `main`, and the owner said that it counts; **0.2.140**.
      Experiment 370: the plugin asks first also when it is installed in an open session; 225 of 225, 0 before; **0.2.140**.
+     Experiment 372: four faults with VS Code's Copilot on Windows are repaired: a notes file that another program holds no longer costs a chat its rules and notes, and six kinds of patches with a key are refused, 0 before; counted once with the plan on `main`, after four trials as 368 without one; **0.2.140**.
      Next: the undo history and the split of `si.sh` (items 15 and 16 of `dev/IMPROVEMENTS.md`); then an experiment on
      what a session does with a line of the user's that the repo contradicts (29 of 108 first replies
      proposed replacing it, 2 of 108 replaced it without asking in ask mode); then an experiment on reading a check's script

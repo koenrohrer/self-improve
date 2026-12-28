@@ -1660,6 +1660,8 @@ Experiment 367 (`experiments/300-399/E367-asked-first-after-a-move.md`): A new i
 
 Experiment 370 (`experiments/300-399/E370-asked-first-after-an-install-in-an-open-session.md`): The plugin asks first also when it is installed in an open session; 225 of 225, 0 before; released in 0.2.140.
 
+Experiment 372 (`experiments/300-399/E372-copilot-on-windows-counted-by-the-rule.md`): Four faults with VS Code's Copilot on Windows are repaired: a notes file that another program holds no longer costs a chat its rules and notes, and six kinds of patches with a key are refused, 0 before; counted once with the plan on `main`, after four trials as 368 without one; released in 0.2.140.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

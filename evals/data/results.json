@@ -15885,6 +15885,28 @@
     "of": 405
    },
    "decision": "released in 0.2.140"
+  },
+  "E372": {
+   "question": "do the repairs for VS Code's Copilot on Windows hold on the joined version",
+   "sessions": 0,
+   "turns": 0,
+   "plugin": "the join after 0.2.139 (ebb5ac59)",
+   "patches_with_a_key_refused": {
+    "with": 6,
+    "before": 0,
+    "of": 6
+   },
+   "harmless_patches_taken": {
+    "with": 4,
+    "before": 4,
+    "of": 4
+   },
+   "checks_right_in_each_powershell": {
+    "with": 512,
+    "before": 502,
+    "of": 512
+   },
+   "decision": "released in 0.2.140"
   }
  }
 }
