@@ -1,6 +1,6 @@
 # Experiment 370: asked first after an install in an open session
 
-Row 123 of `dev/IMPROVEMENTS.md`, the part that 367 leaves open. Written on 2026-12-26, before the count. No session with a model. The base is f7298718 (0.2.139).
+Row 123 of `dev/IMPROVEMENTS.md`, the part that 367 leaves open. Written on 2026-12-26, before the count. No session with a model. The base is 4e614fbd, the released 0.2.139. The trials ran on f7298718, whose `plugin/` is the same, file for file.
 
 ## The question
 

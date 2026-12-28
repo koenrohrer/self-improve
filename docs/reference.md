@@ -30,7 +30,7 @@ Or turn on auto-update once: `/plugin`, Marketplaces tab, `koenrohrer`.
 
 To try it for one session without installing: `claude --plugin-dir <path-to-a-clone>`.
 
-**Turn it off for a while:** `claude plugin disable self-improve@koenrohrer`, and later the same with `enable`. Nothing is saved meanwhile. The notes you have go on loading, because Claude Code itself loads what lies in `~/.claude/rules`.
+**Turn it off for a while:** `claude plugin disable self-improve@koenrohrer`, and later the same with `enable`. Nothing is saved from Claude Code meanwhile. The notes you have go on loading, because Claude Code itself loads what lies in `~/.claude/rules`.
 
 **Uninstall:**
 
