@@ -17,7 +17,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 ARMS = dict(zip("bv", (Path(x).resolve() for x in sys.argv[1:3]))); SEED = int(os.environ.get("SEED", "1")); NT = os.name == "nt"; PS = os.environ.get("SHELL_ONLY", "")
 BASH = os.environ.get("TEST_BASH", r"C:\Program Files\Git\bin\bash.exe" if NT else "/bin/bash"); WORKERS = max(2, os.cpu_count() or 2); SMALL = NT or PS
-SERIES = int(os.environ.get("SERIES", "16" if SMALL else "12")); STEPS = int(os.environ.get("STEPS", "14")); KILLS = int(os.environ.get("KILLS", "36" if SMALL else "72")); PAIRS = int(os.environ.get("PAIRS", "12" if SMALL else "30"))
+SERIES = int(os.environ.get("SERIES", "16")); STEPS = int(os.environ.get("STEPS", "14")); KILLS = int(os.environ.get("KILLS", "36" if SMALL else "72")); PAIRS = int(os.environ.get("PAIRS", "12" if SMALL else "30"))
 top = Path(tempfile.mkdtemp(prefix="cut ")).resolve(); wrong = []; MARK = "<!-- managed by self-improve -->"
 def hold(what, good, told=""):
     print(("ok   " if good else "FAIL ") + f"{what} | {str(told)[:1500]}", flush=True); good or wrong.append(what)
@@ -97,9 +97,9 @@ class World:
         shutil.copytree(self.t / name, self.now, symlinks=True)
 
 def series(seed):
-    r = random.Random(f"series {seed}"); w = World(f"s{seed}", r); C = collections.Counter(); bad = []; on = not PS and r.random() < .6
-    if on: (w.h / "shared").mkdir(); f = w.c / "self-improve/settings.md"; f.write_bytes(f.read_bytes() + b"sync_folder: ~/shared\n"); f = w.c / "self-improve/sync/state.txt"; f.parent.mkdir(); f.write_bytes(b""); os.utime(f, (time.time() + 9e6,) * 2)      # in step until long from now, so that no sync starts beside the commands
-    f = w.c / "rules/aa.md"; x = f.read_bytes(); long = r.random() < .5; e = b"\r\n" if b"\r\n" in x else b"\n"
+    r = random.Random(f"series {seed}"); w = World(f"s{seed}", r); C = collections.Counter(); bad = []; on = not PS and seed % 2 == 0      # half of the series, not by chance, so that enough of each is seen
+    if on: (w.h / "shared").mkdir(); f = w.c / "self-improve/settings.md"; f.write_bytes(f.read_bytes().replace(b"mode: ask", b"mode: auto") + b"sync_folder: ~/shared\n"); f = w.c / "self-improve/sync/state.txt"; f.parent.mkdir(); f.write_bytes(b""); os.utime(f, (time.time() + 9e6,) * 2)      # in step until long from now, so that no sync starts beside the commands
+    f = w.c / "rules/aa.md"; x = f.read_bytes(); long = seed % 4 in (1, 2); e = b"\r\n" if b"\r\n" in x else b"\n"
     if long: f.write_bytes(x.replace(b"- H1 by hand (2026-10, told by user)", b"- H1 by hand" + e + b"  and it goes on here (2026-10, told by user)"))
     def told(where): return [l[2:].split(" (20")[0] for v in w.notes().values() for l in v.decode().replace("\r", "").split("\n") if l.startswith("- ")]
     for step in range(STEPS):
