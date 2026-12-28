@@ -1,0 +1,53 @@
+name: probes on the join      # 362 and 363 once more on the joined plugin, with fresh seeds. Taken away again right after, and not for main
+on:
+  push:
+    branches: ["koen/project-thread-gzlx75"]
+    paths: [".github/workflows/join-probes.yml"]
+permissions: {contents: read}
+env: {PYTHONUTF8: "1"}
+jobs:
+  p362:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: ubuntu-26.04, part: "bash", seed: 36911, n: 400}
+          - {os: ubuntu-26.04, part: "bash-ps", seed: 36911, n: 150}
+          - {os: ubuntu-26.04, part: "time bash", seed: 36911, n: 0}
+          - {os: macos-15, part: "bash", seed: 36921, n: 400}
+          - {os: macos-15, part: "bash-ps", seed: 36921, n: 100}
+          - {os: macos-15, part: "time bash", seed: 36921, n: 0}
+          - {os: windows-2025, part: "bash", seed: 36931, n: 200}
+          - {os: windows-2025, part: "bash-ps", seed: 36931, n: 100}
+          - {os: windows-2025, part: "time bash", seed: 36931, n: 0}
+          - {os: windows-2025, part: "5.1", seed: 36931, n: 100}
+          - {os: windows-2025, part: "time 5.1", seed: 36931, n: 0}
+          - {os: windows-2025, part: "7", seed: 36931, n: 100}
+          - {os: windows-2025, part: "time 7", seed: 36931, n: 0}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    defaults: {run: {shell: bash}}
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
+      - run: |
+          mkdir ../r
+          git archive -o ../r.tar 4e614fbd7d873ed7a32e76cfb76b615ba7daf72c plugin
+          tar -xf ../r.tar -C ../r
+          ${{ matrix.os == 'windows-2025' && 'python' || 'python3' }} -B dev/drafts/quoted-path/probe.py ../r/plugin plugin ${{ matrix.seed }} ${{ matrix.n }} ${{ matrix.part }}
+  p363:
+    strategy:
+      fail-fast: false
+      matrix: {os: [ubuntu-26.04, macos-15, windows-2025]}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    env: {SEED: "36391"}
+    defaults: {run: {shell: bash}}
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
+      - run: |
+          mkdir ../r
+          git archive -o ../r.tar 77f05fe9 plugin
+          tar -xf ../r.tar -C ../r
+          ${{ matrix.os == 'windows-2025' && 'python' || 'python3' }} -B dev/drafts/edits-behind/probe.py ../r/plugin plugin
