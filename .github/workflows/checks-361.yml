@@ -1,6 +1,6 @@
 # Every check on GitHub's machines, on each push to main, on pull requests, and by hand. Reads the repo; no secrets.
 # When the same code has already passed all of them and only plans, records or docs changed, scope leaves docs and hook-text (dev/scope.py).
-name: checks beside 360
+name: checks beside 361
 on:
   push:
     branches: ["koen/project-thread-9hm9ru"]
