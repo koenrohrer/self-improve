@@ -17,6 +17,8 @@ Begun on 2026-12-28 on `koen/project-thread-gzlx75`, on the released 0.2.140 (`1
 
 **To come, and the version waits for it:** experiment 376 (row 138): on Windows a save that is stopped while it writes can lose a whole notes file. It changes how `hooks/win/si.ps1` writes files. It goes in when its count has passed and the coordinator says so.
 
+**For the release draft:** `mac-rest` in `checks.yml` runs `test_config_dir.py` too from now on; it shows with the next full run. Rows 118 (371 did not pass), 133 and 134 (repaired in bash) are corrected in the draft, unless `main` has done it by then. `de7e795a` is reverted if its test with a real model isn't done when 376 is joined; the coordinator confirms that first.
+
 **Left out for good:** 371 did not pass its count (2026-12-28). Row 118, an undo that is cut short, stays a known limit.
 
 The changelog text for row 136 is in `dev/drafts/your-agent/texts.md`.

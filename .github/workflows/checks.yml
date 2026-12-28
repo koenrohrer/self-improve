@@ -57,7 +57,7 @@ jobs:
       - uses: actions/checkout@v5
       - run: |
           bad=""
-          for t in secret_guard import team track stale try meaning first_note real hook_text; do echo "== $t"; python3 dev/test_$t.py || bad="$bad $t"; done
+          for t in secret_guard import team track stale try meaning first_note config_dir real hook_text; do echo "== $t"; python3 dev/test_$t.py || bad="$bad $t"; done
           [ -z "$bad" ] || { echo "FAIL:$bad"; exit 1; }
   hook-text:
     strategy:
