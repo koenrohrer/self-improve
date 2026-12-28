@@ -1,4 +1,4 @@
-name: diagnosis of 371      # not a count: the stop that failed, repeated, with all that lies on the disk
+name: stops of the released version      # not a count: a save, a correction and an undo of 0.2.140, stopped while they write
 on:
   push:
     branches: ["koen/project-thread-9hm9ru"]
@@ -18,7 +18,6 @@ jobs:
         with: {fetch-depth: 0}
       - run: |
           git config core.autocrlf false; git config core.eol lf
-          for d in b v; do mkdir $d; git archive 137c48fd127fa5755cb3312405e6afdb0defccb5 plugin | tar -x -C $d; done
-          git show HEAD:dev/drafts/cut-undo-second/variant.patch | (cd v && patch -s -p1)
-      - run: python3 dev/drafts/cut-undo-second/after.py b/plugin v/plugin
+          mkdir b; git archive 137c48fd127fa5755cb3312405e6afdb0defccb5 plugin | tar -x -C b
+      - run: python3 dev/drafts/cut-undo-second/released.py b/plugin b/plugin
         env: {SEED: "${{ matrix.seed }}", SHELL_ONLY: "${{ matrix.sh }}", MINUTES: "14"}
