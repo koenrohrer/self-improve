@@ -1,8 +1,8 @@
 diff --git a/docs/reference.md b/docs/reference.md
-index f0fd5196..b57a60a8 100644
+index d8bf011e..60f77f0f 100644
 --- a/docs/reference.md
 +++ b/docs/reference.md
-@@ -91,7 +91,7 @@ Three things always ask first: deleting anything, rewriting a skill wholesale, a
+@@ -106,7 +106,7 @@ Three things always ask first: deleting anything, rewriting a skill wholesale, a
  | "which of my notes do I actually use" | Since 0.2.132: each note with how often it came up in a request, was corrected and was re-checked. |
  | "don't save anything this session" | Saving pauses. "Never save in this repo" switches one repo off. An explicit "remember this" still saves that one thing. A note that was still waiting its turn behind another session's is not written after the pause (since 0.2.96); if one was being written at that very moment and is stuck, the answer says it may still be finished (0.2.97). |
  | `/self-improve:learn-repo portkey n8n` | First notes for the tools you name, read from the current repo. |
@@ -52,7 +52,7 @@ index aa01745b..06c8d12d 100644
    [ "${#ops[@]}" -gt 0 ] && track_write "$dir" "${ops[@]}"
    note_unlock
 diff --git a/plugin/skills/learn-repo/SKILL.md b/plugin/skills/learn-repo/SKILL.md
-index 1c524197..8eace2ba 100644
+index 7abed93f..b1871d65 100644
 --- a/plugin/skills/learn-repo/SKILL.md
 +++ b/plugin/skills/learn-repo/SKILL.md
 @@ -71,4 +71,4 @@ bash "${CLAUDE_PLUGIN_ROOT}/hooks/si.sh" import save <topic|repo> <1,3,5-8|all>

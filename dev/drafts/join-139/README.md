@@ -1,10 +1,12 @@
 # The version after 0.2.138: what is joined
 
+**Released on 2026-12-26 as 0.2.139.** Most of the draft folders named here lie in `evals/analysis/experiments/300-399/` now.
+
 Begun on 2026-12-26 on `koen/project-thread-gzlx75`, on the released 0.2.138 (`881a7759`). It will be 0.2.139. No release is planned until some of the parts that are still open have passed. A part goes in only when its own deciding run has passed.
 
 | Experiment | What | Files under `plugin/` | State |
 |---|---|---|---|
-| 341 | the notes page shows the nearest notes when none has every word | the notes page | passed, joined with its script checks. Texts: `dev/drafts/notes-page-nearest/texts.md`. The line in `skills/notes-page/SKILL.md` came with the join and no count covers it. The page may grow by 96 bytes more |
+| 341 | the notes page shows the nearest notes when none has every word | the notes page | passed, joined with its script checks. Texts: `evals/analysis/experiments/300-399/E341-set/texts.md`. The line in `skills/notes-page/SKILL.md` came with the join and no count covers it. The page may grow by 96 bytes more |
 | 326 (row 74) | the check for secrets takes about half the time on long text full of quotes | `hooks/secret-guard.sh` | passed, judged twice, joined from `third.patch`. Texts: `dev/drafts/slow-checks/texts.md`. Compared again on the join: 0 of 12,000 made-up texts with another answer on Windows with Git Bash, macOS and Linux (seeds 7 to 9, run 51897837058), and 0 of 12,000 new ones in Git Bash (seeds 21 to 23, run 51899286422). Both runs were before 345 and 349 changed the guard, and were not repeated with them. The guard's own checks: 492 of 492 on all three |
 | none (row 107) | the log says that a new skill was not tried, and why, where there is no sandbox or no copy; until now it said "tried in a copy, 1 commands not tried" | `hooks/lib/try.sh`, `hooks/win/try.ps1` | a small repair without a count of its own, to be named that way in the changelog. Two new checks in `test_try.py`, and two in `test_windows.py` for each PowerShell. Without the repair just these fail, 2 and 4 (run 51898411430) |
 | 344 (rows 88, 94, 103) | a repo note from a worktree goes to the main folder where that has notes already; ask mode watches that file from the worktree; an empty `CLAUDE.md` counts as none | `hooks/si.sh`, `hooks/lib/note.sh`, `own.sh`, `switches.sh`, `hooks/win/own.ps1`, `si.ps1` | passed its count on 0.2.138, judged twice. Joined from the difference between `2707c2d5` and `521e7059`, which is its `variant.patch` and the corrected `checks.patch`; `4e1959e3` had an older `test_windows.py` and was not used |

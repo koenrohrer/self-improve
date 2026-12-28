@@ -4,7 +4,7 @@
 
 ## What changes
 
-`variant.patch` and `checks.patch`, on the released 0.2.139 at `BASE_139`. After an import that saved lines from two files or more, the reply has one more sentence: "Say so in half a sentence: this import is 3 changes, one for each file. When the user wants it undone, run all of these, one after the other: undo 7, undo 6, undo 5. A single undo takes back one file only." The skill for the import says the same. Three lines of shell; undo and the history stay as they are. PowerShell has no import.
+`variant.patch` and `checks.patch`, on the released 0.2.139 at `4e614fbd7d873ed7a32e76cfb76b615ba7daf72c`. After an import that saved lines from two files or more, the reply has one more sentence: "Say so in half a sentence: this import is 3 changes, one for each file. When the user wants it undone, run all of these, one after the other: undo 7, undo 6, undo 5. A single undo takes back one file only." The skill for the import says the same. Three lines of shell; undo and the history stay as they are. PowerShell has no import.
 
 ## Compared with one undo for the whole import
 

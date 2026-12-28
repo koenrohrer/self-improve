@@ -1,5 +1,5 @@
 diff --git a/dev/test_si.py b/dev/test_si.py
-index c72f1af6..1675a1dd 100644
+index f7e7573b..679dee03 100644
 --- a/dev/test_si.py
 +++ b/dev/test_si.py
 @@ -1451,6 +1451,20 @@ out = ub.run("undo", "1")[1]; mid = uf.read_bytes(); ok("undo: an earlier change

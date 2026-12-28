@@ -4,7 +4,7 @@ With sync on, a note that is corrected into something sync does not share (over 
 
 ## What changes
 
-`variant.patch` and `checks.patch`, on the released 0.2.139 at `BASE_139`. When a correction, an undo or an edit from the notes page puts a wording that sync does not share in the place of one that it does share, the reply has one more sentence: "Say so in one sentence: sync is on, and the old line goes from the user's other computers too, but the new one stays on this one, because it <reason>. Worded without that, it gets there." With sync off, or for a repo's own note, nothing is said. The rule for what is shared is the one sync itself uses; it moved from `lib/sync.sh` to `lib/note.sh`, so that both ask the same code.
+`variant.patch` and `checks.patch`, on the released 0.2.139 at `4e614fbd7d873ed7a32e76cfb76b615ba7daf72c`. When a correction, an undo or an edit from the notes page puts a wording that sync does not share in the place of one that it does share, the reply has one more sentence: "Say so in one sentence: sync is on, and the old line goes from the user's other computers too, but the new one stays on this one, because it <reason>. Worded without that, it gets there." With sync off, or for a repo's own note, nothing is said. The rule for what is shared is the one sync itself uses; it moved from `lib/sync.sh` to `lib/note.sh`, so that both ask the same code.
 
 PowerShell has no sync, so nothing changes there.
 

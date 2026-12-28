@@ -4,7 +4,7 @@
 
 ## What changes
 
-`variant.patch` and `checks.patch`, on the released 0.2.139 at `BASE_139`; in bash (`lib/history.sh`) and PowerShell (`win/si.ps1`).
+`variant.patch` and `checks.patch`, on the released 0.2.139 at `4e614fbd7d873ed7a32e76cfb76b615ba7daf72c`; in bash (`lib/history.sh`) and PowerShell (`win/si.ps1`).
 
 - Undo works out everything in memory first: the check for secrets of every line that goes, then each file as it will be.
 - It lays the new files and the new history beside the old ones, as `undo.0`, `undo.1` and `history.md.next`, and then a short list, `undo.to`: which file goes where, and which one goes away. With the last line of that list, "end", the undo holds. Then the files are moved into place, the history after them, and the list goes.
@@ -60,7 +60,7 @@ If one fails, 364 is not released and row 118 stays a named limit. It is judged 
 
 **Then once more on the joined commit.** The parts change the same places: that of 360 in `history.sh` does not go in on top of 364 by itself. So the joined code is not what was counted. Before a release the probes of 360, 361 and 364, as far as each passed its count, and every script check run once more on the joined commit, with new seeds that are written down before, the same limits, and as b the joined commit without the part looked at. A part that fails there stays out, and what is left is joined and run again.
 
-When it passes, the entry of row 118 in `docs/limits.md` says from which version on it is repaired, and names what stays open below.
+When it passes, `limits.patch` changes the entry of row 118 in `docs/limits.md`: from which version on it is repaired, and what stays open.
 
 ## Not tested, and what stays open
 

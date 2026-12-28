@@ -243,7 +243,7 @@ mode_note() {
   fi
 
   note_lock || { echo "Not saved: another session is writing notes and did not finish. Try again."; return 1; }
-  trap note_unlock EXIT; undo_mend                       # an undo that was stopped halfway comes first (lib/history.sh)
+  trap note_unlock EXIT
   # The lock may have been waited for, and saving may have been paused or switched off in the meantime: look again
   # now that it is held. Pausing takes the same lock, so nothing is written after a pause has been confirmed.
   if [ -z "$otherwise" ]; then
@@ -253,7 +253,6 @@ mode_note() {
   fi
   # Look again where the topic lives now that the lock is held: another session may have moved its file in the meantime.
   if [ -n "$topic" ]; then note_target "$topic"; f="$NT_FILE"; shown="$NT_SHOWN"; name="$NT_NAME"; fi
-  [[ $WAITF != *"|$f|"* ]] || { echo "Not saved: $shown could not be written, and an undo still waits for it. Another program may hold it. Try again."; note_unlock; return 1; }
   mkdir -p "$RULES" "$SI" 2>/dev/null
   [ -f "$LOG" ] || : > "$LOG" 2>/dev/null
   track_write "$dir"                                     # what came up until now belongs to the notes as they are now

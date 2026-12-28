@@ -139,15 +139,16 @@ edits_apply() {  # edits_apply SECONDS [UNTIL]: apply what was read, for so long
   build_page "$dir"
 }
 edits_tags() {  # edits_tags TEXT: goes through its tags and keeps the open ones in OPENED. False, with the tag in TAG: before the edits at one of another session or a channel, behind them (AFTER) at the end of a tag that was open before, one of the first BEFORE
-  local t="$1" re='<(/?)(([^[:space:]<>/\"]|\\u[0-9a-fA-F]{4})+)([ >]|\\[nrt])' i
+  local t="$1" re='<(/?)(([^[:space:]<>/\"]|\\u[0-9a-fA-F]{4})+)([ >]|\\[nrt])' blank='^([[:space:]]|\\[nrt])*$' i hit end
   while [[ $t =~ $re ]]; do
-    TAG="${BASH_REMATCH[2]}"; i=${#OPENED[@]}; [ "$i" -gt 0 ] || [ -n "$FIRST" ] || { FIRST="${t%%"${BASH_REMATCH[0]}"*}"; FIRST="${FIRST//\\[nrt]/}"; FIRST="${FIRST//[[:space:]]/}$TAG"; }
-    t="${t#*"${BASH_REMATCH[0]}"}"
+    hit="${BASH_REMATCH[0]}"; end="${BASH_REMATCH[1]}"; TAG="${BASH_REMATCH[2]}"; i=${#OPENED[@]}
+    [ "$i" -gt 0 ] || [ -n "$FIRST" ] || { FIRST=" $TAG"; [[ ${t%%"$hit"*} =~ $blank ]] && FIRST="$TAG"; }      # FIRST: the tag a message begins with. Taking the blanks out of 3,500 signs instead costs the bash of a Mac seconds
+    t="${t#*"$hit"}"
     case "$TAG" in
       pasted_content) continue ;;      # Claude Code puts it around what the user pastes, so around nearly every edit from the page
       tick|channel|teammate-message|cross-session-message|agent-message|task-notification|side-sessions-event) [ -n "$AFTER" ] || return 1 ;;
     esac
-    if [ -z "${BASH_REMATCH[1]}" ]; then OPENED+=("$TAG"); continue; fi
+    if [ -z "$end" ]; then OPENED+=("$TAG"); continue; fi
     while [ "$i" -gt 0 ]; do i=$((i - 1)); [[ ${OPENED[$i]} == "$TAG" ]] || continue; [ "$i" -ge "$BEFORE" ] || return 1; OPENED[$i]=""; break; done
   done
 }

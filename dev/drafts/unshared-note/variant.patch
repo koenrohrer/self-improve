@@ -93,7 +93,7 @@ index aa01745b..0b1a62c4 100644
    [ -n "$ABOVE" ] && echo "Say so in one sentence: this repo now has a CLAUDE.local.md, and with one Claude Code no longer loads $ABOVE here. In /config, Project instructions (instructionFiles): claude-md-and-agents-md loads both; that setting holds for all of the user's repos."
    [ -n "$FAR" ] && echo "Say so in one sentence: this repo now has a CLAUDE.local.md, and with one Claude Code no longer loads $FAR in a session started there. In /config, Project instructions (instructionFiles): claude-md-and-agents-md loads both; that setting holds for all of the user's repos."
 diff --git a/plugin/hooks/lib/page-edit.sh b/plugin/hooks/lib/page-edit.sh
-index 0a1f2d98..7f1064a7 100644
+index 26890e80..19b69313 100644
 --- a/plugin/hooks/lib/page-edit.sh
 +++ b/plugin/hooks/lib/page-edit.sh
 @@ -92,7 +92,7 @@ edit_one() {  # edit_one I -> SAID, a line for the reply; WHY, the reason when i
