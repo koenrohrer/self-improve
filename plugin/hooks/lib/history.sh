@@ -66,7 +66,7 @@ mode_undo() {  # undo [ID] [--session ID] [--answer WORDS]: take back one change
   for i in "${ids[@]}"; do                               # all of the command or nothing: every line it wrote has to be there still
     [[ ${HOLD[$i]}${HADD[$i]} == *"(not repeated:"* ]] && { echo "Not undone: the old line of change $want was not kept, because it looked like it held a secret or could not be checked for one."; note_unlock; return 0; }
     [ "${HOP[$i]}" = remove ] && continue
-    undo_file "${HWHERE[$i]}"; read_lines "$f"; whole_notes; k=0      # one that goes on in a line added by hand is not as it was saved: that line would stay behind, under another note
+    undo_file "${HWHERE[$i]}"; read_lines "$f"; k=0
     for line in "${L[@]}"; do [ "$line" = "${HADD[$i]}" ] && k=1; done
     [ "$k" = 1 ] || { fact_text "${HADD[$i]}"; echo "Not undone: \"$FT\" is not in $shown any more as it was saved. It was changed or removed since; history shows what came after change $want."; note_unlock; return 0; }
     # in ask mode a session takes back what the user told only when they said so. Typed by the user in a terminal, there is no session
@@ -126,7 +126,6 @@ mode_undo() {  # undo [ID] [--session ID] [--answer WORDS]: take back one change
           else cur=(); while IFS= read -r line; do cur+=("$line"); done <<< "${HREST[$k]%$'\n'}"; FORM="${HFORM[$k]}"; fi
         fi
         [ "$pos" -gt "${#cur[@]}" ] && pos="${#cur[@]}"
-        while [[ ${cur[$pos]:-} == [[:blank:]]*[![:space:]]* ]]; do pos=$((pos + 1)); done      # not between a note and the lines it goes on in
         W=("${cur[@]:0:$pos}" "$old" "${cur[@]:$pos}")
         mkdir -p "${f%/*}" 2>/dev/null; write_file "$f" "$FORM" || { echo "Not undone: $shown could not be written."; note_unlock; return 1; }
         hist_add add "$pos" "$want" "${HWHERE[$i]}" "" "$old" ;;
