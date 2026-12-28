@@ -1,6 +1,6 @@
 # The version after 0.2.139: what is joined
 
-Begun on 2026-12-26 on `koen/project-thread-gzlx75`, on the release commit of 0.2.139 as it stood then, `f7298718`, before that version was out. It will be 0.2.140. An experiment goes in only when its own deciding run has passed.
+Begun on 2026-12-26 on `koen/project-thread-gzlx75`, on the release commit of 0.2.139 as it stood then, `f7298718`, before that version was out. The released 0.2.139 (`4e614fbd`, 2026-12-28) is taken in since; its plugin is that of `f7298718`, file by file, and only texts and `dev/release_audit.py` came with it. The merge used `f7298718` as its base, because git finds an older one. It will be 0.2.140. An experiment goes in only when its own deciding run has passed.
 
 | Part | What | Files under `plugin/` | State |
 |---|---|---|---|
@@ -20,7 +20,7 @@ Begun on 2026-12-26 on `koen/project-thread-gzlx75`, on the release commit of 0.
 
 **The full run has two jobs more:** `67e30e89` (joined as `d8eb50a6`, only `dev/test_page_edit.py`) makes the page's edit checks run on Windows and macOS, and `checks.yml` runs them there as `page-edit`, about 5 and 3 minutes in the trial (run 52030231888). The slowest job took 10.5 minutes before (run 52026465143), so they should not make the run longer.
 
-**On Linux, with all of the table:** `test_si.py` 1619 of 1619, `test_secret_guard.py` 518, `test_config_dir.py` 135, `test_sync.py` 155, `test_import.py` 235, `test_team.py` 64, `test_track.py` 24. GitHub's full run comes when 0.2.139 is released.
+**On Linux, with all of the table:** `test_si.py` 1619 of 1619, `test_secret_guard.py` 518, `test_config_dir.py` 135, `test_sync.py` 155, `test_import.py` 235, `test_team.py` 64, `test_track.py` 24. GitHub's full run before 0.2.139 was taken in, at `9c8e1314`: 67 of 68 (run 52077547914), only the changelog's number.
 
 ## Tried, not joined
 

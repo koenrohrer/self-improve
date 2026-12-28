@@ -14,6 +14,7 @@ Trying a new skill could change settings of your computer for real. This version
 - Edits copied from the notes page are only applied when you send them yourself, not when they arrive from another session, a channel or inside any other tag.
 - On Linux and macOS a save right after a one-shot session (`claude -p`) is hardly ever refused any more.
 - The plugin's log no longer says that a new skill was tried when it was not.
+- The guide for removing the plugin names every folder your notes can lie in. The old one left one out.
 
 ### The known ways out of the sandbox for new skills are closed
 - **What was wrong.** Since 0.2.132 the steps of a new skill are run once more in a sandbox. It held back files and the network, but not other programs that are already running and do the work when asked. So a step such as `defaults write` really changed the setting, with the value chosen for the try, and nothing said so. On a Mac this was seen with settings, the clipboard and the DNS servers, and through small programs also with the volume and opening an app. On Linux with `bwrap` it was seen with Docker and the user's services.
