@@ -1,0 +1,32 @@
+name: look at three checks that fail now and then
+on:
+  push:
+    branches: ["koen/project-thread-9hm9ru"]
+env: {PYTHONUTF8: "1"}
+jobs:
+  bash:
+    strategy: {fail-fast: false, matrix: {n: [1, 2, 3, 4, 5, 6, 7, 8]}}
+    runs-on: windows-2025
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - shell: cmd
+        run: python dev\drafts\windows-flakes\look.py bash
+        env: {MINUTES: "0.05"}
+      - shell: pwsh
+        run: |
+          foreach ($d in 'C:\Program Files\Git', 'C:\Program Files (x86)\Git', 'C:\msys64', 'C:\cygwin64') { if (Test-Path $d) { Rename-Item $d ($d + '.away') } }
+          $wsl = 'C:\Windows\System32\bash.exe'
+          if (Test-Path $wsl) { takeown /f $wsl | Out-Null; icacls $wsl /grant 'Administrators:F' | Out-Null; Rename-Item $wsl 'bash.exe.away' }
+      - shell: cmd
+        run: python dev\drafts\windows-flakes\look.py bash
+        env: {MINUTES: "5"}
+  other:
+    strategy: {fail-fast: false, matrix: {part: [lock, left], n: [1, 2]}}
+    runs-on: windows-2025
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - shell: cmd
+        run: python dev\drafts\windows-flakes\look.py ${{ matrix.part }}
+        env: {MINUTES: "12"}
