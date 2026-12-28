@@ -558,7 +558,7 @@ case "${1:-}" in
 esac || { return 3 2>/dev/null || exit 3; }
 case "${1:-}" in
   prompt)        read_input
-                 [[ ${INPUT:0:4000} == *"$EDITS_HEAD"* ]] && load page-edit page memory note history layers related switches track own && mode_page_paste && exit 0
+                 [[ $INPUT == *"$EDITS_HEAD"* ]] && load page-edit page memory note history layers related switches track own && mode_page_paste && exit 0
                  mode_prompt; exit 0 ;;
   session-start) mode_session_start; sync_kick start; exit 0 ;;
   rules)         mode_rules; exit $? ;;
