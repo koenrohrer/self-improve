@@ -107,6 +107,10 @@ readme = T("README.md")
 shown = re.findall(r'(?:src|srcset)="([^"]+)"', readme) + [l for l in re.findall(r"\]\(([^)#\s]+)", readme) if not l.startswith("http")]
 lost = [p for p in shown if not (ROOT / p).exists()]
 ok("README: every picture and every linked page is in the repo", shown and not lost, lost)
+folders = [d + "/README.md" for d in ("dev", "dev/meaning", "dev/planted", "evals", "evals/analysis", "evals/analysis/experiments", "evals/guard", "evals/harness", "evals/prefs", "evals/skills")]
+off = [(f, x) for f in folders for x in re.findall(r'(?:src|srcset)="([^"]+)"', T(f)) + re.findall(r"\]\(([^)#\s]+)", T(f)) if not x.startswith("http") and not (ROOT / f).parent.joinpath(x).exists()]
+bare = [f for f in folders if "assets/readme/banner-" not in T(f).split("\n\n")[0] or "\n## Look around\n" not in T(f)]
+ok("the README of each folder: opens with its banner, ends with the way around, and every picture and linked page is in the repo", not off and not bare, (off[:5], bare))
 first = readme.split("\n## ")[0]
 ok("README: under 900 words, with the install line and a count before the first heading", len(readme.split()) < 900 and "claude plugin install self-improve" in first and re.search(r"\d+ of \d+", first), len(readme.split()))
 alts = re.findall(r'<img [^>]*>', readme)

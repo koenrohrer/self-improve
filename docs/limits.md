@@ -7,13 +7,13 @@ Where the plugin held in testing, where it did not, and everything known about w
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="../assets/readme/evidence-dark.svg">
-    <img src="../assets/readme/evidence-light.svg" width="880" alt="Every experiment run so far, each planned and committed before it ran, drawn as rows of small rings in the order they were run. The wire runs through the rings of the experiments that changed the plugin, about one in three, and around the ones that changed nothing. Below it are the numbers of sessions, scripted turns and script checks.">
+    <img src="../assets/readme/evidence-light.svg" width="880" alt="Every experiment run so far, each planned and committed before it ran, drawn as rows of small rings in the order they were run. The wire runs through the rings of the experiments that changed the plugin, fewer than half, and around the ones that changed nothing. Below it are the numbers of sessions, scripted turns and script checks.">
   </picture>
 </p>
 
 The plugin was run through eight scripted weeks of work, 32 shorter rounds, six tasks of a public benchmark and the controlled experiments counted on the front page, on Claude Sonnet 5.5 and Claude Haiku 5.5, with two rounds and sixteen experiments on Claude Opus 5.5 and one experiment, of 36 turns, on Claude Fable 5.2. The work ranged from platform operations and code review to technical writing, customer support and cost reports. [`evals/`](../evals/README.md) reports every result, starting with where it fails.
 
-About two experiments in three changed nothing. That is the method doing its work: a change goes into the plugin only when a plan written and committed beforehand says the result calls for it. The steps are in [`dev/RELEASING.md`](../dev/RELEASING.md), and a script checks every release in the git history against them.
+More than half of the experiments changed nothing. That is the method doing its work: a change goes into the plugin only when a plan written and committed beforehand says the result calls for it. The steps are in [`dev/RELEASING.md`](../dev/RELEASING.md), and a script checks every release in the git history against them.
 
 What it learned in one repo carries over to the next: 121 of 144 conventions were used there, up from 57 percent before 0.2.88. A request you repeat became a skill with your corrections in it 19 times of 19 in the latest scripted week; over all eight weeks, three met the bar set for it. That was before 0.2.132; since then it is less often, 9 of 18 in the latest count (see "The trial refuses right skills").
 
