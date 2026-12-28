@@ -1,0 +1,10 @@
+--- a/plugin/hooks/lib/layers.sh
++++ b/plugin/hooks/lib/layers.sh
+@@ -103,6 +103,7 @@
+     [[ $first == *"$MARK"* ]] || continue
+     read_lines "$RULES/$name"; a=("${L[@]}")
+     read_lines "$f"; b=("${L[@]}")
++    printf -v line '%s\n' "${a[@]}" "${b[@]}"; [[ $line != *$'\n'[[:blank:]]* ]] || continue      # a line that belongs to the one above: both files stay as they are
+     W=("${a[@]}")
+     for line in "${b[@]}"; do
+       is_fact "$line" || own_words "$line" || continue
