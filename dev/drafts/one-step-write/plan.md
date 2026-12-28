@@ -75,3 +75,20 @@ When it passes, `limits.patch` changes the entry in `docs/limits.md`. When the v
 - **A computer that loses power.** The probe only ends programs.
 - **With Git Bash** the bash part is used, and nothing changes there.
 - A user's own Windows computer, OneDrive, a network drive, and VS Code's Copilot.
+
+## Result
+
+**Passed.** Counted once on 2026-12-28 at `25ded52d8c2c228544619fe0ad82331cf43d9ea6`, runs 52400554135 (`probe.py`, 6 jobs) and 52400554170 (script checks, 68 jobs). All 74 jobs passed at the first try, `docs` too. Nothing was run again and no limit was changed. It is not released yet.
+
+| Windows, seeds 37611 and 37612 | b: files lost by stops | v: files lost by stops | v: file seen missing (limit 1 in 20 stops) | time of a save in v (limit 1.15) |
+|---|---|---|---|---|
+| PowerShell 5.1, commands | 14 in 421 | 0 in 439 | | 1.07, 1.07 |
+| PowerShell 5.1, `Write-Note` alone | 14 in 998 | 0 in 497 | 0 | |
+| PowerShell 7, commands | 21 in 396 | 0 in 409 | | 1.04, 1.03 |
+| PowerShell 7, `Write-Note` alone | 7 in 784 | 0 in 476 | 0 | |
+
+- **Together:** no file lost or torn in 1,821 stops with the change, 56 files lost in 2,599 without it. Without it the file was also seen missing in 1,407 of the 1,782 stops of `Write-Note` alone.
+- **After every stopped command** of v the next save kept all older notes and the user's own words, and left nothing temporary beside them.
+- **Random series:** 0 differences in 1,008 steps, 851 of which changed something. With PowerShell 7 on Linux a save took 1.02 and 1.01 times as long.
+- **Files held open, read-only, linked, with own rights, on another drive:** no save refused that 0.2.140 does.
+- What stays open is listed above. Two sentences for `docs/limits.md`, which `limits.patch` lacks, are in `limits-more.md`.
