@@ -1,0 +1,33 @@
+name: probes on the join      # 360, 361 and 366 once more on the joined plugin, with the seeds written down in dev/drafts/join-140/README.md. Taken away again right after, and not for main
+on:
+  push:
+    branches: ["koen/project-thread-gzlx75"]
+    paths: [".github/workflows/join-probes.yml"]
+permissions: {contents: read}
+env: {PYTHONUTF8: "1"}
+defaults: {run: {shell: bash}}
+jobs:
+  probe:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2025, macos-15, ubuntu-24.04]
+        part:
+          - {n: 360, commit: abbeaf47, dir: unshared-note, seed: 36011}
+          - {n: 360, commit: abbeaf47, dir: unshared-note, seed: 36012}
+          - {n: 361, commit: e0a2af6e, dir: undo-import, seed: 36111}
+          - {n: 361, commit: e0a2af6e, dir: undo-import, seed: 36112}
+          - {n: 366, commit: fa965c8b, dir: long-notes, seed: 36611}
+          - {n: 366, commit: fa965c8b, dir: long-notes, seed: 36612}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
+      - run: |      # v is the joined plugin, b is the same without the part looked at
+          git config core.autocrlf false; git config core.eol lf
+          for d in b v; do mkdir $d; git archive HEAD plugin docs | tar -x -C $d; done
+          git diff ${{ matrix.part.commit }}^1 ${{ matrix.part.commit }} -- plugin > part.patch
+          (cd b && patch -s -R -p1 < ../part.patch); ! diff -rq b/plugin v/plugin
+      - run: python3 dev/drafts/${{ matrix.part.dir }}/probe.py b/plugin v/plugin
+        env: {SEED: "${{ matrix.part.seed }}"}
