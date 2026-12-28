@@ -1,0 +1,61 @@
+name: rehearsal of 372      # the deciding run, once: this file goes to .github/workflows/ on that branch for one push, after plan.md is on main
+on:
+  push:
+    branches: ["koen/project-thread-qh8xsb"]
+    paths: [".github/workflows/probe-372.yml"]
+permissions: {contents: read}
+env:
+  PYTHONUTF8: "1"
+  NEW: 109592cd49e8f59086d6406a0b87bbc11d4e9519      # the join of 0.2.140
+  OLD: 4e614fbd7d873ed7a32e76cfb76b615ba7daf72c      # the released 0.2.139
+  CODE: 1.151.1
+jobs:
+  count:
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [app, app-without-pwsh]
+        plugin: [new]
+    runs-on: windows-2025
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
+      - name: the repairs come off the joined commit, and what is left of copilot.ps1 is that of 0.2.139
+        shell: bash
+        run: |
+          export GIT_INDEX_FILE="$RUNNER_TEMP/index-372"; git read-tree "$NEW"
+          for p in variant checks; do git show HEAD:dev/drafts/copilot-372/$p.patch > "$RUNNER_TEMP/$p.patch"; git apply -R --cached --check "$RUNNER_TEMP/$p.patch"; git apply -R --cached "$RUNNER_TEMP/$p.patch"; done
+          git diff --cached --exit-code "$OLD" -- plugin/hooks/win/apps/copilot.ps1
+      - name: the joined repo, for old with the released plugin
+        shell: bash
+        run: |
+          git config core.autocrlf false; git config core.eol lf
+          mkdir tree; git archive "$NEW" | tar -x -C tree
+          if [ ${{ matrix.plugin }} = old ]; then rm -r tree/plugin; git archive "$OLD" plugin | tar -x -C tree; fi
+          grep '"version"' tree/plugin/.claude-plugin/plugin.json
+      - if: matrix.part == 'ways' || startsWith(matrix.part, 'app')
+        shell: pwsh
+        run: |
+          Push-Location tree; npm install --no-save --no-audit --no-fund ws@8 | Out-Host; Pop-Location
+          Invoke-WebRequest "https://update.code.visualstudio.com/$env:CODE/win32-x64-archive/stable" -OutFile "$env:RUNNER_TEMP\code.zip"
+          Expand-Archive "$env:RUNNER_TEMP\code.zip" C:\vscode
+      - if: matrix.part != 'ways'
+        name: no Git Bash and no other bash
+        shell: pwsh
+        run: |
+          foreach ($d in 'C:\Program Files\Git', 'C:\Program Files (x86)\Git', 'C:\msys64', 'C:\cygwin64') { if (Test-Path $d) { Rename-Item $d ($d + '.away') } }
+          $wsl = 'C:\Windows\System32\bash.exe'
+          if (Test-Path $wsl) { takeown /f $wsl | Out-Null; icacls $wsl /grant 'Administrators:F' | Out-Null; Rename-Item $wsl 'bash.exe.away' }
+      - if: matrix.part == 'app-without-pwsh'
+        shell: powershell
+        run: Rename-Item 'C:\Program Files\PowerShell\7' '7.away'
+      - if: matrix.part == '5.1' || matrix.part == '7'
+        shell: cmd
+        run: python dev\drafts\copilot-372\judge.py tree ${{ matrix.part }} ${{ matrix.plugin }}
+      - if: matrix.part == 'ways'
+        shell: cmd
+        run: node dev\drafts\copilot-372\app.cjs tree C:\vscode ${{ matrix.plugin }}
+      - if: startsWith(matrix.part, 'app')
+        shell: cmd
+        run: python dev\drafts\copilot-372\judge.py tree app new

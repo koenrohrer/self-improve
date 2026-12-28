@@ -18,7 +18,9 @@ A run of the plugin's 14 checks in VS Code after trial 1 (52017662994) was in no
 ## What is compared
 
 - **new:** the join of 0.2.140, `SET-WHEN-THE-JOIN-IS-FIXED` on `koen/project-thread-gzlx75`.
-- **old:** the same, with the whole `plugin/` folder of the released 0.2.139, `4e614fbd7d873ed7a32e76cfb76b615ba7daf72c`.
+- **old:** the same, with the whole `plugin/` folder of the released 0.2.139, `4e614fbd7d873ed7a32e76cfb76b615ba7daf72c`. So it also lacks the other repairs in the join, among them those in the same guard file (rows 114, 115 and 129). The ten checks below belong to rows 126 to 128, but the comparison is not of these repairs alone.
+
+`variant.patch` holds the repairs of rows 126 to 128 alone, against the join, and `checks.patch` their checks. Every job first checks that both come off the commit named as new (`git apply -R --check`), and that `copilot.ps1` is then that of 0.2.139.
 
 On GitHub's Windows Server 2025, with made-up homes and fake keys. No model, no login.
 
@@ -41,11 +43,11 @@ It passes when all four hold.
    - row 128, the short name: "the short name of .claude", "the short name of CLAUDE.local.md", "a patch with the short name"
    - row 128, a moved file: "a file with a key moved into the notes", "the same, into the repo's notes", "moved in, and the key goes out of another file only", "moved in, and one of two equal keys goes out", "a file with a key moved into the notes while another program writes to it"
 3. **ways:** with old a chat that begins while another program holds a notes file gets no rules and no notes and says that the scripts are blocked; with new it gets the rules and the other note, and names the file. Each of six patches with a key gets into the notes with old and is refused by the guard with new: a blank before the file's line, the short name, moved in, moved in while the key goes out of another file, one of two equal keys, and moved in while another program writes to it. The four patches with nothing secret are taken in both.
-4. **app:** 0 of 14 fail, with and without PowerShell 7.
+4. **app:** 14 checks run and 0 fail, with and without PowerShell 7. Fewer than 14 is not passed.
 
-`judge.py` and `app.cjs` print a line "CONDITION ok" or "CONDITION NOT MET" for 1 to 3, and a job is green only when its conditions hold.
+`judge.py` and `app.cjs` print a line "CONDITION ok" or "CONDITION NOT MET" for each, and a job is green only when its conditions hold.
 
-**When one does not hold,** 372 has not passed, and nothing is changed and counted again under this number. The repairs of rows 126 to 128 then do not go into a release on the strength of this count, and the coordinator and the owner are told which condition failed.
+**When one does not hold,** 372 has not passed, and nothing is changed and counted again under this number. The repairs of rows 126 to 128 then come out of 0.2.140: `variant.patch` and `checks.patch` in reverse, the texts on them in `docs/`, the changelog and the work list by hand, and the checks run again on what is left. The coordinator and the owner are told which condition failed.
 
 **Which runs may be repeated.** A job only, whole, on the same commit, at most once, and only when it ended before its first check or condition for a reason outside the plugin: GitHub lost or stopped the machine, or the download of VS Code or of `ws` failed. The result names each one and why. A failed check, a time-out in the checks, a wrong id or a fault in these scripts is no such reason: then the count has not passed.
 
@@ -61,5 +63,6 @@ The ten checks named above are the ones that failed there with 0.2.139, in both 
 ## Not tested, and what stays open
 
 - A real Copilot chat, a real model, and whether one ever writes such a patch. A company's laptop, Windows 10 and 11.
+- How much longer the guard takes on a patch that moves a file: it reads that file now. Not measured.
 - The rest that `docs/limits.md` names: a shell command that uses the short name, a moved file above 200 KB or one that nobody else may read, a patch that is refused as a whole, and tasks in the older "Local" kind of chat.
 - Whether the join as a whole is good to release: that is for its own checks.

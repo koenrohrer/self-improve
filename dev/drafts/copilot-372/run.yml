@@ -25,6 +25,12 @@ jobs:
       - name: the plan and its files are on main as they are here
         shell: bash
         run: git diff --exit-code origin/main HEAD -- dev/drafts/copilot-372 && git diff --exit-code HEAD:dev/drafts/copilot-372/run.yml HEAD:.github/workflows/probe-372.yml
+      - name: the repairs come off the joined commit, and what is left of copilot.ps1 is that of 0.2.139
+        shell: bash
+        run: |
+          export GIT_INDEX_FILE="$RUNNER_TEMP/index-372"; git read-tree "$NEW"
+          for p in variant checks; do git show HEAD:dev/drafts/copilot-372/$p.patch > "$RUNNER_TEMP/$p.patch"; git apply -R --cached --check "$RUNNER_TEMP/$p.patch"; git apply -R --cached "$RUNNER_TEMP/$p.patch"; done
+          git diff --cached --exit-code "$OLD" -- plugin/hooks/win/apps/copilot.ps1
       - name: the joined repo, for old with the released plugin
         shell: bash
         run: |
@@ -56,4 +62,4 @@ jobs:
         run: node dev\drafts\copilot-372\app.cjs tree C:\vscode ${{ matrix.plugin }}
       - if: startsWith(matrix.part, 'app')
         shell: cmd
-        run: python tree\dev\test_copilot_windows.py app C:\vscode
+        run: python dev\drafts\copilot-372\judge.py tree app new
