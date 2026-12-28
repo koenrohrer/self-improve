@@ -43,27 +43,6 @@ note_unlock() {  # only the process that took the lock gives it back, and only o
   [ "$NOTE_LOCKED" = "${BASHPID:-$(exec sh -c 'echo $PPID')}" ] && { NOTE_LOCKED=0; lock_drop; }
   NOTE_LOCKED=0; trap - HUP INT TERM
 }
-fact_text() {  # fact_text LINE -> FT = the fact without its leading "- " and its closing "(2026-12, told by user)"
-  FT="${1#- }"
-  local re='^(.*'"$INK"')[[:space:]]*\(20[0-9][0-9]-[0-9][0-9], (told by user[^)]*|found by Claude[^)]*)\)[[:space:]]*$'
-  [[ $FT =~ $re ]] && FT="${BASH_REMATCH[1]}"
-  return 0
-}
-whole_notes() {  # whole_notes [1]: in L, a note that goes on in indented lines right behind it becomes one line, its source at the end; TALL[i] = how many lines of the file entry i is, nothing for one. With 1, or BARE_NOTES set, every line with a dash is a note; otherwise an indented list belongs only to a line in the fact format, since the list may be the user's own
-  local BARE_NOTES="${1:-$BARE_NOTES}" l t n=-1 open=0 out=() src
-  TALL=(); printf -v t '%s\n' "${L[@]}"; [[ $t == *$'\n'[[:blank:]]* ]] || return 0      # nearly every file: no indented line, each entry is one line
-  for l in "${L[@]}"; do
-    if [ "$open" = 1 ] && [[ $l == [[:blank:]]*[![:space:]]* ]]; then
-      t="${l#"${l%%[![:space:]]*}"}"
-      if [[ $t != [-*+][[:space:]]* ]] || is_fact "${out[$n]}"; then
-        fact_text "${out[$n]}"; src="${out[$n]#"- $FT"}"; [ "$src" != "${out[$n]}" ] || src=""
-        out[$n]="${out[$n]%"$src"} ${t%"${t##*[![:space:]]}"}$src"; TALL[$n]=$((TALL[$n] + 1)); continue
-      fi
-    fi
-    n=$((n + 1)); out[$n]="$l"; TALL[$n]=1; open=0; [[ $l != -[[:space:]]*[![:space:]]* ]] || open=1
-  done
-  L=(${out[@]+"${out[@]}"})
-}
 note_secret() {  # note_secret TEXT -> true when the secret guard would refuse it; KIND says what it looks like; 2 when the guard did not answer
   KIND=""
   local g="$ROOT/hooks/secret-guard.sh" out
@@ -260,7 +239,7 @@ mode_note() {
       where="${where%.md}"; [[ $where != *[/\\]* ]] && { [ -f "$RULES/$where.md" ] || [ -f "$COLD/$where.md" ]; } || { echo "Not changed: no notes file has exactly this name."; return 2; }
       name="$where"
     fi
-    case "$name" in ""|self-improve-state|claude) echo "Not saved: name the topic (the tool or activity the fact is about, such as portkey or releases), or repo for a fact that holds only in this repo."; return 2 ;; esac
+    case "$name" in ""|self-improve-state|self-improve-index|claude) echo "Not saved: name the topic (the tool or activity the fact is about, such as portkey or releases), or repo for a fact that holds only in this repo."; return 2 ;; esac
     topic="$name"
     note_target "$topic"; f="$NT_FILE"; shown="$NT_SHOWN"; name="$NT_NAME"
   fi
@@ -336,12 +315,12 @@ mode_note() {
     fi
   fi
   # --replace with words that another line of the file has already, as after a save: that line stays and the old one goes. Not where a told line would leave only a found one, nor for an edit on the notes page
-  local twin=""
+  local twin="" whole
   if [ -n "$replace" ] && [ "$from" != "the notes page" ]; then
     shopt -s nocasematch
     for (( i = 0; i < ${#cur[@]}; i++ )); do
       [ "$i" != "$k" ] && is_fact "${cur[$i]}" || continue
-      fact_text "${cur[$i]}"; [[ $FT == "${facts[0]}" ]] && { own_line "${cur[$i]}" || ! own_line "${cur[$k]}"; } && twin="$FT"
+      fact_text "${cur[$i]}"; [[ $FT == "${facts[0]}" ]] && { own_line "${cur[$i]}" || ! own_line "${cur[$k]}"; } && twin="$FT" && whole_from "${cur[@]:$i}" && twin="${whole:-$twin}"
     done
     shopt -u nocasematch
     [ -n "$twin" ] && { remove="$replace"; RNEW=(); [ -z "$with" ] || [ -z "$topic" ] || related_add "${name%.md}" "$with" "$twin"; }      # layer_notes keeps the words with the line that stays
@@ -367,13 +346,13 @@ mode_note() {
     fact_text "$line"; low="$FT"
     [ -z "$with" ] || related_add "${name%.md}" "$with" "$low"
     # already there, word for word?
-    n=0
+    n=0; whole=""
     shopt -s nocasematch
     for (( i = 0; i < ${#W[@]}; i++ )); do
-      if is_fact "${W[$i]}"; then fact_text "${W[$i]}"; [[ $FT == "$low" ]] && [ "$i" != "${k:-x}" ] && n=1; fi
+      if is_fact "${W[$i]}"; then fact_text "${W[$i]}"; [[ $FT == "$low" ]] && [ "$i" != "${k:-x}" ] && n=1 && whole_from "${W[@]:$i}"; fi
     done
     shopt -u nocasematch
-    if [ "$n" = 1 ]; then said+=("Already saved, nothing written${RNEW[0]:+ but its related words}: $low -> $shown"); continue; fi
+    if [ "$n" = 1 ]; then said+=("Already saved, nothing written${RNEW[0]:+ but its related words}: ${whole:-$low} -> $shown"); [ -z "$whole" ] || said+=("That note goes on after the words you gave. If they are to hold without the rest, run the command again with --replace \"<part of that note>\"."); continue; fi
     if [ -n "$replace" ]; then
       old_line "${W[$k]}"
       printf '%s\n' "- $T $name: replaced \"$OLD\" with \"$line\"${from:+ (from $from)}" >> "$LOG" 2>/dev/null
@@ -416,7 +395,7 @@ mode_note() {
   for line in "${said[@]}"; do [[ $line == Saved:* ]] && wrote=1; done
   if [ "$wrote" = 1 ] && [ -z "$replace" ] && [ "$n" -gt "${#new[@]}" ] && [ "$n" -le 40 ]; then
     echo "The other notes in this file. If the new fact makes one of them untrue, run the command again with --replace \"<part of that line>\":"
-    for line in "${W[@]}"; do
+    L=("${W[@]}"); whole_notes; for line in "${L[@]}"; do
       is_fact "$line" || continue
       low=0; for k in "${new[@]}"; do [ "$k" = "$line" ] && low=1; done
       [ "$low" = 0 ] && echo "  $line"
