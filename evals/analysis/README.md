@@ -1,6 +1,15 @@
-# What the recorded turns say when taken together
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/banner-analysis-dark.svg">
+    <img src="../../assets/readme/banner-analysis-light.svg" width="880" alt="All turns together. What the recorded turns say when they are read as one. Seven wires run together and go through one ring.">
+  </picture>
+</p>
 
-Every round so far was read on its own: one script, one run, a handful of counts. This folder treats the
+**One good run proves little, so here every recorded turn is counted together.** The two findings that matter most: a single small round is weak evidence, and our own tests make the plugin's hook look better than it is.
+
+This is the long read, the working record behind [the evals](../README.md). For one line per experiment, go to [the experiments](experiments/README.md).
+
+Every round before was read on its own: one script, one run, a handful of counts. This folder treats the
 recorded turns as one dataset, puts intervals on the counts, and measures the plugin's hook on messages that
 nobody here wrote its patterns on. Three scripts, none of which needs a model:
 
@@ -1637,6 +1646,20 @@ Experiment 356 (`experiments/300-399/E356-the-stop-hook-gives-its-lock-back.md`)
 
 Experiment 358 (`experiments/300-399/E358-edits-from-the-page-only-from-the-user.md`): Edits from the notes page count only when the user sent them; from someone else 0 of 900, all before, from the user 738 of 738; released in 0.2.139.
 
+Experiment 360 (`experiments/300-399/E360-the-reply-says-when-a-corrected-note-leaves.md`): With sync on, the reply says when a corrected note goes from the other computers, and why; told in 138 of 138 cases, 0 before; released in 0.2.140.
+
+Experiment 361 (`experiments/300-399/E361-the-reply-to-an-import-names-every-undo.md`): The reply to an import from several files names the undo for each; those take back all of it in 389 of 389, one undo in none; released in 0.2.140.
+
+Experiment 362 (`experiments/300-399/E362-a-write-into-a-quoted-path-with-a-blank.md`): In ask mode a `>` into the repo's notes file is refused also when its path stands in quotes and has a blank in it; 3,100 of 3,100, 643 before, nothing harmless newly refused; released in 0.2.140.
+
+Experiment 363 (`experiments/300-399/E363-edits-from-the-page-behind-a-long-text.md`): Edits from the notes page are applied behind up to about 20,000 signs of other text, and behind more Claude is told that they were not; 504 of 504 instead of 5; released in 0.2.140.
+
+Experiment 366 (`experiments/300-399/E366-a-note-over-several-lines-is-one-note.md`): A note that goes on in indented lines is one note, shown, changed and removed whole; before, a part stayed behind or nothing was done in 21 and 20 cases of a seed; released in 0.2.140.
+
+Experiment 367 (`experiments/300-399/E367-asked-first-after-a-move.md`): A new install beside old notes asks first, 315 of 315 instead of 90, and after a removal Codex and Copilot get no notes; its plan was on a branch before the run, not on `main`, and the owner said that it counts; released in 0.2.140.
+
+Experiment 370 (`experiments/300-399/E370-asked-first-after-an-install-in-an-open-session.md`): The plugin asks first also when it is installed in an open session; 225 of 225, 0 before; released in 0.2.140.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.
@@ -1667,7 +1690,7 @@ In the order of what it would change:
 7. **Whether the hook's cue is needed at all.** If statements with a task are saved as well without it, the wide
    test and most of the patterns can go.
 
-## Run it
+## Run it yourself
 
 ```
 python3 evals/analysis/ledgers.py                                   # needs the rounds under /tmp/sim (SIM_BASE)
@@ -1677,3 +1700,7 @@ python3 evals/analysis/heldout.py evals/analysis/data/heldout.json --list
 
 `data/heldout.json` is ours (written for this by a separate session, MIT like the rest); even positions are the
 half the hook was tuned on, odd positions the half that was not.
+
+## Look around
+
+[Front page](../../README.md) · [The evals](../README.md) · [The secret guard](../guard/README.md) · [Said once](../prefs/README.md) · [Skills at work](../skills/README.md) · [The harness](../harness/README.md) · [The experiments](experiments/README.md)

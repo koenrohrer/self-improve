@@ -49,6 +49,21 @@ fact_text() {  # fact_text LINE -> FT = the fact without its leading "- " and it
   [[ $FT =~ $re ]] && FT="${BASH_REMATCH[1]}"
   return 0
 }
+whole_notes() {  # whole_notes [1]: in L, a note that goes on in indented lines right behind it becomes one line, its source at the end; TALL[i] = how many lines of the file entry i is, nothing for one. With 1, or BARE_NOTES set, every line with a dash is a note; otherwise an indented list belongs only to a line in the fact format, since the list may be the user's own
+  local BARE_NOTES="${1:-$BARE_NOTES}" l t n=-1 open=0 out=() src
+  TALL=(); printf -v t '%s\n' "${L[@]}"; [[ $t == *$'\n'[[:blank:]]* ]] || return 0      # nearly every file: no indented line, each entry is one line
+  for l in "${L[@]}"; do
+    if [ "$open" = 1 ] && [[ $l == [[:blank:]]*[![:space:]]* ]]; then
+      t="${l#"${l%%[![:space:]]*}"}"
+      if [[ $t != [-*+][[:space:]]* ]] || is_fact "${out[$n]}"; then
+        fact_text "${out[$n]}"; src="${out[$n]#"- $FT"}"; [ "$src" != "${out[$n]}" ] || src=""
+        out[$n]="${out[$n]%"$src"} ${t%"${t##*[![:space:]]}"}$src"; TALL[$n]=$((TALL[$n] + 1)); continue
+      fi
+    fi
+    n=$((n + 1)); out[$n]="$l"; TALL[$n]=1; open=0; [[ $l != -[[:space:]]*[![:space:]]* ]] || open=1
+  done
+  L=(${out[@]+"${out[@]}"})
+}
 note_secret() {  # note_secret TEXT -> true when the secret guard would refuse it; KIND says what it looks like; 2 when the guard did not answer
   KIND=""
   local g="$ROOT/hooks/secret-guard.sh" out
@@ -62,6 +77,31 @@ note_secret() {  # note_secret TEXT -> true when the secret guard would refuse i
   return 0
 }
 unproven() { note_secret "$1" || [ $? = 2 ]; }      # for what is only shown: a secret, or the guard did not answer
+SY_AT='@([~/\]|[A-Za-z]:|.*\.\.[/\])'
+sync_fact() {  # a note that may leave or come in: in the note format, not endless, and without signs that cannot be seen: control signs, those that turn the direction of writing, and those that can hold a hidden text.
+  # Nor with an @ in front of a path that leads out of the notes: Claude Code loads the file that such a line names, into every session and without asking
+  is_fact "$1" && [[ ! $1 =~ $SY_AT ]] || return 1
+  local LC_ALL=C
+  [ "${#1}" -le 4000 ] && [[ ${1//$'\t'/} != *[[:cntrl:]]* && $1 != *$'\xc2'[$'\x80'-$'\x9f'$'\xad']* && $1 != *$'\xe2\x80'[$'\x8b'$'\x8e'$'\x8f'$'\xa8'-$'\xae']* && $1 != *$'\xe2\x81'[$'\xa0'-$'\xaf']* && \
+    $1 != *$'\xef\xb8'[$'\x80'-$'\x8d']* && $1 != *$'\xef\xbb\xbf'* && $1 != *$'\xf3\xa0'* ]]
+}
+sync_name() {  # a topic whose file every system can hold: con.md and the like are devices on Windows
+  [[ $1 =~ ^[a-z0-9][a-z0-9-]*$ && ${#1} -le 60 && ! $1 =~ ^(con|prn|aux|nul|com[0-9]|lpt[0-9])$ ]]
+}
+sync_gone() {  # sync_gone TOPIC OLD NEW -> adds to UNSENT, for the reply, when sync may share OLD and not NEW, which takes its place: on the user's other computers the note then goes without a word
+  local BARE_NOTES="" why
+  setting sync_folder off; [ "$V" != off ] && sync_name "$1" && sync_fact "$2" || return 0
+  if ! sync_fact "$3"; then
+    if ! is_fact "$3"; then why="has no date and source"
+    elif [[ $3 =~ $SY_AT ]]; then why="has an @ in front of a path"
+    elif (LC_ALL=C; [ "${#3}" -gt 4000 ]); then why="is longer than 4,000 characters"
+    else why="holds signs that cannot be seen"; fi
+  else      # with the guard on, NEW has been through it already
+    setting secret_guard on; [ "$V" = off ] || return 0
+    local -x SECRET_GUARD_IGNORE_SETTINGS=1; unproven "$3" || return 0; why="looks like it contains a secret, or could not be checked for one"
+  fi
+  UNSENT+="Say so in one sentence: sync is on, and the old line goes from the user's other computers too, but the new one stays on this one, because it $why. Worded without that, it gets there."$'\n'
+}
 has_text() {  # has_text FILE: more in it than front matter, blanks and <!-- comments -->? Claude Code passes over a CLAUDE.md without, as if it were not there. A file that cannot be read counts as one with text
   local l in="" front=""      # front: 1 from a first line --- to the next ---, wherever in a line that stands
   [ -r "$1" ] || return 0
@@ -267,18 +307,19 @@ mode_note() {
   local cur=("${L[@]}") i hits=() n out=() said=() k low ops=()
   # --remove and --replace name a line by a part of it
   if [ -n "$remove$replace" ]; then
-    low="$remove$replace"
+    low="$remove$replace"; L=("${cur[@]}"); whole_notes; local all=("${L[@]}")
     shopt -s nocasematch
-    for (( i = 0; i < ${#cur[@]}; i++ )); do
-      is_fact "${cur[$i]}" && [[ ${cur[$i]} == *"$low"* ]] && { [ "$exact" = 0 ] || [ "${cur[$i]}" = "$low" ]; } && hits+=("$i")
+    for (( i = 0; i < ${#all[@]}; i++ )); do
+      is_fact "${all[$i]}" && [[ ${all[$i]} == *"$low"* ]] && { [ "$exact" = 0 ] || [ "${all[$i]}" = "$low" ]; } && hits+=("$i")
     done
     shopt -u nocasematch
     if [ "${#hits[@]}" != 1 ]; then
       if [ "${#hits[@]}" = 0 ]; then echo "Not changed: no note in $shown contains \"$low\". Its notes:"; else echo "Not changed: ${#hits[@]} notes in $shown contain \"$low\". Give a part that only one of them has:"; fi
-      for line in "${cur[@]}"; do is_fact "$line" && echo "  $line"; done
+      for line in "${all[@]}"; do is_fact "$line" && echo "  $line"; done
       note_unlock; return 0
     fi
-    k="${hits[0]}"
+    k=0; for (( i = 0; i < hits[0]; i++ )); do k=$((k + ${TALL[$i]:-1})); done
+    cur=("${cur[@]:0:$k}" "${all[${hits[0]}]}" "${cur[@]:$((k + ${TALL[${hits[0]}]:-1}))}")      # the note that goes is one line from here on, so all of it goes, and undo brings all of it back
     if [ "$mode" = ask ] && own_line "${cur[$k]}" && ! own_asked "$answer" "$sid" "${cur[$k]}" "$topic"; then
       own_shown "${cur[$k]}"; echo "Not changed: the user told you this line, and in ask mode it changes only after their answer: \"$FT\" ($shown). $WHY"
       note_unlock; return 0
@@ -318,7 +359,7 @@ mode_note() {
   if [ ! -f "$f" ] && [ "$shown" != CLAUDE.local.md ]; then
     note_head "$name"; cur=("${HEADING[@]}")
   fi
-  local AG=() ABOVE="" FAR="" tree=""
+  local AG=() UNSENT="" ABOVE="" FAR="" tree=""
   if [ ! -e "$f" ] && [ "$shown" = CLAUDE.local.md ]; then main_root "${f%/*}"; [ "$R" = "${f%/*}" ] || tree="$R"; agents_md "${f%/*}"; [ "${#AG[@]}" -gt 0 ] && cur=("${AG[@]}" ""); fi
   W=("${cur[@]}"); HNEW=(); hist_load; HMAX=$((HMAX + 1)); RNEW=()
   [ -n "$topic" ] || with=""      # a repo's own notes are always loaded there
@@ -337,7 +378,7 @@ mode_note() {
       old_line "${W[$k]}"
       printf '%s\n' "- $T $name: replaced \"$OLD\" with \"$line\"${from:+ (from $from)}" >> "$LOG" 2>/dev/null
       fact_text "$OLD"; said+=("Saved: $low -> $shown (replaced: $FT)")
-      hist_add replace "$k" 0 "${topic:-$f}" "$OLD" "$line"
+      hist_add replace "$k" 0 "${topic:-$f}" "$OLD" "$line"; [ -z "$topic" ] || sync_gone "$topic" "$OLD" "$line"
       ops=(1 "${W[$k]}" "$line"); W[$k]="$line"
     else
       hist_add add "${#W[@]}" 0 "${topic:-$f}" "" "$line"
@@ -348,7 +389,7 @@ mode_note() {
   done
   write_file "$f" "$FORM" || { echo "Not saved: $shown could not be written."; note_unlock; return 1; }
   n=0; for line in "${W[@]}"; do is_fact "$line" && n=$((n + 1)); done
-  [ "${#HNEW[@]}" -gt 0 ] && { cur=("${W[@]}"); hist_save; W=("${cur[@]}"); }
+  [ "${#HNEW[@]}" -gt 0 ] && { cur=("${W[@]}"); hist_save; W=("${cur[@]}"); [ -z "${IMP_N+x}" ] || echo "@$HMAX"; }      # mode_import reads the number and takes the line out
   layer_notes; MOVED_OUT=("${moved[@]}" "${MOVED_OUT[@]}")
   [ "${#ops[@]}" -gt 0 ] && track_write "$dir" "${ops[@]}"
   note_unlock
@@ -360,7 +401,7 @@ mode_note() {
       shown="$SHOW/self-improve/notes/$mv.md"
     fi
   done
-  for line in "${said[@]}"; do echo "$line"; done
+  for line in "${said[@]}"; do echo "$line"; done; printf %s "$UNSENT"
   [ "${#AG[@]}" -gt 0 ] && echo "Say so in half a sentence: CLAUDE.local.md is new, and with one Claude Code no longer loads this repo's AGENTS.md by itself. Its first line, ${AG[*]}, loads it as before, but not in a session started in a subfolder or in a worktree inside the repo. In /config, Project instructions (instructionFiles): claude-md-and-agents-md loads it there too; that setting holds for all of the user's repos."
   [ -n "$ABOVE" ] && echo "Say so in one sentence: this repo now has a CLAUDE.local.md, and with one Claude Code no longer loads $ABOVE here. In /config, Project instructions (instructionFiles): claude-md-and-agents-md loads both; that setting holds for all of the user's repos."
   [ -n "$FAR" ] && echo "Say so in one sentence: this repo now has a CLAUDE.local.md, and with one Claude Code no longer loads $FAR in a session started there. In /config, Project instructions (instructionFiles): claude-md-and-agents-md loads both; that setting holds for all of the user's repos."

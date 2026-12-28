@@ -1,4 +1,11 @@
-# The experiments
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="../../../assets/readme/banner-experiments-dark.svg">
+    <img src="../../../assets/readme/banner-experiments-light.svg" width="880" alt="The experiments. First the plan, then the run, then what came out. A wire goes through some of the rings in a long row and around the others.">
+  </picture>
+</p>
+
+**More than half of these changed nothing, and they are all here.** A change goes into the plugin only when a plan, written down before the run, says that the result calls for it.
 
 Each record holds the plan, which was committed before the experiment ran, and the result below it. They lie in folders by hundred.
 The files beside a record are the change that was tested (`E<number>-variant.patch`) and the script that counted (`E<number>-probe.py` or another name). They are kept as they ran. Experiments 1 to 248 were moved into these folders later, so a script among them that looks for the repo from its own place needs the commit it ran on.
@@ -10,6 +17,13 @@ This list is built by `evals/experiments_page.py`.
 
 | | What was asked | Released |
 |---|---|---|
+| [370](300-399/E370-asked-first-after-an-install-in-an-open-session.md) | Asked first after an install in an open session | 0.2.140 |
+| [367](300-399/E367-asked-first-after-a-move.md) | Asked first after a move, and nothing for other apps after a removal | 0.2.140 |
+| [366](300-399/E366-a-note-over-several-lines-is-one-note.md) | A note that goes on in the next line is one note (row 120) | 0.2.140 |
+| [363](300-399/E363-edits-from-the-page-behind-a-long-text.md) | Edits from the notes page behind a long text | 0.2.140 |
+| [362](300-399/E362-a-write-into-a-quoted-path-with-a-blank.md) | In ask mode a `>` into a quoted path with a blank is seen (row 95) | 0.2.140 |
+| [361](300-399/E361-the-reply-to-an-import-names-every-undo.md) | The reply to an import names every undo it takes (row 97) | 0.2.140 |
+| [360](300-399/E360-the-reply-says-when-a-corrected-note-leaves.md) | The reply says when a corrected note leaves the other computers (row 96) | 0.2.140 |
 | [358](300-399/E358-edits-from-the-page-only-from-the-user.md) | Edits from the notes page count only when the user sent them | 0.2.139 |
 | [356](300-399/E356-the-stop-hook-gives-its-lock-back.md) | The Stop hook gives its lock back when it is ended | 0.2.139 |
 | [355](300-399/E355-the-reply-names-the-lost-agents-md.md) | The reply says which `AGENTS.md` a repo note keeps out | 0.2.139 |
@@ -356,3 +370,7 @@ This list is built by `evals/experiments_page.py`.
 | [3](000-099/E3-statement-with-a-task.md) | Is a fact saved less often when it arrives together with a task? | no |
 | [2](000-099/E2-wide-test-on-haiku.md) | The same question on Claude Haiku 5.5 | no |
 | [1](000-099/E1-wide-test-on-sonnet.md) | Does the hook's line make Claude Sonnet save more of what it is told? | no |
+
+## Look around
+
+[Front page](../../../README.md) · [The evals](../../README.md) · [The secret guard](../../guard/README.md) · [Said once](../../prefs/README.md) · [Skills at work](../../skills/README.md) · [The harness](../../harness/README.md) · [All turns together](../README.md)

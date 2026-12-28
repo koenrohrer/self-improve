@@ -53,3 +53,20 @@ When it passes, `limits.patch` goes with it.
 - When the history cannot be written, the sentence names undos that will not work.
 - An undo cut short halfway (row 118) can still leave one file's lines stuck.
 - A user's own Windows computer.
+
+## Result
+
+**Passed, all eight conditions,** counted once on 2026-12-28 at `77a53170`, runs 52333733690 (`probe.py`) and 52333733707 (script checks). Nothing was run again.
+
+| Seeds 36101 and 36102, each on its own machine | imports | from several files, one undo leaves some (b) | the undos named by v take back all | with a line corrected since | with another session in between |
+|---|---|---|---|---|---|
+| Linux | 111, 111 | 80, 79 | 80, 79 | 61, 68 | 13, 18 |
+| macOS | 111, 111 | 80, 79 | 80, 79 | 61, 68 | 20, 22 |
+| Windows (Git Bash) | 50, 44 | 37, 34 | 37, 34 | 29, 34 | 12, 12 |
+
+- The commands are the same for one seed on Linux and macOS, so the 389 imports from several files are not 389 different cases. Windows runs fewer series.
+- After an import from one file the sentence never came, and one undo was enough. All other bytes and replies were the same in b and v.
+- A history that cannot be written was tried with 4 imports per job on Linux and macOS, and not on Windows, as the plan says.
+- The script checks: all 66 jobs passed, `docs` among them, and the crash of Git Bash did not come.
+
+In the plugin since 0.2.140. The run on the joined commit passed too, all conditions in all six jobs ([run 52349848319](https://github.com/koenrohrer/self-improve/actions/runs/52349848319)). Not shown: what the section above names.

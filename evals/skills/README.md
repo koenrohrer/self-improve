@@ -1,4 +1,11 @@
-# Do the skills the plugin writes help?
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/banner-skills-dark.svg">
+    <img src="../../assets/readme/banner-skills-light.svg" width="880" alt="Skills at work. The same result, sooner. Not a better one. One wire runs through four coils, the same routine again and again.">
+  </picture>
+</p>
+
+**A skill the plugin writes from your own run gets you the same result, sooner. It does not get you a better one. Your correction does.** On the one task with room to improve, one correction took the score from 33 to 41 of 48, and a new session kept it.
 
 The plugin turns a workflow into a personal skill once it has been done. This folder measures what such a skill is
 worth on [SkillsBench](https://github.com/benchflow-ai/skillsbench) (Li et al., 2026; Apache 2.0), a public set of
@@ -7,7 +14,7 @@ that curated skills raise pass rates and that skills a model writes before it ha
 
 The plugin's case is a third one: the skill is written after the work, from what the session ran into.
 
-## Method
+## How it was tested
 
 Six tasks, chosen before any was run by one criterion: the task's image is plain Python plus data files, because
 containers cannot run where these evals are made. Lab-unit harmonisation, a geospatial earthquake question, an
@@ -121,3 +128,7 @@ python3 sbverify.py sb-1-first                                       # the task'
 
 Then `sb-1-plain`, `sb-1-again`, `sb-1-curated`, `sb-1-teach`, `sb-1-after`, and tasks 2 to 6 the same way.
 `rounds/sb.py` lists the tasks and builds the sessions. The benchmark is not part of this repository.
+
+## Look around
+
+[Front page](../../README.md) · [The evals](../README.md) · [The secret guard](../guard/README.md) · [Said once](../prefs/README.md) · [The harness](../harness/README.md) · [All turns together](../analysis/README.md) · [The experiments](../analysis/experiments/README.md)

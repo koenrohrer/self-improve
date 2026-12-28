@@ -58,3 +58,20 @@ When it passes, `limits.patch` goes with it.
 - The probe syncs through a folder, not through git. What is shared is decided before that.
 - Edits from the notes page are in the script checks, not in the probe.
 - A user's own Windows computer.
+
+## Result
+
+**Passed, all eight conditions,** counted once on 2026-12-28 at `35477dec`, runs 52327034361 (`probe.py`) and 52327034001 (script checks). Nothing was run again.
+
+| Each seed on its own machine | notes that went from the second computer | told by b | told by v, with the right reason | time of a correction in v |
+|---|---|---|---|---|
+| Linux, 36001 and 36002 | 30, 25 | 0 | 30, 25 | 1.01, 1.01 |
+| macOS, 36001 and 36002 | 30, 25 | 0 | 30, 25 | 1.03, 0.98 |
+| Windows (Git Bash), 36001 and 36002 | 16, 12 | 0 | 16, 12 | 0.99, 1.02 |
+
+- The commands are the same for one seed on Linux and macOS, so the 138 notes are not 138 different cases. Windows runs half of the series.
+- The sentence never came where it is wrong: not for the 16 to 33 shared corrections of each job, not with sync off, not for a repo's own note. All other bytes and replies were the same in b and v.
+- Out of step before the command, 2 to 6 notes per job went from the second computer, none without the sentence.
+- The script checks: all 66 jobs passed, `docs` among them, and the crash of Git Bash did not come.
+
+In the plugin since 0.2.140. The run on the joined commit passed too, all conditions in all six jobs ([run 52349848319](https://github.com/koenrohrer/self-improve/actions/runs/52349848319)). Not shown: what the section above names.

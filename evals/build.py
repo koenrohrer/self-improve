@@ -4,13 +4,12 @@
     python3 evals/build.py            write charts/*.svg (light and dark) and refresh the tables in README.md
     python3 evals/build.py --png DIR  also write PNG copies to DIR, for looking at the result
 
-Needs matplotlib. Drawn in the look that the plugin's notes page had until 0.2.114; its two typefaces are used when dev/node_modules
-holds them (and fontTools and brotli are installed), DejaVu Sans Mono otherwise;
+Needs matplotlib. Drawn in the look of the notes page and the READMEs; its two typefaces are used when dev/node_modules
+holds IBM Plex Mono (and fontTools and brotli are installed), DejaVu Sans Mono otherwise;
 text is written into the SVG as outlines, so the charts look the same wherever they are shown.
 
-Colour carries one meaning in every chart: blue is "held" or "met", clay is "missed".
-Both were checked on both surfaces for colour-blind separation; the clay is below 3:1
-against the light surface, which is why every mark has a label and every chart has a table.
+Colour carries one meaning in every chart: green is "held" or "met", red is "missed". The two are far apart in
+lightness as well, for those who do not see the difference in colour, and every mark has a label and every chart a table.
 """
 import json, re, sys
 from pathlib import Path
@@ -29,8 +28,7 @@ DATA = json.loads((HERE / "data" / "results.json").read_text())
 OUT = HERE / "charts"
 W = 480  # every chart is drawn on a canvas this many units wide
 
-# The look that the plugin's notes page had until 0.2.114: cream paper, ultramarine ink, one amber accent, square
-# corners, a pixel face for titles and labels and a plain monospace for text.
+# The look of the notes page and of the READMEs' pictures (dev/readme_art.py): its palette, its display face for titles, a plain monospace for text.
 
 def mix(a, b, k):
     """Colour a with a share k of colour b."""
@@ -38,25 +36,22 @@ def mix(a, b, k):
     return "#%02x%02x%02x" % tuple(round(x + (y - x) * k) for x, y in zip(pa, pb))
 
 
-def theme(paper, panel, text, ink, mute, amber, on_amber):
-    return dict(page=paper, card=panel, edge=ink, ink=text, muted=mute, faint=mute, grid=mix(panel, ink, 0.32), outline=text,
-                blue=ink, clay=amber, on_clay=on_amber)
+def theme(paper, panel, text, ink, mute, red, on_red):
+    return dict(page=paper, card=panel, edge=mix(panel, ink, 0.3), ink=text, muted=mute, faint=mute, grid=mix(panel, ink, 0.32),
+                met=ink, missed=red, on_missed=on_red)
 
 
 THEMES = {
-    "light": theme(paper="#f6f2e9", panel="#fdfaf4", text="#0f1c60", ink="#2348ce", mute="#4f628e",
-                   amber="#f2ab19", on_amber="#0f1c60"),
-    "dark": theme(paper="#070d25", panel="#0d1631", text="#eee7d9", ink="#81a9fd", mute="#94a4c8",
-                  amber="#f5af20", on_amber="#070d25"),
+    "light": theme(paper="#edf6f1", panel="#ddeae2", text="#09221a", ink="#094834", mute="#445d53", red="#de2e0d", on_red="#ffffff"),
+    "dark": theme(paper="#011c13", panel="#011c13", text="#e6f2e8", ink="#c5e9cb", mute="#9cb9a8", red="#fe6135", on_red="#011c13"),
 }
 
 
 def faces():
-    """The page's two typefaces, from dev/node_modules (npm install in dev/). Matplotlib cannot read .woff2, so they
+    """The page's two typefaces: Strand from dev/fonts, IBM Plex Mono from dev/node_modules (npm install in dev/). Matplotlib cannot read .woff2, so they
     are unpacked to a temporary folder. Without them, or without fontTools and brotli, DejaVu Sans Mono is used."""
-    src = HERE.parent / "dev/node_modules/@fontsource"
-    want = {"departure-mono/files/departure-mono-latin-400-normal.woff2": "pix", "ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2": "mono",
-            "ibm-plex-mono/files/ibm-plex-mono-latin-500-normal.woff2": "medium"}
+    src = HERE.parent / "dev"; plex = "node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-%s-normal.woff2"
+    want = {"fonts/strand.woff2": "title", plex % 400: "mono", plex % 500: "medium"}
     found = {}
     try:
         from fontTools.ttLib import TTFont
@@ -69,12 +64,12 @@ def faces():
     except Exception:
         pass
     mono = found.get("mono", "DejaVu Sans Mono")
-    return found.get("pix", "DejaVu Sans Mono"), mono, found.get("medium", mono)
+    return found.get("title", "DejaVu Sans Mono"), mono, found.get("medium", mono)
 
 
-PIX, MONO, MEDIUM = faces()
+TITLE, MONO, MEDIUM = faces()
 OVERFLOW = []      # text that would run past the edge of a chart; printed by main()
-FAMILY = f"{PIX} and {MONO}"
+FAMILY = f"{TITLE} and {MONO}"
 plt.rcParams.update({"font.family": MONO, "svg.hashsalt": "self-improve-evals", "svg.fonttype": "path"})
 
 
@@ -122,50 +117,49 @@ class Canvas:
     def dot(self, x, y, r, fill="none", stroke="none", lw=0):
         self.shape(rounded(x - r, y - r, 2 * r, 2 * r, 0), fill=fill, stroke=stroke, lw=lw)      # a small square, not a circle
 
-    def text(self, x, y, s, size=11, color=None, weight="regular", ha="left", pix=False):
+    def text(self, x, y, s, size=11, color=None, weight="regular", ha="left", title=False):
         end = x + (self.width(s, size) if ha == "left" else self.width(s, size) / 2 if ha == "center" else 0)
         if end > W - 8:
             OVERFLOW.append(f"{s[:40]!r} ends at {end:.0f}")
-        family = PIX if pix else MEDIUM if weight == "medium" else MONO      # the medium weight is a face of its own
+        family = TITLE if title else MEDIUM if weight == "medium" else MONO      # the medium weight is a face of its own
         return self.ax.text(x, y, s, fontsize=size * 0.72, color=color or self.t["ink"], ha=ha, va="baseline", zorder=4, fontfamily=family)
 
     def width(self, s, size):
         return len(s) * size * 0.6          # both faces are monospaced: every character is 0.6 of the size wide
 
-    def amber(self, x, y, w, h, filled=True):
-        """A mark in the accent colour. On cream, amber alone is too faint to carry a shape, so it gets an
-        outline."""
-        self.rect(x, y, w, h, fill=self.t["clay"] if filled else "none", stroke=self.t["outline"] if filled else self.t["clay"], lw=1 if filled else 1.6)
+    def red(self, x, y, w, h, filled=True):
+        """A mark for what was missed; only its outline when it was put right during the week."""
+        self.rect(x, y, w, h, fill=self.t["missed"] if filled else "none", stroke="none" if filled else self.t["missed"], lw=0 if filled else 1.6)
 
     def legend(self, y, items, x=22, size=8.2, gap=18):
         """items: (kind, words). Kinds: met, missed, fixed, cross, empty, outline, line."""
         for kind, words in items:
             if kind == "met":
-                self.rect(x, y - 9, 10, 10, fill=self.t["blue"])
+                self.rect(x, y - 9, 10, 10, fill=self.t["met"])
             elif kind == "missed":
-                self.amber(x, y - 9, 10, 10)
+                self.red(x, y - 9, 10, 10)
             elif kind == "cross":
-                self.amber(x, y - 9, 10, 10); self.cross(x + 5, y - 4, 2, self.t["on_clay"], 1.2)
+                self.red(x, y - 9, 10, 10); self.cross(x + 5, y - 4, 2, self.t["on_missed"], 1.2)
             elif kind == "fixed":
-                self.amber(x + 0.8, y - 8.2, 8.4, 8.4, filled=False)
+                self.red(x + 0.8, y - 8.2, 8.4, 8.4, filled=False)
             elif kind == "empty":
                 self.rect(x + 0.6, y - 8.4, 8.8, 8.8, stroke=self.t["faint"], lw=1.2)
             elif kind == "outline":
-                self.rect(x + 0.8, y - 8.2, 8.4, 8.4, stroke=self.t["blue"], lw=1.6)
+                self.rect(x + 0.8, y - 8.2, 8.4, 8.4, stroke=self.t["met"], lw=1.6)
             elif kind == "line":
                 self.line(x + 5, y - 11, x + 5, y + 2, self.t["ink"], 1.4)
             self.label(x + 16, y - 0.5, words, size=size)
             x += 16 + self.width(words, size) + gap
 
     def label(self, x, y, s, size=8.5, color=None, ha="left"):
-        """A small label in capitals in the pixel face."""
-        return self.text(x, y, s.upper(), size=size, color=color or self.t["muted"], ha=ha, pix=True)
+        """A small label in capitals."""
+        return self.text(x, y, s.upper(), size=size, color=color or self.t["muted"], ha=ha)
 
     def cross(self, x, y, d, color, lw=1.6):
         self.line(x - d, y - d, x + d, y + d, color, lw); self.line(x - d, y + d, x + d, y - d, color, lw)
 
     def head(self, title, sub):
-        self.text(22, 36, title, size=14.5, color=self.t["edge"], pix=True)
+        self.text(22, 38, title, size=24, color=self.t["met"], title=True)
         for i, s in enumerate(sub):
             self.text(22, 56 + i * 15, s, size=9.6, color=self.t["ink"])
 
@@ -214,17 +208,17 @@ def chart_criteria(theme, png):
                 cx = x0 + i * cw + cw / 2
                 n = r.get("n", "")
                 if r["s"] == "pass":
-                    cv.dot(cx, y + 12, 2.8, fill=t["blue"])
+                    cv.dot(cx, y + 12, 2.8, fill=t["met"])
                 else:
                     filled = r["s"] == "fail"
-                    cv.amber(cx - 14.5, y + 2.5, 29, 19, filled=filled)
-                    ink = t["on_clay"] if filled else t["ink"]
+                    cv.red(cx - 14.5, y + 2.5, 29, 19, filled=filled)
+                    ink = t["on_missed"] if filled else t["ink"]
                     if n:
                         cv.text(cx, y + 15.5, n, size=7.6, color=ink, weight="medium", ha="center")
                     elif filled:
                         cv.cross(cx, y + 12, 2.6, ink, 1.4)
                     else:
-                        cv.dot(cx, y + 12, 2.6, stroke=t["clay"], lw=1.4)
+                        cv.dot(cx, y + 12, 2.6, stroke=t["missed"], lw=1.4)
             y += row
     cv.line(22, y + 8, W - 22, y + 8)
     ly = y + 30
@@ -256,9 +250,9 @@ def chart_models(theme, png):
             f = a / b; ok = f >= r["bar"]
             cv.text(22, by + 9, who, size=9, color=t["muted"])
             if ok:
-                cv.rect(bx, by, max(bw * f, 2), 11, fill=t["blue"])
+                cv.rect(bx, by, max(bw * f, 2), 11, fill=t["met"])
             else:
-                cv.amber(bx, by, max(bw * f, 2), 11)
+                cv.red(bx, by, max(bw * f, 2), 11)
             cv.text(bx + bw + 12, by + 9, f"{a} of {b}", size=9)
         tx = bx + bw * r["bar"]
         cv.line(tx, y + 13, tx, y + 17 + 4 * bh + 5, t["ink"], 1.2)
@@ -275,7 +269,7 @@ def chart_worked_out(theme, png):
     top, rh = 96, 58
     height = top + len(d["arms"]) * rh + 78
     cv = Canvas(height, theme); t = cv.t
-    cv.head("Facts Claude worked out itself, saved as notes",
+    cv.head("Facts Claude worked out itself",
             ["Five situations where a command fails, or does nothing, until the cause",
              "is found. Saved means the cause was in the notes afterwards."])
     bx, bw = 76, 268
@@ -290,9 +284,9 @@ def chart_worked_out(theme, png):
             by = y + 4 + j * 17
             w = bw * a[k] / d["of"]
             if k == "with":
-                cv.rect(bx, by, w, 12, fill=t["blue"])
+                cv.rect(bx, by, w, 12, fill=t["met"])
             else:
-                cv.rect(bx + 0.8, by + 0.8, w - 1.6, 10.4, stroke=t["blue"], lw=1.6)
+                cv.rect(bx + 0.8, by + 0.8, w - 1.6, 10.4, stroke=t["met"], lw=1.6)
             cv.text(bx + w + 7, by + 10, f"{a[k]} of {d['of']}", size=9)
         y += rh
     ly = height - 48
@@ -319,7 +313,7 @@ def chart_scenarios(theme, png):
     top, rh = 96, 46
     height = top + len(rows) * rh + 40
     cv = Canvas(height, theme); t = cv.t
-    cv.head("Scenario rounds: what held on the first run",
+    cv.head("What held on the first run",
             ["Each square is one scenario, in the order of the tables below, run on",
              "Sonnet 5.5 or Haiku 5.5. What went wrong was fixed and run again."])
     y = top
@@ -329,11 +323,11 @@ def chart_scenarios(theme, png):
         for i, s in enumerate(ss):
             x = 22 + i * 19
             if s == "held":
-                cv.rect(x, y + 15, 15, 15, fill=t["blue"])
+                cv.rect(x, y + 15, 15, 15, fill=t["met"])
             elif s == "not_run":
                 cv.rect(x + 0.75, y + 15.75, 13.5, 13.5, stroke=t["faint"], lw=1.2)
             else:
-                cv.amber(x, y + 15, 15, 15); cv.cross(x + 7.5, y + 22.5, 2.6, t["on_clay"], 1.4)
+                cv.red(x, y + 15, 15, 15); cv.cross(x + 7.5, y + 22.5, 2.6, t["on_missed"], 1.4)
         held = sum(s == "held" for s in ss)
         cv.text(22 + len(ss) * 19 + 6, y + 26.5, f"{held} of {len(ss)}", size=9)
         y += rh

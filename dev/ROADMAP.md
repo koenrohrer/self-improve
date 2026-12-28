@@ -585,6 +585,13 @@ step behind its own experiment with the plan committed first:
      Experiment 355: the reply to a repo's first note says which `AGENTS.md` is no longer loaded; silent in 0 of 22 such repos, 12 and 16 before; **0.2.139**.
      Experiment 356: the lock of the notes goes when `claude -p` ends the Stop hook; left after 3 and 4 of 240 sessions on Linux and macOS, 49 and 47 before; no help in Git Bash; **0.2.139**.
      Experiment 358: edits from the notes page count only when the user sent them; from someone else 0 of 900, all before, from the user 738 of 738; **0.2.139**.
+     Experiment 360: with sync on, the reply says when a corrected note goes from the other computers, and why; told in 138 of 138 cases, 0 before; **0.2.140**.
+     Experiment 361: the reply to an import from several files names the undo for each; those take back all of it in 389 of 389, one undo in none; **0.2.140**.
+     Experiment 362: in ask mode a `>` into the repo's notes file is refused also when its path stands in quotes and has a blank in it; 3,100 of 3,100, 643 before, nothing harmless newly refused; **0.2.140**.
+     Experiment 363: edits from the notes page are applied behind up to about 20,000 signs of other text, and behind more Claude is told that they were not; 504 of 504 instead of 5; **0.2.140**.
+     Experiment 366: a note that goes on in indented lines is one note, shown, changed and removed whole; before, a part stayed behind or nothing was done in 21 and 20 cases of a seed; **0.2.140**.
+     Experiment 367: a new install beside old notes asks first, 315 of 315 instead of 90, and after a removal Codex and Copilot get no notes; its plan was on a branch before the run, not on `main`, and the owner said that it counts; **0.2.140**.
+     Experiment 370: the plugin asks first also when it is installed in an open session; 225 of 225, 0 before; **0.2.140**.
      Next: the undo history and the split of `si.sh` (items 15 and 16 of `dev/IMPROVEMENTS.md`); then an experiment on
      what a session does with a line of the user's that the repo contradicts (29 of 108 first replies
      proposed replacing it, 2 of 108 replaced it without asking in ask mode); then an experiment on reading a check's script

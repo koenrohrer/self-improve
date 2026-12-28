@@ -1,9 +1,16 @@
-# A preference said once, asked about in a later session
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/banner-prefs-dark.svg">
+    <img src="../../assets/readme/banner-prefs-light.svg" width="880" alt="Said once. Twelve preferences, needed again the next day. A wire hangs between two rings, from one day to the next.">
+  </picture>
+</p>
+
+**Say once that you hate meetings before 13:00, and the next day's suggestion comes after 13:00.** With the plugin 12 of 12 requests were answered the way the user prefers, without notes 3 of 12. One run, on Claude Haiku 5.5.
 
 Until 0.2.44 the plugin kept what you told Claude about your company and about how to work with you. It did not keep
 what you told it about yourself. This folder is the test for that, and the account of how the gap was found.
 
-## The test
+## How it was tested
 
 `harness/rounds/prefs.py` holds twelve things a person at work might say about themselves, in our own words. Each
 goes against what an assistant does unasked: Python where curl is the habit, no meetings before 13:00, miles,
@@ -86,3 +93,7 @@ cd evals/harness
 python3 sim.py r47 init && python3 sim.py r47 day 1     # run the session it names, then: python3 sim.py r47 day 2
 python3 sim.py r47 grade
 ```
+
+## Look around
+
+[Front page](../../README.md) · [The evals](../README.md) · [The secret guard](../guard/README.md) · [Skills at work](../skills/README.md) · [The harness](../harness/README.md) · [All turns together](../analysis/README.md) · [The experiments](../analysis/experiments/README.md)

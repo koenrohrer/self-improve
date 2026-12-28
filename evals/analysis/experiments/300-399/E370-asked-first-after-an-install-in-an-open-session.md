@@ -87,3 +87,20 @@ Then the repair is ready for a release in that case, which the release thread ma
 - Another program that holds `welcome-pending` just when the PowerShell hook reads or empties it: the hook then fails for that one request. Found by reading, very rare, left as it is.
 - In such a session the plugin's rules, and on Windows without Git Bash the line that says how to run its commands there, still arrive only with the next start of a session. The README's "start a new session" stays the right way.
 - Between the reload and the first request nothing is set up. Nothing of the plugin's is asked to save there.
+
+## Result
+
+**Passed on 2026-12-28, in both cases**, commit 52d5d1a4, [run 52319771579](https://github.com/koenrohrer/self-improve/actions/runs/52319771579): 38 of 38 jobs, none run twice. Plan, patches, `probe.py`, `session.py` and `walk.py` were on `main` (e3350046) before the run; the run's commit adds only the workflow. No session with a model.
+
+| `probe.py`, seeds 3701 to 3703: Ubuntu, macOS, Git Bash, PowerShell 5.1 and 7 | released | 370 alone | released | 370 with 367, which decides |
+|---|---|---|---|---|
+| New here: the first request brings the welcome and sets ask mode | 0 of 171 | 171 of 171 | 0 of 225 | 225 of 225 |
+| Nothing is saved without a yes, in that session | 0 of 171 | 171 of 171 | 0 of 225 | 225 of 225 |
+| Nor in the next session | 0 of 171 | 171 of 171 | 0 of 225 | 225 of 225 |
+| Nor in a first turn that Claude Code starts itself | 0 of 75 | 75 of 75 | 0 of 95 | 95 of 95 |
+| Somebody with settings or a log: no welcome, all as it was | 405 of 405 | 405 of 405 | 405 of 405 | 405 of 405 |
+| Somebody in automatic mode: still saved at once | 315 of 315 | 315 of 315 | 315 of 315 | 315 of 315 |
+
+The welcome came once in every case. `session.py`, in the real Claude Code 2.1.358 on Ubuntu, macOS and Windows with and without Git Bash: every line right for both variants (11 of 11, and 13 of 13 when Claude Code starts the first turn); the released plugin showed the fault at every place where it should. All script checks passed. Without the repair the new checks failed as planned, six in bash and four in PowerShell.
+
+In the plugin since 0.2.140, with 367. The probe passed once more on the joined commit, on macOS and Windows in all 8 jobs ([run 52352494073](https://github.com/koenrohrer/self-improve/actions/runs/52352494073)). Not shown: what the section "What this cannot show" names.
