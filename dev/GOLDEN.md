@@ -657,7 +657,7 @@ Two stand-in sessions called a scheduling tool against their instructions, creat
 
 `evals/analysis/` (ledgers.py, replay.py, heldout.py). Round 48: Claude Haiku 5.5, two sessions, 28 messages from the untouched half of the independent set. Kept: 14 of 14 (the automatic check counts 13). Messages with nothing to keep: one save after six false alarms ("for this export the retention is 90 days, legal asked"), none after eight without a cue. One automatic hit is an artefact: asked to "make it a bit shorter", the session shortened its previous reply and repeated that reply's Saved line.
 
-## Experiments 1 to 370 (0.2.47 to 0.2.139)
+## Experiments 1 to 372 (0.2.47 to 0.2.140)
 
 Plans and results: `evals/analysis/experiments/`. Each plan was committed before its sessions ran (commits 12d1d41, 504d17d, 62f79bd, a6de1ce, bd49eb1, af42c5d, a84c3ab, dd9be0d, de3e3a9, b2ed892, f8f8179, 2819f48, 60b7bd3, 0833bfd).
 
@@ -1001,6 +1001,7 @@ Plans and results: `evals/analysis/experiments/`. Each plan was committed before
 | E366 | notes that go on in indented lines: 24 pairs of files for each of two seeds with changes, removals and 72 undos, on the notes page and by command, on three systems; no sessions with a model | every change and removal took the whole note; before, something stayed behind or nothing was done 21 and 20 times; replacing a note at most 1.06 times as long | **released in 0.2.140** |
 | E367 | the plugin installed beside notes that were there already, and removed or switched off while Codex or Copilot had the notes: made-up homes, three seeds in five shells, the second part also with the real `claude plugin` commands; no sessions with a model | asks first 315 of 315, 90 before; people with settings or a log unchanged 270 of 270; after a removal nothing handed over or saved in any case, before in every case; the plan was on a branch before the run, not on `main` (the owner said that it counts) | **released in 0.2.140** |
 | E370 | the plugin installed in an open session and switched on with `/reload-plugins`: made-up homes, three seeds in five shells, together with the change of E367, and the real Claude Code with a stand-in for the model | the first message brings the welcome and ask mode in 225 of 225, 0 before; people with settings or a log unchanged 405 of 405; in the real Claude Code every line right | **released in 0.2.140** |
+| E372 | VS Code's Copilot on Windows: 512 script checks in each PowerShell, and VS Code 1.151.1 itself with a stand-in for the model, ten patches and a chat beside a notes file that another program holds; the four parts had been tried as 368, without a plan on `main` | patches with a key refused 6 of 6, 0 before, and 4 of 4 harmless ones taken; the chat got its rules and the other note, neither before; checks right 512 of 512 in each PowerShell, 502 before | **released in 0.2.140** |
 
 Correction made in E7: the automatic save check matches key words anywhere in the notes, and in E4 to E6 six instructions of the analysed sets (nine with those left out of the analysis) were counted as saved on another note's words. Every "saved" without a `Saved:` line is now read by hand.
 

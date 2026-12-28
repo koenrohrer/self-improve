@@ -1,6 +1,6 @@
 # Draft of the changelog for 0.2.140, and what else the release changes
 
-Written on 2026-12-28. 360, 361, 362, 363, 366, 367 and 370 have passed. **Two things are still open:** the owner's word on 367, and the place marked `<372>`, for VS Code's Copilot on Windows. If 372 does not pass, that part comes out of the plugin and out of this text.
+Written on 2026-12-28. 360, 361, 362, 363, 366, 367, 370 and 372 have passed. The owner said yes to the exceptions for 367 and 368 on 2026-12-28.
 
 ## 0.2.140
 A new install could save without asking you first. This version closes the two ways that were found.
@@ -14,7 +14,7 @@ A new install could save without asking you first. This version closes the two w
 - After an import from several files the reply names every undo that takes it back.
 - In ask mode a command that writes over your `CLAUDE.local.md` is stopped too when its path stands in quotes and has a blank in it, and on a full disk.
 - The secret guard sees two more ways to write a key into Claude's folders, and the check of saved files finds a password behind a blank line.
-- <372> VS Code's Copilot on Windows.
+- In VS Code's Copilot on Windows an open notes file no longer costs a new chat your notes, and the guard stops more ways to write a key into them.
 
 ### A new install asks first, in two more cases
 - **What was wrong.** The README says that a new install asks before it saves. Two kinds did not. When notes were there already, kept from an earlier install or brought from another computer, the plugin took you for someone who had used it before. And when you installed it in an open session and typed `/reload-plugins`, it had not set itself up yet. In both cases it saved without asking, and showed no welcome.
@@ -80,11 +80,13 @@ A new install could save without asking you first. This version closes the two w
 - **The evidence.** Repairs without an experiment of their own. Each has script checks that fail without it. In comparisons with 24,000 made-up commands for each of the two quotes, nothing that was refused before got through.
 - **What it costs.** A command with a key in it that only reads a file by such a path can be refused too.
 
-### <372> VS Code's Copilot on Windows
-- **What was wrong.** A notes file that another program held open cost a new chat all rules and notes. Three unusual ways to put a key into the notes by a patch were not seen.
-- **Now** <372: from its record>
-- **The evidence.** Experiment <372>: <its counts>. The four parts had been counted before, as experiment 368, but the plan of those counts was never on `main`, so they do not count here.
-- **Not tested:** a real Copilot chat, and a company's laptop.
+### VS Code's Copilot on Windows
+- **What was wrong.** When another program held one notes file open, a new chat got no rules and no notes at all, and said that your computer does not let the plugin's scripts run. That sends you to your IT department for nothing. And the secret guard missed a key in some unusual patches: with a blank before the file's line, by the short Windows name of the folder (`CLAUDE~1`), and in a file that a patch moves into the notes.
+- **Now** the chat gets the rules and all other notes, and names the file that was held. Those patches are refused.
+- **The evidence.** Experiment 372, on GitHub's Windows machines, in VS Code 1.151.1 itself with a stand-in for the AI: six of six patches with a key refused, none before, and four of four harmless ones taken. Of 512 script checks all pass in PowerShell 5.1 and in 7, 502 with 0.2.139.
+- **How it was counted.** The four parts had been counted before, as experiment 368, but the plan of those counts was never on `main`. So they count as trials, and 372 counted everything once more with its plan on `main` first.
+- **What stays.** A shell command that uses the short name gets through, and a moved file above 200 KB is not looked into. One patch that puts a key into a project file and also changes a note is refused as a whole.
+- **Not tested:** a real Copilot chat with a real model, a company's laptop, and how much longer the guard takes on a patch that moves a file.
 
 ### Checks, and what was not tried
 - Script checks: <number> with bash 3.2; <number> with a newer bash.
@@ -95,8 +97,7 @@ A new install could save without asking you first. This version closes the two w
 
 ## What else the release commit changes
 
-- **Done on this branch already:** the seven records in `evals/analysis/experiments/300-399/`, `evals/data/results.json`, `topics.json`, the experiments page and its index, `dev/GOLDEN.md` (but the version in its heading), `dev/ROADMAP.md`, `evals/analysis/README.md`, `dev/SCOREBOARD.md` (362), the rows of `dev/IMPROVEMENTS.md` but 126 to 128, `docs/limits.md`, `docs/reference.md`, and the count on the front page and in `evals/README.md`: **338 experiments, 150 changed the plugin, 188 changed nothing.** With 372 it is one more of each, 339 and 151, if it passes.
-- **Left to the release:** the version (`dev/release.py bump`, `plugin_version`, the heading in `dev/GOLDEN.md`), this entry with its number of checks, `dev/HANDOFF.md` ("not released yet", "Released:"), and `evals/build.py` and `dev/readme_art.py`: the pictures `assets/readme/evidence-*.svg` still say 331 and 143. matplotlib and the typefaces are not on the machine this was written on; the page and the index were built with `evals/experiments_page.py` alone.
-- **367:** the audit stops on it until the owner has decided (`dev/release_audit.py`; nothing was added there).
-- **372:** its record, its row in every list above, rows 126 to 128, the line on Copilot in `docs/limits.md`, and `<372>` here.
+- **Done on this branch already:** the eight records in `evals/analysis/experiments/300-399/`, `evals/data/results.json`, `topics.json`, the experiments page and its index, `dev/GOLDEN.md` (but the version in its heading), `dev/ROADMAP.md`, `evals/analysis/README.md`, `dev/SCOREBOARD.md` (362), the rows of `dev/IMPROVEMENTS.md`, `docs/limits.md`, `docs/reference.md`, and the count on the front page and in `evals/README.md`: **339 experiments, 151 changed the plugin, 188 changed nothing.**
+- **Done in the release commit:** the version (`dev/release.py bump`, `plugin_version`, the heading in `dev/GOLDEN.md`), this entry with its number of checks, `dev/HANDOFF.md` ("not released yet", "Released:"), and the pictures by `evals/build.py` and `dev/readme_art.py`.
+- **367 and 368:** excused in `dev/release_audit.py` for 0.2.140 alone, by the owner's word of 2026-12-28; the release says so.
 - **Under `plugin/`, in no counted patch,** named in the entry: rows 114, 115, 116, 121, 122 and 129, and what the two reviews found (`dev/drafts/join-140/README.md`).

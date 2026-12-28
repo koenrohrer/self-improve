@@ -17,6 +17,7 @@ This list is built by `evals/experiments_page.py`.
 
 | | What was asked | Released |
 |---|---|---|
+| [372](300-399/E372-copilot-on-windows-counted-by-the-rule.md) | The repairs for VS Code's Copilot on Windows, counted by the rule | 0.2.140 |
 | [370](300-399/E370-asked-first-after-an-install-in-an-open-session.md) | Asked first after an install in an open session | 0.2.140 |
 | [367](300-399/E367-asked-first-after-a-move.md) | Asked first after a move, and nothing for other apps after a removal | 0.2.140 |
 | [366](300-399/E366-a-note-over-several-lines-is-one-note.md) | A note that goes on in the next line is one note (row 120) | 0.2.140 |

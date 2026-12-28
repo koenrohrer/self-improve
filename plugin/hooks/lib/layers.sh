@@ -94,23 +94,20 @@ layer_notes() {  # move topics out of, or back into, the folder that loads in ev
     name="${f##*/}"; name="${name%.md}"
     if { [ "$budget" = 0 ] || [[ $pins == *" $name "* ]]; } && [ ! -e "$RULES/$name.md" ]; then mv -f "$f" "$RULES/$name.md" 2>/dev/null; fi
   done
-  local a b k n at
+  local a b
   for f in "$COLD"/*.md; do
     [ -f "$f" ] || continue
     name="${f##*/}"
     [ -f "$RULES/$name" ] || continue
     IFS= read -r first < "$RULES/$name" || true
     [[ $first == *"$MARK"* ]] || continue
-    # note by note, each with the indented lines behind it: two notes may go on in the same words, and a line put behind another note changes that one
-    read_lines "$RULES/$name"; W=("${L[@]}"); whole_notes 1; a=("${L[@]}")
-    read_lines "$f"; b=("${L[@]}"); whole_notes 1; at=0
-    for k in "${!L[@]}"; do
-      line="${L[$k]}"; n="${TALL[$k]:-1}"; at=$((at + n))
+    read_lines "$RULES/$name"; a=("${L[@]}")
+    read_lines "$f"; b=("${L[@]}")
+    W=("${a[@]}")
+    for line in "${b[@]}"; do
       is_fact "$line" || own_words "$line" || continue
       i=0; for body in "${a[@]}"; do [ "$body" = "$line" ] && i=1; done
-      [ "$i" = 0 ] || continue
-      [[ $line != [[:blank:]]* ]] || W+=("")      # behind no note there, so behind none here
-      W+=("${b[@]:$((at - n)):$n}")
+      [ "$i" = 0 ] && W+=("$line")
     done
     [ -r "$f" ] && write_file "$RULES/$name" && rm -f "$f" 2>/dev/null
   done
