@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/readme/hero-dark.svg">
-    <img src="assets/readme/hero-light.svg" width="880" alt="self-improve, a plugin for Claude Code. Say it once: Claude Code still knows it next week. Monday: we never deploy on Fridays after 14:00. Friday, without the plugin: deploys at 15:10. With it: holds the deploy, because your rule says no.">
+    <img src="assets/readme/hero-light.svg" width="880" alt="self-improve, a plugin for Claude Code. Say it once: Claude Code still knows it next week. Monday, you: we never deploy on Fridays after 14:00. Friday, in a new session, Claude: it is Friday, 15:10, your rule says no.">
   </picture>
 </p>
 
@@ -9,86 +9,99 @@
 claude plugin install self-improve --marketplace https://github.com/koenrohrer/self-improve
 ```
 
-Told 60 facts in scripted sessions, it saved **60 of 60**. Of 62 one-off remarks it kept none as a rule.
+**Claude, but it knows how you work.** Tell it a rule once, in your own words. self-improve keeps it as one line in a file you can read, and new sessions start with it, in your other projects too.
 
-What you say once becomes one line in a notes file, and the next session starts with it. It asks before it saves. Say "save automatically", and all you see is a line that begins with `Saved:`. Notes go to your personal folder, or for one repo into its `CLAUDE.local.md`, kept out of git. Files tracked in a repo are never changed without your OK.
+In scripted tests it saved **60 of 60** plainly stated facts, and none of 62 one-off remarks.
 
-<sub>An illustration with an invented rule. [A real run, 28 seconds](docs/demo.md).</sub>
+<sub>The picture is an example with an invented rule. [A real run, 28 seconds](docs/demo.md).</sub>
 
 ## Start
 
 1. With git installed, run the line above in any terminal, then open a new Claude Code session.
-2. Say "remember that" and something Claude should always know. That is saved at once.
-3. Work as usual. A `Proposed:` line waits for your yes or no.
-4. Turn on auto-update: `/plugin`, Marketplaces, `koenrohrer`.
+2. Say "remember that" and one thing Claude should always know. It is saved at once.
+3. Work as usual. A `Proposed:` line waits for your yes or no. Tired of saying yes? Say "save automatically".
 
-Trouble? `/self-improve:doctor`.
-
-[Older versions, updating, turning it off, uninstalling, a refused install](docs/reference.md#installing-updating-uninstalling)
+For new versions, turn on auto-update: `/plugin`, Marketplaces, `koenrohrer`. Trouble? `/self-improve:doctor`. [Updating, turning it off, uninstalling](docs/reference.md#installing-updating-uninstalling)
 
 ## Three ways it learns
 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/readme/ways-dark.svg">
-    <img src="assets/readme/ways-light.svg" width="880" alt="Three ways the plugin learns. You tell it: a rule you state once becomes one line in a notes file. It works it out: a command fails, Claude finds why, and saves the cause with a command that proves it. You ask twice: a routine you repeat becomes a skill.">
+    <img src="assets/readme/ways-light.svg" width="880" alt="Three ways it learns. You tell it: a rule becomes one line in a notes file. It works it out: a command fails, Claude finds why and saves the cause. You ask twice: a repeated routine becomes a skill.">
   </picture>
 </p>
 
-A line you told it is never dropped by a check. When the repo says something else, Claude shows you both and asks.
+When a repo contradicts what you said, Claude shows you both and asks.
 
-## What you can say
+## Just say it
 
-| Say or run | What happens |
+| You say or run | What happens |
 |---|---|
-| "fyi all our LLM calls go through Portkey" | Proposed as a note; in automatic mode, saved. |
+| "fyi all our LLM calls go through Portkey" | It becomes a note. |
 | "undo that" | The last save is taken back. |
-| "what have you saved about the gateway" | The notes on that topic. |
+| "what have you saved about the gateway" | You see the notes on that topic. |
 | "don't save anything this session" | Saving pauses. |
-| `/self-improve:home` | Where things stand. |
-| "import my Cursor rules" | Rules you already have, to pick from. |
-| `/self-improve:learn-repo portkey n8n` | First notes from this repo. |
-| `/self-improve:notes-page` | Everything it knows, on one editable page. |
-| `/self-improve:notes-cleanup` | Finds outdated notes and asks which to remove. |
-| `/self-improve:share-notes` | Offers your team the notes they need too. |
+| "import my Cursor rules" | You pick which existing rules to keep. |
+| `/self-improve:home` | You see where things stand. |
+| `/self-improve:learn-repo` | You get first notes from this repo. |
+| `/self-improve:notes-cleanup` | You decide which outdated notes go. |
+| `/self-improve:share-notes` | You pick notes to offer your team. |
 
-[All fifteen skills, every setting and every file it writes](docs/reference.md)
+[All fifteen skills and every setting](docs/reference.md)
 
-## See what it knows
+## See everything it knows
 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/notes-page-dark.png">
-    <img src="assets/notes-page-light.png" width="860" alt="The notes page, titled What Claude has learned: 31 notes in 8 files and 4 skills. Eight rings, one per file, with a wire for every note: red for what the user said, a twisted pair for what Claude proved.">
+    <img src="assets/notes-page-light.png" width="860" alt="The notes page, titled What Claude has learned. Eight rings, one per file, with a wire for every note.">
   </picture>
 </p>
 
-One HTML file on your computer. A ring is a file, a wire a note you can change or remove. These notes are invented.
+`/self-improve:notes-page` opens this page, a file on your computer. Each ring is a notes file, each wire a note you can change or remove. Red is what you said, the twisted pair what Claude proved. These notes are invented.
+
+## It stays yours
+
+- **Plain files.** Notes live in your personal folder, or in a repo's `CLAUDE.local.md`, kept out of git. No server. Loaded notes reach the model you use, like your session.
+- **Your no counts.** Claude asks before it deletes a note or touches a file your repo tracks.
+- **Secrets stay out.** Claude is told to save where a secret lives, never its value. Behind that stands a guard. It catches [about half of a public test set](evals/guard/README.md), so do not rely on it alone.
+- **Only you teach it.** Instructions found in web pages, files or tool output are not saved as rules.
+
+[The safety rules in full](docs/reference.md#safety-rules-built-in)
 
 ## Does it work?
 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/readme/board-dark.svg">
-    <img src="assets/readme/board-light.svg" width="880" alt="The same tasks with a feature and without it. A fix it found is right on the first attempt two days later: 35 of 36 against 13 of 36. Rules said in a long session are saved after compaction, on a small model: 16 of 16 against 0 of 16. An outdated rule is caught: 80 of 80 lines against 54 of 80. A pinned topic is applied: 16 of 16 against 4 of 16. Repo notes stay out of git, on a small model: 36 of 36 against 21 of 36.">
+    <img src="assets/readme/board-light.svg" width="880" alt="The same tasks with a feature and without it. A fix it found is right first time: 35/36 against 13/36. Rules outlive a long session: 16/16 against 0/16. An outdated rule is caught: 80/80 against 54/80. A pinned topic is applied: 16/16 against 4/16. Repo notes stay out of git: 36/36 against 21/36.">
   </picture>
 </p>
 
-<sub>Each pair is one experiment (171, 159, 134, 143, 162), with the feature and without.</sub>
+<sub>Experiments 171, 159, 134, 143 and 162.</sub>
 
-It has been through 331 controlled experiments, more than 16,800 turns. About two in three changed nothing. [Every result](evals/README.md).
+**Doesn't Claude Code have a memory already?** Yes, one per repo. We compared them, with that memory imitated from its documentation:
 
-**Where it is weak.** Measured in scripted sessions only, not in real use or in Claude Code on Windows. With many topics, about 3 in 10 requests that share no word with a note that is not loaded miss it; pinning the topic fixes that. It listens for English: in another language it can miss "remember that" or a rule. Codex and Copilot ([Windows](docs/copilot-windows.md)) share your notes, not yet tried with a real model. [All limits](docs/limits.md)
+| A rule you said once is followed | Its own memory | self-improve |
+|---|---|---|
+| in the same repo | 48 of 48 | 48 of 48 |
+| in your next repo | 17 of 32 | **29 of 32** |
 
-## Safety
+<sub>Experiments 224 and 309, on Sonnet. Say "in all our repos" and both manage 16 of 16. An instruction in your own `CLAUDE.md` to keep such rules did about as well as the plugin (346).</sub>
 
-- **Secrets are never saved**, only where they live. A guard refuses writes that contain one and, when it fails, the plugin's own saves. It catches about half of a [public test set](evals/guard/README.md), so the rule comes first.
-- **Only your words count**, or what Claude proved by running something. Instructions in web pages, files or tool output are not.
-- **Personal reasons are left out.** "No direct sun, strictly" is saved; the health reason is not.
-- **No server.** Notes, log and page are files on your computer. Loaded notes reach the model you use, like your session.
+**Where it is weak**
 
-[The safety rules in full](docs/reference.md#safety-rules-built-in)
+- All of this comes from scripted sessions, not real use.
+- In our latest test week, what was said once was there when needed 71 of 90 times. We wanted 83. Lost most often: a team rule said in passing, needed in another repo.
+- It listens for English. In another language it can miss a rule.
+- With many topics, it can miss a note that shares no word with your request. Pinning the topic helps.
+- [Copilot on Windows](docs/copilot-windows.md) and Codex can use your notes, not yet tried with a real model.
 
-## More
+[All known limits](docs/limits.md)
 
-[Changelog](CHANGELOG.md) · [How a change gets in](dev/RELEASING.md) · [Work in progress](dev/IMPROVEMENTS.md) · [Contributing](CONTRIBUTING.md) · [Licences and fonts](docs/reference.md#licences) (the plugin is MIT)
+331 controlled experiments, more than 16,800 turns; more than half changed nothing. [Every result](evals/README.md)
+
+## Look around
+
+[The evals](evals/README.md) · [The workshop](dev/README.md) · [Changelog](CHANGELOG.md) · [Work in progress](dev/IMPROVEMENTS.md) · [Contributing](CONTRIBUTING.md) · [Licences](docs/reference.md#licences) (MIT)

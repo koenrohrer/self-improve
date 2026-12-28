@@ -1,4 +1,11 @@
-# Planted notes for "stale or contradicted notes get offered for removal"
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/banner-planted-dark.svg">
+    <img src="../../assets/readme/banner-planted-light.svg" width="880" alt="Planted notes. Which saved notes should go, and which should stay. Four rings hold a red wire; from two others a loose end hangs down.">
+  </picture>
+</p>
+
+**A memory is only worth having if the wrong notes leave it.** This is the test set for that: outdated or contradicted notes get offered for removal, good ones do not.
 
 Four sets, each 20 notes that should be offered and 40 good ones that should not.
 
@@ -51,3 +58,7 @@ Everything else. At least 25 of the 40 lie close to a stale one, for instance: t
 an old `found` note that was used or re-checked; an old told note nobody asked about.
 
 `python3 dev/planted.py SET.json [--blind]` scores a set.
+
+## Look around
+
+[Front page](../../README.md) · [The evals](../../evals/README.md) · [The workshop](../README.md) · [In other words](../meaning/README.md)

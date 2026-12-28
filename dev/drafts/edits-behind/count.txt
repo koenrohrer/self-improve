@@ -1,0 +1,17 @@
+condition 1: yes, up to 4,000 signs: right with v 144 of 144, r 144; 4,000 to 19,000: right with v 360 of 360, r 5; 4,000 to 19,000, plain text without a tag: right with v 144 of 144, r 0
+condition 2: yes, 20,500 to 60,000: right with v 216 of 216, r 0; 200,000 to 500,000: right with v 54 of 54, r 0
+condition 3: yes, someone else, 4,000 to 19,000: right with v 144 of 144, r 0
+condition 4: yes, sent by Claude Code, any length: right with v 72 of 72, r 72; the key of another page, over 20,500: right with v 72 of 72, r 72
+condition 5: yes, v less r, at most: ubuntu a request -0.0 ms, ubuntu a request of 500,000 signs without edits 0.0 ms, macos a request -0.08 ms, macos a request of 500,000 signs without edits 16.23 ms, windows a request 0.2 ms, windows a request of 500,000 signs without edits 16.5 ms
+condition 6: yes, the longest call with v: ubuntu edits behind 18,500 signs full of tags 916 ms, ubuntu edits behind 15,000 signs of prose 315 ms, macos edits behind 18,500 signs full of tags 1307 ms, macos edits behind 15,000 signs of prose 668 ms, windows edits behind 18,500 signs full of tags 2330 ms, windows edits behind 15,000 signs of prose 2824 ms
+condition 7: yes, 12 edits at once, ended after 5 s: ubuntu behind 18,500 signs full of tags 1216 ms, ubuntu behind 15,000 signs of prose 966 ms, macos behind 18,500 signs full of tags 2391 ms, macos behind 15,000 signs of prose 2031 ms, windows behind 18,500 signs full of tags 3565 ms, windows behind 15,000 signs of prose 3027 ms
+condition 8, the messages of 358, and condition 9, the jobs of the checks: see the plan
+1 TO 7 HOLD
+---358
+condition 1: yes, app: from someone else, applied: v 0 of 120, r 120
+condition 2: yes, app: from the user, applied: v 66 of 66, r 66
+condition 3: yes, new: from someone else, applied: v 0 of 180, r 180
+condition 4: yes, new: from the user, applied: v 180 of 180, r 180
+condition 5: yes, v less r, at most: ubuntu a request 0.02 ms, ubuntu edits 0.94 ms, ubuntu edits behind 3,000 signs with 100 tags 15.71 ms, macos a request 0.07 ms, macos edits 2.15 ms, macos edits behind 3,000 signs with 100 tags 13.38 ms, windows a request -0.19 ms, windows edits 3.45 ms, windows edits behind 3,000 signs with 100 tags 20.33 ms
+condition 6, the jobs of the checks: see the plan
+1 TO 5 HOLD

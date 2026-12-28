@@ -55,3 +55,5 @@ First five experiments without a count, each put on the join in a folder that is
 - **What it leaves open, seen by script:** a note saved before the first session start is saved without asking, in an empty home as well, and the log it writes then makes every later session count as "used before": no welcome, automatic mode. That needs a plugin that works before a session has started with it. 0.2.139 does the same. Experiment 370 closes it for a session in which a message has arrived, and is joined since, see the table.
 
 **To settle by hand when they are joined:** the `limits.patch` files of 360 and 361 both rewrite the entry "Three smaller ways a note goes missing" in `docs/limits.md`, right next to the line that 364 rewrites, so they do not apply one after the other (found by the release thread, 2026-12-28).
+
+**For the release:** the front page and `docs/limits.md` say that 188 of 331 experiments changed nothing. That counts those in `evals/`, so it has to be counted again when this version puts its own there.
