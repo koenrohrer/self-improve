@@ -257,7 +257,7 @@ mode_note() {
     note_off "$sid" "$dir" "$asked" || { note_unlock; return 0; }
     otherwise="$OTHERWISE"
   fi
-  one_place
+  MOVED_OUT=(); one_place; local moved=("${MOVED_OUT[@]}")      # topics may leave the loaded notes here already: said below, with those of the save itself
   # Look again where the topic lives now that the lock is held: another session may have moved its file in the meantime.
   if [ -n "$topic" ]; then note_target "$topic"; f="$NT_FILE"; shown="$NT_SHOWN"; name="$NT_NAME"; fi
   mkdir -p "$RULES" "$SI" 2>/dev/null
@@ -349,7 +349,7 @@ mode_note() {
   write_file "$f" "$FORM" || { echo "Not saved: $shown could not be written."; note_unlock; return 1; }
   n=0; for line in "${W[@]}"; do is_fact "$line" && n=$((n + 1)); done
   [ "${#HNEW[@]}" -gt 0 ] && { cur=("${W[@]}"); hist_save; W=("${cur[@]}"); }
-  layer_notes
+  layer_notes; MOVED_OUT=("${moved[@]}" "${MOVED_OUT[@]}")
   [ "${#ops[@]}" -gt 0 ] && track_write "$dir" "${ops[@]}"
   note_unlock
   # a topic that this save pushed out of the loaded notes: say where it is now, also in the Saved lines

@@ -20,7 +20,9 @@ function Get-Moved([string]$from, [string]$to, [string]$cwd, $patch) {      # wh
     if ($RScope.IsMatch($a) -or -not $RScope.IsMatch($b) -or (New-Object IO.FileInfo($a)).Length -gt 200KB) { return }
     $gone = New-Object Collections.Generic.List[string]
     foreach ($y in $patch) { if ($y -match '^\s*\*\*\* (Add|Update|Delete) File: ') { break }; if ($y.StartsWith('-', [StringComparison]::Ordinal)) { $gone.Add($y.Substring(1).TrimEnd()) } }
-    return @([IO.File]::ReadAllText($a).Split([char]10) | Where-Object { -not $gone.Remove($_.TrimEnd()) })
+    $f = New-Object IO.StreamReader((New-Object IO.FileStream($a, 'Open', 'Read', 'ReadWrite, Delete')))      # also while another program writes to it: ReadAllText fails then, and VS Code moves the file all the same
+    try { $t = $f.ReadToEnd() } finally { $f.Dispose() }
+    return @($t.Split([char]10) | Where-Object { -not $gone.Remove($_.TrimEnd()) })
   } catch { }
 }
 function ConvertFrom-App([string]$json) {

@@ -1,8 +1,8 @@
 diff --git a/plugin/hooks/lib/note.sh b/plugin/hooks/lib/note.sh
-index 97a2828..ab7364c 100644
+index b2676c80..0225c6fd 100644
 --- a/plugin/hooks/lib/note.sh
 +++ b/plugin/hooks/lib/note.sh
-@@ -278,6 +278,7 @@ mode_note() {
+@@ -279,6 +279,7 @@ mode_note() {
        note_unlock; return 0
      fi
      k="${hits[0]}"
@@ -11,7 +11,7 @@ index 97a2828..ab7364c 100644
        own_shown "${cur[$k]}"; echo "Not changed: the user told you this line, and in ask mode it changes only after their answer: \"$FT\" ($shown). $WHY"
        note_unlock; return 0
 diff --git a/plugin/hooks/lib/page-edit.sh b/plugin/hooks/lib/page-edit.sh
-index cde166d..abb2b49 100644
+index 622fced0..277980f1 100644
 --- a/plugin/hooks/lib/page-edit.sh
 +++ b/plugin/hooks/lib/page-edit.sh
 @@ -68,6 +68,7 @@ edit_one() {  # edit_one I -> SAID, a line for the reply; WHY, the reason when i
@@ -23,7 +23,7 @@ index cde166d..abb2b49 100644
      for l in "${L[@]}"; do
        is_fact "$l" || continue
 diff --git a/plugin/hooks/lib/page.sh b/plugin/hooks/lib/page.sh
-index 4421b43..9d8df06 100644
+index 4421b43c..9d8df06e 100644
 --- a/plugin/hooks/lib/page.sh
 +++ b/plugin/hooks/lib/page.sh
 @@ -29,12 +29,13 @@ build_page() {  # build_page DIR -> writes the page; on failure sets PAGE_ERR an
@@ -51,7 +51,7 @@ index 4421b43..9d8df06 100644
        [ "$found" = 1 ] || continue                       # only the user's own text in that file
        shown+=("$r/CLAUDE.local.md")
 diff --git a/plugin/hooks/si.sh b/plugin/hooks/si.sh
-index 102f678..d4bde7a 100644
+index 102f678c..d4bde7a0 100644
 --- a/plugin/hooks/si.sh
 +++ b/plugin/hooks/si.sh
 @@ -374,6 +374,9 @@ is_fact() {  # true for a line in the fact format: "- text (2026-12, told by use

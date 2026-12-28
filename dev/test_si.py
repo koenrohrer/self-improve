@@ -1969,6 +1969,12 @@ ok("moved: when the topic just saved is the one that moves, its Saved lines carr
 mp = Box(); mp.steer_auto = True
 mp.write("self-improve/settings.md", SETTINGS + "loaded_notes: 200\npin: dynatrace\n")
 rc, out, err = note(mp, "dynatrace", "\n".join(f"Dynatrace fact number {i} says something about alert names and runbooks" for i in range(4)))
+mt = Box(); mt.steer_auto = True
+mt.write("self-improve/settings.md", SETTINGS + "loaded_notes: 300\n")
+mt.write("self-improve/notes/argo.md", "<!-- managed by self-improve -->\n# argo\n\n- Argo syncs every three minutes (2026-11, told by user)\n")
+mt.write("rules/argo.md", "<!-- managed by self-improve -->\n# argo\n\n" + "".join(f"- Argo fact number {i} says something about applications and how they sync (2026-11, told by user)\n" for i in range(4)))
+rt, both, err = note(mt, "vault", "Vault seals itself at night")
+ok("moved: a topic that lay in both folders and leaves the loaded notes as it is joined is named once, like the saved one that leaves too", "Saved: Vault seals itself at night -> ~/.claude/self-improve/notes/vault.md" in both and all(both.count(f"Moved: {t}.md -> ~/.claude/self-improve/notes/{t}.md.") == 1 for t in ("argo", "vault")) and mt.read("rules/argo.md") is None and (mt.read("self-improve/notes/argo.md") or "").count("\n- Argo ") == 5, both)
 ok("moved: a pinned topic stays and nothing is said", "Moved:" not in out and out.count("-> ~/.claude/rules/dynatrace.md") == 4 and mp.read("rules/dynatrace.md") is not None, out)
 
 # ---------- no reminder for the notes check on the request that is the notes check (0.2.75, experiments 75 and 76) ----------

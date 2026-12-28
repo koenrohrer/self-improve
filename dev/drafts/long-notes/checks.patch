@@ -1,9 +1,9 @@
 diff --git a/dev/test_page_edit.py b/dev/test_page_edit.py
-index 23e1ef7..a5ff2af 100644
+index 251611d9..5c208d87 100644
 --- a/dev/test_page_edit.py
 +++ b/dev/test_page_edit.py
-@@ -468,6 +468,20 @@ def _():
-     out = h.run("note", "My_Tool", "--exact", "--ok", "--remove", you("one")); back = h.run("undo"); ok("exact name: a file that is there is changed, and undo brings the note back into it", "Removed: one" in out and "saved again: one" in back and h.facts(h.c / "rules/My_Tool.md") == [you("one"), you("two")] and not (h.c / "rules/my-tool.md").exists(), out + back); h.close()
+@@ -486,6 +486,20 @@ def _():
+     out = h.run("note", "My_Tool.md", "--exact", "--ok", "--remove", you("one")); back = h.run("undo"); ok("exact name: a file that is there is changed, and undo brings the note back into it", "Removed: one" in out and "saved again: one" in back and h.facts(h.c / "rules/My_Tool.md") == [you("one"), you("two")] and not (h.c / "rules/my-tool.md").exists(), out + back); h.close()
  
  
 +@scenario("long note")

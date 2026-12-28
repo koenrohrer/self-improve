@@ -841,7 +841,7 @@ as_saved() { local had=${LC_ALL+x} old=${LC_ALL-}; LC_ALL=C; plain_signs "$1"; i
 scan() { # scan [FILE...]: the lines already saved that look like they hold a secret, by file and number, never the value. Without a file:
   # the notes, the log, the backups, the skills and the CLAUDE.local.md of this folder. An older guard may have let one in.
   # Of related.txt only the words: the note behind them is named in its own file, and its line here goes at the end of the turn in which that is changed. told.cache follows the notes too, and so does the page unless page_refresh is off.
-  local home="${HOME:-${USERPROFILE:-}}" conf="${CONF:-${HOME:-${USERPROFILE:-}}/.claude}" f line last files=0 hits=0 at more i show words
+  local home="${HOME:-${USERPROFILE:-}}" conf="${CONF:-${HOME:-${USERPROFILE:-}}/.claude}" f line last lastat files=0 hits=0 at more i show words
   local -a list L
   list=("$@")
   if [ $# = 0 ]; then
@@ -850,7 +850,7 @@ scan() { # scan [FILE...]: the lines already saved that look like they hold a se
   fi
   for f in "${list[@]}"; do
     [ -f "$f" ] && [ -r "$f" ] || continue
-    files=$((files + 1)); at=0; more=1; show=$f; words=""; last=""
+    files=$((files + 1)); at=0; more=1; show=$f; words=""; last=""; lastat=0
     case $f in "$home"/*) show="~/${f#"$home"/}" ;; esac
     [ "$f" != "$conf/self-improve/related.txt" ] || words=1
     if (( BASH_VERSINFO[0] < 4 )); then exec 4< <(LC_ALL=C tr -d '\000' < "$f"); else exec 4< "$f"; fi          # bash 3.2 ends a line at a zero byte and does not see the rest of it; a later one leaves the byte out
@@ -862,17 +862,19 @@ scan() { # scan [FILE...]: the lines already saved that look like they hold a se
         L+=("$line"); [ "$more" = 1 ] || break
       done
       [ "${#L[@]}" -gt 0 ] || break
-      SECONDS=0; printf -v line '%s\n' ${last:+"$last"} "${L[@]}"; as_saved "$line"; find_in_parts "$OUT"          # forty lines at once, behind the one before them, for a value can stand on the line after its name; one by one only where there is something
+      SECONDS=0; printf -v line '%s\n' ${last:+"$last"} "${L[@]}"; as_saved "$line"; find_in_parts "$OUT"          # forty lines at once, behind the last one before them that is not blank, for a value can stand on the line after its name, or behind a blank one; one by one only where there is something
       if [ -n "$KIND" ]; then
         local all=$KIND before=$hits
         for i in "${!L[@]}"; do
-          [ -n "${L[i]}" ] || continue
+          [[ ${L[i]} == *[![:space:]]* ]] || continue
           SECONDS=0; as_saved "${L[i]}"; find_in_parts "$OUT"
           [ -z "$KIND" ] || { hits=$((hits + 1)); echo "$show:$((at + i + 1)): $KIND"; }
         done
-        [ "$hits" -gt "$before" ] || { hits=$((hits + 1)); echo "$show:$([ -n "$last" ] && echo "$at" || echo $((at + 1))) to $((at + ${#L[@]})): $all"; }
+        [ "$hits" -gt "$before" ] || { hits=$((hits + 1)); echo "$show:$([ -n "$last" ] && echo "$lastat" || echo $((at + 1))) to $((at + ${#L[@]})): $all"; }
       fi
-      last="${L[${#L[@]}-1]}"; [ -z "$KIND" ] || last=""          # named already
+      for (( i = ${#L[@]} - 1; i >= 0; i-- )); do [[ ${L[i]} != *[![:space:]]* ]] || break; done
+      if [ "$i" -ge 0 ]; then last="${L[i]}"; lastat=$((at + i + 1)); [ -z "$KIND" ] || last=""; fi          # KIND: of this line, named already
+      [ -z "$last" ] || [ "$i" = $((${#L[@]} - 1)) ] || last="${last%$'\n'}"$'\n'          # the blank ones behind it, as one
       at=$((at + ${#L[@]}))
     done <&4
     exec 4<&-; [ "$at" -gt 0 ] || [ ! -s "$f" ] || files=$((files - 1))          # nothing came: not looked at

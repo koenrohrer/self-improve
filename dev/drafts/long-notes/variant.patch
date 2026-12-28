@@ -1,5 +1,5 @@
 diff --git a/plugin/hooks/lib/note.sh b/plugin/hooks/lib/note.sh
-index 97a2828..ae5f410 100644
+index b2676c80..2c423615 100644
 --- a/plugin/hooks/lib/note.sh
 +++ b/plugin/hooks/lib/note.sh
 @@ -49,6 +49,21 @@ fact_text() {  # fact_text LINE -> FT = the fact without its leading "- " and it
@@ -24,7 +24,7 @@ index 97a2828..ae5f410 100644
  note_secret() {  # note_secret TEXT -> true when the secret guard would refuse it; KIND says what it looks like; 2 when the guard did not answer
    KIND=""
    local g="$ROOT/hooks/secret-guard.sh" out
-@@ -266,18 +281,19 @@ mode_note() {
+@@ -267,18 +282,19 @@ mode_note() {
    local cur=("${L[@]}") i hits=() n out=() said=() k low ops=()
    # --remove and --replace name a line by a part of it
    if [ -n "$remove$replace" ]; then
@@ -50,7 +50,7 @@ index 97a2828..ae5f410 100644
        own_shown "${cur[$k]}"; echo "Not changed: the user told you this line, and in ask mode it changes only after their answer: \"$FT\" ($shown). $WHY"
        note_unlock; return 0
 diff --git a/plugin/hooks/lib/page-edit.sh b/plugin/hooks/lib/page-edit.sh
-index cde166d..6be9a5a 100644
+index 622fced0..e18af026 100644
 --- a/plugin/hooks/lib/page-edit.sh
 +++ b/plugin/hooks/lib/page-edit.sh
 @@ -68,7 +68,7 @@ edit_one() {  # edit_one I -> SAID, a line for the reply; WHY, the reason when i
@@ -63,7 +63,7 @@ index cde166d..6be9a5a 100644
        is_fact "$l" || continue
        plain "$l"; [ "$P" = "$old" ] && { hits=$((hits + 1)); line="$l"; }
 diff --git a/plugin/hooks/lib/page.sh b/plugin/hooks/lib/page.sh
-index 4421b43..0944b48 100644
+index 4421b43c..0944b486 100644
 --- a/plugin/hooks/lib/page.sh
 +++ b/plugin/hooks/lib/page.sh
 @@ -29,12 +29,13 @@ build_page() {  # build_page DIR -> writes the page; on failure sets PAGE_ERR an
