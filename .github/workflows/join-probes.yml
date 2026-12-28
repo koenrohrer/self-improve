@@ -1,0 +1,25 @@
+name: probes on the join      # 370 once more on the joined plugin, with the seeds written down in dev/drafts/join-140/README.md. Taken away again right after, and not for main
+on:
+  push:
+    branches: ["koen/project-thread-gzlx75"]
+    paths: [".github/workflows/join-probes.yml"]
+permissions: {contents: read}
+env: {PYTHONUTF8: "1"}
+defaults: {run: {shell: bash}}
+jobs:
+  probe:
+    strategy:
+      fail-fast: false
+      matrix:
+        seed: [37021, 37022]
+        at: [{os: macos-15, sh: bash}, {os: windows-2025, sh: bash}, {os: windows-2025, sh: powershell}, {os: windows-2025, sh: pwsh}]
+    runs-on: ${{ matrix.at.os }}
+    timeout-minutes: 60
+    env: {SEED: "${{ matrix.seed }}"}
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
+      - run: |      # released: 0.2.139; variant: the joined plugin
+          git config core.autocrlf false; git config core.eol lf
+          mkdir r; git archive 4e614fbd7d873ed7a32e76cfb76b615ba7daf72c plugin | tar -x -C r
+          ${{ matrix.at.os == 'windows-2025' && 'python' || 'python3' }} -B dev/drafts/open-session/probe.py r/plugin plugin ${{ matrix.at.sh }} --with-367
