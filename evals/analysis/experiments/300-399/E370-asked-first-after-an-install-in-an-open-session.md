@@ -103,4 +103,4 @@ Then the repair is ready for a release in that case, which the release thread ma
 
 The welcome came once in every case. `session.py`, in the real Claude Code 2.1.358 on Ubuntu, macOS and Windows with and without Git Bash: every line right for both variants (11 of 11, and 13 of 13 when Claude Code starts the first turn); the released plugin showed the fault at every place where it should. All script checks passed. Without the repair the new checks failed as planned, six in bash and four in PowerShell.
 
-Not in the plugin yet: the case with 367 is ready for the version after 0.2.139. Not shown: what the section "What this cannot show" names.
+In the plugin since 0.2.140, with 367. The probe passed once more on the joined commit, on macOS and Windows in all 8 jobs ([run 52352494073](https://github.com/koenrohrer/self-improve/actions/runs/52352494073)). Not shown: what the section "What this cannot show" names.

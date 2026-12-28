@@ -74,4 +74,4 @@ When it passes, `limits.patch` goes with it.
 - Out of step before the command, 2 to 6 notes per job went from the second computer, none without the sentence.
 - The script checks: all 66 jobs passed, `docs` among them, and the crash of Git Bash did not come.
 
-Not in the plugin yet: `variant.patch`, `checks.patch` and `limits.patch` are for the version after 0.2.139. The run on the joined commit is still to come. Not shown: what the section above names.
+In the plugin since 0.2.140. The run on the joined commit passed too, all conditions in all six jobs ([run 52349848319](https://github.com/koenrohrer/self-improve/actions/runs/52349848319)). Not shown: what the section above names.
