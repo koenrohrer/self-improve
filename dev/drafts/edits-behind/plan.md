@@ -1,5 +1,15 @@
 # Experiment 363: edits from the notes page behind a long text
 
+**Passed on 2026-12-28; waits for the version after 0.2.139.** Counted once and judged once (run 52319769963, commit `53324d42`, seeds 9631 to 9633; `count.txt` holds what the judges said). The plan was on `main` before the count, in `e3350046`. All nine conditions hold:
+
+- **All 1,206 messages were right with v** on Linux, macOS and Windows with Git Bash. Of the 504 with the user's own edits behind 4,000 to 19,000 signs 0.2.139 applies 5, and v all of them; behind more than 20,500 signs Claude was told in 270 of 270 that they were not applied, with 0.2.139 in none. 144 of 144 edits inside someone else's tag were refused.
+- **Time.** An ordinary request takes at most 0.2 ms longer, one of 500,000 signs 16.5 ms. The longest call took 2.8 s with two edits and 3.6 s with 12, both on Windows; Claude Code ends the hook after 5 s, and none was ended.
+- **The messages of experiment 358** got the same verdict as in its count: 0 of 300 from someone else applied, 246 of 246 of the user's.
+- **The checks:** 77 of 78 jobs passed. `docs` failed over the number of checks in the changelog alone (says 1605, ran 1606), as the plan allows.
+- **On a real Mac,** outside the count and before it, the release thread timed v with plain text of 1,000 to 18,000 signs: 0.25 to 0.49 s with 2 edits and 1.2 to 1.4 s with 12, beside 10 busy programs at most 2.3 s.
+
+**Not tested:** a real session, whether Claude passes the sentence on to the user, and a Windows machine as busy as that Mac; Windows has the least room. PowerShell without Git Bash has no notes page.
+
 For row 113 of `dev/IMPROVEMENTS.md`. The prompt hook looks for the edits in the first 4,000 signs of the hook's input. When a user pastes a log, a file or a long letter first and the edits behind it, they are not found, and neither the user nor Claude hears of it. Nothing is lost, the page still has them. Found by the second reading of experiment 358. **If this experiment fails, the row becomes a known limit;** a second try needs a cause that is known.
 
 ## What was compared
