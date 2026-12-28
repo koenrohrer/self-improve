@@ -229,9 +229,9 @@ def plugin(k):      # the plugin itself: an ordinary command on a topic with 16 
                 if any((w.c / "self-improve").glob("write.tmp.*")) if how == "temp" else not f.exists() or f.stat().st_size != len(old): break
             except OSError: break
         time.sleep(s); p.kill(); p.wait(); p.stdout.close(); p.stderr.close(); time.sleep(.02); w.free(); now = w.notes(); C[n, "stops"] += 1
-        state = "as before" if now == was else "as after" if now == want[n] else "file gone" if "aa.md" not in now else "neither"; C[n, state] += 1
+        state = "as before" if now == was else "as after" if now == want[n] else "file gone" if "aa.md" not in now else "half of the undo, row 118" if n == "undo" and all(b"- K%d stands (" % i in now["aa.md"] for i in range(8)) else "neither"; C[n, state] += 1
         if state in ("file gone", "neither"):
-            every = files(w); o = w.si("b", "note", "zz", "--ok", "--asked", facts="Next one\n"); o2 = w.si("b", "undo"); later = w.notes().get("aa.md", b""); left = later.count(b" stands"); C[n, "next commands bring the notes back" if left >= 8 else "notes stay lost"] += 1
+            every = files(w); o = w.si("b", "note", "zz", "--ok", "--asked", facts="Next one\n"); o2 = w.si("b", "undo"); later = w.notes().get("aa.md", b""); left = sum(b"- K%d stands" % i in later for i in range(8)); C[n, "next commands bring the older notes back" if left == 8 else "older notes stay lost"] += 1
             if len(saw) < 3: saw.append((n, how, f"{s:.4f}", state, every, o[-300:], o2[-300:], later[-400:]))
     return C, saw
 LOOP = "$f='FILE'; $t='TEMP'; $u=New-Object Text.UTF8Encoding($false); for($i=0;;$i++){ [IO.File]::WriteAllText($t, \"start $i`n\" + ('x' * 700) + \"`nend $i`n\", $u); if (-not [IO.File]::Exists($f)) { [IO.File]::Move($t,$f) } else { [IO.File]::Replace($t,$f,[NullString]::Value) } }"
