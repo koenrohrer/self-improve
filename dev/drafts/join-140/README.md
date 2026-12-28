@@ -56,8 +56,8 @@ First five experiments without a count, each put on the join in a folder that is
 
 - **What it leaves open, seen by script:** a note saved before the first session start is saved without asking, in an empty home as well, and the log it writes then makes every later session count as "used before": no welcome, automatic mode. That needs a plugin that works before a session has started with it. 0.2.139 does the same. Experiment 370 closes it for a session in which a message has arrived, and is joined since, see the table.
 
-**The entry "Three smaller ways a note goes missing" in `docs/limits.md`** is settled by hand: it has the sentences of 360 and of 361. 364 rewrites the line behind it.
+**The entry "Three smaller ways a note goes missing" in `docs/limits.md`** is settled by hand: it has the sentences of 360 and of 361.
 
-**The probes on the joined commit,** once 364 is in too, as the plans of 360, 361, 364 and 366 ask: on Windows (Git Bash), macOS and Linux, each with b = the joined commit without the part looked at, and the limits of its plan. Seeds, written down before: 360 takes 36011 and 36012, 361 takes 36111 and 36112, 364 takes 36451 and 36452, 366 takes 36611 and 36612. A part that fails there stays out.
+**The probes on the joined commit,** as the plans of 360, 361 and 366 ask (364 did not pass its count on 2026-12-28 and stays out, so nothing of the notes on it below was needed): on Windows (Git Bash), macOS and Linux, each with b = the joined commit without the part looked at, and the limits of its plan. Seeds, written down before: 360 takes 36011 and 36012, 361 takes 36111 and 36112, 366 takes 36611 and 36612. A part that fails there stays out.
 
 **For the release:** the front page and `docs/limits.md` say that 188 of 331 experiments changed nothing. That counts those in `evals/`, so it has to be counted again when this version puts its own there.
