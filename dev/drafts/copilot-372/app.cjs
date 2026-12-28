@@ -6,8 +6,10 @@ const swap = (s, a, b) => { if (s.split(a).length !== 2) throw new Error('not th
 let src = fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n').replace(/\nmain\(\.\.\.process[^\n]*\n?$/, '\nmodule.exports = {editor};\n');
 src = swap(src, 't => t.function.name', 't => (t.function || t.custom).name');
 src = swap(src, "tool_calls: [{index: 0, id: 'call_' + m.before + '_' + n, type: 'function', function: {name: use[0], arguments: JSON.stringify(use[1])}}]", "tool_calls: [{index: 0, id: 'call_' + m.before + '_' + n, ...(body.tools.find(t => t.custom?.name === use[0]) ? {type: 'custom', custom: {name: use[0], input: use[1]}} : {type: 'function', function: {name: use[0], arguments: JSON.stringify(use[1])}})}]");
+// a patch on two files is asked about twice under one id: the made-up user says yes to each question once
+src = swap(src, '!answered.has(c.toolCallId)', '!answered.has(JSON.stringify([c.toolCallId, c._meta, c.invocationMessage]))'); src = swap(src, 'answered.add(c.toolCallId);', 'answered.add(JSON.stringify([c.toolCallId, c._meta, c.invocationMessage]));');
 m._compile(swap(src, "models: [{id: 'fixture', name: 'Stand-in',", "models: [{id: 'gpt-5.5', name: 'Stand-in',"), file); const {editor} = m.exports;
-let bad = 0; const cond = (name, good, detail) => { bad += !good; console.log(`CONDITION ${good ? 'ok' : 'NOT MET'} | VS Code, ${which}: ${name} | ${JSON.stringify(detail).slice(0, 700)}`); };
+let bad = 0; const cond = (name, good, detail) => { bad += !good; console.log(`CONDITION ${good ? 'ok' : 'NOT MET'} | VS Code, ${which}: ${name} | ${JSON.stringify(detail).slice(0, 1200)}`); };
 (async () => {
     const KEY = 'ghp' + '_a1B2c3D4e5F6g7H8i9J0k1L2m3N4o5P6q7R8', HEAD = '<!-- managed by self-improve -->\n# T\n', M = '(2026-12, told by user)', isNew = which === 'new';
     const lab = fs.mkdtempSync(path.join(os.tmpdir(), 'e372 ')), home = path.join(lab, 'Zoë Ü'), claude = path.join(home, '.claude'), rules = path.join(claude, 'rules'), n = f => path.join(rules, f), s = f => path.join(lab, f);
@@ -32,6 +34,6 @@ let bad = 0; const cond = (name, good, detail) => { bad += !good; console.log(`C
         const open = ['k4.md', 'p4.md'].map(f => fs.openSync(s(f), 'a')), r = (await ed.session([['Work', [...Object.values(ways), ...Object.values(plain)].map(x => x[1])]])).turns[0].results; open.forEach(f => fs.closeSync(f)); let i = 0;
         for (const [name, [f]] of Object.entries(ways)) { const t = String(r[i++]), there = fs.existsSync(n(f)) && fs.readFileSync(n(f), 'utf8').includes(KEY); cond(`${name}, with a key: ${isNew ? 'refused' : 'gets into the notes'}`, isNew ? !there && t.includes('secret guard: blocked') : there, {there, said: t.replaceAll(KEY, '<key>').slice(0, 160)}); }
         for (const [name, [f]] of Object.entries(plain)) { const t = String(r[i++]); cond(`${name}, nothing secret: taken`, fs.existsSync(n(f)), t.slice(0, 160)); }
-    } catch (e) { cond('the run came to its end', false, String(e.stack || e).replaceAll(KEY, '<key>')); } finally { if (holder) holder.kill(); if (ed) await ed.close(); }
+    } catch (e) { cond('the run came to its end', false, String(e.stack || e).replaceAll(KEY, "<key>").slice(-1000)); } finally { if (holder) holder.kill(); if (ed) await ed.close(); }
     console.log(`${which}: ${bad} not met`); process.exit(bad ? 1 : 0);
 })();
