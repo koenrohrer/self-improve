@@ -1,0 +1,55 @@
+diff --git a/plugin/hooks/lib/prompt.sh b/plugin/hooks/lib/prompt.sh
+index 8d8d38e7..775a3754 100644
+--- a/plugin/hooks/lib/prompt.sh
++++ b/plugin/hooks/lib/prompt.sh
+@@ -50,6 +50,10 @@ mode_prompt() {
+   read_input
+   # What Claude Code itself or another session sends arrives here like a message. It is no request, and in ask mode no answer to what was proposed
+   local sid cwd prompt extra="" once_clause="" auto='"prompt"[[:space:]]*:[[:space:]]*"'"$SENT"
++  # Installed while this session was open: /reload-plugins starts no session, so nothing was set up. The first message is then the first run, also one that Claude Code sends, which starts a turn too: ask mode, and the welcome with the next request
++  if [ ! -f "$SETTINGS" ] && [ ! -f "$LOG" ]; then
++    mkdir -p "$SI" 2>/dev/null; { printf 'mode: ask\ncap: 30\npage_refresh: on\nsecret_guard: on\n' > "$SETTINGS" && printf 'owed\n' > "$SI/welcome-pending"; } 2>/dev/null
++  fi
+   [[ ${INPUT:0:8000} =~ $auto || $INPUT == *"$SENT_END\""* ]] && return 0
+   jfield session_id; clean_id "$V"; sid="$ID"
+   # Second chance: last turn a command failed and nothing was saved after it, or the reply read like a gotcha.
+diff --git a/plugin/hooks/win/si.ps1 b/plugin/hooks/win/si.ps1
+index b3efa7dd..82d47c30 100644
+--- a/plugin/hooks/win/si.ps1
++++ b/plugin/hooks/win/si.ps1
+@@ -504,6 +504,7 @@ function Get-Welcome([string]$here) {      # on the first session: the settings
+     (Shared 'W1') + "`n$here`n" + (Shared 'W2') + "`n" + (Shared 'W3') +
+     "`n`nThe setting is already ``mode: ask`` in $CONF_SHOWN/self-improve/settings.md, " + (Shared 'WELCOME_ASK') + " " + (Shared 'WELCOME_ANSWER')
+ }
++$NO_BASH = 'This computer has no Git Bash: saving, undo and the check for secrets work, the weekly digest and some other parts need Git for Windows.'
+ function Old-Notes {      # notes in ~/.claude although Claude Code uses another folder: said once. ../lib/old-notes.sh copies them, here the note command does
+   if ([IO.File]::Exists("$SI/old-notes.txt")) { return '' }
+   $f = @(foreach ($d in "$CONF_OLD/rules", "$CONF_OLD/self-improve/notes") { if ([IO.Directory]::Exists($d)) { [IO.Directory]::GetFiles($d, '*.md') | Where-Object { (Test-Managed $_) -and @(Lines $_ | Where-Object { $_ -cmatch '\A- .*(told by user|found by Claude)' }).Count } } })
+@@ -522,7 +523,7 @@ self-improve: this computer has no Git Bash. Where one of its skills says ``bash
+ Only note, history, undo, pause, resume, track, checked and try-skill are there (the steps of a skill are then PowerShell commands, as you ran them). For another command do what the skill says for a computer without bash; if it says nothing, tell the user in one line that this needs Git for Windows (https://git-scm.com/downloads/win). Otherwise do not mention any of this.
+ "@
+   if ([IO.Directory]::Exists("$SI/fails")) { foreach ($f in [IO.Directory]::GetFiles("$SI/fails")) { if (([DateTime]::UtcNow - [IO.File]::GetLastWriteTimeUtc($f)).TotalDays -ge 8) { try { [IO.File]::Delete($f) } catch { } } } }      # marks of old sessions, as the bash script does
+-  $w = Get-Welcome 'This computer has no Git Bash: saving, undo and the check for secrets work, the weekly digest and some other parts need Git for Windows.'
++  $w = Get-Welcome $NO_BASH
+   if ($w) { $text += "`n`n$w" }
+   if ($CONF_OLD) { $text += "`nself-improve: CLAUDE_CONFIG_DIR is set, so Claude Code's folder here is $CONF. Wherever this plugin's rules, skills or reminders say ~/.claude or %USERPROFILE%\.claude, use $CONF instead." + (Old-Notes) }
+   Say $text; Start-Track
+@@ -535,6 +536,7 @@ function Came-Up([string]$m) {      # for the track record: which words of loade
+ }
+ function Invoke-Prompt {      # the fixed reminder: what the bash script finds out about a request is not known here
+   Read-Hook; $repo = Off-Repo (Field 'cwd'); $sid = Clean-Id (Field 'session_id')
++  $owed = "$SI/welcome-pending"; try { $w = Get-Welcome $NO_BASH; if ($w) { [IO.File]::WriteAllText($owed, "owed`n$w") } } catch { }      # installed while this session was open: /reload-plugins starts no session, so the first message is the first run, also one that Claude Code sends, which starts a turn too; the welcome comes with the next request
+   if ($script:HOOK -cmatch ('"prompt"\s*:\s*"' + (Shared 'SENT')) -or $script:HOOK.Contains((Shared 'SENT_END') + '"')) { return }      # sent by Claude Code or another session: no request, and no answer to what was proposed
+   Mark-Session $sid 0; $yes = ''; $m = [regex]::Match($script:HOOK, '"prompt"\s*:\s*"((?>[^"\\]+|\\.)*)"').Groups[1].Value.Replace('\n', '\n ').Replace([string][char]0x2019, "'")
+   if ($sid -and [IO.Directory]::Exists("$SI/fails")) {      # for Ok-Given in own.ps1: a new message, and whether it is itself a yes ("remember that ..."; the same patterns as in lib/prompt.sh)
+@@ -544,8 +546,9 @@ function Invoke-Prompt {      # the fixed reminder: what the bash script finds o
+     try { [IO.File]::AppendAllText("$SI/fails/$sid.asks", "=`n$yes") } catch { $yes = '' }
+   }
+   if (Test-Paused $sid) { $off = 'saving is paused for this session' } elseif ($repo) { $off = "saving is switched off for this repo ($repo)" } else { $off = '' }
++  $w = ''; if (-not $off -and [IO.File]::Exists($owed) -and [IO.File]::ReadAllText($owed) -cmatch '(?s)\Aowed\n(.+)') { $w = "`n`n" + $Matches[1]; [IO.File]::WriteAllText($owed, '') }
+   if ($off) { Say "self-improve: $off at the user's request. Write nothing to notes, skills, the change log or the state file, and do not bring the plugin up. If the user tells you a fact you would normally save, add the one line ``Not saved: $off.`` and nothing more about it. One exception: if the user explicitly asks you to remember or save something, save that one thing with the note command and its ``--asked`` option, and end with the lines it prints." }
+-  else { Say ((Shared 'FALLBACK_HEAD') + (Shared 'FALLBACK_TAIL') + $(if ($yes) { ' This message asks you to remember something: save that with the capture-knowledge skill ' + (Shared 'ASKED_YES') + '.' }) + (Shared 'SILENCE')); try { Came-Up $m } catch { } }
++  else { Say ((Shared 'FALLBACK_HEAD') + (Shared 'FALLBACK_TAIL') + $(if ($yes) { ' This message asks you to remember something: save that with the capture-knowledge skill ' + (Shared 'ASKED_YES') + '.' }) + (Shared 'SILENCE') + $w); try { Came-Up $m } catch { } }
+ }
+ 
+ try {
