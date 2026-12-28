@@ -17,7 +17,7 @@ A run of the plugin's 14 checks in VS Code after trial 1 (52017662994) was in no
 
 ## What is compared
 
-- **new:** the join of 0.2.140, `SET-WHEN-THE-JOIN-IS-FIXED` on `koen/project-thread-gzlx75`.
+- **new:** the join of 0.2.140, `ebb5ac59251a43f25adda0d11c16aadc98434382` on `koen/project-thread-gzlx75`.
 - **old:** the same, with the whole `plugin/` folder of the released 0.2.139, `4e614fbd7d873ed7a32e76cfb76b615ba7daf72c`. So it also lacks the other repairs in the join, among them those in the same guard file (rows 114, 115 and 129). The ten checks below belong to rows 126 to 128, but the comparison is not of these repairs alone.
 
 `variant.patch` holds the repairs of rows 126 to 128 alone, against the join, and `checks.patch` their checks. Every job first checks that both come off the commit named as new (`git apply -R --check`), and that `copilot.ps1` is then that of 0.2.139.
