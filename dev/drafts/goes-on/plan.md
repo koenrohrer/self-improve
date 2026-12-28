@@ -22,6 +22,10 @@ Experiment 366 made a note over several lines one note on the notes page and for
 - **Only say "this note goes on in the file" to Codex or in the copy.** As long as the repair, and the words are still missing there.
 - **Leave it as a named limit.** Free, but the first fault loses text without a word.
 
+## Fit with 371
+
+371 (an undo that is cut short, row 118) also changes undo in `history.sh`. `git apply --3way` joins the two without a conflict; without `--3way` this patch does not go on. On the joined state, bash on Linux only: this probe held all conditions with seed 37397, with 371 on both sides; `test_si.py` 1656 of 1656; the probe of 371 held with seeds 84 and 85, with this change on both sides. With this change on one side only, its condition 3 fails, because replies about notes with a second line differ on purpose. **When both are joined,** both probes run once more like this, on every system, with new seeds that are written down before.
+
 ## Seen before the plan
 
 On Linux, bash 5.2, on `ebb5ac59` (the join of 0.2.140):
