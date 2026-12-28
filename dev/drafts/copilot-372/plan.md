@@ -57,6 +57,7 @@ Rehearsals of the scripts in this folder, with the last trial of 368 (`109592cd`
 
 - Run 52353874136: seven of eight jobs held. The "ways" job with old stopped at the fourth patch: VS Code asks twice about a patch on two files, and the stand-in's user answered once.
 - Run 52355077266, with that repaired in `app.cjs`, "ways" alone: every condition held with new and with old.
+- Run 52355822879, the two app jobs alone, after the count of 14 and the check that the patches come off were added: both held.
 
 The ten checks named above are the ones that failed there with 0.2.139, in both shells.
 
