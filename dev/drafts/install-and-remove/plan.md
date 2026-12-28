@@ -44,7 +44,7 @@ That Codex or Copilot show nothing after a removal: neither is run here. How lon
 
 **Passed on 2026-12-26**, commit 1c597c5f, [run 52019254956](https://github.com/koenrohrer/self-improve/actions/runs/52019254956): 22 of 22 jobs, none run twice. No session with a model.
 
-**A departure from the rule:** plan, patch and probe were pushed before the run, but only on the branch `koen/project-thread-lggfpp`, not on `main`. The owner's rule and step 5 of `dev/RELEASING.md` ask for `main`. The run is not repeated: Koen was asked whether the result may count, and said yes on 2026-12-27, because the plan was pushed before the run.
+**A departure from the rule:** plan, patch and probe were pushed before the run, but only on the branch `koen/project-thread-lggfpp`, not on `main`. The owner's rule and step 5 of `dev/RELEASING.md` ask for `main`. The run is not repeated. **The owner decided on 2026-12-27 that the result counts** ("Yes to all", to the question whether it may count although the plan was only on a branch beforehand). The next plan, 370, waits for `main` before its count.
 
 | Five shells (Ubuntu, macOS, Git Bash, PowerShell 5.1 and 7), three seeds each | released | variant |
 |---|---|---|
