@@ -29,26 +29,29 @@ build_page() {  # build_page DIR -> writes the page; on failure sets PAGE_ERR an
     read_lines "$f"
     [ "${#L[@]}" -gt 0 ] || continue
     [[ ${L[0]} == *"$MARK"* ]] || continue
+    whole_notes 1
     name="${f##*/}"; name="${name%.md}"
     jlines; jstr "$name"; nj="$J"; jstr "$f"
     files+="${files:+,}{\"name\":$nj,\"path\":$J,\"lines\":$JL}"
   done
   if [ -n "$dir" ] && [ -f "$dir/CLAUDE.local.md" ]; then
-    read_lines "$dir/CLAUDE.local.md"
+    read_lines "$dir/CLAUDE.local.md"; whole_notes
     jlines; jstr "${dir##*/}"; nj="$J"; jstr "$dir/CLAUDE.local.md"
     repo="{\"name\":\"this-repo\",\"folder\":$nj,\"path\":$J,\"lines\":$JL}"
   fi
-  # notes kept in other repos (the folders in repos.list), so one page shows everything; 20 at most
-  local others="" r nr=0 rl=()
+  # notes kept in other repos (the folders in repos.list), so one page shows everything
+  local others="" r rl=() shown=()
+  [ "$repo" = null ] || shown=("$dir/CLAUDE.local.md")
   if [ -f "$SI/repos.list" ]; then
     read_lines "$SI/repos.list"; rl=("${L[@]}")
     for r in "${rl[@]}"; do
       r="${r%/}"
-      [ -n "$r" ] && [ "$r" != "$dir" ] && [ -f "$r/CLAUDE.local.md" ] || continue
-      read_lines "$r/CLAUDE.local.md"
+      [ -n "$r" ] && [ -f "$r/CLAUDE.local.md" ] || continue
+      [ "$repo" != null ] && [ "$r/CLAUDE.local.md" -ef "$dir/CLAUDE.local.md" ] && continue      # the current one, perhaps by another way to it
+      read_lines "$r/CLAUDE.local.md"; whole_notes
       found=0; for line in "${L[@]}"; do is_fact "$line" && { found=1; break; }; done
       [ "$found" = 1 ] || continue                       # only the user's own text in that file
-      nr=$((nr + 1)); [ "$nr" -gt 20 ] && break
+      shown+=("$r/CLAUDE.local.md")
       jlines; jstr "${r##*/}"; nj="$J"; jstr "$r/CLAUDE.local.md"
       others+="${others:+,}{\"name\":$nj,\"path\":$J,\"lines\":$JL}"
     done
@@ -132,7 +135,7 @@ build_page() {  # build_page DIR -> writes the page; on failure sets PAGE_ERR an
   [ -e "$tmp" ] && rm -f "$tmp" 2>/dev/null
   if [ "$rc" = 2 ]; then PAGE_ERR="the page template has no place for the data"; return 1; fi
   if [ "$rc" != 0 ]; then PAGE_ERR="could not write $PAGE"; return 1; fi
-  printf '%s\n' "$dir" > "$SI/notes.dir" 2>/dev/null     # which folder's repo notes the page shows
+  printf '%s\n' "$dir" ${shown[@]+"${shown[@]}"} > "$SI/notes.dir" 2>/dev/null     # which folder's repo notes the page shows; behind it the repos' files that are on it
   printf 'window.siStamp&&window.siStamp("%s");\n' "$bid" > "$SI/notes.stamp.js" 2>/dev/null
   return 0
 }
@@ -146,6 +149,7 @@ page_stale() {  # page_stale DIR -> true when something the page shows is newer 
     read_lines "$SI/repos.list"
     for f in "${L[@]}"; do [ -f "${f%/}/CLAUDE.local.md" ] && newer "${f%/}/CLAUDE.local.md" "$PAGE" && return 0; done
   fi
+  read_lines "$SI/notes.dir"; for f in "${L[@]:1}"; do [ -f "$f" ] || return 0; done      # one that it shows is gone
   if [ -n "$dir" ] && [ -f "$dir/CLAUDE.local.md" ]; then      # the page shows another folder's repo notes
     [ -f "$SI/notes.dir" ] && IFS= read -r built < "$SI/notes.dir"
     [ "${built%$'\r'}" != "$dir" ] && return 0

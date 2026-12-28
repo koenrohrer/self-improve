@@ -8,11 +8,12 @@ Needs `pip install playwright` and a Chrome or Chromium. Without them the script
 Run: python3 dev/test_page_edit.py [-v] [-k word] [--shots DIR]
 PAGE_BROWSER=firefox or webkit runs it in that engine (playwright install firefox webkit).
 """
-import json, os, re, shutil, subprocess, sys, tempfile, time
+import json, os, re, shutil, subprocess, sys, tempfile, threading, time
 from pathlib import Path
 
 ROOT = Path(os.environ.get("SI_PLUGIN_ROOT") or Path(__file__).resolve().parent.parent / "plugin").resolve()
-SI = ROOT / "hooks/si.sh"
+SI, GUARD = (f"{ROOT}/hooks/{n}" for n in ("si.sh", "secret-guard.sh"))      # as the plugin's hooks name them: on Windows \ in the folder, / behind it. With no / at all the script does not find its parts
+BASH = "bash" if os.name != "nt" else os.environ.get("TEST_BASH", r"C:\Program Files\Git\bin\bash.exe")      # as in dev/test_si.py: on Windows the one on the PATH may be the starter of its Linux
 MARK = "<!-- managed by self-improve -->"
 VERBOSE = "-v" in sys.argv
 ONLY = sys.argv[sys.argv.index("-k") + 1] if "-k" in sys.argv else ""
@@ -62,7 +63,7 @@ class Home:
         e = dict(os.environ, HOME=str(self.home), USERPROFILE=str(self.home), CLAUDE_PLUGIN_ROOT=str(ROOT), SELF_IMPROVE_TODAY="2026-12-08", LANG="en_US.UTF-8")        # the language of most Macs; their bash then counts more letters as control characters
         for k in [k for k in e if k.startswith("CLAUDE") and k != "CLAUDE_PLUGIN_ROOT"]: del e[k]
         e.update(self.env)
-        r = subprocess.run(["bash", str(SI), *args], cwd=str(self.repo), env=e, input=stdin.encode(), capture_output=True, timeout=300)
+        r = subprocess.run([BASH, SI, *args], cwd=str(self.repo), env=e, input=stdin.encode(), capture_output=True, timeout=300)
         self.err = r.stderr.decode(errors="replace")
         return r.stdout.decode(errors="replace")
 
@@ -114,7 +115,7 @@ class Browser:
         pg.on("pageerror", lambda e: pg.errors.append(str(e)))
         pg.on("request", lambda r: pg.requests.append(r.url) if not r.url.startswith(("file:", "data:")) else None)
         pg.goto(Path(path).as_uri())
-        pg.wait_for_timeout(150)
+        pg.wait_for_timeout(150); pg.build = build_of(pg)
         return pg
 
     def close(self):
@@ -172,18 +173,23 @@ def shown(pg, sel):
     return pg.evaluate(f"!!document.querySelector('{sel}') && document.querySelector('{sel}').getClientRects().length > 0")
 
 
+def build_of(pg):
+    return pg.evaluate("(Array.from(document.scripts).map(s => /\"build\":\"([0-9-]+)\"/.exec(s.textContent)).find(Boolean) || [])[1] || ''")
+
+
 def renewed(pg):
-    """The open page notices the new build by itself, as it does every four seconds."""
-    try:
-        pg.evaluate("window.__old = 1; document.dispatchEvent(new Event('visibilitychange'))")
-    except Exception as e:      # it was just loading the new build by itself: that is what is waited for
-        if "context was destroyed" not in str(e): raise
-    try:
-        pg.wait_for_function("() => window.__old === undefined && document.readyState === 'complete'", timeout=9000)
-    except Exception:
-        return False
-    pg.wait_for_timeout(150)
-    return True
+    """The open page notices the new build by itself, as it does every four seconds. True when it is another build than at the last look: after a slow paste it may be there already."""
+    was, end = pg.build, time.time() + 9
+    while time.time() < end:
+        try:
+            now = build_of(pg)
+            if now and now != was and pg.evaluate("document.readyState") == "complete":
+                pg.build = now; pg.wait_for_timeout(150); return True
+            pg.evaluate("document.dispatchEvent(new Event('visibilitychange'))")
+        except Exception as e:      # it was just loading the new build: that is what is waited for
+            if "context was destroyed" not in str(e): raise
+        pg.wait_for_timeout(100)
+    return False
 
 
 def quiet(name, pg):
@@ -405,12 +411,101 @@ def _():
     ok("tracked: an undo leaves a file alone that git tracks by now", b"Fixtures stay" in before and f.read_bytes() == before and "Git tracks this" in out, out); quiet("tracked", pg); h.close()
 
 
+@scenario("right file")
+def _():
+    # the line as it is in the file, and the file by its own name
+    h = Home(); f = h.notes("My_Tool", [you("one"), you("two")]); g = h.notes("my-tool", [you("one")]); n = h.notes("node.js", ["- use tabs", "- use tabs in Go files", "-   three blanks", "-\ta tab"]); pg = B.open(h.build())
+    at = lambda name, i: "#" + pg.evaluate(f"Array.from(document.querySelectorAll('.file')).find(s => s.querySelector('.file-name').textContent === '{name}').querySelectorAll('.row')[{i}].id")
+    remove(pg, at("My_Tool", 0)); remove(pg, at("node.js", 0)); reword(pg, at("node.js", 2), "3 blanks"); reword(pg, at("node.js", 3), "one tab"); out = h.paste(copied(pg))
+    ok("right file: a note goes from the file it was shown in, not from one with a similar name", h.facts(f) == [you("two")] and h.facts(g) == [you("one")], f"{h.facts(f)} {h.facts(g)} {out}")
+    ok("right file: a note whose words begin another one can be removed, and one with more blanks changed", h.facts(n) == ["- use tabs in Go files", you("3 blanks", "2026-12"), you("one tab", "2026-12")], f"{h.facts(n)} {out}"); quiet("right file", pg); h.close()
+    # one topic in both folders
+    h = Home(); f = h.notes("t", [you("one"), you("a")]); cold = h.c / "self-improve/notes"; cold.mkdir(); (cold / "t.md").write_text(f"{MARK}\n# t\n{you('one')}\n{you('b')}\n"); pg = B.open(h.build())
+    remove(pg, "#r0-0"); reword(pg, "#r1-1", "b2"); out = h.paste(copied(pg)); ok("right file: a note that lies in both folders does not come back", h.facts(f) == [you("a"), you("b2", "2026-12")] and "Not saved" not in out, f"{h.facts(f)} {out}"); quiet("right file 2", pg); h.close()
+    # the same while another session saves, and by the note command and undo without the page
+    h = Home(); f = h.notes("t", [you("one"), you("a")]); cold = h.c / "self-improve/notes"; cold.mkdir(); (cold / "t.md").write_text(f"{MARK}\n# t\n{you('one')}\n{you('b')}\n"); pg = B.open(h.build()); lock = h.c / "self-improve/note.lock"
+    remove(pg, "#r0-0"); reword(pg, "#r1-1", "b2"); lock.write_text("1\n"); out = h.paste(copied(pg), rest=False); free = threading.Timer(4, lock.unlink); free.start(); out += h.run("page-edit"); free.join()
+    ok("right file: nor when another session was saving at that moment", h.facts(f) == [you("a"), you("b2", "2026-12")] and not (cold / "t.md").exists() and "Saved: removed: one" in out and "Not saved" not in out, f"{h.facts(f)} {out}"); quiet("right file 5", pg); h.close()
+    h = Home(); f = h.notes("t", [you("one"), you("a")]); cold = h.c / "self-improve/notes"; cold.mkdir(); (cold / "t.md").write_text(f.read_text()); out = h.run("note", "t", "--ok", "--remove", "one"); one = h.facts(f)
+    h.run("note", "t", "--ok", stdin="new"); cold.mkdir(exist_ok=True); (cold / "t.md").write_text(f.read_text()); out += h.run("undo"); ok("right file: nor after Claude's own removal or an undo", one == [you("a")] and h.facts(f) == [you("a")] and "Removed: one" in out and "no longer saved: new" in out, f"{one} {h.facts(f)} {out}"); h.close()
+    # a file that is called repo.md is not the repo's own notes, which have the same line
+    h = Home(); f = h.notes("repo", [you("one"), you("two"), "- three"]); m = h.repo / "CLAUDE.local.md"; m.write_text(you("one") + "\n" + you("two") + "\n"); own = m.read_bytes(); pg = B.open(h.build()); at = "#" + pg.evaluate("Array.from(document.querySelectorAll('.file')).find(s => s.querySelector('.file-name').textContent === 'repo').querySelector('.row').id")[:-1]
+    remove(pg, at + "0"); reword(pg, at + "1", "two b"); reword(pg, at + "2", "three b"); out = h.paste(copied(pg)); renewed(pg); ok("right file: a note goes from a file called repo.md, and the repo's own notes stay", h.facts(f) == [you("two b", "2026-12"), you("three b", "2026-12")] and m.read_bytes() == own, f"{h.facts(f)} {m.read_text()} {out}")
+    pg.click('#log [data-n="1"]'); out = h.paste(copied(pg)); ok("right file: and undo brings it back there", h.facts(f)[0] == you("one") and m.read_bytes() == own, f"{h.facts(f)} {m.read_text()} {out}"); quiet("right file 6", pg); h.close()
+    # a repo in a folder that is called like the plugin's own, and a file in a subfolder of a repo
+    h = Home(); r = h.tmp / "self-improve/notes"; r.mkdir(parents=True); (r / "CLAUDE.local.md").write_text(you("n") + "\n"); (h.c / "self-improve/repos.list").write_text(f"{r}\n"); pg = B.open(h.build()); remove(pg, "#r0-0"); out = h.paste(copied(pg))
+    ok("right file: a repo in a folder called self-improve/notes", "Saved: removed: n" in out, out); quiet("right file 3", pg); h.close()
+    h = Home(); subprocess.run(["git", "init", "-q"], cwd=h.repo, check=True); h.repo = h.repo / "pkg"; h.repo.mkdir(); (h.repo / "CLAUDE.local.md").write_text(you("n") + "\n"); pg = B.open(h.build()); remove(pg, "#r0-0"); out = h.paste(copied(pg))
+    ok("right file: a refusal in a subfolder of a repo gives the real reason", "is in a subfolder of its repo" in out and "not one of the notes files" not in out, out); quiet("right file 4", pg); h.close()
+
+
+@scenario("right change")
+def _():
+    h = Home(); a = h.notes("a", [you("q")]); b = h.notes("b", [you("q"), you("Same words", "2026-12")]); h.run("note", "a", stdin="Same words"); log = h.c / "self-improve/log.md"
+    log.write_text(log.read_text() + '- 2026-12-08 b.md: added "Same words"\n'); h.run("note", "a", stdin="Status: proposed ADRs go to docs/adr"); log.write_text(log.read_text() + '- 2026-12-08 x skill: proposed "a line" (not applied)\n'); pg = B.open(h.build())
+    rows = pg.evaluate("Array.from(document.querySelectorAll('#log li')).map(l => l.textContent.replace(/^.*?Dec/, ''))")
+    ok("right change: Undo stands beside the change it takes back, not beside the same words in another file", 'b.md: added "Same words"' in rows and 'a.md: added "Same words" Undo' in rows, rows)
+    ok("right change: a change is listed whatever the words of its note, a mere proposal is not", 'a.md: added "Status: proposed ADRs go to docs/adr" Undo' in rows and len(rows) == 3, rows)
+    ok("right change: the home screen lists it too", "Status: proposed ADRs" in h.run("status", "s1", str(h.repo)) and "a line" not in h.run("status", "s1", str(h.repo)), h.run("status", "s1", str(h.repo))); quiet("right change", pg); h.close()
+
+
+@scenario("whole truth")
+def _():
+    h = Home(); f = h.notes("tool", ["- Freeze on Fridays (2026-11, told by user, until March)", "- Slow (2026-11, found by Claude, only on staging, check: `x`)", you("plain")]); pg = B.open(h.build())
+    ok("whole truth: a remark behind the source is shown", [fact(pg, f"#r0-{i}") for i in range(3)] == ["Freeze on Fridays (until March)", "Slow (only on staging)", "plain"], text(pg, "#files")); open_row(pg, "#r0-1"); ok("whole truth: and so is the check behind it", "proved it with$ x" in text(pg, "#r0-1"), text(pg, "#r0-1"))
+    reword(pg, "#r0-0", "Freeze on Thursdays (until March)"); h.paste(copied(pg)); ok("whole truth: and it is in the wording to change", h.facts(f)[0] == you("Freeze on Thursdays (until March)", "2026-12"), h.facts(f)); quiet("whole truth", pg); h.close()
+    h = Home(); f = h.notes("t", ["- Routes have a cost_center (2026-11, told by user, shared with the team)", "- Freeze (2026-11, told by user, until March, shared with the team)"]); pg = B.open(h.build()); open_row(pg, "#r0-0"); press(pg, "#r0-0", "Change"); was = pg.input_value("#r0-0 textarea"); press(pg, "#r0-0", "Cancel")
+    reword(pg, "#r0-0", was.replace("cost_center", "team_code")); reword(pg, "#r0-1", fact(pg, "#r0-1").replace("March", "May")); h.paste(copied(pg)); ok("whole truth: the mark of a note that was given to the team is no part of its words", h.facts(f) == [you("Routes have a team_code", "2026-12"), you("Freeze (until May)", "2026-12")], h.facts(f)); quiet("whole truth 3", pg); h.close()
+    # the same repo by a link, and a notes file that is deleted by hand
+    if os.name != "nt":
+        h = Home(); (h.repo / "CLAUDE.local.md").write_text(you("n") + "\n"); (h.c / "self-improve/repos.list").write_text(f"{h.repo}\n"); link = h.tmp / "link"; link.symlink_to(h.repo); real, h.repo = h.repo, link; pg = B.open(h.build())
+        ok("whole truth: a repo reached by a link is counted once", "1 note in 1 file" in text(pg, "#lede"), text(pg, "#lede")); quiet("whole truth 2", pg); h.close()
+    h = Home(); h.notes("t", [you("x")]); m = h.repo / "CLAUDE.local.md"; m.write_text(you("gone soon") + "\n"); page = h.build(); m.unlink(); h.run("page-refresh", stdin=json.dumps({"cwd": str(h.repo), "session_id": "s1"}))
+    ok("whole truth: a repo's notes that were deleted by hand leave the page", "gone soon" not in page.read_text(), ""); h.close()
+
+
+@scenario("not lost")
+def _():
+    h = Home(); f = h.notes("t", [you("one"), you("two")]); pg = B.open(h.build(), init="Object.defineProperty(window, 'sessionStorage', { get() { throw new DOMException('blocked', 'SecurityError'); } });")
+    reword(pg, "#r0-0", "one b"); h.run("note", "t", stdin="three"); h.run("page", str(h.repo)); pg.wait_for_timeout(4600)
+    ok("not lost: a browser that keeps nothing for a page does not reload over an edit that was not copied", "1 edit, not saved yet" in text(pg, "#traytext"), text(pg, "#traytext"))
+    h.paste(copied(pg)); pg.wait_for_timeout(4600); ok("not lost: once it is copied the page renews itself", fact(pg, "#r0-0") == "one b" and not shown(pg, "#tray"), text(pg, "#traytext")); quiet("not lost", pg); h.close()
+    h = Home(); f = h.notes("t", [you("one"), you("two")]); pg = B.open(h.build()); reword(pg, "#r0-0", "one b"); first = copied(pg); reword(pg, "#r0-1", "two b"); out = h.paste(first + "\n\n" + copied(pg))
+    ok("not lost: with two texts in one message the reply says that only the first was used", h.facts(f)[0] == you("one b", "2026-12") and "only the first was used" in out, out); ok("not lost: and one text says nothing of the kind", "only the first" not in h.paste(copied(pg)), ""); quiet("not lost 2", pg); h.close()
+
+
+@scenario("exact name")
+def _():
+    # --exact takes a file's name as it is: only of a file that is there, and never a way out of the notes folders
+    h = Home(); h.notes("My_Tool", [you("one"), you("two")]); (h.home / "evil.md").write_text(f"{MARK}\n{you('mine')}\n"); (h.c / "projects.md").write_text(f"{MARK}\n{you('mine')}\n"); h.build()
+    files = lambda: {p.relative_to(h.tmp).as_posix(): p.read_bytes() for p in h.tmp.rglob("*") if p.is_file()}; before = files(); said = []
+    for name in ("../../evil", "../../new", "../projects", "../self-improve/settings", "..\\..\\evil", "..\\self-improve\\settings", str(h.home / "evil"), "sub/x", "not-there", ".."):
+        said += [h.run("note", name + ".md", "--exact", "--ok", stdin="a new line"), h.run("note", name + ".md", "--exact", "--ok", "--replace", you("mine"), stdin="changed"), h.run("note", name + ".md", "--exact", "--ok", "--remove", you("mine"))]
+    now = files(); ok("exact name: a name that leads elsewhere or that no file has changes, adds and removes nothing", now == before, [k for k in {**now, **before} if now.get(k) != before.get(k)])
+    ok("exact name: and the answer says so", all(s.startswith("Not changed: no notes file") for s in said), said); ok("exact name: so there is nothing to undo", "no change is left" in h.run("undo") and files().keys() == before.keys(), "")
+    out = h.run("note", "My_Tool.md", "--exact", "--ok", "--remove", you("one")); back = h.run("undo"); ok("exact name: a file that is there is changed, and undo brings the note back into it", "Removed: one" in out and "saved again: one" in back and h.facts(h.c / "rules/My_Tool.md") == [you("one"), you("two")] and not (h.c / "rules/my-tool.md").exists(), out + back); h.close()
+
+
+@scenario("long note")
+def _():
+    # a note that goes on in indented lines (row 120)
+    h = Home(); f = h.notes("tool", [you("Deploys go through the gateway"), "  except on Fridays", "- Tags start with v,", "  never with a date (2026-11, told by user)", you("last")]); m = h.repo / "CLAUDE.local.md"
+    m.write_text("- my own list\n  - " + you("a line below it")[2:] + "\n" + you("Fixtures stay") + "\n  - also the old ones\n"); own = m.read_text().split("\n")[:2]; pg = B.open(h.build()); first = f.read_text()
+    ok("long note: shown whole, its source at the end", [fact(pg, r) for r in ("#r0-0", "#r0-1", "#r1-0")] == ["Deploys go through the gateway except on Fridays", "Tags start with v, never with a date", "Fixtures stay - also the old ones"], text(pg, "#files"))
+    remove(pg, "#r0-0"); reword(pg, "#r0-1", "Tags start with a date"); remove(pg, "#r1-0"); out = h.paste(copied(pg)); renewed(pg)
+    ok("long note: changed and removed whole", f.read_text() == f"{MARK}\n# tool\n\n{you('Tags start with a date', '2026-12')}\n{you('last')}\n" and "Not saved" not in out, f.read_text() + out)
+    ok("long note: a list of the user's own in a repo's file is no part of a note", m.read_text().split("\n") == [*own, ""], m.read_text())
+    for n in "321": pg.click(f'#log [data-n="{n}"]')
+    h.paste(copied(pg)); ok("long note: undo brings all of it back, on one line", h.facts(f) == [you("Deploys go through the gateway except on Fridays"), you("Tags start with v, never with a date"), you("last")] and you("Fixtures stay - also the old ones") in m.read_text(), f.read_text() + m.read_text())
+    f.write_text(first); out = h.run("note", "tool", "--remove", "never with a date"); ok("long note: Claude's own command takes all of it as well", "Tags" not in f.read_text() and "never" not in f.read_text() and "except on Fridays" in f.read_text(), out + f.read_text()); quiet("long note", pg); h.close()
+
+
 @scenario("private")
 def _():
     h = Home(); h.notes("tool", [you("one"), you("two")]); page = h.build()
     if os.name != "nt":
         page.chmod(0o644); h.build(); ok("private: only this user can read the page and its key", all((h.c / "self-improve" / n).stat().st_mode & 0o77 == 0 for n in ("notes.html", "page.key")), "")
-    e = {"id": "a1", "op": "remove", "path": str(h.c / "rules/tool.md"), "old": "one (2026-11, told by user)\n#a2 remove " + str(h.c / "rules/tool.md") + "\nold " + you("two"), "text": "x\ny", "why": ""}
+    e = {"id": "a1", "op": "remove", "path": (h.c / "rules/tool.md").as_posix(), "old": "one (2026-11, told by user)\n#a2 remove " + (h.c / "rules/tool.md").as_posix() + "\nold " + you("two"), "text": "x\ny", "why": ""}
     pg = B.open(page, init=f"sessionStorage.setItem('si-edits', JSON.stringify([{json.dumps(e)}, Object.assign({json.dumps(e)}, {{ id: 'a3', op: 'change', old: 'two (2026-11, told by user)', text: 'two b\\n#a4 remove x' }})]));")
     t = copied(pg); ok("private: an edit that another page left in the tab stays one line", t.count("\n#") == 1 and "\nnew two b #a4 remove x\n" in t, t); quiet("private", pg); h.close()
 
@@ -438,7 +533,7 @@ def _():
     f = h.notes("tool", [you(f"fact {i}") for i in range(20)]); rec.write_text(said(("user", "hello"), ("assistant", "Hi.")))
     no = h.run("note", "tool", "--replace", "fact 19", "--ok", "--answer", "edited on the notes page", stdin="mine"); h.env["OWN_APP"] = "1"; no2 = h.run("note", "tool", "--remove", "fact 19", "--ok", "--answer", "edited on the notes page"); h.env.pop("OWN_APP")
     ok("locked: the session itself cannot use the page's answer", "Not changed: the user told you this line" in no and "Not changed: the user told you this line" in no2 and you("fact 19") in h.facts(f), no + no2)
-    def asks(tool, **k): return subprocess.run(["bash", str(ROOT / "hooks/secret-guard.sh")], cwd=str(h.repo), env=dict(os.environ, HOME=str(h.home), USERPROFILE=str(h.home), CLAUDE_PLUGIN_ROOT=str(ROOT)), input=json.dumps({"session_id": "s1", "cwd": str(h.repo), "tool_name": tool, "tool_input": k}).encode(), capture_output=True).stdout.decode()
+    def asks(tool, **k): return subprocess.run([BASH, GUARD], cwd=str(h.repo), env=dict(os.environ, HOME=str(h.home), USERPROFILE=str(h.home), CLAUDE_PLUGIN_ROOT=str(ROOT)), input=json.dumps({"session_id": "s1", "cwd": str(h.repo), "tool_name": tool, "tool_input": k}).encode(), capture_output=True).stdout.decode()
     q = (h.c / "self-improve").as_posix(); cmd = f'bash "{h.c.as_posix()}/plugins/x/hooks/si.sh" '
     bad = [asks("Write", file_path=q + "/page-edits.md", content="#a1 remove x"), asks("Write", file_path=q + "/Page-Edits.md", content="x"), asks("Bash", command=f"cat x > {q}/page-edits.md"), asks("Bash", command=f"cat {q}/page.key")]
     ok("locked: nor write the page's edits itself or look up the key", all('"deny"' in b and "come from the user alone" in b for b in bad), bad); fine = [asks("Bash", command=cmd + "page-edit"), asks("Bash", command=cmd + "page"), asks("Write", file_path=q + "/other.md", content="x")]; ok("locked: the command for a long list may run", not any(fine), fine)

@@ -41,7 +41,7 @@ old_skill_clear() {  # old_skill_clear NAME: does the secret guard find nothing 
   return 1
 }
 mode_old_notes() {  # old-notes [copy|leave]
-  local what="${1:-}" f line name shown text topic known n=0 k new=() cur=() held=0 left=0 made=() files
+  local what="${1:-}" f line name shown text topic known n=0 k new=() cur=() held=0 left=0 made=() files clear=" "
   [ -n "$OLD" ] || { echo "Nothing to do: Claude Code uses ~/.claude here."; return 0; }
   today; load_settings
   case "$what" in
@@ -51,6 +51,8 @@ mode_old_notes() {  # old-notes [copy|leave]
     copy) ;; *) echo "Use: old-notes, old-notes copy, or old-notes leave."; return 2 ;; esac
   is_date "$T" || { echo "Nothing copied: the date could not be read."; return 1; }
   mkdir -p "$RULES" "$SI" 2>/dev/null
+  old_look      # the skills are looked at before the lock is taken: a long one takes longer than another session waits
+  for f in "${OS[@]}"; do old_skill_clear "$f" && clear+="$f " || { left=1; echo "Not copied: the skill $f, because it looks like it holds a secret or could not be checked. Tell the user where, never the value: $OUT"; }; done
   note_lock || { echo "Nothing copied: another session is writing notes and did not finish. Try again."; return 1; }
   trap note_unlock EXIT
   old_look || { note_unlock; echo "No note lies in $OLD that is missing in $SHOW."; return 0; }
@@ -79,7 +81,7 @@ mode_old_notes() {  # old-notes [copy|leave]
   [ "${#HNEW[@]}" = 0 ] || hist_save
   k=0
   for f in "${OS[@]}"; do
-    old_skill_clear "$f" || { left=1; echo "Not copied: the skill $f, because it looks like it holds a secret or could not be checked. Tell the user where, never the value: $OUT"; continue; }
+    [[ $clear == *" $f "* ]] || { left=1; continue; }
     k=$((k + 1)); mkdir -p "$D/skills" && cp -R "$OLD/skills/$f" "$D/skills/$f" && { made+=("$SHOW/skills/$f"); printf '%s\n' "- $T new skill $f: copied from $OLD/skills/$f" >> "$LOG"; } || { k=$((k - 1)); left=1; echo "Not copied: the skill $f."; }
   done
   layer_notes

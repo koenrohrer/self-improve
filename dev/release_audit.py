@@ -79,6 +79,8 @@ EXCUSED = {("0.2.135", k): "its plan was on a public side branch before the run 
 EXCUSED["0.2.139", 345] = "its plan was on main from 2026-12-26 07:53:36 UTC (c36b36be), before the count began at 07:55:55; it came by a side line, and the first-parent line, which is what is read here, has it only from the merge 09880ee5, with the result (the owner, 2026-12-27)"
 for k, on, h, run in ((349, "11:26:53", "b88934dd", "11:36:17"), (354, "08:29:25", "e99e0a02", "08:32:21"), (355, "11:06:58", "525aa1b0", "11:07:36"), (356, "12:14:47", "57330fe9", "12:15:15")):
     EXCUSED["0.2.139", k] = f"as with 345: its plan was on main from 2026-12-26 {on} UTC ({h}), before the count began at {run} (the owner, 2026-12-28)"
+EXCUSED["0.2.140", 367] = "its plan, patch and probe were pushed at 2026-12-26 22:37:41 UTC (1c597c5f), before the count began at 22:37:45, but to a branch; to main they came with the result (e3350046). The owner said on 2026-12-27 that the test counts (the owner, 2026-12-28)"
+EXCUSED["0.2.140", 368] = "none of its four plans was on main before its count, only on a branch, so the four are trials; the same repairs were counted again as 372 with the plan on main first, and the changelog names 368 to say so (the owner, 2026-12-28)"
 checks = ["version", "docs", "plan", "patch", "commit"]
 tally = {c: [0, 0] for c in checks}; breaches = []; forward = []; excused = []; newest_bad = []
 with ThreadPoolExecutor(8) as ex: trees = dict(zip([h for h, _, _ in releases], ex.map(lambda r: git("ls-tree", "-r", "--name-only", r[0]).split("\n"), releases)))
@@ -112,12 +114,13 @@ for h, subject, v in releases:
         gone = [p for p in need if p not in f]
         if gone: bad["docs"] = "not in the commit: " + ", ".join(gone)
         for k in exps:
-            plan, path = first_plan(k)
-            if not plan: bad.setdefault("plan", f"E{k}: no plan file"); continue
-            if order[plan] >= order[h]: bad.setdefault("plan", f"E{k}: plan first committed with or after the release")
-            elif not path: bad.setdefault("plan", f"E{k}: its plan is not found in the commit that brought it")
-            elif "## Result" in show(plan, path) and (v, k) in EXCUSED: excused.append((v, k))
-            elif "## Result" in show(plan, path): bad.setdefault("plan", f"E{k}: the plan's first commit already holds a result")
+            plan, path = first_plan(k); why = None
+            if not plan: why = "no plan file"
+            elif order[plan] >= order[h]: why = "plan first committed with or after the release"
+            elif not path: why = "its plan is not found in the commit that brought it"
+            elif "## Result" in show(plan, path): why = "the plan's first commit already holds a result"
+            if why and (v, k) in EXCUSED: excused.append((v, k))
+            elif why: bad.setdefault("plan", f"E{k}: {why}")
         if exps:
             got = [k for k in exps if (lambda c: c and order[c] < order[h])(first_patch(k))]
             if not got: bad["patch"] = f"no variant patch committed before the release for {['E%d' % k for k in exps]}"

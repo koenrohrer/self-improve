@@ -154,6 +154,17 @@ jobs:
         shell: bash
       - run: /tmp/v/bin/python dev/test_page_edit.py | tee /tmp/edit && grep -q passed /tmp/edit
         shell: bash
+  page-edit:      # the page's edits on the other two systems: there too they write notes
+    needs: scope
+    if: needs.scope.outputs.full != 'false'
+    strategy: {fail-fast: false, matrix: {os: [macos-15, windows-2025]}}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    env: {PYTHONUTF8: "1"}
+    steps:
+      - uses: actions/checkout@v5
+      - run: python3 -m venv v; [ -d v/bin ] && P=v/bin/python || P=v/Scripts/python; $P -m pip -q install playwright && $P dev/test_page_edit.py | tee "$RUNNER_TEMP/edit" && grep -q passed "$RUNNER_TEMP/edit"
+        shell: bash
   docs:
     runs-on: ubuntu-24.04
     timeout-minutes: 15

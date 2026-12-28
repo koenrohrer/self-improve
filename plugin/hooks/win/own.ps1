@@ -180,6 +180,7 @@ function Own-Bare([string]$c) {      # a command, as it stands in JSON -> as Pow
   # PowerShell takes those as plain text, so nothing in them is a command. In doubt a part stays, and is looked at. A curly quote ends a text there like a straight one, and behind --% no quote counts
   $one = "'\u2018-\u201B"; $two = '"\u201C-\u201E'; $end = "[\r\n][$one]@"; $str = "'[^$one]*'|`"[^$two``$]*`""; $w = "(?:[\p{L}\p{M}\p{N}\p{So}\p{Cs}\u200d_./\\~:+=-]+|$str)"      # a word without quotes: letters of any language, as in C:\srv\caf\u00e9
   $c = [regex]::Unescape($c) -creplace "(?s)\A[ \t\r\n]*((?:(?i:cd|Set-Location)(?:[ \t]+$w)+[ \t]*(?:;|&&|[\r\n])[ \t\r\n]*)*)(?:@'[ \t]*(?=[\r\n])(?>(?:(?!$end).)*)$end[ \t]*\|[ \t]*)?&[ \t]*(?:'[^$one]*si\.ps1'|`"[^$two``$]*si\.ps1`")[ \t]+note(?:[ \t]+$w(?=[ \t\r\n;|]|\z))*", '$1& si.ps1 note'
+  $script:OwnCmd = $c      # for Own-Into: with its line ends
   return ($c -creplace '[\r\n]+', ';' -creplace '[^\S ]', ' ') + ';'
 }
 function Own-Vars([string]$c) {      # names set in the same command: F=...; rm "$F", for f in ...; do
@@ -230,6 +231,35 @@ function Own-Shell([string]$c, [string]$n, [string]$d) {      # would this comma
   return (Has $c "$w_(rm|mv|truncate|unlink|Remove-Item|Move-Item|Clear-Content|Set-Content|Out-File)$O_S([^;&|]*$O_S)?$p") -or (Has $c "(sed|perl)($O_S.*)?$O_S(-[a-zA-Z0-9]*i|--in-place).*$O_S$p") -or
     (Has $c "(\A|[^>])>\|?$O_S*$p") -or ($d -and (Has $c "(\A|[^>])>\|?$O_S*[^;&|<>]*$D_/($y/)?$N_")) -or (Has $c "$w_(cp|rsync|install|ln)$O_S[^;&|]*$O_S$p$q$O_S*(\z|[;&|)#]|[12]?>)") -or (Has $c "${w_}tee$O_S+([^- \t\n\r\f\v;&|][^;&|]*$O_S)?$p")
 }
+function Own-Into {      # after Own-Bare: is a CLAUDE.local.md written over by a > with its path in quotes, as in > 'C:\a b\CLAUDE.local.md'? Own-Shell takes the quotes out and then sees where a path ends only when it has no blank. This walks
+  # through the command as PowerShell reads it, so that a > in a text or a comment is none, but one in $( ) or in powershell -Command "..." is. What it cannot follow it leaves. See own_into
+  $v = $script:OwnCmd; if (-not (Has $v '>.*CLAUDE\.local\.md')) { return $false }
+  $one = "'\u2018-\u201B"; $two = '"\u201C-\u201E'; $in = ''; $i = 0; $go = [regex]"[$one$two``()#>]"; $text = [regex]"[$two``$]"      # in: one letter for each open " (d) and bracket (b)
+  $path = New-Object Text.RegularExpressions.Regex("\G>[ \t]*((?:[^\s;&|<>()``$one$two]|``.|[$two](?:[^``$two]|``.)*[$two]|[$one][^$one]*[$one])*)(?=\z|[\s;&|<>})$one$two])", 'Singleline', [TimeSpan]::FromSeconds(3))
+  $is = { param($t, $at) ($k = $path.Match($t, $at)).Success -and ($k.Groups[1].Value -creplace "[$one$two]", '') -match '(\A|[/\\])CLAUDE\.local\.md\z' }
+  $some = $false; foreach ($w in $v.Split('>') | Select-Object -Skip 1) { if ($w -match 'CLAUDE\.local\.md' -and (& $is ">$w" 0)) { $some = $true; break } }; if (-not $some) { return $false }      # first, as it is quick: is there such a > at all, in a text or not?
+  $n = 0
+  while ($true) {
+    if (++$n % 500 -eq 0 -and (Own-Late)) { return $true }      # out of time: the caller refuses
+    $m = $(if ($in.EndsWith('d')) { $text } else { $go }).Match($v, $i); if (-not $m.Success) { return $false }
+    $i = $m.Index; $a = $v[$i]; $was = $v.Substring([Math]::Max(0, $i - 200), $i - [Math]::Max(0, $i - 200)); $i++
+    if ($a -ceq '`') { $i++ }
+    elseif ($a -ceq '$') { if ($i -lt $v.Length -and $v[$i] -ceq '(') { $in += 'b'; $i++ } }
+    elseif ($a -ceq '(') { $in += 'b' }
+    elseif ($a -ceq ')') { if ($in.EndsWith('b')) { $in = $in.Substring(0, $in.Length - 1) } }
+    elseif ($a -ceq '#') { if ($was -match '(\A|[\s;&|(])\z') { $i = $v.IndexOf("`n", $i); if ($i -lt 0) { return $false } } }
+    elseif ($a -ceq '>') {
+      if ($i -lt $v.Length -and $v[$i] -ceq '>') { $i++ }
+      elseif (& $is $v ($i - 1)) { return $true }
+    } elseif ($in.EndsWith('d')) { $in = $in.Substring(0, $in.Length - 1) }
+    elseif ($was.EndsWith('@') -and ($m = [regex]::Match($v.Substring($i), '\A[ \t]*\r?\n')).Success) {      # its own kind of here-document
+      $m = ([regex]"\n$(if ("$a" -match "[$two]") { "[$two]" } else { "[$one]" })@").Match($v, $i + $m.Length - 1); if (-not $m.Success) { return $false }; $i = $m.Index + 3
+    } elseif ($was -match '(\A|[^A-Za-z0-9_-])((ba|da|z|k)?sh|powershell|pwsh)(\.exe)?([ \t]+-[A-Za-z]+)*[ \t]+-[A-Za-z]*c(ommand)?[ \t]*\z|(\A|[^A-Za-z0-9_-])(iex|Invoke-Expression)[ \t]*\z') { }      # a shell runs what is in it
+    elseif ("$a" -match "[$two]") { $in += 'd' }
+    else { $m = ([regex]"[$one]").Match($v, $i); if (-not $m.Success) { return $false }; $i = $m.Index + 1 }
+    if ($i -ge $v.Length) { return $false }
+  }
+}
 function Own-Late {      # true when the hook's time is nearly over
   return ([DateTime]::Now - $script:OwnSince).TotalSeconds -ge 15      # as in secret-guard.ps1: only its calls from Claude Code come here
 }
@@ -274,7 +304,7 @@ function Own-Edit([string]$json) {      # the reason to refuse the call in the h
   if ($json.Length -gt 500000) { return $late }
   $at = { param($t, $k) [regex]::Match($t, "`"$k`"$O_S*:$O_S*$O_STR", 'Singleline').Groups[1].Value }
   $q = $false; $record = 'not run. Ask mode is on, and this would change or remove the record of this session, where the answers of the user are read. Reading it is allowed.'
-  $sid = Clean-Id (& $at $json 'session_id'); $tool = & $at $json 'tool_name'; $shell = $tool -cin 'Bash', 'PowerShell'; $talk = $null
+  $into = $null; $sid = Clean-Id (& $at $json 'session_id'); $tool = & $at $json 'tool_name'; $shell = $tool -cin 'Bash', 'PowerShell'; $talk = $null
   # edits made on the notes page count as the user's answer: a session does not write them itself, nor look up the page's key
   if ((& $at $json $(if ($shell) { 'command' } else { 'file_path' })) -match 'page-edits\.md|page\.key') { return 'not run. Ask mode is on, and edits from the notes page come from the user alone: they copy them there and paste them. For edits that wait, run "si.sh page-edit".' }
   $what = & $at $json $(if ($shell) { 'command' } else { 'file_path' })      # nor does it write down itself that the user said yes: the prompt hook does (Ok-Given)
@@ -304,7 +334,7 @@ function Own-Edit([string]$json) {      # the reason to refuse the call in the h
     if ($shell) {
       if (Own-Late) { return $late }
       $d = if ($f.StartsWith("$RULES/", [StringComparison]::Ordinal)) { if ($CONF_OLD) { 'rules' } else { '.claude/rules' } } elseif ($f.StartsWith("$COLD/", [StringComparison]::Ordinal)) { 'self-improve/notes' } else { '' }
-      if (-not (Own-Shell $cmd $name $d)) { continue }
+      if (-not ((Own-Shell $cmd $name $d) -or (-not $d -and $(if ($null -eq $into) { $into = Own-Into }; $into)))) { continue }
       $text = ''
     } elseif ($tool -ceq 'Write') { $text = & $at $json 'content' }
     else {      # Edit, and MultiEdit with its list: every old text in turn, as the tool will do it

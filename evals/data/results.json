@@ -1,6 +1,6 @@
 {
  "about": "Every number in evals/README.md and its charts comes from this file. The file is written by hand from the grader output and the hand checks recorded in dev/GOLDEN.md. Run evals/build.py after changing it.",
- "plugin_version": "0.2.139",
+ "plugin_version": "0.2.140",
  "models": {
   "Sonnet": "Claude Sonnet 5.5",
   "Haiku": "Claude Haiku 5.5"
@@ -15768,6 +15768,145 @@
     "of": 738
    },
    "decision": "released in 0.2.139"
+  },
+  "E360": {
+   "question": "does the reply say when a corrected note goes from the user's other computers",
+   "sessions": 0,
+   "turns": 0,
+   "plugin": "0.2.139",
+   "notes_gone_from_the_second_computer": {
+    "count": 138,
+    "told": {
+     "with": 138,
+     "before": 0
+    }
+   },
+   "correction_time_against_before": {
+    "times": [
+     0.98,
+     1.03
+    ],
+    "allowed": 1.1
+   },
+   "decision": "released in 0.2.140"
+  },
+  "E361": {
+   "question": "do the undos that the reply to an import names take back all of it",
+   "sessions": 0,
+   "turns": 0,
+   "plugin": "0.2.139",
+   "imports_from_several_files_taken_back_whole": {
+    "by the undos named": 389,
+    "by one undo": 0,
+    "of": 389
+   },
+   "decision": "released in 0.2.140"
+  },
+  "E362": {
+   "question": "in ask mode, is a > into the repo's notes file seen when its path stands in quotes and has a blank in it",
+   "sessions": 0,
+   "turns": 0,
+   "plugin": "0.2.139",
+   "writes_refused": {
+    "with": 3100,
+    "before": 643,
+    "of": 3100
+   },
+   "harmless_newly_refused": {
+    "count": 0,
+    "of": 3100
+   },
+   "decision": "released in 0.2.140"
+  },
+  "E363": {
+   "question": "are edits from the notes page applied behind a long text, and is it said when they are not",
+   "sessions": 0,
+   "turns": 0,
+   "plugin": "0.2.139 with one repair of a test (77f05fe9)",
+   "own_edits_behind_4000_to_19000_signs_applied": {
+    "with": 504,
+    "before": 5,
+    "of": 504
+   },
+   "told_that_they_were_not_applied_behind_more": {
+    "with": 270,
+    "before": 0,
+    "of": 270
+   },
+   "messages_right": {
+    "with": 1206,
+    "of": 1206
+   },
+   "decision": "released in 0.2.140"
+  },
+  "E366": {
+   "question": "is a note that goes on in the next line shown, changed and removed whole",
+   "sessions": 0,
+   "turns": 0,
+   "plugin": "the join after 0.2.139 (4348a45e)",
+   "pairs_of_files_for_each_seed": 24,
+   "left_behind_or_not_done_before": [
+    21,
+    20
+   ],
+   "with": 0,
+   "slowest_replacement_against_before": 1.06,
+   "decision": "released in 0.2.140"
+  },
+  "E367": {
+   "question": "does a new install beside old notes ask first, and do Codex and Copilot get nothing after a removal",
+   "sessions": 0,
+   "turns": 0,
+   "plugin": "0.2.139 before its release (f7298718)",
+   "asks_first_where_nothing_was_chosen": {
+    "with": 315,
+    "before": 90,
+    "of": 315
+   },
+   "others_unchanged": {
+    "count": 270,
+    "of": 270
+   },
+   "plan": "on a branch before the run, not on main; the owner said on 2026-12-27 that the result counts",
+   "decision": "released in 0.2.140"
+  },
+  "E370": {
+   "question": "does the plugin ask first when it is installed in an open session",
+   "sessions": 0,
+   "turns": 0,
+   "plugin": "0.2.139",
+   "asks_first": {
+    "with": 225,
+    "before": 0,
+    "of": 225
+   },
+   "people_who_used_it_unchanged": {
+    "count": 405,
+    "of": 405
+   },
+   "decision": "released in 0.2.140"
+  },
+  "E372": {
+   "question": "do the repairs for VS Code's Copilot on Windows hold on the joined version",
+   "sessions": 0,
+   "turns": 0,
+   "plugin": "the join after 0.2.139 (ebb5ac59)",
+   "patches_with_a_key_refused": {
+    "with": 6,
+    "before": 0,
+    "of": 6
+   },
+   "harmless_patches_taken": {
+    "with": 4,
+    "before": 4,
+    "of": 4
+   },
+   "checks_right_in_each_powershell": {
+    "with": 512,
+    "before": 502,
+    "of": 512
+   },
+   "decision": "released in 0.2.140"
   }
  }
 }

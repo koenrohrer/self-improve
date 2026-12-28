@@ -78,3 +78,5 @@ Run [52359536322](https://github.com/koenrohrer/self-improve/actions/runs/523595
 4. **app:** 14 checks ran and 0 failed, with and without PowerShell 7.
 
 Before each job the folder was the same as on `main`, both patches came off `ebb5ac59`, and `copilot.ps1` was then that of 0.2.139. The joined plugin still calls itself 0.2.139 in the logs, because its number is raised at the release. What the plan names as not tested stays so.
+
+In the plugin since 0.2.140.
