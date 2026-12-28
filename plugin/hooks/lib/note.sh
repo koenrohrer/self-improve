@@ -260,7 +260,7 @@ mode_note() {
       where="${where%.md}"; [[ $where != *[/\\]* ]] && { [ -f "$RULES/$where.md" ] || [ -f "$COLD/$where.md" ]; } || { echo "Not changed: no notes file has exactly this name."; return 2; }
       name="$where"
     fi
-    case "$name" in ""|self-improve-state|claude) echo "Not saved: name the topic (the tool or activity the fact is about, such as portkey or releases), or repo for a fact that holds only in this repo."; return 2 ;; esac
+    case "$name" in ""|self-improve-state|self-improve-index|claude) echo "Not saved: name the topic (the tool or activity the fact is about, such as portkey or releases), or repo for a fact that holds only in this repo."; return 2 ;; esac
     topic="$name"
     note_target "$topic"; f="$NT_FILE"; shown="$NT_SHOWN"; name="$NT_NAME"
   fi

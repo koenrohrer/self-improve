@@ -1518,10 +1518,10 @@ rc, out, err = note(nb, "working-style", "Show the diff before changing a config
 ok("note: working-style gets its plain heading", "# Working style\n" in nb.read("rules/working-style.md"), nb.read("rules/working-style.md"))
 rc, out, err = note(nb, "about-me", "Prefers written material over videos")
 ok("note: about-me gets a heading that says it holds everywhere", rc == 0 and "# About me: what I prefer and avoid, whatever the task or repo\n" in nb.read("rules/about-me.md") and "Saved:" in out, out + nb.read("rules/about-me.md"))
-for bad in ("self-improve-state", "", "..."):
+for bad in ("self-improve-state", "self-improve-index", "Self Improve Index", "", "..."):
     rc, out, err = note(nb, bad, "a fact")
     ok(f"note: '{bad}' is not a topic", out.startswith("Not saved: name the topic"), out)
-ok("note: the state file was not touched by any of that", "a fact" not in (nb.read("rules/self-improve-state.md") or ""), "")
+ok("note: the plugin's own two files and the log were not touched by any of that", not any("a fact" in (nb.read(f) or "") for f in ("rules/self-improve-state.md", "rules/self-improve-index.md", "self-improve/log.md")), "")
 rc, out, err = note(nb, "portkey", "")
 ok("note: no fact, nothing written", out.startswith("Not saved: no fact was given") and nb.read("rules/portkey.md") is None, out)
 rc, out, err = note(nb, "releases", "Releases are cut on Tuesdays\r\n  \r\nHotfixes skip the changelog\r\n")

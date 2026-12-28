@@ -294,7 +294,7 @@ function Invoke-Note {
     $topic = $g.file
   } else {
     $topic = ($where -creplace '\.md\z', '').ToLowerInvariant() -creplace '[^a-z0-9]+', '-' -creplace '^-|-\z', ''
-    if ($topic -cin '', 'self-improve-state', 'claude') { return 'Not saved: name the topic (the tool or activity the fact is about, such as portkey or releases), or repo for a fact that holds only in this repo.' }
+    if ($topic -cin '', 'self-improve-state', 'self-improve-index', 'claude') { return 'Not saved: name the topic (the tool or activity the fact is about, such as portkey or releases), or repo for a fact that holds only in this repo.' }
   }
   $src = if ($o.found) { "found by Claude, check: ``$($o.found)``" } else { 'told by user' }
   $new = @($facts | ForEach-Object { "- $_ ($($TODAY.Substring(0, 7)), $src)" })
