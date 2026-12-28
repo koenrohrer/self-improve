@@ -57,18 +57,27 @@ function Keep-Rights([string]$from, [string]$to) {      # who may read the file,
   $b = New-Object Security.AccessControl.FileSecurity; $b.SetSecurityDescriptorSddlForm($a.GetSecurityDescriptorSddlForm('Access'), 'Access')
   if ($new) { [IO.FileSystemAclExtensions]::SetAccessControl([IO.FileInfo]$to, $b) } else { ([IO.FileInfo]$to).SetAccessControl($b) }
 }
+function New-Temp([string]$f) {      # opens a new, empty F. A repo can bring something of that name: a link, or a second name for one file, would lead the notes elsewhere, so the name is taken away and what it led to stays. A real folder is left alone
+  $a = try { [IO.File]::GetAttributes($f) } catch { $null }
+  if ($null -ne $a) {
+    if (-not $a.HasFlag([IO.FileAttributes]::Directory)) { [IO.File]::Delete($f) } elseif ($a.HasFlag([IO.FileAttributes]::ReparsePoint)) { [IO.Directory]::Delete($f) } else { throw "$f is a folder." }
+  }
+  return [IO.File]::Open($f, 'CreateNew', 'Write', 'None')
+}
 function Write-Note([string]$f, $lines, $form = @{}) {      # through a file beside the notes, so that nobody reads half of one
   $nl = if ($form.crlf) { "`r`n" } else { "`n" }
   $t = @($lines) -join $nl; if (@($lines).Count) { if (-not $form.open) { $t += $nl }; if ($form.bom) { $t = [string][char]0xFEFF + $t } }
   $to = if (Is-Link $f) { Real $f } else { $f }
   if ([IO.File]::Exists($to) -and [IO.File]::GetAttributes($to).HasFlag([IO.FileAttributes]::ReadOnly)) { throw "$f is read-only." }
   $tmp = if ($to.StartsWith("$SI/", [StringComparison]::Ordinal)) { "$SI/write.tmp.$PID" } else { "$to.self-improve.tmp" }      # in the same folder: on another drive a move is a copy, and a new file has the rights of its folder
+  $new = $null
   try {
-    When-Free { [IO.File]::WriteAllText($tmp, $t, $UTF8) }
-    try { Keep-Rights $to $tmp; When-Free { if (-not [IO.File]::Exists($to)) { [IO.File]::Move($tmp, $to) } elseif ($PSVersionTable.PSVersion.Major -ge 7) { [IO.File]::Move($tmp, $to, $true) } else { Add-Type -AssemblyName Microsoft.VisualBasic; [Microsoft.VisualBasic.FileIO.FileSystem]::MoveFile($tmp, $to, $true) } } 5 }      # in one step; 5 is what Windows answers while the old file is open
+    $new = When-Free { New-Temp $tmp } 5; $kept = try { Keep-Rights $to $tmp; $true } catch { $false }      # its rights first, then the text
+    $b = $UTF8.GetBytes($t); $new.Write($b, 0, $b.Length); $new.Close()
+    try { if (-not $kept) { throw 'its rights' }; When-Free { if (-not [IO.File]::Exists($to)) { [IO.File]::Move($tmp, $to) } elseif ($PSVersionTable.PSVersion.Major -ge 7) { [IO.File]::Move($tmp, $to, $true) } else { Add-Type -AssemblyName Microsoft.VisualBasic; [Microsoft.VisualBasic.FileIO.FileSystem]::MoveFile($tmp, $to, $true) } } 5 }      # in one step; 5 is what Windows answers while the old file is open
     catch { try { [IO.File]::Replace($tmp, $to, [NullString]::Value) } catch { [IO.File]::Copy($tmp, $to, $true) } }      # still open after 2 seconds, or its rights cannot be read or set. Only then: both take the old text away first, and a save ended just then left no file (experiment 376)
     if ($f -cne $LOG) { $script:WROTE = $true }
-  } finally { if ([IO.File]::Exists($tmp)) { When-Free { [IO.File]::Delete($tmp) } } }
+  } finally { if ($new) { $new.Close() }; if ($new -and [IO.File]::Exists($tmp)) { When-Free { [IO.File]::Delete($tmp) } } }
 }
 function Add-Log([string]$l) { When-Free { [IO.File]::AppendAllText($LOG, $l + "`n", $UTF8) } }
 function Lines([string]$f) {      # for files that are only read. A line ends at a line feed and nowhere else: ReadAllLines would also end one at a lone carriage return inside a note
@@ -172,12 +181,12 @@ function Get-RepoFile([string]$dir) {      # the CLAUDE.local.md of this repo, w
       $main = Main-Of $top      # a worktree inside the repo's main folder goes away with all that git ignores: see mode_repo_notes in lib/switches.sh. Only where that file has text in it: a new one would end the loading of the repo's AGENTS.md files
       if ($main -and -not [IO.File]::Exists("$top/CLAUDE.local.md") -and $top.StartsWith("$main/", [StringComparison]::OrdinalIgnoreCase) -and $(try { Has-Text "$main/CLAUDE.local.md" } catch { $false })) { $top = $main }
       if (& $git -C $top ls-files CLAUDE.local.md 2>$null) { return @{ no = "Not saved: git tracks CLAUDE.local.md in this repo, so it is the team's file. Show the user the line and wait for their OK before writing it there." } }
-      [void](& $git -C $top check-ignore -q CLAUDE.local.md 2>$null)
-      if ($LASTEXITCODE -ne 0) {
+      $names = 'CLAUDE.local.md', 'CLAUDE.local.md.self-improve.tmp'; $done = @(& $git -C $top check-ignore --no-index $names 2>$null); $add = @($names | Where-Object { $done -cnotcontains $_ })      # the second one can stay behind when a save is stopped
+      if ($add) {
         $x = [string](& $git -C $top rev-parse --git-path info/exclude 2>$null); if (-not [IO.Path]::IsPathRooted($x)) { $x = "$top/$x" }
         [void][IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($x))
         $gap = if ([IO.File]::Exists($x) -and [IO.File]::ReadAllText($x) -match '[^\n]\z') { "`n" } else { '' }
-        When-Free { [IO.File]::AppendAllText($x, $gap + "CLAUDE.local.md`n", $UTF8) }
+        When-Free { [IO.File]::AppendAllText($x, $gap + ($add -join "`n") + "`n", $UTF8) }
       }
     } finally { try { [Console]::OutputEncoding = $was } catch { } }
   }
