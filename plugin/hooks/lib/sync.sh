@@ -20,20 +20,9 @@ SY="$SI/sync"
 SY_STATE="$SY/state.txt"
 SY_ID='[0-9]{7}-[0-9a-f]{12}'
 SY_RE="^($SY_ID) ([ckrv]|[+] ($SY_ID) (-|$SY_ID(,$SY_ID){0,49}) ([a-z0-9][a-z0-9-]*) (- .*))\$"
-SY_AT='@([~/\]|[A-Za-z]:|.*\.\.[/\])'
 SY_KEY='^(.*\()20[0-9][0-9]-[0-9][0-9](, (told by user|found by Claude).*)$'
 
 sync_key() { if [[ $1 =~ $SY_KEY ]]; then KEY="${BASH_REMATCH[1]}${BASH_REMATCH[2]}"; else KEY="$1"; fi; }      # the same fact saved in another month (a clock that is off, say) is the same note
-sync_fact() {  # a note that may leave or come in: in the note format, not endless, and without signs that cannot be seen: control signs, those that turn the direction of writing, and those that can hold a hidden text.
-  # Nor with an @ in front of a path that leads out of the notes: Claude Code loads the file that such a line names, into every session and without asking
-  is_fact "$1" && [[ ! $1 =~ $SY_AT ]] || return 1
-  local LC_ALL=C
-  [ "${#1}" -le 4000 ] && [[ ${1//$'\t'/} != *[[:cntrl:]]* && $1 != *$'\xc2'[$'\x80'-$'\x9f'$'\xad']* && $1 != *$'\xe2\x80'[$'\x8b'$'\x8e'$'\x8f'$'\xa8'-$'\xae']* && $1 != *$'\xe2\x81'[$'\xa0'-$'\xaf']* && \
-    $1 != *$'\xef\xb8'[$'\x80'-$'\x8d']* && $1 != *$'\xef\xbb\xbf'* && $1 != *$'\xf3\xa0'* ]]
-}
-sync_name() {  # a topic whose file every system can hold: con.md and the like are devices on Windows
-  [[ $1 =~ ^[a-z0-9][a-z0-9-]*$ && ${#1} -le 60 && ! $1 =~ ^(con|prn|aux|nul|com[0-9]|lpt[0-9])$ ]]
-}
 sync_fold() {  # sync_fold FILE...: all lines of these files -> one entry per note, by topic and place, in EID EPOS EPAR ETOP ETXT EDEAD EVIS; MARKS = the c, k and r lines; RT RA RB = where each topic begins and ends
   local line last="" dead="" vis=0 plus="" i top="" pos id d v par text
   EID=(); EPOS=(); EPAR=(); ETOP=(); ETXT=(); EDEAD=(); EVIS=(); MARKS=(); RT=(); RA=(); RB=()

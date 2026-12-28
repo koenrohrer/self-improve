@@ -92,7 +92,7 @@ edit_one() {  # edit_one I -> SAID, a line for the reply; WHY, the reason when i
     "Not changed: "*[0-9]" notes "*) WHY="More than one note in the file has these words." ;;
     *) WHY="The file could not be written, or another session was writing. Copy the edit again." ;;
   esac
-  while IFS= read -r l; do [[ $l == Moved:* ]] && MOVED+="${l%% Say so in one line*}"$'\n'; done <<< "$out"
+  while IFS= read -r l; do [[ $l == Moved:* ]] && MOVED+="${l%% Say so in one line*}"$'\n'; [[ $l != "Say so in one sentence: sync is on,"* || $out == Undone:* ]] || MOVED+="$l"$'\n'; done <<< "$out"
   [ -z "$WHY" ]
 }
 edit_do() {  # edit_do I: one edit, and what came of it, for the page and for the reply
