@@ -69,7 +69,7 @@ try {
     $repo = [pscustomobject]@{ name = 'this-repo'; folder = (Split-Path -Leaf $hereDir); path = $localFile; lines = [System.IO.File]::ReadAllLines($localFile) }
   }
 
-  # Notes kept in other repos: the folders listed in repos.list, 20 at most. The list holds
+  # Notes kept in other repos: the folders listed in repos.list. The list holds
   # forward slashes, so both spellings of the current folder are compared.
   $repos = @()
   $listFile = Join-Path $stateDir 'repos.list'
@@ -84,7 +84,6 @@ try {
         if (-not (Test-Path -LiteralPath $other -PathType Leaf)) { continue }
         $otherLines = [System.IO.File]::ReadAllLines($other)
         if (-not ($otherLines | Where-Object { $_ -match '^- .*\(.*20\d\d-\d\d.*, (told by user|found by Claude).*\)' })) { continue }
-        if ($repos.Count -ge 20) { break }
         $repos += [pscustomobject]@{ name = (Split-Path -Leaf $dir); path = $other; lines = $otherLines }
       }
       catch { }
@@ -135,7 +134,9 @@ try {
   # Keep the JSON inert inside the page's script element (PowerShell 7 does not escape '<').
   $json = $json.Replace('<', '\u003c')
 
-  $html = [System.IO.File]::ReadAllText($template).Replace('__DATA__', $json)
+  # Where this script builds the page there is no Git Bash, so no hook rebuilds it: the page must not say so.
+  $html = [System.IO.File]::ReadAllText($template) -replace 'After a turn that changed something this page is rebuilt,[^<]*', 'This page is not rebuilt by itself on a computer without Git Bash. To see later changes, ask Claude for your notes page.'
+  $html = $html.Replace('__DATA__', $json)
   [System.IO.Directory]::CreateDirectory($stateDir) | Out-Null
   [System.IO.File]::WriteAllText($outFile, $html, (New-Object System.Text.UTF8Encoding($false)))
   try { [System.IO.File]::WriteAllText((Join-Path $stateDir 'notes.stamp.js'), ('window.siStamp&&window.siStamp("' + $buildId + '");'), (New-Object System.Text.UTF8Encoding($false))) } catch { }

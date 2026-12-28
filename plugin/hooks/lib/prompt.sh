@@ -50,6 +50,10 @@ mode_prompt() {
   read_input
   # What Claude Code itself or another session sends arrives here like a message. It is no request, and in ask mode no answer to what was proposed
   local sid cwd prompt extra="" once_clause="" auto='"prompt"[[:space:]]*:[[:space:]]*"'"$SENT"
+  # Installed while this session was open: /reload-plugins starts no session, so nothing was set up. The first message is then the first run, also one that Claude Code sends, which starts a turn too: ask mode, and the welcome with the next request
+  if [ ! -f "$SETTINGS" ] && [ ! -f "$LOG" ]; then
+    mkdir -p "$SI" 2>/dev/null; { printf 'mode: ask\ncap: 30\npage_refresh: on\nsecret_guard: on\n' > "$SETTINGS" && printf 'owed\n' > "$SI/welcome-pending"; } 2>/dev/null
+  fi
   [[ ${INPUT:0:8000} =~ $auto || $INPUT == *"$SENT_END\""* ]] && return 0
   jfield session_id; clean_id "$V"; sid="$ID"
   # Second chance: last turn a command failed and nothing was saved after it, or the reply read like a gotcha.

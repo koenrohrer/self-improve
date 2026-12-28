@@ -92,10 +92,18 @@ agent_guard() {  # agent_guard JSON_STRING -> OUT = what the secret guard says; 
   OUT="$(printf '{"tool_name":"Write","tool_input":{"file_path":"/.claude/rules/note.md","content":%s}}' "$1" | SECRET_GUARD_IGNORE_SETTINGS=1 bash "$ROOT/hooks/secret-guard.sh" --signed 2>/dev/null)"
   [ $? = 42 ]      # its sign, as in note_secret (lib/note.sh)
 }
+agent_here() {  # is the plugin still installed and switched on in Claude Code? Its copy, and so this script, stays for days after a removal. Not known, or run from a clone: yes
+  local base="${ROOT%%/plugins/cache/*}" key buf=""
+  [ "$base" != "$ROOT" ] || return 0
+  key="${ROOT#*/plugins/cache/}"; buf="${key#*/}"; key="\"${buf%%/*}@${key%%/*}\""
+  { buf="$(<"$base/plugins/installed_plugins.json")"; } 2>/dev/null; [ -z "$buf" ] || [[ $buf == *"$key"* ]] || return 1
+  { buf="$(<"$base/settings.json")"; } 2>/dev/null; local re="$key[[:space:]]*:[[:space:]]*false"
+  [[ ! $buf =~ $re ]]
+}
 agent_clean() { agent_guard "$1" && [ -z "$OUT" ]; }      # only "ran, and found nothing" counts as clean
 mode_agent_start() {  # agent-start APP: the hook. Anything unexpected: no notes, no error
   read_input
-  agent_set "${1:-}" || return 0
+  agent_set "${1:-}" && agent_here || return 0
   load_settings; setting "$AG_KEY" off; local how="$V"; case "$how" in on|save) ;; *) return 0 ;; esac
   jfield source
   [ -n "$V" ] && [[ $APP_STARTS == *" $V "* ]] || return 0
@@ -131,6 +139,7 @@ mode_agent_start() {  # agent-start APP: the hook. Anything unexpected: no notes
 }
 mode_agent_save() {  # agent-save APP TOPIC [--replace PART | --remove PART] [--ok] [--asked]: a save from another app, the fact on stdin. The lines of other notes are left out of the answer: it goes to that app's model
   agent_set "${1:-}" || { echo "Not saved: the app is not known."; return 1; }
+  agent_here || { echo "Not saved: self-improve is switched off or removed in Claude Code, so nothing is saved from $APP_NAME either. Tell the user in one line."; return 0; }
   load_settings; setting "$AG_KEY" off
   [ "$V" = save ] || { echo "Not saved: saving from $APP_NAME is off. The user can turn it on in Claude Code: \"save to my notes from $APP_NAME too\"."; return 0; }
   local a topic="${2:-}" out line

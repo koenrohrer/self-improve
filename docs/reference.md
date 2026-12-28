@@ -30,11 +30,11 @@ Or turn on auto-update once: `/plugin`, Marketplaces tab, `koenrohrer`.
 
 To try it for one session without installing: `claude --plugin-dir <path-to-a-clone>`.
 
-**Turn it off for a while:** `claude plugin disable self-improve@koenrohrer`, and later the same with `enable`. Nothing is saved from Claude Code meanwhile. The notes you have go on loading, because Claude Code itself loads what lies in `~/.claude/rules`.
+**Turn it off for a while:** `claude plugin disable self-improve@koenrohrer`, and later the same with `enable`. Nothing is saved meanwhile. The notes you have go on loading, because Claude Code itself loads what lies in `~/.claude/rules`.
 
 **Uninstall:**
 
-1. If you use your notes in Codex or Copilot, first say "stop giving my notes to Codex" (or Copilot). Otherwise that app can go on getting them, and saving, after the removal.
+1. If you use your notes in Codex or Copilot, first say "stop giving my notes to Codex" (or Copilot). Otherwise its hook stays behind; up to 0.2.139 that app even went on getting your notes, and saving, after the removal.
 2. `claude plugin uninstall self-improve@koenrohrer`
 3. `claude plugin marketplace remove koenrohrer` also takes away Claude Code's clone of this repo, about 50 MB.
 
@@ -106,7 +106,7 @@ Three things always ask first: deleting anything, rewriting a skill wholesale, a
 | "which of my notes do I actually use" | Since 0.2.132: each note with how often it came up in a request, was corrected and was re-checked. |
 | "don't save anything this session" | Saving pauses. "Never save in this repo" switches one repo off. An explicit "remember this" still saves that one thing. A note that was still waiting its turn behind another session's is not written after the pause (since 0.2.96); if one was being written at that very moment and is stuck, the answer says it may still be finished (0.2.97). |
 | `/self-improve:learn-repo portkey n8n` | First notes for the tools you name, read from the current repo. |
-| "import my Cursor rules", "bring in my CLAUDE.md" | Since 0.2.130: what your rule files say, as a numbered list; you pick what to keep. "Undo that" takes back one file's lines at a time. Not yet tested in sessions; if Claude does not find it, run `/self-improve:learn-repo import my rules`. |
+| "import my Cursor rules", "bring in my CLAUDE.md" | Since 0.2.130: what your rule files say, as a numbered list; you pick what to keep. Lines from several files are saved as one change for each file; since 0.2.140 the reply names the undos that take back all of them. Not yet tested in sessions; if Claude does not find it, run `/self-improve:learn-repo import my rules`. |
 | `/self-improve:learn-reviews` | Proposes notes from what reviewers keep asking for in pull requests. |
 | `/self-improve:notes-page` | The page above. |
 | `/self-improve:notes-cleanup` | Checks saved notes again and lists the ones that are out of date; you say which go. About once a month. |

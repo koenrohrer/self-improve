@@ -38,6 +38,13 @@ Your notes are plain text files in the folder `.claude\rules` in your user folde
 
 Good to know: your notes are sent to the company behind the AI model you use in Copilot, as everything else in the chat is. Notes under "about me" are not sent.
 
+## Get a new version
+
+- **Installed with Git:** VS Code looks for a new version once a day, unless automatic updates are off. To get it now, press `Ctrl+Shift+P`, type `Chat: Update Plugins` and press Enter.
+- **Installed from the ZIP:** it never updates by itself. Uninstall the plugin, delete the folder you extracted, and install the new ZIP as above. Your notes stay.
+
+Then start a new chat. This comes from reading VS Code's source (1.151.1); it was not tried.
+
 ## Turn it off
 
 - **For a while:** press `Ctrl+Shift+P`, type `Chat: Open Customizations`, open **Plugins**, and switch self-improve off.
@@ -60,7 +67,9 @@ Good to know: your notes are sent to the company behind the AI model you use in 
 
 There is no way around that, and please do not look for one. Ask your IT department:
 
-> I would like to use the plugin "self-improve" in VS Code Copilot. It keeps my own notes as text files in my user folder. It starts two PowerShell scripts, one when a chat starts and one before Copilot changes a file or runs a command. It sends nothing anywhere by itself; the notes become part of the Copilot chat. The source is public: https://github.com/koenrohrer/self-improve. Could you allow the plugin and its hooks? The settings are ChatPluginsEnabled, ChatHooks, ChatAllowManagedHooksOnly and ChatStrictMarketplaces.
+> I would like to use the plugin "self-improve" in VS Code Copilot. It keeps my own notes as text files in my user folder. It starts two PowerShell scripts, one when a chat starts and one before Copilot changes a file or runs a command. It sends nothing anywhere by itself; the notes become part of the Copilot chat. The source is public: https://github.com/koenrohrer/self-improve. Could you allow the plugin and its hooks? The settings are ChatPluginsEnabled, ChatHooks, ChatAllowManagedHooksOnly and, in the Copilot managed settings, strictKnownMarketplaces.
+
+**Copilot says that some notes are not loaded because another program had their file open.** An editor, a virus scanner or a sync program held the file just then. Close it and start a new chat. Nothing is lost.
 
 **VS Code asks "Session Open in Another Process".** This can happen when VS Code was closed the hard way, for example by a crash, and you go on with an old chat. It happens without this plugin too. If the chat is not open in another window, choose **Take Over**, and the chat goes on.
 
