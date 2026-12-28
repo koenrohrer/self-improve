@@ -1,0 +1,231 @@
+diff --git a/dev/test_config_dir.py b/dev/test_config_dir.py
+index 35d3a6a..2913d47 100644
+--- a/dev/test_config_dir.py
++++ b/dev/test_config_dir.py
+@@ -113,7 +113,7 @@ ok("an old skill is looked at before the notes are locked", rd(b.h / "seen") ==
+ b = Box(); b.put(b.old / "rules/gateway.md", HEAD + LINE); b.put(b.c / "rules", "a file in the way\n"); o = b.si("old-notes", "copy"); ok("a file that could not be copied is said, and the question stays open", "Not copied: " in o and "Copied: 0" in o and "copied" not in rd(b.c / "self-improve/old-notes.txt"), o + rd(b.c / "self-improve/old-notes.txt"))
+ b = Box(); b.put(b.old / "rules/gateway.md", HEAD + LINE); b.start(); b.si("old-notes", "leave"); ok("after a no nobody asks again and nothing is copied", "Copy nothing" not in b.start() and not (b.c / "rules/gateway.md").exists())
+ for name, conf in ("unset", ""), ("naming ~/.claude", "{h}/.claude"):
+-    b = Box(conf, ".claude"); b.put(b.old / "self-improve/settings.md", "mode: auto\n"); o = b.start() + b.si("note", "gateway", "--ok", i="The gateway runs on port 4000\n"); ok(f"{name}: ~/.claude as ever, without a word about it", (b.old / "rules/gateway.md").exists() and "CLAUDE_CONFIG_DIR" not in o and "-> ~/.claude/rules/gateway.md" in o, o)
++    b = Box(conf, ".claude"); b.put(b.old / "self-improve/settings.md", "mode: auto\n"); o = b.start() + b.si("note", "gateway", "--ok", i="The gateway runs on port 4000\n"); ok(f"{name}: ~/.claude as ever, without a word about it", (b.old / "rules/gateway.md").exists() and "CLAUDE_CONFIG_DIR" not in o and "-> all projects" in o, o)
+ if not NT:      # not there on Windows
+     b = Box(); b.put(b.h / ".codex/x", ""); b.si("note", "gateway", "--ok", i="The gateway runs on port 4000\n"); o = b.si("agents", "on", "codex"); f = b.c / "self-improve/agent-notes.sh"
+     o += subprocess.run([BASH, f.as_posix(), "codex"], input=b'{"source":"startup"}', capture_output=True, env={**b.env, "CLAUDE_CONFIG_DIR": ""}, cwd=b.p).stdout.decode() if f.exists() else ""; ok("another app gets the notes of that folder, although it does not know the variable", "port 4000" in o, o)
+diff --git a/dev/test_copilot_windows.py b/dev/test_copilot_windows.py
+index 716e480..af0543d 100644
+--- a/dev/test_copilot_windows.py
++++ b/dev/test_copilot_windows.py
+@@ -80,7 +80,7 @@ def hooks(sh):
+     m = re.search(r"^@'\n<the fact>\n'@ \| & .* --session 5f0c-1$", c, re.M); ok(P + "the start says how to save", m and me in m[0], c)
+     (C / "self-improve/settings.md").write_bytes(b"mode: auto\n"); fact = "Z\u00fcrich \u2192 na\u00efve \u4f60\u597d, it's \"quoted\" $HOME `tick` <b> 100% C:\\new\\temp"
+     form = m[0] if m else ""; save = lambda text, topic="portkey", more="", cwd=proj: tool(sh, form.replace("<the fact>", text).replace("<topic or repo>", topic) + more, env, cwd)
+-    rc, out, err = save(fact); ok(P + "a fact is saved", out.startswith(f"Saved: {fact} -> ~/.claude/rules/portkey.md") and f"- {fact} (".encode() in (read("rules/portkey.md") or b""), out + err)
++    rc, out, err = save(fact); ok(P + "a fact is saved", out.startswith(f"Saved: {fact} -> all projects") and f"- {fact} (".encode() in (read("rules/portkey.md") or b""), out + err)
+     ok(P + "and is in the log and in the history", fact.encode() in (read("self-improve/log.md") or b"") and fact.encode() in (read("self-improve/history.md") or b""), read("self-improve/log.md"))
+     c = context(begin(sh, env, proj)[1]); ok(P + "the next session has it, once", c.count(f"- [portkey] {fact} (") == 1, c[-600:])
+     run = f'& "{me}" '; rc, out, err = tool(sh, run + "undo", env, proj); c = context(begin(sh, env, proj)[1]); ok(P + "undo takes it back, and the next session is without it", out.startswith("Undone: no longer saved") and fact not in c, out + err)
+diff --git a/dev/test_si.py b/dev/test_si.py
+index 4bdb52f..76e9670 100644
+--- a/dev/test_si.py
++++ b/dev/test_si.py
+@@ -284,9 +284,9 @@ pb = started()
+ st = pb.c / "rules/self-improve-state.md"; st.write_text(st.read_text().rstrip("\n"))
+ pb.hook("prompt", prompt="release alpha 0.3.0")
+ ok("procedure note: a state file without a final newline still gets the note on its own line", len(once_lines(pb)) == 1 and "remove its line.\n- 2026" in st.read_text(), st.read_text())
+-pb = Box(); pb.state("2027-01-05", "2026-12-08"); pb.write("self-improve/log.md", LOG_NEW)
++pb = Box(); pb.state("2027-01-05", "2026-12-08"); pb.write("self-improve/log.md", LOG_NEW); pb.write("projects/-work-repo/t1.jsonl", "{}")
+ rc, out, err = pb.hook("prompt", prompt="release alpha 0.3.0")
+-ok("procedure note: kept when the digest date moves on the same prompt", len(once_lines(pb)) == 1 and "digest_due: 2026-12-15" in pb.read("rules/self-improve-state.md") and "weekly digest is due" in out, out + pb.read("rules/self-improve-state.md"))
++ok("procedure note: kept when the digest date moves on the same prompt", len(once_lines(pb)) == 1 and "digest_due: 2026-12-15" in pb.read("rules/self-improve-state.md") and "weekly look back is due" in out, out + pb.read("rules/self-improve-state.md"))
+ pb = Box(); pb.state("2026-12-20", "off", old=True); pb.write("self-improve/settings.md", "mode: ask")
+ pb.hook("session-start")
+ ok("migration: digest off is added on its own line when settings has no final newline", pb.read("self-improve/settings.md") == "mode: ask\ndigest: off\n", repr(pb.read("self-improve/settings.md")))
+@@ -367,12 +367,12 @@ rc, out, err = b.run("prompt", stdin="{}", env={"HOME": "/proc/nonexistent-home"
+ ok("prompt: unusable home folder is survived", rc == 0 and out.startswith(NORMAL), out + err)
+ 
+ # ---- prompt: digest and notes check
+-b = Box(); b.notes(); b.state("2027-01-05", "2026-12-07"); b.write("self-improve/log.md", LOG_OLD + LOG_NEW)
++b = Box(); b.notes(); b.state("2027-01-05", "2026-12-07"); b.write("self-improve/log.md", LOG_OLD + LOG_NEW); b.write("projects/-work-repo/t1.jsonl", "{}")
+ rc, out, err = b.hook("prompt", prompt="run the tests")
+-ok("digest due with entries: reminder asks for it and names the week", "weekly digest is due" in out and "2026-11-30 to 2026-12-08" in out, out)
++ok("look back due after a week with saves: the reminder asks for it alone and names the week", "A weekly look back is due: after the task" in out and "digest for" not in out and "2026-11-30 to 2026-12-08" in out, out)
+ ok("digest due: date moved a week on by the hook", "digest_due: 2026-12-15" in b.read("rules/self-improve-state.md"))
+ rc, out, err = b.hook("prompt", prompt="run the tests")
+-ok("digest: not asked for twice", "weekly digest" not in out)
++ok("digest: not asked for twice", "look back" not in out)
+ b = Box(); b.notes(); b.state("2027-01-05", "2026-12-07"); b.write("self-improve/log.md", LOG_OLD)
+ rc, out, err = b.hook("prompt", prompt="run the tests")
+ ok("digest due, empty week: silent, date still moved", "digest" not in out and "digest_due: 2026-12-15" in b.read("rules/self-improve-state.md"), out)
+@@ -386,10 +386,10 @@ ok("notes check overdue: line requested and date snoozed a week", 'Notes check d
+ b = Box(); b.state("2026-11-28", "2026-12-12")
+ rc, out, err = b.hook("prompt", prompt="run the tests")
+ ok("notes check overdue but no notes: silent, pushed 30 days", "Notes check" not in out and "cleanup_due: 2027-01-07" in b.read("rules/self-improve-state.md"), out)
+-b = Box(); b.notes(); b.state("2026-12-08", "2026-12-08", once=[ONCE]); b.write("self-improve/log.md", LOG_NEW)
++b = Box(); b.notes(); b.state("2026-12-08", "2026-12-08", once=[ONCE]); b.write("self-improve/log.md", LOG_NEW); b.write("projects/-work-repo/t1.jsonl", "{}")
+ rc, out, err = b.hook("prompt", prompt="run the tests")
+ st = b.read("rules/self-improve-state.md")
+-ok("both due on the same day: both asked, list kept", "weekly digest is due" in out and "Notes check due" in out and ONCE in st and "## Done once" in st, out + st)
++ok("both due on the same day: both asked, list kept", "weekly look back is due" in out and "Notes check due" in out and ONCE in st and "## Done once" in st, out + st)
+ b = Box(); b.notes(); b.c.joinpath("rules/self-improve-state.md").write_bytes(b"<!-- self-improve state: bookkeeping, not notes -->\r\n- cleanup_due: 2026-11-28 (x)\r\n- digest_due: 2026-12-12 (y)\r\n\r\n## Done once\r\n" + ONCE.encode() + b"\r\n")
+ rc, out, err = b.hook("prompt", prompt="release beta 1.1.0")
+ ok("state file with Windows line endings is read", "Notes check due" in out and "or that is on your done-once list" in out, out)
+@@ -653,12 +653,12 @@ for words in ["i prefer small prs, one logical change each. tell me when somethi
+ for words in ["the build is now failing on main", "why is the result empty", "add a retry to the uploader"]:
+     rc, out, err = pb.hook("prompt", prompt=words)
+     ok(f"week: '{words}' stays quiet", out.startswith(QUIET), out)
+-pb = Box(); pb.state("2027-01-05", "2026-12-08"); pb.write("self-improve/log.md", "- 2026-12-01 portkey.md: added on the install day\n- 2026-12-05 n8n.md: added later\n")
++pb = Box(); pb.state("2027-01-05", "2026-12-08"); pb.write("self-improve/log.md", "- 2026-12-01 portkey.md: added on the install day\n- 2026-12-05 n8n.md: added later\n"); pb.write("projects/-work-repo/t1.jsonl", "{}")
+ rc, out, err = pb.hook("prompt", prompt="run the tests")
+-ok("week: the digest covers everything since the last one, install day included", "weekly digest for 2026-12-01 to 2026-12-08" in out, out)
+-pb = Box(); pb.state("2027-01-05", "2026-11-20"); pb.write("self-improve/log.md", "- 2026-11-14 portkey.md: added before a holiday\n")
++ok("week: the look back covers everything since the last one, install day included", "for 2026-12-01 to 2026-12-08" in out, out)
++pb = Box(); pb.state("2027-01-05", "2026-11-20"); pb.write("self-improve/log.md", "- 2026-11-14 portkey.md: added before a holiday\n"); pb.write("projects/-work-repo/t1.jsonl", "{}")
+ rc, out, err = pb.hook("prompt", prompt="run the tests")
+-ok("week: a digest that is weeks late still covers the gap", "weekly digest for 2026-11-13 to 2026-12-08" in out, out)
++ok("week: a look back that is weeks late still covers the gap", "for 2026-11-13 to 2026-12-08" in out, out)
+ pb = Box(); pb.notes(); pb.state("2027-01-05", "2026-12-12")
+ (pb.proj / "CLAUDE.local.md").write_text("# mine\n- run make plan, never tf.py (2026-12, told by user)\n- validator is scripts/validate.py (2026-12, found by Claude, check: `ls scripts`)\n- a line of my own\n")
+ rc, out, err = pb.run("status", "s1", str(pb.proj))
+@@ -1330,7 +1330,7 @@ nb = Box()
+ rc, out, err = note(nb, "Portkey", "All LLM calls go through the Portkey gateway; never call providers directly\nGateway base URL comes from `PORTKEY_BASE_URL`\n")
+ body = nb.read("rules/portkey.md") or ""
+ ok("note: a new topic file gets the marker, a heading and one line per fact", body.splitlines()[:2] == ["<!-- managed by self-improve -->", "# Portkey: how we use it"] and "- Gateway base URL comes from `PORTKEY_BASE_URL` (2026-12, told by user)" in body and body.count("\n- ") == 2, body)
+-ok("note: it prints one Saved line per fact, with the file", out.count("Saved: ") == 2 and "-> ~/.claude/rules/portkey.md" in out and rc == 0 and err == "", out + err)
++ok("note: it prints one Saved line per fact, with where it holds", out.count("Saved: ") == 2 and "-> all projects" in out and rc == 0 and err == "", out + err)
+ ok("note: each fact is in the change log", (nb.read("self-improve/log.md") or "").count(f'- {TODAY} portkey.md: added "') == 2, nb.read("self-improve/log.md"))
+ rc, out, err = note(nb, "portkey", "Webhooks return 401 without the X-Team header", "--found", 'grep -rn "X-Team" automation/')
+ ok("note: a worked-out fact carries its check", '(2026-12, found by Claude, check: `grep -rn "X-Team" automation/`)' in nb.read("rules/portkey.md"), nb.read("rules/portkey.md"))
+@@ -1511,7 +1511,7 @@ note(ub, "portkey", "six\nseven"); note(ub, "portkey", "seven b", "--replace", "
+ rc, out, err = note(sb, "sentry", "", "--remove", "tagged by hand"); ok("note: an ordinary line that goes is still in the log and in the reply", 'removed "- releases are tagged by hand' in sb.read("self-improve/log.md") and out.startswith("Removed: releases are tagged by hand ->"), out)
+ nb.write("rules/terraform.md", "# my own terraform notes\n- mine\n")
+ rc, out, err = note(nb, "terraform", "Terraform modules pin provider versions exactly")
+-ok("note: a file of the user's own is left alone; the note goes to <topic>-notes.md", nb.read("rules/terraform.md") == "# my own terraform notes\n- mine\n" and "pin provider versions" in (nb.read("rules/terraform-notes.md") or "") and "terraform-notes.md" in out, out)
++ok("note: a file of the user's own is left alone; the note goes to <topic>-notes.md", nb.read("rules/terraform.md") == "# my own terraform notes\n- mine\n" and "pin provider versions" in (nb.read("rules/terraform-notes.md") or ""), out)
+ rc, out, err = note(nb, "Azure Pipelines.md", "Azure Pipelines: the deploy stage needs an approval from the platform team")
+ ok("note: the topic becomes a lower-case file name with hyphens", nb.read("rules/azure-pipelines.md") is not None and "# Azure pipelines: how we use it" in nb.read("rules/azure-pipelines.md"), out)
+ rc, out, err = note(nb, "working-style", "Show the diff before changing a config file")
+@@ -1528,7 +1528,7 @@ rc, out, err = note(nb, "releases", "Releases are cut on Tuesdays\r\n  \r\nHotfi
+ ok("note: Windows line endings and blank lines in the input are fine", nb.read("rules/releases.md").count("\n- ") == 2 and "\r" not in nb.read("rules/releases.md"), nb.read("rules/releases.md"))
+ nb.write("self-improve/settings.md", "mode: ask\ncap: 3\n")
+ rc, out, err = note(nb, "releases", "Release notes are written for customers\nA release needs two approvals", "--session", "sess-1"); nb.hook("prompt", prompt="yes")
+-ok("note: ask mode proposes and writes nothing", out.startswith("Proposed: Release notes are written for customers (2026-12, told by user) -> ~/.claude/rules/releases.md") and "customers" not in nb.read("rules/releases.md"), out)
++ok("note: ask mode proposes and writes nothing", out.startswith("Proposed: Release notes are written for customers (2026-12, told by user) -> all projects") and "customers" not in nb.read("rules/releases.md"), out)
+ rc, out, err = note(nb, "releases", "Release notes are written for customers", "--ok", "--session", "sess-1")
+ ok("note: with --ok it writes in ask mode", out.startswith("Saved: Release notes are written for customers") and "customers" in nb.read("rules/releases.md"), out)
+ rc, out, err = note(nb, "releases", "A release needs two approvals", "--ok", "--session", "sess-1")
+@@ -1560,7 +1560,7 @@ ok("note: and with --ok it is saved, with the line that saving is otherwise paus
+ nb.write("self-improve/settings.md", "mode: auto\n")
+ rn = Box(); git(rn.proj, "init", "-q")
+ rc, out, err = note(rn, "repo", "This repo deploys from the release branch only")
+-ok("note repo: the fact goes into CLAUDE.local.md, which git now ignores", "- This repo deploys from the release branch only (2026-12, told by user)" in (rn.proj / "CLAUDE.local.md").read_text() and out.startswith("Saved: This repo deploys from the release branch only -> CLAUDE.local.md") and "CLAUDE.local.md" in (rn.proj / ".git/info/exclude").read_text(), out + err)
++ok("note repo: the fact goes into CLAUDE.local.md, which git now ignores", "- This repo deploys from the release branch only (2026-12, told by user)" in (rn.proj / "CLAUDE.local.md").read_text() and out.startswith("Saved: This repo deploys from the release branch only -> this project only") and "CLAUDE.local.md" in (rn.proj / ".git/info/exclude").read_text(), out + err)
+ (rn.proj / "CLAUDE.local.md").write_text("my own text\n" + (rn.proj / "CLAUDE.local.md").read_text())
+ rc, out, err = note(rn, "repo", "", "--remove", "release branch")
+ ok("note repo: removing its last note keeps the file and the user's text", (rn.proj / "CLAUDE.local.md").read_text() == "my own text\n", (rn.proj / "CLAUDE.local.md").read_text())
+@@ -1590,7 +1590,7 @@ for name, files, home, first in (("AGENTS.md", {"AGENTS.md": "- x\n"}, (), "@AGE
+                                  ("a CLAUDE.md beside it", {"AGENTS.md": "- x\n", "CLAUDE.md": "- y\n"}, (), "- one ("), *((f"a CLAUDE.md with {w}", {"AGENTS.md": "- x\n", "CLAUDE.md": t}, (), f) for w, t, f in (("nothing in it", "", "@AGENTS.md\n\n- one ("), ("blanks and comments", " \r\n<!-- a\nb -->\n  <!-- c -->\n", "@AGENTS.md\n\n- one ("), ("text after a comment", "<!-- a --> y\n", "- one ("), ("a comment without an end", "<!-- a\n", "- one ("), ("only front matter", "---\npaths: x\n---  \n\n<!-- a -->\n", "@AGENTS.md\n\n- one ("), ("front matter and text", "---\na: b\n---\ny\n", "- one ("), ("front matter without an end", "---\na: b\n", "- one ("))), ("a .claude/CLAUDE.md beside it", {"AGENTS.md": "- x\n", ".claude/CLAUDE.md": "- y\n"}, (), "- one ("), ("no AGENTS.md", {"README.md": "x\n"}, (), "- one ("),
+                                  ("the default, written down", {"AGENTS.md": "- x\n"}, (("settings.json", SET % "claude-md-or-agents-md"),), "@AGENTS.md\n\n- one ("), ("the user wants no AGENTS.md", {"AGENTS.md": "- x\n"}, (("settings.json", SET % "claude-md"),), "- one ("), ("the user has both loaded", {"AGENTS.md": "- x\n"}, (("settings.json", SET % "claude-md-and-agents-md"),), "- one (")):
+     b = repo_box(files, home); rc, out, err = note(b, "repo", "one"); x = (b.proj / "CLAUDE.local.md").read_text()
+-    ok(f"note repo: {name}: the new file starts as it has to", x.startswith(first) and ("loads it as before" in out) == first.startswith("@") and "Saved: one -> CLAUDE.local.md" in out, out + x)
++    ok(f"note repo: {name}: the new file starts as it has to", x.startswith(first) and ("loads it as before" in out) == first.startswith("@") and "Saved: one -> this project only" in out, out + x)
+     rc, out, err = note(b, "repo", "two"); ok(f"note repo: {name}: the second note adds nothing but itself", (b.proj / "CLAUDE.local.md").read_text() == x + x[x.index("- one"):].replace("- one", "- two") and "AGENTS.md" not in out, out)
+ b = repo_box({"AGENTS.md": "- x\n"}); note(b, "repo", "one"); b.run("undo"); x = (b.proj / "CLAUDE.local.md").read_text(); ok("note repo: after an undo AGENTS.md is still loaded", x.strip() == "@AGENTS.md", x)
+ b = repo_box({}); (b.proj.parent / "AGENTS.md").write_text("- up\n"); rc, out, err = note(b, "repo", "one"); ok("note repo: an AGENTS.md further up is named, with the setting that brings it back", "/AGENTS.md here" in out and "claude-md-and-agents-md" in out and "all of the user's repos" in out and (b.proj / "CLAUDE.local.md").read_text().startswith("- one"), out)
+@@ -1641,7 +1641,7 @@ yr.hook("session-start"); yr.hook("prompt", prompt="hello")
+ rc, out, err = yr.hook("prompt", prompt="update the tool00 config for the new team")
+ ok("index bound: and names its file when a request names the topic", "~/.claude/self-improve/notes/tool00.md" in out, out)
+ rc, out, err = note(ly, "dynatrace", "Dynatrace: management zones are named after the owning team")
+-ok("layers: a new note for such a topic goes into its file where it is", "-> ~/.claude/self-improve/notes/dynatrace.md" in out and "management zones are named" in (ly.c / "self-improve/notes/dynatrace.md").read_text() and not (ly.c / "rules/dynatrace.md").exists(), out)
++ok("layers: a new note for such a topic goes into its file where it is", "-> all projects" in out and "management zones are named" in (ly.c / "self-improve/notes/dynatrace.md").read_text() and not (ly.c / "rules/dynatrace.md").exists(), out)
+ ok("layers: and the index follows", "- dynatrace (9): " in ly.read("rules/self-improve-index.md"), ly.read("rules/self-improve-index.md"))
+ rc, out, err = note(ly, "dynatrace", "Dynatrace: management zones are named after the product", "--replace", "management zones are named")
+ ok("layers: replacing works there too", "named after the product" in (ly.c / "self-improve/notes/dynatrace.md").read_text() and out.startswith("Saved:"), out)
+@@ -1989,18 +1989,17 @@ ok("learn-reviews skill: the origin goes through the command, not into the log b
+ mb = Box(); mb.steer_auto = True
+ mb.write("self-improve/settings.md", SETTINGS + "loaded_notes: 700\n")
+ rc, out, err = note(mb, "portkey", "\n".join(f"Portkey fact number {i} says something about the gateway client and how it is set up" for i in range(4)))
+-ok("moved: nothing is said while the notes fit", "Moved:" not in out and out.count("-> ~/.claude/rules/portkey.md") == 4 and mb.read("rules/portkey.md") is not None, out)
++ok("moved: nothing is said while the notes fit", "Moved:" not in out and out.count("-> all projects") == 4 and mb.read("rules/portkey.md") is not None, out)
+ time.sleep(1.1)
+ rc, out, err = note(mb, "terraform", "\n".join(f"Terraform fact number {i} says something about providers, state and tags" for i in range(4)))
+ ok("moved: a save that pushes an older topic out says which one and where it is now", "Moved: portkey.md -> ~/.claude/self-improve/notes/portkey.md." in out and "passed 700 characters" in out and "read only when a task is about it" in out and "`pin: portkey`" in out, out)
+-ok("moved: and what to do with Saved lines printed earlier", "a `Saved:` line printed earlier for portkey.md shows the old place" in out and "write it with the new place" in out, out)
+-ok("moved: the topic just saved keeps its place in its own Saved lines", out.count("-> ~/.claude/rules/terraform.md") == 4 and mb.read("rules/terraform.md") is not None and mb.read("rules/portkey.md") is None and mb.read("self-improve/notes/portkey.md") is not None, out)
++ok("moved: the topic just saved stays loaded", out.count("-> all projects") == 4 and mb.read("rules/terraform.md") is not None and mb.read("rules/portkey.md") is None and mb.read("self-improve/notes/portkey.md") is not None, out)
+ rc, out, err = note(mb, "portkey", "Portkey fact number 9 is new")
+-ok("moved: a later save to the moved topic names the new place and does not announce it again", "Saved: Portkey fact number 9 is new -> ~/.claude/self-improve/notes/portkey.md" in out and "Moved: portkey.md" not in out, out)
++ok("moved: a later save to the moved topic goes there and does not announce it again", "Saved: Portkey fact number 9 is new -> all projects" in out and "number 9 is new" in (mb.read("self-improve/notes/portkey.md") or "") and "Moved: portkey.md" not in out, out)
+ msv = Box(); msv.steer_auto = True
+ msv.write("self-improve/settings.md", SETTINGS + "loaded_notes: 200\n")
+ rc, out, err = note(msv, "dynatrace", "\n".join(f"Dynatrace fact number {i} says something about alert names and runbooks" for i in range(4)))
+-ok("moved: when the topic just saved is the one that moves, its Saved lines carry the new place", sum(1 for l in out.splitlines() if l.startswith("Saved: ") and l.endswith("-> ~/.claude/self-improve/notes/dynatrace.md")) == 4 and "-> ~/.claude/rules/dynatrace.md" not in out and "Moved: dynatrace.md -> ~/.claude/self-improve/notes/dynatrace.md." in out and msv.read("self-improve/notes/dynatrace.md") is not None, out)
++ok("moved: when the topic just saved is the one that moves, it is said where it went", sum(1 for l in out.splitlines() if l.startswith("Saved: ") and l.endswith("-> all projects")) == 4 and "Moved: dynatrace.md -> ~/.claude/self-improve/notes/dynatrace.md." in out and msv.read("self-improve/notes/dynatrace.md") is not None, out)
+ mp = Box(); mp.steer_auto = True
+ mp.write("self-improve/settings.md", SETTINGS + "loaded_notes: 200\npin: dynatrace\n")
+ rc, out, err = note(mp, "dynatrace", "\n".join(f"Dynatrace fact number {i} says something about alert names and runbooks" for i in range(4)))
+@@ -2009,8 +2008,8 @@ mt.write("self-improve/settings.md", SETTINGS + "loaded_notes: 300\n")
+ mt.write("self-improve/notes/argo.md", "<!-- managed by self-improve -->\n# argo\n\n- Argo syncs every three minutes (2026-11, told by user)\n")
+ mt.write("rules/argo.md", "<!-- managed by self-improve -->\n# argo\n\n" + "".join(f"- Argo fact number {i} says something about applications and how they sync (2026-11, told by user)\n" for i in range(4)))
+ rt, both, err = note(mt, "vault", "Vault seals itself at night")
+-ok("moved: a topic that lay in both folders and leaves the loaded notes as it is joined is named once, like the saved one that leaves too", "Saved: Vault seals itself at night -> ~/.claude/self-improve/notes/vault.md" in both and all(both.count(f"Moved: {t}.md -> ~/.claude/self-improve/notes/{t}.md.") == 1 for t in ("argo", "vault")) and mt.read("rules/argo.md") is None and (mt.read("self-improve/notes/argo.md") or "").count("\n- Argo ") == 5, both)
+-ok("moved: a pinned topic stays and nothing is said", "Moved:" not in out and out.count("-> ~/.claude/rules/dynatrace.md") == 4 and mp.read("rules/dynatrace.md") is not None, out)
++ok("moved: a topic that lay in both folders and leaves the loaded notes as it is joined is named once, like the saved one that leaves too", "Saved: Vault seals itself at night -> all projects" in both and all(both.count(f"Moved: {t}.md -> ~/.claude/self-improve/notes/{t}.md.") == 1 for t in ("argo", "vault")) and mt.read("rules/argo.md") is None and (mt.read("self-improve/notes/argo.md") or "").count("\n- Argo ") == 5, both)
++ok("moved: a pinned topic stays and nothing is said", "Moved:" not in out and out.count("-> all projects") == 4 and mp.read("rules/dynatrace.md") is not None, out)
+ 
+ # ---------- no reminder for the notes check on the request that is the notes check (0.2.75, experiments 75 and 76) ----------
+ for phrase in ("clean up my notes", "Clean up my notes please", "/self-improve:notes-cleanup", "can you check my notes", "are my notes still right?", "prune what you've saved"):
+@@ -2535,7 +2534,7 @@ for lvl in ("32", "42"):
+ wl = Box(); wl.notes(); wl.state("2027-01-05", "2026-12-07"); wl.write("self-improve/log.md", LOG_OLD)
+ transcript(wl, "-work-repo", "t1.jsonl", [uline("deploys never go out on fridays", "2026-12-04T10:00:00.000Z")])
+ rc, out, err = wl.hook("prompt", prompt="run the tests")
+-ok("weekly look back: a week with nothing saved and sessions on disk asks for the short look back", "A weekly look back is due (nothing was saved this week, so there is no digest)" in out and "2026-11-30 to 2026-12-08" in out, out)
++ok("weekly look back: a week with nothing saved and sessions on disk asks for the short look back", "A weekly look back is due: after the task" in out and "2026-11-30 to 2026-12-08" in out, out)
+ ok("weekly look back: the date still moves a week on", "digest_due: 2026-12-15" in wl.read("rules/self-improve-state.md"))
+ rc, out, err = wl.hook("prompt", prompt="run the tests")
+ ok("weekly look back: not asked for twice", "look back" not in out, out)
+@@ -2556,10 +2555,10 @@ got = [t for t in ("fyi we always deploy on Fridays. <task-notification> is what
+ wn = Box(); wn.notes(); wn.state("2027-01-05", "2026-12-07"); wn.write("self-improve/log.md", LOG_OLD + LOG_NEW)
+ transcript(wn, "-work-repo", "t1.jsonl", [uline("deploys never go out on fridays", "2026-12-04T10:00:00.000Z")])
+ rc, out, err = wn.hook("prompt", prompt="run the tests")
+-ok("weekly look back: a week with saves gets the digest as before, not the look-back-only line", "weekly digest is due" in out and "A weekly look back is due" not in out, out)
++ok("weekly look back: a week with saves gets the same line, and no list of what was saved", "A weekly look back is due: after the task" in out and "digest for" not in out, out)
+ dg = (PLUGIN / "skills/digest/SKILL.md").read_text(encoding="utf-8")
+ ok("weekly look back: the digest's short look back reads the worked-out commands too", 'sessions --days 8 --worked`' in dg and '"worked out, not saved"' in dg and "`Not saved this week:`" in dg, dg[-1800:])
+-ok("weekly look back: in a week with nothing saved it runs alone, or adds nothing", "When the reminder says only the look back is due (a week in which nothing was saved), there is no digest list" in dg)
++ok("weekly look back: it runs alone, or adds nothing", "no digest, and no list of what was saved" in dg)
+ 
+ # --- the tools a Mac ships (experiment 186): bash 3.2, and a sed that takes no count above 255
+ lk = Box(); real = lk.root / "real-repo"; real.mkdir(); subprocess.run(["git", "init", "-q", str(real)]); os.symlink(real, lk.root / "linked")
+@@ -2973,7 +2972,7 @@ for app in ("copilot",) if NT else ("codex", "copilot"):      # saving from ther
+     def save(topic, fact, opts=""): return in_app(b, form.replace("TOPIC", topic + opts).replace("The fact.", fact))
+     fact = "Größe — the gateway's \"blue\" keys cost $5 & rotate on <Monday> `always`."
+     rc, out, err = save("portkey", fact); note = f"- {fact} ({time.strftime('%Y-%m')}, told by user)"
+-    ok(f"save from {app}: the fact is saved letter for letter, by the same line as in Claude Code", rc == 0 and out.startswith(f"Saved: {fact} -> ~/.claude/rules/portkey.md") and note in b.read("rules/portkey.md").split("\n"), out + err)
++    ok(f"save from {app}: the fact is saved letter for letter, by the same line as in Claude Code", rc == 0 and out.startswith(f"Saved: {fact} -> all projects") and note in b.read("rules/portkey.md").split("\n"), out + err)
+     ok(f"save from {app}: the change log says where it came from", f'added "{fact}" (from {name})' in b.read("self-improve/log.md"), b.read("self-improve/log.md"))
+     ok(f"save from {app}: the answer shows no other note", "always µs" not in out, out)
+     ok(f"save from {app}: the next session there starts with it", f"- [portkey] {note[2:]}" in said(app, start(b, app, first)[1]).split("\n"))
+diff --git a/dev/test_windows.py b/dev/test_windows.py
+index 4192305..db8a6fa 100644
+--- a/dev/test_windows.py
++++ b/dev/test_windows.py
+@@ -432,8 +432,8 @@ def alone():
+         for what, name, text in (("a log and no settings", "log.md", b"- 2026-11-12 x.md: created with 2 lines\n"), ("automatic mode", "settings.md", b"mode: auto\ncap: 40\n"), ("ask mode", "settings.md", b"mode: ask\n")):
+             S2.unlink(missing_ok=True); (S2.parent / "log.md").unlink(missing_ok=True); (S2.parent / name).write_bytes(text); rc, out, err = ask("fyi all our calls go through Portkey"); ok(P + f"a request of somebody with {what}: no welcome, and the settings stay", rc == 0 and W["W1"] not in out and (S2.read_bytes() if S2.exists() else None) == (text if name == "settings.md" else None), (out, err))
+         # saving
+-        rc, out, err = note("note", "portkey", "--ok", "--session", "s-1", facts="all calls go through the gateway"); ok(P + "ask mode proposes, whatever the session says about a yes, and writes nothing", out.startswith("Proposed: all calls go through the gateway (2026-12, told by user) -> ~/.claude/rules/portkey.md") and not (C / "rules/portkey.md").exists(), out + err)
+-        say("UserPromptSubmit", prompt="yes"); rc, out, err = note("note", "portkey", "--ok", "--session", "s-1", facts="all calls go through the gateway"); ok(P + "and saves after the yes", out.strip() == "Saved: all calls go through the gateway -> ~/.claude/rules/portkey.md" and read("rules/portkey.md") == (HEAD + "# Portkey: how we use it\n- all calls go through the gateway (2026-12, told by user)\n").encode(), out + err)
++        rc, out, err = note("note", "portkey", "--ok", "--session", "s-1", facts="all calls go through the gateway"); ok(P + "ask mode proposes, whatever the session says about a yes, and writes nothing", out.startswith("Proposed: all calls go through the gateway (2026-12, told by user) -> all projects") and not (C / "rules/portkey.md").exists(), out + err)
++        say("UserPromptSubmit", prompt="yes"); rc, out, err = note("note", "portkey", "--ok", "--session", "s-1", facts="all calls go through the gateway"); ok(P + "and saves after the yes", out.strip() == "Saved: all calls go through the gateway -> all projects" and read("rules/portkey.md") == (HEAD + "# Portkey: how we use it\n- all calls go through the gateway (2026-12, told by user)\n").encode(), out + err)
+         # "remember that ..." is itself the yes: the hook marks the same messages as in bash (dev/test_first_note.py says which)
+         env_ = {"F": "We deploy from the release branch"}; src = (REPO / "dev/test_first_note.py").read_text(encoding="utf-8"); [exec(re.search(rf"^{k} = \[.*?\]$", src, re.M | re.S)[0], env_) for k in ("ASKS", "FOUR", "NOT_ASKED")]; wrong = []
+         for want, l in ((True, [x[0] for x in env_["ASKS"]]), (False, [x[0] for x in env_["FOUR"]] + env_["NOT_ASKED"])):
+@@ -469,7 +469,7 @@ def alone():
+             (C / "self-improve/settings.md").write_bytes(f"mode: auto\nno_save: {off_}\n".encode()); rc, out, err = note("note", "portkey", "--dir", str(at), facts="off fact"); ok(P + f"a repo switched off, reached through {how}", out.startswith("Not saved: saving is switched off for this repo"), out + err)
+         rc, out, err = note("note", "portkey", "--dir", str(t / "loop"), facts="loop fact"); ok(P + "two links to each other come to an end, and are not off", "Saved: loop fact" in out, out + err); note("undo")
+         (C / "self-improve/settings.md").write_bytes(b"mode: auto\n")
+-        low = str(proj)[0].lower() + str(proj)[1:]; rc, out, err = note("note", "repo", "--dir", low, facts="here we squash"); rc, out2, err = note("undo"); rc, out3, err = note("undo", re.findall(r"^\d+", note("history")[1])[0]); ok(P + "a note for this folder goes into its CLAUDE.local.md, and undo finds it", "-> CLAUDE.local.md" in out and out2.startswith("Undone: no longer saved") and out3.startswith("Undone: saved again") and b"- here we squash (" in (proj / "CLAUDE.local.md").read_bytes(), (out, out2, out3, err))
++        low = str(proj)[0].lower() + str(proj)[1:]; rc, out, err = note("note", "repo", "--dir", low, facts="here we squash"); rc, out2, err = note("undo"); rc, out3, err = note("undo", re.findall(r"^\d+", note("history")[1])[0]); ok(P + "a note for this folder goes into its CLAUDE.local.md, and undo finds it", "-> this project only" in out and out2.startswith("Undone: no longer saved") and out3.startswith("Undone: saved again") and b"- here we squash (" in (proj / "CLAUDE.local.md").read_bytes(), (out, out2, out3, err))
+         rc, out, err = note("checked", facts="- x"); ok(P + "checked counts, and names a line that is no note", rc == 0 and out.strip() == "Noted as re-checked: 0 of 1.\nNot in the notes in these words: x", out + err)
+         rc, out, err = note("stale"); ok(P + "stale says what is left to do by hand", rc == 0 and out.startswith("No list is made here"), out + err)
+         rc, out, err = note("note", "vpn", "--with", "wireguard on the hotel laptop", facts="the vpn needs a badge"); ok(P + "--with is taken by note, though nothing is done with it here", rc == 0 and out.startswith("Saved: the vpn needs a badge") and b"wireguard" not in read("rules/vpn.md") and not (C / "self-improve/related.txt").exists(), out + err); note("undo")
