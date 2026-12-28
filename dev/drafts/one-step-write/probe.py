@@ -112,7 +112,7 @@ class Open:      # another program has the file open, and lets others do SHARE w
         self.k = k = ctypes.WinDLL("kernel32", use_last_error=True); k.CreateFileW.restype = wintypes.HANDLE; k.CreateFileW.argtypes = [wintypes.LPCWSTR, wintypes.DWORD, wintypes.DWORD, wintypes.LPVOID, wintypes.DWORD, wintypes.DWORD, wintypes.HANDLE]; k.CloseHandle.argtypes = [wintypes.HANDLE]
         self.h = k.CreateFileW(str(f), 0x80000000, share, None, 3, 0, None); assert self.h not in (None, wintypes.HANDLE(-1).value), ctypes.get_last_error()
     def close(self): self.k.CloseHandle(self.h)
-def rights(f): return sorted(x.strip() for x in subprocess.run(["icacls", str(f)], capture_output=True, text=True).stdout.replace(str(f), "").splitlines() if ":" in x)
+def rights(f): return sorted(x.strip() for x in subprocess.run(["icacls", str(f)], capture_output=True, encoding="utf-8", errors="replace").stdout.replace(str(f), "").splitlines() if ":" in x)
 def cases():
     T = {}; own = b"# Mine\n\nWords of my own.\n- K0 stands (2026-12, told by user)\n"
     def one(name, arm, f, w, topic, before=lambda: None, after=lambda: None, look=lambda: None):
@@ -131,7 +131,7 @@ def cases():
                 one(f"{name}, {topic}", arm, f, w, topic, lambda: (args and subprocess.run(["icacls", str(f), *args], check=True, capture_output=True), was.extend(rights(f))), look=lambda: ("the same", len(was)) if rights(f) == was else (was, rights(f)))
         w = World(f"link{arm}"); aim = w.now / "dots/mine.md"; aim.parent.mkdir(); aim.write_bytes(own); w.repo.symlink_to(aim); one("behind a link", arm, aim, w, "repo", look=lambda: w.repo.is_symlink())
         w = World(f"dir{arm}"); aim = w.now / "dots"; aim.mkdir(); shutil.rmtree(w.c / "rules"); (w.c / "rules").symlink_to(aim, True); one("in a folder behind a link", arm, aim / "aa.md", w, "aa", look=lambda: (w.c / "rules").is_symlink())
-        w = World(f"hid{arm}"); one("hidden", arm, w.repo, w, "repo", lambda: subprocess.run(["attrib", "+H", str(w.repo)], check=True), look=lambda: "H" in subprocess.run(["attrib", str(w.repo)], capture_output=True, text=True).stdout[:12])
+        w = World(f"hid{arm}"); one("hidden", arm, w.repo, w, "repo", lambda: subprocess.run(["attrib", "+H", str(w.repo)], check=True), look=lambda: "H" in subprocess.run(["attrib", str(w.repo)], capture_output=True, encoding="utf-8", errors="replace").stdout[:12])
         if far: w = World(f"far{arm}", far / f"proj {arm}"); one("on another drive", arm, w.repo, w, "repo")
     bad = []
     for name, x in T.items():
