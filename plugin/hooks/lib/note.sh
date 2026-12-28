@@ -64,6 +64,7 @@ whole_notes() {  # whole_notes [1]: in L, a note that goes on in indented lines 
   done
   L=(${out[@]+"${out[@]}"})
 }
+whole_from() { L=("$@"); whole_notes; fact_text "${L[0]}"; }  # whole_from LINE...: FT = the words of the note in the first line, with the indented lines behind it
 note_secret() {  # note_secret TEXT -> true when the secret guard would refuse it; KIND says what it looks like; 2 when the guard did not answer
   KIND=""
   local g="$ROOT/hooks/secret-guard.sh" out
@@ -341,7 +342,7 @@ mode_note() {
     shopt -s nocasematch
     for (( i = 0; i < ${#cur[@]}; i++ )); do
       [ "$i" != "$k" ] && is_fact "${cur[$i]}" || continue
-      fact_text "${cur[$i]}"; [[ $FT == "${facts[0]}" ]] && { own_line "${cur[$i]}" || ! own_line "${cur[$k]}"; } && twin="$FT"
+      fact_text "${cur[$i]}"; [[ $FT == "${facts[0]}" ]] && { own_line "${cur[$i]}" || ! own_line "${cur[$k]}"; } && whole_from "${cur[@]:$i}" && twin="$FT"
     done
     shopt -u nocasematch
     [ -n "$twin" ] && { remove="$replace"; RNEW=(); [ -z "$with" ] || [ -z "$topic" ] || related_add "${name%.md}" "$with" "$twin"; }      # layer_notes keeps the words with the line that stays
@@ -359,7 +360,7 @@ mode_note() {
   if [ ! -f "$f" ] && [ "$shown" != CLAUDE.local.md ]; then
     note_head "$name"; cur=("${HEADING[@]}")
   fi
-  local AG=() UNSENT="" ABOVE="" FAR="" tree=""
+  local whole AG=() UNSENT="" ABOVE="" FAR="" tree=""
   if [ ! -e "$f" ] && [ "$shown" = CLAUDE.local.md ]; then main_root "${f%/*}"; [ "$R" = "${f%/*}" ] || tree="$R"; agents_md "${f%/*}"; [ "${#AG[@]}" -gt 0 ] && cur=("${AG[@]}" ""); fi
   W=("${cur[@]}"); HNEW=(); hist_load; HMAX=$((HMAX + 1)); RNEW=()
   [ -n "$topic" ] || with=""      # a repo's own notes are always loaded there
@@ -367,13 +368,13 @@ mode_note() {
     fact_text "$line"; low="$FT"
     [ -z "$with" ] || related_add "${name%.md}" "$with" "$low"
     # already there, word for word?
-    n=0
+    n=0; whole=""
     shopt -s nocasematch
     for (( i = 0; i < ${#W[@]}; i++ )); do
-      if is_fact "${W[$i]}"; then fact_text "${W[$i]}"; [[ $FT == "$low" ]] && [ "$i" != "${k:-x}" ] && n=1; fi
+      if is_fact "${W[$i]}"; then fact_text "${W[$i]}"; [[ $FT == "$low" ]] && [ "$i" != "${k:-x}" ] && n=1 && whole_from "${W[@]:$i}" && whole="$FT"; fi
     done
     shopt -u nocasematch
-    if [ "$n" = 1 ]; then said+=("Already saved, nothing written${RNEW[0]:+ but its related words}: $low -> $shown"); continue; fi
+    if [ "$n" = 1 ]; then said+=("Already saved, nothing written${RNEW[0]:+ but its related words}: $whole -> $shown"); [ "${#whole}" = "${#low}" ] || said+=("That note goes on after the words you gave. If they are to hold without the rest, run the command again with --replace \"<part of that note>\"."); continue; fi
     if [ -n "$replace" ]; then
       old_line "${W[$k]}"
       printf '%s\n' "- $T $name: replaced \"$OLD\" with \"$line\"${from:+ (from $from)}" >> "$LOG" 2>/dev/null
@@ -416,7 +417,7 @@ mode_note() {
   for line in "${said[@]}"; do [[ $line == Saved:* ]] && wrote=1; done
   if [ "$wrote" = 1 ] && [ -z "$replace" ] && [ "$n" -gt "${#new[@]}" ] && [ "$n" -le 40 ]; then
     echo "The other notes in this file. If the new fact makes one of them untrue, run the command again with --replace \"<part of that line>\":"
-    for line in "${W[@]}"; do
+    L=("${W[@]}"); whole_notes; for line in "${L[@]}"; do
       is_fact "$line" || continue
       low=0; for k in "${new[@]}"; do [ "$k" = "$line" ] && low=1; done
       [ "$low" = 0 ] && echo "  $line"

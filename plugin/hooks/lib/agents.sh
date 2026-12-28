@@ -116,6 +116,7 @@ mode_agent_start() {  # agent-start APP: the hook. Anything unexpected: no notes
     files+=("$name")
     read_lines "$f"
     [[ ${L[0]:-} == "<!-- $MARK"* ]] || continue
+    printf -v line '%s\n' "${L[@]}"; [[ $line != *$'\n'[[:blank:]]* ]] || { load note; whole_notes; }      # nearly every file has no indented line, and does without that part
     for line in "${L[@]}"; do
       is_fact "$line" || continue
       if [[ $line == *", told by user"* ]]; then told+=("- [$name] ${line#- }"); else found+=("- [$name] ${line#- }"); fi
