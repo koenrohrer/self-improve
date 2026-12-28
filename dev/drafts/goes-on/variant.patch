@@ -1,0 +1,265 @@
+diff --git a/plugin/hooks/lib/agents.sh b/plugin/hooks/lib/agents.sh
+index 8e143d8a..666b34d7 100644
+--- a/plugin/hooks/lib/agents.sh
++++ b/plugin/hooks/lib/agents.sh
+@@ -116,6 +116,7 @@ mode_agent_start() {  # agent-start APP: the hook. Anything unexpected: no notes
+     files+=("$name")
+     read_lines "$f"
+     [[ ${L[0]:-} == "<!-- $MARK"* ]] || continue
++    whole_notes
+     for line in "${L[@]}"; do
+       is_fact "$line" || continue
+       if [[ $line == *", told by user"* ]]; then told+=("- [$name] ${line#- }"); else found+=("- [$name] ${line#- }"); fi
+diff --git a/plugin/hooks/lib/history.sh b/plugin/hooks/lib/history.sh
+index 08e7583d..ced56594 100644
+--- a/plugin/hooks/lib/history.sh
++++ b/plugin/hooks/lib/history.sh
+@@ -66,7 +66,7 @@ mode_undo() {  # undo [ID] [--session ID] [--answer WORDS]: take back one change
+   for i in "${ids[@]}"; do                               # all of the command or nothing: every line it wrote has to be there still
+     [[ ${HOLD[$i]}${HADD[$i]} == *"(not repeated:"* ]] && { echo "Not undone: the old line of change $want was not kept, because it looked like it held a secret or could not be checked for one."; note_unlock; return 0; }
+     [ "${HOP[$i]}" = remove ] && continue
+-    undo_file "${HWHERE[$i]}"; read_lines "$f"; k=0
++    undo_file "${HWHERE[$i]}"; read_lines "$f"; whole_notes; k=0      # one that goes on in a line added by hand is not as it was saved: that line would stay behind, under another note
+     for line in "${L[@]}"; do [ "$line" = "${HADD[$i]}" ] && k=1; done
+     [ "$k" = 1 ] || { fact_text "${HADD[$i]}"; echo "Not undone: \"$FT\" is not in $shown any more as it was saved. It was changed or removed since; history shows what came after change $want."; note_unlock; return 0; }
+     # in ask mode a session takes back what the user told only when they said so. Typed by the user in a terminal, there is no session
+@@ -126,6 +126,7 @@ mode_undo() {  # undo [ID] [--session ID] [--answer WORDS]: take back one change
+           else cur=(); while IFS= read -r line; do cur+=("$line"); done <<< "${HREST[$k]%$'\n'}"; FORM="${HFORM[$k]}"; fi
+         fi
+         [ "$pos" -gt "${#cur[@]}" ] && pos="${#cur[@]}"
++        while [[ ${cur[$pos]:-} == [[:blank:]]*[![:space:]]* ]]; do pos=$((pos + 1)); done      # not between a note and the lines it goes on in
+         W=("${cur[@]:0:$pos}" "$old" "${cur[@]:$pos}")
+         mkdir -p "${f%/*}" 2>/dev/null; write_file "$f" "$FORM" || { echo "Not undone: $shown could not be written."; note_unlock; return 1; }
+         hist_add add "$pos" "$want" "${HWHERE[$i]}" "" "$old" ;;
+diff --git a/plugin/hooks/lib/layers.sh b/plugin/hooks/lib/layers.sh
+index 58a64601..be680fbc 100644
+--- a/plugin/hooks/lib/layers.sh
++++ b/plugin/hooks/lib/layers.sh
+@@ -94,20 +94,23 @@ layer_notes() {  # move topics out of, or back into, the folder that loads in ev
+     name="${f##*/}"; name="${name%.md}"
+     if { [ "$budget" = 0 ] || [[ $pins == *" $name "* ]]; } && [ ! -e "$RULES/$name.md" ]; then mv -f "$f" "$RULES/$name.md" 2>/dev/null; fi
+   done
+-  local a b
++  local a b k n at
+   for f in "$COLD"/*.md; do
+     [ -f "$f" ] || continue
+     name="${f##*/}"
+     [ -f "$RULES/$name" ] || continue
+     IFS= read -r first < "$RULES/$name" || true
+     [[ $first == *"$MARK"* ]] || continue
+-    read_lines "$RULES/$name"; a=("${L[@]}")
+-    read_lines "$f"; b=("${L[@]}")
+-    W=("${a[@]}")
+-    for line in "${b[@]}"; do
++    # note by note, each with the indented lines behind it: two notes may go on in the same words, and a line put behind another note changes that one
++    read_lines "$RULES/$name"; W=("${L[@]}"); whole_notes 1; a=("${L[@]}")
++    read_lines "$f"; b=("${L[@]}"); whole_notes 1; at=0
++    for k in "${!L[@]}"; do
++      line="${L[$k]}"; n="${TALL[$k]:-1}"; at=$((at + n))
+       is_fact "$line" || own_words "$line" || continue
+       i=0; for body in "${a[@]}"; do [ "$body" = "$line" ] && i=1; done
+-      [ "$i" = 0 ] && W+=("$line")
++      [ "$i" = 0 ] || continue
++      [[ $line != [[:blank:]]* ]] || W+=("")      # behind no note there, so behind none here
++      W+=("${b[@]:$((at - n)):$n}")
+     done
+     [ -r "$f" ] && write_file "$RULES/$name" && rm -f "$f" 2>/dev/null
+   done
+diff --git a/plugin/hooks/lib/note.sh b/plugin/hooks/lib/note.sh
+index 8c248e4c..bf901cda 100644
+--- a/plugin/hooks/lib/note.sh
++++ b/plugin/hooks/lib/note.sh
+@@ -43,27 +43,6 @@ note_unlock() {  # only the process that took the lock gives it back, and only o
+   [ "$NOTE_LOCKED" = "${BASHPID:-$(exec sh -c 'echo $PPID')}" ] && { NOTE_LOCKED=0; lock_drop; }
+   NOTE_LOCKED=0; trap - HUP INT TERM
+ }
+-fact_text() {  # fact_text LINE -> FT = the fact without its leading "- " and its closing "(2026-12, told by user)"
+-  FT="${1#- }"
+-  local re='^(.*'"$INK"')[[:space:]]*\(20[0-9][0-9]-[0-9][0-9], (told by user[^)]*|found by Claude[^)]*)\)[[:space:]]*$'
+-  [[ $FT =~ $re ]] && FT="${BASH_REMATCH[1]}"
+-  return 0
+-}
+-whole_notes() {  # whole_notes [1]: in L, a note that goes on in indented lines right behind it becomes one line, its source at the end; TALL[i] = how many lines of the file entry i is, nothing for one. With 1, or BARE_NOTES set, every line with a dash is a note; otherwise an indented list belongs only to a line in the fact format, since the list may be the user's own
+-  local BARE_NOTES="${1:-$BARE_NOTES}" l t n=-1 open=0 out=() src
+-  TALL=(); printf -v t '%s\n' "${L[@]}"; [[ $t == *$'\n'[[:blank:]]* ]] || return 0      # nearly every file: no indented line, each entry is one line
+-  for l in "${L[@]}"; do
+-    if [ "$open" = 1 ] && [[ $l == [[:blank:]]*[![:space:]]* ]]; then
+-      t="${l#"${l%%[![:space:]]*}"}"
+-      if [[ $t != [-*+][[:space:]]* ]] || is_fact "${out[$n]}"; then
+-        fact_text "${out[$n]}"; src="${out[$n]#"- $FT"}"; [ "$src" != "${out[$n]}" ] || src=""
+-        out[$n]="${out[$n]%"$src"} ${t%"${t##*[![:space:]]}"}$src"; TALL[$n]=$((TALL[$n] + 1)); continue
+-      fi
+-    fi
+-    n=$((n + 1)); out[$n]="$l"; TALL[$n]=1; open=0; [[ $l != -[[:space:]]*[![:space:]]* ]] || open=1
+-  done
+-  L=(${out[@]+"${out[@]}"})
+-}
+ note_secret() {  # note_secret TEXT -> true when the secret guard would refuse it; KIND says what it looks like; 2 when the guard did not answer
+   KIND=""
+   local g="$ROOT/hooks/secret-guard.sh" out
+@@ -336,12 +315,12 @@ mode_note() {
+     fi
+   fi
+   # --replace with words that another line of the file has already, as after a save: that line stays and the old one goes. Not where a told line would leave only a found one, nor for an edit on the notes page
+-  local twin=""
++  local twin="" whole
+   if [ -n "$replace" ] && [ "$from" != "the notes page" ]; then
+     shopt -s nocasematch
+     for (( i = 0; i < ${#cur[@]}; i++ )); do
+       [ "$i" != "$k" ] && is_fact "${cur[$i]}" || continue
+-      fact_text "${cur[$i]}"; [[ $FT == "${facts[0]}" ]] && { own_line "${cur[$i]}" || ! own_line "${cur[$k]}"; } && twin="$FT"
++      fact_text "${cur[$i]}"; [[ $FT == "${facts[0]}" ]] && { own_line "${cur[$i]}" || ! own_line "${cur[$k]}"; } && twin="$FT" && whole_from "${cur[@]:$i}" && twin="${whole:-$twin}"
+     done
+     shopt -u nocasematch
+     [ -n "$twin" ] && { remove="$replace"; RNEW=(); [ -z "$with" ] || [ -z "$topic" ] || related_add "${name%.md}" "$with" "$twin"; }      # layer_notes keeps the words with the line that stays
+@@ -367,13 +346,13 @@ mode_note() {
+     fact_text "$line"; low="$FT"
+     [ -z "$with" ] || related_add "${name%.md}" "$with" "$low"
+     # already there, word for word?
+-    n=0
++    n=0; whole=""
+     shopt -s nocasematch
+     for (( i = 0; i < ${#W[@]}; i++ )); do
+-      if is_fact "${W[$i]}"; then fact_text "${W[$i]}"; [[ $FT == "$low" ]] && [ "$i" != "${k:-x}" ] && n=1; fi
++      if is_fact "${W[$i]}"; then fact_text "${W[$i]}"; [[ $FT == "$low" ]] && [ "$i" != "${k:-x}" ] && n=1 && whole_from "${W[@]:$i}"; fi
+     done
+     shopt -u nocasematch
+-    if [ "$n" = 1 ]; then said+=("Already saved, nothing written${RNEW[0]:+ but its related words}: $low -> $shown"); continue; fi
++    if [ "$n" = 1 ]; then said+=("Already saved, nothing written${RNEW[0]:+ but its related words}: ${whole:-$low} -> $shown"); [ -z "$whole" ] || said+=("That note goes on after the words you gave. If they are to hold without the rest, run the command again with --replace \"<part of that note>\"."); continue; fi
+     if [ -n "$replace" ]; then
+       old_line "${W[$k]}"
+       printf '%s\n' "- $T $name: replaced \"$OLD\" with \"$line\"${from:+ (from $from)}" >> "$LOG" 2>/dev/null
+@@ -416,7 +395,7 @@ mode_note() {
+   for line in "${said[@]}"; do [[ $line == Saved:* ]] && wrote=1; done
+   if [ "$wrote" = 1 ] && [ -z "$replace" ] && [ "$n" -gt "${#new[@]}" ] && [ "$n" -le 40 ]; then
+     echo "The other notes in this file. If the new fact makes one of them untrue, run the command again with --replace \"<part of that line>\":"
+-    for line in "${W[@]}"; do
++    L=("${W[@]}"); whole_notes; for line in "${L[@]}"; do
+       is_fact "$line" || continue
+       low=0; for k in "${new[@]}"; do [ "$k" = "$line" ] && low=1; done
+       [ "$low" = 0 ] && echo "  $line"
+diff --git a/plugin/hooks/lib/old-notes.sh b/plugin/hooks/lib/old-notes.sh
+index 0499f6e9..b4e37368 100644
+--- a/plugin/hooks/lib/old-notes.sh
++++ b/plugin/hooks/lib/old-notes.sh
+@@ -7,11 +7,11 @@ old_look() {  # -> OF: the old notes files that hold a note missing here; ON: ho
+   local f line known=$'\n' n BARE_NOTES=1
+   OF=(); ON=0; OS=()
+   [ -n "$OLD" ] || return 1
+-  for f in "$RULES"/*.md "$COLD"/*.md; do [ -f "$f" ] || continue; read_lines "$f"; for line in "${L[@]}"; do known+="$line"$'\n'; done; done
++  for f in "$RULES"/*.md "$COLD"/*.md; do [ -f "$f" ] || continue; read_lines "$f"; whole_notes; for line in "${L[@]}"; do known+="$line"$'\n'; done; done
+   for f in "$OLD/rules"/*.md "$OLD/self-improve/notes"/*.md; do
+     [ -f "$f" ] || continue
+     read_lines "$f"; [[ ${L[0]:-} == *"$MARK"* ]] || continue
+-    n=0; for line in "${L[@]}"; do is_fact "$line" && [[ $known != *$'\n'"$line"$'\n'* ]] && n=$((n + 1)); done
++    whole_notes; n=0; for line in "${L[@]}"; do is_fact "$line" && [[ $known != *$'\n'"$line"$'\n'* ]] && n=$((n + 1)); done
+     [ "$n" = 0 ] || { OF+=("$f"); ON=$((ON + n)); }
+   done
+   read_lines "$OLD/self-improve/log.md"
+@@ -61,8 +61,8 @@ mode_old_notes() {  # old-notes [copy|leave]
+   for f in "${files[@]}"; do
+     topic="${f##*/}"; topic="${topic%.md}"; note_target "$topic"; name="$NT_NAME"; shown="$NT_SHOWN"
+     read_lines "$NT_FILE"; cur=("${L[@]}"); [ -f "$NT_FILE" ] || { note_head "$name"; cur=("${HEADING[@]}"); }
+-    file_form "$NT_FILE"; known=$'\n'; for line in "${cur[@]}"; do known+="$line"$'\n'; done
+-    read_lines "$f"; new=()
++    file_form "$NT_FILE"; known=$'\n'; L=("${cur[@]}"); whole_notes; for line in "${L[@]}"; do known+="$line"$'\n'; done
++    read_lines "$f"; whole_notes; new=()
+     for line in "${L[@]}"; do
+       is_fact "$line" && [[ $known != *$'\n'"$line"$'\n'* ]] || continue
+       note_secret "$line"; k=$?      # an older guard may have let one in
+diff --git a/plugin/hooks/lib/whole.sh b/plugin/hooks/lib/whole.sh
+new file mode 100644
+index 00000000..f815284d
+--- /dev/null
++++ b/plugin/hooks/lib/whole.sh
+@@ -0,0 +1,23 @@
++# self-improve helper, one part: what belongs to one note, its words and the indented lines behind it. si.sh loads it and says for which commands.
++fact_text() {  # fact_text LINE -> FT = the fact without its leading "- " and its closing "(2026-12, told by user)"
++  FT="${1#- }"
++  local re='^(.*'"$INK"')[[:space:]]*\(20[0-9][0-9]-[0-9][0-9], (told by user[^)]*|found by Claude[^)]*)\)[[:space:]]*$'
++  [[ $FT =~ $re ]] && FT="${BASH_REMATCH[1]}"
++  return 0
++}
++whole_notes() {  # whole_notes [1]: in L, a note that goes on in indented lines right behind it becomes one line, its source at the end; TALL[i] = how many lines of the file entry i is, nothing for one. With 1, or BARE_NOTES set, every line with a dash is a note; otherwise an indented list belongs only to a line in the fact format, since the list may be the user's own
++  local BARE_NOTES="${1:-$BARE_NOTES}" l t n=-1 open=0 out=() src
++  TALL=(); printf -v t '%s\n' "${L[@]}"; [[ $t == *$'\n'[[:blank:]]* ]] || return 0      # nearly every file: no indented line, each entry is one line
++  for l in "${L[@]}"; do
++    if [ "$open" = 1 ] && [[ $l == [[:blank:]]*[![:space:]]* ]]; then
++      t="${l#"${l%%[![:space:]]*}"}"
++      if [[ $t != [-*+][[:space:]]* ]] || is_fact "${out[$n]}"; then
++        fact_text "${out[$n]}"; src="${out[$n]#"- $FT"}"; [ "$src" != "${out[$n]}" ] || src=""
++        out[$n]="${out[$n]%"$src"} ${t%"${t##*[![:space:]]}"}$src"; TALL[$n]=$((TALL[$n] + 1)); continue
++      fi
++    fi
++    n=$((n + 1)); out[$n]="$l"; TALL[$n]=1; open=0; [[ $l != -[[:space:]]*[![:space:]]* ]] || open=1
++  done
++  L=(${out[@]+"${out[@]}"})
++}
++whole_from() { local a="$1"; L=("$@"); whole_notes; whole=""; [ "${L[0]}" = "$a" ] || { fact_text "${L[0]}"; whole="$FT"; }; return 0; }  # whole_from LINE...: whole = the words of the note in the first line with the lines it goes on in, or nothing when it does not
+diff --git a/plugin/hooks/si.sh b/plugin/hooks/si.sh
+index 27a619a0..39f72621 100644
+--- a/plugin/hooks/si.sh
++++ b/plugin/hooks/si.sh
+@@ -525,40 +525,40 @@ sync_kick() {  # sync_kick [start]: notes in step with the user's other computer
+ }
+ case "${1:-}" in
+   prompt)                          load rules prompt related ;;
+-  session-start)                   load session-start team layers related note page memory agents track old-notes ;;
++  session-start)                   load session-start team layers related note whole page memory agents track old-notes ;;
+   rules)                           load rules ;;
+   subagent)                        load rules team ;;
+-  page-refresh)                    load turn page note memory layers related track ;;
++  page-refresh)                    load turn page note whole memory layers related track ;;
+   tool-failed)                     load turn ;;
+   pre-compact)                     load turn ;;
+-  page)                            load page note memory ;;
+-  page-edit)                       load page-edit page memory note history layers related switches track own ;;
++  page)                            load page note whole memory ;;
++  page-edit)                       load page-edit page memory note whole history layers related switches track own ;;
+   status)                          load status memory ;;
+-  pause|resume)                    load switches note ;;
+-  try-skill)                       load try try-commit stop note switches ;;
+-  repo-off|repo-on|repo-notes)     load switches note ;;
++  pause|resume)                    load switches note whole ;;
++  try-skill)                       load try try-commit stop note whole switches ;;
++  repo-off|repo-on|repo-notes)     load switches note whole ;;
+   own-memory)                      load memory ;;
+-  told)                            load told note ;;
++  told)                            load told note whole ;;
+   team-update)                     load team stop ;;
+-  team-news)                       load team note ;;
+-  note)                            load note history layers related switches track own ;;
+-  related)                         load related note ;;
+-  track|checked)                   load track note ;;
++  team-news)                       load team note whole ;;
++  note)                            load note whole history layers related switches track own ;;
++  related)                         load related note whole ;;
++  track|checked)                   load track note whole ;;
+   stale)                           load track stale ;;
+-  history)                         load history note ;;
+-  undo)                            load history note layers related track own ;;
+-  sync)                            load sync sync-git stop note history layers related agents track team ;;
+-  sessions)                        load sessions note ;;
+-  import)                          load import note history layers related switches track own ;;
+-  agents|agent-start)              load agents ;;
+-  agent-save)                      load agents note history layers related switches track own ;;
+-  own-edit)                        load own note ;;
+-  old-notes)                       load old-notes note history layers related track ;;
++  history)                         load history note whole ;;
++  undo)                            load history note whole layers related track own ;;
++  sync)                            load sync sync-git stop note whole history layers related agents track team ;;
++  sessions)                        load sessions note whole ;;
++  import)                          load import note whole history layers related switches track own ;;
++  agents|agent-start)              load agents whole ;;
++  agent-save)                      load agents note whole history layers related switches track own ;;
++  own-edit)                        load own note whole ;;
++  old-notes)                       load old-notes note whole history layers related track ;;
+   --self-test|--speed)             load checks ;;
+ esac || { return 3 2>/dev/null || exit 3; }
+ case "${1:-}" in
+   prompt)        read_input
+-                 [[ $INPUT == *"$EDITS_HEAD"* ]] && load page-edit page memory note history layers related switches track own && mode_page_paste && exit 0
++                 [[ $INPUT == *"$EDITS_HEAD"* ]] && load page-edit page memory note whole history layers related switches track own && mode_page_paste && exit 0
+                  mode_prompt; exit 0 ;;
+   session-start) mode_session_start; sync_kick start; exit 0 ;;
+   rules)         mode_rules; exit $? ;;
