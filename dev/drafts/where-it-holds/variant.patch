@@ -25,10 +25,10 @@ index 653d76e..2935f55 100644
  In every mode:
  
 diff --git a/plugin/hooks/lib/note.sh b/plugin/hooks/lib/note.sh
-index 8c248e4..0b93a98 100644
+index 4d00c80..d8618b2 100644
 --- a/plugin/hooks/lib/note.sh
 +++ b/plugin/hooks/lib/note.sh
-@@ -102,6 +102,7 @@ sync_gone() {  # sync_gone TOPIC OLD NEW -> adds to UNSENT, for the reply, when
+@@ -90,6 +90,7 @@ sync_gone() {  # sync_gone TOPIC OLD NEW -> adds to UNSENT, for the reply, when
    fi
    UNSENT+="Say so in one sentence: sync is on, and the old line goes from the user's other computers too, but the new one stays on this one, because it $why. Worded without that, it gets there."$'\n'
  }
@@ -36,7 +36,7 @@ index 8c248e4..0b93a98 100644
  has_text() {  # has_text FILE: more in it than front matter, blanks and <!-- comments -->? Claude Code passes over a CLAUDE.md without, as if it were not there. A file that cannot be read counts as one with text
    local l in="" front=""      # front: 1 from a first line --- to the next ---, wherever in a line that stands
    [ -r "$1" ] || return 0
-@@ -276,7 +277,7 @@ mode_note() {
+@@ -264,7 +265,7 @@ mode_note() {
      for i in "${!facts[@]}"; do
        if [ "$okd" = 1 ] && ok_given "${facts[$i]}" "$line"; then yes+=("${new[$i]}"); continue; fi
        [ "$okd" = 0 ] || why="$WHY"
@@ -45,7 +45,7 @@ index 8c248e4..0b93a98 100644
      done
      [ "$okd" = 0 ] && { echo "Ask mode: nothing was written. End your reply with the Proposed line and run this again with --ok after the user agrees${replace:+, and with --answer \"<their words>\" when the old line is one they told you}."; return 0; }
      [ -z "$why" ] || echo "Ask mode: what is Proposed here was not written. $why"
-@@ -330,7 +331,7 @@ mode_note() {
+@@ -318,7 +319,7 @@ mode_note() {
        [ -z "$line" ] || ok_read "$line"
        for i in "${!facts[@]}"; do ok_given "${facts[$i]}" "$line" || { why="$WHY"; break; }; done
        if [ -n "$why" ]; then
@@ -54,9 +54,9 @@ index 8c248e4..0b93a98 100644
          echo "Ask mode: nothing was written. $why"; note_unlock; return 0
        fi
      fi
-@@ -377,14 +378,14 @@ mode_note() {
+@@ -365,14 +366,14 @@ mode_note() {
      if [ -n "$replace" ]; then
-       old_line "${W[$k]}"
+       old_line "${W[$k]}" "$more"
        printf '%s\n' "- $T $name: replaced \"$OLD\" with \"$line\"${from:+ (from $from)}" >> "$LOG" 2>/dev/null
 -      fact_text "$OLD"; said+=("Saved: $low -> $shown (replaced: $FT)")
 +      fact_text "$OLD"; said+=("Saved: $low -> $(reach) (replaced: $FT)")
@@ -71,7 +71,7 @@ index 8c248e4..0b93a98 100644
      fi
    done
    write_file "$f" "$FORM" || { echo "Not saved: $shown could not be written."; note_unlock; return 1; }
-@@ -408,7 +409,7 @@ mode_note() {
+@@ -396,7 +397,7 @@ mode_note() {
    [ -n "$tree" ] && echo "Say so in one sentence: this note is kept in this worktree and goes when the worktree is removed; a repo note saved in $tree itself stays."
    [ -n "$otherwise" ] && echo "$otherwise"
    for mv in "${MOVED_OUT[@]}"; do
@@ -113,10 +113,10 @@ index 775a375..8fa5ece 100644
        fi
      fi
 diff --git a/plugin/hooks/win/si.ps1 b/plugin/hooks/win/si.ps1
-index 4dc3a41..5a4aec1 100644
+index d750e6f..f964eca 100644
 --- a/plugin/hooks/win/si.ps1
 +++ b/plugin/hooks/win/si.ps1
-@@ -115,6 +115,7 @@ function Target([string]$topic) {      # where the topic's notes live
+@@ -131,6 +131,7 @@ function Target([string]$topic) {      # where the topic's notes live
    if (-not [IO.File]::Exists($f) -and [IO.File]::Exists("$COLD/$topic.md")) { $f = "$COLD/$topic.md"; $shown = "$CONF_SHOWN/self-improve/notes/$topic.md" }
    return @{ file = $f; shown = $shown; name = "$topic.md"; repo = $false }
  }
@@ -124,7 +124,7 @@ index 4dc3a41..5a4aec1 100644
  function Where-Is([string]$where) { if ($where.EndsWith('/CLAUDE.local.md', [StringComparison]::Ordinal)) { return @{ file = $where; shown = 'CLAUDE.local.md'; name = 'CLAUDE.local.md'; repo = $true } }; return Target ($where -creplace '[^a-z0-9-]', '-') }      # the history names it: never a path of another kind
  function Heading([string]$name) {
    $title = switch -CaseSensitive ($name) {
-@@ -306,7 +307,7 @@ function Invoke-Note {
+@@ -322,7 +323,7 @@ function Invoke-Note {
      if ($ok) { $told = if ($me) { Ok-Read $me } else { @{ sid = '' } } }
      for ($i = 0; $i -lt $facts.Count; $i++) {
        if ($ok) { if (Ok-Given $facts[$i] $told) { $yes += $new[$i]; continue }; $why = $script:WHY }
@@ -133,7 +133,7 @@ index 4dc3a41..5a4aec1 100644
      }
      if (-not $ok) { return 'Ask mode: nothing was written. End your reply with the Proposed line and run this again with --ok after the user agrees' + $(if ($o.replace) { ', and with --answer "<their words>" when the old line is one they told you' }) + '.' }
      if ($why) { "Ask mode: what is Proposed here was not written. $why" }
-@@ -340,7 +341,7 @@ function Invoke-Note {
+@@ -356,7 +357,7 @@ function Invoke-Note {
          $told = if ($me) { Ok-Read $me } else { @{ sid = '' } }; $why = ''
          foreach ($f in $facts) { if (-not (Ok-Given $f $told)) { $why = $script:WHY; break } }
          if ($why) {
@@ -142,7 +142,7 @@ index 4dc3a41..5a4aec1 100644
            return "Ask mode: nothing was written. $why"
          }
        }
-@@ -367,10 +368,10 @@ function Invoke-Note {
+@@ -383,10 +384,10 @@ function Invoke-Note {
        if ($there) { $said += "Already saved, nothing written: $f -> $($t.shown)"; continue }
        if ($o.replace) {
          $old = Old-Line $n.lines[$k]; $ops = , @(1, $n.lines[$k], $l); $n.lines[$k] = $l
@@ -156,7 +156,7 @@ index 4dc3a41..5a4aec1 100644
      }
      if ($logged.Count) { Write-Note $t.file $n.lines $n; Save-History; $logged | ForEach-Object { Add-Log $_ }; if ($ops.Count) { Track-Write $dir $ops } }
 diff --git a/plugin/skills/capture-knowledge/SKILL.md b/plugin/skills/capture-knowledge/SKILL.md
-index 5bb024d..4a2b350 100644
+index e4012ac..cb3a985 100644
 --- a/plugin/skills/capture-knowledge/SKILL.md
 +++ b/plugin/skills/capture-knowledge/SKILL.md
 @@ -93,7 +93,7 @@ The command picks the file (`~/.claude/rules/<topic>.md`, which loads in every s
@@ -175,7 +175,7 @@ index 5bb024d..4a2b350 100644
 -Without `bash`, write the note yourself. A notes file is `~/.claude/rules/<topic>.md` (`%USERPROFILE%\.claude\rules` on Windows) and starts with the two lines `<!-- managed by self-improve -->` and `# <Topic>: how we use it`; a file of that name without the first line is the user's own, so use `<topic>-notes.md`. A note is one line, `- <fact> (<YYYY-MM>, told by user)` or `- <fact> (<YYYY-MM>, found by Claude, check: `<check>`)`. A note that is true only for the current repo goes into `CLAUDE.local.md` in that repo's root instead, as the same kind of line. That file must stay out of git, and no file that git tracks is changed for it: add the line `CLAUDE.local.md` to `.git/info/exclude` (which git does not track) unless it is there already, and never to `.gitignore`. If git already tracks `CLAUDE.local.md`, it is the team's: show the line and wait for the user's OK. Read the file first, change only the lines involved, and append `- <YYYY-MM-DD> <file name>: <what changed, with the old text>` to `~/.claude/self-improve/log.md`. End with `Saved: <fact> -> <file>`.
 +Without `bash`, write the note yourself. A notes file is `~/.claude/rules/<topic>.md` (`%USERPROFILE%\.claude\rules` on Windows) and starts with the two lines `<!-- managed by self-improve -->` and `# <Topic>: how we use it`; a file of that name without the first line is the user's own, so use `<topic>-notes.md`. A note is one line, `- <fact> (<YYYY-MM>, told by user)` or `- <fact> (<YYYY-MM>, found by Claude, check: `<check>`)`. A note that is true only for the current repo goes into `CLAUDE.local.md` in that repo's root instead, as the same kind of line. That file must stay out of git, and no file that git tracks is changed for it: add the line `CLAUDE.local.md` to `.git/info/exclude` (which git does not track) unless it is there already, and never to `.gitignore`. If git already tracks `CLAUDE.local.md`, it is the team's: show the line and wait for the user's OK. Read the file first, change only the lines involved, and append `- <YYYY-MM-DD> <file name>: <what changed, with the old text>` to `~/.claude/self-improve/log.md`. End with `Saved: <fact> -> all projects`, or `-> this project only` for a note in `CLAUDE.local.md`.
 diff --git a/plugin/skills/digest/SKILL.md b/plugin/skills/digest/SKILL.md
-index 385bd63..a7612b1 100644
+index 5a1b29e..2026fae 100644
 --- a/plugin/skills/digest/SKILL.md
 +++ b/plugin/skills/digest/SKILL.md
 @@ -1,34 +1,32 @@
@@ -191,7 +191,7 @@ index 385bd63..a7612b1 100644
 -  saved, fixed and created in that period. For what is saved right now, use notes-show.
 +  saved, fixed and created in that period. The weekly look back adds only what was not saved. For what is saved right now, use notes-show.
  metadata:
-   version: "0.2.140"
+   version: "0.2.141"
  ---
  
  # Digest
@@ -238,7 +238,7 @@ index 385bd63..a7612b1 100644
  ## Example
  
 diff --git a/plugin/skills/settings/SKILL.md b/plugin/skills/settings/SKILL.md
-index c803eb1..bf48964 100644
+index c5c3316..87c0b80 100644
 --- a/plugin/skills/settings/SKILL.md
 +++ b/plugin/skills/settings/SKILL.md
 @@ -33,7 +33,7 @@ Show or change how the self-improve plugin saves. Settings live in one file, `~/

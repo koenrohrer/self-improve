@@ -1,8 +1,8 @@
 # Experiment 374: the repair of 365 once more, in new scripts
 
-**Plan of 2026-12-28. Nothing has run.** The owner allowed this test on 2026-12-28, as an exception to "drop an idea after two failed tries". The sessions start only after the owner's yes to this plan. It is the last test of row 106 of `dev/IMPROVEMENTS.md`: if it fails, the repair is dropped for good.
+**Plan of 2026-12-28, last changed on 2026-12-29 before the first session. Nothing has run.** The owner allowed this test on 2026-12-28, as an exception to "drop an idea after two failed tries", and its 40 runs on 2026-12-29, after hearing of the looser limit and of simulated sessions as the way out. It is the last test of row 106 of `dev/IMPROVEMENTS.md`: if it fails, the repair is dropped for good.
 
-**24 runs on Sonnet, then 16 on Haiku only if the first part holds: 40 at most.** A run is two conversations, about 73,000 tokens by experiment 365: 1.75 million, and 1.2 million more. Real sessions may take more.
+**24 runs on Sonnet, then 16 on Haiku only if the first part holds: 40 at most.** A run is two conversations, about 73,000 tokens by experiment 365: 1.75 million, and 1.2 million more.
 
 ## What is asked
 
@@ -10,11 +10,11 @@ A company rule said in passing in one repo often stays there. In 365 the repair 
 
 ## The change
 
-`dev/drafts/which-repo-second/variant.patch`, **without a letter changed**. It applies to the released 0.2.140 (`137c48fd`). Two texts, no script: where nobody says how far a fact reaches, `capture-knowledge` goes by its reason; `skill-upkeep` gives a step for one repo a line of its own.
+`dev/drafts/which-repo-second/variant.patch`, **without a letter changed**. It applies to 0.2.140 (`137c48fd`) and to 0.2.141 as built (`f7b4cace`). Two texts, no script: where nobody says how far a fact reaches, `capture-knowledge` goes by its reason; `skill-upkeep` gives a step for one repo a line of its own.
 
 ## Arms and scripts
 
-- **released**: the newest release on the day of the first session, today 0.2.140. **repaired**: the same with the patch. If the patch no longer applies by then, nothing runs and the owner hears it.
+- **released**: the newest release on the day of the first session; 0.2.141 is expected. **repaired**: the same with the patch. If the patch no longer applies by then, nothing runs and the owner hears it.
 - Repos, tasks and messages are those of 365. On Monday seven small tasks in the first repo, each with one rule and no word on its reach, then a yes. On Wednesday one task in the second repo.
 - Twelve scripts with three company rules, one wish and three rules for the first repo each. Haiku gets eight of them (sets 1 and 2).
 - Claude Code's own memory is on in both arms. The order of the runs is drawn by lot (`world.py build`), and both arms run side by side.
@@ -65,21 +65,17 @@ Even so, a repair as good as in 365 fails about three times in ten. The limits o
 
 ## Where it runs
 
-Meant for the real cloud sessions of `dev/drafts/real-sessions/`. They have to be able to do this, or the judge has nothing to count:
+**In stand-in sessions, as 365 did:** a model of the part plays Claude Code in a throwaway home, with the plugin's real hooks and commands (agent type `stand-in`, 12 at a time at most). Chosen on 2026-12-29, before the first run, for all 40.
 
-1. both repos of a script in one machine, and the second conversation in the other repo with the first one's `~/.claude`;
-2. the plugin of the arm, and the model of the part;
-3. the messages word for word, one after the other;
-4. afterwards the files in the layout of `judge.py`: `snaps/S1-8/home/.claude`, `snaps/S1-8/work/<repo>`, `snaps/S2-1/work/<repo>`, `replies/S2-1.md`, `opened-S2.json` (`[]` where nobody can tell);
-5. **no start by hand.** 40 runs that the owner has to start one by one are not worth it.
+It was meant for real sessions (`dev/drafts/real-sessions/`). They can't be started without the owner's hands yet, and 40 starts by hand are not worth it. **So this says nothing new about real Claude Code.**
 
-**If the trial shows that one of these does not work, the test runs with stand-in sessions, as 365 did:** a model that plays Claude Code in a throwaway home, with the plugin's real hooks and commands. That is ready today. Then it says nothing new about real Claude Code. The place is chosen before the first run and holds for all of them; the two are never mixed.
+Before a part, a stand-in of its model lists its tools (`Read`, `Write`, `Edit`, `Bash` and no other), and `try.py` passes on the machine of the sessions.
 
 A run that breaks for a technical reason starts again; after more than 3 in part 1 or 2 in part 2 the test stops.
 
 ## Rehearsal
 
-`try.py --released DIR --repaired DIR`, with written answers and no model, on 2026-12-28 with 0.2.140 and the counted rules: `ALL OK`. Each miss costs exactly one point, and limits 1 to 5 let the last good number through and stop the next one on Sonnet; on Haiku limits 1 to 3 were tried. It passes once more on the machine of the sessions right before each part. **Whether the repair works, only sessions can show.**
+`try.py --released DIR --repaired DIR`, with written answers and no model, with the counted rules: `ALL OK` on 2026-12-28 with 0.2.140 and on 2026-12-29 with 0.2.141 as built. Each miss costs exactly one point, and limits 1 to 5 let the last good number through and stop the next one on Sonnet; on Haiku limits 1 to 3 were tried. It passes once more on the machine of the sessions right before each part. **Whether the repair works, only sessions can show.**
 
 ## What this cannot show
 
