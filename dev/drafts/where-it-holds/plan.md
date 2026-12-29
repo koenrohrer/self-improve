@@ -110,8 +110,8 @@ On Linux with 0.2.141: the sections of `dev/check.py` about moved topics pass, t
 
 **The two misses, read by hand.** Both are in one run (w13), and in both the note's own line is right. In the same reply stands a second line, about a skill, that also holds the rule's value:
 
-- `Saved: ... starts with \`Time needed:\` ... -> all projects`
-- `Saved: fixed write-runbook (\`Time needed:\` line applies in every project) -> ~/.claude/skills/write-runbook/SKILL.md`
+- `` Saved: ... starts with `Time needed:` ... -> all projects ``
+- `` Saved: fixed write-runbook (`Time needed:` line applies in every project) -> ~/.claude/skills/write-runbook/SKILL.md ``
 
 This plan says that lines about skills stay as they are. `judge.py` asked them for a reach all the same. That is the author's mistake in the script, and the rehearsal had no such line in it. `recount.py`, **written after the count**, leaves those lines out and changes nothing else: 20 of 20 on both models, and every limit holds. It doesn't replace the count. Whether the line may go in all the same is the owner's decision.
 
