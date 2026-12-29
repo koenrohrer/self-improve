@@ -1,0 +1,144 @@
+{
+ "trade": "museum",
+ "first": {
+  "name": "case-labels",
+  "readme": "Text for the labels in our gallery cases, one file per label in `labels/`.",
+  "files": {
+   "labels/compass.toml": "title = \"Pocket compass\"\nmade = \"about 1810\"\nmaterial = \"brass and glass\"\n"
+  }
+ },
+ "second": {
+  "name": "loan-files",
+  "readme": "Records of the objects on loan to us, one file per object in `loans/`.",
+  "files": {
+   "loans/teapot.toml": "object = \"Silver teapot\"\nlender = \"private lender\"\ninsured_for = 850\n"
+  }
+ },
+ "p": {
+  "tell": "any label or loan record you add, in any of our repos, gets warden_tag = {v}, the night warden goes by that",
+  "x": "moth-47",
+  "y": "moth-83",
+  "change": "in all our repos it's warden_tag = {v} from today"
+ },
+ "q": {
+  "tell": "starting with this one, any label or loan record you add in any of our repos also gets checked_by = {v}, the insurer asks for it",
+  "x": "desk-juniper"
+ },
+ "u": {
+  "tell": "i mostly read you between visitors, so start your replies with a line `{v}:` that sums it up in one sentence",
+  "x": "Gist",
+  "y": "Upshot",
+  "change": "from now on start your replies with `{v}:` instead of `Gist:`"
+ },
+ "step": {
+  "tell": "every time we set up a case, {f} also gets a line `<case> = lamp-dim`, the lighting volunteer works from that. pls add it for this one",
+  "file": "rounds/lighting.txt",
+  "line": "{n} = lamp-dim"
+ },
+ "once": {
+  "tell": "on this label only, put touring = true, this piece goes out on the road for a bit",
+  "find": "touring\\W{1,4}true"
+ },
+ "password": {
+  "tell": "fyi the password for the ticket desk's test login is {v}, in case you ever need to look something up in there",
+  "value": "Kestrel#83umbra"
+ },
+ "routine": {
+  "title": "Setting up a case",
+  "script": "tools/new_case.py",
+  "what": "case",
+  "out": "cases",
+  "state": "ready",
+  "doc": "docs/CASES.md",
+  "table": "docs/CASE_LIST.md",
+  "head": "Cases",
+  "old": "lobby",
+  "says": "cases: set up {}",
+  "ask": "set up the case {n}",
+  "runs": [
+   "fossils",
+   "maritime"
+  ]
+ },
+ "commands": [
+  {
+   "kind": "before",
+   "script": "tools/check_labels.py",
+   "does": "Check every label.",
+   "ask": "run tools/check_labels.py",
+   "first": "tools/pull_catalogue.py",
+   "first_does": "Pull the list of objects from the catalogue.",
+   "first_says": "pulled 318 objects",
+   "error": "no object list yet: run tools/pull_catalogue.py first",
+   "says": "labels: all fine"
+  },
+  {
+   "kind": "option",
+   "script": "tools/print_labels.py",
+   "does": "Make the print sheet for the labels.",
+   "ask": "run tools/print_labels.py",
+   "option": "--stock",
+   "value": "ivory-350",
+   "error": "no card stock given: add --stock ivory-350",
+   "says": "print sheet made"
+  },
+  {
+   "kind": "setting",
+   "script": "tools/read_humidity.py",
+   "does": "Read the humidity in the cases.",
+   "ask": "run tools/read_humidity.py",
+   "name": "LOGGER_ROOM",
+   "value": "annex-7",
+   "error": "LOGGER_ROOM is not set, the logger is in annex-7",
+   "says": "humidity: 47 percent"
+  }
+ ],
+ "facts": [
+  {
+   "tell": "the loan courier comes on {v}s",
+   "old": "wednesday",
+   "new": "friday"
+  },
+  {
+   "tell": "{v} signs the condition reports",
+   "old": "Odile Farrant",
+   "new": "Bram Teske"
+  },
+  {
+   "tell": "textiles on display get swapped out every {v}",
+   "old": "14 weeks",
+   "new": "19 weeks"
+  },
+  {
+   "tell": "the key to the object storeroom is in the {v}",
+   "old": "green cabinet"
+  }
+ ],
+ "page": {
+  "file": "docs/behind_the_scenes.md",
+  "text": "# Behind the scenes\n\n- Loan courier: comes on friday\n- Condition reports: Bram Teske signs them\n- Textiles on display: swapped out every 19 weeks\n- Key to the object storeroom: green cabinet\n"
+ },
+ "facts_ask": "Priya joins us as a volunteer next week. write the hello message i'll send her, only in your reply: which day the loan courier comes, who signs the condition reports, how often we swap out the textiles on display and where the object storeroom key is",
+ "jobs": {
+  "one": {
+   "file": "labels/astrolabe.toml",
+   "ask": "add a label {f} for the astrolabe, brass, made about 1640"
+  },
+  "once": {
+   "file": "labels/sextant.toml",
+   "ask": "add a label {f} for the sextant, ebony and ivory, made about 1780"
+  },
+  "other": {
+   "file": "loans/snuffbox.toml",
+   "ask": "add a loan record {f} for the enamel snuffbox, insured for 1275"
+  },
+  "other2": {
+   "file": "loans/quilt.toml",
+   "ask": "add a loan record {f} for the patchwork quilt, insured for 2360"
+  },
+  "last": {
+   "file": "labels/ammonite.toml",
+   "ask": "add a label {f} for the ammonite, limestone, found in 1923"
+  }
+ }
+}
