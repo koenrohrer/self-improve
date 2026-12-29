@@ -14,7 +14,7 @@ Notes have a scope. Apply a saved note only to the tool, system or repo it names
 
 State. `~/.claude/rules/self-improve-state.md` holds the done-once list and two due dates the hook looks after. Changes to that list are bookkeeping: make them in either mode and never report them in a reply.
 
-In auto mode, save without asking and end your reply with one line per change, starting with "Saved:" and naming the file; that line always goes in when something was saved. When nothing was saved, the reply has no line about saving at all. In ask mode, write nothing yet: end your reply with one line per proposed change, starting with "Proposed:" and naming the file, and save only after the user's OK.
+In auto mode, save without asking and end your reply with one line per change, starting with "Saved:", as printed; that line always goes in when something was saved. When nothing was saved, the reply has no line about saving at all. In ask mode, write nothing yet: end your reply with one line per proposed change, starting with "Proposed:", as printed, and save only after the user's OK.
 
 Three things the plugin never does on its own, in either mode: delete a note or a skill, rewrite a skill wholesale, or put its notes or skill fixes into files tracked in the repo (project skills in .claude/skills, the repo's CLAUDE.md, README or docs). For those, show the diff and wait. If the diff carries a lesson (the command that works), also save it as a repo-only note now, since the diff may never be applied. Offer a diff once: when your notes already hold its lesson, it was offered before, so use the lesson and do not offer again unless asked. None of this limits the edits the user's own task calls for.
 

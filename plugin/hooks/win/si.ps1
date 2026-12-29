@@ -131,6 +131,7 @@ function Target([string]$topic) {      # where the topic's notes live
   if (-not [IO.File]::Exists($f) -and [IO.File]::Exists("$COLD/$topic.md")) { $f = "$COLD/$topic.md"; $shown = "$CONF_SHOWN/self-improve/notes/$topic.md" }
   return @{ file = $f; shown = $shown; name = "$topic.md"; repo = $false }
 }
+function Reach($t) { if ($t.repo) { 'this project only' } else { 'all projects' } }      # as in lib/note.sh
 function Where-Is([string]$where) { if ($where.EndsWith('/CLAUDE.local.md', [StringComparison]::Ordinal)) { return @{ file = $where; shown = 'CLAUDE.local.md'; name = 'CLAUDE.local.md'; repo = $true } }; return Target ($where -creplace '[^a-z0-9-]', '-') }      # the history names it: never a path of another kind
 function Heading([string]$name) {
   $title = switch -CaseSensitive ($name) {
@@ -322,7 +323,7 @@ function Invoke-Note {
     if ($ok) { $told = if ($me) { Ok-Read $me } else { @{ sid = '' } } }
     for ($i = 0; $i -lt $facts.Count; $i++) {
       if ($ok) { if (Ok-Given $facts[$i] $told) { $yes += $new[$i]; continue }; $why = $script:WHY }
-      "Proposed: $($new[$i].Substring(2)) -> $($t.shown)$for"; Ok-Proposed $facts[$i] $me
+      "Proposed: $($new[$i].Substring(2)) -> $(Reach $t)$for"; Ok-Proposed $facts[$i] $me
     }
     if (-not $ok) { return 'Ask mode: nothing was written. End your reply with the Proposed line and run this again with --ok after the user agrees' + $(if ($o.replace) { ', and with --answer "<their words>" when the old line is one they told you' }) + '.' }
     if ($why) { "Ask mode: what is Proposed here was not written. $why" }
@@ -356,7 +357,7 @@ function Invoke-Note {
         $told = if ($me) { Ok-Read $me } else { @{ sid = '' } }; $why = ''
         foreach ($f in $facts) { if (-not (Ok-Given $f $told)) { $why = $script:WHY; break } }
         if ($why) {
-          for ($i = 0; $i -lt $facts.Count; $i++) { "Proposed: $($new[$i].Substring(2)) -> $($t.shown)$for"; Ok-Proposed $facts[$i] $me }
+          for ($i = 0; $i -lt $facts.Count; $i++) { "Proposed: $($new[$i].Substring(2)) -> $(Reach $t)$for"; Ok-Proposed $facts[$i] $me }
           return "Ask mode: nothing was written. $why"
         }
       }
@@ -383,10 +384,10 @@ function Invoke-Note {
       if ($there) { $said += "Already saved, nothing written: $f -> $($t.shown)"; continue }
       if ($o.replace) {
         $old = Old-Line $n.lines[$k]; $ops = , @(1, $n.lines[$k], $l); $n.lines[$k] = $l
-        $logged += "- $TODAY $($t.name): replaced `"$old`" with `"$l`"$from"; $said += "Saved: $f -> $($t.shown) (replaced: $(Fact $old))"; Add-History 'replace' $k 0 $topic $old $l
+        $logged += "- $TODAY $($t.name): replaced `"$old`" with `"$l`"$from"; $said += "Saved: $f -> $(Reach $t) (replaced: $(Fact $old))"; Add-History 'replace' $k 0 $topic $old $l
       } else {
         Add-History 'add' $n.lines.Count 0 $topic '' $l; $n.lines = @($n.lines) + $l
-        $logged += "- $TODAY $($t.name): added `"$f`"$from"; $said += "Saved: $f -> $($t.shown)"
+        $logged += "- $TODAY $($t.name): added `"$f`"$from"; $said += "Saved: $f -> $(Reach $t)"
       }
     }
     if ($logged.Count) { Write-Note $t.file $n.lines $n; Save-History; $logged | ForEach-Object { Add-Log $_ }; if ($ops.Count) { Track-Write $dir $ops } }
@@ -518,7 +519,7 @@ function Get-Welcome([string]$here) {      # on the first session: the settings 
     (Shared 'W1') + "`n$here`n" + (Shared 'W2') + "`n" + (Shared 'W3') +
     "`n`nThe setting is already ``mode: ask`` in $CONF_SHOWN/self-improve/settings.md, " + (Shared 'WELCOME_ASK') + " " + (Shared 'WELCOME_ANSWER')
 }
-$NO_BASH = 'This computer has no Git Bash: saving, undo and the check for secrets work, the weekly digest and some other parts need Git for Windows.'
+$NO_BASH = 'This computer has no Git Bash: saving, undo and the check for secrets work, the weekly look back and some other parts need Git for Windows.'
 function Old-Notes {      # notes in ~/.claude although Claude Code uses another folder: said once. ../lib/old-notes.sh copies them, here the note command does
   if ([IO.File]::Exists("$SI/old-notes.txt")) { return '' }
   $f = @(foreach ($d in "$CONF_OLD/rules", "$CONF_OLD/self-improve/notes") { if ([IO.Directory]::Exists($d)) { [IO.Directory]::GetFiles($d, '*.md') | Where-Object { (Test-Managed $_) -and @(Lines $_ | Where-Object { $_ -cmatch '\A- .*(told by user|found by Claude)' }).Count } } })
