@@ -636,7 +636,7 @@ def main():
             h = Home(root, "h"); h.note("portkey", "mine"); h.on(root / "share"); a.note("portkey", "a later one"); a.sync(); o = start(h); ok("a computer that has notes waits for nothing and is told nothing", "come to this one" not in o and "on their way" not in o, o)
         with Box() as root:
             srv = socket.socket(); srv.bind(("127.0.0.1", 0)); srv.listen(8); mute = f"http://127.0.0.1:{srv.getsockname()[1]}/x.git"; git("init", "-q", root / "gc"); git("remote", "add", "origin", mute, cwd=root / "gc")
-            x = Home(root, "x"); x.setting("mode", "auto"); x.setting("sync_folder", (root / "gc").as_posix()); w = x.c / "self-improve/sync/where"; w.parent.mkdir(parents=True); at = subprocess.run(["git", "hash-object", "--stdin"], input=f"{mute}\n{mute}\n", capture_output=True, text=True).stdout.strip(); w.write_bytes(f"{(root / 'gc').as_posix()}\n{at}\n1\n".encode())
+            x = Home(root, "x"); x.setting("mode", "auto"); x.setting("sync_folder", (root / "gc").as_posix()); w = x.c / "self-improve/sync/where"; w.parent.mkdir(parents=True); at = subprocess.run(["git", "hash-object", "--stdin"], input=f"{mute}\n{mute}\n".encode(), capture_output=True).stdout.decode().strip(); w.write_bytes(f"{(root / 'gc').as_posix()}\n{at}\n1\n".encode())
             t = time.time(); o = start(x, SELF_IMPROVE_SYNC_WAIT="12"); t = time.time() - t; ok("a remote that does not answer: said after some 5 seconds, and the start goes on", "still on their way" in o and 4 < t < 9, (t, o)); until(lambda: not (x.c / "self-improve/sync/lock").exists(), 30); srv.close()
 
     bad = [r for r in results if not r[1]]
