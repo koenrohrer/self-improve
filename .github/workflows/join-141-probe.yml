@@ -1,0 +1,26 @@
+name: join-141-probe-376
+on:
+  push:
+    branches: [koen/project-thread-gzlx75]
+    paths: [.github/workflows/join-141-probe.yml]
+permissions: {contents: read}
+env: {PYTHONUTF8: "1"}
+defaults: {run: {shell: bash}}
+jobs:
+  probes:
+    strategy:
+      fail-fast: false
+      matrix:
+        on: [{os: windows-2025, sh: "5.1"}, {os: windows-2025, sh: "7"}, {os: ubuntu-24.04, sh: "7"}]
+        seed: [37631, 37632]
+    runs-on: ${{ matrix.on.os }}
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
+      - run: |      # v is what is on this branch, b is v with the old way of writing
+          git config core.autocrlf false; git config core.eol lf
+          for d in b v; do mkdir $d; git archive HEAD plugin | tar -x -C $d; done
+          git show HEAD:dev/drafts/join-141/old-way.patch | (cd b && patch -s -p1); diff -rq b/plugin v/plugin || true
+      - run: python3 evals/analysis/experiments/300-399/E376-set/probe.py b/plugin v/plugin
+        env: {SEED: "${{ matrix.seed }}", SHELL_ONLY: "${{ matrix.on.sh }}"}
