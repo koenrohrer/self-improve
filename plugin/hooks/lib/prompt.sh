@@ -73,7 +73,12 @@ mode_prompt() {
     if [ -f "$at" ]; then savedlast=0; [ -f "$LOG" ] && [ "$LOG" -nt "$at" ] && savedlast=1; fi
     [ -d "$SI/fails" ] || mkdir -p "$SI/fails" 2>/dev/null
     : > "$at" 2>/dev/null
-    printf '=\n' >> "$ff.asks" 2>/dev/null      # a new message, for ok_given in lib/own.sh: what was proposed before it can be agreed to, and a yes marked before it no longer counts
+    # In a project somebody else's message comes the same way ("~"): it agrees to nothing. The wrapper is written by the app, and a "<" inside a message is not a bare one there
+    local by='=' open='"prompt"[[:space:]]*:[[:space:]]*"'
+    if [[ ${INPUT:0:8000} =~ $open$WRAP ]] || { [ -n "${CLAUDE_CODE_PROJECTS_SESSION:-}" ] && [[ ${INPUT:0:8000} =~ $open(\\[nrt]|\ )*\< ]]; }; then
+      [[ $INPUT =~ $open$WRAP_OWN ]] || by='~'
+    fi
+    printf '%s\n' "$by" >> "$ff.asks" 2>/dev/null      # a new message, for ok_given in lib/own.sh: what was proposed before it can be agreed to, and a yes marked before it no longer counts
   fi
   jfield cwd; cwd="${V//\\\\//}"
   local LC_ALL=C      # bytes, not characters: for 40,000 letters the patterns below take 0.1 s instead of 4 on Linux, 1 instead of 4 in Git Bash
