@@ -67,13 +67,14 @@ function Get-CopilotNotes([string]$cwd) {
   foreach ($f in $files) {      # one that another program holds is left out and named: it must not cost the rules and the other notes. The wait for it (Lines) is about 2 seconds, and only while the start has time for it
     try { if (([DateTime]::Now - $t1).TotalSeconds -gt 5) { [IO.File]::OpenRead($f.file).Close() }; $lines = @(Lines $f.file) } catch { $shut += $f.name; continue }
     if ($f.name -cne 'this repo' -and -not ($lines.Count -and $lines[0].Contains($MARK))) { continue }      # the user's own file
-    foreach ($l in $lines) { if (Test-Fact $l) { $x = "- [$($f.name)] $($l.Substring(2))"; if ($l.Contains(', told by user')) { $told += $x } else { $found += $x } } } }
+    foreach ($l in $lines) { if (Test-Fact $l) { $x = @{ out = "- [$($f.name)] $($l.Substring(2))"; bare = $l }; if ($l.Contains(', told by user')) { $told += $x } else { $found += $x } } } }
   $not = if ($shut.Count) { "self-improve: these notes are not loaded, because another program had their file open: $($shut -join ', '). Tell the user in one line at the end of your first reply; a new chat reads them again." }
   $all = @($told + $found); if (-not $all.Count) { return "$not" }
-  $one = [bool](Test-Secret ($all -join "`n")); $size = 0; $left = 0; $out = @(); $t0 = [DateTime]::Now
-  foreach ($l in $all) {      # what the user said comes first; a line that looks like a secret does not leave the computer
+  $size = 0; $left = 0; $out = @(); $t0 = [DateTime]::Now
+  foreach ($x in $all) {      # each alone, since in one text a line can hide what the next one holds, and without its topic too: behind "[vault]" or "[release-notes]" the check takes a line to be about a vault or a release, and lets a password in it through. What the user said comes first; a line that looks like a secret does not leave the computer
+    $l = $x.out
     if ($size + $l.Length -gt 20000 -or ([DateTime]::Now - $t0).TotalSeconds -gt 12) { $left++; continue }
-    if ($one -and (Test-Secret $l)) { continue }
+    if (Test-Secret @($l, $x.bare)) { continue }
     $out += $l; $size += $l.Length + 1
   }
   if ($not) { $out += "`n$not" }

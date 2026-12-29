@@ -112,6 +112,8 @@ def hooks(sh):
     note("old", f"- deploy password: {V32} {MONTH}", f"- a clean neighbour {MONTH}"); rc, out, err, _ = begin(sh, env, proj); c = context(out)
     ok(P + "what the user said comes before what was found, each once", 0 < c.find("- [working-style] answers are short") < c.find("- [working-style] a check") and c.count("answers are short") == 1, c[-900:])
     ok(P + "about me and the user's own files stay here", "private thing" not in c and "my own file" not in c, c[-900:]); ok(P + "a saved secret does not leave the computer, its neighbour does", V32 not in out and "- [old] a clean neighbour" in c, c[-900:])
+    note("vault", f"- The login for the build is password: {V32} {MONTH}", f"- a neighbour of the vault {MONTH}"); rc, out, err, _ = begin(sh, env, proj); c = context(out); (R / "vault.md").unlink()
+    ok(P + "nor does one under a topic such as vault", V32 not in out and "- [vault] a neighbour of the vault" in c, c[-900:])
     held = subprocess.Popen([SHELLS["5.1"], "-nop", "-c", f"$f=[IO.File]::Open('{str(R / 'working-style.md').replace(chr(39), chr(39) * 2)}','Open','ReadWrite','None'); 'open'; Start-Sleep 60"], stdout=subprocess.PIPE, text=True); first = held.stdout.readline().strip(); c = context(begin(sh, env, proj)[1]); held.kill(); held.wait()      # as an editor, a scanner or a sync program does
     ok(P + "a notes file that another program holds: the rules and the other notes arrive, and that one is named", first == "open" and "# Self-improvement rules" in c and "- [old] a clean neighbour" in c and "answers are short" not in c and "had their file open: working-style." in c and "does not let the scripts" not in c, (first, c[-900:]))
     old = json.loads(hook(sh, START, {"hook_event_name": "SessionStart", "session_id": "s", "cwd": str(proj), "source": "new"}, env)[1])["hookSpecificOutput"]
@@ -184,7 +186,7 @@ if __name__ == "__main__":
     if os.name != "nt" or sys.argv[1:2] not in (["hooks"], ["app"], ["tracked"]): sys.exit(__doc__)
     if sys.argv[1] == "app": sys.exit(subprocess.run(["node", str(REPO / "dev/test_copilot_app.cjs"), sys.argv[2], str(PLUGIN)]).returncode)
     if sys.argv[1] == "tracked": tracked(); print(f"{sum(tw.done)}/{len(tw.done)} passed"); sys.exit(not all(tw.done))
-    left = [n for n in ("bash", "sh", "claude") if shutil.which(n)]; ok("neither bash nor Claude Code is on this machine", not left, left)
+    left = [w for w in map(shutil.which, ("bash", "sh", "claude")) if w]; ok("neither bash nor Claude Code is on this machine", not left, left)
     with ThreadPoolExecutor(2) as pool: list(pool.map(hooks, sys.argv[2:] or SHELLS))
     for k, v in tw.COUNT.items(): print(k, v)
     print(f"{sum(tw.done)}/{len(tw.done)} passed"); sys.exit(not all(tw.done))

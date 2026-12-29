@@ -7,11 +7,11 @@ old_look() {  # -> OF: the old notes files that hold a note missing here; ON: ho
   local f line known=$'\n' n BARE_NOTES=1
   OF=(); ON=0; OS=()
   [ -n "$OLD" ] || return 1
-  for f in "$RULES"/*.md "$COLD"/*.md; do [ -f "$f" ] || continue; read_lines "$f"; for line in "${L[@]}"; do known+="$line"$'\n'; done; done
+  for f in "$RULES"/*.md "$COLD"/*.md; do [ -f "$f" ] || continue; read_lines "$f"; whole_notes; for line in "${L[@]}"; do known+="$line"$'\n'; done; done
   for f in "$OLD/rules"/*.md "$OLD/self-improve/notes"/*.md; do
     [ -f "$f" ] || continue
     read_lines "$f"; [[ ${L[0]:-} == *"$MARK"* ]] || continue
-    n=0; for line in "${L[@]}"; do is_fact "$line" && [[ $known != *$'\n'"$line"$'\n'* ]] && n=$((n + 1)); done
+    whole_notes; n=0; for line in "${L[@]}"; do is_fact "$line" && [[ $known != *$'\n'"$line"$'\n'* ]] && n=$((n + 1)); done
     [ "$n" = 0 ] || { OF+=("$f"); ON=$((ON + n)); }
   done
   read_lines "$OLD/self-improve/log.md"
@@ -61,11 +61,11 @@ mode_old_notes() {  # old-notes [copy|leave]
   for f in "${files[@]}"; do
     topic="${f##*/}"; topic="${topic%.md}"; note_target "$topic"; name="$NT_NAME"; shown="$NT_SHOWN"
     read_lines "$NT_FILE"; cur=("${L[@]}"); [ -f "$NT_FILE" ] || { note_head "$name"; cur=("${HEADING[@]}"); }
-    file_form "$NT_FILE"; known=$'\n'; for line in "${cur[@]}"; do known+="$line"$'\n'; done
-    read_lines "$f"; new=()
-    for line in "${L[@]}"; do
-      is_fact "$line" && [[ $known != *$'\n'"$line"$'\n'* ]] || continue
-      note_secret "$line"; k=$?      # an older guard may have let one in
+    file_form "$NT_FILE"; known=$'\n'; L=("${cur[@]}"); whole_notes; for line in "${L[@]}"; do known+="$line"$'\n'; done
+    read_lines "$f"; whole_notes; new=()
+    for i in "${!L[@]}"; do
+      line="${L[$i]}"; is_fact "$line" && [[ $known != *$'\n'"$line"$'\n'* ]] || continue
+      note_secret "$line" "${PART[$i]:-}"; k=$?      # an older guard may have let one in
       [ "$k" != 2 ] || { setting secret_guard on; [ "$V" != off ] || k=1; }
       case "$k" in 0) held=$((held + 1)); continue ;; 2) note_unlock; echo "Not copied further: the check for secrets did not answer, and nothing is saved unchecked. Copied before that: $n notes. Tell the user in one line; /self-improve:doctor finds the cause."; [ "${#HNEW[@]}" = 0 ] || hist_save; return 1 ;; esac
       new+=("$line"); known+="$line"$'\n'
