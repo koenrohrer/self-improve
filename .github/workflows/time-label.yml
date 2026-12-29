@@ -1,0 +1,16 @@
+name: time of the label repair
+on: {push: {branches: ["koen/project-thread-siaqap"]}}
+env: {PYTHONUTF8: "1", ROUNDS: "8"}
+defaults: {run: {shell: bash}}
+jobs:
+  time:
+    strategy: {fail-fast: false, matrix: {os: [windows-2025, macos-15, ubuntu-24.04]}}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
+      - run: git worktree add ../before 27f153a4 && git worktree add ../slow a632d543
+      - run: python3 dev/drafts/label-guard/speed.py ../before/plugin plugin
+      - run: python3 dev/drafts/label-guard/speed.py ../slow/plugin plugin
+      - run: python3 dev/drafts/label-guard/same.py ../slow/plugin plugin 7 100

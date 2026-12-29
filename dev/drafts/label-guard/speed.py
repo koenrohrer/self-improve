@@ -1,5 +1,5 @@
 """python3 speed.py OLD NEW   times Codex's start, an import list and a save with both plugins"""
-import sys,time,statistics,random; A,B=sys.argv[1:3]; sys.argv=['x',A]
+import os,sys,time,statistics,random; A,B=[os.path.abspath(x) for x in sys.argv[1:3]]; sys.argv=['x',A]
 from count import *; import count
 R=random.Random(3); W='deploys gateway staging friday tokens budget alarm region cluster tags release owner queue ticket nightly mirror'.split()
 for n,two in ((20,0),(60,0),(60,1),(200,0)):

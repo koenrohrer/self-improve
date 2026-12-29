@@ -1,8 +1,8 @@
 """python3 same.py SLOW FAST SEED BATCHES   do two versions of guard_each refuse the same texts? 40 made-up ones in each batch"""
-import random,subprocess,sys
+import os,random,subprocess,sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
-A,B2,seed,N=sys.argv[1],sys.argv[2],int(sys.argv[3]),int(sys.argv[4]); sys.argv=['x',A]
+A,B2,seed,N=os.path.abspath(sys.argv[1]),os.path.abspath(sys.argv[2]),int(sys.argv[3]),int(sys.argv[4]); sys.argv=['x',A]
 from count import S,H,BASH
 R=random.Random(seed)
 TP=['gw','vault','request-id','release-notes','deploy','pathlib','passwords']; OP=['','','The login for the build is ','Bearer ','see (x: ','call "','It says: ','Kept in 1Password: ','basic ','For Ana, ','id ','https://a:b@c.de/ ']

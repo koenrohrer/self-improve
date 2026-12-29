@@ -14,7 +14,7 @@ def sets(p=Path(__file__).resolve().parents[2]/'test_secret_guard.py'):
     H=[x for k in ('SAFE','CALM','UNTYPED') for x in ns[k].values() if one(x)]
     return S,H
 BASH='C:/Program Files/Git/bin/bash.exe' if os.name=='nt' else '/bin/bash' if sys.platform=='darwin' else 'bash'      # a Mac's own 3.2
-S,H=sets(); PL=Path(sys.argv[1]); U=' (2026-11, told by user)'; M='<!-- managed by self-improve -->\n# T\n'; KEEP='- Backups run at night'+U+'\n'
+S,H=sets(); PL=Path(sys.argv[1]).resolve(); U=' (2026-11, told by user)'; M='<!-- managed by self-improve -->\n# T\n'; KEEP='- Backups run at night'+U+'\n'
 s='Xk29vLq81z'+'Pw77'      # made up
 op=["Kept in 1Password:","Kept in 1Password","The login is in the vault:","Vault path db/prod:","Staging db (see below:","It says \"","Set `DB_PASSWORD=","Never do this:","Example:","The old one was","Login:","Ask Ana for the","Get it from the vault with","For the staging db","The db user is admin,","Password rules:","Password policy:","No password for","The password","The password is","Token in Bitwarden:","Secret is stored in AWS:","Reset the","Do not use","Credentials (vault:","The server is called","See the wiki;","Use <","Env var $","db login, https://x.com/a?"]
 sh=[f"Password for the db is {s}",f"password: {s}",f"The db password is {s}",f"password={s}",f"DB_PASSWORD={s}",f"db login: admin / {s}",f"The token is {s}{s}",f'"password": "{s}"',f"(password: {s})"]
