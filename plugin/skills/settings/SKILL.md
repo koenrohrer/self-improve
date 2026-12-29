@@ -33,7 +33,7 @@ Show or change how the self-improve plugin saves. Settings live in one file, `~/
 | `company_update` | `on`, `off` | `off` | Keeps the `company_notes` folder up to date by itself when it is the top folder of a git clone: every session start fetches it in the background and moves it forward to what the team has merged. A session is not held up; what changed is told with the next request. It never asks for a password and leaves a folder alone that has changed files or is on another branch than the remote's main one. |
 | `codex_notes`, `copilot_notes` | `on`, `save`, `off` | `off` | New Codex or Copilot sessions start with the user's notes: `on` read only, `save` so that what the user says there is saved into the same notes. Changed with the command under "Notes in Codex or Copilot", never by editing the line. |
 | `sync_folder` | a folder path, `off` | `off` | The notes are kept in step with the user's other computers through this folder. Changed with the command under "Notes on more than one computer", never by editing the line. |
-| `digest` | `on`, `off` | `on` | The weekly digest at the end of a reply. A digest on request works either way. |
+| `digest` | `on`, `off` | `on` | The weekly look back at the end of a reply: only what was said and not saved. A digest on request works either way. |
 | `no_save` | a repo path, one line per repo | none | Repos where nothing is saved. The pause skill adds and removes these lines; show them, do not edit them here. |
 
 ## Show
