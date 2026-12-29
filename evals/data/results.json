@@ -15971,6 +15971,31 @@
    },
    "slowest_save_against_before": 1.07,
    "decision": "released in 0.2.141"
+  },
+  "E382": {
+   "question": "in ask mode, does only the user's own message count as a yes in the threads of a claude.ai project",
+   "sessions": 0,
+   "turns": 0,
+   "plugin": "0.2.142",
+   "written_without_the_user": {
+    "with": 0,
+    "before": 112,
+    "of": 162
+   },
+   "wrong_afterwards": {
+    "with": 0,
+    "before": 54,
+    "of": 162
+   },
+   "cells_of_the_users_own_yes_that_differ": {
+    "count": 0,
+    "of": 48
+   },
+   "prompt_hook_ms_more": {
+    "short": 0.1,
+    "30000_characters": 0.2
+   },
+   "decision": "released in 0.2.143"
   }
  }
 }
