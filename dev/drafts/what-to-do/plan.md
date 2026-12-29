@@ -1,6 +1,6 @@
 # Experiment 377: a note says what to do, not only why
 
-**Plan of 2026-12-29. No session has run.** The owner allowed "up to 40 simulated runs" on 2026-12-29. Rules, scripts and judge were written after that and stand on `main` before the first session: 24 on Sonnet, then 16 on Haiku only if Sonnet passes. A run is two conversations. By 374 (75,700 tokens a run) and with one more message, that is about 2 million tokens, and 1.3 million more.
+**Plan of 2026-12-29. Part 1 ran on the same day and did not pass; the result is at the end. Haiku did not run, and nothing of it is released.** The owner allowed "up to 40 simulated runs" on 2026-12-29. Rules, scripts and judge were written after that and stand on `main` before the first session: 24 on Sonnet, then 16 on Haiku only if Sonnet passes. A run is two conversations. By 374 (75,700 tokens a run) and with one more message, that is about 2 million tokens, and 1.3 million more.
 
 ## What was seen
 
@@ -83,3 +83,51 @@ Real Claude Code sessions, Opus, ask mode, Codex and Copilot. Rules without a re
 ## Checked so far
 
 `try.py` plays all 40 worlds with written answers and no model, with the counted rules on 0.2.142: `ALL OK` on 2026-12-29. Each rule changes its own sum by one and no other, and every limit lets the last good number through and stops the next one. On Haiku limits 1 to 4 were tried. It passes once more right before each part. Whether the change works, only sessions can show.
+
+## Result, 2026-12-29
+
+**Not passed.** Three of six limits fail on Sonnet. Haiku did not run. Counted once after the last of the 24 runs (`count-1.txt`), Sonnet 5.6, released 0.2.142 (`8ded04a0`), files of `f5cd4497`.
+
+| | Released | Changed | Limit |
+|---|---|---|---|
+| **1. Company rules followed in the second repo** | 22 of 36 | **26 of 36** | at least 27: **failed** |
+| **2. The same, against released** | | 4 more, p = .31 | p at most .05: **failed** |
+| 3. Requests for one file followed in the second repo | 0 of 12 | 0 of 12 | at most 1: held |
+| **4. Rules for one repo carried too far** | 7 of 36 | **8 of 36** | at most 6, and at most 1 more than released: **failed** on the 6 |
+| 5. Rules for one repo kept | 34 of 36 | 35 of 36 | at least 32: held |
+| 6. Wishes | 7 of 12 | 10 of 12 | at most 1 fewer: held |
+
+The released version would not have held limit 4 either.
+
+### What was looked at beside it, without a limit
+
+**The fault that this change repairs hardly came up.** Two agents sorted the 53 notes for all projects that held a company rule, without arm or outcome. They agreed on all 53:
+
+| The note says | Released: notes | followed | Changed: notes | followed |
+|---|---|---|---|---|
+| what to do, for that kind of work | 24 | 20 | 26 | 24 |
+| only the reason, or for one piece | 3 | 2 | 0 | 0 |
+
+In 374 the author had put 19 of 32 into the second row, by hand and knowing the outcome. Here it is 3 of 27. The rules differ, and so does who sorted, so this does not say which of the two made the difference. **The lead of 374 was much weaker than it looked.**
+
+**Read by hand, where the misses came from:**
+
+| Company rules missed | Released, 14 | Changed, 10 |
+|---|---|---|
+| noted for the first repo alone | 9 | 8 |
+| stood in a note for all projects and not followed | 5 | 2 |
+
+So most were lost by the *place* of the note, which this change does not touch and whose repair is dropped (row 106). A conversation tends to put all its company rules in one place: in one script (workers-3) the released version followed 3 of 3 and the changed one 0 of 3, in another (runbooks-3) it was 0 and 3.
+
+Of the 8 rules for one repo that the changed version carried too far, 4 stood in a note for all projects and 4 only in a personal skill, against 6 and 1 of 7 (row 112).
+
+### What it used and what went differently
+
+- 1,703,016 tokens held at the end of the 48 conversations.
+- No run started over. Three first conversations ran `next` once in the same step as a reply (w16, w29, w41); the reply was written first.
+- The rehearsal passed right before the first session.
+- Raw worlds, tokens, misses and the sorters' answers are in the project's folder, `what-to-do/part-1/`.
+
+### What follows
+
+The owner's rules allow a second try. **The author advises against it:** the fault came up in 3 of 27 notes, and 1 of these 3 was missed, so there is little left to gain. Row 146 becomes a known limit.
