@@ -215,7 +215,7 @@ def answers(shell, base, tmp):
     p = tmp / ("plugin-" + shell.replace(".", "")); shutil.copytree(PLUGIN, p); e = {**env_for(tmp, p), "HOME": str(tmp)}; w = [str(base).replace("\\", "/")]
     if shell == "bash":
         d = p / "hooks/drive.sh"; d.write_bytes((p / "hooks/si.sh").read_bytes().split(b'\ncase "${1:-}" in\n')[0] + b"""
-load own note || exit 9
+load own note whole || exit 9
 for d in "$BASE"/*; do
   [ $((10#${d##*/} % 4)) = "$TURN" ] || continue
   H="$d"; D="$d/.claude"; SI="$D/self-improve"; RULES="$D/rules"; COLD="$SI/notes"; SETTINGS="$SI/settings.md"; HIST="$SI/history.md"
@@ -525,6 +525,16 @@ def alone():
             now_ = full(); ok(P + f"the {n} in use for a moment: the save waits and is whole", out.startswith(f"Saved: {text}") and not err and all(text.encode() in x and b"the first one" in x for x in now_.values()), (out, err, now_))
             was_ = full(); rc, out, err = used(f, 0, f"held {n} to the end"); now_ = full(); there = f"held {n} to the end".encode() in now_["note"]
             ok(P + f"the {n} in use all the time: the answer says what was written", (out.startswith("Nothing changed: ") and now_ == was_ if n != "log" else out.startswith("The notes were changed, but the save did not finish") and there) and not (SI_ / "note.lock").exists() and not list(SI_.glob("write.tmp*")), (out, err, there, now_ == was_))
+        # a write that is ended leaves the old file or the new one (experiment 376): Write-Note alone, all the time. A move that replaces hides the file for less than 1 look in 100, Replace for 1 in 4
+        loop_ = plug / "hooks/win/loop.ps1"; f_ = t / "ended.md"; src_ = (plug / "hooks/win/si.ps1").read_text(encoding="utf-8").split("\ntry {\n  if ($cmd"); loop_.write_text(src_[0] + f"\nfor ($i = 0; ; $i++) {{ Write-Note {q(f_.as_posix())} @(\"start $i\", ('x' * 700), \"end $i\") }}\n", encoding="utf-8")
+        f_.write_bytes(b"first\n"); x_ = subprocess.Popen([SHELLS[sh], "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(loop_)], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, env=env, cwd=t); end_ = time.time() + 30; gone_ = looks_ = 0
+        while time.time() < end_ and f_.exists() and f_.stat().st_size == 6: time.sleep(.01)
+        end_ = time.time() + 6
+        while time.time() < end_: gone_ += not f_.exists(); looks_ += 1
+        died = x_.poll(); x_.kill(); x_.wait(); time.sleep(.1); y_ = f_.read_bytes() if f_.exists() else b"missing"
+        loop_.unlink(); ok(P + "a notes file is there while it is written, but for a blink, and whole when the writing is ended", died is None and gone_ * 20 < looks_ and looks_ > 500 and re.fullmatch(rb"start (\d+)\nx{700}\nend \1\n", y_), (died, gone_, looks_, y_[:60]))
+        own_ = C / "rules/used.md"; subprocess.run(["icacls", str(own_), "/inheritance:r", "/grant:r", f"{os.environ['USERNAME']}:(F)"], check=True, capture_output=True); acl_ = lambda: sorted(re.findall(rb"\S+:\([^\r\n]*", subprocess.run(["icacls", str(own_)], capture_output=True).stdout.replace(str(own_)[2:].encode("mbcs"), b""))); was_ = acl_(); rc, out, err = note("note", "used", facts="rights stay")
+        ok(P + "a file with rights of its own keeps them", out.startswith("Saved: rights stay") and acl_() == was_ and was_ and not any(b"(I)" in x for x in was_), (out, err, was_, acl_()))
         (SI_ / "settings.md").write_bytes(b"mode: ask\n"); ask_ = f"$h = [IO.File]::Open({q(str(SI_ / 'settings.md'))}, 'Open', 'Read', 'None'); " + f"$s = [IO.File]::ReadAllText({q(str(plug / 'hooks/win/secret-guard.ps1'))}); Invoke-Expression ([regex]::Match([IO.File]::ReadAllText({q(str(plug / 'hooks/win/find-secret.ps1'))}), '(?ms)^function Get-ConfFolders .*?^}}').Value); Invoke-Expression ([regex]::Match($s, '(?ms)^function Test-Ask .*?^}}').Value); Test-Ask; $h.Close(); Test-Ask"
         rc, out, err = tool(sh, ask_, env, proj); (SI_ / "settings.md").write_bytes(b"mode: auto\n"); ok(P + "settings in use count as ask mode", out.split() == ["True", "True"] and not err, (out, err))
         # the lock is given back and taken by a third session just when its age is looked at: it is no old one
@@ -581,6 +591,8 @@ def alone():
         slow = {}
         for name, want, content in (("250 KB with a key at the end", 2, json.dumps({f"k{i}": f'value "quoted" {i}' for i in range(6000)}) + "\n" + tg.FAKE["github token"]), ("200 KB of plain notes", 0, "- fact line number one (2026-12, told by user)\n" * 4200), ("200 KB of short lines with a password at the end", 2, "- fact line\n" * 17000 + "password: " + V32), ("200 KB of opening brackets", 0, "a { b1 " * 28000), ("100 KB in one line, the password in the middle", 2, "fact word " * 5000 + "password: " + V32 + " " + "fact word " * 5000), ("120 KB about tokens", 0, "- the token for the build is read from the vault at start-up (2026-12, told by user)\n" * 1400)):
             t0 = time.time(); code, rc, out, err = guard(sh, W_(tg.RULES, content), env); slow[name] = round(time.time() - t0, 1); ok(P + f"guard, {name}: wanted {want}, got {code} in {slow[name]} s", code == want and rc == 0 and slow[name] < 9, out[:300] + err)
+        for name, text_ in (("a path with 60,000 slashes", "cd ~\\.claude\\projects" + "\\" * 60000 + f"; '{key}' >> p\\memory\\MEMORY.md"), ("100 KB of words in front", "word /a. " * 11000 + f"; cd ~\\.claude; '{key}' >> rules\\a.md")):      # row 131
+            t0 = time.time(); code, rc, out, err = guard(sh, tg.payload("PowerShell", command=text_), env); slow[name] = round(time.time() - t0, 1); ok(P + f"guard, {name}: wanted 2, got {code} in {slow[name]} s", code == 2 and slow[name] < 9, out[:300] + err)
         t0 = time.time(); code, rc, out, err = guard(sh, W_(tg.RULES, "password: <a1b2> " * 120000), env); slow["a text too long to check"] = round(time.time() - t0, 1); ok(P + "guard, a text that takes too long is refused in time", code == 2 and "too long to be checked" in out and time.time() - t0 < 25, (out[:200], err, slow))
         (C / "self-improve/settings.md").write_bytes(b"- secret_guard: off\r\n"); code, rc, out, err = guard(sh, W_(tg.RULES, key), env); ok(P + "guard, the user's off switch", code == 0 and rc == 0 and not out, out + err); 
         (C / "self-improve/settings.md").write_bytes("secret_guard:\u00a0off\n".encode()); code, rc, out, err = guard(sh, W_(tg.RULES, key), env); ok(P + "guard, an off switch that bash would not take", code == 2, out + err)
@@ -588,6 +600,7 @@ def alone():
         with open(C / "self-improve/settings.md", "wb") as held:
             import msvcrt; held.write(b"secret_guard: off\n" * 9); held.flush(); held.seek(0); msvcrt.locking(held.fileno(), msvcrt.LK_NBLCK, 99); code, rc, out, err = guard(sh, W_(tg.RULES, key), env); ok(P + "guard, settings that cannot be read leave it on", code == 2 and rc == 0, out + err); held.seek(0); msvcrt.locking(held.fileno(), msvcrt.LK_UNLCK, 99)
         (C / "self-improve/settings.md").write_bytes(b"mode: auto\n")
+        for name in ("self-improve-state", "self-improve-index", "Self Improve Index"): rc, out, err = si(sh, plug, env, proj, "note", name, facts="a fact of no topic"); ok(P + f"note, the name of a file of the plugin's own: {name}", out.startswith("Not saved: name the topic") and not err and not any("a fact of no topic" in f.read_text(encoding="utf-8", errors="replace") for f in C.rglob("*.md")), out + err)      # row 130
         for text, want in ((tg.TYPED["password, a typed \\n"], False), (tg.UNTYPED["a path in the home folder"].lstrip("- "), True)): rc, out, err = si(sh, plug, env, proj, "note", "typed", facts=text); ok(P + f"note, a typed backslash and n: wanted saved {want}", out.startswith("Saved") == want and ("looks like it contains" in out) != want and not err, out + err)
         (C / "rules/typed.md").unlink(missing_ok=True)
         rc, out, err = tool(sh, "& " + q(str(plug / "hooks/win/secret-guard.ps1")) + " --self-test", env); ok(P + "guard, its self-test", re.fullmatch(r"secret guard self-test: ok \(1\d cases\)", out.strip()), out + err)

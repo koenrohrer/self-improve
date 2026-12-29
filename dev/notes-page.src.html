@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>What Claude has learned</title>
+<title>What Your Agent has learned</title>
 <style>
   /*! Fonts are embedded so the page never touches the network. Strand is this project's own, drawn like the rope
      (dev/strand_font.py); IBM Plex Mono is under the SIL Open Font License. */
@@ -52,7 +52,7 @@
   .stale { background: var(--you); color: var(--onyou); padding-top: 10px; padding-bottom: 10px; font-weight: 500; overflow-wrap: anywhere; }
 
   .head { container-type: inline-size; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 400px); gap: 14px 64px; align-items: start; padding-top: 6px; padding-bottom: 20px; }
-  .title { grid-column: 1 / -1; font: 400 calc((100vw - 2 * var(--side)) / 12.1)/1 "Strand Title", var(--mono); font-size: 8.46cqw; white-space: nowrap; color: var(--ink); }
+  .title { grid-column: 1 / -1; font: 400 calc((100vw - 2 * var(--side)) / 14.3)/1 "Strand Title", var(--mono); font-size: 7.15cqw; white-space: nowrap; color: var(--ink); }
   .lede { max-width: 66ch; font-size: 15px; color: var(--mute); overflow-wrap: anywhere; text-wrap: pretty; }
   .lede b { display: block; font-weight: 500; font-size: 19px; line-height: 1.4; letter-spacing: -.01em; color: var(--text); margin-bottom: 6px; }
   .stat { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 2px 20px; margin-top: 3px; font-size: 13px; line-height: 1.6; }
@@ -149,7 +149,7 @@
   .run-down { position: absolute; left: 0; top: 0; width: var(--g); height: 100%; overflow: visible; }
   .crowd .run-down { -webkit-mask: linear-gradient(#000, rgba(0, 0, 0, .42) 90px); mask: linear-gradient(#000, rgba(0, 0, 0, .42) 90px); }
   .row { position: relative; }
-  .row-sum { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 62px 72px 14px; gap: 0 20px; align-items: baseline; padding: 8px 0 8px calc(var(--g) + 40px); cursor: pointer; list-style: none; }
+  .row-sum { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 78px 72px 14px; gap: 0 20px; align-items: baseline; padding: 8px 0 8px calc(var(--g) + 40px); cursor: pointer; list-style: none; }
   .row-sum::-webkit-details-marker { display: none; }
   .row-sum:focus-visible { outline-offset: -1px; }
   .cut { position: absolute; left: calc(var(--x) - var(--s) / 2); width: calc(var(--g) - var(--x) + var(--s)); top: 0; bottom: -1px; background: var(--paper); }
@@ -228,8 +228,7 @@
     .tools { flex-wrap: wrap; gap: 0; }
     .field-wrap { flex: 1 0 60%; margin: 10px 0; }
     .tally { flex: none; } .tally:not(:empty) { padding-left: 12px; }
-    .chips { flex: 1 0 100%; overflow-x: auto; scrollbar-width: none; padding-bottom: 10px; }
-    .chips::-webkit-scrollbar { display: none; }
+    .chips { flex: 1 0 100%; flex-wrap: wrap; padding-bottom: 10px; }
     .rope { overflow-x: auto; overscroll-behavior-x: contain; }
     .chip { flex: none; padding: 0 8px; gap: 6px; font-size: 12px; }
     .chip .wi { width: 14px; }
@@ -256,7 +255,8 @@
     .foot-in { grid-template-columns: minmax(0, 1fr); }
     .foot-in > * { grid-column: auto; }
   }
-  @media (max-width: 360px) { .chip .wi { display: none; } .chips { gap: 4px; } .chip { padding: 0 7px; } }
+  @media (max-width: 400px) { .chip .wi { display: none; } .chips { gap: 4px; } .chip { padding: 0 7px; } }
+  @media (max-width: 350px) { html { scroll-padding-top: 162px; } }
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
     .row[open] > .row-more > :not(.cut), .weave .wire, .weave .run, .weave .w-twist { animation: none; }
@@ -274,7 +274,7 @@
 <noscript><p>This page needs JavaScript to list your notes. The notes themselves are plain text files in the .claude/rules folder of your home folder, and you can read them there.</p></noscript>
 
 <section class="head pad">
-  <h1 class="title">What Claude has learned</h1>
+  <h1 class="title">What Your Agent has learned</h1>
   <p class="lede" id="lede"></p>
   <div class="hidden" id="statblock"><dl class="stat" id="stat"></dl></div>
 </section>
@@ -307,7 +307,7 @@
   </div>
   <div class="f-side">
     <section class="hidden" id="onceblock"><h2>Seen once</h2><ul class="log" id="once"></ul>
-      <p class="help">Ask for one of these again and Claude saves the steps as a skill.</p></section>
+      <p class="help">Ask for one of these again and your agent saves the steps as a skill.</p></section>
     <section class="hidden" id="ownblock"><h2>Claude Code's own memory</h2><ul class="log plain" id="own"></ul>
       <p class="help">Kept by Claude Code for this repo, apart from these notes. Type /memory in a session to see or change it.</p></section>
   </div>
@@ -606,7 +606,7 @@
       var age = Math.floor((Date.now() - new Date(+g[1], +g[2] - 1, +g[3], +(g[4] || 0), +(g[5] || 0)).getTime()) / 86400000);
       if (age >= 7 && age < 36500) {
         var st = $('stale');
-        st.textContent = 'This snapshot is ' + age + ' days old. If notes have changed since, ask Claude for "my notes page" to rebuild it.';
+        st.textContent = 'This snapshot is ' + age + ' days old. If notes have changed since, ask your agent for "my notes page" to rebuild it.';
         st.classList.remove('hidden');
       }
     }
@@ -616,7 +616,7 @@
   function say(a, b) { lede.appendChild(el('b', null, a)); lede.appendChild(document.createTextNode(' ' + b)); }
   if (!groups.length && !skills.length) {
     document.querySelector('.tools').classList.add('hidden');      /* nothing to find */
-    say('Nothing saved yet.', 'Tell Claude how your company uses a tool, or ask it to learn this repo, and the notes appear here.');
+    say('Nothing saved yet.', 'Tell your agent how your company uses a tool, or ask it to learn this repo, and the notes appear here.');
   } else if (!groups.length) {
     say('No notes yet and ' + skillCount + '.', 'Open a skill to see where it is saved and what the plugin did to it.');
   } else {
@@ -797,7 +797,7 @@
     tip.appendChild(el('small', null, (groups[+t.id.slice(1).split('-')[0]].name) + ', ' + WHO[t.f.kind].toLowerCase()));
     D.box.appendChild(tip);
   }
-  var WHO = { you: 'You', claude: 'Claude', none: 'No source' };
+  var WHO = { you: 'You', claude: 'Your Agent', none: 'No source' };
   function fill(n) { return pad(n) + '/' + pad(cap) + (n > cap ? ' over' : (n === cap ? ' full' : '')); }
 
   /* Nothing saved yet: the three ways a note gets here, and one thing to copy. Older data has no skills key,
@@ -805,7 +805,7 @@
   if (!total) {
     var ww = el('section', 'file'); ww.id = 'wstart';
     [['you', 'You tell it', 'A rule you state once becomes one line in a notes file. The next session has it.'],
-     ['claude', 'It works it out', 'A command fails and Claude finds why. The cause is saved with a command that proves it.'],
+     ['claude', 'It works it out', 'A command fails and your agent finds why. The cause is saved with a command that proves it.'],
      ['coil', 'You ask twice', 'The same routine in two sessions becomes a skill, with your corrections in it.']].forEach(function (k) {
       if (k[0] === 'coil' && !hasSkills) return;
       var w = el('div', 'way'), gsp = el('span', 'way-g');
@@ -934,9 +934,9 @@
       d.appendChild(s);
       var more = el('div', 'row-more'); more.appendChild(el('i', 'cut'));
       var p = el('p', 'proof');
-      if (f.kind === 'claude' && f.check) { p.appendChild(document.createTextNode('Claude found this' + (f.month ? ' in ' + month(f.month) : '') + ' and proved it with')); p.appendChild(el('span', 'proof-cmd', '$ ' + f.check)); }
-      else if (f.kind === 'claude') p.textContent = 'Claude found this, but no proof command was recorded.';
-      else if (f.kind === 'you') p.textContent = 'You told Claude this' + (f.month ? ' in ' + month(f.month) : '') + '.';
+      if (f.kind === 'claude' && f.check) { p.appendChild(document.createTextNode('Your agent found this' + (f.month ? ' in ' + month(f.month) : '') + ' and proved it with')); p.appendChild(el('span', 'proof-cmd', '$ ' + f.check)); }
+      else if (f.kind === 'claude') p.textContent = 'Your agent found this, but no proof command was recorded.';
+      else if (f.kind === 'you') p.textContent = 'You said this' + (f.month ? ' in ' + month(f.month) : '') + '.';
       else p.textContent = 'No source recorded. Someone typed this line by hand.';
       more.appendChild(p);
       var acts = el('div', 'acts'), copyNote = button('link', 'Copy note', function () { copy(f.text, 'Note copied'); });
@@ -963,7 +963,7 @@
     smeta.appendChild(el('span', 'sub', plural(skills.length, 'personal skill') + (made ? ', ' + made + ' created by the plugin' : '') + (mended ? ', ' + mended + ' fixed by it' : '')));
     if (skills.length) smeta.appendChild(el('span', 'sub file-path', (/^(.*[^\\\/])[\\\/]+[^\\\/]+[\\\/]+[^\\\/]+$/.exec(skills[0].path) || [])[1] || 'Your own skills'));
     sh.appendChild(smeta); sw.appendChild(sh);
-    if (!skills.length) sh.appendChild(el('p', 'none', 'No personal skills yet. Ask for the same workflow twice and Claude saves it as a skill; it then appears here.'));
+    if (!skills.length) sh.appendChild(el('p', 'none', 'No personal skills yet. Ask for the same workflow twice and your agent saves it as a skill.'));
     skills.forEach(function (s, si) {
       var label = s.mark === 'created' ? 'Created by plugin' : (s.mark === 'fixed' ? 'Fixed by plugin' : '');
       var d = el('details', 'row row-sk'); d.id = 'sk' + si;
@@ -1025,7 +1025,7 @@
   /* Status: what the home screen says, for someone who only has the page open. */
   var stat = $('stat'), today0 = new Date(); today0.setHours(0, 0, 0, 0);
   function statRow(k, v, cls) { stat.appendChild(el('dt', null, k)); stat.appendChild(el('dd', cls || null, v)); }
-  if (data.mode) statRow('Mode', data.mode === 'ask' ? 'ask: Claude proposes, you confirm' : 'auto: Claude saves and tells you');
+  if (data.mode) statRow('Mode', data.mode === 'ask' ? 'ask: your agent proposes, you confirm' : 'auto: your agent saves and tells you');
   var cd = day(data.cleanupDue), dd = day(data.digestDue);
   if (cd) statRow('Next check', cd.time <= today0.getTime() ? 'due: say "clean up my notes"' : cd.text, cd.time <= today0.getTime() ? 'due' : null);
   if (data.digest === 'off') statRow('Digest', 'off');
@@ -1138,7 +1138,7 @@
     mark(terms);
   }
   if (total) {
-    [['all', 'All', total, ''], ['you', 'You', by.you, 'you'], ['claude', 'Claude', by.claude, 'claude'], ['none', 'No source', by.none, 'none']].forEach(function (k) {
+    [['all', 'All', total, ''], ['you', 'You', by.you, 'you'], ['claude', WHO.claude, by.claude, 'claude'], ['none', 'No source', by.none, 'none']].forEach(function (k) {
       if (!k[2] && k[0] !== 'all') return;
       var c = button('chip', '', function () { source = k[0]; paintChips(); apply(); });
       if (k[3]) c.appendChild(sample(k[3]));

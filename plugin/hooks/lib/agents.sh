@@ -107,33 +107,40 @@ mode_agent_start() {  # agent-start APP: the hook. Anything unexpected: no notes
   load_settings; setting "$AG_KEY" off; local how="$V"; case "$how" in on|save) ;; *) return 0 ;; esac
   jfield source
   [ -n "$V" ] && [[ $APP_STARTS == *" $V "* ]] || return 0
-  # Notes leave for another company: never unchecked. A guard that does not refuse this made-up token is not working, and then nothing is sent.
-  agent_guard '"The token is gh''p_a1B2c3D4e5F6g7H8i9J0k1L2m3N4o5P6q7R8"' && [[ $OUT == *'"deny"'* ]] || return 0
-  local f name line files=() told=() found=() all="" out="" size=0 left=0 LC_ALL=C
+  local lang="${LC_ALL-}"; local f i name line files=() told=() found=() out="" size=0 left=0 LC_ALL=C
   for f in "$RULES/working-style.md" "$RULES/conventions.md" "$RULES"/*.md; do
     name="${f##*/}"; name="${name%.md}"
     case "$name" in about-me*) continue ;; working-style|conventions) [ "${#files[@]}" -lt 2 ] || continue ;; esac      # these two come first, once
     files+=("$name")
     read_lines "$f"
     [[ ${L[0]:-} == "<!-- $MARK"* ]] || continue
-    for line in "${L[@]}"; do
-      is_fact "$line" || continue
-      if [[ $line == *", told by user"* ]]; then told+=("- [$name] ${line#- }"); else found+=("- [$name] ${line#- }"); fi
+    whole_notes
+    for i in "${!L[@]}"; do
+      line="${L[$i]}"; is_fact "$line" || continue
+      if [[ $line == *", told by user"* ]]; then told+=("$name"$'\n'"${line#- }"$'\n'"${PART[$i]:-}"); else found+=("$name"$'\n'"${line#- }"$'\n'"${PART[$i]:-}"); fi
     done
   done
   [ "$how" = save ] || [ $(( ${#told[@]} + ${#found[@]} )) -gt 0 ] || return 0
-  local lines=() check=0 IFS=$' \t\n'
-  for line in "${told[@]}" "${found[@]}"; do      # line by line: macOS's bash 3.2 takes a minute to escape all of them as one text
-    jstr "$line"; J="${J#\"}"; lines+=("${J%\"}"); all+="${all:+\\n}${J%\"}"
-  done
-  agent_clean "\"$all\"" || check=1
+  # Notes leave for another company: never unchecked, and each alone, since in one text a line can hide what the next one holds. As it goes out, and without
+  # its topic: behind "[vault]" or "[release-notes]" the guard takes a line to be about a vault or a release and lets a password in it through. A note that goes on: also its lines as they stand in the file, together and each alone
+  # One that finds no room any more isn't sent and isn't checked: with hundreds of notes the check takes a second
   if [ "$how" = save ]; then agent_save_text "$1"; jstr "$AG_TEXT"; out="${J%\"}$TELL"; else jstr "$AG_TEXT$AG_READ"; out="${J%\"}"; fi
   size=${#out}
-  for line in "${lines[@]}"; do
-    if [ $(( size + ${#line} + 2 )) -gt "$AG_MAX" ]; then left=$((left + 1)); continue; fi
-    if [ "$check" = 1 ]; then agent_clean "\"$line\"" || continue; fi
-    out+="\\n$line"; size=$(( size + ${#line} + 2 ))
+  local lines=() ask=() of=() bad=" " n=0 IFS=$' \t\n'
+  for line in "${told[@]}" "${found[@]}"; do
+    name="${line%%$'\n'*}"; line="${line#*$'\n'}"; f="${line%%$'\n'*}"
+    jstr "- [$name] $f"; J="${J#\"}"; J="${J%\"}"      # line by line: macOS's bash 3.2 takes a minute to escape all of them as one text
+    if [ $(( size + ${#J} + 2 )) -gt "$AG_MAX" ]; then left=$((left + 1)); continue; fi
+    lines+=("$J"); size=$(( size + ${#J} + 2 ))
+    ask+=("- [$name] $f" "- $f"); of+=("$n" "$n"); line="${line#*$'\n'}"
+    [ -z "$line" ] || { ask+=("$line"); of+=("$n"); }
+    while [ -n "$line" ]; do ask+=("${line%%$'\n'*}"); of+=("$n"); line="${line#*$'\n'}"; done
+    n=$((n + 1))
   done
+  unset LC_ALL; [ -z "$lang" ] || local -x LC_ALL="$lang"      # the guard runs in the user's own language, as everywhere
+  guard_each "${ask[@]}" || return 0
+  LC_ALL=C; for i in $HIDE; do bad+="${of[$i]} "; done
+  for i in "${!lines[@]}"; do [[ $bad == *" $i "* ]] || out+="\\n${lines[$i]}"; done
   [ "$left" -gt 0 ] && out+="\\n($left more did not fit here; they are in the files in $SHOW/rules.)"
   app_answer "$out\""
 }

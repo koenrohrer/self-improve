@@ -499,7 +499,7 @@ def _():
     s = generic("crlf-bom", path, notes=5, skills=1)
     pg = B.open(path)
     info = pg.evaluate("Array.from(document.querySelectorAll('.row:not(.row-sk)')).map(d => [d.querySelector('.row-src').textContent, d.querySelector('.row-date').textContent])")
-    ok("crlf-bom: source and month are still read", all(a in ("You", "Claude") and b for a, b in info), info)
+    ok("crlf-bom: source and month are still read", all(a in ("You", "Your Agent") and b for a, b in info), info)
     ok("crlf-bom: the skill's description is read", "saved by a Windows editor" in s["text"], "")
     ok("crlf-bom: no stray carriage returns in the text", "\r" not in "".join(s["facts"]), "")
     pg.context.close(); same_counts("crlf-bom", p, s); p.close()
@@ -532,10 +532,10 @@ def _():
 
 
 VARIANTS = [("- Since form (since 2027-08, told by user)", "You", "Aug 2027"), ("- Full date (2027-08-16, told by user)", "You", "Aug 2027"),
-            ("- Upper case source (2027-08, Told By User)", "You", "Aug 2027"), ("- Claude without a check (2027-08, found by Claude)", "Claude", "Aug 2027"),
-            ("- Check with brackets (2027-08, found by Claude, check: `grep -n \"foo(bar)\" src/x.py`)", "Claude", "Aug 2027"),
-            ("- Check without backticks (2027-08, found by Claude, check: ls scripts)", "Claude", "Aug 2027"),
-            ("- Semicolon before check (2027-08, found by Claude; check: `ls`)", "Claude", "Aug 2027"),
+            ("- Upper case source (2027-08, Told By User)", "You", "Aug 2027"), ("- Claude without a check (2027-08, found by Claude)", "Your Agent", "Aug 2027"),
+            ("- Check with brackets (2027-08, found by Claude, check: `grep -n \"foo(bar)\" src/x.py`)", "Your Agent", "Aug 2027"),
+            ("- Check without backticks (2027-08, found by Claude, check: ls scripts)", "Your Agent", "Aug 2027"),
+            ("- Semicolon before check (2027-08, found by Claude; check: `ls`)", "Your Agent", "Aug 2027"),
             ("- Brackets in the text (acme-staging) too (2027-08, told by user)", "You", "Aug 2027"),
             ("- Trailing spaces (2027-08, told by user)   ", "You", "Aug 2027"), ("- Extra remark (2027-08, told by user, replaces the March rule)", "You", "Aug 2027"),
             ("- Month 13 is not a month (2027-13, told by user)", "You", ""), ("- No source at all", "No source", ""),
@@ -638,7 +638,7 @@ def _():
         pg = B.open(path)
         s = pg.evaluate(SNAP)
         ok(f"bad-data {name}: no script errors", not pg.errors, pg.errors[:2])
-        ok(f"bad-data {name}: the page still has its frame and a lede", len(s["lede"]) > 10 and "What Claude has learned" in s["text"], s["lede"])
+        ok(f"bad-data {name}: the page still has its frame and a lede", len(s["lede"]) > 10 and "What Your Agent has learned" in s["text"], s["lede"])
         ok(f"bad-data {name}: no 'undefined' or 'NaN' shown", not re.search(r"\b(undefined|NaN)\b|\[object", s["text"]), re.findall(r".{15}(?:undefined|NaN|\[object).{15}", s["text"])[:2])
         pg.context.close()
     p.close()
@@ -911,9 +911,9 @@ def _():
     p = typical(); path = p.build(); pg = B.open(path)
     vis = "Array.from(document.querySelectorAll('.row')).filter(d => d.offsetParent !== null).length"
     labels = pg.evaluate("Array.from(document.querySelectorAll('.chip')).map(c => c.textContent.trim())")
-    ok("source-chips: one button per source, with counts", labels == ["All 18", "You 11", "Claude 6", "No source 1"], labels)
+    ok("source-chips: one button per source, with counts", labels == ["All 18", "You 11", "Your Agent 6", "No source 1"], labels)
     pg.click(".chip[data-src=claude]"); pg.wait_for_timeout(50)
-    ok("source-chips: 'Claude' shows only what Claude found", pg.evaluate(vis) == 6 and pg.evaluate("Array.from(document.querySelectorAll('.row')).filter(d => d.offsetParent).every(d => d.dataset.kind === 'claude')"), pg.evaluate(vis))
+    ok("source-chips: 'Your Agent' shows only what the agent found", pg.evaluate(vis) == 6 and pg.evaluate("Array.from(document.querySelectorAll('.row')).filter(d => d.offsetParent).every(d => d.dataset.kind === 'claude')"), pg.evaluate(vis))
     ok("source-chips: the pressed button says so to a screen reader", pg.get_attribute(".chip[data-src=claude]", "aria-pressed") == "true" and pg.get_attribute(".chip[data-src=all]", "aria-pressed") == "false", "")
     pg.fill("#q", "header"); pg.wait_for_timeout(50)
     ok("source-chips: text and source narrow together", pg.evaluate(vis) == 2, pg.evaluate(vis))
@@ -937,13 +937,13 @@ def _():
     p = typical(); p.state(cleanup="2027-01-05", digest="2026-12-12", once=['- 2026-12-06 asked: "rotate the staging certs" (repo: certs)', '- 2026-12-07 asked: "set up the legal team on the gateway" (repo: gateway-config)'])
     path = p.build(); s = generic("status", path, notes=18, skills=2, shot=True)
     pg = B.open(path, today=TODAY); st = pg.inner_text("#statblock"); once = pg.inner_text("#onceblock")
-    ok("status: shows the mode in words", "auto: Claude saves and tells you" in st, st)
+    ok("status: shows the mode in words", "auto: your agent saves and tells you" in st, st)
     ok("status: shows when the next notes check is", "05 Jan 2027" in st, st)
     ok("status: shows when the next digest is", "12 Dec 2026" in st, st)
     ok("status: lists the workflows seen once, with their repo", "rotate the staging certs (certs)" in once and "set up the legal team on the gateway (gateway-config)" in once and "06 DEC" in once.upper(), once)
     pg.context.close()
     p.settings(mode="ask", digest="off"); p.state(cleanup="2020-01-01", digest="2020-01-01"); path = p.build(); pg = B.open(path); st = pg.inner_text("#statblock")
-    ok("status: ask mode is described", "ask: Claude proposes, you confirm" in st, st)
+    ok("status: ask mode is described", "ask: your agent proposes, you confirm" in st, st)
     ok("status: a notes check that is due says what to say", 'due: say "clean up my notes"' in st, st)
     ok("status: a digest that is switched off says off", re.search(r"DIGEST\s+off", st, re.I), st)
     ok("status: no 'seen once' block when nothing is waiting", not pg.is_visible("#onceblock"), "")

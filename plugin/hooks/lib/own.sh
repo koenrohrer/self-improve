@@ -13,9 +13,9 @@ own_line() {  # told by the user, and not given to the team since: about such a 
   local shared='\([^()]*, told by user, shared with the team\)[[:space:]]*$'
   is_fact "$1" && [[ $1 == *", told by user"* && ! $1 =~ $shared ]]
 }
-own_shown() {  # own_shown LINE -> FT = its fact for a refusal; one that looks like it holds a secret, or could not be checked, is not repeated
+own_shown() {  # own_shown LINE [PART] -> FT = its fact for a refusal; one that looks like it holds a secret, or could not be checked, is not repeated
   local -x SECRET_GUARD_IGNORE_SETTINGS=1
-  fact_text "$1"; if unproven "$FT"; then FT="(not repeated: it looks like it holds a secret, or could not be checked)"; fi
+  fact_text "$1"; if unproven "$FT" "${2:-}"; then FT="(not repeated: it looks like it holds a secret, or could not be checked)"; fi
 }
 own_plain() { N="$(set -o pipefail; printf '%s' "$1" | LC_ALL=C sed 's/\\[nrt]/ /g' | LC_ALL=C tr 'A-Z' 'a-z' | LC_ALL=C tr -s '[:punct:][:space:]' ' ')" || N=no; N=" $N "; while [[ $N == "  "* ]]; do N="${N# }"; done; while [[ $N == *"  " ]]; do N="${N% }"; done; }      # N = its words, one space around each: a quote may differ in its commas. What cannot be read is a no
 own_sent() { [[ $1 =~ ^$SENT || $1 == *"$SENT_END" ]]; }      # own_sent TEXT: sent by Claude Code or another session, not by the user

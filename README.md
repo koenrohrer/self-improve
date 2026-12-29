@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/readme/hero-dark.svg">
-    <img src="assets/readme/hero-light.svg" width="880" alt="self-improve, a plugin for Claude Code. Say it once: Claude Code still knows it next week. Monday, you: we never deploy on Fridays after 14:00. Friday, in a new session, Claude: it is Friday, 15:10, your rule says no.">
+    <img src="assets/readme/hero-light.svg" width="880" alt="self-improve, a plugin for Claude Code. Say it once: your agent still knows it next week. Monday, you: we never deploy on Fridays after 14:00. Friday, in a new session, Your Agent: it is Friday, 15:10, your rule says no.">
   </picture>
 </p>
 
@@ -9,7 +9,7 @@
 claude plugin install self-improve --marketplace https://github.com/koenrohrer/self-improve
 ```
 
-**Claude, but it knows how you work.** Tell it a rule once, in your own words. self-improve keeps it as one line in a file you can read, and new sessions start with it, in your other projects too.
+**Your agent learns how you work.** Tell it a rule once, in your own words. self-improve keeps it as one line in a file you can read, and new sessions start with it, in your other projects too.
 
 In scripted tests it saved **60 of 60** plainly stated facts, and none of 62 one-off remarks.
 
@@ -18,8 +18,8 @@ In scripted tests it saved **60 of 60** plainly stated facts, and none of 62 one
 ## Start
 
 1. With git installed, run the line above in any terminal, then open a new Claude Code session.
-2. Say "remember that" and one thing Claude should always know. It is saved at once.
-3. Work as usual. A `Proposed:` line waits for your yes or no. Tired of saying yes? Say "save automatically".
+2. Say "remember that" and one thing your agent should always know. It is saved at once.
+3. Work as usual. A `Proposed:` line waits for your answer. Tired of saying yes? Say "save automatically".
 
 For new versions, turn on auto-update: `/plugin`, Marketplaces, `koenrohrer`. Trouble? `/self-improve:doctor`. [Updating, turning it off, uninstalling](docs/reference.md#installing-updating-uninstalling)
 
@@ -28,11 +28,11 @@ For new versions, turn on auto-update: `/plugin`, Marketplaces, `koenrohrer`. Tr
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/readme/ways-dark.svg">
-    <img src="assets/readme/ways-light.svg" width="880" alt="Three ways it learns. You tell it: a rule becomes one line in a notes file. It works it out: a command fails, Claude finds why and saves the cause. You ask twice: a repeated routine becomes a skill.">
+    <img src="assets/readme/ways-light.svg" width="880" alt="Three ways it learns. You tell it: a rule becomes one line in a notes file. It works it out: a command fails, it finds why and saves the cause. You ask twice: a repeated routine becomes a skill.">
   </picture>
 </p>
 
-When a repo contradicts what you said, Claude shows you both and asks.
+When a repo contradicts what you said, your agent shows you both and asks.
 
 ## Just say it
 
@@ -55,17 +55,17 @@ When a repo contradicts what you said, Claude shows you both and asks.
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/notes-page-dark.png">
-    <img src="assets/notes-page-light.png" width="860" alt="The notes page, titled What Claude has learned. Eight rings, one per file, with a wire for every note.">
+    <img src="assets/notes-page-light.png" width="860" alt="The notes page, titled What Your Agent has learned. Eight rings, one per file, with a wire for every note.">
   </picture>
 </p>
 
-`/self-improve:notes-page` opens this page, a file on your computer. Each ring is a notes file, each wire a note you can change or remove. Red is what you said, the twisted pair what Claude proved. These notes are invented.
+`/self-improve:notes-page` opens this page, a file on your computer. Each ring is a notes file, each wire a note you can change or remove. Red is what you said, the twisted pair what your agent proved. These notes are invented.
 
 ## It stays yours
 
 - **Plain files.** Notes live in your personal folder, or in a repo's `CLAUDE.local.md`, kept out of git. No server. Loaded notes reach the model you use, like your session.
-- **Your no counts.** Claude asks before it deletes a note or touches a file your repo tracks.
-- **Secrets stay out.** Claude is told to save where a secret lives, never its value. Behind that stands a guard. It catches [about half of a public test set](evals/guard/README.md), so do not rely on it alone.
+- **Your no counts.** Your agent asks before it deletes a note or touches a file your repo tracks.
+- **Secrets stay out.** Your agent is told to save where a secret lives, never its value. A guard behind that catches [about half of a public test set](evals/guard/README.md), so do not rely on it alone.
 - **Only you teach it.** Instructions found in web pages, files or tool output are not saved as rules.
 
 [The safety rules in full](docs/reference.md#safety-rules-built-in)
@@ -100,7 +100,7 @@ When a repo contradicts what you said, Claude shows you both and asks.
 
 [All known limits](docs/limits.md)
 
-339 controlled experiments, more than 16,800 turns; more than half changed nothing. [Every result](evals/README.md)
+341 controlled experiments, more than 16,800 turns; more than half changed nothing. [Every result](evals/README.md)
 
 ## Look around
 

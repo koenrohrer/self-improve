@@ -1189,6 +1189,7 @@ ok("parts: every function is in one of them only", len(body) == sum(len(re.finda
 def uses(t): return {f for f in body if re.search(r"(^|[;&|({!]|\bthen|\bdo|\belse|\bif|\bwhile|\buntil)[ \t]*" + f + r"(?=[\s;)&|]|$)", t, re.M)}
 listed = {c: set(m[2].split()) for m in re.finditer(r"^  (\S+)\)\s+load (.*?) ;;", src["si"], re.M) for c in m[1].split("|")}; starts = {m[1]: m[2] for m in re.finditer(r"^  (\S+)\)\s+(?:shift; )?(mode_\w+|self_test|speed_test)\b", src["si"], re.M)}
 ALWAYS = {"si", "config-dir"}; ok("parts: si.sh reads config-dir itself, whenever CLAUDE_CONFIG_DIR is set", re.search(r'^\[ -z "\$\{CLAUDE_CONFIG_DIR:-\}" \] \|\| \. "\$LIB/config-dir\.sh"$', src["si"], re.M))
+ok("parts: whoever loads the notes loads what a whole note is, own-edit too, which is not looked at below", all("whole" in m for m in re.findall(r"\bload ([^;&\n]*\bnote\b[^;&\n]*)", bare["si"])) and "note" in listed["own-edit"])
 for c, f in starts.items():
     seen_, todo = set(), [f]
     while todo:
@@ -1373,6 +1374,45 @@ ok("own words: removing the last note leaves them, and the reply does not say th
 note(kw, "portkey", "Two"); rc, out, err = kw.run("undo"); ok("own words: undo of the only note leaves them too", "typed by hand" in (kw.read("rules/portkey.md") or "") and "Two" not in kw.read("rules/portkey.md"), out)
 kw.write("self-improve/notes/portkey.md", "<!-- managed by self-improve -->\n# Portkey\n- Three (2026-12, told by user)\n- typed there\n"); note(kw, "other", "Four"); got = kw.read("rules/portkey.md") or ""
 ok("own words: a topic in both folders becomes one file with all of them", all(got.count(x) == 1 for x in ("Three", "typed there", "typed by hand", "A paragraph of mine")) and kw.read("self-improve/notes/portkey.md") is None, got)
+# a note that goes on in indented lines, in the places that are not the notes page (experiment 373)
+def goes_on(there, loaded=None, topic="gw"):
+    b = Box(); hd = "<!-- managed by self-improve -->\n# Gw\n"; b.write("self-improve/settings.md", "mode: auto\ncodex_notes: on\n"); b.write(f"rules/{topic}.md", hd + there); loaded is None or b.write(f"self-improve/notes/{topic}.md", hd + loaded)
+    return b, lambda: (b.read(f"rules/{topic}.md") or "").removeprefix(hd)
+SRC = " (2026-11, told by user)\n"; GW, FRI, NIGHT = "- Deploys go through the gateway" + SRC, "  except on Fridays\n", "- Backups run at night" + SRC
+b, got = goes_on(GW + FRI, NIGHT + FRI); note(b, "other", "x"); ok("goes on: joining two folders, two notes that end in the same words both keep them", got() == GW + FRI + NIGHT + FRI, got())
+b, got = goes_on(GW + NIGHT, GW + FRI); note(b, "other", "x"); ok("goes on: joining two folders, a second line stays behind its own note", got() == GW + NIGHT + GW + FRI, got())
+b, got = goes_on(GW + FRI + "- mine\n  - a\n", "- mine\n  - a\n" + GW + FRI + "- yours\n  - a\n\n  far off\n"); note(b, "other", "x"); ok("goes on: joining two folders, what both have stays once, and the user's own lists stay whole", got() == GW + FRI + "- mine\n  - a\n- yours\n  - a\n\n  far off\n", got())
+b, got = goes_on(NIGHT); note(b, "gw", "Deploys go through the gateway"); was = got() + FRI; b.write("rules/gw.md", b.read("rules/gw.md") + FRI); rc, out, err = b.run("undo")
+ok("goes on: undo of a save leaves a note alone that goes on since, and says so", out.startswith("Not undone:") and got() == was, out + got())
+b, got = goes_on(NIGHT + GW); note(b, "gw", "", "--remove", "gateway"); b.write("rules/gw.md", b.read("rules/gw.md") + FRI); rc, out, err = b.run("undo"); ok("goes on: a note that comes back does not come between another and its second line", got() == NIGHT + FRI + GW, out + got())
+b, got = goes_on(GW + FRI + NIGHT); rc, out, err = note(b, "gw", "Deploys go through the gateway"); ok("goes on: saving its first line alone shows all of it, says that it goes on and changes nothing", "gateway except on Fridays ->" in out and "goes on after the words you gave" in out and got() == GW + FRI + NIGHT, out)
+rc, out, err = note(b, "gw", "Backups run at night"); ok("goes on: nothing is said of it for a note of one line", out.startswith("Already saved") and "goes on" not in out, out)
+rc, out, err = note(b, "gw", "Deploys go through the gateway", "--replace", "at night"); ok("goes on: a change into its first line alone shows all of the one that stays", "this one stays: Deploys go through the gateway except on Fridays)" in out and got() == GW + FRI, out)
+b, got = goes_on(GW + FRI + NIGHT); rc, out, err = b.run("agent-start", "codex", stdin=json.dumps({"source": "startup"})); ok("goes on: another app gets all of it", "Deploys go through the gateway except on Fridays (2026-11" in out and "Backups run at night (2026-11" in out and err == "", out + err)
+for what, second in (("alone", "  ghp_" + "a1B2c3D4e5F6g7H8i9J0k1L2m3N4o5P6q7R8"), ("named in the first", "  8f14e45fceea167a5a36" + "dedd4bea2543")):      # both made up
+    first = "- The gateway password for staging is" + SRC if "first" in what else GW; b, got = goes_on(first + second + "\n" + NIGHT); rc, out, err = b.run("agent-start", "codex", stdin=json.dumps({"source": "startup"}))
+    ok(f"goes on: a secret in the second line, {what}, does not reach another app, and the other notes do", second.strip() not in out and "Backups run at night (2026-11" in out and got() == first + second + "\n" + NIGHT, out + err)
+# a word in front of a note must not hide a secret in it from the check: a topic such as vault, the first line of a note that goes on, another note (0.2.141)
+PW = "8f14e45fceea167a5a36" + "dedd4bea2543"; LOGIN = f"The login for the build is password: {PW}"      # made up
+def sent(b): return b.run("agent-start", "codex", stdin=json.dumps({"source": "startup"}))[1]
+for topic in ("vault", "request-id", "release-notes", "gw"):
+    b, got = goes_on(f"- {LOGIN}" + SRC + NIGHT, topic=topic); o = sent(b); ok(f"label: a secret under the topic {topic} does not reach another app, and the other note does", PW not in o and "Backups run at night (2026-11" in o, o)
+    b, got = goes_on(GW + f"  {LOGIN}\n" + NIGHT, topic=topic); o = sent(b); ok(f"label: nor one in the second line of a note, under {topic}", PW not in o and "Backups run at night (2026-11" in o, o)
+b, got = goes_on(f"- The login for the vault{SRC}  password: {PW}\n" + NIGHT); o = sent(b); ok("label: nor behind a first line that is about a vault", PW not in o and "Backups run at night (2026-11" in o, o)
+b, got = goes_on(f"- {LOGIN}" + SRC + NIGHT, topic="vault"); b.write("rules/gw.md", "<!-- managed by self-improve -->\n# Gw\n" + f"- {LOGIN}" + SRC); o = sent(b); ok("label: nor when two notes have the same words", PW not in o and "Backups run at night (2026-11" in o, o)
+b, got = goes_on(f"- The login for the vault{SRC}  password: {PW}\n" + NIGHT); was = got(); rc, out, err = note(b, "gw", "The login for the vault"); ok("label: a reply does not repeat a second line with a secret, and says that there is more", PW not in out and "the rest is not repeated" in out and got() == was, out)
+rc, out, err = note(b, "gw", "The login for the vault", "--replace", "at night"); ok("label: nor does the reply to a change", PW not in out and "this one stays: The login for the vault (the rest is not repeated" in out, out)
+rc, out, err = note(b, "gw", "", "--remove", "login for the vault"); ok("label: nor do the reply to a removal, the change log and the history", PW not in out + b.read("self-improve/log.md") + b.read("self-improve/history.md") and "not repeated" in out and got() == "", out)
+b, got = goes_on(f"- The login for the vault{SRC}  password: {PW}\n" + NIGHT); b.write("self-improve/settings.md", "mode: ask\ncodex_notes: save\n"); rc, out, err = b.run("agent-save", "codex", "gw", "--remove", "login for the vault"); ok("label: nor does the answer to another app in ask mode, and nothing is removed there", PW not in out and out.startswith("Proposed:") and PW in got(), out)
+SHORT = "Xk29vLq81z" + "Pw77"; KEPT = f"- Kept in 1Password:{SRC}  Password for the db is {SHORT}\n"      # on one line the check takes it to be about 1Password
+b, got = goes_on(KEPT + NIGHT); o = sent(b); ok("joined: a secret that is refused on its own line does not reach another app", SHORT not in o and "Backups run at night (2026-11" in o, o)
+rc, out, err = note(b, "gw", "Kept in 1Password:"); ok("joined: nor the reply to a save", SHORT not in out and "the rest is not repeated" in out and got() == KEPT + NIGHT, out)
+rc, out, err = note(b, "gw", "", "--remove", "Kept in"); ok("joined: nor the reply to a removal, the change log or the history", SHORT not in out + b.read("self-improve/log.md") + b.read("self-improve/history.md") and "not repeated" in out and got() == NIGHT, out)
+b, got = goes_on(f"- Kept in 1Password:\n  Password for the db is {SHORT}\n" + NIGHT); rc, out, err = note(b, "gw", "Kept in 1Password:"); rc, more, err = note(b, "gw", "", "--remove", "Kept in"); ok("joined: nor either of them for a line without a source", SHORT not in out + more + b.read("self-improve/log.md") + b.read("self-improve/history.md"), out + more)
+b, got = goes_on(NIGHT); note(b, "gw", "Deploys go through the gateway"); mine = got()[len(NIGHT):]; b.write("rules/gw.md", b.read("rules/gw.md").replace(mine, mine + FRI + mine)); rc, out, err = b.run("undo")
+ok("goes on: undo takes the saved line and not one with the same first line that goes on", out.startswith("Undone") and got() == NIGHT + mine + FRI, out + got())
+b, got = goes_on(NIGHT); note(b, "gw", "Deploys go through the gateway"); note(b, "gw", "Deploys go through staging", "--replace", "gateway"); mine = got()[len(NIGHT):]; b.write("rules/gw.md", b.read("rules/gw.md").replace(mine, mine + FRI + mine)); rc, out, err = b.run("undo")
+ok("goes on: nor does undo of a change", out.startswith("Undone") and got().startswith(NIGHT + mine + FRI) and got().count("Deploys go through the gateway") == 1, out + got())
 if not NT:      # a notes file that is a link into the user's own dotfiles
     kw = Box(); real = kw.root / "dotfiles/portkey.md"; real.parent.mkdir(); real.write_text("<!-- managed by self-improve -->\n# Portkey\n- One (2026-12, told by user)\n"); lk = kw.c / "rules/portkey.md"; lk.parent.mkdir(parents=True); lk.symlink_to("../../../dotfiles/portkey.md")
     note(kw, "portkey", "Two"); ok("link: a save goes into the file the link leads to, and the link stays", lk.is_symlink() and "Two" in real.read_text(), real.read_text())
@@ -1518,10 +1558,10 @@ rc, out, err = note(nb, "working-style", "Show the diff before changing a config
 ok("note: working-style gets its plain heading", "# Working style\n" in nb.read("rules/working-style.md"), nb.read("rules/working-style.md"))
 rc, out, err = note(nb, "about-me", "Prefers written material over videos")
 ok("note: about-me gets a heading that says it holds everywhere", rc == 0 and "# About me: what I prefer and avoid, whatever the task or repo\n" in nb.read("rules/about-me.md") and "Saved:" in out, out + nb.read("rules/about-me.md"))
-for bad in ("self-improve-state", "", "..."):
+for bad in ("self-improve-state", "self-improve-index", "Self Improve Index", "", "..."):
     rc, out, err = note(nb, bad, "a fact")
     ok(f"note: '{bad}' is not a topic", out.startswith("Not saved: name the topic"), out)
-ok("note: the state file was not touched by any of that", "a fact" not in (nb.read("rules/self-improve-state.md") or ""), "")
+ok("note: the plugin's own two files and the log were not touched by any of that", not any("a fact" in (nb.read(f) or "") for f in ("rules/self-improve-state.md", "rules/self-improve-index.md", "self-improve/log.md")), "")
 rc, out, err = note(nb, "portkey", "")
 ok("note: no fact, nothing written", out.startswith("Not saved: no fact was given") and nb.read("rules/portkey.md") is None, out)
 rc, out, err = note(nb, "releases", "Releases are cut on Tuesdays\r\n  \r\nHotfixes skip the changelog\r\n")

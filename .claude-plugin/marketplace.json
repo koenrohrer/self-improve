@@ -6,7 +6,7 @@
     {
       "name": "self-improve",
       "source": "./plugin",
-      "description": "Makes Claude Code learn as it works: saves company knowledge into personal notes, fixes and creates skills, and keeps what it saved small and current."
+      "description": "Helps your agent learn how you work: saves company knowledge into personal notes, fixes and creates skills, and keeps what it saved small and current."
     }
   ]
 }
