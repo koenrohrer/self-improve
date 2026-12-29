@@ -1385,6 +1385,15 @@ SRC = " (2026-11, told by user)\n"; GW, FRI, NIGHT = "- Deploys go through the g
 b, got = goes_on(GW + FRI, NIGHT + FRI); note(b, "other", "x"); ok("goes on: joining two folders, two notes that end in the same words both keep them", got() == GW + FRI + NIGHT + FRI, got())
 b, got = goes_on(GW + NIGHT, GW + FRI); note(b, "other", "x"); ok("goes on: joining two folders, a second line stays behind its own note", got() == GW + NIGHT + GW + FRI, got())
 b, got = goes_on(GW + FRI + "- mine\n  - a\n", "- mine\n  - a\n" + GW + FRI + "- yours\n  - a\n\n  far off\n"); note(b, "other", "x"); ok("goes on: joining two folders, what both have stays once, and the user's own lists stay whole", got() == GW + FRI + "- mine\n  - a\n- yours\n  - a\n\n  far off\n", got())
+# the user's own text in one of the two files comes out of the join as it went in (row 141)
+CODE = "```\n# build\nif x; then\n\n    make\n    make ship\nfi\n```\n"; BLOCK = "Run this:\n\n    make\n\n      make ship\n"
+for what_, there_, loaded_, want_ in (
+        ("a block of code", GW + "\n" + CODE + NIGHT, "- mine (2026-12, told by user)\n```\nmake\n```\n", "- mine (2026-12, told by user)\n```\nmake\n```\n" + GW + CODE + NIGHT),
+        ("an indented text with blank lines in it", BLOCK + GW, NIGHT, NIGHT + BLOCK + GW),
+        ("an indented text at the top", "    a\n    b\n" + GW, NIGHT, NIGHT + "\n    a\n    b\n" + GW),
+        ("one that both files have", GW + "\n" + CODE, NIGHT + CODE, NIGHT + CODE + GW),
+        ("single lines, of which both have one", "one\ntwo\n\n" + GW, "one\n" + NIGHT, "one\n" + NIGHT + "two\n" + GW)):
+    b, got = goes_on(loaded_, there_); note(b, "other", "x"); ok(f"joining two folders: {what_} stays as it was", got() == want_, got())
 b, got = goes_on(NIGHT); note(b, "gw", "Deploys go through the gateway"); was = got() + FRI; b.write("rules/gw.md", b.read("rules/gw.md") + FRI); rc, out, err = b.run("undo")
 ok("goes on: undo of a save leaves a note alone that goes on since, and says so", out.startswith("Not undone:") and got() == was, out + got())
 b, got = goes_on(NIGHT + GW); note(b, "gw", "", "--remove", "gateway"); b.write("rules/gw.md", b.read("rules/gw.md") + FRI); rc, out, err = b.run("undo"); ok("goes on: a note that comes back does not come between another and its second line", got() == NIGHT + FRI + GW, out + got())
