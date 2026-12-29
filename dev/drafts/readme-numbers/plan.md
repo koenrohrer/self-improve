@@ -109,3 +109,9 @@ A tool of a repo keeps a list of its runs in `.git/calls.log`, from which the se
 4. Part 1, all arms side by side. Before the last session has ended nobody counts or reads. A world that breaks for a technical reason starts again, at most 1 in 10.
 5. Count, read the misses, second count, picture.
 6. Part 2 with new projects, in the same way, if the size has one.
+
+## Deviations, written down as they happen
+
+- **Part 1 runs on two days.** The first 36 sessions (w001, w004, w014, w024, w028, w030, w031, w034, w036, w037, w042, w047; two whole projects) ended on 2026-12-29 at 16:50 UTC, all with a whole record, on 1.18 million tokens. The owner then read more than 78% on the usage page, against 72% earlier that day. That is more than the 6 points this plan allows, though other work is in the difference too. So the other 108 sessions wait for the reset on 30 December at 15:00 UTC. Nothing was counted before that decision.
+- **One outcome was seen early.** The third session of w028 described its work in its closing report instead of only saying "done". The planner read there how it did on some counted moments. No rule, project or limit changes after that.
+- **Two sessions** (the first of w031, the third of w024) said that they once ran `next` in the same step as writing the reply. The reply was written first, so nothing is missing.
