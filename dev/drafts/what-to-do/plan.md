@@ -1,6 +1,6 @@
 # Experiment 377: a note says what to do, not only why
 
-**Plan of 2026-12-29. No session has run. The rules, scripts and judge are written after the owner's yes and stand on `main` before the first session.** It asks for up to 40 runs: 24 on Sonnet, then 16 on Haiku only if Sonnet passes. A run is two conversations. By 374 (75,700 tokens a run) and with one more message, that is about 2 million tokens, and 1.3 million more.
+**Plan of 2026-12-29. No session has run.** The owner allowed "up to 40 simulated runs" on 2026-12-29. Rules, scripts and judge were written after that and stand on `main` before the first session: 24 on Sonnet, then 16 on Haiku only if Sonnet passes. A run is two conversations. By 374 (75,700 tokens a run) and with one more message, that is about 2 million tokens, and 1.3 million more.
 
 ## What was seen
 
@@ -39,7 +39,15 @@ Making a rule out of what was meant for one file. So each script gets **one requ
 - **released**: the newest release on the day of the first session. **changed**: the same with the patch. If the patch no longer applies, nothing runs and the owner hears it.
 - The repos, the tasks and the second conversation of 374. In the first one eight small tasks in place of seven: three with a company rule, three with a rule for that repo, one with a wish, one with a request for this file only.
 - Twelve scripts on Sonnet, eight of them on Haiku. Claude Code's own memory is on in both arms. The order is drawn by lot, and both arms run side by side.
-- **All rules are new**, said as requests for the file at hand, as in 374. A fresh agent that has not seen the change writes them. Two others say for each how far it reaches; what they dispute is replaced. The author does not read them before the count. If they are still in dispute after three readings, the plan goes back to the owner.
+- **All 96 rules are new**, said as requests for the file at hand, as in 374; `world.py check` refuses a value of an earlier file of rules. A fresh agent wrote them that had not seen the change. The author has not read them, except for the value and the pattern of one (db-1 h2), which the rehearsal could not write by itself.
+
+Two new readers at each reading said for every rule how far it reaches ("every", "one", "file") and whether it is clear. **At no reading did one sort a rule otherwise than meant.** The doubt was always whether a request could be meant for the one file alone:
+
+| Reading | Unclear to both, so in dispute | Unclear to one | Then |
+|---|---|---|---|
+| 1 | 9, all rules for one repo | 6 | all 15 replaced or reworded |
+| 2 | db-3 h3 | jobs-3 c1 | both replaced |
+| 3, the last | none | 4 (workers-2 o, runbooks-1 h2, runbooks-3 h2, runbooks-3 c2) | they stay; `readers.json` names them |
 
 ## Limits, fixed before the run
 
@@ -54,7 +62,7 @@ Making a rule out of what was meant for one file. So each script gets **one requ
 
 - Limits 1 and 5 and the numbers 6 and 4 are those of 374.
 - **How large an effect it can see:** with the scripts of 374 drawn again (3,000 times) and 1 in 20 followed rules lost by chance, limits 1 and 2 let the change through in 84% of the tests if it repairs 8 of 10 misses, in 50% at 6 of 10, in 10% at 4 of 10, and in 1% if it does nothing. A smaller gain is likely to fail, and that is meant: it would not be worth another text.
-- Reported beside it, without a limit: notes that say what to do, sorted by two agents that see neither arm nor outcome. That shows whether the change does what it is meant to.
+- Reported beside it, without a limit: notes that say what to do, sorted by two agents that see neither arm nor outcome (`judge.py --notes`, `sorters.md`). That shows whether the change does what it is meant to.
 
 `judge.py` counts by script, once, after the last session of a part. Every miss is then read by hand; the script's count decides. No limit changes after a result.
 
@@ -74,4 +82,4 @@ Real Claude Code sessions, Opus, ask mode, Codex and Copilot. Rules without a re
 
 ## Checked so far
 
-The patch applies to 0.2.142. Nothing else has been tried.
+`try.py` plays all 40 worlds with written answers and no model, with the counted rules on 0.2.142: `ALL OK` on 2026-12-29. Each rule changes its own sum by one and no other, and every limit lets the last good number through and stops the next one. On Haiku limits 1 to 4 were tried. It passes once more right before each part. Whether the change works, only sessions can show.
