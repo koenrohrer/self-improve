@@ -31,8 +31,8 @@ For a new session (person or model) that picks up the work. Read this, then `dev
   - *Planned, no session has run:* 378, the reply names a skill when it is used (row 143, `skill-in-use/plan.md`): the owner
     allowed its 18 sessions on 2026-12-29. Its script checks passed in the second and last try (run 52557831167, 68 of 68 jobs); the first had failed on the changelog's count alone.
     379, a first name in front of a password no longer hides it (row 142, `two-names/`): counted by script on GitHub's machines, no session.
-    380, larger numbers for the README's three examples, also against Claude Code's own memory (row 152, `readme-numbers/`): size waiting for the
-    owner; its scripts and projects have to be on `main` before the first session.
+    380, larger numbers for the README's three examples, also against Claude Code's own memory (row 152, `readme-numbers/`): the owner
+    chose the middle size on 2026-12-29, 144 sessions and then 288; its scripts and projects have to be on `main` before the first session.
   - *Waiting, with a plan in `evals/analysis/experiments/200-299/`:* 282, 12 sessions that make a skill outside of a project; 283, 24 that
     say "undo that"; 284, 18 that find old passwords in the notes.
   - *Did not pass or was dropped:* 308 and 322 `slow-checks/`, 318 `quoted-words/`, 320 `second-320/`, 321 `second-321/`, 325 `failed-later/`,

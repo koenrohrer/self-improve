@@ -1,6 +1,6 @@
 # Experiment 380: numbers for the README that a sceptical reader can trust
 
-**Plan of 2026-12-29. No session has run, and the owner has not chosen a size yet.** The owner on that day: "We should do more extensive testing on those examples. It is too low of a number to build trust in the plugin."
+**Plan of 2026-12-29. No session has run. The owner chose the middle size on that day, 144 sessions tonight and 288 after the reset, before anything ran.** The owner on that day: "We should do more extensive testing on those examples. It is too low of a number to build trust in the plugin."
 
 ## Where the three numbers come from
 
