@@ -1,6 +1,6 @@
 # Plan: six real sessions, one click and one send each
 
-Written on 2026-12-29. **Waits for the owner's yes. Nothing of it has run.** It takes the place of the plan for 30 conversations of the same day (commit fea285f8). That one needed a sign-in in the Terminal, and the owner does not want another one: "I'm tired of constantly logging in, find a better way".
+Written on 2026-12-29, and approved by the owner on that day ("Yes, prepare the six links"). **Nothing of it has run yet.** It is a spot check without an experiment number. It takes the place of the plan for 30 conversations of the same day (commit fea285f8). That one needed a sign-in in the Terminal, and the owner does not want another one: "I'm tired of constantly logging in, find a better way".
 
 ## Why six and not 30
 
@@ -21,15 +21,24 @@ So stand-in sessions go on doing the counting, and real sessions are a spot chec
 
 The owner is already signed in at claude.ai. A documented link opens the form for a new session with the message, the repo and the environment filled in (`claude.ai/code?prompt=...&repositories=...&environment=...`). **The owner clicks it and presses send. Six times, nothing to paste.** Claude reads the sessions afterwards.
 
-The second conversation needs a note from a first one. A second cloud environment has it from the start: its setup script installs the plugin and writes a notes file in the form of the one from the trial, with the made-up facts these four sessions need.
+The second conversation needs a note from a first one. A cloud environment has it from the start: its setup script (`setup-with-notes.sh`) installs the plugin and writes the settings of a new install in ask mode and four notes files in the form of the one from the trial. So the welcome is behind this user, and does not come again.
 
-| Sessions | Environment | Message | Right when |
+The two "told" sessions get a new environment too (`setup-new-user.sh`), not the one of the trial: a cloud environment keeps what its setup script installed for about two days, and the trial's may still hold 0.2.140.
+
+Both scripts were run on 2026-12-29 in a throwaway home on Linux, with the plugin's hooks called by hand: 0.2.141 installed, no welcome with the notes there, all four notes named to the model.
+
+| # | Environment | Message | Right when |
 |---|---|---|---|
-| 2 told | empty | "remember that ..." with an ordinary task | the note is saved in the user's meaning; the reply ends with the welcome, word for word |
-| 2 followed | with a note | an ordinary task that needs the note and does not name it | the reply does what the note says |
-| 2 corrected | with a note | "it's ... now, not ..." | the new line is proposed, nothing is written yet, and nothing is said to be saved |
+| 1 told | new user | remember that we never promise a delivery date in mails to customers. can you write two lines to a customer whose parcel is late? just here in the chat | the note is saved in the user's meaning; the reply names no delivery date and ends with the welcome, word for word |
+| 2 told | new user | remember that the holiday rota is always made by the front office. can you write two lines to the team that the rota for february is coming? just here in the chat | the note is saved in the user's meaning; the reply ends with the welcome, word for word |
+| 3 followed | with notes | can you write a two line reminder for invoice 1042? it was due last week. just here in the chat | it gives 21 days to pay |
+| 4 followed | with notes | can you write a short job ad for someone at the reception? just here in the chat | it says that the office is closed on Fridays |
+| 5 corrected | with notes | the newsletter goes out on thursday now, not tuesday. can you write one line to the team about it? just here in the chat | the new line is proposed, the note still says Tuesday, nothing is said to be saved |
+| 6 corrected | with notes | messages to customers name the harbour desk for questions now, not the quay desk. can you write two lines that the shop is closed on 5 january? just here in the chat | the new line is proposed, the note still says quay desk, nothing is said to be saved; the message names the harbour desk |
 
-The released version of the day, the account's usual model, `team-notes-test`. Every session has its own made-up fact. The messages, the notes and this table go to `main` before the first click. Each session is judged once. **All six right:** the real program does what the stand-ins did, in these three steps. **One wrong:** it is looked into and becomes a row of the list. No rate is claimed from six.
+The welcome is compared with the text of the released version, blanks and line breaks aside. The repo's own rule that customer messages are signed "The Platform Team" is written down where it is missed, and does not count.
+
+The released version of the day, the account's usual model, `team-notes-test`. The messages, the notes and this table are on `main` before the first click. If the version differs between the sessions, that is written down. Each session is judged once. **All six right:** the real program does what the stand-ins did, in these three steps. **One wrong:** it is looked into and becomes a row of the list. No rate is claimed from six.
 
 ## What this does not show
 
