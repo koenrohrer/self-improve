@@ -48,6 +48,12 @@ Windows: the same verdict on every one (of the 48,000, 11,247 were refused, and 
 **The simplest alternative** was one check of all notes in both forms at once. It still sent 72 of 150 under `vault`, since one note hides the
 next one with the same words. So each is judged alone.
 
+**A gap found by the second judging, and closed.** With a second line behind it, a note's first line was no longer judged together with
+its topic alone. Under a topic such as `keys` that topic can be what names the secret. Of 8,400 made-up notes, four in five with a second
+line, 11 that 0.2.140 held back went out (3 held a made-up secret of the set). Now that form is asked too: 0 newly sent in the same 8,400, in 8,400
+others and in 4,800 with fewer second lines (made on a Mac, bash 3.2, against 0.2.140 and 27f153a4). It costs time only for notes with a second line: 60 notes, every
+third with one, start a Codex session in 271 ms on that Mac, 238 before this and 48 with 0.2.140.
+
 **Also repaired:** `undo` took a note that goes on in a second line for the saved note when both have the same first line.
 
 **Not tested:** a session with a model, a real Codex or Copilot. **Stays open:** the joint checks of `sessions`, `told` and the agent's own

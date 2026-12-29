@@ -38,7 +38,7 @@ On Windows without Git Bash, a save that was stopped halfway could lose a whole 
 - **What to do** if you gave your notes to Codex or Copilot and keep a password in a notes file: change that password, and take it out of the file.
 - **The evidence.** By script on Linux with made-up secrets, without an experiment planned beforehand. Under the topic `vault` 4 of 150 still went to Codex, 106 before. At an import 6 of 54 were still offered, 18 before. None of 120 harmless notes was held back.
 - **What stays.** 4 of 150 get through under any topic, 30 of 270 pairs of lines where the secret stands in a note's second line, and 6 of 54 at an import: the check doesn't see these forms without a word in front either.
-- **What it costs.** A Codex session starts later, in milliseconds before and now: with 60 notes 32 and 132 on Linux, 45 and 295 on a Mac, 325 and 348 in Git Bash on Windows; with 200 notes 71 and 217, 106 and 486, 431 and 509. The start of Copilot was not timed.
+- **What it costs.** A Codex session starts later, in milliseconds before and now: with 60 notes 32 and 132 on Linux, 45 and 295 on a Mac, 325 and 348 in Git Bash on Windows; with 200 notes 71 and 217, 106 and 486, 431 and 509. Notes with a second line cost more: with 60 notes, every third with one, 48 and 271 on another Mac. The start of Copilot was not timed.
 - **Not tested:** a real Codex or Copilot.
 
 ### A repo can no longer lead your private note into another file
@@ -62,7 +62,7 @@ On Windows without Git Bash, a save that was stopped halfway could lose a whole 
 
 ### Checks, and what was not tried
 - Script checks: <number> with bash 3.2; <number> with a newer bash.
-- **The whole version.** 373 and 376 were each counted by themselves. The test of 376 then ran once more on the whole version and passed, and so did every script check on Linux, macOS and Windows.
+- **The whole version.** 373 and 376 were each counted by themselves, and changed after that by the repairs named above. The test of 373 ran once more on Linux and on a Mac and passed, but not on Windows; it does not show the slower start of Codex, which was timed apart from it. The test of 376 then ran once more on the whole version and passed, and so did every script check on Linux, macOS and Windows.
 - **Not in this version:** finishing an undo that was stopped halfway. Its second and last try (experiment 371) did not pass its test either, so it stays a known limit.
 - **Not tested:** a real session with a model on this version, and a real Codex or Copilot.
 

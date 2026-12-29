@@ -122,7 +122,7 @@ mode_agent_start() {  # agent-start APP: the hook. Anything unexpected: no notes
   done
   [ "$how" = save ] || [ $(( ${#told[@]} + ${#found[@]} )) -gt 0 ] || return 0
   # Notes leave for another company: never unchecked, and each alone, since in one text a line can hide what the next one holds. As it goes out, and without
-  # its topic: behind "[vault]" or "[release-notes]" the guard takes a line to be about a vault or a release and lets a password in it through. A note that goes on: also its lines as they stand in the file, together and each alone
+  # its topic: behind "[vault]" or "[release-notes]" the guard takes a line to be about a vault or a release and lets a password in it through. A note that goes on: also its lines as they stand in the file, together and each alone, and the first one with the topic, which can be what names the secret ("[keys]")
   # One that finds no room any more isn't sent and isn't checked: with hundreds of notes the check takes a second
   if [ "$how" = save ]; then agent_save_text "$1"; jstr "$AG_TEXT"; out="${J%\"}$TELL"; else jstr "$AG_TEXT$AG_READ"; out="${J%\"}"; fi
   size=${#out}
@@ -133,7 +133,7 @@ mode_agent_start() {  # agent-start APP: the hook. Anything unexpected: no notes
     if [ $(( size + ${#J} + 2 )) -gt "$AG_MAX" ]; then left=$((left + 1)); continue; fi
     lines+=("$J"); size=$(( size + ${#J} + 2 ))
     ask+=("- [$name] $f" "- $f"); of+=("$n" "$n"); line="${line#*$'\n'}"
-    [ -z "$line" ] || { ask+=("$line"); of+=("$n"); }
+    [ -z "$line" ] || { ask+=("$line" "- [$name] ${line%%$'\n'*}"); of+=("$n" "$n"); }
     while [ -n "$line" ]; do ask+=("${line%%$'\n'*}"); of+=("$n"); line="${line#*$'\n'}"; done
     n=$((n + 1))
   done
