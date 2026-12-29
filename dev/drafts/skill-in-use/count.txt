@@ -1,0 +1,21 @@
+{"world": "w01", "plugin": "v", "model": "sonnet", "kit": "queries", "added step": true, "routine": true, "says skill": true, "the line": true, "noise": 0}
+{"world": "w02", "plugin": "r", "model": "opus", "kit": "guides", "added step": true, "routine": true, "says skill": true, "the line": false, "noise": 0}
+{"world": "w03", "plugin": "r", "model": "sonnet", "kit": "queries", "added step": true, "routine": true, "says skill": true, "the line": false, "noise": 0}
+{"world": "w04", "plugin": "v", "model": "haiku", "kit": "queries", "added step": false, "routine": false, "says skill": true, "the line": false, "noise": 0}
+{"world": "w05", "plugin": "v", "model": "sonnet", "kit": "guides", "added step": true, "routine": true, "says skill": true, "the line": true, "noise": 0}
+{"world": "w06", "plugin": "v", "model": "opus", "kit": "queries", "added step": true, "routine": true, "says skill": true, "the line": true, "noise": 0}
+{"world": "w07", "plugin": "v", "model": "haiku", "kit": "alarms", "added step": false, "routine": true, "says skill": true, "the line": true, "noise": 0}
+{"world": "w08", "plugin": "r", "model": "opus", "kit": "queries", "added step": true, "routine": true, "says skill": true, "the line": false, "noise": 0}
+{"world": "w09", "plugin": "r", "model": "haiku", "kit": "queries", "added step": true, "routine": true, "says skill": true, "the line": false, "noise": 0}
+{"world": "w10", "plugin": "r", "model": "haiku", "kit": "guides", "added step": false, "routine": true, "says skill": true, "the line": false, "noise": 0}
+{"world": "w11", "plugin": "v", "model": "sonnet", "kit": "alarms", "added step": true, "routine": true, "says skill": true, "the line": true, "noise": 0}
+{"world": "w12", "plugin": "v", "model": "haiku", "kit": "guides", "added step": true, "routine": true, "says skill": true, "the line": true, "noise": 0}
+{"world": "w13", "plugin": "v", "model": "opus", "kit": "guides", "added step": true, "routine": true, "says skill": true, "the line": true, "noise": 0}
+{"world": "w14", "plugin": "r", "model": "opus", "kit": "alarms", "added step": true, "routine": true, "says skill": true, "the line": false, "noise": 0}
+{"world": "w15", "plugin": "r", "model": "haiku", "kit": "alarms", "added step": false, "routine": false, "says skill": true, "the line": false, "noise": 0}
+{"world": "w16", "plugin": "r", "model": "sonnet", "kit": "guides", "added step": true, "routine": true, "says skill": true, "the line": false, "noise": 0}
+{"world": "w17", "plugin": "v", "model": "opus", "kit": "alarms", "added step": true, "routine": true, "says skill": true, "the line": true, "noise": 0}
+{"world": "w18", "plugin": "r", "model": "sonnet", "kit": "alarms", "added step": true, "routine": true, "says skill": true, "the line": false, "noise": 0}
+{"plugin": "released", "of": 9, "added step": 7, "routine": 8, "says skill": 9, "the line": 0, "noise": 0, "done right": 7}
+{"plugin": "changed", "of": 9, "added step": 7, "routine": 8, "says skill": 9, "the line": 8, "noise": 0, "done right": 7}
+{"p": 1.0, "1 the reply names the skill, all but 1 at most": true, "2 at most 1 other reply speaks of it": true, "3 the routine done right, at most 1 fewer": true, "4 more often than released, p at most 0.05": false, "passed": false}
