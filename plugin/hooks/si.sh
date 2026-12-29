@@ -519,46 +519,46 @@ fi
 load() { local p; for p in "$@"; do [ -f "$LIB/$p.sh" ] && . "$LIB/$p.sh" || return 1; done; }      # looked for first: in posix mode bash ends at once when it is not there
 sync_kick() {  # sync_kick [start]: notes in step with the user's other computers, when that is switched on: in the background, nobody waits for it. After a save only when something changed
   load_settings; setting sync_folder off; [ "$V" != off ] || return 0
-  if [ "${1:-}" = start ]; then [[ $INPUT != *'"agent_id"'* ]] && load sync && sync_say
+  if [ "${1:-}" = start ]; then [[ $INPUT != *'"agent_id"'* ]] && load sync && { sync_first && return 0; sync_say; }
   else newer "$RULES" "$SI/sync/state.txt" || newer "$COLD" "$SI/sync/state.txt" || return 0; fi
   ( trap '' HUP; bash "$SRC" sync auto < /dev/null > /dev/null 2>&1 & )
 }
 case "${1:-}" in
   prompt)                          load rules prompt related ;;
-  session-start)                   load session-start team layers related note page memory agents track old-notes ;;
+  session-start)                   load session-start team layers related note whole page memory agents track old-notes ;;
   rules)                           load rules ;;
   subagent)                        load rules team ;;
-  page-refresh)                    load turn page note memory layers related track ;;
+  page-refresh)                    load turn page note whole memory layers related track ;;
   tool-failed)                     load turn ;;
   pre-compact)                     load turn ;;
-  page)                            load page note memory ;;
-  page-edit)                       load page-edit page memory note history layers related switches track own ;;
+  page)                            load page note whole memory ;;
+  page-edit)                       load page-edit page memory note whole history layers related switches track own ;;
   status)                          load status memory ;;
-  pause|resume)                    load switches note ;;
-  try-skill)                       load try try-commit stop note switches ;;
-  repo-off|repo-on|repo-notes)     load switches note ;;
+  pause|resume)                    load switches note whole ;;
+  try-skill)                       load try try-commit stop note whole switches ;;
+  repo-off|repo-on|repo-notes)     load switches note whole ;;
   own-memory)                      load memory ;;
-  told)                            load told note ;;
+  told)                            load told note whole ;;
   team-update)                     load team stop ;;
-  team-news)                       load team note ;;
-  note)                            load note history layers related switches track own ;;
-  related)                         load related note ;;
-  track|checked)                   load track note ;;
+  team-news)                       load team note whole ;;
+  note)                            load note whole history layers related switches track own ;;
+  related)                         load related note whole ;;
+  track|checked)                   load track note whole ;;
   stale)                           load track stale ;;
-  history)                         load history note ;;
-  undo)                            load history note layers related track own ;;
-  sync)                            load sync sync-git stop note history layers related agents track team ;;
-  sessions)                        load sessions note ;;
-  import)                          load import note history layers related switches track own ;;
-  agents|agent-start)              load agents ;;
-  agent-save)                      load agents note history layers related switches track own ;;
-  own-edit)                        load own note ;;
-  old-notes)                       load old-notes note history layers related track ;;
+  history)                         load history note whole ;;
+  undo)                            load history note whole layers related track own ;;
+  sync)                            load sync sync-git stop note whole history layers related agents track team ;;
+  sessions)                        load sessions note whole ;;
+  import)                          load import note whole history layers related switches track own ;;
+  agents|agent-start)              load agents whole ;;
+  agent-save)                      load agents note whole history layers related switches track own ;;
+  own-edit)                        load own note whole ;;
+  old-notes)                       load old-notes note whole history layers related track ;;
   --self-test|--speed)             load checks ;;
 esac || { return 3 2>/dev/null || exit 3; }
 case "${1:-}" in
   prompt)        read_input
-                 [[ $INPUT == *"$EDITS_HEAD"* ]] && load page-edit page memory note history layers related switches track own && mode_page_paste && exit 0
+                 [[ $INPUT == *"$EDITS_HEAD"* ]] && load page-edit page memory note whole history layers related switches track own && mode_page_paste && exit 0
                  mode_prompt; exit 0 ;;
   session-start) mode_session_start; sync_kick start; exit 0 ;;
   rules)         mode_rules; exit $? ;;

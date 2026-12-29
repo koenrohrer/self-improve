@@ -81,6 +81,24 @@ one_place() {  # with the lock held: a topic that lies in both notes folders is 
   local i
   for i in "$COLD"/*.md; do [ -f "$i" ] && [ -f "$RULES/${i##*/}" ] || continue; layer_notes; break; done
 }
+own_run() {  # own_run K1 K2 FROM TO: what stands between two notes of the file that is joined, its entries K1 to K2-1 and lines FROM to TO-1, goes into W
+  local i="$3" j="$4" k t at="$3" n
+  if [ "$code" = 0 ]; then                                       # single lines: those that the other file has too are left out
+    for (( k = $1; k < $2; k++ )); do
+      n="${TALL[$k]:-1}"; at=$((at + n)); own_words "${L[$k]}" || continue
+      for t in "${a[@]}"; do [ "$t" != "${L[$k]}" ] || continue 2; done
+      W+=("${b[@]:$((at - n)):$n}")
+    done
+    return 0
+  fi
+  # with indented lines or a block of code in it: as it stands, blank lines too, or not at all when the other file has all of it
+  while [ "$i" -lt "$j" ] && [[ ${b[$i]} != *[![:space:]]* ]]; do i=$((i + 1)); done
+  while [ "$i" -lt "$j" ] && [[ ${b[$((j - 1))]} != *[![:space:]]* ]]; do j=$((j - 1)); done
+  printf -v t '%s\n' "${b[@]:$i:$((j - i))}"
+  [[ $have != *$'\n'"$t"* ]] || return 0
+  [[ ${b[$i]} != [[:blank:]]* ]] || W+=("")                      # behind no note there, so behind none here
+  W+=("${b[@]:$i:$((j - i))}")
+}
 layer_notes() {  # move topics out of, or back into, the folder that loads in every session
   local budget f first name total=0 names=() sizes=() body pins=" " line i order re='^[[:space:]]*-?[[:space:]]*pin:[[:space:]]*([A-Za-z0-9_-]+)'
   setting loaded_notes 3000; budget="$V"
@@ -94,21 +112,29 @@ layer_notes() {  # move topics out of, or back into, the folder that loads in ev
     name="${f##*/}"; name="${name%.md}"
     if { [ "$budget" = 0 ] || [[ $pins == *" $name "* ]]; } && [ ! -e "$RULES/$name.md" ]; then mv -f "$f" "$RULES/$name.md" 2>/dev/null; fi
   done
-  local a b
+  local a b k n at have code from was
   for f in "$COLD"/*.md; do
     [ -f "$f" ] || continue
     name="${f##*/}"
     [ -f "$RULES/$name" ] || continue
     IFS= read -r first < "$RULES/$name" || true
     [[ $first == *"$MARK"* ]] || continue
-    read_lines "$RULES/$name"; a=("${L[@]}")
-    read_lines "$f"; b=("${L[@]}")
-    W=("${a[@]}")
-    for line in "${b[@]}"; do
-      is_fact "$line" || own_words "$line" || continue
-      i=0; for body in "${a[@]}"; do [ "$body" = "$line" ] && i=1; done
-      [ "$i" = 0 ] && W+=("$line")
+    # note by note, each with the indented lines behind it: two notes may go on in the same words, and a line put behind another note changes that one
+    read_lines "$RULES/$name"; W=("${L[@]}"); printf -v have '%s\n' "" "${L[@]}"; whole_notes 1; a=("${L[@]}")
+    read_lines "$f"; b=("${L[@]}"); whole_notes 1; at=0; from=0; code=0
+    [[ ${b[0]:-} != *"$MARK"* ]] || from=1                       # the plugin's own head is there already
+    while [ "$from" -lt "${#b[@]}" ] && [[ ${b[$from]} != *[![:space:]]* ]]; do from=$((from + 1)); done
+    [[ ${b[$from]:-} != "# "* ]] || from=$((from + 1))
+    was=$from
+    for k in "${!L[@]}"; do
+      line="${L[$k]}"; n="${TALL[$k]:-1}"; at=$((at + n))
+      [ "$k" -ge "$was" ] || continue
+      if ! is_fact "$line"; then [[ $line != [[:blank:]]*[![:space:]]* && $line != *'```'* ]] || code=1; continue; fi
+      own_run "$was" "$k" "$from" "$((at - n))"; from=$at; was=$((k + 1)); code=0
+      for body in "${a[@]}"; do [ "$body" != "$line" ] || continue 2; done
+      W+=("${b[@]:$((at - n)):$n}")
     done
+    own_run "$was" "${#L[@]}" "$from" "$at"
     [ -r "$f" ] && write_file "$RULES/$name" && rm -f "$f" 2>/dev/null
   done
   if [ "$budget" -gt 0 ]; then

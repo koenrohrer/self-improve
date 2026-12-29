@@ -32,8 +32,8 @@ if ($CONF_OLD -and -not [IO.File]::Exists($SETTINGS) -and [IO.File]::Exists("$CO
 }
 
 # ---------- files ----------
-function When-Free([scriptblock]$do) {      # Windows may have a file in use for a moment, or it is gone for an instant while another session replaces it: wait for up to about 2 seconds, then say so
-  for ($n_ = 0; ; $n_++) { try { return & $do } catch { if ($n_ -ge 40 -or ($_.Exception.GetBaseException().HResult -band 0xFFFF) -notin 2, 32, 33) { throw } }; [Threading.Thread]::Sleep(50) }
+function When-Free([scriptblock]$do, [int]$also = 2) {      # Windows may have a file in use for a moment, or it is gone for an instant while another session replaces it: wait for up to about 2 seconds, then say so
+  for ($n_ = 0; ; $n_++) { try { return & $do } catch { if ($n_ -ge 40 -or ($_.Exception.GetBaseException().HResult -band 0xFFFF) -notin 2, 32, 33, $also) { throw } }; [Threading.Thread]::Sleep(50) }
 }
 function Read-Note([string]$f) {      # the lines of a note file, and its form: byte-order mark, Windows line ends, no line end at the end; written back the same way
   $r = @{ lines = @(); bom = $false; crlf = $false; open = $false }
@@ -50,18 +50,34 @@ function Read-Note([string]$f) {      # the lines of a note file, and its form: 
   return $r
 }
 function Is-Link([string]$f) { try { return [IO.File]::GetAttributes($f).HasFlag([IO.FileAttributes]::ReparsePoint) -and (Get-Item -LiteralPath $f -Force).LinkType -eq 'SymbolicLink' } catch { return $false } }      # a file in OneDrive has the same attribute. A save through a link keeps it as it is (seen in 5.1 and 7, experiment 328)
+function Keep-Rights([string]$from, [string]$to) {      # who may read the file, where someone set that for this file alone
+  if ($env:OS -cne 'Windows_NT' -or -not [IO.File]::Exists($from)) { return }
+  $new = $PSVersionTable.PSVersion.Major -ge 7; $a = [IO.FileInfo]$from; $a = if ($new) { [IO.FileSystemAclExtensions]::GetAccessControl($a, 'Access') } else { $a.GetAccessControl('Access') }
+  if (-not $a.AreAccessRulesProtected -and -not $a.GetAccessRules($true, $false, [Security.Principal.SecurityIdentifier]).Count) { return }
+  $b = New-Object Security.AccessControl.FileSecurity; $b.SetSecurityDescriptorSddlForm($a.GetSecurityDescriptorSddlForm('Access'), 'Access')
+  if ($new) { [IO.FileSystemAclExtensions]::SetAccessControl([IO.FileInfo]$to, $b) } else { ([IO.FileInfo]$to).SetAccessControl($b) }
+}
+function New-Temp([string]$f) {      # opens a new, empty F. A repo can bring something of that name: a link, or a second name for one file, would lead the notes elsewhere, so the name is taken away and what it led to stays. A real folder is left alone
+  $a = try { [IO.File]::GetAttributes($f) } catch { $null }
+  if ($null -ne $a) {
+    if (-not $a.HasFlag([IO.FileAttributes]::Directory)) { [IO.File]::Delete($f) } elseif ($a.HasFlag([IO.FileAttributes]::ReparsePoint)) { [IO.Directory]::Delete($f) } else { throw "$f is a folder." }
+  }
+  return [IO.File]::Open($f, 'CreateNew', 'Write', 'None')
+}
 function Write-Note([string]$f, $lines, $form = @{}) {      # through a file beside the notes, so that nobody reads half of one
   $nl = if ($form.crlf) { "`r`n" } else { "`n" }
   $t = @($lines) -join $nl; if (@($lines).Count) { if (-not $form.open) { $t += $nl }; if ($form.bom) { $t = [string][char]0xFEFF + $t } }
-  $tmp = "$SI/write.tmp.$PID"
+  $to = if (Is-Link $f) { Real $f } else { $f }
+  if ([IO.File]::Exists($to) -and [IO.File]::GetAttributes($to).HasFlag([IO.FileAttributes]::ReadOnly)) { throw "$f is read-only." }
+  $tmp = if ($to.StartsWith("$SI/", [StringComparison]::Ordinal)) { "$SI/write.tmp.$PID" } else { "$to.self-improve.tmp" }      # in the same folder: on another drive a move is a copy, and a new file has the rights of its folder
+  $new = $null
   try {
-    [IO.File]::WriteAllText($tmp, $t, $UTF8)
-    When-Free {
-      if (-not [IO.File]::Exists($f)) { [IO.File]::Move($tmp, $f) }
-      else { try { [IO.File]::Replace($tmp, $f, [NullString]::Value) } catch { [IO.File]::Copy($tmp, $f, $true) } }      # another drive: Replace cannot
-    }
+    $new = When-Free { New-Temp $tmp } 5; $kept = try { Keep-Rights $to $tmp; $true } catch { $false }      # its rights first, then the text
+    $b = $UTF8.GetBytes($t); $new.Write($b, 0, $b.Length); $new.Close()
+    try { if (-not $kept) { throw 'its rights' }; When-Free { if (-not [IO.File]::Exists($to)) { [IO.File]::Move($tmp, $to) } elseif ($PSVersionTable.PSVersion.Major -ge 7) { [IO.File]::Move($tmp, $to, $true) } else { Add-Type -AssemblyName Microsoft.VisualBasic; [Microsoft.VisualBasic.FileIO.FileSystem]::MoveFile($tmp, $to, $true) } } 5 }      # in one step; 5 is what Windows answers while the old file is open
+    catch { try { [IO.File]::Replace($tmp, $to, [NullString]::Value) } catch { [IO.File]::Copy($tmp, $to, $true) } }      # still open after 2 seconds, or its rights cannot be read or set. Only then: both take the old text away first, and a save ended just then left no file (experiment 376)
     if ($f -cne $LOG) { $script:WROTE = $true }
-  } finally { if ([IO.File]::Exists($tmp)) { When-Free { [IO.File]::Delete($tmp) } } }
+  } finally { if ($new) { $new.Close() }; if ($new -and [IO.File]::Exists($tmp)) { When-Free { [IO.File]::Delete($tmp) } } }
 }
 function Add-Log([string]$l) { When-Free { [IO.File]::AppendAllText($LOG, $l + "`n", $UTF8) } }
 function Lines([string]$f) {      # for files that are only read. A line ends at a line feed and nowhere else: ReadAllLines would also end one at a lone carriage return inside a note
@@ -99,11 +115,11 @@ function Fact([string]$l) {      # without its "- " and its closing "(2026-12, t
   return $l
 }
 function One-Line([string]$l) { return ($l -creplace '^\ufeff', '' -creplace '[\x00-\x1f\x7f]', ' ').Trim($BLANKS) }      # one PowerShell that pipes into another puts a byte-order mark in front
-function Test-Secret([string]$l) {      # the kind of secret in L, '' for none, '?' when the check gave no answer: it has to know a made-up password first
+function Test-Secret([string[]]$l) {      # the kind of secret in L, one text or several that are judged each alone, '' for none, '?' when the check gave no answer: it has to know a made-up password first
   try {
     $script:Since = [DateTime]::Now
-    $known, $kind = foreach ($t in ('password: 8f14e45fceea167a' + '5a36dedd4bea2543'), $l) { [string](Find-InEscaped (ConvertTo-JsonText $t)) }
-    if ($known -and $known -cne $script:Late -and $kind -cne $script:Late) { return $kind }
+    $known, $kinds = foreach ($t in @('password: 8f14e45fceea167a' + '5a36dedd4bea2543') + $l) { [string](Find-InEscaped (ConvertTo-JsonText $t)) }
+    if ($known -and $known -cne $script:Late -and @($kinds) -cnotcontains $script:Late) { return [string](@($kinds) -ne '' | Select-Object -First 1) }
   } catch { }
   return '?'
 }
@@ -115,6 +131,7 @@ function Target([string]$topic) {      # where the topic's notes live
   if (-not [IO.File]::Exists($f) -and [IO.File]::Exists("$COLD/$topic.md")) { $f = "$COLD/$topic.md"; $shown = "$CONF_SHOWN/self-improve/notes/$topic.md" }
   return @{ file = $f; shown = $shown; name = "$topic.md"; repo = $false }
 }
+function Reach($t) { if ($t.repo) { 'this project only' } else { 'all projects' } }      # as in lib/note.sh
 function Where-Is([string]$where) { if ($where.EndsWith('/CLAUDE.local.md', [StringComparison]::Ordinal)) { return @{ file = $where; shown = 'CLAUDE.local.md'; name = 'CLAUDE.local.md'; repo = $true } }; return Target ($where -creplace '[^a-z0-9-]', '-') }      # the history names it: never a path of another kind
 function Heading([string]$name) {
   $title = switch -CaseSensitive ($name) {
@@ -164,13 +181,13 @@ function Get-RepoFile([string]$dir) {      # the CLAUDE.local.md of this repo, w
       if (-not $top) { return @{ no = 'Not saved: git gives no answer for this repository, so it cannot be checked whether it tracks CLAUDE.local.md.' } }
       $main = Main-Of $top      # a worktree inside the repo's main folder goes away with all that git ignores: see mode_repo_notes in lib/switches.sh. Only where that file has text in it: a new one would end the loading of the repo's AGENTS.md files
       if ($main -and -not [IO.File]::Exists("$top/CLAUDE.local.md") -and $top.StartsWith("$main/", [StringComparison]::OrdinalIgnoreCase) -and $(try { Has-Text "$main/CLAUDE.local.md" } catch { $false })) { $top = $main }
-      if (& $git -C $top ls-files CLAUDE.local.md 2>$null) { return @{ no = "Not saved: git tracks CLAUDE.local.md in this repo, so it is the team's file. Show the user the line and wait for their OK before writing it there." } }
-      [void](& $git -C $top check-ignore -q CLAUDE.local.md 2>$null)
-      if ($LASTEXITCODE -ne 0) {
+      if (& $git -C $top ls-files ':(icase)CLAUDE.local.md' 2>$null) { return @{ no = "Not saved: git tracks CLAUDE.local.md in this repo, so it is the team's file. Show the user the line and wait for their OK before writing it there." } }      # in any capitals, as in lib/switches.sh
+      $names = 'CLAUDE.local.md', 'CLAUDE.local.md.self-improve.tmp'; $done = @(& $git -C $top check-ignore --no-index $names 2>$null); $add = @($names | Where-Object { $done -cnotcontains $_ })      # the second one can stay behind when a save is stopped
+      if ($add) {
         $x = [string](& $git -C $top rev-parse --git-path info/exclude 2>$null); if (-not [IO.Path]::IsPathRooted($x)) { $x = "$top/$x" }
         [void][IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($x))
         $gap = if ([IO.File]::Exists($x) -and [IO.File]::ReadAllText($x) -match '[^\n]\z') { "`n" } else { '' }
-        When-Free { [IO.File]::AppendAllText($x, $gap + "CLAUDE.local.md`n", $UTF8) }
+        When-Free { [IO.File]::AppendAllText($x, $gap + ($add -join "`n") + "`n", $UTF8) }
       }
     } finally { try { [Console]::OutputEncoding = $was } catch { } }
   }
@@ -294,7 +311,7 @@ function Invoke-Note {
     $topic = $g.file
   } else {
     $topic = ($where -creplace '\.md\z', '').ToLowerInvariant() -creplace '[^a-z0-9]+', '-' -creplace '^-|-\z', ''
-    if ($topic -cin '', 'self-improve-state', 'claude') { return 'Not saved: name the topic (the tool or activity the fact is about, such as portkey or releases), or repo for a fact that holds only in this repo.' }
+    if ($topic -cin '', 'self-improve-state', 'self-improve-index', 'claude') { return 'Not saved: name the topic (the tool or activity the fact is about, such as portkey or releases), or repo for a fact that holds only in this repo.' }
   }
   $src = if ($o.found) { "found by Claude, check: ``$($o.found)``" } else { 'told by user' }
   $new = @($facts | ForEach-Object { "- $_ ($($TODAY.Substring(0, 7)), $src)" })
@@ -306,7 +323,7 @@ function Invoke-Note {
     if ($ok) { $told = if ($me) { Ok-Read $me } else { @{ sid = '' } } }
     for ($i = 0; $i -lt $facts.Count; $i++) {
       if ($ok) { if (Ok-Given $facts[$i] $told) { $yes += $new[$i]; continue }; $why = $script:WHY }
-      "Proposed: $($new[$i].Substring(2)) -> $($t.shown)$for"; Ok-Proposed $facts[$i] $me
+      "Proposed: $($new[$i].Substring(2)) -> $(Reach $t)$for"; Ok-Proposed $facts[$i] $me
     }
     if (-not $ok) { return 'Ask mode: nothing was written. End your reply with the Proposed line and run this again with --ok after the user agrees' + $(if ($o.replace) { ', and with --answer "<their words>" when the old line is one they told you' }) + '.' }
     if ($why) { "Ask mode: what is Proposed here was not written. $why" }
@@ -340,7 +357,7 @@ function Invoke-Note {
         $told = if ($me) { Ok-Read $me } else { @{ sid = '' } }; $why = ''
         foreach ($f in $facts) { if (-not (Ok-Given $f $told)) { $why = $script:WHY; break } }
         if ($why) {
-          for ($i = 0; $i -lt $facts.Count; $i++) { "Proposed: $($new[$i].Substring(2)) -> $($t.shown)$for"; Ok-Proposed $facts[$i] $me }
+          for ($i = 0; $i -lt $facts.Count; $i++) { "Proposed: $($new[$i].Substring(2)) -> $(Reach $t)$for"; Ok-Proposed $facts[$i] $me }
           return "Ask mode: nothing was written. $why"
         }
       }
@@ -367,10 +384,10 @@ function Invoke-Note {
       if ($there) { $said += "Already saved, nothing written: $f -> $($t.shown)"; continue }
       if ($o.replace) {
         $old = Old-Line $n.lines[$k]; $ops = , @(1, $n.lines[$k], $l); $n.lines[$k] = $l
-        $logged += "- $TODAY $($t.name): replaced `"$old`" with `"$l`"$from"; $said += "Saved: $f -> $($t.shown) (replaced: $(Fact $old))"; Add-History 'replace' $k 0 $topic $old $l
+        $logged += "- $TODAY $($t.name): replaced `"$old`" with `"$l`"$from"; $said += "Saved: $f -> $(Reach $t) (replaced: $(Fact $old))"; Add-History 'replace' $k 0 $topic $old $l
       } else {
         Add-History 'add' $n.lines.Count 0 $topic '' $l; $n.lines = @($n.lines) + $l
-        $logged += "- $TODAY $($t.name): added `"$f`"$from"; $said += "Saved: $f -> $($t.shown)"
+        $logged += "- $TODAY $($t.name): added `"$f`"$from"; $said += "Saved: $f -> $(Reach $t)"
       }
     }
     if ($logged.Count) { Write-Note $t.file $n.lines $n; Save-History; $logged | ForEach-Object { Add-Log $_ }; if ($ops.Count) { Track-Write $dir $ops } }
@@ -502,7 +519,7 @@ function Get-Welcome([string]$here) {      # on the first session: the settings 
     (Shared 'W1') + "`n$here`n" + (Shared 'W2') + "`n" + (Shared 'W3') +
     "`n`nThe setting is already ``mode: ask`` in $CONF_SHOWN/self-improve/settings.md, " + (Shared 'WELCOME_ASK') + " " + (Shared 'WELCOME_ANSWER')
 }
-$NO_BASH = 'This computer has no Git Bash: saving, undo and the check for secrets work, the weekly digest and some other parts need Git for Windows.'
+$NO_BASH = 'This computer has no Git Bash: saving, undo and the check for secrets work, the weekly look back and some other parts need Git for Windows.'
 function Old-Notes {      # notes in ~/.claude although Claude Code uses another folder: said once. ../lib/old-notes.sh copies them, here the note command does
   if ([IO.File]::Exists("$SI/old-notes.txt")) { return '' }
   $f = @(foreach ($d in "$CONF_OLD/rules", "$CONF_OLD/self-improve/notes") { if ([IO.Directory]::Exists($d)) { [IO.Directory]::GetFiles($d, '*.md') | Where-Object { (Test-Managed $_) -and @(Lines $_ | Where-Object { $_ -cmatch '\A- .*(told by user|found by Claude)' }).Count } } })

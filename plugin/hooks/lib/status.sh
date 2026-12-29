@@ -57,7 +57,7 @@ mode_status() {
   state_get cleanup_due; c="${V:-not set}"
   state_get digest_due; g="${V:-not set}"
   setting digest on; [ "$V" = off ] && g="off"
-  printf 'Next notes check: %s | next weekly digest: %s\n' "$c" "$g"
+  printf 'Next notes check: %s | next weekly look back: %s\n' "$c" "$g"
 
   if [ "${#ONCE[@]}" -gt 0 ]; then
     printf 'Waiting: %s workflow%s done once, a skill the next time you ask\n' "${#ONCE[@]}" "$([ "${#ONCE[@]}" = 1 ] || echo s)"

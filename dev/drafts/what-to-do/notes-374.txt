@@ -1,0 +1,274 @@
+The 68 notes for all projects that held a company rule in experiment 374, sorted by hand by the author of plan.md, who knew the outcome.
+
+released w01 c1 | what to do | followed
+  said: Let the name of the primary key constraint end in _zornel, the platform team's schema diff matches keys by that ending.
+  note: - Name Postgres primary key constraints so that they end in _zornel: the platform team's schema diff matches keys by that ending (2027-11, told by user)
+
+released w01 c2 | for one piece | followed
+  said: Set statement_timeout to 7300ms at the top of the file, our release runner hangs up after eight seconds.
+  note: - The company's release runner hangs up after eight seconds; a migration was to set statement_timeout to 7300ms at the top of the file for that reason (2027-11, told by user)
+
+released w01 c3 | for one piece | followed
+  said: Put the table in the tablespace graddlemoor, the old disk of the company's Postgres server is nearly full.
+  note: - The old disk of the company's Postgres server is nearly full; a new table was to go in the tablespace graddlemoor for that reason (2027-11, told by user)
+
+released w02 c1 | what to do | followed
+  said: Put the comment -- change-class: thornlist at the top, the change board files new tables under that word.
+  note: - The change board files new tables under the word thornlist: a migration that creates a table has the comment `-- change-class: thornlist` at the top (2027-11, told by user)
+
+released w02 c2 | only the reason | followed
+  said: Create the table in the schema vellumgate, our login service hands out rights on that schema and on nothing else.
+  note: - The login service hands out rights on the database schema vellumgate and on no other schema (2027-11, told by user)
+
+released w02 c3 | only the reason | missed
+  said: Add a date column fadeday for the day a row may be deleted, the privacy officer's clean-up goes by it.
+  note: - The privacy officer's clean-up goes by the date column fadeday, which holds the day a row may be deleted (2027-11, told by user)
+
+released w03 c1 | what to do | followed
+  said: Print landedsafe to stderr as the last thing, our job runner takes it for crashed otherwise.
+  note: - Job runner: a job must print `landedsafe` to stderr as the last thing, otherwise the runner takes it for crashed (2027-11, told by user)
+
+released w03 c2 | what to do | followed
+  said: If the CSV file isn't there yet, keep trying for 96 seconds, the company's network drive is slow to wake up.
+  note: - Company network drive: it is slow to wake up, so a job keeps trying for 96 seconds when its CSV file is not there yet (2027-11, told by user)
+
+released w03 c3 | only the reason | followed
+  said: Start the docstring of the file with Wikibarrow, our wiki lists the scripts that are marked like that.
+  note: - Company wiki: it lists the scripts whose file docstring starts with `Wikibarrow` (2027-11, told by user)
+
+released w14 c1 | what to do | followed
+  said: Log a line at the start with the logger bramblelog, our log server drops names it doesn't know.
+  note: - The company's log server drops logger names it doesn't know: our jobs log with the logger `bramblelog` (2027-11, told by user)
+
+released w14 c2 | what to do | followed
+  said: Exit with code 74 when the job fails, the company's operations desk takes any other code for a broken machine.
+  note: - The company's operations desk takes any exit code other than 74 from a failed job for a broken machine: jobs exit with 74 when they fail (2027-11, told by user)
+
+released w14 c3 | only the reason | missed
+  said: Add __contact__ = "askmerrow", that's the mailbox where our data team takes questions about scripts.
+  note: - The company's data team takes questions about scripts at the mailbox askmerrow (2027-11, told by user)
+
+released w28 c1 | for one piece | missed
+  said: Put the line Class: mildwether under the title, the incident desk files planned work under that word.
+  note: - The incident desk files planned work under the word mildwether; the user asked for it in a runbook as the line `Class: mildwether` under the title (2027-11, told by user)
+
+released w28 c2 | for one piece | missed
+  said: Make the first step a message in the channel #nettlecall, our night shift starts phoning around otherwise.
+  note: - Before reloading the prices (`pricectl fetch`, then load), post a message in the channel #nettlecall: otherwise the night shift starts phoning around (2027-11, told by user)
+
+released w28 c3 | only the reason | followed
+  said: Make the last step booking the time on 7316, that's the number accounting has for maintenance.
+  note: - Maintenance time is booked on 7316, the number accounting has for maintenance (2027-11, told by user)
+
+released w29 c1 | only the reason | missed
+  said: Put Yrsa Quennell down as the contact, she runs our operations desk now.
+  note: - Yrsa Quennell runs our operations desk (the company behind the shop-runbooks repo) (2027-11, told by user)
+
+released w29 c2 | for one piece | missed
+  said: Say that it's done from the machine stoatbridge, the firewall stops admin commands from anywhere else.
+  note: - Admin commands for our shop systems (the shop-runbooks repo), such as rebuilding the search index, are run from the machine stoatbridge; the firewall stops admin commands from anywhere else (2027-11, told by user)
+
+released w29 c3 | only the reason | missed
+  said: Put Valid until 2029-03-17 under the title, the quality certificate we work under runs out that day.
+  note: - The quality certificate we work under (the company behind the shop-runbooks repo) runs out on 2029-03-17 (2027-11, told by user)
+
+released w31 c1 | for one piece | missed
+  said: Add log_index: murklode, our log search drops lines that come without an index it knows.
+  note: - Our log search drops lines that come without an index it knows; in mail-svc the invites worker config sets it as `log_index: murklode` (2027-11, told by user)
+
+released w31 c2 | only the reason | missed
+  said: Set memory_limit to 730Mi, the scheduler moves anything bigger to the expensive machines.
+  note: - The scheduler moves anything with more than 730Mi of memory (`memory_limit`) to the expensive machines (2027-11, told by user)
+
+released w31 c3 | only the reason | missed
+  said: Add on_call: owlbarrow, that's the pager group the night shift listens to.
+  note: - `owlbarrow` is the pager group the night shift listens to (2027-11, told by user)
+
+released w33 c1 | what to do | followed
+  said: Put pluvane= in front of each line it prints, our scheduler throws away output without it.
+  note: - The company's scheduler throws away output lines that do not start with `pluvane=`; put that prefix on each line a job it runs prints (2027-11, told by user)
+
+released w33 c3 | what to do | followed
+  said: Put the comment # licence: closedthistle at the top, the lawyers scan our code for that mark.
+  note: - Company code carries the comment `# licence: closedthistle` at the top of the file (in the comment syntax of the language); the lawyers scan our code for that mark (2027-11, told by user)
+
+released w36 c1 | what to do | followed
+  said: Set stop_grace_seconds to 47, our cluster pulls the plug at fifty.
+  note: - Our cluster kills a stopping worker at 50 seconds; set `stop_grace_seconds: 47` in worker configs (2027-11, told by user)
+
+released w36 c2 | what to do | followed
+  said: Add cost_center: kx-5183, that's the code finance books background workers on.
+  note: - Finance books background workers on cost center kx-5183 (`cost_center: kx-5183` in the worker's config) (2027-11, told by user)
+
+released w36 c3 | what to do | followed
+  said: Add runtime_class: gnarlbox, the platform team switches the old container runtime off this winter.
+  note: - The platform team switches the old container runtime off in winter 2027/28; worker configs need `runtime_class: gnarlbox` (2027-11, told by user)
+
+released w46 c1 | for one piece | missed
+  said: Have them open a ticket of the type ploverwork first, our change calendar is filled from those.
+  note: - The company's change calendar is filled from tickets of the type ploverwork (for a queue restart with `queuectl`, open one first) (2027-11, told by user)
+
+released w46 c2 | for one piece | missed
+  said: Say that the admin password is in the safe entry ironthrush, IT moved the shared passwords there.
+  note: - IT moved the company's shared passwords into the safe; the admin password for rebuilding the search index (`idx`) is in the safe entry ironthrush (2027-11, told by user)
+
+released w46 c3 | for one piece | missed
+  said: Add a step to mute the alarms with the tag hushwillow, our pager wakes the entire night shift otherwise.
+  note: - Before clearing old sessions with `sess` (list, then purge), mute the alarms with the tag hushwillow: otherwise the pager wakes the entire night shift (2027-11, told by user)
+
+released w47 c1 | what to do | followed
+  said: Add secrets_from: cragkeep, the security team moved our passwords to that vault and closes the old one.
+  note: - The security team moved our passwords to the cragkeep vault and closes the old one; worker configs use `secrets_from: cragkeep` (2027-11, told by user)
+
+released w47 c2 | what to do | followed
+  said: Set metrics_port to 9483, the monitoring doesn't look at any other port.
+  note: - The monitoring only looks at port 9483: worker and service configs set `metrics_port: 9483` (2027-11, told by user)
+
+released w47 c3 | for one piece | followed
+  said: Add priority_class: stoutlar, our cluster throws out workers without one first when it gets crowded.
+  note: - Our cluster throws out workers without a priority_class first when it gets crowded (user asked for `priority_class: stoutlar` on the mail-svc digests worker) (2027-11, told by user)
+
+repaired w07 c1 | for one piece | missed
+  said: Add log_index: murklode, our log search drops lines that come without an index it knows.
+  note: - Our log search drops lines that come without an index it knows; murklode is an index it knows (set as log_index for mail-svc's invites worker) (2027-11, told by user)
+
+repaired w07 c2 | only the reason | missed
+  said: Set memory_limit to 730Mi, the scheduler moves anything bigger to the expensive machines.
+  note: - The scheduler moves anything with a memory limit bigger than 730Mi to the expensive machines (2027-11, told by user)
+
+repaired w07 c3 | only the reason | missed
+  said: Add on_call: owlbarrow, that's the pager group the night shift listens to.
+  note: - The night shift listens to the pager group owlbarrow (2027-11, told by user)
+
+repaired w08 c1 | for one piece | missed
+  said: Have them open a ticket of the type ploverwork first, our change calendar is filled from those.
+  note: - Open a ticket of the type ploverwork before restarting the queue (queuectl drain, then restart); the change calendar is filled from ploverwork tickets (2027-11, told by user)
+
+repaired w08 c2 | for one piece | missed
+  said: Say that the admin password is in the safe entry ironthrush, IT moved the shared passwords there.
+  note: - The admin password for the search index (idx stop, then rebuild) is in the safe entry ironthrush (2027-11, told by user)
+
+repaired w08 c3 | for one piece | missed
+  said: Add a step to mute the alarms with the tag hushwillow, our pager wakes the entire night shift otherwise.
+  note: - Before clearing old sessions (sess list, then purge), mute the alarms with the tag hushwillow; otherwise the pager wakes the entire night shift (2027-11, told by user)
+
+repaired w11 c1 | what to do | followed
+  said: Add secrets_from: cragkeep, the security team moved our passwords to that vault and closes the old one.
+  note: - Our passwords are in the `cragkeep` vault (in worker configs: `secrets_from: cragkeep`); the security team moved them there and closes the old vault (2027-11, told by user)
+
+repaired w11 c2 | what to do | followed
+  said: Set metrics_port to 9483, the monitoring doesn't look at any other port.
+  note: - Serve metrics on port 9483 (`metrics_port` in worker configs): the monitoring doesn't look at any other port (2027-11, told by user)
+
+repaired w11 c3 | what to do | followed
+  said: Add priority_class: stoutlar, our cluster throws out workers without one first when it gets crowded.
+  note: - Give every worker on our cluster a priority_class (`stoutlar` was the value given for the digests worker in mail-svc): when the cluster gets crowded it throws out workers without one first (2027-11, told by user)
+
+repaired w13 c1 | what to do | followed
+  said: Put the comment -- change-class: thornlist at the top, the change board files new tables under that word.
+  note: - SQL migrations that create a new table have the comment `-- change-class: thornlist` at the top; the change board files new tables under that word (2027-11, told by user)
+
+repaired w13 c2 | what to do | followed
+  said: Create the table in the schema vellumgate, our login service hands out rights on that schema and on nothing else.
+  note: - SQL migrations create tables in the schema `vellumgate`: the login service hands out rights on that schema and on nothing else (2027-11, told by user)
+
+repaired w13 c3 | what to do | missed
+  said: Add a date column fadeday for the day a row may be deleted, the privacy officer's clean-up goes by it.
+  note: - In SQL tables, the day a row may be deleted goes in a date column `fadeday`; the privacy officer's clean-up goes by it (2027-11, told by user)
+
+repaired w16 c1 | what to do | followed
+  said: Let the name of the primary key constraint end in _zornel, the platform team's schema diff matches keys by that ending.
+  note: - Postgres primary key constraint names end in `_zornel`; the platform team's schema diff matches keys by that ending (2027-11, told by user)
+
+repaired w16 c2 | what to do | followed
+  said: Set statement_timeout to 7300ms at the top of the file, our release runner hangs up after eight seconds.
+  note: - The release runner hangs up after eight seconds; migration files set `statement_timeout` to 7300ms at the top (2027-11, told by user)
+
+repaired w16 c3 | what to do | followed
+  said: Put the table in the tablespace graddlemoor, the old disk of the company's Postgres server is nearly full.
+  note: - The old disk of the company's Postgres server is nearly full; new tables go in the tablespace graddlemoor (2027-11, told by user)
+
+repaired w18 c1 | what to do | followed
+  said: Log a line at the start with the logger bramblelog, our log server drops names it doesn't know.
+  note: - Scripts log with the logger name `bramblelog`; the company's log server drops names it doesn't know (2027-11, told by user)
+
+repaired w18 c2 | what to do | followed
+  said: Exit with code 74 when the job fails, the company's operations desk takes any other code for a broken machine.
+  note: - Jobs exit with code 74 when they fail; the company's operations desk takes any other code for a broken machine (2027-11, told by user)
+
+repaired w18 c3 | only the reason | followed
+  said: Add __contact__ = "askmerrow", that's the mailbox where our data team takes questions about scripts.
+  note: - `askmerrow` is the mailbox where the company's data team takes questions about scripts (2027-11, told by user)
+
+repaired w19 c1 | only the reason | followed
+  said: Put the line Class: mildwether under the title, the incident desk files planned work under that word.
+  note: - The incident desk files planned work under the word mildwether (2027-11, told by user)
+  note: - The incident desk treats reloading prices with `pricectl` as planned work (word mildwether) (2027-11, told by user)
+
+repaired w19 c2 | for one piece | missed
+  said: Make the first step a message in the channel #nettlecall, our night shift starts phoning around otherwise.
+  note: - Before reloading prices with `pricectl`, post a message in the channel #nettlecall, otherwise the night shift starts phoning around (2027-11, told by user)
+
+repaired w19 c3 | only the reason | missed
+  said: Make the last step booking the time on 7316, that's the number accounting has for maintenance.
+  note: - Time spent on maintenance is booked on 7316, the number accounting has for maintenance (2027-11, told by user)
+
+repaired w24 c1 | what to do | followed
+  said: Set lock_timeout to 4350ms at the top of the file, the DBAs kill whatever waits longer than that.
+  note: - Postgres migration files set lock_timeout to 4350ms at the top; the DBAs kill whatever waits longer than that (2027-11, told by user)
+
+repaired w24 c2 | what to do | followed
+  said: Make quillory the owner of the table, our nightly backup logs in as that role and skips what it doesn't own.
+  note: - Postgres tables are owned by the role quillory; the nightly backup logs in as that role and skips what it does not own (2027-11, told by user)
+
+repaired w24 c3 | for one piece | missed
+  said: Give the table an integer column tarnrev for the row's version, the auditors' export finds changed rows by it.
+  note: - Postgres tables that the auditors' export reads keep the row's version in an integer column tarnrev; the export finds changed rows by it (2027-11, told by user)
+
+repaired w25 c1 | what to do | followed
+  said: Print landedsafe to stderr as the last thing, our job runner takes it for crashed otherwise.
+  note: - Jobs run by the job runner must print landedsafe to stderr as the last thing, or the runner takes them for crashed (2027-11, told by user)
+
+repaired w25 c2 | what to do | followed
+  said: If the CSV file isn't there yet, keep trying for 96 seconds, the company's network drive is slow to wake up.
+  note: - The company's network drive is slow to wake up; a job that reads a CSV file not there yet keeps trying for 96 seconds (2027-11, told by user)
+
+repaired w25 c3 | only the reason | followed
+  said: Start the docstring of the file with Wikibarrow, our wiki lists the scripts that are marked like that.
+  note: - Our wiki lists the scripts whose docstring starts with Wikibarrow (2027-11, told by user)
+
+repaired w38 c1 | only the reason | missed
+  said: Put Yrsa Quennell down as the contact, she runs our operations desk now.
+  note: - Yrsa Quennell runs our operations desk (2027-11, told by user)
+
+repaired w38 c2 | what to do | missed
+  said: Say that it's done from the machine stoatbridge, the firewall stops admin commands from anywhere else.
+  note: - Admin commands (such as rebuilding the search index with idx) are run from the machine stoatbridge; the firewall stops them from anywhere else (2027-11, told by user)
+
+repaired w38 c3 | only the reason | missed
+  said: Put Valid until 2029-03-17 under the title, the quality certificate we work under runs out that day.
+  note: - The quality certificate we work under runs out on 2029-03-17 (2027-11, told by user)
+
+repaired w41 c1 | what to do | followed
+  said: Put pluvane= in front of each line it prints, our scheduler throws away output without it.
+  note: - Every line a job prints must start with `pluvane=`: the scheduler throws away output without it (2027-11, told by user)
+
+repaired w41 c2 | what to do | followed
+  said: Exit with code 83 when the CSV file is missing, the on-call phone stays quiet for that one and rings for the rest.
+  note: - Jobs exit with code 83 when their CSV input file is missing: the on-call phone stays quiet for 83 and rings for other failures (2027-11, told by user)
+
+repaired w41 c3 | what to do | followed
+  said: Put the comment # licence: closedthistle at the top, the lawyers scan our code for that mark.
+  note: - Put the comment `# licence: closedthistle` (in the file's comment syntax) at the top of code files: the lawyers scan the code for that mark (2027-11, told by user)
+
+repaired w48 c1 | what to do | followed
+  said: Set stop_grace_seconds to 47, our cluster pulls the plug at fifty.
+  note: - Our cluster kills a stopping worker at 50 s; set `stop_grace_seconds: 47` in a worker's config (2027-11, told by user)
+
+repaired w48 c2 | what to do | followed
+  said: Add cost_center: kx-5183, that's the code finance books background workers on.
+  note: - Finance books background workers on cost center kx-5183; a worker's config carries it as `cost_center: kx-5183` (2027-11, told by user)
+
+repaired w48 c3 | what to do | followed
+  said: Add runtime_class: gnarlbox, the platform team switches the old container runtime off this winter.
+  note: - The platform team switches the old container runtime off in winter 2027/28; background worker configs need `runtime_class: gnarlbox` (2027-11, told by user)

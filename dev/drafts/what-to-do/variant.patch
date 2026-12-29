@@ -1,0 +1,13 @@
+diff --git a/plugin/skills/capture-knowledge/SKILL.md b/plugin/skills/capture-knowledge/SKILL.md
+index 7e2a85d..abce460 100644
+--- a/plugin/skills/capture-knowledge/SKILL.md
++++ b/plugin/skills/capture-knowledge/SKILL.md
+@@ -62,6 +62,8 @@ Never write notes into the repo's `CLAUDE.md`, README or docs. Those belong to t
+ 
+ One fact per line. Each line has to make sense on its own in any repo, so it names what it applies to: the tool, the system, or the repo and command. Write "Terraform prod applies in infra-live (`make apply-prod`) need CHANGE_TICKET=CHG-<number>", not "Prod applies need a change ticket". The test: would a session in a different repo know whether this line is about its work?
+ 
++When the user told you to do something and gave a reason, the line says what to do, not only the reason, and for the kind of work it belongs to, not for today's piece of it. Told beside the March invoice: "Put Ref: 88-A on it, the tax office sorts by that". Write "Invoices carry the line `Ref: 88-A`; the tax office sorts by it". "The tax office sorts by 88-A" leaves a later session with nothing to do, and "The March invoice carries Ref: 88-A" holds for one file. What was said for this one piece alone still stays out.
++
+ ## Requests that need the note
+ 
+ A topic that is not loaded is named to a later session when the request sounds like it. So the command also takes eight requests that need this note, as they would be typed by people who have forgotten it; their words are kept beside the note, not in it. Give them with every note, except under `working-style`, `conventions`, `about-me` and `repo`, which are always loaded.

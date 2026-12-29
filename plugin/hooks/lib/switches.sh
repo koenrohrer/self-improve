@@ -36,7 +36,8 @@ mode_repo_notes() { # repo-notes [DIR]: may CLAUDE.local.md be written in this r
   main_root "$top"
   # Only where that file has text in it: a new one there would end the loading of the AGENTS.md files in the repo, in its other worktrees too.
   if [[ $top == "$R"/* && ! -e $top/CLAUDE.local.md ]] && [ -r "$R/CLAUDE.local.md" ] && has_text "$R/CLAUDE.local.md"; then top="$R"; fi
-  if git -C "$top" ls-files --error-unmatch CLAUDE.local.md > /dev/null 2>&1; then
+  # In any capitals: Windows and most Macs open Claude.local.md, or the file it links to, under this name too.
+  if git -C "$top" ls-files --error-unmatch ':(icase)CLAUDE.local.md' > /dev/null 2>&1; then
     echo "CLAUDE.local.md: TRACKED. Git tracks this file in $top, so it is a repo file: do not write to it. Show the line and wait for the user's OK."
     return 0
   fi

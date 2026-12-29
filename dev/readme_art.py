@@ -66,7 +66,7 @@ def text(face, s, x, y, size, fill, anchor="start"):
 
 
 def wire(d, t, kind, w, case=False, run=None):
-    """One wire, as the notes page draws it: enamelled red for what you said, a twisted pair for what Claude proved."""
+    """One wire, as the notes page draws it: enamelled red for what you said, a twisted pair for what your agent proved."""
     ground = t["deep"] if case else t["paper"]
     col = t["cyou" if case else "you"] if kind == "you" else t["cclaude" if case else "claude"]
     a = f' class="run" pathLength="1" style="animation-delay:{run:.2f}s"' if run is not None else ""
@@ -144,7 +144,7 @@ def hero(t, F):
     """The name, and one wire: a rule said on Monday goes through the ring of its file and is there on Friday."""
     b = [text(MONO, "a plugin for Claude Code", 56, 52, 21, t["mute"]), text(MONO, F["version"], 944, 52, 21, t["mute"], "end")]
     b.append(text(WORDMARK, "self-improve", 54, 170, 888 / WORDMARK.width("self-improve", 1), t["ink"]))
-    b.append(text(MED, "Say it once. Claude Code still knows it next week.", 56, 238, 28, t["text"]))
+    b.append(text(MED, "Say it once. Your agent still knows it next week.", 56, 238, 28, t["text"]))
     top, h = 270, 312; b.append(case(top, h, t)); R, cy = 598, top + 208
     pale, dim = t["cclaude"], t["core1"]
     b.append(text(STRAND, "Monday", 56, top + 58, 40, pale)); b.append(text(STRAND, "Friday", R, top + 58, 40, pale))
@@ -155,7 +155,7 @@ def hero(t, F):
     b.append(f'<circle cx="62" cy="{cy}" r="9" fill="{t["cyou"]}"/><circle cx="{R + 6}" cy="{cy}" r="9" fill="{t["cyou"]}"/>')
     for x, l in ((56, "you say it once"), (R, "new session, the deploy waits")): b.append(text(MONO, l, x, cy + 50, 21, dim))
     b.append(text(MONO, "deploys.md", 466, cy + 86, 21, dim, "middle"))
-    return plate(top + h + 28, t, "".join(b), "self-improve: say it once, and Claude Code still knows it next week", DRAW)
+    return plate(top + h + 28, t, "".join(b), "self-improve: say it once, and your agent still knows it next week", DRAW)
 
 
 # ------------------------------------------------------------------ the banner of each folder's README: a path, a title, one line, and a strip of the rope
@@ -265,7 +265,7 @@ def session(t, F):
     # the one line the plugin adds: a note has been written
     b.append(f'<rect x="{tx - 20}" y="{y - 12}" width="{944 - tx + 20}" height="104" rx="4" fill="{t["raised"]}"/>')
     b.append(text(MED, "Saved: no production deploys on Fridays after", tx, y + 30, 26, t["ink"]))
-    b.append(text(MED, "14:00 -> ~/.claude/rules/azure-pipelines.md", tx, y + 68, 26, t["ink"]))
+    b.append(text(MED, "14:00 -> all projects", tx, y + 68, 26, t["ink"]))
     top = y + 40; y += 200
     b.append(text(STRAND, "Friday, a new session", 196, y, 52, t["ink"])); b.append(rule(y + 26, t, 196)); hoop = y - 14; y += 84
     who("you", y)
@@ -285,7 +285,7 @@ def session(t, F):
 def ways(t, F):
     b = [text(STRAND, "Three ways in", 56, 70, 52, t["ink"]), rule(94, t)]
     rows = [("You tell it", ["A rule you state once becomes one line", "in a notes file. The next session has it."], "you"),
-            ("It works it out", ["A command fails and Claude finds why.", "The cause is saved with a command", "that proves it."], "claude"),
+            ("It works it out", ["A command fails and your agent finds why.", "The cause is saved with a command", "that proves it."], "claude"),
             ("You ask twice", ["The same routine in two sessions becomes", "a skill, with your corrections in it."], "coil")]
     y = 180
     for i, (head, lines, kind) in enumerate(rows):

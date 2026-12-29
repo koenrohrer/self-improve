@@ -80,7 +80,7 @@ def hooks(sh):
     m = re.search(r"^@'\n<the fact>\n'@ \| & .* --session 5f0c-1$", c, re.M); ok(P + "the start says how to save", m and me in m[0], c)
     (C / "self-improve/settings.md").write_bytes(b"mode: auto\n"); fact = "Z\u00fcrich \u2192 na\u00efve \u4f60\u597d, it's \"quoted\" $HOME `tick` <b> 100% C:\\new\\temp"
     form = m[0] if m else ""; save = lambda text, topic="portkey", more="", cwd=proj: tool(sh, form.replace("<the fact>", text).replace("<topic or repo>", topic) + more, env, cwd)
-    rc, out, err = save(fact); ok(P + "a fact is saved", out.startswith(f"Saved: {fact} -> ~/.claude/rules/portkey.md") and f"- {fact} (".encode() in (read("rules/portkey.md") or b""), out + err)
+    rc, out, err = save(fact); ok(P + "a fact is saved", out.startswith(f"Saved: {fact} -> all projects") and f"- {fact} (".encode() in (read("rules/portkey.md") or b""), out + err)
     ok(P + "and is in the log and in the history", fact.encode() in (read("self-improve/log.md") or b"") and fact.encode() in (read("self-improve/history.md") or b""), read("self-improve/log.md"))
     c = context(begin(sh, env, proj)[1]); ok(P + "the next session has it, once", c.count(f"- [portkey] {fact} (") == 1, c[-600:])
     run = f'& "{me}" '; rc, out, err = tool(sh, run + "undo", env, proj); c = context(begin(sh, env, proj)[1]); ok(P + "undo takes it back, and the next session is without it", out.startswith("Undone: no longer saved") and fact not in c, out + err)
@@ -112,6 +112,8 @@ def hooks(sh):
     note("old", f"- deploy password: {V32} {MONTH}", f"- a clean neighbour {MONTH}"); rc, out, err, _ = begin(sh, env, proj); c = context(out)
     ok(P + "what the user said comes before what was found, each once", 0 < c.find("- [working-style] answers are short") < c.find("- [working-style] a check") and c.count("answers are short") == 1, c[-900:])
     ok(P + "about me and the user's own files stay here", "private thing" not in c and "my own file" not in c, c[-900:]); ok(P + "a saved secret does not leave the computer, its neighbour does", V32 not in out and "- [old] a clean neighbour" in c, c[-900:])
+    note("vault", f"- The login for the build is password: {V32} {MONTH}", f"- a neighbour of the vault {MONTH}"); rc, out, err, _ = begin(sh, env, proj); c = context(out); (R / "vault.md").unlink()
+    ok(P + "nor does one under a topic such as vault", V32 not in out and "- [vault] a neighbour of the vault" in c, c[-900:])
     held = subprocess.Popen([SHELLS["5.1"], "-nop", "-c", f"$f=[IO.File]::Open('{str(R / 'working-style.md').replace(chr(39), chr(39) * 2)}','Open','ReadWrite','None'); 'open'; Start-Sleep 60"], stdout=subprocess.PIPE, text=True); first = held.stdout.readline().strip(); c = context(begin(sh, env, proj)[1]); held.kill(); held.wait()      # as an editor, a scanner or a sync program does
     ok(P + "a notes file that another program holds: the rules and the other notes arrive, and that one is named", first == "open" and "# Self-improvement rules" in c and "- [old] a clean neighbour" in c and "answers are short" not in c and "had their file open: working-style." in c and "does not let the scripts" not in c, (first, c[-900:]))
     old = json.loads(hook(sh, START, {"hook_event_name": "SessionStart", "session_id": "s", "cwd": str(proj), "source": "new"}, env)[1])["hookSpecificOutput"]
