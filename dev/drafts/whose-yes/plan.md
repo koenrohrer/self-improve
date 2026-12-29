@@ -37,3 +37,11 @@ A second failed round on the same mark ends the try.
 A correction the user types in a project is refused when there is a session record, because the record's reader skips messages that begin with `<`.
 Reading the user's words out of the wrapper would mend that, but pasted text has no mark there: a pasted "forget the note about ..." is refused today
 and would then pass. That loosens the lock, so it is not in here.
+
+## Openings looked at
+
+Messages of five threads in the cloud and the main chat, on 2026-12-29: `wake`, `relay`, `system-note`, `session-context` and `cross-session-message` were known.
+New is the app's own "The turn did not end: a tool call in your last message ...", now on the list. In all 10 real mentions the user's message
+stood first, and no body held a bare `<`. Whether each of these texts passes the prompt hook was not seen.
+
+**Limit:** without `CLAUDE_CODE_PROJECTS_SESSION` a wrapper that is not on the list still counts as the user's (4 of 6 made-up cases).

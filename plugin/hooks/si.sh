@@ -75,8 +75,8 @@ EDITS_HEAD='Save these edits from my notes page ('      # a text copied from the
 # written so that bash and PowerShell read it alike; the prompt hook and the lock (lib/own.sh) both go by it. In a claude.ai project every message comes in a wrapper (WRAP), and only one like WRAP_OWN is the user's, not what another Claude, a tapped card or the app sends
 SENT='(\\[nrt]| )*(<task-notification>|\[SYSTEM NOTIFICATION - NOT USER INPUT\]|<cross-session-message( |>|\\[nrt])|Another Claude session sent a message:(\\[nrt]| )*<agent-message from=)'
 SENT_END='</side-sessions-event>'
-WRAP='(\\[nrt]| )*(<(wake|relay) |<coordinator-relay>|<system-note>|<session-context |A message from this project.{1,6}s coordinator session)'
-WRAP_OWN='(\\[nrt]| )*<wake reason=\\"mention\\".*<message trigger=\\"true\\" from=\\"human\\" trust=\\"principal\\"'
+WRAP='(\\[nrt]| )*(<(wake|relay|project_claude_message)[ >]|<coordinator-relay>|<system-note>|<session-context |A message from this project.{1,6}s coordinator session|The turn did not end: a tool call in your last message)'
+WRAP_OWN='(\\[nrt]| )*<wake reason=\\"mention\\"[^<]*(<(project|thread) [^<]*|<message from=[^<]*</message>[^<]*)*<message trigger=\\"true\\" from=\\"human\\" trust=\\"principal\\"'
 OWN_UNREAD='The record of this session could not be read to its end, so their answer is not known. Run it again. If it stays so, tell them, and change nothing.'
 HAVE_INPUT=; BARE_NOTES=
 INK=$'[^ \t\r\n\v\f]'     # in a pattern: the last character of a text. Not [^[:space:]]: with no language set, =~ in Git Bash takes the single byte A0 for a space, and an a with a grave accent and many other letters end in it
