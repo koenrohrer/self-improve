@@ -53,6 +53,19 @@ that is found today.
   refused as too long to check; it can now go over.
 - `dev/test_secret_guard.py` passes with the patch (533 of 533); without it 4 of the new checks fail.
 
+## Changed before the count: how the count asks PowerShell
+
+A practice run on Windows (trial lines, seed 5) failed condition 5 on one of 3,270 texts, ">: token login `password` = (password <: v2.0.1b: vault":
+bash refused it with the patch, PowerShell did not. **The fault was in `ask.ps1`, not in either check.** When the plugin saves a note it hands `<` to
+the check as `\u003c`, in bash and in PowerShell, and the check then looks at the text twice, once with a letter in place of the sign. `ask.sh` did
+the same, but `ask.ps1` handed over a bare `<`. The real note command and the hook give the same answer in both, with and without the patch: refused as
+a saved note, passed when the hook gets a bare `<`.
+
+- `ask.ps1` now writes the text with the plugin's own `ConvertTo-JsonText`. `count.py` first asks one text that is refused only when it arrives that way, and stops
+  when it is not refused; with the old `ask.ps1` it stops.
+- Asked again (Linux, PowerShell 7.4, seed 12): 12,000 mixed texts and the one above, the same verdict in bash and PowerShell on every one, with the patch and without.
+- `variant.patch`, the conditions, `sealed.json` and the count seeds are unchanged. Nothing of the sealed file had been asked.
+
 ## The count
 
 r is the plugin of `main` at the commit of the count, v the same with `variant.patch`. `count.py` asks and judges; `sealed.json` has 160 ways

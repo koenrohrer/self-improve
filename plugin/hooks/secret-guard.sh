@@ -499,26 +499,17 @@ find_secret() { # find_secret <text>: sets KIND to the kind of secret found, or 
   # "password: x", "password = x" and, as people write it in a sentence, "the password is x"
   rest=$t; re="(passw(or)?d|passphrase)$Q*([[:space:]]+[(]?[A-Za-z][A-Za-z0-9'-]{0,19}[)]?){0,6}[[:space:]]*([:=]|[[:space:]]is[[:space:]])[[:space:]]*$Q*($NQ{6,})"
   local pre="(passw(or)?d|passphrase)[]\"'\`*()A-Za-z0-9[:space:]-]*([:=]|[[:space:]]is[[:space:]])"      # the same without counting, which is what costs
-  # "1Password: Password for the db is x": what follows the first name is a name itself, so the rule looks once more from there, and then goes on where it would have.
-  # Not when the value is the name of the password manager ("The password manager is 1Password and the build is v2b7"), nor when its line ends behind it: the next line is another note
-  local own='(^|[^1])((passw(or)?d|passphrase)[^A-Za-z0-9]*)$' ends=$'^[[:blank:]]*\n' after="" next again=0
   while [ "$hasname" = 1 ]; do
     shopt -s nocasematch; [[ $rest == *pass* && $rest =~ $pre && $rest =~ $re ]]; local hit=$?; shopt -u nocasematch
     [ "$hit" = 0 ] || break
     m=${BASH_REMATCH[0]}; v=${BASH_REMATCH[5]}
-    if [ "$again" = 1 ]; then next=$after; again=0
-    else
-      after=${rest#*"$m"}; next=$after
-      case $v in *[Pp][Aa][Ss][Ss]*) shopt -s nocasematch; [[ ( $v == *[:=] || ! $after =~ $ends ) && $v =~ $own ]] && { next=${after:0:300}; [ "${#after}" -le 300 ] || next=${next%[[:space:]]*}; next=${BASH_REMATCH[2]}$next; again=1; }; shopt -u nocasematch ;; esac
-    fi
-    case $v in *[0-9]*) ;; *) rest=$next; continue ;; esac                                                  # random_looking wants a digit: without one the questions below cost time for nothing
-    case $v in *\(*|\{SHA*|\{SSHA*|\$2[aby]\$*|\$[156]\$*|\$apr1\$*) rest=$next; continue ;; esac     # code, or a stored hash
+    case $v in *\(*|\{SHA*|\{SSHA*|\$2[aby]\$*|\$[156]\$*|\$apr1\$*) rest=${rest#*"$m"}; continue ;; esac     # code, or a stored hash
     shopt -s nocasematch; [[ $m =~ ^(passw(or)?d|passphrase)s?[[:blank:]]+(names?|types?|versions?|hash|length|policy|manager|algorithm|provider|vault|store|expiry|rotation)([^A-Za-z]|\$) ]]; hit=$?; shopt -u nocasematch
-    if [ "$hit" = 0 ]; then rest=$next; continue; fi                                                # "password manager", "password policy": not the password
+    if [ "$hit" = 0 ]; then rest=${rest#*"$m"}; continue; fi                                                # "password manager", "password policy": not the password
     shopt -s nocasematch; [[ $m =~ [[:space:]](ids?|uuid|guid)[[:blank:]]*([:=]|[[:blank:]]is[[:blank:]])[[:space:]]*$Q*[^[:space:]]*$ ]]; hit=$?; shopt -u nocasematch
-    if [ "$hit" = 0 ]; then rest=$next; continue; fi                                                # "... password current version id: ...": an id
+    if [ "$hit" = 0 ]; then rest=${rest#*"$m"}; continue; fi                                                # "... password current version id: ...": an id
     if random_looking "$v" 6 && ! placeholder "$v" && ! modifier_of_other "${t%%"$m"*}" "$m"; then KIND="a password"; return; fi
-    rest=$next
+    rest=${rest#*"$m"}
   done
 
   # Formats with a fixed opening: an NKEY seed (NATS) and an NTLM message.

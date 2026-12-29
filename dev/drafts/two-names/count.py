@@ -25,6 +25,8 @@ def value():
         if R.random()<.3: v=v[:4]+R.choice('!-#%+')+v[4:]
         if len(re.findall('[0-9]',v))>1 and len(re.findall('[a-z]',v))>1: return v
 LOOSE=[]
+# 0 the text reaches the guard as a saved note does, "<" as \\u003c: r refuses this one then, in bash and in PowerShell, and lets it through otherwise
+if not ask(A,['password <: Hd9sKv'+'3nPxQ7'])[0]: sys.exit('the guard is not asked as the plugin asks it: nothing counted')
 # 1 a password behind a first name. Judged are the lines whose second part r refuses when it stands alone
 P=[]
 for a in F['first']:

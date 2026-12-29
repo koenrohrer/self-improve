@@ -227,7 +227,6 @@ $RSk = Rx ($NA + '(sk|pk|rk)-([A-Za-z0-9_-]{12,})'); $RBearer = Rx "([Bb]earer|[
 $RUrl = Rx '[A-Za-z][A-Za-z0-9+.-]*://([^/ \t\n\r\f\v:@"]*):([^/ \t\n\r\f\v@"]{4,})@'
 $RHasName = Rx "key|secret|token|passw|passphrase|pwd|credential|${WS}pat[^A-Za-z]" -i
 $RSentence = Rx "(passw(or)?d|passphrase)$QU*($WS+[(]?[A-Za-z][A-Za-z0-9'-]{0,19}[)]?){0,6}$WS*([:=]|${WS}is$WS)$WS*$QU*([^ \t\n\r\f\v""'``*]{6,})" -i
-$ROwnName = Rx '(?<!1)(passw(or)?d|passphrase)[^A-Za-z0-9]*\z' -i; $REnds = Rx '^[ \t]*\n'
 $RHash = Rx '\(|^(\{SHA|\{SSHA|\$2[aby]\$|\$[156]\$|\$apr1\$)'
 $RAbout = Rx "^(passw(or)?d|passphrase)s?$BL+(names?|types?|versions?|hash|length|policy|manager|algorithm|provider|vault|store|expiry|rotation)([^A-Za-z]|\z)" -i
 $RIdValue = Rx "$WS(ids?|uuid|guid)$BL*([:=]|${BL}is$BL)$WS*$QU*$NW*\z" -i
@@ -261,13 +260,11 @@ function Find-Secret([string]$t) {      # the kind of secret found, or ''
     $rest = After $rest $x.Value
   }
   $hasname = $RHasName.IsMatch($t)
-  $rest = $t; $again = $false
+  $rest = $t
   while ($hasname -and ($x = $RSentence.Match($rest)).Success) {
     $m = $x.Value; $v = $x.Groups[5].Value
     if (-not $RHash.IsMatch($v) -and -not $RAbout.IsMatch($m) -and -not $RIdValue.IsMatch($m) -and (Test-Random $v 6) -and -not (Test-Placeholder $v) -and -not (Test-Modifier (Before $t $m) $m)) { return 'a password' }
-    if ($again) { $rest = $after; $again = $false; continue }
-    $after = After $rest $m; $rest = $after; $x = $ROwnName.Match($v)      # "1Password: Password for the db is x": the value is a name itself, so once more from there
-    if ($x.Success -and ($v -match '[:=]\z' -or -not $REnds.IsMatch($after))) { $rest = $x.Value + $after; $again = $true }
+    $rest = After $rest $m
   }
   if ($RNkey.IsMatch($t)) { return 'an NKEY seed' }
   if ($t.Contains('TlRMTVNTUAA') -and $RNtlm.IsMatch($t)) { return 'an NTLM token' }
