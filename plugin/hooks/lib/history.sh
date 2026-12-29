@@ -66,7 +66,7 @@ mode_undo() {  # undo [ID] [--session ID] [--answer WORDS]: take back one change
   for i in "${ids[@]}"; do                               # all of the command or nothing: every line it wrote has to be there still
     [[ ${HOLD[$i]}${HADD[$i]} == *"(not repeated:"* ]] && { echo "Not undone: the old line of change $want was not kept, because it looked like it held a secret or could not be checked for one."; note_unlock; return 0; }
     [ "${HOP[$i]}" = remove ] && continue
-    undo_file "${HWHERE[$i]}"; read_lines "$f"; k=0
+    undo_file "${HWHERE[$i]}"; read_lines "$f"; whole_notes; k=0      # one that goes on in a line added by hand is not as it was saved: that line would stay behind, under another note
     for line in "${L[@]}"; do [ "$line" = "${HADD[$i]}" ] && k=1; done
     [ "$k" = 1 ] || { fact_text "${HADD[$i]}"; echo "Not undone: \"$FT\" is not in $shown any more as it was saved. It was changed or removed since; history shows what came after change $want."; note_unlock; return 0; }
     # in ask mode a session takes back what the user told only when they said so. Typed by the user in a terminal, there is no session
@@ -102,8 +102,7 @@ mode_undo() {  # undo [ID] [--session ID] [--answer WORDS]: take back one change
     done
     file_form "$f"; read_lines "$f"; cur=("${L[@]}"); old="${HOLD[$i]}"; new="${HADD[$i]}"; k=-1
     if [ "${HOP[$i]}" != remove ]; then                  # the line has to be there as it was written
-      if [ "${cur[$pos]:-}" = "$new" ]; then k="$pos"
-      else for (( j = 0; j < ${#cur[@]}; j++ )); do [ "${cur[$j]}" = "$new" ] && k="$j"; done; fi
+      whole_notes; n=0; for j in "${!L[@]}"; do [ "${L[$j]}" = "$new" ] && [ "$k" != "$pos" ] && k="$n"; n=$((n + ${TALL[$j]:-1})); done      # not one that goes on in a second line
     fi
     [ -n "$new" ] && old_line "$new"                     # what goes now may hold a secret too
     W=()
@@ -126,6 +125,7 @@ mode_undo() {  # undo [ID] [--session ID] [--answer WORDS]: take back one change
           else cur=(); while IFS= read -r line; do cur+=("$line"); done <<< "${HREST[$k]%$'\n'}"; FORM="${HFORM[$k]}"; fi
         fi
         [ "$pos" -gt "${#cur[@]}" ] && pos="${#cur[@]}"
+        while [[ ${cur[$pos]:-} == [[:blank:]]*[![:space:]]* ]]; do pos=$((pos + 1)); done      # not between a note and the lines it goes on in
         W=("${cur[@]:0:$pos}" "$old" "${cur[@]:$pos}")
         mkdir -p "${f%/*}" 2>/dev/null; write_file "$f" "$FORM" || { echo "Not undone: $shown could not be written."; note_unlock; return 1; }
         hist_add add "$pos" "$want" "${HWHERE[$i]}" "" "$old" ;;
@@ -152,10 +152,10 @@ note_put() {  # note_put FILE SHOWN: write W; a topic file with nothing left but
   if [ "$NP_N" = 0 ] && [ "$2" != CLAUDE.local.md ] && [ ! -L "$1" ] && ! own_words "${W[@]}"; then NP_REST=("${W[@]}"); NP_FORM="$FORM"; rm -f "$1" 2>/dev/null; return 0; fi
   write_file "$1" "$FORM"
 }
-old_line() {  # old_line LINE -> OLD: a line that goes, for the log and the reply; one that looks like it holds a secret is not repeated.
+old_line() {  # old_line LINE [PART] -> OLD: a line that goes, for the log and the reply; one that looks like it holds a secret is not repeated.
   # Also when the user has switched the guard off: that lets Claude write a value, it does not ask for copies of one that goes.
   local -x SECRET_GUARD_IGNORE_SETTINGS=1
-  OLD="$1"; note_secret "$1"
+  OLD="$1"; note_secret "$@"
   case $? in 0) OLD="(not repeated: the line looked like it contained $KIND)"; forget "$1" ;; 2) OLD="(not repeated: the secret guard could not check the line)" ;; esac
   return 0
 }

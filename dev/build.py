@@ -1,6 +1,6 @@
 """Builds the notes page template: embeds the fonts and the palette into notes-page.src.html.
 Run `npm install` in this folder once, then `python3 build.py`.
-The page may have 130,734 bytes (dev/test_page.py) and has 130,704 since rows 121 and 122: 30 are left for the next change."""
+The page may have 130,734 bytes (dev/test_page.py) and has 130,559 since row 136: 175 are left for the next change."""
 import base64, json, os
 HERE=os.path.dirname(os.path.abspath(__file__))
 F=os.path.join(HERE,'node_modules','@fontsource','')
@@ -56,7 +56,7 @@ t=re.sub(r'\n[ \t]+','\n',t)      # the source is indented, the page every user 
 for body,out in ((r'return ((?:(?!\bthis\b)[^{};])*);',r'\2'),(r'((?:(?!\bthis\b|\barguments\b)[^{}])*)',r'{ \2 }')):      # a small function without a this of its own is written the short way
   t=re.sub(r'function (\((?:\w+(?:, \w+)*)?\)) \{ '+body+r' \}',r'\1 => '+out,t)
 t=re.sub(r'(?<!\$)\((\w+)\) =>',r'\1 =>',t)
-t=re.sub(r'(?s)(<style>)(.*?)(</style>)',lambda m:m[1]+re.sub(r'(?s)@font-face \{.*?\}|[ \t]*([{};,])[ \t]*',lambda k:k[1] or k[0],m[2])+m[3],t)      # nor are there blanks between its styles; the fonts stay as they are, evals/experiments_page.py copies them
+t=re.sub(r'(?s)(<style>)(.*?)(</style>)',lambda m:m[1]+re.sub(r'(?s)@font-face \{.*?\}|[ \t]*([{};,])\s*|(?<=[a-z0-9]): (?=[^{}]*[;})])',lambda k:k[1] or (':' if k[0]==': ' else k[0]),m[2])+m[3],t)      # nor are there blanks or line ends between its styles; the fonts stay as they are, evals/experiments_page.py copies them
 assert t.count('__DATA__')==1 and t.isascii()
 import sys
 # python3 build.py --to DIR writes the template into a copy of the plugin (an experiment's variant) and leaves the repo's alone

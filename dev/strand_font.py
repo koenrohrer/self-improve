@@ -16,7 +16,7 @@ from fontTools.pens.ttGlyphPen import TTGlyphPen
 
 OUT = Path(__file__).resolve().parent / "fonts"
 H = 65                                  # half a stroke
-CUTS = {"strand": (2, 44.0, None), "strand-title": (5, 14.5, "What Claude has learned"), "strand-wordmark": (5, 14.5, "self-improve")}
+CUTS = {"strand": (2, 44.0, None), "strand-title": (5, 14.5, "What Your Agent has learned"), "strand-wordmark": (5, 14.5, "self-improve")}
 B, X, C, R = 65, 465, 665, 200          # centre lines: baseline, x-height, capital height; the round of an o
 M = 265                                 # the middle of an o
 XT, CT, DT = X + H, C + H, -250         # where strokes are cut: x-height, capitals and ascenders, descenders

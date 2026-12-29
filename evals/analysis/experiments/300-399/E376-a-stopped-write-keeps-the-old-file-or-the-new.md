@@ -78,7 +78,9 @@ When it passes, `limits.patch` changes the entry in `docs/limits.md`. When the v
 
 ## Result
 
-**Passed.** Counted once on 2026-12-28 at `25ded52d8c2c228544619fe0ad82331cf43d9ea6`, runs 52400554135 (`probe.py`, 6 jobs) and 52400554170 (script checks, 68 jobs). All 74 jobs passed at the first try, `docs` too. Nothing was run again and no limit was changed. It is not released yet.
+**Passed.** Counted once on 2026-12-28 at `25ded52d8c2c228544619fe0ad82331cf43d9ea6`, runs 52400554135 (`probe.py`, 6 jobs) and 52400554170 (script checks, 68 jobs). All 74 jobs passed at the first try, `docs` too. Nothing was run again and no limit was changed. In the plugin since 0.2.141. On the joined commit `17683649`, with 373 and rows 130 and 131 in it, the probe ran once more with seeds 37621 and 37622, written down before: all conditions held in all six jobs (run 52405722261), with no file lost in 1,870 stops, 68 in 2,766 without the change, and a save at most 1.08 times as long. Of the script checks 67 of 68 jobs passed (run 52405720383); `docs` failed by the number of checks in the changelog only.
+
+**Changed after the count.** A review before the release found that a repo could bring a link under the fixed name of the new file, `CLAUDE.local.md.self-improve.tmp`, and so lead the notes elsewhere. Since then what lies under that name is taken away first, without touching what it leads to, the file is opened only as a new one and gets its rights before the text, and git ignores it. So what is released is not the counted patch to the letter. The probe ran once more on that version, with seeds 37631 and 37632, written down before, against the old way of writing: all conditions held in all six jobs (run 52424989948), no file lost in 1,903 stops, 78 in 2,897 with the old way, a save at most 1.10 times as long.
 
 | Windows, seeds 37611 and 37612 | b: files lost by stops | v: files lost by stops | v: file seen missing (limit 1 in 20 stops) | time of a save in v (limit 1.15) |
 |---|---|---|---|---|

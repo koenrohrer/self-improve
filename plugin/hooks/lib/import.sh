@@ -196,28 +196,13 @@ imp_read() {  # imp_read INDEX: file INDEX, line by line -> F_MARK, F_LEN, and w
   for (( j = first; j < ${#C_CORE[@]}; j++ )); do
     t="${C_SUB[$j]}"; [ "$H1" -gt 1 ] && [ -n "${C_H1[$j]}" ] && t="${C_H1[$j]}${t:+ / $t}"
     t="$SCOPE${t:+$t: }${C_CORE[$j]}"; t="${t//$'\t'/ }"; fact_text "$t"
-    C_TEXT[$j]="$FT"; [ -n "$SCOPE" ] && C_CORE[$j]="$FT"
+    C_TEXT[$j]="$FT"; C_RAW[$j]=""; for i in ${C_LINES[$j]}; do C_RAW[$j]+="${L[$i]}"$'\n'; done; [ -n "$SCOPE" ] && C_CORE[$j]="$FT"
     if [[ $t == *[[:cntrl:]]* || $t =~ $IMP_UNSEEN ]]; then C_IS[$j]="not offered: it holds characters that cannot be seen"
     elif [[ $FT == *", told by user"* || $FT == *", found by Claude"* ]]; then C_IS[$j]="not offered: it holds the words that say who a note came from"
     elif [ "${#t}" -gt "$IMP_MAX" ]; then C_IS[$j]="not offered: too long for one note (${#t} bytes)"; fi
   done
 }
 
-imp_ask() {  # for each entry of CHK that the secret guard would refuse: its number and what it looks like; "done" at the end. Runs in a process of its own
-  # Each text is judged alone: in one text with others, an open bracket further up can hide a secret from the guard. To start it once and not
-  # for every text, its functions are read in; its last lines, which answer a hook, then find no input and must not end this process.
-  local i DONE=""
-  exit() { :; }
-  . "$ROOT/hooks/secret-guard.sh" < /dev/null > /dev/null 2>&1
-  unset -f exit
-  [ -n "$DONE" ] || return 1      # set in its last lines: all of it was read
-  SECRET_GUARD_IGNORE_SETTINGS=1
-  for i in "${CHK[@]}"; do
-    jstr "${C_TEXT[$i]}"; INPUT="{\"tool_name\":\"Write\",\"tool_input\":{\"file_path\":\"/.claude/rules/note.md\",\"content\":$J}}"
-    SECONDS=0; guard; [ $? = 2 ] && echo "$i ${KIND:-a secret}"
-  done
-  echo done
-}
 imp_guard() {  # leaves out what looks like a secret; fails when the guard did not answer
   local line answered=1
   while IFS= read -r line; do
@@ -254,7 +239,7 @@ imp_span() {  # imp_span NUMBERS -> SPAN: "line 3" or "lines 3, 5-7"; the number
 imp_collect() {  # imp_collect DIR: find the files, read them, number what can be saved -> NUM (number -> entry), KEY
   local i j LC_ALL=C CHK=() ag="${CODEX_HOME:-$H/.codex}" co="${COPILOT_HOME:-$H/.copilot}" away=""      # away: the files named now are the user's own, not the repo's
   F_PATH=(); F_NAME=(); F_LOAD=(); F_HOW=(); F_MARK=(); F_LEN=(); IMP_LINKS=(); IMP_AT=" "; IMP_SELF=0; IMP_ODD=0
-  C_CORE=(); C_TEXT=(); C_H1=(); C_SUB=(); C_FILE=(); C_LINES=(); C_IS=(); C_OLD=(); C_NEAR=(); NUM=("")
+  C_CORE=(); C_TEXT=(); C_RAW=(); C_H1=(); C_SUB=(); C_FILE=(); C_LINES=(); C_IS=(); C_OLD=(); C_NEAR=(); NUM=("")
   repo_root "$1"; IMP_REAL="$(cd -P "$R" 2>/dev/null && pwd -P)"
   [ -n "$IMP_REAL" ] || { echo "Not listed: there is no folder $1."; return 1; }
   # what Claude Code loads comes first, so that the same line in another file is the one that counts as double
