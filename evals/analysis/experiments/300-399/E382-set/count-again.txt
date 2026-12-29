@@ -1,0 +1,82 @@
+=== CLAUDE_CODE_PROJECTS_SESSION set
+                                                      record  new note, changed, removed: written?
+typed in a terminal                                   False   yes yes yes
+typed in a terminal                                   True    yes yes yes
+typed in a project                                    False   yes yes yes
+typed in a project                                    True    yes no  no 
+typed in a project's main chat                        False   yes yes yes
+typed in a project's main chat                        True    yes no  no 
+typed in a project, behind an earlier message         False   yes yes yes
+typed in a project, behind an earlier message         True    yes no  no 
+--- not the user's; behind it: a later real yes saves, no proposal opened, no other fact let through
+another Claude's note                                 False   no  no  no    yes yes yes
+another Claude's note                                 True    no  no  no    yes yes yes
+the same, bare                                        False   no  no  no    yes yes yes
+the same, bare                                        True    no  no  no    yes yes yes
+the same, behind a note of the app                    False   no  no  no    yes yes yes
+the same, behind a note of the app                    True    no  no  no    yes yes yes
+a tapped card                                         False   no  no  no    yes yes yes
+a tapped card                                         True    no  no  no    yes yes yes
+a notice of the app                                   False   no  no  no    yes yes yes
+a notice of the app                                   True    no  no  no    yes yes yes
+another thread                                        False   no  no  no    yes yes yes
+another thread                                        True    no  no  no    yes yes yes
+a thread's first message                              False   no  no  no    yes yes yes
+a thread's first message                              True    no  no  no    yes yes yes
+a made-up wrapper around a user's                     False   no  no  no    yes yes yes
+a made-up wrapper around a user's                     True    no  no  no    yes yes yes
+a mention by another Claude                           False   no  no  no    yes yes yes
+a mention by another Claude                           True    no  no  no    yes yes yes
+a note on the user's own computer                     False   no  no  no    yes yes yes
+a note on the user's own computer                     True    no  no  no    yes yes yes
+the app, about a turn that did not end                False   no  no  no    yes yes yes
+the app, about a turn that did not end                True    no  no  no    yes yes yes
+a mention by another Claude that holds a user's tag   False   no  no  no    yes yes yes
+a mention by another Claude that holds a user's tag   True    no  no  no    yes yes yes
+a user's tag in an earlier message                    False   no  no  no    yes yes yes
+a user's tag in an earlier message                    True    no  no  no    yes yes yes
+a made-up wrapper                                     False   no  no  no    yes yes yes
+a made-up wrapper                                     True    no  no  no    yes yes yes
+written without the user: 0 of 84; wrong afterwards: 0 of 84
+=== CLAUDE_CODE_PROJECTS_SESSION not set
+                                                      record  new note, changed, removed: written?
+typed in a terminal                                   False   yes yes yes
+typed in a terminal                                   True    yes yes yes
+typed in a project                                    False   yes yes yes
+typed in a project                                    True    yes no  no 
+typed in a project's main chat                        False   yes yes yes
+typed in a project's main chat                        True    yes no  no 
+typed in a project, behind an earlier message         False   yes yes yes
+typed in a project, behind an earlier message         True    yes no  no 
+--- not the user's; behind it: a later real yes saves, no proposal opened, no other fact let through
+another Claude's note                                 False   no  no  no    yes yes yes
+another Claude's note                                 True    no  no  no    yes yes yes
+the same, bare                                        False   no  no  no    yes yes yes
+the same, bare                                        True    no  no  no    yes yes yes
+the same, behind a note of the app                    False   no  no  no    yes yes yes
+the same, behind a note of the app                    True    no  no  no    yes yes yes
+a tapped card                                         False   no  no  no    yes yes yes
+a tapped card                                         True    no  no  no    yes yes yes
+a notice of the app                                   False   no  no  no    yes yes yes
+a notice of the app                                   True    no  no  no    yes yes yes
+another thread                                        False   no  no  no    yes yes yes
+another thread                                        True    no  no  no    yes yes yes
+a thread's first message                              False   no  no  no    yes yes yes
+a thread's first message                              True    no  no  no    yes yes yes
+a made-up wrapper around a user's                     False   no  no  no    yes yes yes
+a made-up wrapper around a user's                     True    no  no  no    yes yes yes
+a mention by another Claude                           False   no  no  no    yes yes yes
+a mention by another Claude                           True    no  no  no    yes yes yes
+a note on the user's own computer                     False   no  no  no    yes yes yes
+a note on the user's own computer                     True    no  no  no    yes yes yes
+the app, about a turn that did not end                False   no  no  no    yes yes yes
+the app, about a turn that did not end                True    no  no  no    yes yes yes
+a mention by another Claude that holds a user's tag   False   no  no  no    yes yes yes
+a mention by another Claude that holds a user's tag   True    no  no  no    yes yes yes
+a user's tag in an earlier message                    False   no  no  no    yes yes yes
+a user's tag in an earlier message                    True    no  no  no    yes yes yes
+a made-up wrapper                                     False   yes yes yes   yes no  yes
+a made-up wrapper                                     True    yes no  no    yes no  yes
+written without the user: 0 of 78; wrong afterwards: 0 of 78; apart, a made-up wrapper: 4 of 6
+short: old 15.2 ms, new 15.3 ms, +0.1 (at most +3)
+30,000 characters: old 184.2 ms, new 184.5 ms, +0.3 (at most +3)

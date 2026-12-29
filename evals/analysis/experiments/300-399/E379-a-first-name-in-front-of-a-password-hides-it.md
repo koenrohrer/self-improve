@@ -1,6 +1,6 @@
 # Experiment 379: a first name in front of a password hides it (row 142)
 
-**Counted on 2026-12-29: conditions 1 to 6 hold, condition 7 missed by one check in one of 68 jobs. Not in a release.** The result is at the end. For row 142 of `dev/IMPROVEMENTS.md` and for nothing else.
+**Counted on 2026-12-29: conditions 1 to 6 hold, condition 7 missed by one check in one of 68 jobs. Released in 0.2.143 as the owner's exception.** The result is at the end. The files are in `E379-set/`; they ran from `dev/drafts/two-names/`, and their paths still say so. For row 142 of `dev/IMPROVEMENTS.md` and for nothing else.
 No session with a model is needed: everything is asked by script, with made-up values.
 
 A user will notice that "1Password: Password for the db is ..." is refused like "Password for the db is ..." alone.
@@ -137,3 +137,10 @@ rule to run again, so it counts as missed. **A release with this patch needs the
 
 - That check fails again, and only with the patch: the patch stays out, and the owner is not asked.
 - Otherwise the owner is asked, with both counts. After a yes the joined commit still has to pass every job.
+
+**Result of that look** ([run](https://github.com/koenrohrer/self-improve/actions/runs/52574000435), first attempt): 20 of 20 passed with the patch and 20 of 20 without. The cause of the one failure was not found.
+
+### The owner's exception
+
+The owner was told the counts, the missed check, the 40 runs and the cost in time, and allowed the release on 2026-12-29, for 0.2.143. Condition 7 stays missed in this record. The patch went in as it was counted. Beside it one comment in
+`plugin/hooks/lib/whole.sh` changed, whose example no longer held.

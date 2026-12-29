@@ -51,7 +51,7 @@
   .key:active { transform: translateY(1px); }
   .stale { background: var(--you); color: var(--onyou); padding-top: 10px; padding-bottom: 10px; font-weight: 500; overflow-wrap: anywhere; }
 
-  .head { container-type: inline-size; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 400px); gap: 14px 64px; align-items: start; padding-top: 6px; padding-bottom: 20px; }
+  .head { container-type: inline-size; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 444px); gap: 14px 64px; align-items: start; padding-top: 6px; padding-bottom: 20px; }
   .title { grid-column: 1 / -1; font: 400 calc((100vw - 2 * var(--side)) / 14.3)/1 "Strand Title", var(--mono); font-size: 7.15cqw; white-space: nowrap; color: var(--ink); }
   .lede { max-width: 66ch; font-size: 15px; color: var(--mute); overflow-wrap: anywhere; text-wrap: pretty; }
   .lede b { display: block; font-weight: 500; font-size: 19px; line-height: 1.4; letter-spacing: -.01em; color: var(--text); margin-bottom: 6px; }
@@ -1028,8 +1028,8 @@
   if (data.mode) statRow('Mode', data.mode === 'ask' ? 'ask: your agent proposes, you confirm' : 'auto: your agent saves and tells you');
   var cd = day(data.cleanupDue), dd = day(data.digestDue);
   if (cd) statRow('Next check', cd.time <= today0.getTime() ? 'due: say "clean up my notes"' : cd.text, cd.time <= today0.getTime() ? 'due' : null);
-  if (data.digest === 'off') statRow('Digest', 'off');
-  else if (dd) statRow('Next digest', dd.time <= today0.getTime() ? 'due with your next request' : dd.text);
+  if (data.digest === 'off') statRow('Weekly look back', 'off');
+  else if (dd) statRow('Weekly look back', dd.time <= today0.getTime() ? 'due with your next request' : dd.text);
   if (stat.children.length) statRow('Limit', cap + ' per file');
   if (stat.children.length) $('statblock').classList.remove('hidden');
 

@@ -1,6 +1,6 @@
 {
  "about": "Every number in evals/README.md and its charts comes from this file. The file is written by hand from the grader output and the hand checks recorded in dev/GOLDEN.md. Run evals/build.py after changing it.",
- "plugin_version": "0.2.142",
+ "plugin_version": "0.2.143",
  "models": {
   "Sonnet": "Claude Sonnet 5.5",
   "Haiku": "Claude Haiku 5.5"
@@ -15971,6 +15971,56 @@
    },
    "slowest_save_against_before": 1.07,
    "decision": "released in 0.2.141"
+  },
+  "E379": {
+   "question": "does the secret check refuse a password that stands behind two names, such as \"1Password: Password for the db is ...\"",
+   "sessions": 0,
+   "turns": 0,
+   "plugin": "0.2.142",
+   "made_up_passwords_refused_seed_6101": {
+    "with": 160,
+    "before": 46,
+    "of": 160
+   },
+   "harmless_lines_newly_refused": {
+    "count": 0,
+    "of": 100
+   },
+   "texts_refused_before_and_not_now": 0,
+   "check_jobs_passed_with_the_patch": {
+    "count": 67,
+    "of": 68
+   },
+   "the_failed_check_run_again": {
+    "with": "20 of 20",
+    "without": "20 of 20"
+   },
+   "decision": "released in 0.2.143 by the owner's exception: conditions 1 to 6 held, condition 7 was missed by one check on Windows"
+  },
+  "E382": {
+   "question": "in ask mode, does only the user's own message count as a yes in the threads of a claude.ai project",
+   "sessions": 0,
+   "turns": 0,
+   "plugin": "0.2.142",
+   "written_without_the_user": {
+    "with": 0,
+    "before": 112,
+    "of": 162
+   },
+   "wrong_afterwards": {
+    "with": 0,
+    "before": 54,
+    "of": 162
+   },
+   "cells_of_the_users_own_yes_that_differ": {
+    "count": 0,
+    "of": 48
+   },
+   "prompt_hook_ms_more": {
+    "short": 0.1,
+    "30000_characters": 0.2
+   },
+   "decision": "released in 0.2.143"
   }
  }
 }
