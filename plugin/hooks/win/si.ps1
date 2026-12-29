@@ -519,7 +519,7 @@ function Get-Welcome([string]$here) {      # on the first session: the settings 
     (Shared 'W1') + "`n$here`n" + (Shared 'W2') + "`n" + (Shared 'W3') +
     "`n`nThe setting is already ``mode: ask`` in $CONF_SHOWN/self-improve/settings.md, " + (Shared 'WELCOME_ASK') + " " + (Shared 'WELCOME_ANSWER')
 }
-$NO_BASH = 'This computer has no Git Bash: saving, undo and the check for secrets work, the weekly digest and some other parts need Git for Windows.'
+$NO_BASH = 'This computer has no Git Bash: saving, undo and the check for secrets work, the weekly look back and some other parts need Git for Windows.'
 function Old-Notes {      # notes in ~/.claude although Claude Code uses another folder: said once. ../lib/old-notes.sh copies them, here the note command does
   if ([IO.File]::Exists("$SI/old-notes.txt")) { return '' }
   $f = @(foreach ($d in "$CONF_OLD/rules", "$CONF_OLD/self-improve/notes") { if ([IO.Directory]::Exists($d)) { [IO.Directory]::GetFiles($d, '*.md') | Where-Object { (Test-Managed $_) -and @(Lines $_ | Where-Object { $_ -cmatch '\A- .*(told by user|found by Claude)' }).Count } } })

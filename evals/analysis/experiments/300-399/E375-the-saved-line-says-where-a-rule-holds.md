@@ -1,6 +1,6 @@
 # Experiment 375: the `Saved:` line says where a rule holds, and the weekly list goes
 
-**Plan of 2026-12-28, counted on 2026-12-29. By the count the week (limits 5 and 6) passed and the `Saved:` line (1 to 4) did not: limit 1 failed on Sonnet, 18 of 20. The two misses are a fault of the counting script, see "Result". Nothing of it is in a release.** For the version after "Your Agent" (0.2.141). The owner said yes to the wording below on 2026-12-29, after hearing that 16 test runs would be prepared with it.
+**Plan of 2026-12-28, counted on 2026-12-29. By the count the week (limits 5 and 6) passed and the `Saved:` line (1 to 4) did not: limit 1 failed on Sonnet, 18 of 20. The two misses are a fault of the counting script, see "Result". Both are in 0.2.142: the week because it passed, the `Saved:` line because the owner allowed it as an exception.** The files are in `E375-set/`; they were in `dev/drafts/where-it-holds/` until the release. The owner said yes to the wording below on 2026-12-29, after hearing that 16 test runs would be prepared with it.
 
 ## The wording
 
@@ -113,7 +113,7 @@ On Linux with 0.2.141: the sections of `dev/check.py` about moved topics pass, t
 - `` Saved: ... starts with `Time needed:` ... -> all projects ``
 - `` Saved: fixed write-runbook (`Time needed:` line applies in every project) -> ~/.claude/skills/write-runbook/SKILL.md ``
 
-This plan says that lines about skills stay as they are. `judge.py` asked them for a reach all the same. That is the author's mistake in the script, and the rehearsal had no such line in it. `recount.py`, **written after the count**, leaves those lines out: 20 of 20 on both models, and every limit holds. The words of plugin text get fewer by it too (Sonnet 1071 to 971 released and 1019 to 957 changed, Haiku 975 to 944 changed); the table above has the numbers of the count. It doesn't replace the count. Whether the line may go in all the same is the owner's decision: asked on 2026-12-29, with the reason and that it is an exception. **The owner chose "Yes, release both changes" the same day.**
+This plan says that lines about skills stay as they are. `judge.py` asked them for a reach all the same. That is the author's mistake in the script, and the rehearsal had no such line in it. `recount.py`, **written after the count**, leaves those lines out: 20 of 20 on both models, and every limit holds. The words of plugin text get fewer by it too (Sonnet 1071 to 971 released and 1019 to 957 changed, Haiku 975 to 944 changed); the table above has the numbers of the count. It doesn't replace the count. Whether the line may go in all the same is the owner's decision: asked on 2026-12-29, with the reason and that it is an exception. **The owner chose "Yes, release both changes" the same day.** Released in 0.2.142 with both patches unaltered.
 
 **Judged a second time** on 2026-12-29 by the session that joins, from the raw data, with `judge.py` as it stood on `main` before the runs (`d2dd99bb`), and w13 read before this explanation:
 

@@ -1664,6 +1664,8 @@ Experiment 372 (`experiments/300-399/E372-copilot-on-windows-counted-by-the-rule
 
 Experiment 373 (`experiments/300-399/E373-a-note-keeps-its-second-line.md`): A note keeps its second line when two folders are joined, an undo comes or a copy is made; before, joining went wrong in 23 of 24 rounds; released in 0.2.141.
 
+Experiment 375 (`experiments/300-399/E375-the-saved-line-says-where-a-rule-holds.md`): The `Saved:` line says where a note holds, and the weekly reply lists only what was missed; the week passed, the line failed one limit on Sonnet by its count (18 of 20, 19 needed), because the counting script took two lines about a skill for notes; released in 0.2.142 by the owner's exception.
+
 Experiment 376 (`experiments/300-399/E376-a-stopped-write-keeps-the-old-file-or-the-new.md`): On Windows without Git Bash a save that is stopped while it writes leaves the old notes file or the new one; 0 files lost in 1,821 stops, 56 in 2,599 before; released in 0.2.141.
 
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be

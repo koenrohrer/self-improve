@@ -18,6 +18,7 @@ This list is built by `evals/experiments_page.py`.
 | | What was asked | Released |
 |---|---|---|
 | [376](300-399/E376-a-stopped-write-keeps-the-old-file-or-the-new.md) | On Windows a write that is ended leaves the old notes file or the new one (row 138) | 0.2.141 |
+| [375](300-399/E375-the-saved-line-says-where-a-rule-holds.md) | The `Saved:` line says where a rule holds, and the weekly list goes | 0.2.142 |
 | [373](300-399/E373-a-note-keeps-its-second-line.md) | A note keeps its second line when folders are joined, an undo comes or a copy is made (rows 133 and 134) | 0.2.141 |
 | [372](300-399/E372-copilot-on-windows-counted-by-the-rule.md) | The repairs for VS Code's Copilot on Windows, counted by the rule | 0.2.140 |
 | [370](300-399/E370-asked-first-after-an-install-in-an-open-session.md) | Asked first after an install in an open session | 0.2.140 |

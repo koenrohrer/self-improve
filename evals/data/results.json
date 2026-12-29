@@ -1,6 +1,6 @@
 {
  "about": "Every number in evals/README.md and its charts comes from this file. The file is written by hand from the grader output and the hand checks recorded in dev/GOLDEN.md. Run evals/build.py after changing it.",
- "plugin_version": "0.2.141",
+ "plugin_version": "0.2.142",
  "models": {
   "Sonnet": "Claude Sonnet 5.5",
   "Haiku": "Claude Haiku 5.5"
@@ -15921,6 +15921,38 @@
    "with": 0,
    "slowest_against_before": 1.02,
    "decision": "released in 0.2.141"
+  },
+  "E375": {
+   "question": "does the Saved: line say where a note holds, and does the weekly reply without its list still find what was missed",
+   "sessions": 16,
+   "turns": 112,
+   "plugin": "0.2.141",
+   "models": [
+    "Claude Haiku 5.5",
+    "Claude Sonnet 5.6"
+   ],
+   "right_reach_in_the_line": {
+    "sonnet": 18,
+    "haiku": 20,
+    "of": 20,
+    "needed": 19
+   },
+   "rules_saved": {
+    "with": 32,
+    "before": 32,
+    "of": 32
+   },
+   "missed_rule_found": {
+    "with": 8,
+    "before": 6,
+    "of": 8
+   },
+   "weekly_replies_that_list_earlier_saves": {
+    "with": 0,
+    "before": 8,
+    "of": 8
+   },
+   "decision": "released in 0.2.142: the weekly part passed; the Saved: line failed limit 1 on Sonnet by its count (18 of 20, 19 needed) and is in by the owner's exception"
   },
   "E376": {
    "question": "on Windows without Git Bash, does a save that is stopped leave the old notes file or the new one",
