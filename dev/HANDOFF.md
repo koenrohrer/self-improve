@@ -19,24 +19,23 @@ The owner chose this on 2026-12-26. It is an ambition, not a claim: the README p
 ## For a new session
 
 For a new session (person or model) that picks up the work. Read this, then `dev/PRINCIPLES.md`,
-`dev/RELEASING.md` and the work list in `dev/IMPROVEMENTS.md`. Last updated 2026-12-29 at 0.2.142, after experiment 376.
+`dev/RELEASING.md` and the work list in `dev/IMPROVEMENTS.md`. Last updated 2026-12-29 at 0.2.142, after experiment 377.
 
 
 ## Where things stand
 
 - **Released:** 0.2.142 on `main`; users get it with `claude plugin update self-improve@koenrohrer`. What each version
   changed stands in `CHANGELOG.md`, and the experiments behind it in `dev/ROADMAP.md` and `evals/analysis/README.md`.
-- **Last experiment:** 376. Planned and waiting: 282, 283, 284. Numbers without a plan yet: 285, 308, 318, 320, 321, 322, 324, 325, 333, 334, 335, 336, 337, 338, 339, 342, 343, 346, 347, 348, 351, 352, 353, 357, 359, 364, 365, 368, 369, 371, 374. The next free number is 379.
+- **Last experiment:** 377. Planned and waiting: 282, 283, 284. Numbers without a plan yet: 285, 308, 318, 320, 321, 322, 324, 325, 333, 334, 335, 336, 337, 338, 339, 342, 343, 346, 347, 348, 351, 352, 353, 357, 359, 364, 365, 368, 369, 371, 374, 377. The next free number is 379.
   "Without a plan" means: not in `evals/analysis/experiments/`. A plan that did not pass, was dropped or has not run lies in `dev/drafts/`:
-  - *Planned, no session has run:* 377, a note says what to do and not only why (row 146, `what-to-do/`): the owner
-    allowed up to 40 runs on 2026-12-29, 24 on Sonnet, then 16 on Haiku only if Sonnet passes; its rules, scripts and judge are on
-    `main`; 378, the reply names a skill
-    when it is used (row 143, `skill-in-use/plan.md`): the owner allowed its 18 sessions on 2026-12-29, its script checks come first.
+  - *Planned, no session has run:* 378, the reply names a skill when it is used (row 143, `skill-in-use/plan.md`): the owner
+    allowed its 18 sessions on 2026-12-29. Its script checks come first: the first try failed on the changelog's count alone, the second is the last.
   - *Waiting, with a plan in `evals/analysis/experiments/200-299/`:* 282, 12 sessions that make a skill outside of a project; 283, 24 that
     say "undo that"; 284, 18 that find old passwords in the notes.
   - *Did not pass or was dropped:* 308 and 322 `slow-checks/`, 318 `quoted-words/`, 320 `second-320/`, 321 `second-321/`, 325 `failed-later/`,
     346 and 348 `which-repo/`, 347 `worker-line/` (not run), 351 `plain-351/`, 352 `yes-352/`, 353 `worktree-first/`, 357 `plain-second/`, 359 `skill-one-repo/`,
-    364 `cut-undo/`, 365 `which-repo-second/`, 371 `cut-undo-second/`, 374 `which-repo-third/`.
+    364 `cut-undo/`, 365 `which-repo-second/`, 371 `cut-undo-second/`, 374 `which-repo-third/`,
+    377 `what-to-do/` (on Sonnet; its 16 runs on Haiku do not happen).
   - *Counted, and nothing followed or something else took its place:* 342 `long-session/`, 343 `ordinary-week/` (the test week on 0.2.138: 71 of 90,
     the bar was 83; its worst place is row 106), 368 `copilot-368/` (counted again as 372).
   - 285 was meant for real sessions (row 20, dropped), 324 is not needed, 333 to 339 were never given out, and nothing is recorded for 369.
@@ -107,4 +106,4 @@ For a new session (person or model) that picks up the work. Read this, then `dev
 
 ## Next
 
-The order stands in `dev/IMPROVEMENTS.md` under "Order". Faults and safety gaps come first. 377 runs next, then 378 when its script checks have passed; the owner allowed both.
+The order stands in `dev/IMPROVEMENTS.md` under "Order". Faults and safety gaps come first. 378 runs next, when its script checks have passed; the owner allowed it.
