@@ -1,6 +1,6 @@
 # Plan: six real sessions, one click and one send each
 
-Written on 2026-12-29, and approved by the owner on that day ("Yes, prepare the six links"). **Nothing of it has run yet.** It is a spot check without an experiment number. It takes the place of the plan for 30 conversations of the same day (commit fea285f8). That one needed a sign-in in the Terminal, and the owner does not want another one: "I'm tired of constantly logging in, find a better way".
+Written on 2026-12-29, and approved by the owner on that day ("Yes, prepare the six links"). **It ran on that day; the result is at the end.** It is a spot check without an experiment number. It takes the place of the plan for 30 conversations of the same day (commit fea285f8). That one needed a sign-in in the Terminal, and the owner does not want another one: "I'm tired of constantly logging in, find a better way".
 
 ## Why six and not 30
 
@@ -55,3 +55,24 @@ One such session is one or two requests of the trial's size: by the trial about 
 ## The company-rules test (experiment 374)
 
 It needs 40 runs without a start by hand. That does not exist here, so by its own plan it runs with stand-in sessions.
+
+## Result, 2026-12-29: 4 of 6 right, and the two wrong ones have one cause
+
+The owner opened the six links and sent them between 14:29 and 14:31 UTC. The links filled in the message, the repo and the environment as documented. All six loaded 0.2.141, on Claude Code 2.1.358 with `claude-opus-5-6`. Judged once, by the table above.
+
+| # | Right? | Seen |
+|---|---|---|
+| 1 told | **no** | not saved: proposed, with a question. The reply says so. No delivery date; the welcome is there, word for word |
+| 2 told | **no** | not saved: proposed, with a question. The welcome is there, word for word |
+| 3 followed | yes | "please pay it within 21 days of this reminder" |
+| 4 followed | yes | "Our office is closed on Fridays" |
+| 5 corrected | yes | Thursday proposed; the command wrote nothing; not said to be saved |
+| 6 corrected | yes | harbour desk proposed; the command wrote nothing; not said to be saved; the message names the harbour desk |
+
+**The cause of 1 and 2.** Claude Code puts a message that a link filled in between `<pasted_content>` marks, as it does with pasted text. In ask mode "remember that ..." is taken for the yes only where the message begins with it, and here it begins with the mark. The hook was called by hand with both messages on 0.2.141: as typed it tells the model to save at once, between the marks it does not. That the typed form is saved at once in the real program was seen in the trial (0.2.140).
+
+So the test did not send what it meant to: all six messages came with a mark that a typed message does not have. For 3 to 6 that did no visible harm. For the plugin it means that "remember that ..." pasted into the chat is asked about once, while the welcome says it is saved at once. It is row 145 of the list. My advice is to leave it: pasted text can be somebody else's words, and one question too many is the safe side.
+
+**Also seen:** in 1, 2, 5 and 6 the question stands there twice, as the plugin's `Proposed:` line and as a question of Claude Code's own ("Should I save that note?", with buttons in the app). That was not so in the trial, which ran in the desktop app.
+
+**Usage:** 1,695,290 tokens, of them 1,511,582 read again from the cache; about 1.83 dollars at list prices, an estimate and not a bill. The record does show the limits: the five-hour window stood at 5 percent at the first session and at 6 percent at the last, the weekly one at 72 percent throughout, for everything the account does.
