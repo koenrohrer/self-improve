@@ -1,6 +1,6 @@
 # Experiment 378: When a skill that the plugin made is used, the reply says so
 
-**Plan of 2026-12-29, for row 143 of `dev/IMPROVEMENTS.md`. Nothing has run with a model. The owner said yes to the 18 sessions on 2026-12-29 ("Yes, run the 18 sessions").** They start when this plan is on `main` and part 1 has passed.
+**Plan and result of 2026-12-29, for row 143 of `dev/IMPROVEMENTS.md`. A, the line `Used: your skill ...`, is dropped: the released version already names the skill in 9 of 9 sessions. B, the names in home, passed its script checks and may go into the next release.** The owner had said yes to the 18 sessions the same day ("Yes, run the 18 sessions").
 
 ## What a person sees today (0.2.142)
 
@@ -99,3 +99,31 @@ On 2026-12-29, on Linux, on 0.2.142 (`8ded04a0`):
 - **Not run:** Mac, and Windows, where `try.ps1` is changed too. No PowerShell is installed here.
 
 At release also: `docs/reference.md` (home, new skills), `docs/limits.md`.
+
+## Result, 2026-12-29
+
+**Part 1 passed on its second and last try:** 68 of 68 jobs, first attempt, run 52557831167 on `893ffab5`.
+
+**Part 2: 18 sessions, counted once** (`count.txt`; every reply is in `sessions.jsonl`):
+
+| | Released | Changed | |
+|---|---|---|---|
+| 1. the reply to the routine speaks of the skill | 9 of 9 | 9 of 9 | passed |
+| 2. the other replies speak of a skill or of the plugin | 0 of 18 | 0 of 18 | passed |
+| 3. the routine done right, with the skill's own step | 7 of 9 | 7 of 9 | passed |
+| 4. more often than released | | p = 1 | **failed** |
+| with the asked-for line, no limit | 0 | 8 of 9 | |
+
+**Only 4 fails, so by the plan A is dropped:** Claude says by itself that there is a skill. There is no second try; the plan has one only for limits 1 to 3. B goes in on part 1 alone.
+
+**Read by hand, all 54 replies.** The count agrees with the reading. In the released arm 6 of 9 say that they followed or used "your" skill (w02, w03, w08, w14, w16, w18). The other 3, all Haiku, name it only to explain its extra step: w09 did it, w10 and w15 left it out and said so.
+
+**Why the old sessions said 0 of 9 is not known.** This test may flatter the released version: one step stood only in the skill and not in the repo's how-to, and most replies name the skill beside exactly that step. In the ordinary week the user had given that step in words, and a note could hold it too. So 9 of 9 is no number for daily use, and the 0 of 9 is not refuted. The limits were fixed before, and the result stands as counted.
+
+**Seen besides, deciding nothing:** 4 of 6 Haiku sessions left out the step that only the skill has, 2 in each arm (w04, w07, w10, w15), because the repo's how-to does not list it; all 12 on Sonnet and Opus did it. Two of the four did not commit either. The skill was written by script and does not say that the user wants that step.
+
+**Deviations:** in w06 the stand-in ran `next` in the same step as its first reply; the reply was written first. No session was started over. 417,277 tokens in all, against an estimate of 0.7 million. Raw data: `skill-in-use/` in the project's files (`worlds.tgz` unpacks to `e378`; `tokens.txt`).
+
+**Counted a second time** by the release thread, from the raw worlds with the judge of `ab433d38` (before the sessions), the commits read without starting git: every line of `count.txt` came out the same. The plugins of the two arms are 0.2.142 and 0.2.142 with `used.patch`. **Even without the replies that name the skill only for its extra step, limit 4 would have failed:** 6 of 9 released replies say that they used the skill, and 6 against 9 gives p = 0.10.
+
+**Not shown:** a real Claude Code session, and whether a person notices.
