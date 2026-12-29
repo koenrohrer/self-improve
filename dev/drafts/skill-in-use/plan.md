@@ -62,6 +62,18 @@ Every check of `dev/RELEASING.md`, on Mac, Linux and Windows, with both patches.
 
 **What it uses:** about 0.7 million tokens, an estimate from experiment 375, where a session held 25,000 to 48,000. A session that breaks for a technical reason starts again, at most 3; more than that and the run stops.
 
+## First try of part 1, 2026-12-29: failed by its letter
+
+Run 52554142478 on `2b16c52f` (0.2.142 with both patches): 67 of 68 jobs passed. **`docs` failed on one check:** the newest changelog entry says 1679 script checks, and 1680 ran, all passed. `home.patch` adds one check to `dev/test_si.py`, and nobody had put the new number into the changelog of the test branch. That was expected, but this plan asks for every check and names no exception, so part 1 has not passed. The log names no fault in the plugin. No session has run.
+
+## Second and last try of part 1, written down before it runs
+
+**Both patches, all of part 2, its scripts and all limits stay as they are, letter for letter.** The only addition is on the test branch: its changelog says 1680 script checks instead of 1679. That number is not for `main`; at release the changelog gets its own.
+
+All 68 jobs have to pass. Then the 18 sessions follow, which the owner allowed on 2026-12-29. If a job fails again, no session starts, and the owner is told.
+
+Done beforehand, none of it counted: the rehearsal passed again from `34637a6b`, the 18 worlds are built (`bad` is empty), and one stand-in on each of Haiku, Sonnet and Opus listed `Read`, `Write`, `Edit`, `Bash` and the tool it hands its answer back with, nothing more.
+
 ## What this cannot show
 
 - **Whether a person notices.** A model reads every line; a person skims. The test shows that the line is there at the right moment and stays away otherwise. The first real answer is the owner's own use after a release.
