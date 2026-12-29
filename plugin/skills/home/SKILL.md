@@ -8,7 +8,7 @@ description: >
   what to say next. It changes nothing. To see the notes themselves use notes-show; for a
   period of time use digest; to test the install use doctor.
 metadata:
-  version: "0.2.142"
+  version: "0.2.143"
 ---
 
 # Home
@@ -23,6 +23,7 @@ If `bash` cannot be run, write the same lines yourself, in this order, from the 
 ```
 self-improve <version> | mode: <mode from settings.md, default auto> | saving: on
 Notes: <fact lines> in <managed files in ~/.claude/rules> files (cap <cap> per file) | personal skills: <folders in ~/.claude/skills with a SKILL.md>
+Skills it made: <names from the "new skill" lines of log.md whose folder is still there, newest first; leave the line out if there are none>
 Next notes check: <cleanup_due> | next weekly look back: <digest_due, or off>
 Waiting: <number of done-once lines> workflows done once, a skill the next time you ask
 Saving is off in: <no_save paths from settings.md; leave the line out if there are none>

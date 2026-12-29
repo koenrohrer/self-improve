@@ -106,6 +106,7 @@ jobs:
           foreach ($d in 'C:\Program Files\Git', 'C:\Program Files (x86)\Git', 'C:\msys64', 'C:\cygwin64') { if (Test-Path $d) { Rename-Item $d ($d + '.away') } }
           $wsl = 'C:\Windows\System32\bash.exe'      # not Git Bash, but it has the name
           if (Test-Path $wsl) { takeown /f $wsl | Out-Null; icacls $wsl /grant 'Administrators:F' | Out-Null; Rename-Item $wsl 'bash.exe.away' }
+          Remove-Item "$env:LOCALAPPDATA\Microsoft\WindowsApps\bash.exe" -Force -ErrorAction SilentlyContinue      # the same one again, there on some machines only
       - if: matrix.part != 'app'
         shell: pwsh
         run: python dev/test_windows.py ${{ matrix.part }}
@@ -138,6 +139,7 @@ jobs:
           foreach ($d in 'C:\Program Files\Git', 'C:\Program Files (x86)\Git', 'C:\msys64', 'C:\cygwin64') { if (Test-Path $d) { Rename-Item $d ($d + '.away') } }
           $wsl = 'C:\Windows\System32\bash.exe'
           if (Test-Path $wsl) { takeown /f $wsl | Out-Null; icacls $wsl /grant 'Administrators:F' | Out-Null; Rename-Item $wsl 'bash.exe.away' }
+          Remove-Item "$env:LOCALAPPDATA\Microsoft\WindowsApps\bash.exe" -Force -ErrorAction SilentlyContinue      # the same one again, there on some machines only
       - if: matrix.part == 'app-without-pwsh'
         shell: powershell
         run: Rename-Item 'C:\Program Files\PowerShell\7' '7.away'

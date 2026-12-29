@@ -39,6 +39,14 @@ mode_status() {
   fi
   if [ "$facts" = 0 ]; then printf 'Notes: none yet%s | personal skills: %s%s\n' "$herenote" "$skills" "$own"
   else printf 'Notes: %s in %s file%s (cap %s per file%s)%s | personal skills: %s%s\n' "$facts" "$files" "$([ "$files" = 1 ] || echo s)" "$cap" "$([ "$cold" = 0 ] || echo ", $cold loaded only when needed")" "$herenote" "$skills" "$own"; fi
+  local made="" more=0 i      # the skills it made that are still there, the newest first
+  read_lines "$LOG"
+  for (( i = ${#L[@]} - 1; i >= 0; i-- )); do
+    [[ ${L[$i]} =~ ^-\ [0-9-]+\ new\ skill\ ([a-z0-9-]+) ]] && f="${BASH_REMATCH[1]}" && [ -f "$D/skills/$f/SKILL.md" ] || continue
+    [[ ", $made, " == *", $f, "* ]] && continue
+    if [ "${#made}" -lt 80 ]; then made+="${made:+, }$f"; else more=$((more + 1)); fi
+  done
+  [ -z "$made" ] || printf 'Skills it made: %s%s\n' "$made" "$([ "$more" = 0 ] || echo " and $more more")"
   if [ -f "$SI/repos.list" ]; then
     local other="" r n2
     read_lines "$SI/repos.list"
@@ -79,7 +87,7 @@ mode_status() {
   if [ "$n" = 0 ]; then printf 'Last saves: none yet\n'
   else
     printf 'Last saves:\n'
-    local i start=$(( n > 3 ? n - 3 : 0 ))
+    local start=$(( n > 3 ? n - 3 : 0 ))
     for (( i = n - 1; i >= start; i-- )); do
       line="${saves[$i]}"
       [ "${#line}" -gt 110 ] && line="${line:0:107}..."

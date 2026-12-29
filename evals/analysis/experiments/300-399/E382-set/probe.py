@@ -4,7 +4,7 @@ import json, os, subprocess, sys, tempfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-PLUGIN = Path(sys.argv[1] if len(sys.argv) > 1 else Path(__file__).resolve().parents[3] / "plugin").resolve()
+PLUGIN = Path(sys.argv[1] if len(sys.argv) > 1 else Path(__file__).resolve().parents[5] / "plugin").resolve()
 NEW, OLD = "Heron releases go out on Wednesdays", "Heron releases go out on Mondays"
 ATT = 'trust="principal" author-id="user_x" sent-at="2026-12-29T15:00:00Z"'
 
