@@ -459,9 +459,9 @@ version = json.load(open(PLUGIN / ".claude-plugin/plugin.json"))["version"]
 ok("status: at most 12 lines", 0 < len(lines) <= 12, out)
 ok("status: header has version, mode and saving state", lines[0] == f"self-improve {version} | mode: ask | saving: on", lines[0])
 ok("status: counts match the files (7 notes, 2 files, cap 12, 2 skills)", lines[1] == "Notes: 7 in 2 files (cap 12 per file) | personal skills: 2", lines[1])
-ok("status: dates match the state file", lines[2] == "Next notes check: 2027-01-05 | next weekly look back: 2026-12-12", lines[2])
-ok("status: waiting line counts done-once workflows", lines[3].startswith("Waiting: 1 workflow done once"), lines[3])
-ok("status: last three saves, newest first", lines[4] == "Last saves:" and lines[5].startswith("- 2026-12-07") and lines[6].startswith("- 2026-12-04") and lines[7].startswith("- 2026-12-02"), out)
+ok("status: dates match the state file", lines[2] == "Skills it made: release-package" and lines[3] == "Next notes check: 2027-01-05 | next weekly look back: 2026-12-12", lines[2:4])
+ok("status: waiting line counts done-once workflows", lines[4].startswith("Waiting: 1 workflow done once"), lines[4])
+ok("status: last three saves, newest first", lines[5] == "Last saves:" and lines[6].startswith("- 2026-12-07") and lines[7].startswith("- 2026-12-04") and lines[8].startswith("- 2026-12-02"), out)
 lg = b.c / "self-improve/log.md"; keep_log = lg.read_text()
 lg.write_text(keep_log.rstrip("\n") + '\n- 2026-12-08 add-gateway-route skill: proposed "Open a pull request" (not applied)\n- 2026-12-08 gateway.md: asked about "A new team starts at 250 USD a month" (unanswered; three routes still monthly)\n')
 rc, out2, err = b.run("status", "sess-1")
@@ -663,6 +663,9 @@ pb = Box(); pb.notes(); pb.state("2027-01-05", "2026-12-12")
 (pb.proj / "CLAUDE.local.md").write_text("# mine\n- run make plan, never tf.py (2026-12, told by user)\n- validator is scripts/validate.py (2026-12, found by Claude, check: `ls scripts`)\n- a line of my own\n")
 rc, out, err = pb.run("status", "s1", str(pb.proj))
 ok("week: the home screen counts this repo's notes", "| this repo only: 2 |" in out, out)
+pb.write("self-improve/log.md", "- 2026-12-01 new skill ship-it: tried in a copy, 0 commands not tried\n- 2026-12-02 new skill gone: version bump\n- 2026-12-03 portkey.md: added \"a new skill mine\"\n- 2026-12-04 new skill weekly-report, from two reports\n"); [pb.write(f"skills/{s}/SKILL.md", f"---\nname: {s}\n---\n") for s in ("ship-it", "weekly-report", "mine")]
+rc, out, err = pb.run("status", "s1", str(pb.proj))
+ok("week: the home screen names the skills the plugin made that are still there, the newest first", "\nSkills it made: weekly-report, ship-it\n" in out and "personal skills: 3" in out, out)
 
 # ---- findings from golden round 3
 pb = started()
