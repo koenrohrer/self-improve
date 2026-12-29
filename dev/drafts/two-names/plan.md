@@ -1,4 +1,4 @@
-# A first name in front of a password hides it (row 142)
+# Experiment 379: a first name in front of a password hides it (row 142)
 
 **A plan with a tried repair. Not counted yet, nothing of it in a release.** For row 142 of `dev/IMPROVEMENTS.md` and for nothing else.
 No session with a model is needed: everything is asked by script, with made-up values.
@@ -63,6 +63,9 @@ session that wrote the change, so it is no outsider's test. sha256 `6c707cdafb14
     python3 dev/drafts/two-names/count.py R V powershell SEED      (Windows; and pwsh)
 
 Seeds **6101, 6102 and 6103**, on Ubuntu, macOS (bash 3.2) and Windows (Git Bash, PowerShell 5.1 and 7). Trials take 1 to 99.
+
+`run.yml` is the workflow for it: one job for each seed and shell, 15 in all, on a `ci/` branch that holds it in place of `checks.yml`. R is `plugin/` of that commit,
+V a copy of it with `variant.patch`. The repo that count.py reads for condition 3a is the commit without the patch. Condition 7 runs beside it, on a branch of its own with the patch applied.
 
 ## Conditions, fixed beforehand
 
