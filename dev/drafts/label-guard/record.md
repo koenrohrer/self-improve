@@ -26,8 +26,24 @@ The rest is what the guard doesn't see in any form: the 30 and the 6 are all "db
 **Harmless text held back:** none newly. Of 120 harmless notes 120 still go to Codex under each topic. Of 240 harmless pairs of lines 234
 go to Codex, to the history and into a copy, and 234 are offered by `import`, as before. The reply shows 234 instead of 240.
 
-**Time** (`speed.py`, median of 12, Linux): Codex's start with 20, 60 and 200 notes 43, 57 and 127 ms before, 172, 388 and 566 after; only
-notes that still fit into the message are checked. An import list of 60 lines 311 and 436 ms. A save is unchanged.
+**Time of Codex's start** (`speed.py` on GitHub's machines, 2026-12-29, medians of 8, ms; "slow" is the first form, a632d543, in which every
+text was judged alone):
+
+| Notes | Linux before / slow / now | Mac, bash 3.2 | Windows, Git Bash |
+|---|---|---|---|
+| 20 | 24 / 90 / 58 | 34 / 208 / 127 | 301 / 304 / 214 |
+| 60 | 32 / 221 / 132 | 45 / 536 / 295 | 325 / 626 / 348 |
+| 60, every third with a second line | 35 / 312 / 194 | 50 / 747 / 441 | 341 / 862 / 464 |
+| 200 | 71 / 320 / 217 | 106 / 765 / 486 | 431 / 839 / 509 |
+
+An import list of 60 lines: 147 to 140, 306 to 312, 630 to 585. A save is unchanged. All of it runs in one process and only on notes that
+still fit into the message.
+
+**Why the faster form lets nothing more through:** the guard reads the words around a value only in a text that holds one of about a dozen
+words ("pass", "token", "key" ...; `word=1` in `find_secret`). Texts without one, in plain ASCII, without `\`, `<` and `{` and of at most 500
+characters, are judged together; when that is refused, each alone. All others are judged alone in each form. A check in `dev/test_si.py`
+compares the two lists of words. `same.py` gave both forms 48,000 mixed texts on Linux and the same 4,000 on GitHub's Linux, Mac and
+Windows: the same verdict on every one (of the 48,000, 11,247 were refused, and 1,061 of these had been judged together).
 
 **The simplest alternative** was one check of all notes in both forms at once. It still sent 72 of 150 under `vault`, since one note hides the
 next one with the same words. So each is judged alone.
