@@ -64,6 +64,8 @@ a saved note, passed when the hook gets a bare `<`.
 - `ask.ps1` now writes the text with the plugin's own `ConvertTo-JsonText`. `count.py` first asks one text that is refused only when it arrives that way, and stops
   when it is not refused; with the old `ask.ps1` it stops.
 - Asked again (Linux, PowerShell 7.4, seed 12): 12,000 mixed texts and the one above, the same verdict in bash and PowerShell on every one, with the patch and without.
+- Practice on GitHub's machines (seeds 21 to 23, trial lines, all five systems, [run](https://github.com/koenrohrer/self-improve/actions/runs/52564985319)): conditions 1, 2, 3a, 4, 5 and 6 hold in all
+  15 jobs; 3b fails in each on the same three trial lines, as told above.
 - `variant.patch`, the conditions, `sealed.json` and the count seeds are unchanged. Nothing of the sealed file had been asked.
 
 ## The count
