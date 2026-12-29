@@ -1,0 +1,133 @@
+diff --git a/plugin/hooks/lib/own.sh b/plugin/hooks/lib/own.sh
+index 5a446ded..57518847 100644
+--- a/plugin/hooks/lib/own.sh
++++ b/plugin/hooks/lib/own.sh
+@@ -18,7 +18,7 @@ own_shown() {  # own_shown LINE [PART] -> FT = its fact for a refusal; one that
+   fact_text "$1"; if unproven "$FT" "${2:-}"; then FT="(not repeated: it looks like it holds a secret, or could not be checked)"; fi
+ }
+ own_plain() { N="$(set -o pipefail; printf '%s' "$1" | LC_ALL=C sed 's/\\[nrt]/ /g' | LC_ALL=C tr 'A-Z' 'a-z' | LC_ALL=C tr -s '[:punct:][:space:]' ' ')" || N=no; N=" $N "; while [[ $N == "  "* ]]; do N="${N# }"; done; while [[ $N == *"  " ]]; do N="${N% }"; done; }      # N = its words, one space around each: a quote may differ in its commas. What cannot be read is a no
+-own_sent() { [[ $1 =~ ^$SENT || $1 == *"$SENT_END" ]]; }      # own_sent TEXT: sent by Claude Code or another session, not by the user
++own_sent() { [[ $1 =~ ^$SENT || $1 =~ ^$WRAP || $1 == *"$SENT_END" ]]; }      # own_sent TEXT: sent by Claude Code or another session, not by the user
+ # Of a tool's result only what the user said with their no (then the row has holdsPersonsWords: any such no counts) or their yes (a text behind the result; the texts inside a result are the tool's)
+ OWN_SAID='/"tool_use_id"/{
+ /"holdsPersonsWords":true/{
+@@ -150,6 +150,8 @@ own_asked() {  # own_asked ANSWER SESSION LINE FILE [undo ID] -> true when the u
+   [ "$w" != 2 ] && [[ $TK_LAST$TK_PICK$TK_NOTE =~ ^.*$ ]] || { WHY="$OWN_UNREAD"; return 1; }      # nor with bytes that are no letters: =~ would not see a no there
+   if [ "$w" = 1 ]; then
+     [ -e "$SI/fails/$sid.at" ] || { WHY="No session with the id $sid is known here. Run it again with --session and the id of this session."; return 1; }
++    [ -f "$SI/fails/$sid.asks" ] && while IFS= read -r last; do last="${last%$'\r'}"; [[ $last != [=~] ]] || w="$last"; done < "$SI/fails/$sid.asks"
++    [ "$w" != "~" ] || { WHY="The latest message is not from the user, so it is no answer. $ask"; return 1; }
+     [ -n "${said// /}" ]; return
+   fi
+   own_request "$3" "$4" "${5:-}" "${6:-}" && return 0
+@@ -184,7 +186,7 @@ own_asked() {  # own_asked ANSWER SESSION LINE FILE [undo ID] -> true when the u
+ #   - the prompt hook marked the latest message as a yes ("remember that ..."), or that message opens with a yes to a proposal
+ #     and tells one more fact; in both cases only what the message itself says, and of a marked one its first sentence.
+ # Whether the user did agree to what was proposed is still for Claude to read. fails/<session>.asks holds "=" for each message
+-# of the user's and "yes" for a marked one, both from the prompt hook, and "+<fact>" for each proposal of the command.
++# of the user's, "~" for one that somebody else sent in a project, and "yes" for a marked one, all from the prompt hook, and "+<fact>" for each proposal of the command.
+ ok_same() {  # ok_same FACT TEXT (from own_plain): does TEXT say this fact? It holds two of its telling words and at least a third of them (a session rewords and adds); of a fact with fewer, half of all its words
+   local k KW=() N n=0 min=2
+   told_words "$1"
+@@ -197,7 +199,7 @@ ok_read() {  # ok_read SESSION, once for ok_given: OK_OLD what was proposed befo
+   local line new=() N
+   OK_OLD=(); OK_JUST=0; OK_YES=0; OK_N=0; OK_TALK=0; OK_SAID=""; OK_MSG=""
+   [ -f "$SI/fails/$1.asks" ] && while IFS= read -r line; do line="${line%$'\r'}"
+-    case "$line" in =) OK_N=$((OK_N + 1)); OK_YES=0; OK_JUST=0; [ "${#new[@]}" = 0 ] || { OK_JUST=1; OK_OLD+=("${new[@]}"); new=(); } ;; yes) OK_YES=1 ;; +*) new+=("${line#+}") ;; esac
++    case "$line" in =) OK_N=$((OK_N + 1)); OK_YES=0; OK_JUST=0; [ "${#new[@]}" = 0 ] || { OK_JUST=1; OK_OLD+=("${new[@]}"); new=(); } ;; "~") OK_N=$((OK_N + 1)); OK_YES=0 ;; yes) OK_YES=1 ;; +*) new+=("${line#+}") ;; esac
+   done < "$SI/fails/$1.asks"
+   own_talk "$1" || { [ "$?" = 1 ] && { [ ! -e "$SI/fails/$1.asks" ] || [ -r "$SI/fails/$1.asks" -a -w "$SI/fails/$1.asks" ]; } || OK_TALK=2; return 0; }
+   OK_TALK=1; line="$TK_LAST"
+diff --git a/plugin/hooks/lib/prompt.sh b/plugin/hooks/lib/prompt.sh
+index 8fa5ece0..dd1d3872 100644
+--- a/plugin/hooks/lib/prompt.sh
++++ b/plugin/hooks/lib/prompt.sh
+@@ -73,7 +73,12 @@ mode_prompt() {
+     if [ -f "$at" ]; then savedlast=0; [ -f "$LOG" ] && [ "$LOG" -nt "$at" ] && savedlast=1; fi
+     [ -d "$SI/fails" ] || mkdir -p "$SI/fails" 2>/dev/null
+     : > "$at" 2>/dev/null
+-    printf '=\n' >> "$ff.asks" 2>/dev/null      # a new message, for ok_given in lib/own.sh: what was proposed before it can be agreed to, and a yes marked before it no longer counts
++    # In a project somebody else's message comes the same way ("~"): it agrees to nothing. The wrapper is written by the app, and a "<" inside a message is not a bare one there
++    local by='=' open='"prompt"[[:space:]]*:[[:space:]]*"'
++    if [[ ${INPUT:0:8000} =~ $open$WRAP ]] || { [ -n "${CLAUDE_CODE_PROJECTS_SESSION:-}" ] && [[ ${INPUT:0:8000} =~ $open(\\[nrt]|\ )*\< ]]; }; then
++      [[ $INPUT =~ $open$WRAP_OWN ]] || by='~'
++    fi
++    printf '%s\n' "$by" >> "$ff.asks" 2>/dev/null      # a new message, for ok_given in lib/own.sh: what was proposed before it can be agreed to, and a yes marked before it no longer counts
+   fi
+   jfield cwd; cwd="${V//\\\\//}"
+   local LC_ALL=C      # bytes, not characters: for 40,000 letters the patterns below take 0.1 s instead of 4 on Linux, 1 instead of 4 in Git Bash
+diff --git a/plugin/hooks/si.sh b/plugin/hooks/si.sh
+index 39f72621..3f43c257 100644
+--- a/plugin/hooks/si.sh
++++ b/plugin/hooks/si.sh
+@@ -66,19 +66,19 @@ INDEX="$RULES/self-improve-index.md"
+ RELATED="$SI/related.txt"  # the words of example requests for a note, one line per note (lib/related.sh)
+ HIST="$SI/history.md"      # the last 100 changes the script made to notes, each with what it takes to undo it
+ INDEX_MARK='<!-- self-improve index: bookkeeping, not notes -->'
+-ROOT="${CLAUDE_PLUGIN_ROOT:-${SRC%/*}/..}"
+-ROOT="${ROOT//\\//}"
++ROOT="${CLAUDE_PLUGIN_ROOT:-${SRC%/*}/..}"; ROOT="${ROOT//\\//}"
+ MARK='managed by self-improve'
+ TEMPLATE="$ROOT/skills/notes-page/scripts/notes-page.template.html"
+ STATE_MARK='<!-- self-improve state: bookkeeping, not notes -->'
+ EDITS_HEAD='Save these edits from my notes page ('      # a text copied from the notes page begins like this; see lib/page-edit.sh
+ # What Claude Code itself or another session sends arrives like a message of the user's: it begins like the first, or ends in the second. As JSON has it, and
+-# written so that bash and PowerShell read it alike; the prompt hook and the lock (lib/own.sh) both go by it
++# written so that bash and PowerShell read it alike; the prompt hook and the lock (lib/own.sh) both go by it. In a claude.ai project every message comes in a wrapper (WRAP), and only one like WRAP_OWN is the user's, not what another Claude, a tapped card or the app sends
+ SENT='(\\[nrt]| )*(<task-notification>|\[SYSTEM NOTIFICATION - NOT USER INPUT\]|<cross-session-message( |>|\\[nrt])|Another Claude session sent a message:(\\[nrt]| )*<agent-message from=)'
+ SENT_END='</side-sessions-event>'
++WRAP='(\\[nrt]| )*(<(wake|relay|project_claude_message)[ >]|<coordinator-relay>|<system-note>|<session-context |A message from this project.{1,6}s coordinator session|The turn did not end: a tool call in your last message)'
++WRAP_OWN='(\\[nrt]| )*<wake reason=\\"mention\\"[^<]*(<(project|thread) [^<]*|<message from=[^<]*</message>[^<]*)*<message trigger=\\"true\\" from=\\"human\\" trust=\\"principal\\"'
+ OWN_UNREAD='The record of this session could not be read to its end, so their answer is not known. Run it again. If it stays so, tell them, and change nothing.'
+-HAVE_INPUT=
+-BARE_NOTES=
++HAVE_INPUT=; BARE_NOTES=
+ INK=$'[^ \t\r\n\v\f]'     # in a pattern: the last character of a text. Not [^[:space:]]: with no language set, =~ in Git Bash takes the single byte A0 for a space, and an a with a grave accent and many other letters end in it
+ NO_SAVE='^[[:space:]]*-?[[:space:]]*no_save:[[:space:]]*(.*'"$INK"')[[:space:]]*$'     # a line of the settings that switches saving off for a folder
+ 
+diff --git a/plugin/hooks/win/own.ps1 b/plugin/hooks/win/own.ps1
+index 327ee6da..23de57c2 100644
+--- a/plugin/hooks/win/own.ps1
++++ b/plugin/hooks/win/own.ps1
+@@ -46,7 +46,7 @@ function Own-Talk([string]$sid) {      # TkN messages of the user's, TkLast the
+     }
+     if ($s.Length -lt $size) { return $false }      # it got shorter meanwhile
+   } finally { $r.Close() }
+-  $sent = '\A(' + (Shared 'SENT') + '|.*' + (Shared 'SENT_END') + '\z)'; $sent = New-Object Text.RegularExpressions.Regex($sent, 'Singleline, CultureInvariant')      # by Claude Code or another session, not by the user
++  $sent = '\A(' + (Shared 'SENT') + '|' + (Shared 'WRAP') + '|.*' + (Shared 'SENT_END') + '\z)'; $sent = New-Object Text.RegularExpressions.Regex($sent, 'Singleline, CultureInvariant')      # by Claude Code or another session, not by the user
+   foreach ($l in $rows) {
+     $k = $l.LastIndexOf('"toolUseResult":{"questions"', [StringComparison]::Ordinal); if ($k -ge 0) { $l = $l.Substring($k) }
+     if ($l.Length -gt 6000) { $b = [Text.Encoding]::UTF8.GetBytes($l); if ($b.Length -gt 20000) { $l = [Text.Encoding]::UTF8.GetString($b, 0, 20000) } }
+@@ -137,6 +137,7 @@ function Own-Asked([string]$answer, [string]$sid, [string]$l, [string]$file, [bo
+   if (-not (Own-Talk $sid)) {
+     if ($script:TkBad) { $script:WHY = Shared 'OWN_UNREAD'; return $false }
+     if (-not [IO.File]::Exists("$SI/fails/$sid.at")) { $script:WHY = "No session with the id $sid is known here. Run it again with --session and the id of this session."; return $false }
++    if (@(Lines "$SI/fails/$sid.asks" | Where-Object { $_ -cin '=', '~' })[-1] -ceq '~') { $script:WHY = "The latest message is not from the user, so it is no answer. $ask"; return $false }
+     return $said -cne ' '
+   }
+   if (Own-Request $l $file $undo $id) { return $true }
+@@ -274,7 +275,7 @@ function Ok-Proposed([string]$fact, [string]$sid) { if ($sid) { try { [void][IO.
+ function Ok-Read([string]$sid) {      # once for Ok-Given
+   $o = @{ sid = $sid; old = @(); just = $false; yes = $false; n = 0; talk = $false; bad = $false; said = ''; msg = '' }; $new = @()
+   foreach ($l in (Lines "$SI/fails/$sid.asks")) {
+-    if ($l -ceq '=') { $o.n++; $o.yes = $false; $o.just = $new.Count -gt 0; $o.old += $new; $new = @() } elseif ($l -ceq 'yes') { $o.yes = $true } elseif ($l.StartsWith('+', [StringComparison]::Ordinal)) { $new += $l.Substring(1) }
++    if ($l -ceq '=') { $o.n++; $o.yes = $false; $o.just = $new.Count -gt 0; $o.old += $new; $new = @() } elseif ($l -ceq '~') { $o.n++; $o.yes = $false } elseif ($l -ceq 'yes') { $o.yes = $true } elseif ($l.StartsWith('+', [StringComparison]::Ordinal)) { $new += $l.Substring(1) }
+   }
+   if (Own-Talk $sid) {
+     $k = $script:TkSaid.IndexOf('self-improve is installed.', [StringComparison]::Ordinal)      # the welcome speaks of saving, and proposes nothing
+diff --git a/plugin/hooks/win/si.ps1 b/plugin/hooks/win/si.ps1
+index 30dba9b2..d4c091ab 100644
+--- a/plugin/hooks/win/si.ps1
++++ b/plugin/hooks/win/si.ps1
+@@ -558,7 +558,10 @@ function Invoke-Prompt {      # the fixed reminder: what the bash script finds o
+     $s = '[ \t\n\r\f\v]'
+     if ((Setting 'mode' 'auto') -ceq 'ask' -and $m -match "\A$s*((please|pls|ok|okay|also|and)(,|$s)+)*remember($s+this|$s+that)?(:|$s+(we$s+)?(never|always)$s|$s+that$s)" -and
+         $m -notmatch "\A[^.!?]*\?|remember$s+that$s+(one|time|thing|day|bug|issue|problem|error|file|script|command|talk|idea|question|mistake)([^a-z]|\z)|(\A|[^a-z])(today|tonight|tomorrow|this$s+(time|once|week|session)|for$s+now|right$s+now)([^a-z]|\z)") { $yes = "yes`n" }
+-    try { [IO.File]::AppendAllText("$SI/fails/$sid.asks", "=`n$yes") } catch { $yes = '' }
++    $open = '"prompt"\s*:\s*"'; $by = '='      # in a project somebody else's message comes the same way: "~" agrees to nothing (lib/prompt.sh)
++    if (($script:HOOK -cmatch ($open + (Shared 'WRAP')) -or ($env:CLAUDE_CODE_PROJECTS_SESSION -and $script:HOOK -cmatch ($open + '(\\[nrt]| )*<'))) -and
++        $script:HOOK -cnotmatch ($open + (Shared 'WRAP_OWN'))) { $by = '~' }
++    try { [IO.File]::AppendAllText("$SI/fails/$sid.asks", "$by`n$yes") } catch { $yes = '' }
+   }
+   if (Test-Paused $sid) { $off = 'saving is paused for this session' } elseif ($repo) { $off = "saving is switched off for this repo ($repo)" } else { $off = '' }
+   $w = ''; if (-not $off -and [IO.File]::Exists($owed) -and [IO.File]::ReadAllText($owed) -cmatch '(?s)\Aowed\n(.+)') { $w = "`n`n" + $Matches[1]; [IO.File]::WriteAllText($owed, '') }

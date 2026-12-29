@@ -1,6 +1,10 @@
 # Experiment 382: in ask mode only the user's own message counts as a yes (row 150)
 
-**Plan of 2026-12-29. The repair is `4f93f92f` of `koen/project-thread-4naepe`; its thread tried it there. The deciding run is this probe on the commit that joins it for a release.**
+**Plan of 2026-12-29. The repair is `4f93f92f` of `koen/project-thread-4naepe`; its thread tried it there. `variant.patch` is its part under `plugin/`. The deciding run is this probe on the commit that goes out as a release.**
+
+**A departure, written down before the deciding run:** the release thread ran the probe and the speed on a joined commit on its own computer before `variant.patch` was on `main`; until then
+the plan there named the repair by its commit only. Marks 1, 2, 3 and 5 held (0 of 84 and 0 of 78 written, at most 0.4 ms more). That run is a trial. The marks are unchanged, and the probe runs once more on the
+release commit, which is the run that counts.
 
 Fault, by script on `ab433d38` (`dev/drafts/project-wrapper/probe.py`): in the threads of a claude.ai project, a "yes" in another Claude's note, in
 a tapped card or in a notice of the app counts as the user's. It is a form that row 59 left open ("a new form gets a row of its own").
