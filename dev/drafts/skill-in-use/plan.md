@@ -1,6 +1,6 @@
 # When a skill that the plugin made is used, the reply says so
 
-**Plan of 2026-12-29, for row 143 of `dev/IMPROVEMENTS.md`. Nothing has run with a model. The 18 sessions wait for the owner's word.** It gets its experiment number when it goes to `main`.
+**Plan of 2026-12-29, for row 143 of `dev/IMPROVEMENTS.md`. Nothing has run with a model. The owner said yes to the 18 sessions on 2026-12-29 ("Yes, run the 18 sessions").** They start when this plan is on `main` and part 1 has passed. It gets its experiment number when it goes to `main`.
 
 ## What a person sees today (0.2.142)
 
