@@ -31,6 +31,8 @@ Begun on 2026-12-28 on `koen/project-thread-gzlx75`, on the released 0.2.140 (`1
 
 **Once more after the review, written down before the run:** the probe of 376 with seeds **37631 and 37632** and the limits of its plan, and every script check. v is this commit. `variant.patch` can no longer be taken off, because the repair of the temporary file changed the same lines, so b is v with `old-way.patch` of this folder: `When-Free` and `Write-Note` as they were before 376, everything else as in v. If a condition fails, it is told and nothing is released.
 
+**What that run showed,** at `e6dde62c`: the probe held all conditions in all six jobs (run 52424989948), no file lost in 1,903 stops, 78 in 2,897 with the old way, the file seen missing for a blink once, a save at most 1.10 times as long. Every script check, run 52424988302: 67 of 68 at the first attempt. Only `docs` failed, over what the release commit writes: 373 and 376 in the changelog, the experiments page, the evidence pictures, and the number of checks (1,678 ran). On Linux here the reviewer's scripts and `label-guard/count.py` gave the numbers of its record on the joined version.
+
 **Left out for good:** 371 did not pass its count (2026-12-28). Row 118, an undo that is cut short, stays a known limit.
 
 The changelog text for row 136 is in `dev/drafts/your-agent/texts.md`.

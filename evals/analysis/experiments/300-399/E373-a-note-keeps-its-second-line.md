@@ -83,6 +83,8 @@ Condition 9: [every script check, run 52376705463](https://github.com/koenrohrer
 
 **When it was joined,** `secret-checks.patch` came on top of `checks.patch`: three more checks, which the second reader asked for and which were not part of the count. A made-up secret in the second line of a note does not reach Codex, alone or named in the first line, and keeps the note out of `old-notes copy`. They pass with this change on Linux, and fail in a copy whose step with the secret guard is taken out. On the join they passed on Windows and macOS too (runs 52380277456 and 52382511256).
 
+**Changed after the count.** A review before the release found that joining a note's lines could hide a secret from the check: behind "Kept in 1Password:" on one line it let a password through that it refuses on a line of its own, and Codex, the copy and the reply got it. Since then the lines are also checked as they stand in the file, together and each alone (`dev/drafts/label-guard/record.md`). `undo` also no longer takes a note that goes on for a saved one with the same first line. The probe of this experiment has not run again since; every script check has.
+
 ## Not tested, and what stays open
 
 - **Windows without Git Bash:** the PowerShell scripts are not changed. There all of it stays as it is.
