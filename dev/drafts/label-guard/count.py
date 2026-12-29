@@ -24,7 +24,7 @@ class T:
         for d in (t.c/'rules',t.k/'rules',t.k/'self-improve'): d.mkdir(parents=True,exist_ok=True)
         (t.k/'self-improve/settings.md').write_bytes(settings.encode())
         for f,v in files.items(): (t.t/f).parent.mkdir(parents=True,exist_ok=True); (t.t/f).write_bytes(v.encode())
-        t.e={k:v for k,v in os.environ.items() if not k.startswith('CLAUDE')}; t.e.update(HOME=t.t.as_posix(),CLAUDE_PLUGIN_ROOT=PL.as_posix()); 
+        t.e={k:v for k,v in os.environ.items() if not k.startswith('CLAUDE')}; t.e.update(HOME=t.t.as_posix(),USERPROFILE=str(t.t),CLAUDE_PLUGIN_ROOT=PL.as_posix()); 
         if conf: t.e['CLAUDE_CONFIG_DIR']=str(t.k)
     def run(t,*a,text=''): return subprocess.run([BASH,(PL/'hooks/si.sh').as_posix(),*a],input=text,capture_output=True,encoding='utf-8',env=t.e,cwd=t.t/'w').stdout
     def codex(t):

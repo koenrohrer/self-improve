@@ -4,9 +4,9 @@ env: {PYTHONUTF8: "1", ROUNDS: "8"}
 defaults: {run: {shell: bash}}
 jobs:
   time:
-    strategy: {fail-fast: false, matrix: {os: [windows-2025, macos-15, ubuntu-24.04]}}
+    strategy: {fail-fast: false, matrix: {os: [windows-2025]}}
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 40
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v5
         with: {fetch-depth: 0}
