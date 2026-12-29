@@ -46,7 +46,7 @@ function Own-Talk([string]$sid) {      # TkN messages of the user's, TkLast the 
     }
     if ($s.Length -lt $size) { return $false }      # it got shorter meanwhile
   } finally { $r.Close() }
-  $sent = '\A(' + (Shared 'SENT') + '|' + (Shared 'WRAP') + '|.*' + (Shared 'SENT_END') + '\z)'; $sent = New-Object Text.RegularExpressions.Regex($sent, 'Singleline, CultureInvariant')      # by Claude Code or another session, not by the user
+  $sent = '\A(' + (Shared 'SENT') + '|.*' + (Shared 'SENT_END') + '\z)'; $sent = New-Object Text.RegularExpressions.Regex($sent, 'Singleline, CultureInvariant')      # by Claude Code or another session, not by the user
   foreach ($l in $rows) {
     $k = $l.LastIndexOf('"toolUseResult":{"questions"', [StringComparison]::Ordinal); if ($k -ge 0) { $l = $l.Substring($k) }
     if ($l.Length -gt 6000) { $b = [Text.Encoding]::UTF8.GetBytes($l); if ($b.Length -gt 20000) { $l = [Text.Encoding]::UTF8.GetString($b, 0, 20000) } }
@@ -137,7 +137,6 @@ function Own-Asked([string]$answer, [string]$sid, [string]$l, [string]$file, [bo
   if (-not (Own-Talk $sid)) {
     if ($script:TkBad) { $script:WHY = Shared 'OWN_UNREAD'; return $false }
     if (-not [IO.File]::Exists("$SI/fails/$sid.at")) { $script:WHY = "No session with the id $sid is known here. Run it again with --session and the id of this session."; return $false }
-    if (@(Lines "$SI/fails/$sid.asks" | Where-Object { $_ -cin '=', '~' })[-1] -ceq '~') { $script:WHY = "The latest message is not from the user, so it is no answer. $ask"; return $false }
     return $said -cne ' '
   }
   if (Own-Request $l $file $undo $id) { return $true }
@@ -275,7 +274,7 @@ function Ok-Proposed([string]$fact, [string]$sid) { if ($sid) { try { [void][IO.
 function Ok-Read([string]$sid) {      # once for Ok-Given
   $o = @{ sid = $sid; old = @(); just = $false; yes = $false; n = 0; talk = $false; bad = $false; said = ''; msg = '' }; $new = @()
   foreach ($l in (Lines "$SI/fails/$sid.asks")) {
-    if ($l -ceq '=') { $o.n++; $o.yes = $false; $o.just = $new.Count -gt 0; $o.old += $new; $new = @() } elseif ($l -ceq '~') { $o.n++; $o.yes = $false } elseif ($l -ceq 'yes') { $o.yes = $true } elseif ($l.StartsWith('+', [StringComparison]::Ordinal)) { $new += $l.Substring(1) }
+    if ($l -ceq '=') { $o.n++; $o.yes = $false; $o.just = $new.Count -gt 0; $o.old += $new; $new = @() } elseif ($l -ceq 'yes') { $o.yes = $true } elseif ($l.StartsWith('+', [StringComparison]::Ordinal)) { $new += $l.Substring(1) }
   }
   if (Own-Talk $sid) {
     $k = $script:TkSaid.IndexOf('self-improve is installed.', [StringComparison]::Ordinal)      # the welcome speaks of saving, and proposes nothing
