@@ -186,7 +186,7 @@ if __name__ == "__main__":
     if os.name != "nt" or sys.argv[1:2] not in (["hooks"], ["app"], ["tracked"]): sys.exit(__doc__)
     if sys.argv[1] == "app": sys.exit(subprocess.run(["node", str(REPO / "dev/test_copilot_app.cjs"), sys.argv[2], str(PLUGIN)]).returncode)
     if sys.argv[1] == "tracked": tracked(); print(f"{sum(tw.done)}/{len(tw.done)} passed"); sys.exit(not all(tw.done))
-    left = [w for n in ("bash", "sh", "claude") if (w := shutil.which(n))]; ok("neither bash nor Claude Code is on this machine", not left, left)
+    left = [w for w in map(shutil.which, ("bash", "sh", "claude")) if w]; ok("neither bash nor Claude Code is on this machine", not left, left)
     with ThreadPoolExecutor(2) as pool: list(pool.map(hooks, sys.argv[2:] or SHELLS))
     for k, v in tw.COUNT.items(): print(k, v)
     print(f"{sum(tw.done)}/{len(tw.done)} passed"); sys.exit(not all(tw.done))

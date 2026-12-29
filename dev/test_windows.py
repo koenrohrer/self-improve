@@ -410,7 +410,7 @@ def kept():      # notes that were lost up to 0.2.137 (experiment 328). Beside b
 
 # ---------- without Git Bash ----------
 def alone():
-    left = [n for n in ("bash", "sh", "git-bash", "dash", "zsh") if shutil.which(n)] + [d for d in (r"C:\Program Files\Git", r"C:\Program Files (x86)\Git", r"C:\msys64", r"C:\cygwin64") if os.path.exists(d)]
+    left = [w for w in map(shutil.which, ("bash", "sh", "git-bash", "dash", "zsh")) if w] + [d for d in (r"C:\Program Files\Git", r"C:\Program Files (x86)\Git", r"C:\msys64", r"C:\cygwin64") if os.path.exists(d)]
     ok("no bash can be found on this machine", not left, left)
     for sh in SHELLS:
         t = Path(tempfile.mkdtemp(prefix="wi ")).resolve(); home = t / "Zo\u00eb \u00dcn\u00ef's home"; proj = t / "my pr\u00f6j"; proj.mkdir(); home.mkdir()
@@ -573,9 +573,10 @@ def alone():
         ok(P + "a lock that has just been given back is not an old one, and an old one is taken over", out.split() == ["False", "the", "third", "True"] and not err, (out, err))
         rc, out, err = tool(sh, lock_ % "" + "[void][IO.Directory]::CreateDirectory(\"$SI/note.lock\"); [IO.Directory]::SetLastWriteTimeUtc(\"$SI/note.lock\", [DateTime]::UtcNow.AddMinutes(-2)); Lock-Notes; [IO.File]::Exists(\"$SI/note.lock\"); Unlock-Notes", env, proj)
         ok(P + "an old lock that is a folder, as 0.2.112 and before made it, is taken over", out.split() == ["True", "True"] and not err, (out, err))
-        # one session waits, and the one that has the lock gives it back and wants it again at once, five times over: the one that waited is next
-        rc, out, err = tool(sh, lock_ % "" + "$said = [Collections.ArrayList]::Synchronized((New-Object Collections.ArrayList)); $other = \"param(`$said, `$SI) `$RULES = `$SI`n\" + ((Get-Item function:When-Free, function:Lock-Notes, function:Next-Turn, function:Unlock-Notes | ForEach-Object { \"function $($_.Name) { $($_.Definition) }\" }) -join \"`n\") + \"`nif (Lock-Notes) { [void]`$said.Add('waited'); Unlock-Notes }\"; "
-                                "foreach ($i in 1..5) { [void](Lock-Notes); $p = [PowerShell]::Create().AddScript($other).AddArgument($said).AddArgument($SI); $a = $p.BeginInvoke(); [Threading.Thread]::Sleep(700); Unlock-Notes; if (Lock-Notes) { [void]$said.Add('again') }; Unlock-Notes; [void]$p.EndInvoke($a) }; $said -join ' '", env, proj)
+        # one session waits, and the one that has the lock gives it back and wants it again at once, five times over: the one that waited is next. It says when it is about to wait, and the lock is given back once its thread does (row 132)
+        rc, out, err = tool(sh, lock_ % "" + "$said = [Collections.ArrayList]::Synchronized((New-Object Collections.ArrayList)); $go = '$mine = $m.WaitOne(15000)'; $other = \"param(`$said, `$SI, `$at) `$RULES = `$SI`n\" + ((Get-Item function:When-Free, function:Lock-Notes, function:Next-Turn, function:Unlock-Notes | ForEach-Object { \"function $($_.Name) { $($_.Definition) }\" }) -join \"`n\").Replace($go, '$at.thread = [Threading.Thread]::CurrentThread; ' + $go) + \"`nif (Lock-Notes) { [void]`$said.Add('waited'); Unlock-Notes }\"; "
+                                "foreach ($i in 1..5) { [void](Lock-Notes); $at = [hashtable]::Synchronized(@{ thread = $null }); $p = [PowerShell]::Create().AddScript($other).AddArgument($said).AddArgument($SI).AddArgument($at); $a = $p.BeginInvoke(); $w = [Diagnostics.Stopwatch]::StartNew(); "
+                                "while (-not ($at.thread -and ($at.thread.ThreadState -band [Threading.ThreadState]::WaitSleepJoin))) { if ($w.ElapsedMilliseconds -gt 14000) { [void]$said.Add('never-waited'); break }; [Threading.Thread]::Sleep(20) }; [Threading.Thread]::Sleep(100); Unlock-Notes; if (Lock-Notes) { [void]$said.Add('again') }; Unlock-Notes; [void]$p.EndInvoke($a) }; $said -join ' '", env, proj)
         ok(P + "whoever waits for the lock is next, not the session that just had it", out.split() == ["waited", "again"] * 5 and not err, (out, err))
         # a session that was stopped in its turn does not stop the queue
         rc, out, err = tool(sh, lock_ % "" + "$n = \"self-improve $($SI.ToLowerInvariant())\"; $keep = New-Object Threading.Mutex($false, $n); & (Get-Process -Id $PID).Path -NoProfile -Command \"`$m = New-Object Threading.Mutex(`$false, '$n'); `$m.WaitOne(0); [Environment]::Exit(0)\"; $w = [Diagnostics.Stopwatch]::StartNew(); Lock-Notes; $w.ElapsedMilliseconds -lt 3000; Unlock-Notes", env, proj)
