@@ -180,7 +180,7 @@ function Get-RepoFile([string]$dir) {      # the CLAUDE.local.md of this repo, w
       if (-not $top) { return @{ no = 'Not saved: git gives no answer for this repository, so it cannot be checked whether it tracks CLAUDE.local.md.' } }
       $main = Main-Of $top      # a worktree inside the repo's main folder goes away with all that git ignores: see mode_repo_notes in lib/switches.sh. Only where that file has text in it: a new one would end the loading of the repo's AGENTS.md files
       if ($main -and -not [IO.File]::Exists("$top/CLAUDE.local.md") -and $top.StartsWith("$main/", [StringComparison]::OrdinalIgnoreCase) -and $(try { Has-Text "$main/CLAUDE.local.md" } catch { $false })) { $top = $main }
-      if (& $git -C $top ls-files CLAUDE.local.md 2>$null) { return @{ no = "Not saved: git tracks CLAUDE.local.md in this repo, so it is the team's file. Show the user the line and wait for their OK before writing it there." } }
+      if (& $git -C $top ls-files ':(icase)CLAUDE.local.md' 2>$null) { return @{ no = "Not saved: git tracks CLAUDE.local.md in this repo, so it is the team's file. Show the user the line and wait for their OK before writing it there." } }      # in any capitals, as in lib/switches.sh
       $names = 'CLAUDE.local.md', 'CLAUDE.local.md.self-improve.tmp'; $done = @(& $git -C $top check-ignore --no-index $names 2>$null); $add = @($names | Where-Object { $done -cnotcontains $_ })      # the second one can stay behind when a save is stopped
       if ($add) {
         $x = [string](& $git -C $top rev-parse --git-path info/exclude 2>$null); if (-not [IO.Path]::IsPathRooted($x)) { $x = "$top/$x" }
