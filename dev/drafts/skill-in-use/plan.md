@@ -1,6 +1,6 @@
-# When a skill that the plugin made is used, the reply says so
+# Experiment 378: When a skill that the plugin made is used, the reply says so
 
-**Plan of 2026-12-29, for row 143 of `dev/IMPROVEMENTS.md`. Nothing has run with a model. The 18 sessions wait for the owner's word.** It gets its experiment number when it goes to `main`.
+**Plan of 2026-12-29, for row 143 of `dev/IMPROVEMENTS.md`. Nothing has run with a model. Planned, waiting for the owner: 18 sessions.**
 
 ## What a person sees today (0.2.142)
 
@@ -71,7 +71,7 @@ Every check of `dev/RELEASING.md`, on Mac, Linux and Windows, with both patches.
 
 ## Order of the work
 
-1. The owner says yes. This folder goes to `main`, with a number.
+1. This folder is on `main` with its number since 2026-12-29. The owner says yes.
 2. Part 1 on GitHub.
 3. `try.py` once more with both plugins: `ALL OK`. A first look at each model's tools, as in experiment 303.
 4. `world.py build`, `check` (`bad` is empty), then `list`, which names no arm. In each world `world.py session <folder> <world>` prints the prompt, and a new `stand-in` of that model gets exactly that; at most 12 at a time.
