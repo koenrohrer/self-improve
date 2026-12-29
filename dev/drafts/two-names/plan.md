@@ -1,6 +1,6 @@
 # Experiment 379: a first name in front of a password hides it (row 142)
 
-**A plan with a tried repair. Not counted yet, nothing of it in a release.** For row 142 of `dev/IMPROVEMENTS.md` and for nothing else.
+**Counted on 2026-12-29: conditions 1 to 6 hold, condition 7 missed by one check in one of 68 jobs. Not in a release.** The result is at the end. For row 142 of `dev/IMPROVEMENTS.md` and for nothing else.
 No session with a model is needed: everything is asked by script, with made-up values.
 
 A user will notice that "1Password: Password for the db is ..." is refused like "Password for the db is ..." alone.
@@ -108,3 +108,32 @@ an open bracket, and that a harmless line with two names and a word with digits 
 ## Not tested
 
 A session with a model, a real Codex or Copilot, texts in other languages than English.
+
+## Result, 2026-12-29
+
+Counted by the release thread on the plugin of `7ace988c`, seeds 6101 to 6103, all five systems ([run](https://github.com/koenrohrer/self-improve/actions/runs/52567772150)).
+
+| Condition | In all 15 counts |
+|---|---|
+| 1. Caught | holds: every line asked was refused, 160, 159 and 160. The released check let 114, 113 and 114 of them through |
+| 2. The openings | holds: only the 30 and the 2 named above pass |
+| 3. Harmless | holds: a, none newly refused; b, 0 of 100 |
+| 4. Nothing looser | holds: no text |
+| 5. The same in both | holds: no new difference in 3,270 texts, in all six PowerShell counts |
+| 6. Time | holds in 14 on the first run, in the 15th on its second |
+| **7. All checks** | **missed: 67 of 68 jobs** |
+
+**Condition 6, run a second time.** macOS, seed 6101, the 36 KB of documents: 189.93 ms with the patch, 170.94 and 159.18 without. At most 8.5 ms more was allowed. The two rounds without the patch lay
+11.8 ms apart, more than the limit, and only this had failed, so the plan let that run start again. Second run: 123.34 ms against 118.14 and 114.15, 5.9 more allowed. **It holds narrowly.** Against the slower round without it, the
+patch took 11% more, 5% less, 3% more and 4% more in the four runs on macOS.
+
+**Condition 7** ([run](https://github.com/koenrohrer/self-improve/actions/runs/52567777386), `c2c27ec1`). `docs` passed. On Windows `dev/test_team.py` had 69 of 70: "a remote that never answers: git is stopped and the day is
+noted". It waits 25 seconds for a file, and the file did not come in time. The scripts for team notes do not call the changed files, and the job had passed in all 44 earlier runs looked at that had finished. For this condition the plan has no
+rule to run again, so it counts as missed. **A release with this patch needs the owner's yes.**
+
+### A look for the cause, fixed before it runs
+
+`side.yml`: `dev/test_team.py` on Windows, **20 times with the patch and 20 times without**, side by side, on the same commit. Every run counts, none is started again. It decides nothing about condition 7.
+
+- That check fails again, and only with the patch: the patch stays out, and the owner is not asked.
+- Otherwise the owner is asked, with both counts. After a yes the joined commit still has to pass every job.
