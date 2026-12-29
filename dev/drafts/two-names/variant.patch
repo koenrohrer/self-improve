@@ -1,0 +1,87 @@
+diff --git a/dev/test_secret_guard.py b/dev/test_secret_guard.py
+index f6f4d6d..cf3ba5f 100644
+--- a/dev/test_secret_guard.py
++++ b/dev/test_secret_guard.py
+@@ -154,6 +154,9 @@ FAKE = {
+     # an id that is a piece of a path, a file name, an option or a longer name says nothing about the value (experiment 293)
+     **{f"behind {n}": f"{x} " + V32 for n, x in {"a path with an id in it": "in /srv/ab3_id_9/app the token:", "a file name with an id in it": "`config/9id6.yml` holds the token:", "a folder named id": "/srv/id/app has the password:",
+                                                  "an address with an id": "https://x.example/id/3 with the token", "an option that is an id": "deploy --my-id 5 'token:", "a longer name with an id in it": "ab3_id_9 has the token:"}.items()},
++    # a first name in front of the one that belongs to the value: the rule took the second name for the first one's value and went on behind it (row 142)
++    **{f"behind a first name, {x}": f"{x} " + "Hd9sKv" "3nPxQ7" for x in ("Kept in 1Password: Password for the db is", "Password policy: password:", "Set DB_PASSWORD= Password for the db is", "Kept in 1Password: wiki-password is", "The old passphrase is password =")},
++    "behind a first name, in round brackets": "Kept in 1Password: (password: Hd9sKv" "3nPxQ7)", "behind two first names": "Password: password: Password for the db is Hd9sKv" "3nPxQ7",
+     **UNSEEN,
+ }
+ 
+@@ -249,6 +252,9 @@ SAFE = {
+     "a key's id": "GPG signing key id is 0x5E1A9C3B72D4F608",
+     "a vault's name behind credentials": "Shared Key Vault name for pipeline credentials: kv-platform-shared-weu-01",
+     "the password manager": "The password manager is 1Password",
++    # a name behind a first name counts only with a value of its own on the same line, and 1Password is no such name (row 142)
++    "the password manager, and another name in the line": "The password manager is 1Password and the build is Harbor58b", "the password manager, a name on the next line": "The password manager is 1Password\n- The secret name is gatewayOauth2ClientSecretV3",
++    "a name of a password at the end of a line": "Reset password: forgot-password\n- The build is Harbor58b", "two names and no value": "Kept in 1Password: password for the db is with Ana",
+     "a secret's name in camel case": "The secret name is gatewayOauth2ClientSecretV3",
+     "a subscription behind a vault": "Subscription that holds the shared Key Vault for secrets: 0a83e5c2-6f14-47d9-bb30-c5e1928d7a46",
+     # since 0.2.105: a UUID that is an id, and a public key (experiments 152 and 153)
+diff --git a/plugin/hooks/secret-guard.sh b/plugin/hooks/secret-guard.sh
+index eac6c5e..651793b 100755
+--- a/plugin/hooks/secret-guard.sh
++++ b/plugin/hooks/secret-guard.sh
+@@ -499,17 +499,26 @@ find_secret() { # find_secret <text>: sets KIND to the kind of secret found, or
+   # "password: x", "password = x" and, as people write it in a sentence, "the password is x"
+   rest=$t; re="(passw(or)?d|passphrase)$Q*([[:space:]]+[(]?[A-Za-z][A-Za-z0-9'-]{0,19}[)]?){0,6}[[:space:]]*([:=]|[[:space:]]is[[:space:]])[[:space:]]*$Q*($NQ{6,})"
+   local pre="(passw(or)?d|passphrase)[]\"'\`*()A-Za-z0-9[:space:]-]*([:=]|[[:space:]]is[[:space:]])"      # the same without counting, which is what costs
++  # "1Password: Password for the db is x": what follows the first name is a name itself, so the rule looks once more from there, and then goes on where it would have.
++  # Not when the value is the name of the password manager ("The password manager is 1Password and the build is v2b7"), nor when its line ends behind it: the next line is another note
++  local own='(^|[^1])((passw(or)?d|passphrase)[^A-Za-z0-9]*)$' ends=$'^[[:blank:]]*\n' after="" next again=0
+   while [ "$hasname" = 1 ]; do
+     shopt -s nocasematch; [[ $rest == *pass* && $rest =~ $pre && $rest =~ $re ]]; local hit=$?; shopt -u nocasematch
+     [ "$hit" = 0 ] || break
+     m=${BASH_REMATCH[0]}; v=${BASH_REMATCH[5]}
+-    case $v in *\(*|\{SHA*|\{SSHA*|\$2[aby]\$*|\$[156]\$*|\$apr1\$*) rest=${rest#*"$m"}; continue ;; esac     # code, or a stored hash
++    if [ "$again" = 1 ]; then next=$after; again=0
++    else
++      after=${rest#*"$m"}; next=$after
++      case $v in *[Pp][Aa][Ss][Ss]*) shopt -s nocasematch; [[ ( $v == *[:=] || ! $after =~ $ends ) && $v =~ $own ]] && { next=${after:0:300}; [ "${#after}" -le 300 ] || next=${next%[[:space:]]*}; next=${BASH_REMATCH[2]}$next; again=1; }; shopt -u nocasematch ;; esac
++    fi
++    case $v in *[0-9]*) ;; *) rest=$next; continue ;; esac                                                  # random_looking wants a digit: without one the questions below cost time for nothing
++    case $v in *\(*|\{SHA*|\{SSHA*|\$2[aby]\$*|\$[156]\$*|\$apr1\$*) rest=$next; continue ;; esac     # code, or a stored hash
+     shopt -s nocasematch; [[ $m =~ ^(passw(or)?d|passphrase)s?[[:blank:]]+(names?|types?|versions?|hash|length|policy|manager|algorithm|provider|vault|store|expiry|rotation)([^A-Za-z]|\$) ]]; hit=$?; shopt -u nocasematch
+-    if [ "$hit" = 0 ]; then rest=${rest#*"$m"}; continue; fi                                                # "password manager", "password policy": not the password
++    if [ "$hit" = 0 ]; then rest=$next; continue; fi                                                # "password manager", "password policy": not the password
+     shopt -s nocasematch; [[ $m =~ [[:space:]](ids?|uuid|guid)[[:blank:]]*([:=]|[[:blank:]]is[[:blank:]])[[:space:]]*$Q*[^[:space:]]*$ ]]; hit=$?; shopt -u nocasematch
+-    if [ "$hit" = 0 ]; then rest=${rest#*"$m"}; continue; fi                                                # "... password current version id: ...": an id
++    if [ "$hit" = 0 ]; then rest=$next; continue; fi                                                # "... password current version id: ...": an id
+     if random_looking "$v" 6 && ! placeholder "$v" && ! modifier_of_other "${t%%"$m"*}" "$m"; then KIND="a password"; return; fi
+-    rest=${rest#*"$m"}
++    rest=$next
+   done
+ 
+   # Formats with a fixed opening: an NKEY seed (NATS) and an NTLM message.
+diff --git a/plugin/hooks/win/find-secret.ps1 b/plugin/hooks/win/find-secret.ps1
+index 8b1dd82..106924d 100644
+--- a/plugin/hooks/win/find-secret.ps1
++++ b/plugin/hooks/win/find-secret.ps1
+@@ -227,6 +227,7 @@ $RSk = Rx ($NA + '(sk|pk|rk)-([A-Za-z0-9_-]{12,})'); $RBearer = Rx "([Bb]earer|[
+ $RUrl = Rx '[A-Za-z][A-Za-z0-9+.-]*://([^/ \t\n\r\f\v:@"]*):([^/ \t\n\r\f\v@"]{4,})@'
+ $RHasName = Rx "key|secret|token|passw|passphrase|pwd|credential|${WS}pat[^A-Za-z]" -i
+ $RSentence = Rx "(passw(or)?d|passphrase)$QU*($WS+[(]?[A-Za-z][A-Za-z0-9'-]{0,19}[)]?){0,6}$WS*([:=]|${WS}is$WS)$WS*$QU*([^ \t\n\r\f\v""'``*]{6,})" -i
++$ROwnName = Rx '(?<!1)(passw(or)?d|passphrase)[^A-Za-z0-9]*\z' -i; $REnds = Rx '^[ \t]*\n'
+ $RHash = Rx '\(|^(\{SHA|\{SSHA|\$2[aby]\$|\$[156]\$|\$apr1\$)'
+ $RAbout = Rx "^(passw(or)?d|passphrase)s?$BL+(names?|types?|versions?|hash|length|policy|manager|algorithm|provider|vault|store|expiry|rotation)([^A-Za-z]|\z)" -i
+ $RIdValue = Rx "$WS(ids?|uuid|guid)$BL*([:=]|${BL}is$BL)$WS*$QU*$NW*\z" -i
+@@ -260,11 +261,13 @@ function Find-Secret([string]$t) {      # the kind of secret found, or ''
+     $rest = After $rest $x.Value
+   }
+   $hasname = $RHasName.IsMatch($t)
+-  $rest = $t
++  $rest = $t; $again = $false
+   while ($hasname -and ($x = $RSentence.Match($rest)).Success) {
+     $m = $x.Value; $v = $x.Groups[5].Value
+     if (-not $RHash.IsMatch($v) -and -not $RAbout.IsMatch($m) -and -not $RIdValue.IsMatch($m) -and (Test-Random $v 6) -and -not (Test-Placeholder $v) -and -not (Test-Modifier (Before $t $m) $m)) { return 'a password' }
+-    $rest = After $rest $m
++    if ($again) { $rest = $after; $again = $false; continue }
++    $after = After $rest $m; $rest = $after; $x = $ROwnName.Match($v)      # "1Password: Password for the db is x": the value is a name itself, so once more from there
++    if ($x.Success -and ($v -match '[:=]\z' -or -not $REnds.IsMatch($after))) { $rest = $x.Value + $after; $again = $true }
+   }
+   if ($RNkey.IsMatch($t)) { return 'an NKEY seed' }
+   if ($t.Contains('TlRMTVNTUAA') -and $RNtlm.IsMatch($t)) { return 'an NTLM token' }
