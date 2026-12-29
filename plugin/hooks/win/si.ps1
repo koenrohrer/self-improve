@@ -558,7 +558,10 @@ function Invoke-Prompt {      # the fixed reminder: what the bash script finds o
     $s = '[ \t\n\r\f\v]'
     if ((Setting 'mode' 'auto') -ceq 'ask' -and $m -match "\A$s*((please|pls|ok|okay|also|and)(,|$s)+)*remember($s+this|$s+that)?(:|$s+(we$s+)?(never|always)$s|$s+that$s)" -and
         $m -notmatch "\A[^.!?]*\?|remember$s+that$s+(one|time|thing|day|bug|issue|problem|error|file|script|command|talk|idea|question|mistake)([^a-z]|\z)|(\A|[^a-z])(today|tonight|tomorrow|this$s+(time|once|week|session)|for$s+now|right$s+now)([^a-z]|\z)") { $yes = "yes`n" }
-    try { [IO.File]::AppendAllText("$SI/fails/$sid.asks", "=`n$yes") } catch { $yes = '' }
+    $open = '"prompt"\s*:\s*"'; $by = '='      # in a project somebody else's message comes the same way: "~" agrees to nothing (lib/prompt.sh)
+    if (($script:HOOK -cmatch ($open + (Shared 'WRAP')) -or ($env:CLAUDE_CODE_PROJECTS_SESSION -and $script:HOOK -cmatch ($open + '(\\[nrt]| )*<'))) -and
+        $script:HOOK -cnotmatch ($open + (Shared 'WRAP_OWN'))) { $by = '~' }
+    try { [IO.File]::AppendAllText("$SI/fails/$sid.asks", "$by`n$yes") } catch { $yes = '' }
   }
   if (Test-Paused $sid) { $off = 'saving is paused for this session' } elseif ($repo) { $off = "saving is switched off for this repo ($repo)" } else { $off = '' }
   $w = ''; if (-not $off -and [IO.File]::Exists($owed) -and [IO.File]::ReadAllText($owed) -cmatch '(?s)\Aowed\n(.+)') { $w = "`n`n" + $Matches[1]; [IO.File]::WriteAllText($owed, '') }
