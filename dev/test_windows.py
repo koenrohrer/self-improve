@@ -746,6 +746,7 @@ def tries():
     for sh in SHELLS:
         P = f"PowerShell {sh}: "; seen = lambda x: (x.rc, x.out, x.err[:300], x.left, x.same); fine = lambda x: x.out.startswith("Saved: new skill ship") and x.text and x.same and not x.left and not x.err
         x = Try(sh).draft("Look first: `git status --short` prints nothing.", B, T_, "Tell the user.").go(); ok(P + "a good skill is tried and kept, and the project is the same", fine(x) and "Not tried" not in x.out and not (x.C / "self-improve/drafts/ship").exists(), seen(x))
+        ok(P + "and it ends with the line that names it when it is used", re.search(r"\n\nWhen this skill was used, end the reply with this line: `Used: your skill ship, made on \d{4}-\d\d-\d\d\.`\s*$", x.text.replace("\r", "")), x.text[-300:])
         x = Try(sh, git_=False).draft(B, "Check: `Get-Content dist/out.txt`").go(); ok(P + "a folder without git too", fine(x) and "Not tried" not in x.out, seen(x))
         x = Try(sh).draft(B, "Commit: `git add -A; git commit -m 'release <version>'`").go(); ok(P + "two commands in one step", fine(x) and "Not tried" not in x.out, seen(x))
         by = "Co-Authored-By: Claude <noreply@anthropic.com>"; step = "Commit: `git add -A; git commit -m 'release <version>'`"      # the same commit in another form (experiment 314)

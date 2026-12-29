@@ -58,6 +58,7 @@ b = Box().ran('rm -rf "$TMPDIR"; echo x >> n.txt; test $(wc -l < n.txt) = 1').dr
 b = Box().ran(*RUN).draft(GOOD); was = b.state(); o = b.run(*W)
 ok("a good skill is tried and kept", o.startswith("Saved: new skill release") and "Not tried" not in o and b.kept() and not (b.c / "self-improve/drafts/release").exists(), o + b.err)
 ok("nothing changed in the real project, no copy is left, and the log has it", b.state() == was and not b.left() and "new skill release: tried in a copy, 0 commands not tried" in (b.c / "self-improve/log.md").read_text(), b.state() + str(b.left()))
+ok("the kept skill ends with the line that names it when it is used", re.search(r"\n\nWhen this skill was used, end the reply with this line: `Used: your skill release, made on \d{4}-\d\d-\d\d\.`\n$", b.kept()), b.kept()[-300:])
 b = Box().ran(*RUN).draft(GOOD); o = b.run(); ok("it asks for the inputs' values", o.startswith("Give a value for each input") and '--with "version=...' in o and not b.kept(), o)
 b = Box(worktree=True).ran(*RUN).draft(GOOD); was = b.state(); o = b.run(*W); ok("from a worktree the tag and the commit stay in the copy", o.startswith("Saved:") and b.state() == was and "v1.2.0" not in was, o + b.err + b.state())
 # -- broken ones
