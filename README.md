@@ -75,11 +75,11 @@ When a repo contradicts what you said, your agent shows you both and asks.
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/readme/board-dark.svg">
-    <img src="assets/readme/board-light.svg" width="880" alt="The same tasks with a feature and without it. A fix it found is right first time: 35/36 against 13/36. Rules outlive a long session: 16/16 against 0/16. An outdated rule is caught: 80/80 against 54/80. A pinned topic is applied: 16/16 against 4/16. Repo notes stay out of git: 36/36 against 21/36.">
+    <img src="assets/readme/board-light.svg" width="880" alt="The same tasks, without a feature and with it. A fix it found is right first time, two days later: 13/36, then 35/36. A rule you pinned is followed when your request leaves it out: 4/16, then 16/16. A rule the repo has outgrown is noticed: 54/80, then 80/80.">
   </picture>
 </p>
 
-<sub>Experiments 171, 159, 134, 143 and 162.</sub>
+<sub>Experiments 171, 143 and 134, each on Haiku, Sonnet and Opus.</sub>
 
 **Doesn't Claude Code have a memory already?** Yes, one per repo. We compared them, with that memory imitated from its documentation:
 

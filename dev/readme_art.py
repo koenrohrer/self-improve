@@ -332,34 +332,32 @@ def evidence(t, F):
 
 
 # each feature against the same plugin without it, on the same tasks: (label, what was counted, without, with, of, experiment)
-PAIRS = [
-    ("A fix it found is right first time", "two days later, first attempts, three models", 13, 35, 36, 171),
-    ("Rules outlive a long session", "saved after a compaction, small model", 0, 16, 16, 159),
-    ("An outdated rule is caught in time", "lines right where the repo had moved on", 54, 80, 80, 134),
-    ("A pinned topic is applied", "sixty topics, the request names none", 4, 16, 16, 143),
-    ("Repo notes stay out of git", "written by hand, small model", 21, 36, 36, 162),
+# the feature results that hold over all three models tested; the rest are on the scoreboard
+GAINS = [
+    (("A fix it found is right", "first time, two days later"), 13, 35, 36, 171),
+    (("A rule you pinned is followed", "when your request leaves it out"), 4, 16, 16, 143),
+    (("A rule the repo has outgrown", "is noticed, not just obeyed"), 54, 80, 80, 134),
 ]
-ALWAYS = [("60/60", "a fact you state", "is saved"), ("0/62", "one-offs kept", "as a rule"), ("36/36", "ask mode waits", "for your yes")]
 
 
 def board(t, F):
-    b = [text(STRAND, "What it changes", 56, 88, 72, t["ink"])]
-    b.append(text(MED, "Same tasks, with a feature and without it.", 56, 142, 28, t["text"])); b.append(rule(176, t))
-    y = 232; x0, x1 = 610, 826
-    for label, note, less, more, of, _ in PAIRS:
-        b.append(text(MED, label, 56, y, 25, t["text"])); b.append(text(MONO, note, 56, y + 31, 20, t["mute"]))
-        b.append(f'<path d="M{x0} {y - 6}H{x1}M{x0} {y + 23}H{x1}" stroke="{t["edge"]}" stroke-width="1.5"/>')
-        b.append(wire(f"M{x0} {y - 6}H{n(x0 + (x1 - x0) * more / of)}", t, "you", 9))
-        if less: b.append(f'<path d="M{x0} {y + 23}H{n(x0 + (x1 - x0) * less / of)}" stroke="{t["mute"]}" stroke-width="5"/>')
-        b.append(text(MED, f"{more}/{of}", 944, y + 3, 27, t["text"], "end")); b.append(text(MONO, f"{less}/{of}", 944, y + 30, 20, t["mute"], "end"))
-        y += 86
-    y -= 12
-    b.append(wire(f"M{x0} {y}h40", t, "you", 9)); b.append(text(MONO, "with", x0 + 54, y + 7, 21, t["text"]))
-    b.append(f'<path d="M{x0 + 160} {y}h40" stroke="{t["mute"]}" stroke-width="5"/>'); b.append(text(MONO, "without", x0 + 214, y + 7, 21, t["mute"]))
-    y += 38; b.append(rule(y, t)); y += 70
-    for x, (num, l1, l2) in zip((56, 372, 688), ALWAYS):
-        b.append(text(STRAND, num, x, y, 58, t["ink"])); b.append(text(MONO, l1, x + 2, y + 38, 22, t["mute"])); b.append(text(MONO, l2, x + 2, y + 66, 22, t["mute"]))
-    return plate(y + 104, t, "".join(b), "What it changes: five features, each tested on the same tasks with it and without it")
+    """Each row is one track: grey as far as it came without the feature, the red wire for what the feature adds."""
+    b = [text(STRAND, "What it changes", 56, 96, 80, t["ink"])]
+    x = 56
+    for part, col in (("The same tasks, ", "text"), ("without a feature", "mute"), (" and ", "text"), ("with it.", "you")): b.append(text(MED, part, x, 154, 30, t[col])); x += MED.width(part, 30)
+    y = 196; x0, x1 = 64, 936
+    for i, (lines, less, more, of, _) in enumerate(GAINS):
+        b.append(rule(y, t)); at = lambda v: x0 + (x1 - x0) * v / of; ty = y + 158
+        for k, l in enumerate(lines): b.append(text(MED, l, 56, y + 56 + 40 * k, 30, t["text"]))
+        b.append(text(STRAND, f"{more} of {of}", 944, y + 92, 72, t["you"], "end"))
+        b.append(f'<path d="M{x0} {ty}H{x1}" stroke="{t["edge"]}" stroke-width="14" stroke-linecap="round"/>')
+        far, near = ring(at(less), ty, 9, 21, 7, t, f"b{i}"); b.append(far)
+        b.append(f'<path d="M{x0} {ty}H{n(at(less))}" stroke="{t["mute"]}" stroke-width="14" stroke-linecap="round"/>')
+        b.append(f'<path d="M{n(at(less))} {ty}H{n(at(more))}" stroke="{t["you"]}" stroke-width="14" stroke-linecap="round"/>')
+        b.append(near)
+        b.append(text(MONO, f"without: {less} of {of}", at(less), ty + 56, 28, t["mute"], "middle"))
+        y += 246
+    return plate(y + 6, t, "".join(b), "What it changes: three features, each tested on the same tasks without it and with it")
 
 
 PLATES = {"hero": hero, "session": session, "ways": ways, "evidence": evidence, "board": board, **{f"banner-{k}": banner(*v) for k, v in BANNERS.items()}}
