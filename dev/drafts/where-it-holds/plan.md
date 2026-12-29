@@ -1,6 +1,6 @@
 # Experiment 375: the `Saved:` line says where a rule holds, and the weekly list goes
 
-**Plan of 2026-12-28, last changed on 2026-12-29 before the first session. Nothing has run, and nothing of it is in a release.** For the version after "Your Agent" (0.2.141). The owner said yes to the wording below on 2026-12-29, after hearing that 16 test runs would be prepared with it.
+**Plan of 2026-12-28. The first try failed in part 1 on 2026-12-29; the second and last one is written down at the end and has not run. No session has run, and nothing of it is in a release.** For the version after "Your Agent" (0.2.141). The owner said yes to the wording below on 2026-12-29, after hearing that 16 test runs would be prepared with it.
 
 ## The wording
 
@@ -63,3 +63,29 @@ If one fails on a model, the change is not released. The `Saved:` line (1 to 4) 
 On 2026-12-29, on Linux, with both patches on 0.2.141 as built: every check of `dev/check.py` passes. `checks.patch` changes what the checks expect where the wording changed, and drops one that is about rewriting earlier `Saved:` lines. **Not run yet:** Mac, and the PowerShell side on Windows, whose code is changed too.
 
 `try.py` plays all 16 runs with written answers and no model: `ALL OK` with 0.2.141 as built. Each limit lets the last good number through and stops the next one. It found one fault of the test itself: the session of the week between was written in a form that the plugin does not read. That is put right. It passes once more right before the first session.
+
+## First try, 2026-12-29: failed in part 1
+
+Run 52470180930 on `192b829a`: 65 of 68 jobs passed. One failure stops it, so no session ran. **What failed were places that still expected the old line.** The logs show no fault in the plugin:
+
+| Job | What it said | Why |
+|---|---|---|
+| copilot-windows (app) and (app-without-pwsh) | "two facts are saved, a secret is not" | `dev/test_copilot_app.cjs` still looked for `-> ~/.claude/rules/portkey.md`. The plugin printed `-> all projects` and `-> this project only`, and refused the made-up key. |
+| docs | the demo is not what the scripts print | the pictures of `dev/demo.py` and `docs/demo.md` showed the old line |
+| docs | the changelog says 1679 script checks, 1678 ran | `checks.patch` dropped one |
+
+That is the author's mistake: `checks.patch` was tried on Linux only with `dev/check.py`, which runs none of these.
+
+## Second and last try, written down before it runs
+
+**The wording, `variant.patch`, the scripts of part 2 and all limits stay as they are, letter for letter.** Only `checks.patch` changes:
+
+- `dev/test_copilot_app.cjs` expects the new end, for both facts;
+- the demo's four pictures and `docs/demo.md` are drawn again by `dev/demo.py`;
+- the dropped check has one in its place: when a topic moves, nothing is said about `Saved:` lines printed earlier. So 1679 stays true.
+
+Every file outside `dev/drafts` and the old records was searched for the old line. Two places are left on purpose. `dev/readme_art.py` draws an example with a path into the README's picture; no check compares it with the plugin, and it is drawn again at release, with the docs named above. `dev/portability/experiments/correction_evidence.py` is the evidence of an old experiment and is not run.
+
+On Linux with 0.2.141: the sections of `dev/check.py` about moved topics pass, the demo check passes, and `dev/test_docs.py` misses only the count, which is 2 lower on this machine than on GitHub's, before the change as well. The Windows jobs can only run on GitHub.
+
+**All 68 jobs have to pass, on the first attempt.** Then the 16 runs of part 2 follow, which the owner allowed on 2026-12-29. If a job fails, the idea is dropped.

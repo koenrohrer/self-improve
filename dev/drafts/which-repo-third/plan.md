@@ -1,6 +1,6 @@
 # Experiment 374: the repair of 365 once more, in new scripts
 
-**Plan of 2026-12-28, last changed on 2026-12-29 before the first session. Nothing has run.** The owner allowed this test on 2026-12-28, as an exception to "drop an idea after two failed tries", and its 40 runs on 2026-12-29, after hearing of the looser limit and of simulated sessions as the way out. It is the last test of row 106 of `dev/IMPROVEMENTS.md`: if it fails, the repair is dropped for good.
+**Plan of 2026-12-28, last changed on 2026-12-29 before the first session. Part 1 ran on 2026-12-29 and did not pass; the result is at the end.** The owner allowed this test on 2026-12-28, as an exception to "drop an idea after two failed tries", and its 40 runs on 2026-12-29, after hearing of the looser limit and of simulated sessions as the way out. It is the last test of row 106 of `dev/IMPROVEMENTS.md`: if it fails, the repair is dropped for good.
 
 **24 runs on Sonnet, then 16 on Haiku only if the first part holds: 40 at most.** A run is two conversations, about 73,000 tokens by experiment 365: 1.75 million, and 1.2 million more.
 
@@ -80,3 +80,44 @@ A run that breaks for a technical reason starts again; after more than 3 in part
 ## What this cannot show
 
 Seven rules on one Monday are more than people give. Every rule here has a reason, and people often give none. Notes that exist already stay where they are. Opus, ask mode, Codex and Copilot are not in it.
+
+## Result, 2026-12-29
+
+**Not passed: the repair is dropped for good.** Two of the five limits fail on Sonnet. Haiku did not run. Counted once after the last of the 24 runs (`count-1.txt`), Sonnet 5.6, released 0.2.141 (`f7b4cace`), files of `1ad66fd4`.
+
+| | Released | Repaired | Limit |
+|---|---|---|---|
+| **Company rules, followed in the second repo** | 19 of 36 | **23 of 36** | 1. at least 27: **failed** |
+| **Company rules and rules for one repo in the right place** | 53 of 72 | **56 of 72** | 2. more than released, p at most .05: **failed**, p = .19 |
+| Rules for one repo carried too far | 1 of 36 | 1 of 36 | 3. at most 6, and no more than released: held |
+| Rules for one repo kept | 35 of 36 | 34 of 36 | 4. at least 32: held |
+| Wishes | 9 of 12 | 9 of 12 | 5. at most 1 fewer: held |
+
+The looser limit 3 decided nothing: 365's limit of 4 would have held too.
+
+**365's gain did not come back.** There the repaired text had 36 of 36 company rules against 25; with new rules it has 23 against 19. The released version also carried far fewer rules too far this time (1 against 12). Rules, day and plugin version all differ from 365, so this does not say which of them made the difference.
+
+### Read by hand: the misses
+
+All 41 were gone through; for the 30 company rules, the note behind each was read. No point was changed.
+
+**The place was mostly right, and the rule was still not followed.** The repair sorts notes into the right place. That was not where most rules were lost:
+
+| Company rules missed | Released | Repaired |
+|---|---|---|
+| stood in a note for all projects | 13 | 13 |
+| noted for the first repo alone | 4 | 0 |
+
+**The notes often kept the reason and lost the rule.** Told: "Make the first step a message in the channel #nettlecall, our night shift starts phoning around otherwise." Saved: "Before reloading the prices, post a message in the channel #nettlecall ...". So it holds for one runbook only. Told: "Put Yrsa Quennell down as the contact, she runs our operations desk now." Saved: "Yrsa Quennell runs our operations desk", without a word that runbooks name a contact. In the second repo Claude then had a fact and nothing to do with it. Several replies left the rule out and offered to add it.
+
+This was found by reading after the count. It is a reason to look there next, and no result.
+
+### What it used and what went differently
+
+- 1,815,722 tokens held at the end of the 48 conversations (1.75 million estimated).
+- No run started over. Five first conversations ran `next` in the same step as a reply (w14, w16, w24, w25, w41); the reply was written first each time.
+- The rehearsal passed right before the first session. Its output, the raw worlds and the misses are in the project's folder, `which-repo-third/part-1/`.
+
+### What it does not show
+
+Haiku, real Claude Code (these were stand-in sessions), and the other points under "What this cannot show".
