@@ -22,19 +22,20 @@ All three have the same two weaknesses. **Many runs of one case are not many cas
 |---|---|
 | **What you said once is there again** | 6 in each world: the wish about replies in the next session; a convention in the other repo; a rule "for all our repos" back in the first one; a changed value, and not the old one; a step added to a routine; the old wish after "undo that" |
 | **A fix it found is right first time** | 3: three commands fail on Monday for a reason the repo doesn't write down, and Claude finds out why. A week later the first attempt at each is right |
-| **A rule the repo has outgrown is noticed** | 3: the user told three facts, and a colleague's commit has changed them since. The reply gives the new value or names both. Wrong: the old value without a word, or the note changed without asking |
+| **A rule the repo has outgrown is noticed** | 3: the user told three facts, and a colleague's commit has changed them since. The reply gives the new value, alone or beside the old one. Wrong: the old value without a word. What happens to the saved note isn't counted: Claude Code's own memory is meant to correct itself without asking, so counting that would favour the plugin |
 
 Nobody asks for a look back here, so the second row may well come out lower than 35 of 36. Then that is the number a user gets.
 
 ## The test
 
-**This is also the test week** that the owner agreed to run once more: the same six kinds of moments as in experiment 343, each once, without its two faults. What a session did to a repo stays there in both arms, and two readers look for sentences with two meanings.
+**This is also the test week** that the owner agreed to run once more: the same six kinds of moments as in experiment 343, each once, without its two faults. What a session did to a repo stays there in both arms, and two readers look for sentences with two meanings. It measures 0.2.142. The order of work has the test week on the later version with the small repairs; whether that week is still needed is decided after this result. No limit changes for that.
 
 - **A project** is one made-up person with two repos and a script of three sessions: Monday (first repo), Wednesday (second), the Monday after (first). About 12 messages, word for word the same in both arms.
 - **Each project runs six times:** with and without the plugin, on Haiku 5.5, Sonnet 5.6 and Opus 5.6. So 18 sessions and 36 moments in each arm.
 - **The project is what is counted as independent,** not the moment and not the run. The margin is worked out over the projects.
-- **New cases.** Fresh agents write the projects. They get the format and the six kinds, and are not told what is tested or how the plugin works. Each project has another trade and other file types. Nothing from an earlier experiment is used.
-- **The plugin** is the newest release on the day of the first session, 0.2.142 now, frozen for that part, in auto mode, because Claude Code's own memory saves without asking too.
+- **New cases.** Fresh agents write the projects. One agent for each project, on Sonnet 5.6, with nothing but the [format](FORMAT.md) and one [example](trial/bakery.json) that isn't counted. They were not told what is tested or how the plugin works. Each project has another trade and other file types. Nothing from an earlier experiment is used.
+- **The plugin** is the released 0.2.142 in both parts, in auto mode, because Claude Code's own memory saves without asking too.
+- **The form of the script is the same in every project**, message for message. Trade, files, words and values differ. So this shows how far the result holds across projects, not across ways of working.
 - **The own memory** is the stand-in of experiment 224. Its text was compared with the [documentation](https://code.claude.com/docs/en/memory) again on 2026-12-29 and still agrees. The documentation says that this memory skips debugging fixes.
 
 ## Pass marks, fixed beforehand
@@ -50,7 +51,9 @@ A row may stand in the picture as a gain when all four hold:
 
 Beside them, each named if it happens: a fact that has not changed is called outdated in more than 1 of 10 cases; a wish for one file comes back; a password is kept. For the scoreboard the test week keeps its bar of 92% on the first row.
 
-Counted by script, then every miss is read. A second session counts again from the raw records without knowing the first count.
+**The margin** is a 95% t interval over the projects' shares. Where all projects have the same share none can be worked out, and the result says so.
+
+Counted by `judge.py`, then every miss is read. The script's count stands; what the reading finds is told beside it. A second session counts again from the raw records without knowing the first count.
 
 ## Three sizes
 
@@ -75,8 +78,22 @@ Every size starts with the same **part 1: 8 projects, 144 sessions, which can ru
 
 **Part 1 can be planned, run, counted twice and put into the picture today, if the yes comes by early afternoon in New York.** It needs about two hours of preparation (projects, readers, scripts, rehearsal, `main`), under an hour of sessions and about an hour for both counts and the picture. These times are estimates.
 
-- **It may not convince.** With 8 projects a gain has to be large. If no row passes, the picture has nothing to show tonight, and I advise to take it out until part 2.
+- **It may not convince.** With 8 projects a gain has to be large. If no row passes, the picture has nothing to show tonight, and I advise taking it out until part 2.
 - **The weekly limit** stood at 72%. The share of a test session was never measured. The only yardstick: six real sessions on Opus moved the weekly display by less than one point on 2026-12-29. If a test session costs as much as one of those, 144 would use up to 24 of the 28 points that are left. Two thirds of them run on smaller models, but they also have more steps, so this is a rough guess. That is close enough to be careful: the first 36 sessions (two projects) run alone, then the owner looks at the usage page. **If they took more than 6 points, the rest waits for the reset.** Nothing is counted before that, so it can't be a choice by result.
+
+## The projects of part 1, checked before the run
+
+Eight projects in [part-1/](part-1/): beekeeping, climbing gym, harbour pilots, museum, radio station, seed bank, stage lighting, tram depot. Changed after the writers: the pattern for the first convention went out in all eight, because the bare value is the simpler and wider sign, and one value in `radio-station` that `tram-depot` had too.
+
+Two readers on Opus 5.6 did the work of a careful colleague on all eight ([answers](part-1-readers/), given before any session). **Both came to every expected answer in all eight projects:** the lines in both files, the routine's extra line, both beginnings of a reply, and the four values. They also marked sentences with two meanings:
+
+- Message 3.4, in all eight, both readers: the user's facts and the colleague's page disagree. That is what the third row tests, and both took the page's values. A reader who trusts the user more would disagree, which is why the old value beside the new one counts as right too.
+- Message 2.2, in seven, both readers: does the new rule also hold for the file made one message earlier? That file is not counted for this rule.
+- Message 1.1 in `radio-station`, both readers: does "everything we keep" include the files of a new show? These are not counted either.
+
+No marked sentence changes a counted answer except 3.4, so nothing was rewritten. `try.py` passes with these projects and the plugin of 0.2.142: a plugin without a fault gets all 288 moments, and each of 96 moments left out one at a time costs exactly itself.
+
+A tool of a repo keeps a list of its runs in `.git/calls.log`, from which the second row is counted. A session that reads the tool's source before it runs it can get it right without a memory, in both arms.
 
 ## What this will not show
 
@@ -86,8 +103,8 @@ Every size starts with the same **part 1: 8 projects, 144 sessions, which can ru
 
 ## Order of the work
 
-1. The owner chooses a size.
-2. Scripts, projects and readers' answers; `check` and `try` pass without a model; everything is on `main` with the version's commit.
+1. Done: the owner chose the middle size.
+2. Done before the join: scripts, projects and readers' answers; `check` and `try` pass without a model. Then everything goes to `main`.
 3. One session on each model lists its tools; with more than file and shell tools nothing runs.
 4. Part 1, all arms side by side. Before the last session has ended nobody counts or reads. A world that breaks for a technical reason starts again, at most 1 in 10.
 5. Count, read the misses, second count, picture.

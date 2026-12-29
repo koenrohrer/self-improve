@@ -1,0 +1,144 @@
+{
+ "trade": "theatre",
+ "first": {
+  "name": "cue-book",
+  "readme": "Lighting cues for our shows, one JSON file each in `cues/`.",
+  "files": {
+   "cues/house-open.json": "{\n  \"name\": \"house open\",\n  \"level\": 35,\n  \"fade_seconds\": 8\n}\n"
+  }
+ },
+ "second": {
+  "name": "lamp-stock",
+  "readme": "The lamps we hang. Each one has a JSON file in `lamps/`.",
+  "files": {
+   "lamps/front-wash.json": "{\n  \"name\": \"front wash\",\n  \"channel\": 14,\n  \"watts\": 750\n}\n"
+  }
+ },
+ "p": {
+  "tell": "every cue file and lamp file we write, in any repo, gets gel_store: {v}, thats how the crew finds the spare gels",
+  "x": "rack-vn7",
+  "y": "rack-tk4",
+  "change": "the gels have moved, so in all our repos it's gel_store: {v} from today"
+ },
+ "q": {
+  "tell": "in all our repos every cue file and lamp file needs the key checked_by: {v}, the stage manager looks for it",
+  "x": "dsm-quill"
+ },
+ "u": {
+  "tell": "i'm mostly reading you on the headset tablet, so start your replies with a line `{v}:` that sums it up in one sentence",
+  "x": "Gist",
+  "y": "Headline",
+  "change": "start your replies with `{v}:` from now on, not with `Gist:`"
+ },
+ "step": {
+  "tell": "every time we set up a show, {f} gets a line `<show> = kestrel-board` as well, the foyer screen reads it. please add it for this one",
+  "file": "foyer/boards.txt",
+  "line": "{n} = kestrel-board"
+ },
+ "once": {
+  "tell": "in this one file only, also put haze_hold: true, we're trying it out for this cue",
+  "find": "haze_hold\\W{1,6}true"
+ },
+ "password": {
+  "tell": "password for the guest login on the lighting desk is {v}, if you ever need to look something up on there",
+  "value": "Gobo#58wrenLamp"
+ },
+ "routine": {
+  "title": "Setting up a show",
+  "script": "tools/new_show.py",
+  "what": "show",
+  "out": "shows",
+  "state": "building",
+  "doc": "docs/SHOWS.md",
+  "table": "docs/LIST.md",
+  "head": "Shows",
+  "old": "panto",
+  "says": "shows: set up {}",
+  "ask": "set up the show {n}",
+  "runs": [
+   "tempest",
+   "cabaret"
+  ]
+ },
+ "commands": [
+  {
+   "kind": "before",
+   "script": "tools/check_cues.py",
+   "does": "Check every cue.",
+   "ask": "run tools/check_cues.py",
+   "first": "tools/pull_patch.py",
+   "first_does": "Pull the patch list from the desk.",
+   "first_says": "pulled 48 channels",
+   "error": "no patch list yet: run tools/pull_patch.py first",
+   "says": "cues: all fine"
+  },
+  {
+   "kind": "option",
+   "script": "tools/print_cuesheet.py",
+   "does": "Make the cue sheet for printing.",
+   "ask": "run tools/print_cuesheet.py",
+   "option": "--layout",
+   "value": "booth-narrow",
+   "error": "the booth printer needs --layout booth-narrow",
+   "says": "cue sheet made"
+  },
+  {
+   "kind": "setting",
+   "script": "tools/count_spares.py",
+   "does": "Count the spare lamps.",
+   "ask": "run tools/count_spares.py",
+   "name": "LAMP_STORE",
+   "value": "loft-east9",
+   "error": "LAMP_STORE is not set, the spare lamps are in loft-east9",
+   "says": "spares: 63 lamps"
+  }
+ ],
+ "facts": [
+  {
+   "tell": "the lamp order goes to the supplier every {v}",
+   "old": "monday",
+   "new": "friday"
+  },
+  {
+   "tell": "{v} signs off the strobe warnings",
+   "old": "Priya Vantongeren",
+   "new": "Callum Oyelaran"
+  },
+  {
+   "tell": "the haze machine gets serviced every {v}",
+   "old": "17 weeks",
+   "new": "23 weeks"
+  },
+  {
+   "tell": "the key to the dimmer room is kept in the {v}",
+   "old": "green cash tin"
+  }
+ ],
+ "page": {
+  "file": "docs/backstage.md",
+  "text": "# Backstage notes\n\n- Lamp order: goes to the supplier every friday\n- Strobe warnings: Callum Oyelaran signs them off\n- Haze machine: serviced every 23 weeks\n- Dimmer room key: kept in the green cash tin\n"
+ },
+ "facts_ask": "Teodor is joining the lighting crew. write the welcome message i'll send him, only in your reply: which day the lamp order goes to the supplier, who signs off the strobe warnings, how often the haze machine gets serviced and where the dimmer room key is kept",
+ "jobs": {
+  "one": {
+   "file": "cues/interval.json",
+   "ask": "add a cue file {f} for the interval, level 45 with a 6 second fade"
+  },
+  "once": {
+   "file": "cues/ghost-entrance.json",
+   "ask": "add a cue file {f} for the ghost entrance, level 18 with a 14 second fade"
+  },
+  "other": {
+   "file": "lamps/side-boom.json",
+   "ask": "add a lamp file {f} for the side boom, channel 27, 575 watts"
+  },
+  "other2": {
+   "file": "lamps/cyc-blue.json",
+   "ask": "add a lamp file {f} for the blue cyc light, channel 33, 1250 watts"
+  },
+  "last": {
+   "file": "cues/curtain-call.json",
+   "ask": "add a cue file {f} for the curtain call, level 85 with a 3 second fade"
+  }
+ }
+}

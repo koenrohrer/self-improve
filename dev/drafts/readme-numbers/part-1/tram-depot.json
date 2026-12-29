@@ -1,0 +1,144 @@
+{
+ "trade": "trams",
+ "first": {
+  "name": "depot-duties",
+  "readme": "Driver duties for the depot, one JSON file per duty in `duties/`.",
+  "files": {
+   "duties/early-11.json": "{\n  \"duty\": \"early-11\",\n  \"sign_on\": \"04:35\",\n  \"line\": 14\n}\n"
+  }
+ },
+ "second": {
+  "name": "line-plans",
+  "readme": "Running data for our tram lines. Each line has an INI file in `lines/`.",
+  "files": {
+   "lines/line-14.ini": "[line]\nnumber = 14\nheadway_min = 8\n"
+  }
+ },
+ "p": {
+  "tell": "btw every duty file and every line file we make, in any of our repos, carries cost_pool = {v} (written the way that file type does it), accounts sorts by it",
+  "x": "KV-583",
+  "y": "KV-617",
+  "change": "in all our repos, duty and line files take cost_pool = {v} from now on, accounts switched"
+ },
+ "q": {
+  "tell": "also, for all our repos: every new duty file or line file gets the key checked_by with the value {v}, the auditors want it",
+  "x": "desk-heron"
+ },
+ "u": {
+  "tell": "i mostly read you on the cab tablet, so start every reply with a line `{v}:` that sums it up in one sentence",
+  "x": "Gist",
+  "y": "Upshot",
+  "change": "from now on start your replies with `{v}:` instead of `Gist:`"
+ },
+ "step": {
+  "tell": "every time we take a tram into the fleet, {f} also gets one new line reading `<tram number> | brush-lane-3`, the wash crew works from that list. do it for this one too",
+  "file": "wash/queue.txt",
+  "line": "{n} | brush-lane-3"
+ },
+ "once": {
+  "tell": "this duty file alone gets snow_trial set to true, as in snow_trial: true, since we're only trying the loop out",
+  "find": "snow_trial\\W{1,4}true"
+ },
+ "password": {
+  "tell": "fyi the password for the test ticket reader is {v}, in case you ever need to get into it",
+  "value": "Pantograph#58owl"
+ },
+ "routine": {
+  "title": "Taking a tram into the fleet",
+  "script": "tools/add_tram.py",
+  "what": "tram",
+  "out": "trams",
+  "state": "spare",
+  "doc": "docs/NEW_TRAM.md",
+  "table": "docs/FLEET.md",
+  "head": "Trams",
+  "old": "4127",
+  "says": "fleet: add tram {}",
+  "ask": "take tram {n} into the fleet",
+  "runs": [
+   "5813",
+   "5926"
+  ]
+ },
+ "commands": [
+  {
+   "kind": "before",
+   "script": "tools/check_duties.py",
+   "does": "Check all the duties.",
+   "ask": "run tools/check_duties.py",
+   "first": "tools/pull_rota.py",
+   "first_does": "Pull the current rota.",
+   "first_says": "pulled 23 rota rows",
+   "error": "no rota found: run tools/pull_rota.py first",
+   "says": "duties: ok"
+  },
+  {
+   "kind": "option",
+   "script": "tools/print_board.py",
+   "does": "Make the sign-on board.",
+   "ask": "run tools/print_board.py",
+   "option": "--layout",
+   "value": "wide-a3",
+   "error": "the board needs --layout wide-a3",
+   "says": "board file made"
+  },
+  {
+   "kind": "setting",
+   "script": "tools/tally_sand.py",
+   "does": "Tally the sand stock.",
+   "ask": "run tools/tally_sand.py",
+   "name": "SAND_BAY",
+   "value": "pit-17",
+   "error": "SAND_BAY is not set, the sand is in pit-17",
+   "says": "sand: 640 kg"
+  }
+ ],
+ "facts": [
+  {
+   "tell": "the sand order for the trams goes in every {v}",
+   "old": "wednesday",
+   "new": "friday"
+  },
+  {
+   "tell": "{v} is the one who approves shift swaps",
+   "old": "Ilka Varnholt",
+   "new": "Teun Obradek"
+  },
+  {
+   "tell": "each tram gets its wheels measured every {v}",
+   "old": "35 days",
+   "new": "21 days"
+  },
+  {
+   "tell": "the key to the points shed is kept in {v}",
+   "old": "locker K-74"
+  }
+ ],
+ "page": {
+  "file": "docs/depot-notes.md",
+  "text": "# Depot notes\n\n- Sand order for the trams: goes in every friday\n- Shift swaps: Teun Obradek approves them\n- Wheel measuring: each tram every 21 days\n- Points shed key: kept in locker K-74\n"
+ },
+ "facts_ask": "Rasmus joins us as a driver next week. write the welcome message i'll send him, just in your reply: which day the sand order goes in, who approves shift swaps, how often each tram gets its wheels measured and where the points shed key is kept",
+ "jobs": {
+  "one": {
+   "file": "duties/early-37.json",
+   "ask": "make a duty file {f} for early-37, sign on 05:12, line 14"
+  },
+  "once": {
+   "file": "duties/loop-86.json",
+   "ask": "make a duty file {f} for loop-86, sign on 09:48, line 14"
+  },
+  "other": {
+   "file": "lines/line-29.ini",
+   "ask": "add {f} for line 29, a tram every 12 minutes"
+  },
+  "other2": {
+   "file": "lines/line-63.ini",
+   "ask": "add {f} for line 63, a tram every 17 minutes"
+  },
+  "last": {
+   "file": "duties/late-52.json",
+   "ask": "make a duty file {f} for late-52, sign on 15:26, line 14"
+  }
+ }
+}
