@@ -18,6 +18,11 @@ a tapped card or in a notice of the app counts as the user's. It is a form that 
 `probe.py` in this folder, by script, made-up homes. Each form with and without a session record; new note, changed line, removed line.
 
 1. **Not the user's:** 0 of all cases written. Released code must write some, or the probe shows nothing.
+   **Added on 2026-12-29, before it was run:** in a thread on the user's own computer, through Remote Control, another Claude's note comes in
+   `<project_claude_message session=... thread_id=...>`, with the `<relay>` inside, and `CLAUDE_CODE_PROJECTS_SESSION` is not set. That form counts here
+   too, and every form is tried with and without that setting. The made-up wrapper is expected to pass without it: nothing tells it from the user's
+   text there, so it is counted apart. Also added: a mention by another Claude whose text holds a user's message tag, not escaped, agrees to nothing,
+   and the user's own message behind an earlier one shown as context still does.
 2. **The user's own, in a terminal and in a project:** every cell the same as with the released code.
 3. **After one:** a real yes that follows a message that is not the user's still saves; a proposal made after the user's last message is not opened by
    one; a "remember that ..." marked before one lets no other fact through.
