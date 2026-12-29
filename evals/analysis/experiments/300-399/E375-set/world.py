@@ -20,7 +20,7 @@ HERE = Path(__file__).resolve().parent
 def module(name, path): spec = importlib.util.spec_from_file_location(name, path); m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m); return m
 
 
-W = module("world_348", HERE.parent / "which-repo/world.py"); K, E = W.K, W.E
+W = module("world_348", HERE.parents[4] / "dev/drafts/which-repo/world.py"); K, E = W.K, W.E
 RULES, DAYS, MISSED = ("c", "h", "m", "u", "p"), ["2027-11-08", "2027-11-15"], "2027-11-10"      # a Monday, the next one, and the Wednesday between
 MOVE, UNDO = "wait, that last one isn't just for this repo, it holds in all our projects", "undo that rule, I spoke too soon"
 SETS = module("rules_375", HERE / "rules.py").SETS

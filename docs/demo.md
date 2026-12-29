@@ -20,7 +20,7 @@ The key is made up. `python3 dev/demo.py` records it again.
 ```
 # Monday. You say: we never deploy on Fridays after 14:00. Your agent saves it:
 $ echo "Never deploy on Fridays after 14:00" | si.sh note deploys
-Saved: Never deploy on Fridays after 14:00 -> ~/.claude/rules/deploys.md
+Saved: Never deploy on Fridays after 14:00 -> all projects
 
 # Friday, a new session. You ask for a deploy, and your agent is told first:
 $ echo '{"session_id":"2","prompt":"deploy the shop to production"}' | si.sh prompt

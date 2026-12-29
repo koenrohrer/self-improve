@@ -265,7 +265,7 @@ def session(t, F):
     # the one line the plugin adds: a note has been written
     b.append(f'<rect x="{tx - 20}" y="{y - 12}" width="{944 - tx + 20}" height="104" rx="4" fill="{t["raised"]}"/>')
     b.append(text(MED, "Saved: no production deploys on Fridays after", tx, y + 30, 26, t["ink"]))
-    b.append(text(MED, "14:00 -> ~/.claude/rules/azure-pipelines.md", tx, y + 68, 26, t["ink"]))
+    b.append(text(MED, "14:00 -> all projects", tx, y + 68, 26, t["ink"]))
     top = y + 40; y += 200
     b.append(text(STRAND, "Friday, a new session", 196, y, 52, t["ink"])); b.append(rule(y + 26, t, 196)); hoop = y - 14; y += 84
     who("you", y)

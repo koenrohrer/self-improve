@@ -96,7 +96,7 @@ A fact goes in through a pipe:
 Notes under the topic about-me are not given to Copilot: put a lasting preference of the user under working-style.
 Only note, history, undo, pause and resume are there. For another command do what the skill says for a computer without bash; if it says nothing, tell the user in one line that this part does not work in Copilot. Otherwise do not mention any of this.
 "@
-  $w = Get-Welcome 'In Copilot on Windows saving, undo and the check for secrets work; the weekly digest and some other parts need Claude Code.'
+  $w = Get-Welcome 'In Copilot on Windows saving, undo and the check for secrets work; the weekly look back and some other parts need Claude Code.'
   if ($w) { $text += "`n`n" + $w.Replace('/self-improve:home shows what it has saved and what you can say.', 'Ask "what have you saved?" to see your notes.') }
   Mark-Session (Clean-Id $sid) 365      # Copilot keeps no record that own.ps1 could read: with this mark it takes the user's answer (--answer) as given, as the bash script does for other apps. A chat can go on after months
   if (-not $old) { $n = try { Get-CopilotNotes $cwd } catch { "self-improve: the saved notes could not be loaded ($($_.Exception.GetBaseException().Message)). Tell the user in one line at the end of your first reply." }; if ($n) { $text += "`n`n" + $n } }

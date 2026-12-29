@@ -361,23 +361,16 @@ mode_prompt() {
 
   # Due dates: the hook moves them, Claude only writes the text.
   if [ -f "$STATE" ] && is_date "$T"; then
-    local due first digest_on have=0 line d
+    local due first digest_on
     setting digest on; digest_on="$V"
     state_get digest_due; due="$V"
     if [ "$digest_on" != off ] && is_date "$due" && [[ ! $T < $due ]]; then
       add_days "$due" -7; first="$OUT"      # the day the last digest was due, or the install day
-      read_lines "$LOG"
-      for line in "${L[@]}"; do
-        d="${line:2:10}"
-        if [[ $line == "- "* ]] && is_date "$d" && [[ ! $d < $first && ! $d > $T ]]; then have=1; break; fi
-      done
       add_days "$T" 7
       if state_set digest_due "$OUT" "$DIGEST_NOTE"; then
-        if [ "$have" = 1 ]; then
-          extra+=" The weekly digest is due: after the task, read the digest skill and end your reply with the weekly digest for $first to $T. Its date has already been moved."
-        elif [ -d "$D/projects" ] && [ -n "$(find "$D/projects" -mindepth 2 -maxdepth 2 -name '*.jsonl' -mtime -9 2>/dev/null | head -n 1)" ]; then
-          # a week in which nothing was saved has no digest, and is the week a look back is most likely to find something in
-          extra+=" A weekly look back is due (nothing was saved this week, so there is no digest): after the task, read the digest skill's paragraph on the short look back and do only that, for $first to $T. If it finds nothing, add nothing and do not mention it. Its date has already been moved."
+        if [ -d "$D/projects" ] && [ -n "$(find "$D/projects" -mindepth 2 -maxdepth 2 -name '*.jsonl' -mtime -9 2>/dev/null | head -n 1)" ]; then
+          # what was saved is not listed again: its Saved: lines have been read already. Only what the week's notes missed is worth a line
+          extra+=" A weekly look back is due: after the task, read the digest skill's paragraph on the short look back and do only that, for $first to $T. If it finds nothing, add nothing and do not mention it. Its date has already been moved."
         fi
       fi
     fi

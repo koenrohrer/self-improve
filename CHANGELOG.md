@@ -1,5 +1,29 @@
 # Changelog
 
+## 0.2.142
+You now see how far a note holds, and the weekly reply lists only what was missed.
+
+- The `Saved:` line of a note ends with "all projects" or "this project only", where a file path stood.
+- Once a week a reply no longer lists what was saved. It names only what you said and what was not saved, and nothing when there is nothing.
+
+### The `Saved:` line says where a note holds
+- **What was wrong.** The line ended with a path, such as `~/.claude/rules/grafana.md`. A path does not say that a rule now holds in all your projects.
+- **Now:** `Saved: alarms settle for 14 minutes -> all projects`, or `-> this project only`. In ask mode the `Proposed:` line ends the same way. If the reach is wrong, say "no, that's for all our projects" or "only here", and the note is moved.
+- **What stays.** Lines about skills still name their file, and so do `Removed:`, `Undone:` and `Moved:`. "Show my notes" tells you which file a note is in.
+- **The evidence: this part missed its own limit and is in as an exception.** Experiment 375, 16 stand-in runs on Claude Haiku 5.5 and Claude Sonnet 5.6: the line named the right reach 20 of 20 times on Haiku and 18 of 20 on Sonnet, where 19 were needed. Both misses are the counting script's mistake: it took a line about a skill for a line about a note, and the notes' own lines were right. That was found after the count, so the count stands as failed. The owner allowed the release knowing this.
+
+### The weekly reply lists only what was missed
+- **What was wrong.** Once a week a reply ended with a list of what had been saved. You had read those lines already.
+- **Now** it holds at most three things that you said, or that your agent worked out, and that were not saved. In automatic mode they are saved and you can take them back; in ask mode you are asked. If nothing was missed, you see nothing.
+- **What stays.** "What did you learn this week?" still gives the whole list. `digest: off` now switches the weekly look back off.
+- **Its name** is now "weekly look back" in the status, the doctor, the settings and the messages on Windows without Git Bash and in Copilot. The skill and the setting are still called `digest`, and the notes page still says "Next digest".
+- **The evidence.** The same 16 runs: the rule missed in the week was found in 8 of 8, in 6 of 8 before, and none of the 8 weekly replies listed what was saved, as all 8 did before. This part passed its limits.
+
+### Checks, and what was not tried
+- Script checks: 1670 with bash 3.2; 1679 with a newer bash. Checks that expected the old lines now expect the new ones, and one about earlier `Saved:` lines was replaced.
+- **Changed after the runs:** only the name "weekly look back" in the texts above. Every script check ran again after that.
+- **Not tested:** whether people notice a wrong reach sooner, which is the point of the change; the `Proposed:` line with a model; a real session with a model on this version; a real Codex or Copilot chat; a user's own Windows computer.
+
 ## 0.2.141
 On Windows without Git Bash, a save that was stopped halfway could lose a whole notes file. This version repairs that.
 
