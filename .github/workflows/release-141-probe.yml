@@ -1,0 +1,27 @@
+name: release-141-probe-373      # an extra look at the release commit, not a count: the probe of 373 with new seeds and the limits of its plan, and the times of a Codex session; not for main
+on:
+  push:
+    branches: [claude/project-thread-l7781f]
+    paths: [.github/workflows/release-141-probe.yml]
+permissions: {contents: read}
+env: {PYTHONUTF8: "1", BASE: "137c48fd127fa5755cb3312405e6afdb0defccb5"}
+defaults: {run: {shell: bash}}
+jobs:
+  probe:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2025, macos-15, ubuntu-24.04]
+        seed: [37341, 37342]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
+      - run: |
+          git config core.autocrlf false; git config core.eol lf
+          mkdir b v; git archive "$BASE" plugin | tar -x -C b; git archive HEAD plugin | tar -x -C v
+      - run: python3 evals/analysis/experiments/300-399/E373-set/probe.py b/plugin v/plugin
+        env: {SEED: "${{ matrix.seed }}"}
+      - if: ${{ !cancelled() && matrix.seed == 37341 }}
+        run: python3 dev/drafts/label-guard/speed.py b/plugin v/plugin
