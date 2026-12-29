@@ -13,6 +13,7 @@ def sets(p=Path(__file__).resolve().parents[2]/'test_secret_guard.py'):
     S=[x for k in ('FAKE','UNSEEN','LETTERS','TYPED') for x in ns[k].values() if one(x)]
     H=[x for k in ('SAFE','CALM','UNTYPED') for x in ns[k].values() if one(x)]
     return S,H
+BASH='C:/Program Files/Git/bin/bash.exe' if os.name=='nt' else '/bin/bash' if sys.platform=='darwin' else 'bash'      # a Mac's own 3.2
 S,H=sets(); PL=Path(sys.argv[1]); U=' (2026-11, told by user)'; M='<!-- managed by self-improve -->\n# T\n'; KEEP='- Backups run at night'+U+'\n'
 s='Xk29vLq81z'+'Pw77'      # made up
 op=["Kept in 1Password:","Kept in 1Password","The login is in the vault:","Vault path db/prod:","Staging db (see below:","It says \"","Set `DB_PASSWORD=","Never do this:","Example:","The old one was","Login:","Ask Ana for the","Get it from the vault with","For the staging db","The db user is admin,","Password rules:","Password policy:","No password for","The password","The password is","Token in Bitwarden:","Secret is stored in AWS:","Reset the","Do not use","Credentials (vault:","The server is called","See the wiki;","Use <","Env var $","db login, https://x.com/a?"]
@@ -21,11 +22,11 @@ class T:
     def __init__(t,files,conf=False,settings='mode: auto\ncodex_notes: on\nloaded_notes: 0\ncap: 999\n'):
         t.t=Path(tempfile.mkdtemp(prefix='cnt-')); t.c=t.t/'.claude'; t.k=t.t/'conf' if conf else t.c; (t.t/'w').mkdir()
         for d in (t.c/'rules',t.k/'rules',t.k/'self-improve'): d.mkdir(parents=True,exist_ok=True)
-        (t.k/'self-improve/settings.md').write_text(settings)
+        (t.k/'self-improve/settings.md').write_bytes(settings.encode())
         for f,v in files.items(): (t.t/f).parent.mkdir(parents=True,exist_ok=True); (t.t/f).write_bytes(v.encode())
-        t.e={k:v for k,v in os.environ.items() if not k.startswith('CLAUDE')}; t.e.update(HOME=str(t.t),CLAUDE_PLUGIN_ROOT=str(PL)); 
+        t.e={k:v for k,v in os.environ.items() if not k.startswith('CLAUDE')}; t.e.update(HOME=t.t.as_posix(),CLAUDE_PLUGIN_ROOT=PL.as_posix()); 
         if conf: t.e['CLAUDE_CONFIG_DIR']=str(t.k)
-    def run(t,*a,text=''): return subprocess.run(['bash',str(PL/'hooks/si.sh'),*a],input=text,capture_output=True,text=True,env=t.e,cwd=t.t/'w').stdout
+    def run(t,*a,text=''): return subprocess.run([BASH,(PL/'hooks/si.sh').as_posix(),*a],input=text,capture_output=True,encoding='utf-8',env=t.e,cwd=t.t/'w').stdout
     def codex(t):
         try: return json.loads(t.run('agent-start','codex',text='{"source":"startup"}'))['hookSpecificOutput']['additionalContext']
         except ValueError: return ''

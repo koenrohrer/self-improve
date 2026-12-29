@@ -26,11 +26,20 @@ jtext() {  # jtext TEXT -> J as jstr sets it, with its line breaks; jstr alone m
   while IFS= read -r l; do jstr "$l"; j+="${J:1:$((${#J} - 2))}\\n"; done <<< "$1"
   J="\"${j%\\n}\""
 }
+imp_judge() { jtext "$1"; SECONDS=0; KIND=""; find_in_escaped "${J:1:$((${#J} - 2))}" Write; [ -z "$KIND" ]; }      # the guard's own look at a text, as guard() takes it; false when it would refuse it
+imp_plain() {  # imp_plain TEXT: true when a neighbour can't hide a secret in it. Only the guard's rules about the name of a secret read the words around it, and they
+  # look only at a text with one of these words (word=1 in find_secret; dev/test_si.py compares the lists). Such texts are judged together, which is most of the time saved.
+  local LC_ALL=C r=0      # as bytes: a sign that nobody sees could stand inside such a word
+  [ "${#1}" -le 500 ] || return 1
+  case $1 in *[!$' \n'-~]*|*[\\\<{]*) return 1 ;; esac
+  shopt -s nocasematch; case $1 in *pass*|*pw*|*secret*|*token*|*key*|*credential*|*auth*|*verifier*|*salt*|*nonce*|*seed*|*pat*) r=1 ;; esac; shopt -u nocasematch
+  return "$r"
+}
 imp_ask() {  # for each entry of CHK that the secret guard would refuse: its number and what it looks like; "done" at the end. Runs in a process of its own
   # Each text is judged alone: in one text with others, an open bracket further up can hide a secret from the guard. To start it once and not
   # for every text, its functions are read in; its last lines, which answer a hook, then find no input and must not end this process.
   # C_RAW: the lines as they stand in the file, for a text that was put together from several or has a heading in front: judged together and each alone too
-  local i t DONE="" texts IFS=$' \t\n'
+  local i t many="" plain=() of=() DONE="" texts IFS=$' \t\n'
   exit() { :; }
   . "$ROOT/hooks/secret-guard.sh" < /dev/null > /dev/null 2>&1
   unset -f exit
@@ -40,10 +49,11 @@ imp_ask() {  # for each entry of CHK that the secret guard would refuse: its num
     t="${C_RAW[$i]:-}"; t="${t%$'\n'}"; texts=("${C_TEXT[$i]}"); [ -z "$t" ] || texts+=("$t")
     if [[ $t == *$'\n'* ]]; then while IFS= read -r t; do texts+=("$t"); done <<< "$t"; fi
     for t in "${texts[@]}"; do
-      jtext "$t"; INPUT="{\"tool_name\":\"Write\",\"tool_input\":{\"file_path\":\"/.claude/rules/note.md\",\"content\":$J}}"
-      SECONDS=0; guard; [ $? != 2 ] || { echo "$i ${KIND:-a secret}"; break; }
+      if imp_plain "$t"; then many+="$t"$'\n'; plain+=("$t"); of+=("$i"); continue; fi
+      imp_judge "$t" || { echo "$i ${KIND:-a secret}"; break; }
     done
   done
+  [ -z "$many" ] || imp_judge "$many" || for i in "${!plain[@]}"; do imp_judge "${plain[$i]}" || echo "${of[$i]} ${KIND:-a secret}"; done
   echo done
 }
 guard_each() {  # guard_each TEXT... -> HIDE: " 0 4 ", the numbers of those that the secret guard refuses, each judged alone; false, and all of them, when it did not answer. The user's switch for local saves does not count here
