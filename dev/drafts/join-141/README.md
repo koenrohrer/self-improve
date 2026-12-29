@@ -9,6 +9,9 @@ Begun on 2026-12-28 on `koen/project-thread-gzlx75`, on the released 0.2.140 (`1
 | none (row 136), taken out again | the welcome after an install, and the refusal for a team's `CLAUDE.local.md`, said "your agent" | none any more | `de7e795a`, reverted as `b014884d`: its test with a real model has not run. The welcome and the refusal say "Claude" as in 0.2.140 |
 | 373 (rows 133 and 134) | a note keeps its second line when two folders are joined, an undo comes or a copy is made | new `hooks/lib/whole.sh`; `agents.sh`, `history.sh`, `layers.sh`, `note.sh`, `old-notes.sh` in `hooks/lib/`; `hooks/si.sh` | passed its count on 2026-12-28, record on `main`, confirmed by a second judging. Joined as `91419c92`, and `cfe571e8` with three more checks that were not counted. `git revert cfe571e8 91419c92` takes it out |
 | 376 (row 138) | on Windows without Git Bash a save that is ended while it writes leaves the old notes file or the new one | `hooks/win/si.ps1` | passed its count on 2026-12-28, record `72e7792b`; confirmed by a second judging. Joined as `a258b8be`; `git revert a258b8be` takes it out |
+| none (review of 0.2.141, findings 1 to 4) | a word in front of a note, such as its topic, no longer hides a secret from the check; `undo` leaves a note alone that goes on and has the same first line | in `hooks/lib/` `agents.sh`, `history.sh`, `import.sh`, `note.sh`, `old-notes.sh`, `own.sh`, `page.sh`, `whole.sh`; `hooks/win/si.ps1`, `hooks/win/apps/copilot.ps1` | no counted experiment, record in `dev/drafts/label-guard/record.md`. `7609ad2b`, joined as `dd6f3e74`; needs 373 |
+| none (row 140, and the temporary file of 376) | git is asked for `CLAUDE.local.md` in any capitals; nothing in a repo can lead the new file of 376 elsewhere, and git ignores that file | `hooks/lib/switches.sh`, `hooks/win/si.ps1`, `skills/doctor/SKILL.md` | no counted experiment. `509e2af6` on `8c4d3f7a`, joined as `40b27917`; needs 376 |
+| none (rows 132, 137 and 139) | the check of the lock's order is repaired, and the Windows checks say where they found a bash | none | `309fcd50`, joined as `e4453e4a` |
 
 **Checked on 2026-12-28 at `70db19a6`:** GitHub's full run, 67 of 68 (run 52368414249): only `docs`, over the number of checks in the changelog (says 1640, ran 1642). `dev/drafts/slashes-131/compare.py` against the released 0.2.140, seeds 14101 and 14102, on Linux: 0 of 80,000 answers differ. With the released plugin exactly the five new checks fail that Linux can run (two for row 131, by their time; three for row 130).
 
@@ -25,6 +28,8 @@ Begun on 2026-12-28 on `koen/project-thread-gzlx75`, on the released 0.2.140 (`1
 **The draft of the release** is `release.md` in this folder.
 
 **For the release draft:** `mac-rest` in `checks.yml` runs `test_config_dir.py` too from now on; it shows with the next full run. Rows 118 (371 did not pass), 133 and 134 (repaired in bash) are corrected in the draft, unless `main` has done it by then.
+
+**Once more after the review, written down before the run:** the probe of 376 with seeds **37631 and 37632** and the limits of its plan, and every script check. v is this commit. `variant.patch` can no longer be taken off, because the repair of the temporary file changed the same lines, so b is v with `old-way.patch` of this folder: `When-Free` and `Write-Note` as they were before 376, everything else as in v. If a condition fails, it is told and nothing is released.
 
 **Left out for good:** 371 did not pass its count (2026-12-28). Row 118, an undo that is cut short, stays a known limit.
 

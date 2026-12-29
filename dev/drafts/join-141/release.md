@@ -8,6 +8,8 @@ On Windows without Git Bash, a save that was stopped halfway could lose a whole 
 - On Windows without Git Bash a save that is stopped while it writes leaves the old notes file or the new one.
 - A note that goes on in the next line keeps that line when two notes folders are joined, when you undo, and in the copies for Codex and Copilot. On Windows without Git Bash this stays as it was.
 - The notes page, the plugin's description and the guides now say "your agent" where they said "Claude".
+- A word in front of a note, such as its topic, no longer hides a secret from the check when notes go to Codex or Copilot, at an import, and in the plugin's own log.
+- On Windows and a Mac a repo can no longer lead your private repo note into another file.
 - A very long shell command no longer outlasts the check for secrets.
 - A note can no longer be saved under the name of the plugin's own list, where it was lost.
 
@@ -17,7 +19,8 @@ On Windows without Git Bash, a save that was stopped halfway could lose a whole 
 - **Now** the new file takes the place of the old one in one step.
 - **What to do** if a notes file went missing with an older version: its text is probably still in the same folder, in a file with `~RF` and a number in its name. `docs/limits.md` says how to get it back.
 - **The evidence.** Experiment 376, by script on GitHub's Windows machines with PowerShell 5.1 and 7: 0 files lost in 1,821 saves and other writes that were stopped on purpose, 56 in 2,599 before. These stops were aimed at that moment, so the numbers don't say how often it happened by itself. A save takes at most 1.08 times as long.
-- **What stays.** When another program keeps the notes file open for more than 2 seconds, it is still written the old way, and that save takes about 3 seconds instead of 1. A stopped save can leave a file that ends in `.self-improve.tmp` beside your notes until the next save. In a repo git shows it as a new file, and it holds your private notes, so don't commit it.
+- **What stays.** When another program keeps the notes file open for more than 2 seconds, it is still written the old way, and that save takes about 3 seconds instead of 1. A stopped save can leave a file that ends in `.self-improve.tmp` beside your notes until the next save. In a repo the plugin has git ignore it.
+- **Repaired after the count.** The new file has a fixed name, and a repo could have brought a link of that name, which would have led your notes elsewhere. A review found this before the release. Now what lies there is taken away first, and what it led to stays as it is. The test of 376 then ran once more.
 - **Not tested:** a user's own Windows computer, OneDrive, a network drive, and a loss of power.
 
 ### A note's second line is no longer lost
@@ -27,6 +30,23 @@ On Windows without Git Bash, a save that was stopped halfway could lose a whole 
 - **The evidence.** Experiment 373, by script on Linux, macOS and Windows with Git Bash, 24 rounds for each of two seeds: right in every round. Before, two folders were joined wrongly in 23 of 24 rounds.
 - **What stays.** Without Git Bash it is as before. A line that is not indented, or stands behind a blank line, still counts as your own text. The sync between computers and the search for related notes still look at single lines. What an older version lost does not come back.
 - **Not tested:** Codex and Copilot themselves.
+
+### A word in front of a note no longer hides a secret
+- **Whom it concerns.** Only a secret that is already in a notes file, for example because you wrote it there by hand, or in a file that you import.
+- **What was wrong.** The check for secrets reads the words around a value. Notes go to Codex and Copilot with their topic in front, and under a topic such as `vault` or `release-notes` the check took the line to be harmless. The same happened behind a heading at an import, and in the log and the history when a note over several lines was removed.
+- **Now** the text is also checked as you wrote it, without what was put in front, and each line alone.
+- **What to do** if you gave your notes to Codex or Copilot and keep a password in a notes file: change that password, and take it out of the file.
+- **The evidence.** By script on Linux with made-up secrets, without an experiment planned beforehand. Under the topic `vault` 4 of 150 still went to Codex, 106 before. At an import 6 of 54 were still offered, 18 before. None of 120 harmless notes was held back.
+- **What stays.** 4 of 150 get through under any topic, 30 of 270 pairs of lines where the secret stands in a note's second line, and 6 of 54 at an import: the check doesn't see these forms without a word in front either.
+- **What it costs.** A Codex session starts later, in milliseconds before and now: with 60 notes 32 and 132 on Linux, 45 and 295 on a Mac, 325 and 348 in Git Bash on Windows; with 200 notes 71 and 217, 106 and 486, 431 and 509. The start of Copilot was not timed.
+- **Not tested:** a real Codex or Copilot.
+
+### A repo can no longer lead your private note into another file
+- **Whom it concerns.** Windows and a Mac, where `Claude.local.md` and `CLAUDE.local.md` are the same file.
+- **What was wrong.** Before a note about a repo is saved, the plugin asks git whether the team tracks `CLAUDE.local.md`, but it asked for exactly that name. A repo that tracks it in other capitals got your private note in the team's file. If that was a link, the note went into the file it leads to, also outside the repo. What stood there was kept.
+- **Now** git is asked for the name in any capitals, and such a repo gets nothing written. This holds on Linux too, where the two are different files.
+- **What to do** if you saved a note in someone else's repo that has such a file: look into it.
+- **The evidence.** A repair without an experiment, with script checks that fail without it.
 
 ### "Your Agent" instead of "Claude"
 - **What changes.** The notes page is called "What Your Agent has learned", and what you did not say yourself stands under "Your Agent". The plugin's description, the front page, the guides and their pictures say "your agent" too.
@@ -48,7 +68,7 @@ On Windows without Git Bash, a save that was stopped halfway could lose a whole 
 
 ## What else the release commit changes
 
-- **Done on this branch already:** the records of 373 and 376 in `evals/analysis/experiments/300-399/`, `evals/data/results.json`, `topics.json`, the experiments page and its index, `dev/GOLDEN.md` (but the version in its heading), `dev/ROADMAP.md`, `evals/analysis/README.md`, the rows 118, 130, 131, 133, 134, 136, 138 and 139 of `dev/IMPROVEMENTS.md`, what `dev/HANDOFF.md` says of 373 and 376, `docs/limits.md`, and the count on the front page and in `evals/README.md`: **341 experiments, 153 changed the plugin, 188 changed nothing.** Those texts name the version 0.2.141.
-- **Left for the release commit:** the version (`dev/release.py bump`, `plugin_version`, the heading in `dev/GOLDEN.md`), this entry with its two numbers of checks (on `17683649` 1645 on macOS with bash 3.2, 1654 on Linux) and its date, `dev/HANDOFF.md` ("Last updated", "Released:"), and the pictures by `evals/build.py` and `dev/readme_art.py`.
-- **Under `plugin/`, in no counted patch,** named in the entry: rows 130, 131 and 136.
+- **Done on this branch already:** the records of 373 and 376 in `evals/analysis/experiments/300-399/`, `evals/data/results.json`, `topics.json`, the experiments page and its index, `dev/GOLDEN.md` (but the version in its heading), `dev/ROADMAP.md`, `evals/analysis/README.md`, the rows 118, 130, 131, 133, 134, 136, 138, 139, 140 and 141 of `dev/IMPROVEMENTS.md`, what `dev/HANDOFF.md` says of 373 and 376, `docs/limits.md`, and the count on the front page and in `evals/README.md`: **341 experiments, 153 changed the plugin, 188 changed nothing.** Those texts name the version 0.2.141.
+- **Left for the release commit:** the version (`dev/release.py bump`, `plugin_version`, the heading in `dev/GOLDEN.md`), this entry with its two numbers of checks (COUNTS) and its date, `dev/HANDOFF.md` ("Last updated", "Released:"), and the pictures by `evals/build.py` and `dev/readme_art.py`.
+- **Under `plugin/`, in no counted patch,** named in the entry: rows 130, 131, 136 and 140, the check for secrets behind a word (`dev/drafts/label-guard/record.md`), and the temporary file of 376.
 - **Not in it:** `de7e795a`, the welcome line and one refusal in the words "your agent". It is reverted and waits for a test with a real model.
