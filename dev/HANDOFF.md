@@ -26,11 +26,13 @@ For a new session (person or model) that picks up the work. Read this, then `dev
 
 - **Released:** 0.2.142 on `main`; users get it with `claude plugin update self-improve@koenrohrer`. What each version
   changed stands in `CHANGELOG.md`, and the experiments behind it in `dev/ROADMAP.md` and `evals/analysis/README.md`.
-- **Last experiment:** 377. Planned and waiting: 282, 283, 284. Numbers without a plan yet: 285, 308, 318, 320, 321, 322, 324, 325, 333, 334, 335, 336, 337, 338, 339, 342, 343, 346, 347, 348, 351, 352, 353, 357, 359, 364, 365, 368, 369, 371, 374, 377. The next free number is 380.
+- **Last experiment:** 377. Planned and waiting: 282, 283, 284. Numbers without a plan yet: 285, 308, 318, 320, 321, 322, 324, 325, 333, 334, 335, 336, 337, 338, 339, 342, 343, 346, 347, 348, 351, 352, 353, 357, 359, 364, 365, 368, 369, 371, 374, 377. The next free number is 381.
   "Without a plan" means: not in `evals/analysis/experiments/`. A plan that did not pass, was dropped or has not run lies in `dev/drafts/`:
   - *Planned, no session has run:* 378, the reply names a skill when it is used (row 143, `skill-in-use/plan.md`): the owner
     allowed its 18 sessions on 2026-12-29. Its script checks passed in the second and last try (run 52557831167, 68 of 68 jobs); the first had failed on the changelog's count alone.
     379, a first name in front of a password no longer hides it (row 142, `two-names/`): counted by script on GitHub's machines, no session.
+    380, larger numbers for the README's three examples, also against Claude Code's own memory (row 152, `readme-numbers/`): size waiting for the
+    owner; its scripts and projects have to be on `main` before the first session.
   - *Waiting, with a plan in `evals/analysis/experiments/200-299/`:* 282, 12 sessions that make a skill outside of a project; 283, 24 that
     say "undo that"; 284, 18 that find old passwords in the notes.
   - *Did not pass or was dropped:* 308 and 322 `slow-checks/`, 318 `quoted-words/`, 320 `second-320/`, 321 `second-321/`, 325 `failed-later/`,
