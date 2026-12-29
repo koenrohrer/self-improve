@@ -1,0 +1,67 @@
+diff --git a/dev/test_si.py b/dev/test_si.py
+index 82b0e37..b10b87f 100644
+--- a/dev/test_si.py
++++ b/dev/test_si.py
+@@ -459,9 +459,9 @@ version = json.load(open(PLUGIN / ".claude-plugin/plugin.json"))["version"]
+ ok("status: at most 12 lines", 0 < len(lines) <= 12, out)
+ ok("status: header has version, mode and saving state", lines[0] == f"self-improve {version} | mode: ask | saving: on", lines[0])
+ ok("status: counts match the files (7 notes, 2 files, cap 12, 2 skills)", lines[1] == "Notes: 7 in 2 files (cap 12 per file) | personal skills: 2", lines[1])
+-ok("status: dates match the state file", lines[2] == "Next notes check: 2027-01-05 | next weekly look back: 2026-12-12", lines[2])
+-ok("status: waiting line counts done-once workflows", lines[3].startswith("Waiting: 1 workflow done once"), lines[3])
+-ok("status: last three saves, newest first", lines[4] == "Last saves:" and lines[5].startswith("- 2026-12-07") and lines[6].startswith("- 2026-12-04") and lines[7].startswith("- 2026-12-02"), out)
++ok("status: dates match the state file", lines[2] == "Skills it made: release-package" and lines[3] == "Next notes check: 2027-01-05 | next weekly look back: 2026-12-12", lines[2:4])
++ok("status: waiting line counts done-once workflows", lines[4].startswith("Waiting: 1 workflow done once"), lines[4])
++ok("status: last three saves, newest first", lines[5] == "Last saves:" and lines[6].startswith("- 2026-12-07") and lines[7].startswith("- 2026-12-04") and lines[8].startswith("- 2026-12-02"), out)
+ lg = b.c / "self-improve/log.md"; keep_log = lg.read_text()
+ lg.write_text(keep_log.rstrip("\n") + '\n- 2026-12-08 add-gateway-route skill: proposed "Open a pull request" (not applied)\n- 2026-12-08 gateway.md: asked about "A new team starts at 250 USD a month" (unanswered; three routes still monthly)\n')
+ rc, out2, err = b.run("status", "sess-1")
+@@ -663,6 +663,9 @@ pb = Box(); pb.notes(); pb.state("2027-01-05", "2026-12-12")
+ (pb.proj / "CLAUDE.local.md").write_text("# mine\n- run make plan, never tf.py (2026-12, told by user)\n- validator is scripts/validate.py (2026-12, found by Claude, check: `ls scripts`)\n- a line of my own\n")
+ rc, out, err = pb.run("status", "s1", str(pb.proj))
+ ok("week: the home screen counts this repo's notes", "| this repo only: 2 |" in out, out)
++pb.write("self-improve/log.md", "- 2026-12-01 new skill ship-it: tried in a copy, 0 commands not tried\n- 2026-12-02 new skill gone: version bump\n- 2026-12-03 portkey.md: added \"a new skill mine\"\n- 2026-12-04 new skill weekly-report, from two reports\n"); [pb.write(f"skills/{s}/SKILL.md", f"---\nname: {s}\n---\n") for s in ("ship-it", "weekly-report", "mine")]
++rc, out, err = pb.run("status", "s1", str(pb.proj))
++ok("week: the home screen names the skills the plugin made that are still there, the newest first", "\nSkills it made: weekly-report, ship-it\n" in out and "personal skills: 3" in out, out)
+ 
+ # ---- findings from golden round 3
+ pb = started()
+diff --git a/plugin/hooks/lib/status.sh b/plugin/hooks/lib/status.sh
+index 7129c4c..a162c40 100644
+--- a/plugin/hooks/lib/status.sh
++++ b/plugin/hooks/lib/status.sh
+@@ -39,6 +39,14 @@ mode_status() {
+   fi
+   if [ "$facts" = 0 ]; then printf 'Notes: none yet%s | personal skills: %s%s\n' "$herenote" "$skills" "$own"
+   else printf 'Notes: %s in %s file%s (cap %s per file%s)%s | personal skills: %s%s\n' "$facts" "$files" "$([ "$files" = 1 ] || echo s)" "$cap" "$([ "$cold" = 0 ] || echo ", $cold loaded only when needed")" "$herenote" "$skills" "$own"; fi
++  local made="" more=0 i      # the skills it made that are still there, the newest first
++  read_lines "$LOG"
++  for (( i = ${#L[@]} - 1; i >= 0; i-- )); do
++    [[ ${L[$i]} =~ ^-\ [0-9-]+\ new\ skill\ ([a-z0-9-]+) ]] && f="${BASH_REMATCH[1]}" && [ -f "$D/skills/$f/SKILL.md" ] || continue
++    [[ ", $made, " == *", $f, "* ]] && continue
++    if [ "${#made}" -lt 80 ]; then made+="${made:+, }$f"; else more=$((more + 1)); fi
++  done
++  [ -z "$made" ] || printf 'Skills it made: %s%s\n' "$made" "$([ "$more" = 0 ] || echo " and $more more")"
+   if [ -f "$SI/repos.list" ]; then
+     local other="" r n2
+     read_lines "$SI/repos.list"
+@@ -79,7 +87,7 @@ mode_status() {
+   if [ "$n" = 0 ]; then printf 'Last saves: none yet\n'
+   else
+     printf 'Last saves:\n'
+-    local i start=$(( n > 3 ? n - 3 : 0 ))
++    local start=$(( n > 3 ? n - 3 : 0 ))
+     for (( i = n - 1; i >= start; i-- )); do
+       line="${saves[$i]}"
+       [ "${#line}" -gt 110 ] && line="${line:0:107}..."
+diff --git a/plugin/skills/home/SKILL.md b/plugin/skills/home/SKILL.md
+index c690ae4..2156b47 100644
+--- a/plugin/skills/home/SKILL.md
++++ b/plugin/skills/home/SKILL.md
+@@ -23,6 +23,7 @@ If `bash` cannot be run, write the same lines yourself, in this order, from the
+ ```
+ self-improve <version> | mode: <mode from settings.md, default auto> | saving: on
+ Notes: <fact lines> in <managed files in ~/.claude/rules> files (cap <cap> per file) | personal skills: <folders in ~/.claude/skills with a SKILL.md>
++Skills it made: <names from the "new skill" lines of log.md whose folder is still there, newest first; leave the line out if there are none>
+ Next notes check: <cleanup_due> | next weekly look back: <digest_due, or off>
+ Waiting: <number of done-once lines> workflows done once, a skill the next time you ask
+ Saving is off in: <no_save paths from settings.md; leave the line out if there are none>
