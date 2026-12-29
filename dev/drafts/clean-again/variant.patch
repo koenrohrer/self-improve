@@ -1,0 +1,41 @@
+diff --git a/plugin/hooks/lib/try.sh b/plugin/hooks/lib/try.sh
+index a8753a4f..eb1dc17c 100644
+--- a/plugin/hooks/lib/try.sh
++++ b/plugin/hooks/lib/try.sh
+@@ -303,7 +303,7 @@ try_links() {  # a link that leads out of the copy is taken away: writing throug
+ }
+ try_copy() {  # makes TRY_DIR/copy, the project as it stands, and TRY_DIR/home with the draft as the skill it will be
+   local g common l size r
+-  while IFS= read -r l; do try_clean "$l"; done < <(find "${TMPDIR:-/tmp}/" -maxdepth 1 -type d -name 'si-try.??????' -mmin +1440 2>/dev/null)      # a try that was given up yesterday
++  while IFS= read -r l; do try_clean "$l" 1; done < <(find "${TMPDIR:-/tmp}/" -maxdepth 1 -type d -name 'si-try.??????' -mmin +1440 2>/dev/null)      # a try that was given up yesterday
+   TRY_DIR="$(mktemp -d "${TMPDIR:-/tmp}/si-try.XXXXXX")" && TRY_DIR="$(cd -P "$TRY_DIR" && pwd)" || return 1
+   mkdir -p "$TRY_DIR/copy" "$TRY_DIR/home/.claude/skills" "$TRY_DIR/tmp"
+   try_box; [ "${#BOX[@]}" -gt 0 ] || { WHY="$NOBOX"; return 1; }
+@@ -381,7 +381,12 @@ try_unboxed() {  # try_unboxed /proc/sys: no step ran, for want of a sandbox. On
+   [ -z "$how" ] || echo "Tell the user in one short sentence: the steps of new skills are not tried here, because that needs a sandbox; to have one, $how ($say)."
+ }
+ try_sum() { find "$DRAFT" -type f | LC_ALL=C sort | while IFS= read -r f; do printf '%s ' "${f#"$DRAFT"}"; git hash-object --no-filters "$f"; done | git hash-object --stdin; }      # one sum for every file of the draft and its name
+-try_clean() { case "$1" in */si-try.??????) [ -d "$1" ] && rm -r "$1" < /dev/null 2>/dev/null ;; esac; return 0; }
++try_clean() {  # try_clean FOLDER [TRIES]: for about a second, because on Windows a program that was just stopped can still have a file there. LEFT: what stayed all the same, unless TRIES are given
++  local i="${2:-11}"
++  case "$1" in */si-try.??????) ;; *) return 0 ;; esac
++  while [ -d "$1" ] && ! rm -r "$1" < /dev/null 2>/dev/null; do i=$((i - 1)); [ "$i" -gt 0 ] || { [ -n "${2:-}" ] || LEFT="$1"; break; }; sleep 0.1; done
++  return 0
++}
+ try_run() {  # try_run COMMAND -> RC, OUT (the last lines): in the copy, with a clean environment, nothing on stdin and TRY_SECS to finish
+   local SOCK n e=() v p="$TRY_DIR/step" at="$TRY_DIR/tmp/.si-cwd" on="$TRY_DIR/tmp/.si-on"      # step.* lie where a boxed step cannot write; only the folder it ends in comes from inside
+   for v in PATH LANG LC_ALL SYSTEMROOT SystemRoot WINDIR COMSPEC PATHEXT MSYSTEM PROGRAMFILES JAVA_HOME; do [ -n "${!v:-}" ] && e+=("$v=${!v}"); done
+@@ -451,7 +456,12 @@ try_spans() {  # try_spans N TEXT: the `code` in a step's text that is a command
+     SC[$1]+="${SC[$1]:+$'\x02'}$span"
+   done
+ }
+-mode_try_skill() {  # try-skill NAME [--with input=value]... [--next] [--ok] [--session ID]
++mode_try_skill() {  # and what could not be removed is said last
++  local LEFT="" rc; try_skill "$@"; rc=$?
++  [ -z "$LEFT" ] || echo "Tell the user in one line: a copy of the project made for this trial could not be deleted. It is in $LEFT and can be deleted by hand; a trial after a day tries it again."
++  return "$rc"
++}
++try_skill() {  # try-skill NAME [--with input=value]... [--next] [--ok] [--session ID]
+   local NAME="${1:-}" sid="" next=0 okd=0 asked=0 WAS="" given=() new=() a V N R DRAFT L=() ST=() SC=() RAN=() FORMS=() INPUTS="" HEAD_OK n c k v bad="" MISS WHY OUT RC state notes=() todo=() at=0 hand=-1 TRY_DIR="" TRY_CWD="" TRY_GONE="" mode sum rec=1 changed=0 BOX=()
+   [ $# -gt 0 ] && shift
+   while [ $# -gt 0 ]; do case "$1" in --with) given+=("${2:-}"); shift ;; --next) next=1 ;; --ok) okd=1 ;; --asked) asked=1 ;; --session) clean_id "${2:-}"; sid="$ID"; shift ;; *) echo "Use: si.sh try-skill <name> [--with <input>=<value>]... [--next] [--ok] [--asked] [--session ID]"; return 2 ;; esac; shift; done
