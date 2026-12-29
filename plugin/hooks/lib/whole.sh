@@ -5,7 +5,7 @@ fact_text() {  # fact_text LINE -> FT = the fact without its leading "- " and it
   [[ $FT =~ $re ]] && FT="${BASH_REMATCH[1]}"
   return 0
 }
-whole_notes() {  # whole_notes [1]: in L, a note that goes on in indented lines right behind it becomes one line, its source at the end; TALL[i] = how many lines of the file entry i is, nothing for one; PART[i] = all of them as they stand in the file, for the check for secrets: behind "Kept in 1Password:" on one line the guard lets a password through that it refuses on a line of its own. With 1, or BARE_NOTES set, every line with a dash is a note; otherwise an indented list belongs only to a line in the fact format, since the list may be the user's own
+whole_notes() {  # whole_notes [1]: in L, a note that goes on in indented lines right behind it becomes one line, its source at the end; TALL[i] = how many lines of the file entry i is, nothing for one; PART[i] = all of them as they stand in the file, for the check for secrets: some words in front of a password on one line can make the guard let through what it refuses on a line of its own. With 1, or BARE_NOTES set, every line with a dash is a note; otherwise an indented list belongs only to a line in the fact format, since the list may be the user's own
   local BARE_NOTES="${1:-$BARE_NOTES}" l t n=-1 open=0 out=() src
   TALL=(); PART=(); printf -v t '%s\n' "${L[@]}"; [[ $t == *$'\n'[[:blank:]]* ]] || return 0      # nearly every file: no indented line, each entry is one line
   for l in "${L[@]}"; do
