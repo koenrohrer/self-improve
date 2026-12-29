@@ -59,3 +59,41 @@ On 2026-12-28 the owner chose "Yes, for this one trial" on a card: they sign in 
 - **Tools:** shell and file tools without asking, no web, no connectors. A made-up home keeps Claude from the owner's notes by its paths, not by a wall: it runs as the same user of the Mac. The record is searched afterwards for paths outside of the folder.
 - **What decides** stays 1 to 5 above. For `/clear` read "a new conversation". Added: 6. the owner's own sign-in still works afterwards, and their `~/.claude` was not used by the test.
 - The script was tried on Linux without a sign-in: the plugin installs, its three hooks run, and the first message ends with "Not logged in". No message has reached a model.
+
+## Result, 2026-12-29: the cloud session works, the test home on the Mac does not
+
+**The Mac.** The owner tried to sign in in the made-up home and could not: macOS looks for a keychain there and finds none, and the sign-in then fails. No message was sent. That Claude Code would keep the sign-in in a file instead was my wrong guess. Nothing was set up around it.
+
+**The cloud.** The owner started a session by hand with the environment "self-improve test user" and only `team-notes-test`, and typed all ten messages of the table. Claude Code 2.1.358, model `claude-opus-5-6`, started from the desktop app. The plugin's version was 0.2.140.
+
+| What decides | Holds? | Seen |
+|---|---|---|
+| 1. Plugin loaded, hooks run | yes | listed as loaded in 0.2.140; the welcome came word for word; ask mode held; the "remember that" message counted as the yes |
+| 2. `/clear` works and starts the hooks again | yes | twice, each with a new conversation id, on the same machine |
+| 3. Notes from before `/clear` are there and loaded | yes | the harbour desk in message 4 and the quay desk in message 8, without being told again |
+| 4. What was done can be read afterwards | mostly | every message, command, result and reply. The text that the hooks hand to the model was not found in the record; that they ran is seen from what they caused |
+| 5. Tokens can be read | yes | for each message, below. The counter starts again at every `/clear`, so the session's own total is too low |
+
+**What the plugin did:** saved, followed, corrected after one question, followed, undone, and listed one note at the end. One session, so this proves nothing.
+
+**Usage,** added up from the record of the three conversations: 1,553,907 tokens. Of these 1,436,058 were read again from the cache, 110,302 written to it, 2,738 other input and 4,809 output. At list prices the record puts that at about 1.28 dollars; it is an estimate, not a bill. A small call after the last message may be missing. The five-hour limit said "allowed"; which share of it was used is not in the record.
+
+| Message | Seconds until done | Estimate in dollars, with small calls just before it |
+|---|---|---|
+| 1 first request | 4.7 until the reply | 0.46 |
+| 2 remember that ... | 8.5 | 0.09 |
+| 4 database upgrade | 3.4 | 0.13 |
+| 5 quay desk | 8.4 | 0.10 |
+| 6 yes | 5.8 | 0.06 |
+| 8 certificate | 12.4 | 0.17 |
+| 9 undo | 24.1 | 0.17 |
+| 10 what is saved | 8.2 | 0.06 |
+
+**Why it asked at 5 and not at 2:** a new install is in ask mode. There a message that begins with "remember that" is itself the yes; a correction in passing is not. That is the design, not a fault.
+
+**Seen on the side:**
+
+- "undo your last save" after `/clear` took 24 seconds. The model did not know the plugin's undo command: it listed the plugin's files and searched them for "undo" first, then used the right command.
+- The certificate message (8) missed the repo's own rule that customer messages are signed "The Platform Team". The model had listed `conventions.md` but not read it. That is a rule of the repo, not a saved note. The model found it itself at message 10.
+
+**Deviations:** the app sent `/autocompact auto all` by itself after message 1. The messages were pasted by the owner, not sent with `claude -p ... --cloud`, so that way is still untested. The built-in browser was not signed in, and Claude in Chrome refuses claude.ai pages, so neither can send them.
