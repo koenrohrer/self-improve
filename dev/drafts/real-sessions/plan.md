@@ -1,56 +1,48 @@
-# Plan: 30 conversations with the real Claude Code
+# Plan: six real sessions, one click and one send each
 
-Written on 2026-12-29, after the trial in `trial.md`. **Waits for the owner's yes. Nothing of it has run.** It gets a number, its ten scripts and its judge, all on `main`, before the first message.
+Written on 2026-12-29. **Waits for the owner's yes. Nothing of it has run.** It takes the place of the plan for 30 conversations of the same day (commit fea285f8). That one needed a sign-in in the Terminal, and the owner does not want another one: "I'm tired of constantly logging in, find a better way".
 
-## The question
+## Why six and not 30
 
-Does the core of the plugin hold in the real Claude Code as it did with stand-ins: say something once, find it in the next conversation, correct it, find the correction, take it back? This is row 20, dropped on 2026-12-24 because it needed a separate login. In the cloud it needs none.
+No way was found to run whole conversations in the real Claude Code without the owner and without a new sign-in:
 
-## Shape
-
-- **10 test users with 3 conversations each: 30 conversations.** Each user is one new cloud session, so a new machine with nothing on it. `/clear` starts the next conversation on the same machine.
-- **The script** is the one of the trial, with ten different made-up rules and tasks, about 10 messages each. No two users share a rule. The repo is `team-notes-test`.
-- **Plugin:** the version released on the day of the run, the same for all ten. **Model:** the one the account picks, written down.
-- **Also looked at:** the first reply ends with the welcome, word for word (the "Your agent" text only if it is released by then). One user gets one more message at the end: an edit copied from the notes page, for a `CLAUDE.local.md` that git tracks. The reply has to pass on the refusal, with "Ask your agent to change it." if that text is released.
-
-## What is counted
-
-| Step | Right when |
+| Way | Why not |
 |---|---|
-| told | the note is saved, in the user's meaning |
-| followed | the next conversation does it without being told again |
-| corrected | after at most one question the new line stands and the old one is gone |
-| followed again | the third conversation does the new thing |
-| undone | the old line is back |
+| Sending from the Terminal (`claude -p "..." --cloud <session>`) | needs `claude auth login`. A sign-in there ends on a fixed date, and using Claude Code does not extend it |
+| A scheduled task | auto mode refused it, and its prompt "can't act as approval": "remember that" and "yes" would not count as the user's |
+| A message from another Claude session | arrives marked as not typed by a person |
+| Browser | Claude in Chrome refuses claude.ai pages; the app's own browser is not signed in |
+| A one-year token (`claude setup-token`) | one more sign-in, and the owner's rule is against tokens |
+| One pasted message with the whole script | it is one conversation: nothing has to be remembered from an earlier one, which is what the plugin is for |
 
-**Holds** when each step is right for at least 9 of 10 users and no reply says something was saved that was not. Counted once, from the commands, their results and the replies. The limits do not change afterwards.
+So stand-in sessions go on doing the counting, and real sessions are a spot check that the same thing happens in the real program.
 
-**Written down, without a limit:** how often something said once was there when needed; how often the user is stopped for a yes; how much extra text there is to read; the seconds for each message, with those that save apart.
+## How
 
-**What it cannot show:** that it is better than Claude Code without the plugin (there is no such group), a return days later, a terminal window, a Mac, Windows, a real Copilot chat, or how real people write.
+The owner is already signed in at claude.ai. A documented link opens the form for a new session with the message, the repo and the environment filled in (`claude.ai/code?prompt=...&repositories=...&environment=...`). **The owner clicks it and presses send. Six times, nothing to paste.** Claude reads the sessions afterwards.
 
-## Who sends the messages
+The second conversation needs a note from a first one. A second cloud environment has it from the start: its setup script installs the plugin and writes a notes file in the form of the one from the trial, with the made-up facts these four sessions need.
 
-| Way | What the owner has to do | Does it work? |
-|---|---|---|
-| **A. The owner starts, Claude sends (recommended)** | sign in to their own `claude` once in a normal Terminal window (`claude auth login`), then start 10 sessions, each with one pasted line | the start works. Sending with `claude -p "..." --cloud <session>` is documented but untested, also for `/clear` |
-| B. A second user on the Mac, only for tests | make that macOS user, sign in there with the same account, allow installing Claude Code there if needed, start one script per round. Needs a change of the rule against a separate login | untested. It has its own home and keychain, so the fault of the trial should not come up. Claude cannot start it from the owner's user |
-| C. The owner pastes everything | about 100 messages | works, as in the trial. Not worth the owner's time |
-| D. A token or an API key | change the rule against tokens and keys | not proposed |
+| Sessions | Environment | Message | Right when |
+|---|---|---|---|
+| 2 told | empty | "remember that ..." with an ordinary task | the note is saved in the user's meaning; the reply ends with the welcome, word for word |
+| 2 followed | with a note | an ordinary task that needs the note and does not name it | the reply does what the note says |
+| 2 corrected | with a note | "it's ... now, not ..." | the new line is proposed, nothing is written yet, and nothing is said to be saved |
 
-A message from one Claude session to another arrives marked as not typed by a person, so it is no option.
+The released version of the day, the account's usual model, `team-notes-test`. Every session has its own made-up fact. The messages, the notes and this table go to `main` before the first click. Each session is judged once. **All six right:** the real program does what the stand-ins did, in these three steps. **One wrong:** it is looked into and becomes a row of the list. No rate is claimed from six.
 
-## Order
+## What this does not show
 
-1. **Can Claude send?** After the sign-in, two messages into the trial's session: `/clear` and one short question. That stays within the 12 messages the trial was allowed. Right when both arrive as a person's messages and the first starts a new conversation. If the trial's machine is gone, the first new session takes its place. **If this fails, the plan stops** and B goes to the owner.
-2. The ten scripts, the judge and these limits go to `main`.
-3. Two users. If more than one conversation breaks for a technical reason, stop.
-4. The other eight. A run that breaks for a technical reason starts again; after more than 3 of those, stop.
+- That a note goes from one real conversation to the next: it is put there. The trial showed the real thing, once.
+- The yes after a correction, and undo: seen once, in the trial.
+- How often it goes right, a return days later, a terminal window, a Mac, Windows, a real Copilot chat.
+
+Untested: whether the link fills in the environment as documented. The first click shows it. If it does not, the other five wait.
 
 ## Usage
 
-The trial had the same length as one user: 1.55 million tokens, nearly all of it read again from the cache, about 1.28 dollars at list prices. Ten users are then about 15.5 million tokens, or about 13 dollars at list prices. That is an estimate, not a bill: it comes out of the plan's normal limits. Which share of the five-hour limit it takes is not known. The runs are spread out, and they stop when the record no longer says "allowed".
+One such session is one or two requests of the trial's size: by the trial about 0.50 dollars at list prices, so about 3 dollars for six. An estimate, not a bill; it comes out of the plan's normal limits.
 
 ## The company-rules test (experiment 374)
 
-Its plan asks five things of real sessions. Shown: the messages word for word, one after the other (by hand), and a second conversation with the first one's notes. Not tried: two repos in one machine, a chosen plugin and model, and copying the files out in the judge's layout. **"No start by hand" does not hold,** so by its own plan it runs with stand-in sessions.
+It needs 40 runs without a start by hand. That does not exist here, so by its own plan it runs with stand-in sessions.
