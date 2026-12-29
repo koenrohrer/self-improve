@@ -150,6 +150,8 @@ for v in ("claude-md", "managed-only"): b = Box({"AGENTS.md": "- Agents one\n"},
 # ---- the rest
 b = Box({".cursorrules": "## Style\n- Use tabs\n"}); b.run("note", "conventions", "--ok", stdin="Use tabs\n"); o = b.list(); ok("a note without the heading is pointed out, and the line can still be saved", "conventions.md has it without the words in front]" in o and "Saved: 1." in b.save("conventions", "1"), o)
 b = Box(); o = b.list(); ok("nothing there: one line says so", o.startswith("Nothing to bring in") and o.count("\n") == 1, o)
+SHORT = "Xk29vLq81z" + "Pw77"; b = Box({"CLAUDE.md": f"## 1Password\n- Password for the db is {SHORT}\n- Kept in 1Password:\n  Password for the web is {SHORT}\n- Use the shared vault\n"}); o = b.list()
+ok("a password under the heading 1Password is not offered, on one line or two, and the rule beside it is", SHORT not in o and o.count("left out: it looks like it contains") == 2 and "Use the shared vault" in o, o)
 bare = Path(tempfile.mkdtemp(dir=TOP)) / "plugin"; shutil.copytree(PLUGIN, bare); (bare / "hooks/secret-guard.sh").unlink()
 b = Box(RULES, plugin=bare); o = b.list(); ok("without the secret guard nothing is listed", o.startswith("Not listed: the secret guard") and "One" not in o, o)
 guard = (PLUGIN / "hooks/secret-guard.sh").read_text(encoding="utf-8")
