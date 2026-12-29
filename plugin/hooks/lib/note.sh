@@ -43,11 +43,16 @@ note_unlock() {  # only the process that took the lock gives it back, and only o
   [ "$NOTE_LOCKED" = "${BASHPID:-$(exec sh -c 'echo $PPID')}" ] && { NOTE_LOCKED=0; lock_drop; }
   NOTE_LOCKED=0; trap - HUP INT TERM
 }
-note_secret() {  # note_secret TEXT -> true when the secret guard would refuse it; KIND says what it looks like; 2 when the guard did not answer
+note_secret() {  # note_secret TEXT [LINES] -> true when the secret guard would refuse it; KIND says what it looks like; 2 when the guard did not answer. LINES: how it stands in the file, when TEXT was joined from several lines
   KIND=""
-  local g="$ROOT/hooks/secret-guard.sh" out
+  local g="$ROOT/hooks/secret-guard.sh" out k l
   [ -f "$g" ] || return 2
-  jstr "$1"
+  # several lines: as they stand, since on one line "the request id" hides a password further on; and on one line too, since a value can stand on the line behind its name
+  if [[ ${2:-}$1 == *$'\n'* ]]; then jtext "${2:-}$1"; note_ask; k=$?; [ "$k" = 1 ] || return "$k"; fi
+  if [ -n "${2:-}" ]; then while IFS= read -r l; do jstr "$l"; note_ask; k=$?; [ "$k" = 1 ] || return "$k"; done <<< "${2%$'\n'}"; fi      # and each line alone, since the one above can hide it too
+  jstr "$1"; note_ask
+}
+note_ask() {  # note_ask, for note_secret: the text in J
   out="$(printf '{"tool_name":"Write","tool_input":{"file_path":"/.claude/rules/note.md","content":%s}}' "$J" | bash "$g" --signed 2>/dev/null)"
   [ $? = 42 ] || return 2      # 42 is its sign that it got to its end; one that is empty or cut short ends with 0 and says nothing
   [[ $out == *'"deny"'* ]] || return 1
@@ -55,7 +60,11 @@ note_secret() {  # note_secret TEXT -> true when the secret guard would refuse i
   [[ $out =~ looks\ like\ it\ contains\ ([^.]*)\. ]] && KIND="${BASH_REMATCH[1]}"
   return 0
 }
-unproven() { note_secret "$1" || [ $? = 2 ]; }      # for what is only shown: a secret, or the guard did not answer
+whole_from() {  # whole_from LINE...: whole = the words of the note in the first line with the lines it goes on in, for a reply; nothing when it does not. Those lines come from the file and may hold a secret
+  local a="$1"; L=("$@"); whole_notes; whole=""; [ "${L[0]}" != "$a" ] || return 0
+  if unproven "${L[0]}" "${PART[0]}"; then fact_text "$a"; whole="$FT (the rest is not repeated: it looks like it holds a secret, or could not be checked)"; else fact_text "${L[0]}"; whole="$FT"; fi
+}
+unproven() { note_secret "$@" || [ $? = 2 ]; }      # for what is only shown: a secret, or the guard did not answer
 SY_AT='@([~/\]|[A-Za-z]:|.*\.\.[/\])'
 sync_fact() {  # a note that may leave or come in: in the note format, not endless, and without signs that cannot be seen: control signs, those that turn the direction of writing, and those that can hold a hidden text.
   # Nor with an @ in front of a path that leads out of the notes: Claude Code loads the file that such a line names, into every session and without asking
@@ -283,7 +292,7 @@ mode_note() {
   [ -f "$LOG" ] || : > "$LOG" 2>/dev/null
   track_write "$dir"                                     # what came up until now belongs to the notes as they are now
   file_form "$f"; read_lines "$f"
-  local cur=("${L[@]}") i hits=() n out=() said=() k low ops=()
+  local cur=("${L[@]}") i more="" hits=() n out=() said=() k low ops=()
   # --remove and --replace name a line by a part of it
   if [ -n "$remove$replace" ]; then
     low="$remove$replace"; L=("${cur[@]}"); whole_notes; local all=("${L[@]}")
@@ -297,10 +306,10 @@ mode_note() {
       for line in "${all[@]}"; do is_fact "$line" && echo "  $line"; done
       note_unlock; return 0
     fi
-    k=0; for (( i = 0; i < hits[0]; i++ )); do k=$((k + ${TALL[$i]:-1})); done
+    more="${PART[${hits[0]}]:-}"; k=0; for (( i = 0; i < hits[0]; i++ )); do k=$((k + ${TALL[$i]:-1})); done
     cur=("${cur[@]:0:$k}" "${all[${hits[0]}]}" "${cur[@]:$((k + ${TALL[${hits[0]}]:-1}))}")      # the note that goes is one line from here on, so all of it goes, and undo brings all of it back
     if [ "$mode" = ask ] && own_line "${cur[$k]}" && ! own_asked "$answer" "$sid" "${cur[$k]}" "$topic"; then
-      own_shown "${cur[$k]}"; echo "Not changed: the user told you this line, and in ask mode it changes only after their answer: \"$FT\" ($shown). $WHY"
+      own_shown "${cur[$k]}" "$more"; echo "Not changed: the user told you this line, and in ask mode it changes only after their answer: \"$FT\" ($shown). $WHY"
       note_unlock; return 0
     fi
     clean_id "${CLAUDE_CODE_SESSION_ID:-$sid}"; line="$ID"
@@ -329,7 +338,7 @@ mode_note() {
     W=()
     for (( i = 0; i < ${#cur[@]}; i++ )); do [ "$i" = "$k" ] || W+=("${cur[$i]}"); done
     note_put "$f" "$shown" || { echo "Not changed: $shown could not be written."; note_unlock; return 1; }
-    n="$NP_N"; HNEW=(); hist_load; HMAX=$((HMAX + 1)); old_line "${cur[$k]}"; hist_add remove "$k" 0 "${topic:-$f}" "$OLD" ""; hist_save
+    n="$NP_N"; HNEW=(); hist_load; HMAX=$((HMAX + 1)); old_line "${cur[$k]}" "$more"; hist_add remove "$k" 0 "${topic:-$f}" "$OLD" ""; hist_save
     printf '%s\n' "- $T $name: removed \"$OLD\"" >> "$LOG" 2>/dev/null
     fact_text "$OLD"
     echo "Removed: $FT -> $shown$([ "$n" = 0 ] && [ ! -e "$f" ] && echo ' (the file held nothing else and is gone)')${twin:+ (this one stays: $twin)}"
@@ -354,7 +363,7 @@ mode_note() {
     shopt -u nocasematch
     if [ "$n" = 1 ]; then said+=("Already saved, nothing written${RNEW[0]:+ but its related words}: ${whole:-$low} -> $shown"); [ -z "$whole" ] || said+=("That note goes on after the words you gave. If they are to hold without the rest, run the command again with --replace \"<part of that note>\"."); continue; fi
     if [ -n "$replace" ]; then
-      old_line "${W[$k]}"
+      old_line "${W[$k]}" "$more"
       printf '%s\n' "- $T $name: replaced \"$OLD\" with \"$line\"${from:+ (from $from)}" >> "$LOG" 2>/dev/null
       fact_text "$OLD"; said+=("Saved: $low -> $shown (replaced: $FT)")
       hist_add replace "$k" 0 "${topic:-$f}" "$OLD" "$line"; [ -z "$topic" ] || sync_gone "$topic" "$OLD" "$line"
