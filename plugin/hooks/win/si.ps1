@@ -106,11 +106,11 @@ function Fact([string]$l) {      # without its "- " and its closing "(2026-12, t
   return $l
 }
 function One-Line([string]$l) { return ($l -creplace '^\ufeff', '' -creplace '[\x00-\x1f\x7f]', ' ').Trim($BLANKS) }      # one PowerShell that pipes into another puts a byte-order mark in front
-function Test-Secret([string]$l) {      # the kind of secret in L, '' for none, '?' when the check gave no answer: it has to know a made-up password first
+function Test-Secret([string[]]$l) {      # the kind of secret in L, one text or several that are judged each alone, '' for none, '?' when the check gave no answer: it has to know a made-up password first
   try {
     $script:Since = [DateTime]::Now
-    $known, $kind = foreach ($t in ('password: 8f14e45fceea167a' + '5a36dedd4bea2543'), $l) { [string](Find-InEscaped (ConvertTo-JsonText $t)) }
-    if ($known -and $known -cne $script:Late -and $kind -cne $script:Late) { return $kind }
+    $known, $kinds = foreach ($t in @('password: 8f14e45fceea167a' + '5a36dedd4bea2543') + $l) { [string](Find-InEscaped (ConvertTo-JsonText $t)) }
+    if ($known -and $known -cne $script:Late -and @($kinds) -cnotcontains $script:Late) { return [string](@($kinds) -ne '' | Select-Object -First 1) }
   } catch { }
   return '?'
 }

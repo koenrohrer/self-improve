@@ -63,9 +63,9 @@ mode_old_notes() {  # old-notes [copy|leave]
     read_lines "$NT_FILE"; cur=("${L[@]}"); [ -f "$NT_FILE" ] || { note_head "$name"; cur=("${HEADING[@]}"); }
     file_form "$NT_FILE"; known=$'\n'; L=("${cur[@]}"); whole_notes; for line in "${L[@]}"; do known+="$line"$'\n'; done
     read_lines "$f"; whole_notes; new=()
-    for line in "${L[@]}"; do
-      is_fact "$line" && [[ $known != *$'\n'"$line"$'\n'* ]] || continue
-      note_secret "$line"; k=$?      # an older guard may have let one in
+    for i in "${!L[@]}"; do
+      line="${L[$i]}"; is_fact "$line" && [[ $known != *$'\n'"$line"$'\n'* ]] || continue
+      note_secret "$line" "${PART[$i]:-}"; k=$?      # an older guard may have let one in
       [ "$k" != 2 ] || { setting secret_guard on; [ "$V" != off ] || k=1; }
       case "$k" in 0) held=$((held + 1)); continue ;; 2) note_unlock; echo "Not copied further: the check for secrets did not answer, and nothing is saved unchecked. Copied before that: $n notes. Tell the user in one line; /self-improve:doctor finds the cause."; [ "${#HNEW[@]}" = 0 ] || hist_save; return 1 ;; esac
       new+=("$line"); known+="$line"$'\n'

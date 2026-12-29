@@ -82,7 +82,7 @@ build_page() {  # build_page DIR -> writes the page; on failure sets PAGE_ERR an
   [[ $bid == *[!0-9]* ]] && bid=""      # the bash of a Mac does not know this format and leaves the text of an earlier printf here
   bid="${bid:-0}-$RANDOM$RANDOM"
   # Claude Code's own memory for this repo: the name, kind and description of each entry, to be seen next to the notes
-  local ownj="" own=() of ol oname odesc otype ok_=0 omore=0 joined
+  local ownj="" own=() bare=() of ol oname odesc otype ok_=0 omore=0 joined
   own_memory "$dir" ""
   if [ "$AM" = on ] && [ "$AM_N" -gt 0 ]; then
     for of in "$AM_DIR"/*.md; do
@@ -99,11 +99,11 @@ build_page() {  # build_page DIR -> writes the page; on failure sets PAGE_ERR an
         esac
       done
       [ "${#odesc}" -gt 160 ] && odesc="${odesc:0:160}..."
-      own+=("$oname${otype:+ ($otype)}${odesc:+: $odesc}")
+      own+=("$oname${otype:+ ($otype)}${odesc:+: $odesc}"); bare+=("$odesc")      # checked without its name too: behind "request-id" the guard takes a line to be about an id
     done
-    printf -v joined '%s\n' "${own[@]}"
+    printf -v joined '%s\n' "${own[@]}" "${bare[@]}"
     if unproven "$joined"; then
-      for (( ok_ = 0; ok_ < ${#own[@]}; ok_++ )); do unproven "${own[$ok_]}" && own[$ok_]="(an entry that looks like it holds a secret is not shown)"; done
+      for (( ok_ = 0; ok_ < ${#own[@]}; ok_++ )); do { unproven "${own[$ok_]}" || unproven "${bare[$ok_]}"; } && own[$ok_]="(an entry that looks like it holds a secret is not shown)"; done
     fi
     [ "$omore" -gt 0 ] && own+=("and $omore more")
     for ol in "${own[@]}"; do jstr "$ol"; ownj+="${ownj:+,}$J"; done

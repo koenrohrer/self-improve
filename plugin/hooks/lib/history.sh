@@ -102,8 +102,7 @@ mode_undo() {  # undo [ID] [--session ID] [--answer WORDS]: take back one change
     done
     file_form "$f"; read_lines "$f"; cur=("${L[@]}"); old="${HOLD[$i]}"; new="${HADD[$i]}"; k=-1
     if [ "${HOP[$i]}" != remove ]; then                  # the line has to be there as it was written
-      if [ "${cur[$pos]:-}" = "$new" ]; then k="$pos"
-      else for (( j = 0; j < ${#cur[@]}; j++ )); do [ "${cur[$j]}" = "$new" ] && k="$j"; done; fi
+      whole_notes; n=0; for j in "${!L[@]}"; do [ "${L[$j]}" = "$new" ] && [ "$k" != "$pos" ] && k="$n"; n=$((n + ${TALL[$j]:-1})); done      # not one that goes on in a second line
     fi
     [ -n "$new" ] && old_line "$new"                     # what goes now may hold a secret too
     W=()
@@ -153,10 +152,10 @@ note_put() {  # note_put FILE SHOWN: write W; a topic file with nothing left but
   if [ "$NP_N" = 0 ] && [ "$2" != CLAUDE.local.md ] && [ ! -L "$1" ] && ! own_words "${W[@]}"; then NP_REST=("${W[@]}"); NP_FORM="$FORM"; rm -f "$1" 2>/dev/null; return 0; fi
   write_file "$1" "$FORM"
 }
-old_line() {  # old_line LINE -> OLD: a line that goes, for the log and the reply; one that looks like it holds a secret is not repeated.
+old_line() {  # old_line LINE [PART] -> OLD: a line that goes, for the log and the reply; one that looks like it holds a secret is not repeated.
   # Also when the user has switched the guard off: that lets Claude write a value, it does not ask for copies of one that goes.
   local -x SECRET_GUARD_IGNORE_SETTINGS=1
-  OLD="$1"; note_secret "$1"
+  OLD="$1"; note_secret "$@"
   case $? in 0) OLD="(not repeated: the line looked like it contained $KIND)"; forget "$1" ;; 2) OLD="(not repeated: the secret guard could not check the line)" ;; esac
   return 0
 }
