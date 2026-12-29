@@ -622,6 +622,22 @@ def main():
             copy = Home(root, "twin"); shutil.rmtree(copy.c, ignore_errors=True); shutil.copytree(a.c, copy.c); copy.quiet = lambda *x: None; a.setting("sync_folder", "off"); a.note("portkey", "from the first"); copy.setting("sync_folder", "off"); copy.note("portkey", "from the twin")
             for h in (a, copy): h.setting("sync_folder", (root / "my share").as_posix())
             a.sync(HOSTNAME="first"); copy.sync(HOSTNAME="second"); a.sync(HOSTNAME="first"); b.sync(); ok("a copy of a whole home on another computer writes a file of its own, and both keep their lines", own(a) != own(copy) and {"from the first", "from the twin"} <= {x[2:].split(" (")[0] for x in b.lines()["portkey"]} and same(a, b) and same(a, copy), b.lines())
+    if section("the first conversation"):      # Claude Code has read the notes folder when the start of a session is told to the plugin (row 147)
+        with Box() as root:
+            (root / "share").mkdir(); a = Home(root, "a"); a.on(root / "share"); a.note("portkey", "one", "two"); a.sync(); until(lambda: not (a.c / "self-improve/sync/lock").exists(), 10); start = lambda h, **e: h.run("session-start", stdin=json.dumps({"session_id": "s-1", "source": "startup"}), **e)
+            def new(name):      # sync is on there, and nothing has come in yet
+                h = Home(root, name); h.setting("mode", "auto"); w = h.c / "self-improve/sync/where"; w.parent.mkdir(parents=True); w.write_bytes(((root / "share").as_posix() + "\n\n\n").encode()); h.on = None; h.setting("sync_folder", (root / "share").as_posix()); return h
+            b = new("b"); o = start(b); ok("a computer without notes: the first conversation has them", "have just come to this one" in o and "[portkey.md]" in o and "- one (" in o and "- two (" in o and len(b.lines()["portkey"]) == 2 and not b.err, o + b.err)
+            until(lambda: not (b.c / "self-improve/sync/lock").exists(), 10); o = start(b); ok("the next one is told nothing: Claude Code loads them", "come to this one" not in o and "- one (" not in o, o)
+            a.note("vault", *[f"long {i} " + "word " * 60 for i in range(30)]); a.setting("loaded_notes", "0"); a.sync(); c = new("c"); c.setting("loaded_notes", "0"); o = start(c); ok("what is too long to show is named", "[portkey.md]" in o and "rules/vault.md. Read these files before you act" in o and "long 3 " not in o and len(o) < 9000, o[:300] + o[-300:])
+            e = new("e"); (e.c / "self-improve/sync/lock").write_bytes(b""); t = time.time(); o = start(e); t = time.time() - t; ok("while another session brings them: said, and nothing is waited for", t < 4 and "still on their way" in o, (t, o))
+            f = new("f"); f.setting("sync_folder", (root / "gone").as_posix()); (f.c / "self-improve/sync/where").write_bytes(((root / "gone").as_posix() + "\n\n\n").encode()); o = start(f); ok("a folder that is not there is said in the first conversation", "is not there" in o, o)
+            g = Home(root, "g"); o = g.on(root / "share"); ok("switched on: the answer says how to have the notes at once", "For Claude: the notes that came in" in o, o); o = g.sync(); ok("and a sync that brings nothing does not", "For Claude" not in o, o)
+            h = Home(root, "h"); h.note("portkey", "mine"); h.on(root / "share"); a.note("portkey", "a later one"); a.sync(); o = start(h); ok("a computer that has notes waits for nothing and is told nothing", "come to this one" not in o and "on their way" not in o, o)
+        with Box() as root:
+            srv = socket.socket(); srv.bind(("127.0.0.1", 0)); srv.listen(8); mute = f"http://127.0.0.1:{srv.getsockname()[1]}/x.git"; git("init", "-q", root / "gc"); git("remote", "add", "origin", mute, cwd=root / "gc")
+            x = Home(root, "x"); x.setting("mode", "auto"); x.setting("sync_folder", (root / "gc").as_posix()); w = x.c / "self-improve/sync/where"; w.parent.mkdir(parents=True); at = subprocess.run(["git", "hash-object", "--stdin"], input=f"{mute}\n{mute}\n", capture_output=True, text=True).stdout.strip(); w.write_bytes(f"{(root / 'gc').as_posix()}\n{at}\n1\n".encode())
+            t = time.time(); o = start(x, SELF_IMPROVE_SYNC_WAIT="12"); t = time.time() - t; ok("a remote that does not answer: said after some 5 seconds, and the start goes on", "still on their way" in o and 4 < t < 9, (t, o)); until(lambda: not (x.c / "self-improve/sync/lock").exists(), 30); srv.close()
 
     bad = [r for r in results if not r[1]]
     print(f"{len(results) - len(bad)}/{len(results)} passed")
