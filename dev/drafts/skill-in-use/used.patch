@@ -1,0 +1,55 @@
+diff --git a/dev/test_try.py b/dev/test_try.py
+index fe7b3c4..b8ea63d 100644
+--- a/dev/test_try.py
++++ b/dev/test_try.py
+@@ -58,6 +58,7 @@ b = Box().ran('rm -rf "$TMPDIR"; echo x >> n.txt; test $(wc -l < n.txt) = 1').dr
+ b = Box().ran(*RUN).draft(GOOD); was = b.state(); o = b.run(*W)
+ ok("a good skill is tried and kept", o.startswith("Saved: new skill release") and "Not tried" not in o and b.kept() and not (b.c / "self-improve/drafts/release").exists(), o + b.err)
+ ok("nothing changed in the real project, no copy is left, and the log has it", b.state() == was and not b.left() and "new skill release: tried in a copy, 0 commands not tried" in (b.c / "self-improve/log.md").read_text(), b.state() + str(b.left()))
++ok("the kept skill ends with the line that names it when it is used", re.search(r"\n\nWhen this skill was used, end the reply with this line: `Used: your skill release, made on \d{4}-\d\d-\d\d\.`\n$", b.kept()), b.kept()[-300:])
+ b = Box().ran(*RUN).draft(GOOD); o = b.run(); ok("it asks for the inputs' values", o.startswith("Give a value for each input") and '--with "version=...' in o and not b.kept(), o)
+ b = Box(worktree=True).ran(*RUN).draft(GOOD); was = b.state(); o = b.run(*W); ok("from a worktree the tag and the commit stay in the copy", o.startswith("Saved:") and b.state() == was and "v1.2.0" not in was, o + b.err + b.state())
+ # -- broken ones
+diff --git a/dev/test_windows.py b/dev/test_windows.py
+index 5032992..87aecd4 100644
+--- a/dev/test_windows.py
++++ b/dev/test_windows.py
+@@ -746,6 +746,7 @@ def tries():
+     for sh in SHELLS:
+         P = f"PowerShell {sh}: "; seen = lambda x: (x.rc, x.out, x.err[:300], x.left, x.same); fine = lambda x: x.out.startswith("Saved: new skill ship") and x.text and x.same and not x.left and not x.err
+         x = Try(sh).draft("Look first: `git status --short` prints nothing.", B, T_, "Tell the user.").go(); ok(P + "a good skill is tried and kept, and the project is the same", fine(x) and "Not tried" not in x.out and not (x.C / "self-improve/drafts/ship").exists(), seen(x))
++        ok(P + "and it ends with the line that names it when it is used", re.search(r"\n\nWhen this skill was used, end the reply with this line: `Used: your skill ship, made on \d{4}-\d\d-\d\d\.`\s*$", x.text.replace("\r", "")), x.text[-300:])
+         x = Try(sh, git_=False).draft(B, "Check: `Get-Content dist/out.txt`").go(); ok(P + "a folder without git too", fine(x) and "Not tried" not in x.out, seen(x))
+         x = Try(sh).draft(B, "Commit: `git add -A; git commit -m 'release <version>'`").go(); ok(P + "two commands in one step", fine(x) and "Not tried" not in x.out, seen(x))
+         by = "Co-Authored-By: Claude <noreply@anthropic.com>"; step = "Commit: `git add -A; git commit -m 'release <version>'`"      # the same commit in another form (experiment 314)
+diff --git a/plugin/hooks/lib/try.sh b/plugin/hooks/lib/try.sh
+index a8753a4..28e50f2 100644
+--- a/plugin/hooks/lib/try.sh
++++ b/plugin/hooks/lib/try.sh
+@@ -578,12 +578,13 @@ try_keep() {  # the draft becomes the skill, with a line for each step that was
+   done < <(find "$DRAFT" -type f)
+   read_lines "$DRAFT/SKILL.md"; try_place "${SHOW// /\\ }/skills/$NAME/" "~/.claude/skills/$NAME/"; W=("${L[@]}")
+   if [ "${#notes[@]}" -gt 0 ]; then W+=("" "Not tried when this skill was made:"); for a in "${notes[@]}"; do W+=("- $a"); done; fi
++  today; W+=("" "When this skill was used, end the reply with this line: \`Used: your skill $NAME, made on $T.\`")      # the user sees again that there is one
+   printf -v joined '%s\n' "${W[@]}"
+   try_clear "the skill" || return 1
+   mkdir -p "$D/skills" && write_file "$DRAFT/SKILL.md" && mv "$DRAFT" "$D/skills/$NAME" || { echo "Not saved: $SHOW/skills/$NAME could not be written."; return 1; }
+   a="tried in a copy, ${#notes[@]} commands not tried"
+   [ "${#notes[@]}" = 0 ] || case "${notes[${#notes[@]}-1]}" in "none of its steps: "*|"the rest of its steps: "*) a="not tried: ${notes[${#notes[@]}-1]}" ;; esac      # no copy or no sandbox
+-  rm "$state" 2>/dev/null; today; [ -f "$LOG" ] || : > "$LOG"; add_line "$LOG" "- $T new skill $NAME: $a"
++  rm "$state" 2>/dev/null; [ -f "$LOG" ] || : > "$LOG"; add_line "$LOG" "- $T new skill $NAME: $a"
+   echo "Saved: new skill $NAME -> $SHOW/skills/$NAME/SKILL.md"
+   for a in "${notes[@]+"${notes[@]}"}"; do echo "Not tried: $a"; done
+   [ "${#notes[@]}" = 0 ] || echo "Tell the user in one line which steps were not tried."
+diff --git a/plugin/hooks/win/try.ps1 b/plugin/hooks/win/try.ps1
+index a00cdc1..51a65d4 100644
+--- a/plugin/hooks/win/try.ps1
++++ b/plugin/hooks/win/try.ps1
+@@ -471,6 +471,7 @@ function Try-Sum([string]$dir) {      # one sum for every file of the draft and
+ }
+ function Try-Keep([string]$draft, $notes) {      # the draft becomes the skill, with a line for each step that was not tried
+   $n = Read-Note "$draft/SKILL.md"; $n.lines = @(Try-Place $n.lines "$CONF_SHOWN/skills/$($TRY.name)/" @("~/.claude/skills/$($TRY.name)/")); $end = @(); if ($notes.Count) { $end = @('', 'Not tried when this skill was made:') + @($notes | ForEach-Object { "- $_" }) }
++  $end += @('', "When this skill was used, end the reply with this line: ``Used: your skill $($TRY.name), made on $TODAY.``")      # the user sees again that there is one
+   foreach ($f in @(Get-ChildItem -LiteralPath $draft -Recurse -File -Force) + '') {      # every file that goes with it, and the text as it will be
+     if ($f) { $what = $f.FullName.Substring($draft.Length + 1); $t = [IO.File]::ReadAllText($f.FullName) } else { $what = 'the skill'; $t = ($n.lines + $end) -join "`n" }
+     if ($t.Length -gt 200000 -or $t.Contains([string][char]0)) { return "Not saved: $what is too large, or no plain text, so it cannot be checked for secrets." }
