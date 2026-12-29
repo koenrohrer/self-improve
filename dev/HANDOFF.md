@@ -106,4 +106,4 @@ For a new session (person or model) that picks up the work. Read this, then `dev
 
 ## Next
 
-The order stands in `dev/IMPROVEMENTS.md` under "Order". Faults and safety gaps come first. Row 142 is in work, and 378 runs when its script checks have passed; the owner allowed it. Then row 149, one version with the small repairs, and the test week once more on it.
+The order stands in `dev/IMPROVEMENTS.md` under "Order". Faults and safety gaps come first. Row 142 is in work, and 378 runs when its script checks have passed; the owner allowed it. First of all comes row 150, a "yes" from another Claude that counts as the user's in ask mode; its repair is in work. Then one version with the small repairs, and the test week once more on it.
