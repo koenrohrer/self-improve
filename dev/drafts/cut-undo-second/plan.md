@@ -58,3 +58,27 @@ When it passes, `limits.patch` changes the entry of row 118 in `docs/limits.md`:
 - **An undo that an older version left halfway** is not mended.
 - A computer that loses power: what the system had not written to the disk yet can be lost. The probe only ends programs.
 - A user's own Windows computer.
+
+## Result
+
+**Not passed, by condition 1.** Counted once on 2026-12-28 at `6d720c99`, runs 52369847236 (`probe.py`) and 52369847339 (script checks), seeds 37101 and 37102. So 371 is not released, the idea is dropped, and row 118 stays a named limit. Nothing was run again, and no limit was changed.
+
+- **What failed:** one stop in the job `probes (windows-2025, 5.1, 37102)`. In series 37102007 an undo in PowerShell 5.1 was killed 0.008 s after it began to write. Afterwards the repo's `CLAUDE.local.md` was missing or empty as a whole; the probe leaves such a file out of its list, so its log can't say which. 4 notes were gone: the 2 that were being undone and 2 that nobody had asked about. `rules/aa.md` was not touched.
+- **Everything else held:** the other 11 jobs of the probe in full, and conditions 2 to 7 in this one too. The script checks passed, except `docs` by the number of checks in the changelog, which the plan allows.
+
+| Seeds 37101 and 37102 | time of one line in v (limit 1.25) | of 60 lines (limit 1.05) |
+|---|---|---|
+| bash, Linux | 1.07, 1.07 | 0.71, 0.74 |
+| bash, macOS | 1.12, 1.07 | 0.67, 0.72 |
+| Git Bash, Windows | 1.06, 1.10 | 0.71, 0.69 |
+| PowerShell 5.1, Windows | 1.07, 1.08 | 0.79, 0.81 |
+| PowerShell 7, Windows | 1.04, 1.04 | 0.74, 0.73 |
+| PowerShell 7, Linux | 1.02, 1.03 | 0.90, 0.91 |
+
+Over three topics b left 5 to 12 of 12 undos stuck.
+
+**The cause, looked for after the count and not part of it:** `[IO.File]::Replace`, with which PowerShell puts a new file in the place of the old one, takes the old one away first. A program that is ended in between leaves no file.
+
+- Run 52377753189 repeated the undo of that series, stopped 5,499 times: 19 times it was neither as before nor as after. The next undo put the right file back in 19 of 19, from the copy that 371 keeps, but its reply said only that the change had been taken back already.
+- Run 52378277319 stopped the **released 0.2.140** 2,807 times while it wrote. In 59 the notes file was missing: 22 of 932 saves, 18 of 1,005 corrections, 19 of 870 undos. Two further commands brought it back in none of the 59, but the old text stays beside it as `<name>~RF<number>.TMP` (run 52381842919). A bare loop of that call, without the plugin, left the file missing in 656 of 897 stops.
+- So the gap is older than 371 and wider than undo. It is row 138 and gets an experiment of its own, 376. The stops were aimed at the moment of writing; they don't say how often it happens in daily use.
