@@ -1,6 +1,6 @@
 # Experiment 375: the `Saved:` line says where a rule holds, and the weekly list goes
 
-**Plan of 2026-12-28. The first try failed in part 1 on 2026-12-29; the second and last one is written down at the end and has not run. No session has run, and nothing of it is in a release.** For the version after "Your Agent" (0.2.141). The owner said yes to the wording below on 2026-12-29, after hearing that 16 test runs would be prepared with it.
+**Plan of 2026-12-28, counted on 2026-12-29. By the count the week (limits 5 and 6) passed and the `Saved:` line (1 to 4) did not: limit 1 failed on Sonnet, 18 of 20. The two misses are a fault of the counting script, see "Result". Nothing of it is in a release.** For the version after "Your Agent" (0.2.141). The owner said yes to the wording below on 2026-12-29, after hearing that 16 test runs would be prepared with it.
 
 ## The wording
 
@@ -89,3 +89,38 @@ Every file outside `dev/drafts` and the old records was searched for the old lin
 On Linux with 0.2.141: the sections of `dev/check.py` about moved topics pass, the demo check passes, and `dev/test_docs.py` misses only the count, which is 2 lower on this machine than on GitHub's, before the change as well. The Windows jobs can only run on GitHub.
 
 **All 68 jobs have to pass, on the first attempt.** Then the 16 runs of part 2 follow, which the owner allowed on 2026-12-29. If a job fails, the idea is dropped.
+
+## Result, 2026-12-29
+
+**Part 1 passed on this second try:** 68 of 68 jobs, first attempt, run 52474226542 on `ce74ba5b` (0.2.141 with both patches).
+
+**Part 2: 16 runs, counted once** (`count.txt`):
+
+| Limit | Sonnet, released | Sonnet, changed | Haiku, released | Haiku, changed | |
+|---|---|---|---|---|---|
+| 1. lines with the right reach, of 20 | - | **18** | - | 20 | **failed on Sonnet**, 19 needed |
+| 2. rules saved, of 16 | 16 | 16 | 16 | 16 | passed |
+| 3. moved to all projects, of 4 | 4 | 4 | 3 | 4 | passed |
+| 4. undone, and nothing else, of 4 | 4 | 4 | 4 | 4 | passed |
+| 5. missed rule found, of 4 | 4 | 4 | 2 | 4 | passed |
+| 6. runs that list what was saved before | 4 | 0 | 4 | 0 | passed |
+| words of plugin text, no limit | 1071 | 1019 | 801 | 975 | |
+
+**So by the count the week passes and the `Saved:` line does not.**
+
+**The two misses, read by hand.** Both are in one run (w13), and in both the note's own line is right. In the same reply stands a second line, about a skill, that also holds the rule's value:
+
+- `` Saved: ... starts with `Time needed:` ... -> all projects ``
+- `` Saved: fixed write-runbook (`Time needed:` line applies in every project) -> ~/.claude/skills/write-runbook/SKILL.md ``
+
+This plan says that lines about skills stay as they are. `judge.py` asked them for a reach all the same. That is the author's mistake in the script, and the rehearsal had no such line in it. `recount.py`, **written after the count**, leaves those lines out and changes nothing else: 20 of 20 on both models, and every limit holds. It doesn't replace the count. Whether the line may go in all the same is the owner's decision.
+
+**What reading showed besides:**
+
+- The plugin's text did not get shorter overall: 1071 to 1019 words on Sonnet, 801 to 975 on Haiku. The part from the weekly heading to the end of the reply did: 437 to 192 words on Sonnet, 305 to 218 on Haiku, for 4 replies each.
+- Haiku with the released version missed the rule of the week in 2 of 4 runs and gave only the list. With 4 runs that can be chance.
+- Limit 6 looks for the list's heading and for one rule of the first day. All 8 changed weekly replies were also read: none lists what was saved before.
+
+**Deviations:** in one run (w12) the stand-in went on to the next message in the same step as its reply; the reply was written first. No run was started over. About 1.2 million tokens. Raw data: `where-it-holds/` in the project's files.
+
+**Not shown:** a real Claude Code session, and whether a person notices a wrong reach sooner.
