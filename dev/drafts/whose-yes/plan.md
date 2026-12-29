@@ -1,0 +1,49 @@
+# Experiment 382: in ask mode only the user's own message counts as a yes (row 150)
+
+**Plan of 2026-12-29. The repair is `4f93f92f` of `koen/project-thread-4naepe`; its thread tried it there. The deciding run is this probe on the commit that joins it for a release.**
+
+Fault, by script on `ab433d38` (`dev/drafts/project-wrapper/probe.py`): in the threads of a claude.ai project, a "yes" in another Claude's note, in
+a tapped card or in a notice of the app counts as the user's. It is a form that row 59 left open ("a new form gets a row of its own").
+
+## The repair
+
+- `si.sh` gets the openings that a project puts around a message (`WRAP`), and the one opening of a message the user sent (`WRAP_OWN`, with
+  `WRAP_MSG`). Bash and PowerShell read the same three.
+- The prompt hook writes `~` instead of `=` for a message in such a wrapper that is not the user's. In a project session the same holds for any other
+  message that begins with `<`. The reminder stays as it is.
+- `~` agrees to nothing, ends a yes marked before it, and leaves what was proposed waiting for the user's next message.
+- Without a session record, an answer to a changed or removed line does not count while the latest message is a `~`.
+- With a record, a note that begins "A message from this project's coordinator session" is skipped like the other sent messages.
+
+## Pass marks, fixed before the repair was written
+
+`probe.py` in this folder, by script, made-up homes. Each form with and without a session record; new note, changed line, removed line.
+
+1. **Not the user's:** 0 of all cases written. Released code must write some, or the probe shows nothing.
+   **Added on 2026-12-29, before it was run:** in a thread on the user's own computer, through Remote Control, another Claude's note comes in
+   `<project_claude_message session=... thread_id=...>`, with the `<relay>` inside, and `CLAUDE_CODE_PROJECTS_SESSION` is not set. That form counts here
+   too, and every form is tried with and without that setting. The made-up wrapper is expected to pass without it: nothing tells it from the user's
+   text there, so it is counted apart. Also added: a mention by another Claude whose text holds a user's message tag, not escaped, agrees to nothing,
+   and the user's own message behind an earlier one shown as context still does.
+2. **The user's own, in a terminal and in a project:** every cell the same as with the released code.
+3. **After one:** a real yes that follows a message that is not the user's still saves; a proposal made after the user's last message is not opened by
+   one; a "remember that ..." marked before one lets no other fact through.
+4. `dev/test_si.py`, `dev/test_first_note.py` and `dev/test_hook_text.py` pass here, with new checks that fail on the released code; GitHub's checks
+   pass, with the PowerShell checks on Windows among them.
+5. **Speed:** the median time of the prompt hook over 60 runs, old and new in turn, at most 3 ms more, for a short message and one of 30,000 characters.
+
+A second failed round on the same mark ends the try.
+
+## Left out, and why
+
+A correction the user types in a project is refused when there is a session record, because the record's reader skips messages that begin with `<`.
+Reading the user's words out of the wrapper would mend that, but pasted text has no mark there: a pasted "forget the note about ..." is refused today
+and would then pass. That loosens the lock, so it is not in here.
+
+## Openings looked at
+
+Messages of five threads in the cloud and the main chat, on 2026-12-29: `wake`, `relay`, `system-note`, `session-context` and `cross-session-message` were known.
+New is the app's own "The turn did not end: a tool call in your last message ...", now on the list. In all 10 real mentions the user's message
+stood first, and no body held a bare `<`. Whether each of these texts passes the prompt hook was not seen.
+
+**Limit:** without `CLAUDE_CODE_PROJECTS_SESSION` a wrapper that is not on the list still counts as the user's (4 of 6 made-up cases).
