@@ -80,7 +80,7 @@ def hooks(sh):
     m = re.search(r"^@'\n<the fact>\n'@ \| & .* --session 5f0c-1$", c, re.M); ok(P + "the start says how to save", m and me in m[0], c)
     (C / "self-improve/settings.md").write_bytes(b"mode: auto\n"); fact = "Z\u00fcrich \u2192 na\u00efve \u4f60\u597d, it's \"quoted\" $HOME `tick` <b> 100% C:\\new\\temp"
     form = m[0] if m else ""; save = lambda text, topic="portkey", more="", cwd=proj: tool(sh, form.replace("<the fact>", text).replace("<topic or repo>", topic) + more, env, cwd)
-    rc, out, err = save(fact); ok(P + "a fact is saved", out.startswith(f"Saved: {fact} -> ~/.claude/rules/portkey.md") and f"- {fact} (".encode() in (read("rules/portkey.md") or b""), out + err)
+    rc, out, err = save(fact); ok(P + "a fact is saved", out.startswith(f"Saved: {fact} -> all projects") and f"- {fact} (".encode() in (read("rules/portkey.md") or b""), out + err)
     ok(P + "and is in the log and in the history", fact.encode() in (read("self-improve/log.md") or b"") and fact.encode() in (read("self-improve/history.md") or b""), read("self-improve/log.md"))
     c = context(begin(sh, env, proj)[1]); ok(P + "the next session has it, once", c.count(f"- [portkey] {fact} (") == 1, c[-600:])
     run = f'& "{me}" '; rc, out, err = tool(sh, run + "undo", env, proj); c = context(begin(sh, env, proj)[1]); ok(P + "undo takes it back, and the next session is without it", out.startswith("Undone: no longer saved") and fact not in c, out + err)

@@ -125,7 +125,7 @@ async function main(code, from, only) {
         // saving with the command from the start text, the next session, undo
         const save = (text, topic) => ['powershell', {command: form.replace('<the fact>', text).replace('<topic or repo>', topic), description: 'save'}];
         r = await ed.session([['Remember', [save('MARKER_SAVED "Zürich" → 你好', 'portkey'), save('MARKER_REPO holds here', 'repo'), save('the password: ' + KEY, 'portkey')]]]); t = r.turns[0].results;
-        ok('two facts are saved, a secret is not', /^Saved: MARKER_SAVED "Zürich" → 你好 -> ~\/\.claude\/rules\/portkey\.md/.test(t[0]) && /^Saved: MARKER_REPO/.test(t[1]) && !/^Saved/.test(t[2] || '') && !read(claude + '/rules/portkey.md').includes(KEY), t);
+        ok('two facts are saved, a secret is not', /^Saved: MARKER_SAVED "Zürich" → 你好 -> all projects/.test(t[0]) && /^Saved: MARKER_REPO holds here -> this project only/.test(t[1]) && !/^Saved/.test(t[2] || '') && !read(claude + '/rules/portkey.md').includes(KEY), t);
         r = await ed.session([['Next day', [['powershell', {command: `& "${(form.match(/& "([^"]+)"/) || [])[1]}" undo`, description: 'undo'}]]]], {keep: true}); ok('the next session has both, once', count(r.first, 'MARKER_SAVED') === 1 && count(r.first, '[this repo] MARKER_REPO') === 1, r.first.slice(-1500));
         ok('undo takes the last one back', /^Undone: no longer saved: MARKER_REPO/.test(r.turns[0].results[0] || ''), r.turns[0].results);
         // ask mode: a line the user told changes with their answer, and only then; a change by hand goes through, since nobody can say here what was agreed to

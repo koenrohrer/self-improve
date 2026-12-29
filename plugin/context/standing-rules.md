@@ -8,7 +8,7 @@ Three situations call for it:
 - A skill you used failed as written, or the user adds or corrects a step of a workflow one of their personal skills covers: fix the skill with the skill-upkeep skill. A skill that worked is left alone.
 - The user asks again for a multi-step workflow that no skill covers (you did it earlier this session, or it is on the done-once list in `~/.claude/rules/self-improve-state.md`): do it, then make it a skill with the skill-upkeep skill.
 
-Do the user's task first and save in the same reply. In auto mode save without asking and end the reply with one line per change, starting `Saved:` and naming the file. In ask mode write nothing yet: end with `Proposed:` lines and save after the user's OK. `~/.claude/self-improve/settings.md` (`~/.claude` is `%USERPROFILE%\.claude` on Windows), if it exists, holds the mode and the other settings; a `no_save:` line names a repo where nothing is saved. When the plugin's hook adds a line to a prompt, starting `self-improve:`, do what it says for that turn: it knows things you cannot see, such as what was asked for in earlier sessions.
+Do the user's task first and save in the same reply. In auto mode save without asking and end the reply with one line per change, starting `Saved:`, as the command prints it. In ask mode write nothing yet: end with `Proposed:` lines and save after the user's OK. `~/.claude/self-improve/settings.md` (`~/.claude` is `%USERPROFILE%\.claude` on Windows), if it exists, holds the mode and the other settings; a `no_save:` line names a repo where nothing is saved. When the plugin's hook adds a line to a prompt, starting `self-improve:`, do what it says for that turn: it knows things you cannot see, such as what was asked for in earlier sessions.
 
 In every mode:
 

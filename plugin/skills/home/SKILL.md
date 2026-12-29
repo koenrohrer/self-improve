@@ -23,7 +23,7 @@ If `bash` cannot be run, write the same lines yourself, in this order, from the 
 ```
 self-improve <version> | mode: <mode from settings.md, default auto> | saving: on
 Notes: <fact lines> in <managed files in ~/.claude/rules> files (cap <cap> per file) | personal skills: <folders in ~/.claude/skills with a SKILL.md>
-Next notes check: <cleanup_due> | next weekly digest: <digest_due, or off>
+Next notes check: <cleanup_due> | next weekly look back: <digest_due, or off>
 Waiting: <number of done-once lines> workflows done once, a skill the next time you ask
 Saving is off in: <no_save paths from settings.md; leave the line out if there are none>
 Last saves:

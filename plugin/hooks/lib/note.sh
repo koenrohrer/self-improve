@@ -90,6 +90,7 @@ sync_gone() {  # sync_gone TOPIC OLD NEW -> adds to UNSENT, for the reply, when 
   fi
   UNSENT+="Say so in one sentence: sync is on, and the old line goes from the user's other computers too, but the new one stays on this one, because it $why. Worded without that, it gets there."$'\n'
 }
+reach() { if [ "$shown" = CLAUDE.local.md ]; then printf "this project only"; else printf "all projects"; fi; }      # what a Saved: or Proposed: line ends with: where the note holds, not where its file is
 has_text() {  # has_text FILE: more in it than front matter, blanks and <!-- comments -->? Claude Code passes over a CLAUDE.md without, as if it were not there. A file that cannot be read counts as one with text
   local l in="" front=""      # front: 1 from a first line --- to the next ---, wherever in a line that stands
   [ -r "$1" ] || return 0
@@ -264,7 +265,7 @@ mode_note() {
     for i in "${!facts[@]}"; do
       if [ "$okd" = 1 ] && ok_given "${facts[$i]}" "$line"; then yes+=("${new[$i]}"); continue; fi
       [ "$okd" = 0 ] || why="$WHY"
-      echo "Proposed: ${new[$i]#- } -> $shown${replace:+ (replacing the line containing \"$replace\")}"; ok_proposed "${facts[$i]}" "$line"
+      echo "Proposed: ${new[$i]#- } -> $(reach)${replace:+ (replacing the line containing \"$replace\")}"; ok_proposed "${facts[$i]}" "$line"
     done
     [ "$okd" = 0 ] && { echo "Ask mode: nothing was written. End your reply with the Proposed line and run this again with --ok after the user agrees${replace:+, and with --answer \"<their words>\" when the old line is one they told you}."; return 0; }
     [ -z "$why" ] || echo "Ask mode: what is Proposed here was not written. $why"
@@ -318,7 +319,7 @@ mode_note() {
       [ -z "$line" ] || ok_read "$line"
       for i in "${!facts[@]}"; do ok_given "${facts[$i]}" "$line" || { why="$WHY"; break; }; done
       if [ -n "$why" ]; then
-        for i in "${!facts[@]}"; do echo "Proposed: ${new[$i]#- } -> $shown (replacing the line containing \"$replace\")"; ok_proposed "${facts[$i]}" "$line"; done
+        for i in "${!facts[@]}"; do echo "Proposed: ${new[$i]#- } -> $(reach) (replacing the line containing \"$replace\")"; ok_proposed "${facts[$i]}" "$line"; done
         echo "Ask mode: nothing was written. $why"; note_unlock; return 0
       fi
     fi
@@ -365,14 +366,14 @@ mode_note() {
     if [ -n "$replace" ]; then
       old_line "${W[$k]}" "$more"
       printf '%s\n' "- $T $name: replaced \"$OLD\" with \"$line\"${from:+ (from $from)}" >> "$LOG" 2>/dev/null
-      fact_text "$OLD"; said+=("Saved: $low -> $shown (replaced: $FT)")
+      fact_text "$OLD"; said+=("Saved: $low -> $(reach) (replaced: $FT)")
       hist_add replace "$k" 0 "${topic:-$f}" "$OLD" "$line"; [ -z "$topic" ] || sync_gone "$topic" "$OLD" "$line"
       ops=(1 "${W[$k]}" "$line"); W[$k]="$line"
     else
       hist_add add "${#W[@]}" 0 "${topic:-$f}" "" "$line"
       W+=("$line")
       printf '%s\n' "- $T $name: added \"$low\"${from:+ (from $from)}" >> "$LOG" 2>/dev/null
-      said+=("Saved: $low -> $shown")
+      said+=("Saved: $low -> $(reach)")
     fi
   done
   write_file "$f" "$FORM" || { echo "Not saved: $shown could not be written."; note_unlock; return 1; }
@@ -396,7 +397,7 @@ mode_note() {
   [ -n "$tree" ] && echo "Say so in one sentence: this note is kept in this worktree and goes when the worktree is removed; a repo note saved in $tree itself stays."
   [ -n "$otherwise" ] && echo "$otherwise"
   for mv in "${MOVED_OUT[@]}"; do
-    echo "Moved: $mv.md -> $SHOW/self-improve/notes/$mv.md. The notes that load in every session passed $LAYER_BUDGET characters, so this topic is now read only when a task is about it. Say so in one line of your reply and give this place, not the old one: a \`Saved:\` line printed earlier for $mv.md shows the old place, so where your reply repeats such a line, write it with the new place. A line \`pin: $mv\` in the settings keeps a topic loaded."
+    echo "Moved: $mv.md -> $SHOW/self-improve/notes/$mv.md. The notes that load in every session passed $LAYER_BUDGET characters, so this topic is now read only when a task is about it. Say so in one line of your reply. A line \`pin: $mv\` in the settings keeps a topic loaded."
   done
   [ "$n" -gt "$cap" ] && echo "Note for your reply: $shown now holds $n notes, over the cap of $cap. Say so in the Saved line and mention the notes check."
   # the other notes in the file, so that a line the new fact contradicts is seen now and not next month
