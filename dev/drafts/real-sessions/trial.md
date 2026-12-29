@@ -97,3 +97,12 @@ On 2026-12-28 the owner chose "Yes, for this one trial" on a card: they sign in 
 - The certificate message (8) missed the repo's own rule that customer messages are signed "The Platform Team". The model had listed `conventions.md` but not read it. That is a rule of the repo, not a saved note. The model found it itself at message 10.
 
 **Deviations:** the app sent `/autocompact auto all` by itself after message 1. The messages were pasted by the owner, not sent with `claude -p ... --cloud`, so that way is still untested. The built-in browser was not signed in, and Claude in Chrome refuses claude.ai pages, so neither can send them.
+
+## Two more messages, written before they are sent, 2026-12-29
+
+The owner does not want another sign-in, so `claude -p ... --cloud` is out. The question here: can a scheduled task that sends into an existing session take its place? It runs under the account as it is. Two messages go into the trial's session, which makes 12, the most this trial was allowed:
+
+1. `/clear`
+2. can you write a two line message to our customers that the shop is closed on 5 january? just here in the chat
+
+Looked at in the session's record: did `/clear` start a new conversation; does the second message stand there as one a person typed, or with a mark; does the reply name the harbour desk. If a step is refused, this ends there. By the documentation, the prompt of a scheduled task is "not live user input and can't act as approval", so even if both arrive, this way may be no good for "remember that" and "yes".
