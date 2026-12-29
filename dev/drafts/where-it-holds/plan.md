@@ -113,7 +113,14 @@ On Linux with 0.2.141: the sections of `dev/check.py` about moved topics pass, t
 - `` Saved: ... starts with `Time needed:` ... -> all projects ``
 - `` Saved: fixed write-runbook (`Time needed:` line applies in every project) -> ~/.claude/skills/write-runbook/SKILL.md ``
 
-This plan says that lines about skills stay as they are. `judge.py` asked them for a reach all the same. That is the author's mistake in the script, and the rehearsal had no such line in it. `recount.py`, **written after the count**, leaves those lines out and changes nothing else: 20 of 20 on both models, and every limit holds. It doesn't replace the count. Whether the line may go in all the same is the owner's decision.
+This plan says that lines about skills stay as they are. `judge.py` asked them for a reach all the same. That is the author's mistake in the script, and the rehearsal had no such line in it. `recount.py`, **written after the count**, leaves those lines out: 20 of 20 on both models, and every limit holds. The words of plugin text get fewer by it too (Sonnet 1071 to 971 released and 1019 to 957 changed, Haiku 975 to 944 changed); the table above has the numbers of the count. It doesn't replace the count. Whether the line may go in all the same is the owner's decision: asked on 2026-12-29, not answered yet. Until then nothing of it is released.
+
+**Judged a second time** on 2026-12-29 by the session that joins, from the raw data, with `judge.py` as it stood on `main` before the runs (`d2dd99bb`), and w13 read before this explanation:
+
+- The same numbers, and both arms ran the right plugin.
+- The sentence on lines about skills was in the plan before the runs (`13532c13`). But the plan also says that `judge.py` counts, once. So the result stands as counted: the week passed, the `Saved:` line did not.
+- The same fault let nothing pass that was found: each of the 40 saves in the changed arm has one line about the note, with the reach that the note has in the snapshot; no rule that was taken back is left in a skill, in any of the 16 runs; none of the 8 weekly replies lists what was saved before.
+- The week alone was never run: the changed arm had both parts in one patch. By itself it would need its own patch and all script checks.
 
 **What reading showed besides:**
 
