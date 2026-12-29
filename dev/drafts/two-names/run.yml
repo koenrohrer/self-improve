@@ -1,0 +1,27 @@
+# The count of plan.md (experiment 379), in place of .github/workflows/checks.yml on a branch of its own. Reads the repo; no secrets.
+name: checks
+on:
+  push:
+    branches: ["ci/**"]
+permissions:
+  contents: read
+jobs:
+  count:
+    strategy:
+      fail-fast: false
+      matrix:
+        seed: [6101, 6102, 6103]
+        at: [ubuntu-24.04 bash, macos-15 bash, windows-2025 bash, windows-2025 powershell, windows-2025 pwsh]
+    runs-on: ${{ startsWith(matrix.at, 'ubuntu') && 'ubuntu-24.04' || startsWith(matrix.at, 'macos') && 'macos-15' || 'windows-2025' }}
+    timeout-minutes: 90
+    env: {PYTHONUTF8: "1", PYTHONDONTWRITEBYTECODE: "1", AT: "${{ matrix.at }}"}
+    defaults: {run: {shell: bash}}
+    steps:
+      - uses: actions/checkout@v5
+      - run: |
+          mkdir -p "$RUNNER_TEMP/r" "$RUNNER_TEMP/v"
+          cp -R plugin "$RUNNER_TEMP/r/plugin"; cp -R plugin "$RUNNER_TEMP/v/plugin"
+          (cd "$RUNNER_TEMP/v" && git init -q . && git apply --include='plugin/*' "$GITHUB_WORKSPACE/dev/drafts/two-names/variant.patch")
+          for f in hooks/secret-guard.sh hooks/win/find-secret.ps1; do if cmp -s "$RUNNER_TEMP/r/plugin/$f" "$RUNNER_TEMP/v/plugin/$f"; then echo "the patch is not in $f"; exit 1; fi; done
+          if command -v python3 > /dev/null; then p=python3; else p=python; fi
+          "$p" dev/drafts/two-names/count.py "$RUNNER_TEMP/r/plugin" "$RUNNER_TEMP/v/plugin" "${AT#* }" ${{ matrix.seed }}
