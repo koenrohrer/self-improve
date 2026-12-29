@@ -578,12 +578,13 @@ try_keep() {  # the draft becomes the skill, with a line for each step that was 
   done < <(find "$DRAFT" -type f)
   read_lines "$DRAFT/SKILL.md"; try_place "${SHOW// /\\ }/skills/$NAME/" "~/.claude/skills/$NAME/"; W=("${L[@]}")
   if [ "${#notes[@]}" -gt 0 ]; then W+=("" "Not tried when this skill was made:"); for a in "${notes[@]}"; do W+=("- $a"); done; fi
+  today; W+=("" "When this skill was used, end the reply with this line: \`Used: your skill $NAME, made on $T.\`")      # the user sees again that there is one
   printf -v joined '%s\n' "${W[@]}"
   try_clear "the skill" || return 1
   mkdir -p "$D/skills" && write_file "$DRAFT/SKILL.md" && mv "$DRAFT" "$D/skills/$NAME" || { echo "Not saved: $SHOW/skills/$NAME could not be written."; return 1; }
   a="tried in a copy, ${#notes[@]} commands not tried"
   [ "${#notes[@]}" = 0 ] || case "${notes[${#notes[@]}-1]}" in "none of its steps: "*|"the rest of its steps: "*) a="not tried: ${notes[${#notes[@]}-1]}" ;; esac      # no copy or no sandbox
-  rm "$state" 2>/dev/null; today; [ -f "$LOG" ] || : > "$LOG"; add_line "$LOG" "- $T new skill $NAME: $a"
+  rm "$state" 2>/dev/null; [ -f "$LOG" ] || : > "$LOG"; add_line "$LOG" "- $T new skill $NAME: $a"
   echo "Saved: new skill $NAME -> $SHOW/skills/$NAME/SKILL.md"
   for a in "${notes[@]+"${notes[@]}"}"; do echo "Not tried: $a"; done
   [ "${#notes[@]}" = 0 ] || echo "Tell the user in one line which steps were not tried."

@@ -471,6 +471,7 @@ function Try-Sum([string]$dir) {      # one sum for every file of the draft and 
 }
 function Try-Keep([string]$draft, $notes) {      # the draft becomes the skill, with a line for each step that was not tried
   $n = Read-Note "$draft/SKILL.md"; $n.lines = @(Try-Place $n.lines "$CONF_SHOWN/skills/$($TRY.name)/" @("~/.claude/skills/$($TRY.name)/")); $end = @(); if ($notes.Count) { $end = @('', 'Not tried when this skill was made:') + @($notes | ForEach-Object { "- $_" }) }
+  $end += @('', "When this skill was used, end the reply with this line: ``Used: your skill $($TRY.name), made on $TODAY.``")      # the user sees again that there is one
   foreach ($f in @(Get-ChildItem -LiteralPath $draft -Recurse -File -Force) + '') {      # every file that goes with it, and the text as it will be
     if ($f) { $what = $f.FullName.Substring($draft.Length + 1); $t = [IO.File]::ReadAllText($f.FullName) } else { $what = 'the skill'; $t = ($n.lines + $end) -join "`n" }
     if ($t.Length -gt 200000 -or $t.Contains([string][char]0)) { return "Not saved: $what is too large, or no plain text, so it cannot be checked for secrets." }

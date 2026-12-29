@@ -20,7 +20,7 @@ You now see how far a note holds, and the weekly reply lists only what was misse
 - **The evidence.** The same 16 runs: the rule missed in the week was found in 8 of 8, in 6 of 8 before, and none of the 8 weekly replies listed what was saved, as all 8 did before. This part passed its limits.
 
 ### Checks, and what was not tried
-- Script checks: 1670 with bash 3.2; 1679 with a newer bash. Checks that expected the old lines now expect the new ones, and one about earlier `Saved:` lines was replaced.
+- Script checks: 1670 with bash 3.2; 1680 with a newer bash. Checks that expected the old lines now expect the new ones, and one about earlier `Saved:` lines was replaced.
 - **Changed after the runs:** only the name "weekly look back" in the texts above. Every script check ran again after that.
 - **Not tested:** whether people notice a wrong reach sooner, which is the point of the change; the `Proposed:` line with a model; a real session with a model on this version; a real Codex or Copilot chat; a user's own Windows computer.
 
