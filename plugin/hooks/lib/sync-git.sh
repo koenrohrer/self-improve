@@ -51,6 +51,16 @@ sync_near() {  # sync_near ADDRESS: a repo on this computer that a push would op
   done
   return "$n"
 }
+sync_hidden() {  # sync_hidden ADDRESS: GitHub itself says that this repo is private. In a cloud container the network signs in to GitHub by itself, so a pull without a name or password gets an answer for a private repo too.
+  # Only these words of GitHub's own count, about this very repo and at the top of its answer; without them it stays public
+  local at out ok=1 re='^[[:space:]]*\{[^{}]*"full_name":[[:space:]]*"([^"]*)",[[:space:]]*"private":[[:space:]]*true,'
+  [[ $1 =~ ^https://github\.com/([A-Za-z0-9_-]+/[A-Za-z0-9_.-]+)$ ]] || return 1
+  at="${BASH_REMATCH[1]%.git}"
+  out="$(HOME="$SY" curl -q -s --max-time 10 --max-filesize 1000000 --proto =https "https://api.github.com/repos/$at" 2>/dev/null < /dev/null)" || return 1
+  [[ $out =~ $re ]] || return 1
+  shopt -s nocasematch; [[ ${BASH_REMATCH[1]} != "$at" ]] || ok=0; shopt -u nocasematch
+  return "$ok"
+}
 sync_public() {  # true when the remote lets anyone in: the same address is pulled from without a name, a password or the user's settings, and nothing is kept. 2: could not be found out
   local u="$URL" rc host no=1
   ! sync_local "$u" || return 1
@@ -67,9 +77,9 @@ sync_public() {  # true when the remote lets anyone in: the same address is pull
   [[ ! $u =~ ^https://(github\.com|gitlab\.com|bitbucket\.org)(/[A-Za-z0-9_-][A-Za-z0-9_.-]*){2,}$ ]] || no=1
   local GENV=("HOME=$SY" "XDG_CONFIG_HOME=$SY" GIT_CONFIG_GLOBAL=/dev/null) GOPT=(-c credential.helper= -c http.extraHeader=)
   sync_git pull -q --dry-run --no-rebase --no-recurse-submodules "$u" HEAD; rc=$?
-  [ "$rc" = 0 ] && return 0
   read_lines "$SY/git.out"
-  case "${L[*]}" in *"find remote ref"*) return 0 ;; *"could not read Username"*|*"Authentication failed"*|*"terminal prompts disabled"*|*"not found"*|*"error: 403"*|*"error: 401"*) return "$no" ;; esac
+  if [ "$rc" = 0 ] || [[ ${L[*]} == *"find remote ref"* ]]; then ! sync_hidden "$u" || return 1; return 0; fi
+  case "${L[*]}" in *"could not read Username"*|*"Authentication failed"*|*"terminal prompts disabled"*|*"not found"*|*"error: 403"*|*"error: 401"*) return "$no" ;; esac
   return 2
 }
 sync_folder() {  # sync_folder PATH [new] -> FOLDER, SHARE; REMOTE, THERE, URL when it is a git clone with a remote; false with PROBLEM set.
