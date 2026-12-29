@@ -56,7 +56,7 @@ stood first, and no body held a bare `<`. Whether each of these texts passes the
 
 ## Result, 2026-12-29
 
-**Every mark held.** Run by the release thread on the joined version, after its number was raised and before its texts were written (`E382-set/count.txt`). Nothing under `plugin/` changed after that.
+**Every mark held.** Run by the release thread on the joined version, after its number was raised and before its texts were written (`E382-set/count.txt`). After it the password patch of experiment 379 came into the same version. The probe ran once more on that (`count-again.txt`): every line the same, and the prompt hook 0.1 and 0.3 ms slower than in 0.2.142.
 
 | | 0.2.142 | With the repair |
 |---|---|---|

@@ -100,7 +100,7 @@ When a repo contradicts what you said, your agent shows you both and asks.
 
 [All known limits](docs/limits.md)
 
-343 controlled experiments, more than 16,900 turns; more than half changed nothing. [Every result](evals/README.md)
+344 controlled experiments, more than 16,900 turns; more than half changed nothing. [Every result](evals/README.md)
 
 ## Look around
 

@@ -4,6 +4,7 @@
 In ask mode only your own message counts as a yes, also where several Claudes write to each other.
 
 - In the threads of a claude.ai project a "yes" from another Claude no longer saves, changes or removes a note.
+- A password is refused also when two names stand in front of it, as in "1Password: Password for the db is ...".
 - Sync takes your private GitHub repo in a cloud container too, where it was refused as public.
 - `/self-improve:home` names the skills the plugin made.
 - A block of code or other text of your own in a notes file stays as it was when two notes folders are joined. Before, a line of it could get lost.
@@ -16,6 +17,12 @@ In ask mode only your own message counts as a yes, also where several Claudes wr
 - **The evidence.** Experiment 382, by script with made-up messages: 0 of 162 cases were written without the user, 112 before. Your own yes gives the same result as before in all 48 cases. The step on each message takes at most 0.2 ms longer.
 - **What stays.** On your own computer a message in a wrapper that the plugin doesn't know still counts as yours. And in a project your own yes to changing or removing a line you told is still refused when the session has a record on disk; the line stays as it was.
 
+### A password behind two names
+- **What was wrong.** "Password for the db is ..." with a password behind it was refused, but "1Password: Password for the db is ..." was saved. The check took the second name for the value of the first and went on behind it.
+- **Now** it looks once more from the second name. Nothing that was refused before gets through because of it.
+- **The evidence: this part missed one of its seven conditions and is in as an exception.** Experiment 379, by script on Linux, Mac and Windows: all 160 made-up passwords behind a first name were refused, where 0.2.142 lets 114 through, and none of 100 harmless lines was newly refused. But with the repair one of 68 check jobs failed, a Windows check on team notes in which git has to be stopped in time. It passed 20 of 20 times afterwards with the repair and 20 of 20 without it, and the cause was not found. The time limit held narrowly on a Mac, in one case on the second run that the plan allows. The owner allowed the release knowing this.
+- **What it costs.** A text of nothing but such lines takes about 15% longer to check, and one of about 200 KB can be refused as too long. A harmless line that names a password twice and ends in a word with digits can be refused.
+
 ### Sync in a cloud container
 - **What was wrong.** Sync refuses a public repo, and finds out by asking for it without a password. In a cloud container the network signs in to GitHub by itself, so a private repo gave an answer too and was refused.
 - **Now** the plugin then asks GitHub about this repo. Only GitHub's own answer that this very repo is private lets it through. Anything else, or no answer, and it is refused as before. The owner allowed this change to a safety check.
@@ -27,7 +34,6 @@ In ask mode only your own message counts as a yes, also where several Claudes wr
 
 ### Checks, and what was not tried
 - Script checks: 1679 with bash 3.2; 1688 with a newer bash. New ones cover each change but the words on the notes page, whose old checks now expect the new words.
-- **Not in it:** the repair for a password behind two names (experiment 379). It held its conditions but one, a check on Windows that failed once, so the owner decides.
 - **Not tested:** a session with a real model on this version; a real yes in a real project's thread; sync with a real private repo outside that container; a real Codex or Copilot chat; a user's own Windows computer.
 
 ## 0.2.142

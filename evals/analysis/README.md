@@ -1668,6 +1668,8 @@ Experiment 375 (`experiments/300-399/E375-the-saved-line-says-where-a-rule-holds
 
 Experiment 376 (`experiments/300-399/E376-a-stopped-write-keeps-the-old-file-or-the-new.md`): On Windows without Git Bash a save that is stopped while it writes leaves the old notes file or the new one; 0 files lost in 1,821 stops, 56 in 2,599 before; released in 0.2.141.
 
+Experiment 379 (`experiments/300-399/E379-a-first-name-in-front-of-a-password-hides-it.md`): A password behind two names is refused; 160 of 160, 46 before; one of 68 check jobs failed beside it, so it missed a condition; released in 0.2.143 by the owner's exception.
+
 Experiment 382 (`experiments/300-399/E382-only-the-users-own-message-is-a-yes.md`): In ask mode only the user's own message counts as a yes in the threads of a claude.ai project; 0 of 162 made-up cases written without the user, 112 before; released in 0.2.143.
 
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
