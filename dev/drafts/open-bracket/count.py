@@ -63,10 +63,10 @@ for k,(T,n,lim) in X.items():
     for i in range(15):
         t=tick(); call(A,['x'],1); z.append(tick()-t)
         for j in ((0,1,2),(2,1,0),(1,2,0))[i%3]: t=tick(); call((A,B,A)[j],T,n); q[j].append(tick()-t)
-    r,v,r2=[1000*(min(x)-min(z))/n for x in q]; base=max(r,r2); cond('6 time',v<=base+(lim or max(.1*base,5 if not WIN else 20)),f'{k}: r {r:.2f} ms, v {v:.2f}, r again {r2:.2f}')
+    r,v,r2=[1000*(min(x)-min(z))/n for x in q]; base=max(r,r2); cond('6 time',v<=base+(lim or max(.1*base,5 if not WIN else 10)),f'{k}: r {r:.2f} ms, v {v:.2f}, r again {r2:.2f}')
 if 'trial' in PLANT:      # a trial also asks whether a text 15% longer, asked of r alone, would have been found
     D=(ROOT/'docs/limits.md').read_text(encoding='utf-8'); n=2 if SH=='bash' else 8; q=[[],[]]
     for i in range(15):
         for j in ((0,1),(1,0))[i%2]: t=tick(); call(A,[D[:36000+5400*j]],n); q[j].append(tick()-t)
-    a,b=[1000*(min(x)-min(z))/n for x in q]; print(f'planted: {a:.2f} and {b:.2f} ms, {"found" if b>a+max(.1*a,5 if not WIN else 20) else "NOT FOUND"}')
+    a,b=[1000*(min(x)-min(z))/n for x in q]; print(f'planted: {a:.2f} and {b:.2f} ms, {"found" if b>a+max(.1*a,5 if not WIN else 10) else "NOT FOUND"}')
 print('ALL HOLD' if not bad else 'NOT ALL: '+', '.join(bad)); sys.exit(bool(bad))
