@@ -75,27 +75,23 @@ When a repo contradicts what you said, your agent shows you both and asks.
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/readme/board-dark.svg">
-    <img src="assets/readme/board-light.svg" width="880" alt="The same tasks, without a feature and with it. A fix it found is right first time, two days later: 13/36, then 35/36. A rule you pinned is followed when your request leaves it out: 4/16, then 16/16. A rule the repo has outgrown is noticed: 54/80, then 80/80.">
+    <img src="assets/readme/board-light.svg" width="880" alt="What you said once is there when it is needed: 178 of 288 with Claude Code's own memory, 277 of 288 with self-improve added. Of 96 each: Haiku 4 and 88, Sonnet 83 and 95, Opus 91 and 94. Simulated sessions.">
   </picture>
 </p>
 
-<sub>Experiments 171, 143 and 134, each on Haiku, Sonnet and Opus.</sub>
+<sub>Experiment 380. The gain is 34 points, give or take 5. Most is Haiku's; on Opus alone none is proven.</sub>
 
-**Doesn't Claude Code have a memory already?** Yes, one per repo. We compared them, with that memory imitated from its documentation:
+**Doesn't Claude Code have a memory already?** Yes, one per repo. The picture compares the two. Earlier, on Sonnet, both followed a rule in the same repo 48 of 48 times, and in the next repo 17 of 32 against the plugin's 29.
 
-| A rule you said once is followed | Its own memory | self-improve |
-|---|---|---|
-| in the same repo | 48 of 48 | 48 of 48 |
-| in your next repo | 17 of 32 | **29 of 32** |
-
-<sub>Experiments 224 and 309, on Sonnet. Say "in all our repos" and both manage 16 of 16. An instruction in your own `CLAUDE.md` to keep such rules did about as well as the plugin (346).</sub>
+<sub>Experiments 224 and 309. Say "in all our repos" and both manage 16 of 16. An instruction in your own `CLAUDE.md` to keep such rules did about as well (346).</sub>
 
 **Where it is weak**
 
-- All of this comes from scripted sessions, not real use.
-- In our latest test week, what was said once was there when needed 71 of 90 times. We wanted 83. Lost most often: a team rule said in passing, needed in another repo.
+- All this comes from scripted sessions, not real use.
+- Experiment 380 proved no gain in repeating a fix (92 of 144 against 78) or noticing an outdated fact (143 against 144), and took 1.9 times the tokens.
+- In an earlier test, what was said once was there when needed 71 of 90 times. We wanted 83. Lost most often: a team rule said in passing, needed in another repo.
 - It listens for English. In another language it can miss a rule.
-- With many topics, it can miss a note that shares no word with your request. Pinning the topic helps.
+- With many topics, it can miss a note that shares no word with your request. Pinning helps.
 - [Copilot on Windows](docs/copilot-windows.md) and Codex can use your notes, not yet tried with a real model.
 
 [All known limits](docs/limits.md)
