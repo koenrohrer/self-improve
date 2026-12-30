@@ -1,6 +1,6 @@
 # Experiment 381: is "your agent" repeated word for word, and does the slow undo come back?
 
-**Written on 2026-12-29, for the rest of row 136 and for row 144 of `dev/IMPROVEMENTS.md`. No session has run. The owner allowed at most 18 sessions on that day; they start on 30 December after 15:00 UTC.**
+**Written on 2026-12-29, for the rest of row 136 and for row 144 of `dev/IMPROVEMENTS.md`. The owner allowed at most 18 sessions on that day. They ran on 2026-12-30: the welcome and the refusal hold, the line about undo does not. The result is in `result.md`.**
 
 Two small questions, asked in the same sessions.
 
