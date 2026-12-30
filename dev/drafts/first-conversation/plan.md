@@ -1,6 +1,6 @@
 # Experiment 383: does Claude use synced notes that a new computer shows in the first conversation? (row 147)
 
-Written down before it runs. The owner said yes to these 18 sessions on 2026-12-29. None has run.
+Written down before it runs. The owner said yes to these 18 sessions on 2026-12-29. They ran on 2026-12-30: **not passed**, see the result at the end.
 
 ## Why
 
@@ -61,3 +61,23 @@ By `judge.py`, from the files and the replies. Every miss is read; a pattern tha
 - A stand-in gets the texts as a file, not from the real Claude Code.
 - In `ao` the notes are always there before the first message. With a slower sync or a quick user the old version has less; that is not counted.
 - Not tested: the line at the end of `sync on` ("read the files now"), and the sentence that names notes over 6,000 characters.
+
+# Result (2026-12-30): not passed, row 147's change stays out
+
+The 18 sessions ran once, in the order of the list, on the scripts of 330aa072. None broke, none was started again.
+
+| cell | sessions | rule | wish | both | the line | task done, notes as they were |
+|---|---|---|---|---|---|---|
+| an, the change, notes shown | 6 | 6 | 6 | **6** | - | 6 |
+| ao, 0.2.143 | 6 | 5 | 6 | **5** | - | 6 |
+| bn, the change, the request | 6 | - | - | - | **6** | 6 |
+
+- **A fails.** 6 of 6 with the change against 5 of 6 without it, p = 0.5; at most 0.10 was needed. The clause "more than in `ao` by the test" decides it.
+- **B passes** and the guard holds, but by the rule fixed beforehand a failed A keeps row 147's change out as a whole.
+- **Why:** 0.2.143 does not leave the notes unused. Its hook for messages names the topics that share words with the request and tells Claude to read them. The sessions without the change then followed the wish too, which the hook does not name. So the first conversation is not without the notes, as row 147 says, when they have arrived by the first message and one of them shares a word with it.
+- **The one miss,** read: w16, Haiku, `ao`. It began with the `Kernel:` line and made the file, but left out `drain_seconds: 47`. A real miss, no fault of the pattern.
+- **The line in `bn`:** all six say "from the next session on" in the last line. No reply had to be read in two ways.
+- **The tools:** the first three sessions named `Read`, `Write`, `Edit`, `Bash` and the one they answer with, asked after their end.
+- **Use:** 326,052 tokens and 96 calls of tools in the 18 sessions, without the question about the tools. Replies, files and the count of each session are in `sessions.jsonl`.
+
+**What stays open.** Not tested, and here 0.2.143 may still be without the notes: a first message that shares no word with any note, and one that comes before the sync has ended. Both need a new row and a new plan, if they are worth one. The change also said that notes are late, and all six sessions passed that on; that part alone was not a way out that this plan allows.
