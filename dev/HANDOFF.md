@@ -26,10 +26,11 @@ For a new session (person or model) that picks up the work. Read this, then `dev
 
 - **Released:** 0.2.144 on `main`; users get it with `claude plugin update self-improve@koenrohrer`. What each version
   changed stands in `CHANGELOG.md`, and the experiments behind it in `dev/ROADMAP.md` and `evals/analysis/README.md`.
-- **Last experiment:** 384. Planned and waiting: 282, 283, 284. Numbers without a plan yet: 285, 308, 318, 320, 321, 322, 324, 325, 333, 334, 335, 336, 337, 338, 339, 342, 343, 346, 347, 348, 351, 352, 353, 357, 359, 364, 365, 368, 369, 371, 374, 377, 378, 381, 383, 384. The next free number is 385.
+- **Last experiment:** 385. Planned and waiting: 282, 283, 284. Numbers without a plan yet: 285, 308, 318, 320, 321, 322, 324, 325, 333, 334, 335, 336, 337, 338, 339, 342, 343, 346, 347, 348, 351, 352, 353, 357, 359, 364, 365, 368, 369, 371, 374, 377, 378, 381, 383, 384, 385. The next free number is 386.
   "Without a plan" means: not in `evals/analysis/experiments/`. A plan that did not pass, was dropped or has not run lies in `dev/drafts/`:
   - *Counted twice, the README picture waits for the owner:* 380, larger numbers for the README's three examples (row 152, `readme-numbers/`). "Said once" stands, 277 against 178 of 288,
     most of the gain on Haiku; the other two rows don't. It was also the test week, over its bar. New from reading the misses: rows 162 (a rule was overwritten by the model's own choice, a known limit) and 163.
+  - *Planned, waits for the owner's yes to 20 sessions:* 385, a reminder to save the fix when a command had hidden its failure (row 155, `hidden-failure/`).
   - *Not passed, waits for the owner:* 384, an open bracket no longer hides a secret behind it (row 159, `open-bracket/`). Conditions 1 to 7 held; one of 68 check jobs failed beside it. It goes into no version without the owner's yes.
   - *Waiting, with a plan in `evals/analysis/experiments/200-299/`:* 282, 12 sessions that make a skill outside of a project; 283, 24 that
     say "undo that"; 284, 18 that find old passwords in the notes.
