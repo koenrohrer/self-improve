@@ -519,7 +519,7 @@ fi
 load() { local p; for p in "$@"; do [ -f "$LIB/$p.sh" ] && . "$LIB/$p.sh" || return 1; done; }      # looked for first: in posix mode bash ends at once when it is not there
 sync_kick() {  # sync_kick [start]: notes in step with the user's other computers, when that is switched on: in the background, nobody waits for it. After a save only when something changed
   load_settings; setting sync_folder off; [ "$V" != off ] || return 0
-  if [ "${1:-}" = start ]; then [[ $INPUT != *'"agent_id"'* ]] && load sync && { sync_first && return 0; sync_say; }
+  if [ "${1:-}" = start ]; then [[ $INPUT != *'"agent_id"'* ]] && load sync && sync_say
   else newer "$RULES" "$SI/sync/state.txt" || newer "$COLD" "$SI/sync/state.txt" || return 0; fi
   ( trap '' HUP; bash "$SRC" sync auto < /dev/null > /dev/null 2>&1 & )
 }
