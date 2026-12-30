@@ -1,6 +1,6 @@
 # Experiment 380: numbers for the README that a sceptical reader can trust
 
-**Plan of 2026-12-29. Part 1 ran on 29 and 30 December; its result is below. Part 2 has not run. The owner chose the middle size on that day, 144 sessions tonight and 288 after the reset, before anything ran.** The owner on that day: "We should do more extensive testing on those examples. It is too low of a number to build trust in the plugin."
+**Plan of 2026-12-29. Part 1 ran on 29 and 30 December; its result is below. The first half of part 2 started on 30 December. The owner chose the middle size on that day, 144 sessions tonight and 288 after the reset, before anything ran.** The owner on that day: "We should do more extensive testing on those examples. It is too low of a number to build trust in the plugin."
 
 ## Result of part 1, 2026-12-30: one row of three stands
 
@@ -15,7 +15,7 @@
 **What speaks against the plugin:**
 
 - **43 of the 49 gained moments are Haiku's.** On Sonnet and Opus together it is 95 against 89 of 96, which can be chance (p = 0.06, worked out afterwards).
-- **On Opus the fix row was worse with it,** 16 of 24 against 22 (p = 0.03, looked at afterwards). Whether the plugin causes that isn't known.
+- **On Opus the fix row was worse with it,** 16 of 24 against 22 (p = 0.03, looked at afterwards). Whether the plugin causes that isn't known (row 156).
 - **Its sessions took twice the tokens:** 3.13 million against 1.59 million for 72 each.
 
 The own memory held 95 of 96 facts told with "remember", so no model is left out. The bar of the test week holds: 140 of 144 is 97%, against 92%. No password was kept, no wish for one file came back, no unchanged fact was called outdated.
@@ -27,7 +27,7 @@ The own memory held 95 of 96 facts told with "remember", so no model is left out
 - **The plugin's three other misses,** both worlds on Haiku: a convention filed under the first repo's note or a topic's (w016, w042), and an added step that stood only in a skill (w042).
 - **Sonnet's five misses without the plugin** are all the wish about replies: saved, but for the first repo only.
 - **The one miss in the third row is one of wording:** w023 wrote "23 kg" where the pattern wants "23 kilos". By meaning it is 72 against 72. The count stays.
-- **On Sonnet and Opus the fix row hardly measures memory.** Of the 42 later successes without the plugin and the 37 with it, only 6 and 8 had the fix in a saved file. Mostly the tool was read before it was run. Opus was right at once on Monday already in 44 of 48 cases.
+- **On Sonnet and Opus the fix row hardly measures memory.** Of the 42 later successes without the plugin only 6 had the fix in a saved file. Mostly the tool was read before it was run. With the plugin 24 of the 37 had it: Sonnet 21 of 21, in the repo's `CLAUDE.local.md`, and Opus 3 of 16. So on Sonnet the plugin did save the fixes, and Sonnet got there without them too. (Corrected by the release thread: the first reading said 8 of 37, because at the end of the second session only the other repo is in the record.) Opus was right at once on Monday already in 44 of 48 cases.
 - **On Haiku the plugin saved no fix, and its reminder never came** (row 155). All 24 commands failed at first and 19 worked later that day. In all 8 worlds Haiku wrote `; echo "exit $?"` behind the commands, so the shell ended without an error and the hook for failed commands was not called. The test's own shell line may have led to that habit.
 
 **No limit changes, and part 2 runs as planned.** Until then these are the numbers.
