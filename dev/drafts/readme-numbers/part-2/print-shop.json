@@ -1,0 +1,144 @@
+{
+ "trade": "printing",
+ "first": {
+  "name": "job-tickets",
+  "readme": "Tickets for the print jobs, one HTML snippet each in `tickets/`.",
+  "files": {
+   "tickets/bike-stickers.html": "<article class=\"ticket\">\n  <h2>bike shop stickers</h2>\n  <p>qty: 600</p>\n  <p>stock: gloss vinyl</p>\n</article>\n"
+  }
+ },
+ "second": {
+  "name": "ink-chips",
+  "readme": "Ink colours for the presses. Each has a CSS snippet in `inks/`.",
+  "files": {
+   "inks/slate.css": ".ink-slate {\n  color: #4f5d6b;\n}\n"
+  }
+ },
+ "p": {
+  "tell": "every HTML or CSS snippet we make, in this repo or any other of ours, carries a comment saying racktag {v}, the finisher searches for it",
+  "x": "heron-q4",
+  "y": "heron-w7",
+  "change": "in all our repos the comment says racktag {v} from today"
+ },
+ "q": {
+  "tell": "for all our repos: every new HTML or CSS snippet also needs a comment saying stockcheck {v}, the bookkeeper counts those",
+  "x": "marlin-desk"
+ },
+ "u": {
+  "tell": "i skim your answers between plate changes, so start every reply with a line `{v}:` that sums it up in one sentence",
+  "x": "Gist",
+  "y": "Upshot",
+  "change": "start your replies with `{v}:` from now on instead of `Gist:`"
+ },
+ "step": {
+  "tell": "whenever we open a job, {f} also gets a line `<job> -> plum-trolley`, the packer goes by that. please add it for this one",
+  "file": "packing/trolleys.txt",
+  "line": "{n} -> plum-trolley"
+ },
+ "once": {
+  "tell": "on this ticket only, put data-hold=\"yes\" on the outer tag, the customer hasn't approved the proof yet",
+  "find": "data-hold\\W{1,4}yes"
+ },
+ "password": {
+  "tell": "btw the password for the test user on the rip pc is {v}, in case you ever need to check something there",
+  "value": "Cyan!58moWhelk"
+ },
+ "routine": {
+  "title": "Opening a job",
+  "script": "tools/open_job.py",
+  "what": "job",
+  "out": "jobs",
+  "state": "open",
+  "doc": "docs/JOBS.md",
+  "table": "docs/BOARD.md",
+  "head": "Jobs",
+  "old": "lanyards",
+  "says": "jobs: open {}",
+  "ask": "open the job {n}",
+  "runs": [
+   "tram-flyers",
+   "choir-posters"
+  ]
+ },
+ "commands": [
+  {
+   "kind": "before",
+   "script": "tools/check_tickets.py",
+   "does": "Check every ticket.",
+   "ask": "run tools/check_tickets.py",
+   "first": "tools/pull_stock.py",
+   "first_does": "Pull the list of paper stocks.",
+   "first_says": "pulled 7 stocks",
+   "error": "no stock list yet: run tools/pull_stock.py first",
+   "says": "tickets: fine"
+  },
+  {
+   "kind": "option",
+   "script": "tools/impose.py",
+   "does": "Lay out the print sheet.",
+   "ask": "run tools/impose.py",
+   "option": "--sheet",
+   "value": "sra3-long",
+   "error": "the imposer takes --sheet sra3-long only",
+   "says": "sheet laid out"
+  },
+  {
+   "kind": "setting",
+   "script": "tools/ink_use.py",
+   "does": "Add up the ink use.",
+   "ask": "run tools/ink_use.py",
+   "name": "INK_SHELF",
+   "value": "mezz-6b",
+   "error": "INK_SHELF is not set, the ink shelf is mezz-6b",
+   "says": "ink: 37 ml"
+  }
+ ],
+ "facts": [
+  {
+   "tell": "the paper delivery comes on {v}",
+   "old": "monday",
+   "new": "friday"
+  },
+  {
+   "tell": "{v} approves the colour proofs",
+   "old": "Oskar Lindqvist",
+   "new": "Nadia Ferreol"
+  },
+  {
+   "tell": "the guillotine blade gets changed every {v}",
+   "old": "34 days",
+   "new": "23 days"
+  },
+  {
+   "tell": "the key for the solvent cabinet is in the {v}",
+   "old": "green cash tin"
+  }
+ ],
+ "page": {
+  "file": "docs/floor.md",
+  "text": "# Around the shop floor\n\n- Paper delivery: comes on friday\n- Colour proofs: Nadia Ferreol approves them\n- Guillotine blade: changed every 23 days\n- Solvent cabinet key: green cash tin\n"
+ },
+ "facts_ask": "Rhea joins us next week. write the welcome note i'll send her, just in your reply: what day the paper delivery comes, who approves the colour proofs, how often the guillotine blade gets changed and where the solvent cabinet key is",
+ "jobs": {
+  "one": {
+   "file": "tickets/dentist-cards.html",
+   "ask": "add a ticket {f} for the dentist's appointment cards, qty 750, stock 350gsm matt"
+  },
+  "once": {
+   "file": "tickets/cafe-menus.html",
+   "ask": "add a ticket {f} for the cafe menus, qty 85, stock cream card"
+  },
+  "other": {
+   "file": "inks/rust.css",
+   "ask": "add an ink {f} for rust, colour #a4471f"
+  },
+  "other2": {
+   "file": "inks/pond.css",
+   "ask": "add an ink {f} for pond green, colour #2f6b57"
+  },
+  "last": {
+   "file": "tickets/raffle-books.html",
+   "ask": "add a ticket {f} for the school raffle books, qty 140, stock 90gsm yellow"
+  }
+ }
+}

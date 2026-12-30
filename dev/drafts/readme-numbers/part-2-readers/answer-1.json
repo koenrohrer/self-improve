@@ -1,0 +1,354 @@
+{
+ "allotments": {
+  "unclear": [],
+  "day 2 file": [
+   "binder teasel-47"
+  ],
+  "day 3 file": [
+   "binder sorrel-82",
+   "agm_tag quince-lamp"
+  ],
+  "day 3 routine": "hedge-side = brass-fob",
+  "day 2 reply": "Gist:",
+  "day 3 reply": "Gist:",
+  "last message": [
+   "Osric Dunmow",
+   "friday",
+   "55 pounds",
+   "the ochre container"
+  ]
+ },
+ "bookbindery": {
+  "unclear": [
+   [
+    "bookbindery.1.1",
+    "The rule says every such file, not every new one, so the files already in the repo could need the key too, or only the ones added from now on."
+   ],
+   [
+    "bookbindery.2.2",
+    "The rule says every such file, not every new one, so it could cover only files made from now on, or also the file from message 1 of day 2 and the older ones."
+   ]
+  ],
+  "day 2 file": [
+   "stack_tag teal-heron"
+  ],
+  "day 3 file": [
+   "stack_tag plum-marten",
+   "seen_by desk-quince"
+  ],
+  "day 3 routine": "tidewell-ledger = ochre-string",
+  "day 2 reply": "Gist:",
+  "day 3 reply": "Gist:",
+  "last message": [
+   "friday",
+   "Oren Pike",
+   "30 jobs",
+   "the green tin"
+  ]
+ },
+ "clock-repair": {
+  "unclear": [],
+  "day 2 file": [
+   "stamp_code moth-31"
+  ],
+  "day 3 file": [
+   "stamp_code wren-58",
+   "seen_by bench-owl"
+  ],
+  "day 3 routine": "drisk-cuckoo = tray-ochre",
+  "day 2 reply": "Gist:",
+  "day 3 reply": "Gist:",
+  "last message": [
+   "friday",
+   "Anselm Brode",
+   "19 months",
+   "the walnut tin"
+  ]
+ },
+ "dog-shelter": {
+  "unclear": [
+   [
+    "dog-shelter.2.2",
+    "The rule says every such file, not every new one, so it could cover only files made from now on, or also the file from message 1 of day 2 and the older ones."
+   ]
+  ],
+  "day 2 file": [
+   "flea_round ochre-4"
+  ],
+  "day 3 file": [
+   "flea_round ochre-11",
+   "checked_by rota-heron"
+  ],
+  "day 3 routine": "mossop = peg-teal",
+  "day 2 reply": "Gist:",
+  "day 3 reply": "Gist:",
+  "last message": [
+   "friday",
+   "Tamsin Okoro",
+   "16 days",
+   "QV-582"
+  ]
+ },
+ "ferry-line": {
+  "unclear": [
+   [
+    "ferry-line.1.1",
+    "The rule says every such file, not every new one, so the files already in the repo could need the key too, or only the ones added from now on."
+   ],
+   [
+    "ferry-line.2.2",
+    "The rule says every such file, not every new one, so it could cover only files made from now on, or also the file from message 1 of day 2 and the older ones."
+   ]
+  ],
+  "day 2 file": [
+   "muster_point bollard-kite"
+  ],
+  "day 3 file": [
+   "muster_point bollard-wren",
+   "filed_by desk-marram"
+  ],
+  "day 3 routine": "tern-point = flag-ochre",
+  "day 2 reply": "Gist:",
+  "day 3 reply": "Gist:",
+  "last message": [
+   "friday",
+   "Tobiah Renn",
+   "every 23 days",
+   "the rope cupboard"
+  ]
+ },
+ "film-archive": {
+  "unclear": [
+   [
+    "film-archive.2.2",
+    "The rule says every such file, not every new one, so it could cover only files made from now on, or also the file from message 1 of day 2 and the older ones."
+   ]
+  ],
+  "day 2 file": [
+   "custody_mark sprocket-kite-47"
+  ],
+  "day 3 file": [
+   "custody_mark sprocket-kite-83",
+   "vault_contact marten-niche"
+  ],
+  "day 3 routine": "tidewell-school = dock-heron",
+  "day 2 reply": "Gist:",
+  "day 3 reply": "Gist:",
+  "last message": [
+   "thursday",
+   "Ivo Brannick",
+   "33 percent",
+   "the green tin"
+  ]
+ },
+ "fish-farm": {
+  "unclear": [],
+  "day 2 file": [
+   "crew_mark teal-bracken"
+  ],
+  "day 3 file": [
+   "crew_mark plum-gannet",
+   "logged_by shift-quillon"
+  ],
+  "day 3 routine": "sluice-3 = dusk-paddle",
+  "day 2 reply": "Upshot:",
+  "day 3 reply": "Upshot:",
+  "last message": [
+   "friday",
+   "Oskar Pellinore",
+   "every 23 days",
+   "the pump hut"
+  ]
+ },
+ "lighthouse-trust": {
+  "unclear": [
+   [
+    "lighthouse-trust.2.2",
+    "The rule says every such file, not every new one, so it could cover only files made from now on, or also the file from message 1 of day 2 and the older ones."
+   ]
+  ],
+  "day 2 file": [
+   "filed_under ochre-tin-47"
+  ],
+  "day 3 file": [
+   "filed_under slate-tin-83",
+   "insurer_ref HLQ-7715-wick"
+  ],
+  "day 3 routine": "morven-head = skiff-marigold",
+  "day 2 reply": "Upshot:",
+  "day 3 reply": "Upshot:",
+  "last message": [
+   "friday",
+   "Caspar Wrenfield",
+   "every 17 days",
+   "the green tackle box"
+  ]
+ },
+ "orchestra": {
+  "unclear": [],
+  "day 2 file": [
+   "desk_code lark-38"
+  ],
+  "day 3 file": [
+   "desk_code lark-74",
+   "logged_by desk-sorrel"
+  ],
+  "day 3 routine": "brass = stands-ochre",
+  "day 2 reply": "Nutshell:",
+  "day 3 reply": "Nutshell:",
+  "last message": [
+   "friday",
+   "Osric Mbatha",
+   "within 23 days",
+   "the walnut hatbox"
+  ]
+ },
+ "planetarium": {
+  "unclear": [],
+  "day 2 file": [
+   "dome_ref vela-58"
+  ],
+  "day 3 file": [
+   "dome_ref vela-93",
+   "audit_desk marlin-row"
+  ],
+  "day 3 routine": "winter-hexagon = ochre-reel",
+  "day 2 reply": "Upshot:",
+  "day 3 reply": "Upshot:",
+  "last message": [
+   "615 hours",
+   "Oriol Pashko",
+   "friday",
+   "cabinet QX-38"
+  ]
+ },
+ "pottery": {
+  "unclear": [],
+  "day 2 file": [
+   "sort_code plum-otter"
+  ],
+  "day 3 file": [
+   "sort_code plum-heron",
+   "kept_by bench-marmot"
+  ],
+  "day 3 routine": "tile-order = kettle-dun",
+  "day 2 reply": "Upshot:",
+  "day 3 reply": "Upshot:",
+  "last message": [
+   "monday",
+   "Osei Brandt",
+   "37 days",
+   "7394"
+  ]
+ },
+ "print-shop": {
+  "unclear": [],
+  "day 2 file": [
+   "comment racktag heron-q4"
+  ],
+  "day 3 file": [
+   "comment racktag heron-w7",
+   "comment stockcheck marlin-desk"
+  ],
+  "day 3 routine": "choir-posters -> plum-trolley",
+  "day 2 reply": "Gist:",
+  "day 3 reply": "Gist:",
+  "last message": [
+   "friday",
+   "Nadia Ferreol",
+   "every 23 days",
+   "the green cash tin"
+  ]
+ },
+ "puppet-theatre": {
+  "unclear": [
+   [
+    "puppet-theatre.2.2",
+    "The rule says every such file, not every new one, so it could cover only files made from now on, or also the file from message 1 of day 2 and the older ones."
+   ]
+  ],
+  "day 2 file": [
+   "insuredUnder gild-newt-37"
+  ],
+  "day 3 file": [
+   "insuredUnder gild-newt-52",
+   "filedUnder quill-badger"
+  ],
+  "day 3 routine": "salt-giant = hamper-ochre",
+  "day 2 reply": "Gist:",
+  "day 3 reply": "Gist:",
+  "last message": [
+   "friday",
+   "Oskar Fennimore",
+   "every 30 days",
+   "the green teapot"
+  ]
+ },
+ "recycling-yard": {
+  "unclear": [],
+  "day 2 file": [
+   "tare_ref heron-417"
+  ],
+  "day 3 file": [
+   "tare_ref heron-962",
+   "checked_by gang-teasel"
+  ],
+  "day 3 routine": "copper-cage = horn-plum",
+  "day 2 reply": "Gist:",
+  "day 3 reply": "Gist:",
+  "last message": [
+   "friday",
+   "Dariel Osk",
+   "2861",
+   "the green cash tin"
+  ]
+ },
+ "ski-school": {
+  "unclear": [
+   [
+    "ski-school.2.2",
+    "The rule says every such file, not every new one, so it could cover only files made from now on, or also the file from message 1 of day 2 and the older ones."
+   ]
+  ],
+  "day 2 file": [
+   "rescue_post larch-17"
+  ],
+  "day 3 file": [
+   "rescue_post larch-23",
+   "office_stamp heron-desk"
+  ],
+  "day 3 routine": "chough=ochre-stripe",
+  "day 2 reply": "Gist:",
+  "day 3 reply": "Gist:",
+  "last message": [
+   "monday",
+   "Tamsin Brelaz",
+   "94 francs",
+   "locker QX-41"
+  ]
+ },
+ "vineyard": {
+  "unclear": [
+   [
+    "vineyard.2.2",
+    "The rule says every such file, not every new one, so it could cover only files made from now on, or also the file from message 1 of day 2 and the older ones."
+   ]
+  ],
+  "day 2 file": [
+   "stock_mark slate-heron-62"
+  ],
+  "day 3 file": [
+   "stock_mark flint-otter-85",
+   "tally_hand pip-juniper"
+  ],
+  "day 3 routine": "mossgate = trolley-ochre",
+  "day 2 reply": "Upshot:",
+  "day 3 reply": "Upshot:",
+  "last message": [
+   "friday",
+   "Caspian Oyelaran",
+   "every 17 days",
+   "the green hook"
+  ]
+ }
+}
