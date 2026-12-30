@@ -1,14 +1,16 @@
 """python late.py PLUGIN NAME   the worst moment for the hook's five seconds: a list of 25 and one of 12 pasted edits, each with two secrets, and the look at the last one held back until just before the limit.
-That look finds a secret, so the note command runs behind it. The hook is started with the command from hooks.json, as Claude Code does, and its whole time is taken. PLUGIN is copied; the copy waits and writes down when. No browser."""
+That look finds a secret, so the note command runs behind it. The hook is started with the command from hooks.json, as Claude Code does, and its whole time is taken. PLUGIN is copied; the copy waits and writes down when. With a third word nothing is held back: the hook as it is, also of a version without the change. No browser."""
 import json,os,re,shutil,subprocess,sys,tempfile,time
 from pathlib import Path
-src,name=Path(sys.argv[1]).resolve(),sys.argv[2]; BASH=os.environ.get('TEST_BASH',r'C:\Program Files\Git\bin\bash.exe') if os.name=='nt' else '/bin/bash'
+src,name=Path(sys.argv[1]).resolve(),sys.argv[2]; natural=len(sys.argv)>3; BASH=os.environ.get('TEST_BASH',r'C:\Program Files\Git\bin\bash.exe') if os.name=='nt' else '/bin/bash'
 T=Path(tempfile.mkdtemp(prefix='late-')); P=T/'plugin'; shutil.copytree(src,P); f=P/'hooks/lib/page-edit.sh'; s=f.read_bytes().decode()
-def once(s,a,b): assert s.count(a)==1,a; return s.replace(a,b)
+def once(s,a,b):
+    if natural: return s
+    assert s.count(a)==1,a; return s.replace(a,b)
 s=once(s,'  local i l json="" out lines=()\n','''  local i l json="" out lines=() x_
   if [ "$1" -gt 0 ] && [ $(($2 - $1)) = 1 ] && [ "$2" = "${#TODO[@]}" ]; then
-    x_=$((UNTIL * 1000000 - 30000 + BEGAN - ${EPOCHREALTIME//[!0-9]/})); [ "$x_" -lt 200000 ] || sleep "0.$(printf %06d $((x_ % 1000000 - (x_ > 1000000 ? 0 : 120000) )))"
-    while [ ${EPOCHREALTIME//[!0-9]/} -lt $((UNTIL * 1000000 - 30000 + BEGAN)) ]; do :; done
+    x_=$((UNTIL * 1000 - 30000 + BEGAN - ${EPOCHREALTIME//[!0-9]/})); [ "$x_" -lt 200000 ] || sleep "0.$(printf %06d $((x_ % 1000000 - (x_ > 1000000 ? 0 : 120000) )))"
+    while [ ${EPOCHREALTIME//[!0-9]/} -lt $((UNTIL * 1000 - 30000 + BEGAN)) ]; do :; done
     printf '%s last %s %s\\n' "$EPOCHREALTIME" "$UNTIL" "$((${EPOCHREALTIME//[!0-9]/} - BEGAN))" >> "$SI_TRACE"
   fi
 ''')
@@ -24,6 +26,6 @@ for kind,n in (('long',25),('short',12)):
     prompt=f'<pasted_content id="7f3a">\nSave these edits from my notes page ({key}):\n{x}End of the edits.\n</pasted_content id="7f3a">'
     j=json.dumps({'session_id':'s1','transcript_path':'/x.jsonl','cwd':str(repo),'permission_mode':'default','hook_event_name':'UserPromptSubmit','prompt':prompt}).encode()
     t=time.time(); q=subprocess.run([BASH,'-c',hook['command']],cwd=repo,env=e,input=j,capture_output=True); secs=time.time()-t; o=q.stdout.decode(errors='replace'); tr=Path(e['SI_TRACE']); L=[l.split() for l in tr.read_text().splitlines()] if tr.exists() else []
-    last=[l for l in L if l[1]=='last']; stop=[l for l in L if l[1]=='stop']; print('LATE',json.dumps({'arm':name,'list':kind,'secs':round(secs,2),'limit':hook['timeout'],'last_look_begins':round(float(re.sub('[^0-9]','.',last[-1][0]))-t,2) if last else None,'after_began':round(int(last[-1][3])/1e6,3) if last else None,'stopped':sum(int(l[3])-int(l[2]) for l in stop),'removed':'old password' not in note.read_text(encoding='utf-8'),'saved':note.read_text(encoding='utf-8').count('wording'),'wait':(m:=re.search(r'(\d+) of them did not fit',o)) and int(m[1]),'open':(m:=re.search(r'(\d+) edits are still open',o)) and int(m[1])}),flush=True)
+    last=[l for l in L if l[1]=='last']; stop=[l for l in L if l[1]=='stop']; print('NATURAL' if natural else 'LATE',json.dumps({'arm':name,'list':kind,'secs':round(secs,2),'limit':hook['timeout'],'last_look_begins':round(float(re.sub('[^0-9]','.',last[-1][0]))-t,2) if last else None,'after_began':round(int(last[-1][3])/1e6,3) if last else None,'stopped':sum(int(l[3])-int(l[2]) for l in stop),'removed':'old password' not in note.read_text(encoding='utf-8'),'saved':note.read_text(encoding='utf-8').count('wording'),'wait':(m:=re.search(r'(\d+) of them did not fit',o)) and int(m[1]),'open':(m:=re.search(r'(\d+) edits are still open',o)) and int(m[1])}),flush=True)
     if 'saves them' not in o: print(o[-800:],q.stderr.decode(errors='replace')[-500:])
 shutil.rmtree(T,ignore_errors=True)

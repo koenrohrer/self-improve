@@ -16,4 +16,5 @@ jobs:
           for k in b d; do (cd "$RUNNER_TEMP/$k" && git apply --include='plugin/*' "$P/exact-clock/variant.patch"); done
           for k in c d; do (cd "$RUNNER_TEMP/$k" && git apply --include='plugin/*' "$P/open-bracket/variant.patch"); done
           for k in a b c d; do echo "$k late $(grep -c 'edits_late "$UNTIL"' "$RUNNER_TEMP/$k/plugin/hooks/lib/page-edit.sh") guard $(git hash-object "$RUNNER_TEMP/$k/plugin/hooks/secret-guard.sh")"; done
-          for r in 1 2; do python3 dev/drafts/exact-clock/late.py "$RUNNER_TEMP/b/plugin" main+386; python3 dev/drafts/exact-clock/late.py "$RUNNER_TEMP/d/plugin" 384+386; done
+          L=dev/drafts/exact-clock/late.py; T="$RUNNER_TEMP"
+          for r in 1 2; do python3 $L "$T/b/plugin" main+386; python3 $L "$T/a/plugin" main natural; python3 $L "$T/b/plugin" main+386 natural; python3 $L "$T/d/plugin" 384+386; done
