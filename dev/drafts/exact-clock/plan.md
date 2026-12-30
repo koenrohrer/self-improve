@@ -12,10 +12,10 @@
 
 | | Runs | Over 5 seconds | The others |
 | --- | --- | --- | --- |
-| trial 1 (run 52857359062): both lists 3.0 seconds | 80 | 0 | slowest 4.26 |
+| trial 1 (run 52857359062): both lists 3.0 seconds | 80, 10 of them cut before the last look | 0 | slowest 4.26 |
 | trial 2 (run 52858035894): short list 3.5 seconds | 80 | **1, at 7.22** | slowest 4.17 |
 
-- The 7.22 seconds came with a long list, limit 3.0, as the very first run on a fresh machine: the last look began in time, at 3.01, and what follows took 4.2 seconds instead of about 0.7. No change of the clock was at work there. A person's computer has such a first run too.
+- The 7.22 seconds came with a long list, limit 3.0, as the very first run on a fresh machine: the last look began in time, at 3.01, and what follows took 4.2 seconds instead of about 0.7. The clock had nothing to do with that. Why it took so long was not looked into; it was the first run on that machine, and a person's computer has such first runs too.
 - The released version can meet the same, because it may also begin a look just before 3 seconds. The exact clock lets it do so more often. In exchange it spares the user one more paste now and then. An unreported save is the greater harm.
 - With 3.0 seconds a short list was cut in 10 of 40 runs: the edits themselves take the first 2 seconds. With 3.5 in 0 of 40.
 - With nothing held back, 20 runs each: a long list was cut in 0 with the released version and in 0 with the change; a short one in 1 and in 0. All ended within 3.8 seconds.
@@ -23,10 +23,10 @@
 
 **Not run:** the 80 counted runs of `sifted`, and every script check with the last form. With the first form 67 of 68 jobs passed (run 52854394303), all but the changelog's count.
 
-**If someone takes it up again:** the time after the last look has to shrink, not the clock. The note command behind a look that finds a secret is the long part.
+**If someone takes it up again:** the time after the last look has to shrink, not the clock. What takes that time was not measured part by part.
 
 ## Texts for the shared records
 
-**Row 161**, last column: known limit. The exact clock was tried and left out (experiment 386, `dev/drafts/exact-clock/plan.md`): it reaches the last edit, but in 1 of 160 runs at the worst moment the hook took over 5 seconds, and then the user would not be told what was saved.
+**Row 161**, last column: known limit. The exact clock was tried and left out (experiment 386, `dev/drafts/exact-clock/plan.md`): it reaches the last edit, but in 1 of 150 runs at the worst moment the hook took over 5 seconds, and then the user would not be told what was saved.
 
 **`docs/limits.md`**, at the entry on editing on the notes page: On Windows, one or a few edits of a pasted list can stay open, mostly when one of them holds something that looks like a secret. The reply says how many; press Copy on the page and paste again. Nothing is lost.
