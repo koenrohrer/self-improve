@@ -1,31 +1,32 @@
-# Row 161: the last of a long list of pasted edits is done, also on a slow Windows computer
+# Experiment 386 (row 161): the exact clock for pasted edits. Dropped before its count
 
-Not run yet. No model. It stays apart from experiment 384, which stays not passed; the runs with its patch only show that this repair holds there too.
+**What came out.** The repair works for its fault, but the hook can't be kept under Claude Code's 5 seconds in every case. So the old clock stays, and row 161 becomes a known limit. Nothing was counted, and nothing under `plugin/` changed. That rule was set by the review before the trial that shows it.
 
-**The fault.** The prompt hook looks at pasted edits for 3 seconds, by bash's `SECONDS`. That clock counts whole seconds of the day, so it says 3 anywhere from 2 to 3 seconds after the start. On GitHub's Windows machines the last look for 25 edits begins about 2 seconds after the start.
+**The fault.** The prompt hook looks at pasted edits for 3 seconds, or 4 for a list of up to 12, by bash's `SECONDS`. That clock counts whole seconds of the day, so it says 3 anywhere from 2 to 3 seconds after the start. On GitHub's Windows machines the last look for 25 edits begins about 2 seconds after the start, and now and then it is cut. The edit then stays open on the page, and the user is told to press Copy and paste again. Nothing is lost.
 
-**The 3 seconds stay.** Claude Code ends the prompt hook after 5 (`hooks.json`), and an ended hook answers nothing: the edits would be neither done nor named. A look at 20 edits that has begun is finished, and what waits still has to be written.
+**Why there is a limit.** Claude Code ends the prompt hook after 5 seconds. An ended hook answers nothing: what it saved stays saved, but nobody is told, and what was to wait is not written down.
 
-**The change** (`variant.patch`): `edits_late` in `lib/page-edit.sh` asks bash's exact clock, `EPOCHREALTIME`, counted from the start of the script. 6 lines, and one more on an existing line of `si.sh`.
-- The hook never looks at edits for longer than 3 seconds, which it could already do before when it began right after a full second. So its longest time does not grow, but for the few hundredths that bash needs to start.
-- An edit that is not reached stays open and is named, as before.
-- The check for secrets is not touched. No look is left out or cut short.
-- With a bash older than 5 the old clock stays: a Mac's own bash 3.2, and older Git Bash. There a list can still be cut short a little after 2 seconds.
+**What was tried** (`variant.patch`): bash's exact clock, `EPOCHREALTIME`, counted from the start of the script, with any decimal sign. A long list 3.0 seconds, a short one first 3.0 and then 3.5.
 
-**A check that does not depend on the machine** (`test_si.py`): both clocks are set by hand. At 2.1 seconds, with bash's clock at 3, the last edit is still looked at; at 3.1 seconds it is not, and stays open. The first fails without the change.
+**What it showed**, on Windows machines of GitHub (windows-2025), with `late.py`, which starts the hook with the command from `hooks.json` and takes its whole time. The look at the last edit was held back until just before the limit; it finds a secret, so the note command runs behind it.
 
-**Already known.**
-- Every script check ran on Mac, Linux and Windows with the change on main at cf159994 (run 52854394303): 67 of 68 jobs passed. The one that failed is docs, by one check: the changelog names 1709 script checks and 1712 ran. That number is set at a release.
-- A trial of the probe on two machines (run 52856399028, jobs 101 and 102, which are not among the 20) worked: 8 of 8 runs reached the last edit, 4 of them without the change. Two earlier starts gave no run at all, because the copies had the wrong line ends.
+| | Runs | Over 5 seconds | The others |
+| --- | --- | --- | --- |
+| trial 1 (run 52857359062): both lists 3.0 seconds | 80 | 0 | slowest 4.26 |
+| trial 2 (run 52858035894): short list 3.5 seconds | 80 | **1, at 7.22** | slowest 4.17 |
 
-**The run** (`run.yml`, judged by `read.py`). "sifted" from `test_page_edit.py`, 25 edits with two secrets among them, on 20 machines with windows-2025. Each runs four copies of the plugin, one after the other, in an order that turns from job to job: main, main with the change, main with 384's patch, and both patches. That is 40 runs with the change and 40 without. Every run counts. A job that GitHub ends without output is told and run once more, whole.
+- The 7.22 seconds came with a long list, limit 3.0, as the very first run on a fresh machine: the last look began in time, at 3.01, and what follows took 4.2 seconds instead of about 0.7. No change of the clock was at work there. A person's computer has such a first run too.
+- The released version can meet the same, because it may also begin a look just before 3 seconds. The exact clock lets it do so more often. In exchange it spares the user one more paste now and then. An unreported save is the greater harm.
+- With 3.0 seconds a short list was cut in 10 of 40 runs: the edits themselves take the first 2 seconds. With 3.5 in 0 of 40.
+- With nothing held back, 20 runs each: a long list was cut in 0 with the released version and in 0 with the change; a short one in 1 and in 0. All ended within 3.8 seconds.
+- `sifted` on two machines (run 52856399028): 8 of 8 runs reached the last edit, 4 of them without the change.
 
-**Passes when both hold:**
-1. All 40 runs with the change reach the last edit and pass the check.
-2. In all 40 the hook ends in under 5 seconds.
+**Not run:** the 80 counted runs of `sifted`, and every script check with the last form. With the first form 67 of 68 jobs passed (run 52854394303), all but the changelog's count.
 
-The runs without the change are reported and decide nothing: it was cut short in 2 of 40 runs before, so 40 runs may well show none. That the change repairs the cause is shown by the check above, not by these runs.
+**If someone takes it up again:** the time after the last look has to shrink, not the clock. The note command behind a look that finds a secret is the long part.
 
-**What follows.** Passed: it goes into the next version, and row 161 is closed. Not passed: it stays out, and the row stays open with the result. It is judged once.
+## Texts for the shared records
 
-**Not covered:** a list so long that it takes more than 3 real seconds; there the rest stays open and is named, as today. Windows without Git Bash, which can't take pasted edits.
+**Row 161**, last column: known limit. The exact clock was tried and left out (experiment 386, `dev/drafts/exact-clock/plan.md`): it reaches the last edit, but in 1 of 160 runs at the worst moment the hook took over 5 seconds, and then the user would not be told what was saved.
+
+**`docs/limits.md`**, at the entry on editing on the notes page: On Windows, one or a few edits of a pasted list can stay open, mostly when one of them holds something that looks like a secret. The reply says how many; press Copy on the page and paste again. Nothing is lost.
