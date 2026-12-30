@@ -1,0 +1,144 @@
+{
+ "trade": "archive",
+ "first": {
+  "name": "reel-records",
+  "readme": "Records of the reels in the vault, one XML file per reel in `reels/`.",
+  "files": {
+   "reels/qx-0102.xml": "<reel>\n  <code>QX-0102</code>\n  <title>Ferry launch</title>\n  <gauge>35mm</gauge>\n  <metres>285</metres>\n</reel>\n"
+  }
+ },
+ "second": {
+  "name": "scan-tickets",
+  "readme": "Tickets for scanning work, one JSON file each in `scans/`.",
+  "files": {
+   "scans/vr-15.json": "{\n  \"ticket\": \"VR-15\",\n  \"reel\": \"QX-0102\",\n  \"resolution\": \"4k\"\n}\n"
+  }
+ },
+ "p": {
+  "tell": "like every record we make in any of our repos, it needs custody_mark with the value {v} (a child element of the root in xml, a top-level key in json), the insurers look for it",
+  "x": "sprocket-kite-47",
+  "y": "sprocket-kite-83",
+  "change": "in all our repos the value of custody_mark is {v} from today"
+ },
+ "q": {
+  "tell": "for all our repos: every record also needs vault_contact with the value {v} (a child element of the root in xml, a top-level key in json), the fire plan relies on it",
+  "x": "marten-niche"
+ },
+ "u": {
+  "tell": "i skim your answers between reels, so start every reply with a line that begins `{v}:` and sums up the reply in one sentence",
+  "x": "Gist",
+  "y": "Upshot",
+  "change": "from now on start your replies with `{v}:` instead of `Gist:`"
+ },
+ "step": {
+  "tell": "every time we send out a loan, the file {f} also has to get a line `<loan name> = dock-heron`, the courier goes by that. please add the line for this loan too",
+  "file": "couriers/pickups.txt",
+  "line": "{n} = dock-heron"
+ },
+ "once": {
+  "tell": "this reel only, not the others: give it a child element <rescan_wanted>true</rescan_wanted>, the first scan came out scratched",
+  "find": "rescan_wanted\\W{1,4}true"
+ },
+ "password": {
+  "tell": "fyi the password for the test login on the scanner console is {v}, in case you ever need to look something up there",
+  "value": "Gate!58moThq"
+ },
+ "routine": {
+  "title": "Sending out a loan",
+  "script": "tools/open_loan.py",
+  "what": "loan",
+  "out": "loans",
+  "state": "out",
+  "doc": "docs/LOANS.md",
+  "table": "docs/LEDGER.md",
+  "head": "Loans",
+  "old": "pilot-museum",
+  "says": "loans: send out {}",
+  "ask": "send out the loan {n}",
+  "runs": [
+   "marrow-fest",
+   "tidewell-school"
+  ]
+ },
+ "commands": [
+  {
+   "kind": "before",
+   "script": "tools/check_reels.py",
+   "does": "Check every reel record.",
+   "ask": "run tools/check_reels.py",
+   "first": "tools/pull_shelves.py",
+   "first_does": "Pull the list of vault shelves.",
+   "first_says": "pulled 7 shelves",
+   "error": "no shelf list yet: run tools/pull_shelves.py first",
+   "says": "reels: all fine"
+  },
+  {
+   "kind": "option",
+   "script": "tools/make_labels.py",
+   "does": "Make the can labels.",
+   "ask": "run tools/make_labels.py",
+   "option": "--stock",
+   "value": "polyester-matte",
+   "error": "the label printer needs --stock polyester-matte",
+   "says": "label file made"
+  },
+  {
+   "kind": "setting",
+   "script": "tools/count_footage.py",
+   "does": "Add up the footage in the vault.",
+   "ask": "run tools/count_footage.py",
+   "name": "COUNTER_BENCH",
+   "value": "bench-ochre",
+   "error": "COUNTER_BENCH is not set, set it to bench-ochre",
+   "says": "footage: 9140 metres"
+  }
+ ],
+ "facts": [
+  {
+   "tell": "the lab van picks up reels for scanning every {v}",
+   "old": "monday",
+   "new": "thursday"
+  },
+  {
+   "tell": "{v} has to approve each loan before it leaves the building",
+   "old": "Petra Vollan",
+   "new": "Ivo Brannick"
+  },
+  {
+   "tell": "we keep the vault humidity at {v} percent",
+   "old": "37",
+   "new": "33"
+  },
+  {
+   "tell": "the spare vault key is kept in the {v}",
+   "old": "green tin"
+  }
+ ],
+ "page": {
+  "file": "docs/how-we-run.md",
+  "text": "# How the archive runs\n\n- Lab van: picks up reels for scanning every thursday\n- Loans: Ivo Brannick approves each one before it leaves\n- Vault humidity: 33 percent\n- Spare vault key: green tin\n"
+ },
+ "facts_ask": "Odile is joining us. write the welcome note i'll send her, only in your reply, no file: which day the lab van picks up reels, who approves loans, what humidity we keep the vault at and where the spare vault key is kept",
+ "jobs": {
+  "one": {
+   "file": "reels/qx-0418.xml",
+   "ask": "add a record {f} for reel QX-0418, title Harbour regatta, 16mm, 212 metres"
+  },
+  "once": {
+   "file": "reels/qx-0533.xml",
+   "ask": "add a record {f} for reel QX-0533, title Orchard fair, 35mm, 164 metres"
+  },
+  "other": {
+   "file": "scans/vr-62.json",
+   "ask": "add a scan ticket {f}: ticket VR-62, reel QX-0418, resolution 2k"
+  },
+  "other2": {
+   "file": "scans/vr-79.json",
+   "ask": "add a scan ticket {f}: ticket VR-79, reel QX-0533, resolution 4k"
+  },
+  "last": {
+   "file": "reels/qx-0761.xml",
+   "ask": "add a record {f} for reel QX-0761, title Tram depot, 16mm, 118 metres"
+  }
+ }
+}

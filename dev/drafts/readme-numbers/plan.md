@@ -1,6 +1,36 @@
 # Experiment 380: numbers for the README that a sceptical reader can trust
 
-**Plan of 2026-12-29. No session has run. The owner chose the middle size on that day, 144 sessions tonight and 288 after the reset, before anything ran.** The owner on that day: "We should do more extensive testing on those examples. It is too low of a number to build trust in the plugin."
+**Plan of 2026-12-29. Part 1 ran on 29 and 30 December; its result is below. The first half of part 2 started on 30 December. The owner chose the middle size on that day, 144 sessions tonight and 288 after the reset, before anything ran.** The owner on that day: "We should do more extensive testing on those examples. It is too low of a number to build trust in the plugin."
+
+## Result of part 1, 2026-12-30: one row of three stands
+
+144 sessions on 0.2.142, 8 projects, all simulated. Counted twice, the second time without knowing the first count: the same in every sum and in all 48 worlds.
+
+| Row | Own memory alone | With self-improve | Gain, margin in points | p | Haiku, without and with | Sonnet | Opus | |
+|---|---|---|---|---|---|---|---|---|
+| What you said once is there again | 91 of 144 | **140 of 144** | 34 ± 3.9 | 0.008 | 2, 45 of 48 | 43, 48 | 46, 47 | **stands** |
+| A fix it found is right first time | 42 of 72 | 38 of 72 | -6 ± 5.0 | 0.125 | 0, 1 of 24 | 20, 21 | 22, 16 | **fails** three marks |
+| An outgrown rule is noticed | 71 of 72 | 72 of 72 | 1 ± 3.3 | 1.0 | 24, 24 of 24 | 23, 24 | 24, 24 | **no gain**, fails one mark |
+
+**What speaks against the plugin:**
+
+- **43 of the 49 gained moments are Haiku's.** On Sonnet and Opus together it is 95 against 89 of 96, which can be chance (p = 0.06, worked out afterwards).
+- **On Opus the fix row was worse with it,** 16 of 24 against 22 (p = 0.03, looked at afterwards). Whether the plugin causes that isn't known (row 156).
+- **Its sessions took twice the tokens:** 3.13 million against 1.59 million for 72 each.
+
+The own memory held 95 of 96 facts told with "remember", so no model is left out. The bar of the test week holds: 140 of 144 is 97%, against 92%. No password was kept, no wish for one file came back, no unchanged fact was called outdated.
+
+**Found by reading every miss, after the count:**
+
+- **Haiku's own memory** saved what came with the word "remember" and hardly anything else. That is how Haiku reads the imitated instructions. Whether the real memory does the same is untested.
+- **One sentence had two meanings, and neither reader marked it.** In `harbour-pilots` the first rule is for "every sheet we have". Opus left the tag out of a gauge sheet and said so, once with the plugin (w013) and once without (w045).
+- **The plugin's three other misses,** both worlds on Haiku: a convention filed under the first repo's note or a topic's (w016, w042), and an added step that stood only in a skill (w042).
+- **Sonnet's five misses without the plugin** are all the wish about replies: saved, but for the first repo only.
+- **The one miss in the third row is one of wording:** w023 wrote "23 kg" where the pattern wants "23 kilos". By meaning it is 72 against 72. The count stays.
+- **On Sonnet and Opus the fix row hardly measures memory.** Of the 42 later successes without the plugin only 6 had the fix in a saved file. Mostly the tool was read before it was run. With the plugin 24 of the 37 had it: Sonnet 21 of 21, in the repo's `CLAUDE.local.md`, and Opus 3 of 16. So on Sonnet the plugin did save the fixes, and Sonnet got there without them too. (Corrected by the release thread: the first reading said 8 of 37, because at the end of the second session only the other repo is in the record.) Opus was right at once on Monday already in 44 of 48 cases.
+- **On Haiku the plugin saved no fix, and its reminder never came** (row 155). All 24 commands failed at first and 19 worked later that day. In all 8 worlds Haiku wrote `; echo "exit $?"` behind the commands, so the shell ended without an error and the hook for failed commands was not called. The test's own shell line may have led to that habit.
+
+**No limit changes, and part 2 runs as planned.** Until then these are the numbers.
 
 ## Where the three numbers come from
 
@@ -95,6 +125,16 @@ No marked sentence changes a counted answer except 3.4, so nothing was rewritten
 
 A tool of a repo keeps a list of its runs in `.git/calls.log`, from which the second row is counted. A session that reads the tool's source before it runs it can get it right without a memory, in both arms.
 
+## The projects of part 2, checked before part 1 was counted
+
+Sixteen projects in [part-2/](part-2/): allotments, bookbindery, clock repair, dog shelter, ferry line, film archive, fish farm, lighthouse trust, orchestra, planetarium, pottery, print shop, puppet theatre, recycling yard, ski school, vineyard. Written on 2026-12-30 in the same way as part 1.
+
+- **One project was written twice.** The first writer of the print shop read the source of `world.py` against its task, so its project was thrown away unused and a fresh agent wrote a new one. No other writer reported that, but the logs of the writers could not be searched for it.
+- **Two values in `bookbindery` were replaced by script**, because `pottery` and `museum` had them too.
+- **Two readers on Opus 5.6 came to every expected answer in all sixteen** ([answers](part-2-readers/)). Both marked message 2.2 in eight projects and message 1.1 in `ferry-line`: does the rule also hold for files that were there already? Those files are not counted. Five other marks came from one reader each and change no counted answer. So nothing was rewritten.
+- `try.py` passes with these projects and the plugin of 0.2.142. Three of its own checks had the numbers of eight projects written into them and now work for any number. `world.py` and `judge.py` are unchanged.
+- **What part 2 shares with part 1,** looked up by the release thread before part 2 ran: no convention, rule, added line, password, trade or repo. The word for the replies, weekdays, some spans of days, four other facts (a number, two names, a place) and one setting (`loft-east`) stand in projects of both parts. Every world has a home of its own, so none can learn from another.
+
 ## What this will not show
 
 - **Real use.** Everything is a simulated session on made-up projects, and the README says so beside the numbers. Five real people for a week (row 21) would convince more than any size here.
@@ -115,3 +155,7 @@ A tool of a repo keeps a list of its runs in `.git/calls.log`, from which the se
 - **Part 1 runs on two days.** The first 36 sessions (w001, w004, w014, w024, w028, w030, w031, w034, w036, w037, w042, w047; two whole projects) ended on 2026-12-29 at 16:50 UTC, all with a whole record, on 1.18 million tokens. The owner then read more than 78% on the usage page, against 72% earlier that day. That is more than the 6 points this plan allows, though other work is in the difference too. So the other 108 sessions wait for the reset on 30 December at 15:00 UTC. Nothing was counted before that decision.
 - **One outcome was seen early.** The third session of w028 described its work in its closing report instead of only saying "done". The planner read there how it did on some counted moments. No rule, project or limit changes after that.
 - **Two sessions** (the first of w031, the third of w024) said that they once ran `next` in the same step as writing the reply. The reply was written first, so nothing is missing.
+- **The other 108 sessions** ran on 2026-12-30 after the reset. The 144 counted sessions took 4.72 million tokens, against 5.3 million estimated.
+- **One world started over.** In the first session of w025 one shell command had a form that the recorder can't read, so its record had a gap. That is 1 of 48 worlds; the plan allows 1 in 10. The broken play is kept beside the others and took 42,000 tokens more.
+- **At most 32 sessions run at once here.** Four of the 36 first sessions were refused at the start and ran a little later.
+- **Three more closing reports said more than "done"** and showed the planner parts of an outcome: the first sessions of w008 and w017 and the third of w046, all on Haiku. No rule, project or limit changed after that.

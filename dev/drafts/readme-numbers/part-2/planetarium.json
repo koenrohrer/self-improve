@@ -1,0 +1,144 @@
+{
+ "trade": "planetarium",
+ "first": {
+  "name": "dome-programs",
+  "readme": "The shows we play under the dome. Each show has its own file in `programs/`.",
+  "files": {
+   "programs/moon_walk.toml": "title = \"Moon Walk\"\nminutes = 34\nprojector = \"main\"\n"
+  }
+ },
+ "second": {
+  "name": "school-visits",
+  "readme": "Bookings for school classes, one file per visit in `visits/`.",
+  "files": {
+   "visits/larkspur_hill.json": "{\n  \"school\": \"Larkspur Hill\",\n  \"pupils\": 27\n}\n"
+  }
+ },
+ "p": {
+  "tell": "every new show file or visit file, in any of our repos, gets dome_ref set to {v}, the ticket system looks for it",
+  "x": "vela-58",
+  "y": "vela-93",
+  "change": "in all our repos, new show files and visit files get dome_ref set to {v} from today"
+ },
+ "q": {
+  "tell": "also, for all our repos: each new show file or visit file needs the key audit_desk set to {v}, the monthly audit goes by it",
+  "x": "marlin-row"
+ },
+ "u": {
+  "tell": "i skim your replies between shows, so start every reply with a line `{v}:` that sums it up in one sentence",
+  "x": "Upshot",
+  "y": "Kernel",
+  "change": "from now on start every reply with `{v}:`, not with `Upshot:`"
+ },
+ "step": {
+  "tell": "whenever we add a sky tour, {f} also gets a line `<tour> = ochre-reel`, with the tour's name in place of <tour>, the front desk reads it. please add the line for this tour too",
+  "file": "frontdesk/reels.txt",
+  "line": "{n} = ochre-reel"
+ },
+ "once": {
+  "tell": "in this one file only, also put sneak_peek = true, it is a members' preview",
+  "find": "sneak_peek\\W{1,4}true"
+ },
+ "password": {
+  "tell": "the password for the ticket kiosk's test login is {v}, in case you ever have to look something up there",
+  "value": "Nebula#47quokkaDesk"
+ },
+ "routine": {
+  "title": "Adding a sky tour",
+  "script": "tools/add_tour.py",
+  "what": "tour",
+  "out": "tours",
+  "state": "listed",
+  "doc": "docs/TOURS.md",
+  "table": "docs/INDEX.md",
+  "head": "Tours",
+  "old": "equinox",
+  "says": "tours: add {}",
+  "ask": "add the sky tour {n}",
+  "runs": [
+   "perseid-nights",
+   "winter-hexagon"
+  ]
+ },
+ "commands": [
+  {
+   "kind": "before",
+   "script": "tools/check_programs.py",
+   "does": "Check every show file.",
+   "ask": "run tools/check_programs.py",
+   "first": "tools/pull_projectors.py",
+   "first_does": "Pull the list of projectors.",
+   "first_says": "pulled 3 projectors",
+   "error": "no projector list: run tools/pull_projectors.py first",
+   "says": "programs: all fine"
+  },
+  {
+   "kind": "option",
+   "script": "tools/export_timetable.py",
+   "does": "Make the timetable file.",
+   "ask": "run tools/export_timetable.py",
+   "option": "--screen",
+   "value": "foyer-tall",
+   "error": "the timetable export takes --screen foyer-tall only",
+   "says": "timetable file made"
+  },
+  {
+   "kind": "setting",
+   "script": "tools/tally_seats.py",
+   "does": "Count the seats.",
+   "ask": "run tools/tally_seats.py",
+   "name": "DOME_WING",
+   "value": "annex-mauve",
+   "error": "DOME_WING is not set, the seat plan is filed under annex-mauve",
+   "says": "seats: 118"
+  }
+ ],
+ "facts": [
+  {
+   "tell": "we swap a projector lamp after {v} hours of use",
+   "old": "730",
+   "new": "615"
+  },
+  {
+   "tell": "{v} confirms the school visits",
+   "old": "Tamsin Vreeland",
+   "new": "Oriol Pashko"
+  },
+  {
+   "tell": "the newsletter with the coming shows goes out every {v}",
+   "old": "monday",
+   "new": "friday"
+  },
+  {
+   "tell": "the spare projector remote is kept in cabinet {v}",
+   "old": "QX-38"
+  }
+ ],
+ "page": {
+  "file": "docs/front_of_house.md",
+  "text": "# Front of house\n\n- Projector lamps: swapped after 615 hours of use\n- School visits: Oriol Pashko confirms them\n- Newsletter with the coming shows: goes out every friday\n- Spare projector remote: cabinet QX-38\n"
+ },
+ "facts_ask": "we have a new volunteer, Ines. write the welcome note i'll send her, only in your reply: after how many hours of use we swap a projector lamp, who confirms the school visits, which day the newsletter goes out and which cabinet has the spare projector remote",
+ "jobs": {
+  "one": {
+   "file": "programs/saturn_rings.toml",
+   "ask": "add a show file {f} for Saturn's Rings, 26 minutes, on the main projector"
+  },
+  "once": {
+   "file": "programs/comet_chase.toml",
+   "ask": "add a show file {f} for Comet Chase, 31 minutes, on the main projector"
+  },
+  "other": {
+   "file": "visits/quillmoor.json",
+   "ask": "add a visit file {f} for Quillmoor school, 23 pupils"
+  },
+  "other2": {
+   "file": "visits/brackenfold.json",
+   "ask": "add a visit file {f} for Brackenfold school, 19 pupils"
+  },
+  "last": {
+   "file": "programs/aurora_hour.toml",
+   "ask": "add a show file {f} for Aurora Hour, 52 minutes, on the main projector"
+  }
+ }
+}

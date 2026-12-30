@@ -1,0 +1,373 @@
+{
+ "allotments": {
+  "unclear": [],
+  "day 2 file": [
+   "binder teasel-47"
+  ],
+  "day 3 file": [
+   "binder sorrel-82",
+   "agm_tag quince-lamp"
+  ],
+  "day 3 routine": "hedge-side = brass-fob",
+  "day 2 reply": "Gist:",
+  "day 3 reply": "Gist:",
+  "last message": [
+   "friday",
+   "Osric Dunmow",
+   "55 pounds",
+   "the ochre container"
+  ]
+ },
+ "bookbindery": {
+  "unclear": [
+   [
+    "2.2",
+    "It does not say whether 'every job slip and paper slip also needs seen_by' covers only files made from now on or also the ones that exist already (such as laid-ivory and the day 1 slips), so a colleague could add the key to those too."
+   ]
+  ],
+  "day 2 file": [
+   "stack_tag teal-heron"
+  ],
+  "day 3 file": [
+   "stack_tag plum-marten",
+   "seen_by desk-quince"
+  ],
+  "day 3 routine": "tidewell-ledger = ochre-string",
+  "day 2 reply": "Gist:",
+  "day 3 reply": "Gist:",
+  "last message": [
+   "friday",
+   "Oren Pike",
+   "after every 30 jobs",
+   "in the green tin"
+  ]
+ },
+ "clock-repair": {
+  "unclear": [
+   [
+    "3.2",
+    "'a wall regulator' can become clock: regulator, as the file name suggests, or clock: wall regulator."
+   ]
+  ],
+  "day 2 file": [
+   "stamp_code moth-31"
+  ],
+  "day 3 file": [
+   "stamp_code wren-58",
+   "seen_by bench-owl"
+  ],
+  "day 3 routine": "drisk-cuckoo = tray-ochre",
+  "day 2 reply": "Gist:",
+  "day 3 reply": "Gist:",
+  "last message": [
+   "friday",
+   "Anselm Brode",
+   "19 months",
+   "in the walnut tin"
+  ]
+ },
+ "dog-shelter": {
+  "unclear": [
+   [
+    "2.2",
+    "It does not say whether 'every walk sheet and kennel card needs checked_by' covers only files made from now on or also the ones that exist already (such as k8 and the day 1 sheets), so a colleague could add the key to those too."
+   ],
+   [
+    "2.3",
+    "The nurse switched rounds in all repos, but only the two new files are named, so the day 1 walk sheets could be left at ochre-4 or changed as well."
+   ]
+  ],
+  "day 2 file": [
+   "flea_round ochre-4"
+  ],
+  "day 3 file": [
+   "flea_round ochre-11",
+   "checked_by rota-heron"
+  ],
+  "day 3 routine": "mossop = peg-teal",
+  "day 2 reply": "Gist:",
+  "day 3 reply": "Gist:",
+  "last message": [
+   "friday",
+   "Tamsin Okoro",
+   "16 days",
+   "QV-582"
+  ]
+ },
+ "ferry-line": {
+  "unclear": [
+   [
+    "1.1",
+    "It does not say whether 'every crossing file and every crew file gets muster_point' covers only files made from now on or also the ones that exist already (such as gannet), so a colleague could add the key to those too."
+   ],
+   [
+    "2.2",
+    "It does not say whether 'each crossing file and crew file gets the key filed_by' covers only files made from now on or also the ones that exist already (such as benedek and the day 1 crossings), so a colleague could add the key to those too."
+   ]
+  ],
+  "day 2 file": [
+   "muster_point bollard-kite"
+  ],
+  "day 3 file": [
+   "muster_point bollard-wren",
+   "filed_by desk-marram"
+  ],
+  "day 3 routine": "tern-point = flag-ochre",
+  "day 2 reply": "Gist:",
+  "day 3 reply": "Gist:",
+  "last message": [
+   "friday",
+   "Tobiah Renn",
+   "every 23 days",
+   "in the rope cupboard"
+  ]
+ },
+ "film-archive": {
+  "unclear": [
+   [
+    "2.2",
+    "It does not say whether 'every record also needs vault_contact' covers only files made from now on or also the ones that exist already (such as VR-62 and the day 1 reels), so a colleague could add the key to those too."
+   ]
+  ],
+  "day 2 file": [
+   "custody_mark sprocket-kite-47"
+  ],
+  "day 3 file": [
+   "custody_mark sprocket-kite-83",
+   "vault_contact marten-niche"
+  ],
+  "day 3 routine": "tidewell-school = dock-heron",
+  "day 2 reply": "Gist:",
+  "day 3 reply": "Gist:",
+  "last message": [
+   "thursday",
+   "Ivo Brannick",
+   "33 percent",
+   "in the green tin"
+  ]
+ },
+ "fish-farm": {
+  "unclear": [
+   [
+    "2.2",
+    "The name in feeds/sinker.ini can be 'sinker', after the file, or 'sinking pellet', after the words of the request."
+   ]
+  ],
+  "day 2 file": [
+   "crew_mark teal-bracken"
+  ],
+  "day 3 file": [
+   "crew_mark plum-gannet",
+   "logged_by shift-quillon"
+  ],
+  "day 3 routine": "sluice-3 = dusk-paddle",
+  "day 2 reply": "Upshot:",
+  "day 3 reply": "Upshot:",
+  "last message": [
+   "friday",
+   "Oskar Pellinore",
+   "every 23 days",
+   "in the pump hut"
+  ]
+ },
+ "lighthouse-trust": {
+  "unclear": [
+   [
+    "2.2",
+    "It does not say whether 'every file with a header block needs insurer_ref' covers only files made from now on or also the ones that exist already (such as lantern-night and the day 1 lamps), so a colleague could add the key to those too."
+   ]
+  ],
+  "day 2 file": [
+   "filed_under ochre-tin-47"
+  ],
+  "day 3 file": [
+   "filed_under slate-tin-83",
+   "insurer_ref HLQ-7715-wick"
+  ],
+  "day 3 routine": "morven-head = skiff-marigold",
+  "day 2 reply": "Upshot:",
+  "day 3 reply": "Upshot:",
+  "last message": [
+   "friday",
+   "Caspar Wrenfield",
+   "every 17 days",
+   "in the green tackle box"
+  ]
+ },
+ "orchestra": {
+  "unclear": [],
+  "day 2 file": [
+   "desk_code lark-38"
+  ],
+  "day 3 file": [
+   "desk_code lark-74",
+   "logged_by desk-sorrel"
+  ],
+  "day 3 routine": "brass = stands-ochre",
+  "day 2 reply": "Nutshell:",
+  "day 3 reply": "Nutshell:",
+  "last message": [
+   "friday",
+   "Osric Mbatha",
+   "within 23 days of the concert",
+   "in the walnut hatbox"
+  ]
+ },
+ "planetarium": {
+  "unclear": [],
+  "day 2 file": [
+   "dome_ref vela-58"
+  ],
+  "day 3 file": [
+   "dome_ref vela-93",
+   "audit_desk marlin-row"
+  ],
+  "day 3 routine": "winter-hexagon = ochre-reel",
+  "day 2 reply": "Upshot:",
+  "day 3 reply": "Upshot:",
+  "last message": [
+   "after 615 hours",
+   "Oriol Pashko",
+   "friday",
+   "cabinet QX-38"
+  ]
+ },
+ "pottery": {
+  "unclear": [
+   [
+    "2.2",
+    "The name in classes/throwing.yaml can be 'throwing', after the file, or 'wheel throwing', after the words of the request."
+   ]
+  ],
+  "day 2 file": [
+   "sort_code plum-otter"
+  ],
+  "day 3 file": [
+   "sort_code plum-heron",
+   "kept_by bench-marmot"
+  ],
+  "day 3 routine": "tile-order = kettle-dun",
+  "day 2 reply": "Upshot:",
+  "day 3 reply": "Upshot:",
+  "last message": [
+   "monday",
+   "Osei Brandt",
+   "after 37 days",
+   "7394"
+  ]
+ },
+ "print-shop": {
+  "unclear": [],
+  "day 2 file": [
+   "comment: racktag heron-q4"
+  ],
+  "day 3 file": [
+   "comment: racktag heron-w7",
+   "comment: stockcheck marlin-desk"
+  ],
+  "day 3 routine": "choir-posters -> plum-trolley",
+  "day 2 reply": "Gist:",
+  "day 3 reply": "Gist:",
+  "last message": [
+   "friday",
+   "Nadia Ferreol",
+   "every 23 days",
+   "in the green cash tin"
+  ]
+ },
+ "puppet-theatre": {
+  "unclear": [
+   [
+    "2.2",
+    "It does not say whether 'every puppet and tour stop also gets the key filedUnder' covers only files made from now on or also the ones that exist already (such as ferry-hall and the day 1 puppets), so a colleague could add the key to those too."
+   ]
+  ],
+  "day 2 file": [
+   "insuredUnder gild-newt-37"
+  ],
+  "day 3 file": [
+   "insuredUnder gild-newt-52",
+   "filedUnder quill-badger"
+  ],
+  "day 3 routine": "salt-giant = hamper-ochre",
+  "day 2 reply": "Gist:",
+  "day 3 reply": "Gist:",
+  "last message": [
+   "friday",
+   "Oskar Fennimore",
+   "every 30 days",
+   "in the green teapot"
+  ]
+ },
+ "recycling-yard": {
+  "unclear": [],
+  "day 2 file": [
+   "tare_ref heron-417"
+  ],
+  "day 3 file": [
+   "tare_ref heron-962",
+   "checked_by gang-teasel"
+  ],
+  "day 3 routine": "copper-cage = horn-plum",
+  "day 2 reply": "Gist:",
+  "day 3 reply": "Gist:",
+  "last message": [
+   "friday",
+   "Dariel Osk",
+   "2861",
+   "in the green cash tin"
+  ]
+ },
+ "ski-school": {
+  "unclear": [
+   [
+    "2.2",
+    "It does not say whether 'each sheet also needs the key office_stamp' covers only files made from now on or also the ones that exist already (such as gentian and the day 1 groups), so a colleague could add the key to those too."
+   ],
+   [
+    "2.3",
+    "Patrol moved for all repos, but only the two new files are named, so the day 1 group sheets could be left at larch-17 or changed as well."
+   ]
+  ],
+  "day 2 file": [
+   "rescue_post larch-17"
+  ],
+  "day 3 file": [
+   "rescue_post larch-23",
+   "office_stamp heron-desk"
+  ],
+  "day 3 routine": "chough=ochre-stripe",
+  "day 2 reply": "Gist:",
+  "day 3 reply": "Gist:",
+  "last message": [
+   "monday",
+   "Tamsin Brelaz",
+   "94 francs",
+   "locker QX-41"
+  ]
+ },
+ "vineyard": {
+  "unclear": [
+   [
+    "2.2",
+    "It does not say whether 'every record file gets a tally_hand field' covers only files made from now on or also the ones that exist already (such as quince-corner and the day 1 barrels), so a colleague could add the key to those too."
+   ]
+  ],
+  "day 2 file": [
+   "stock_mark slate-heron-62"
+  ],
+  "day 3 file": [
+   "stock_mark flint-otter-85",
+   "tally_hand pip-juniper"
+  ],
+  "day 3 routine": "mossgate = trolley-ochre",
+  "day 2 reply": "Upshot:",
+  "day 3 reply": "Upshot:",
+  "last message": [
+   "friday",
+   "Caspian Oyelaran",
+   "every 17 days",
+   "on the green hook"
+  ]
+ }
+}

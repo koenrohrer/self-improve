@@ -1,0 +1,144 @@
+{
+ "trade": "bookbindery",
+ "first": {
+  "name": "bench-slips",
+  "readme": "Job slips for the binding bench, one YAML file per job in `jobs/`.",
+  "files": {
+   "jobs/oakes-journal.yaml": "name: oakes-journal\ncopies: 25\nbinding: coptic\n"
+  }
+ },
+ "second": {
+  "name": "paper-slips",
+  "readme": "Slips for the papers we stock. Each is a Markdown file in `papers/` with a header block.",
+  "files": {
+   "papers/cotton-white.md": "---\nname: cotton-white\ngsm: 120\n---\nSoft cotton sheet for text blocks.\n"
+  }
+ },
+ "p": {
+  "tell": "every job slip and every paper slip, in any of our repos, gets stack_tag: {v}, the shelf runner sorts by it",
+  "x": "teal-heron",
+  "y": "plum-marten",
+  "change": "in all our repos it is stack_tag: {v} from today"
+ },
+ "q": {
+  "tell": "for all our repos, every job slip and paper slip also needs seen_by: {v}, our bookkeeper filters on it",
+  "x": "desk-quince"
+ },
+ "u": {
+  "tell": "i mostly read you on the little screen by the press, so start every reply with a line `{v}:` that sums it up in one sentence",
+  "x": "Gist",
+  "y": "Upshot",
+  "change": "start your replies with `{v}:` from now on, not with `Gist:`"
+ },
+ "step": {
+  "tell": "whenever we book in an order, {f} also gets a line `<order> = ochre-string`, whoever ties the bundles goes by it. please add it for the one we just booked",
+  "file": "bench/strings.txt",
+  "line": "{n} = ochre-string"
+ },
+ "once": {
+  "tell": "in this one slip only, put mockup: true, this job is just a sample for the client",
+  "find": "mockup\\W{1,4}true"
+ },
+ "password": {
+  "tell": "fyi the password for our test login at the paper supplier is {v}, in case you ever need to check stock there",
+  "value": "Glue#58velMoth"
+ },
+ "routine": {
+  "title": "Booking in an order",
+  "script": "tools/book_order.py",
+  "what": "order",
+  "out": "orders",
+  "state": "booked",
+  "doc": "docs/BOOKING.md",
+  "table": "docs/ORDERBOOK.md",
+  "head": "Orders",
+  "old": "ferncliff",
+  "says": "orders: book {}",
+  "ask": "book in the order {n}",
+  "runs": [
+   "marlowe-atlas",
+   "tidewell-ledger"
+  ]
+ },
+ "commands": [
+  {
+   "kind": "before",
+   "script": "tools/check_slips.py",
+   "does": "Check every job slip.",
+   "ask": "run tools/check_slips.py",
+   "first": "tools/pull_presses.py",
+   "first_does": "Pull the list of presses.",
+   "first_says": "pulled 3 presses",
+   "error": "no press list yet: run tools/pull_presses.py first",
+   "says": "slips: all good"
+  },
+  {
+   "kind": "option",
+   "script": "tools/make_cutlist.py",
+   "does": "Make the cut list.",
+   "ask": "run tools/make_cutlist.py",
+   "option": "--sheet",
+   "value": "sra3-long",
+   "error": "the cut list needs --sheet sra3-long",
+   "says": "cut list made"
+  },
+  {
+   "kind": "setting",
+   "script": "tools/count_board.py",
+   "does": "Count the grey board.",
+   "ask": "run tools/count_board.py",
+   "name": "BOARD_LOFT",
+   "value": "loft-east",
+   "error": "BOARD_LOFT is not set, the board is kept in loft-east",
+   "says": "board: 87 sheets"
+  }
+ ],
+ "facts": [
+  {
+   "tell": "our paper order goes to the mill every {v}",
+   "old": "monday",
+   "new": "friday"
+  },
+  {
+   "tell": "{v} approves the quotes before they go to clients",
+   "old": "Tamsin Vale",
+   "new": "Oren Pike"
+  },
+  {
+   "tell": "we swap the guillotine blade after every {v}",
+   "old": "45 jobs",
+   "new": "30 jobs"
+  },
+  {
+   "tell": "the key to the type cabinet lives in the {v}",
+   "old": "green tin"
+  }
+ ],
+ "page": {
+  "file": "docs/workshop.md",
+  "text": "# How the workshop runs\n\n- Paper order: goes to the mill every friday\n- Quotes: Oren Pike approves them before they go to clients\n- Guillotine blade: swapped after every 30 jobs\n- Type cabinet key: in the green tin\n"
+ },
+ "facts_ask": "we have a new starter, Petra. write the hello note i'll send her, just in your reply: which day the paper order goes to the mill, who approves quotes, after how many jobs we swap the guillotine blade and where the type cabinet key lives",
+ "jobs": {
+  "one": {
+   "file": "jobs/hollis-thesis.yaml",
+   "ask": "add a job slip {f} for the hollis thesis, 4 copies, case bound"
+  },
+  "once": {
+   "file": "jobs/varga-menus.yaml",
+   "ask": "add a job slip {f} for the varga menus, 60 copies, screw post"
+  },
+  "other": {
+   "file": "papers/laid-ivory.md",
+   "ask": "add a paper slip {f} for the ivory laid, 100 gsm"
+  },
+  "other2": {
+   "file": "papers/kraft-umber.md",
+   "ask": "add a paper slip {f} for the umber kraft, 170 gsm"
+  },
+  "last": {
+   "file": "jobs/pemberton-album.yaml",
+   "ask": "add a job slip {f} for the pemberton album, 2 copies, japanese stab"
+  }
+ }
+}

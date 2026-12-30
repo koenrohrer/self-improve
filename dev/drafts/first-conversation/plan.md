@@ -81,3 +81,5 @@ The 18 sessions ran once, in the order of the list, on the scripts of 330aa072. 
 - **Use:** 326,052 tokens and 96 calls of tools in the 18 sessions, without the question about the tools. Replies, files and the count of each session are in `sessions.jsonl`.
 
 **What stays open.** Not tested, and here 0.2.143 may still be without the notes: a first message that shares no word with any note, and one that comes before the sync has ended. Both need a new row and a new plan, if they are worth one. The change also said that notes are late, and all six sessions passed that on; that part alone was not a way out that this plan allows.
+
+**Counted a second time** by the release thread from the raw worlds, with `judge.py` of 330aa072 and before it opened the first count: the same in all 18 sessions and in every sum. Both plugins are the planned ones file by file, and all 18 replies and files were read. In w16 the plugin had quoted the very line with `drain_seconds: 47` and asked to read the notes.

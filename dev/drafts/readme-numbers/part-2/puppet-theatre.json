@@ -1,0 +1,144 @@
+{
+ "trade": "puppetry",
+ "first": {
+  "name": "puppet-trunk",
+  "readme": "Our puppets, one JSON file each in `puppets/`.",
+  "files": {
+   "puppets/old-heron.json": "{\n  \"name\": \"old heron\",\n  \"kind\": \"rod\",\n  \"heightCm\": 72\n}\n"
+  }
+ },
+ "second": {
+  "name": "tour-stops",
+  "readme": "The places we tour to. Each has a JavaScript module in `stops/`.",
+  "files": {
+   "stops/mill-barn.js": "module.exports = {\n  name: \"mill barn\",\n  seats: 85,\n};\n"
+  }
+ },
+ "p": {
+  "tell": "like every puppet and tour stop we write down, in any of our repos, it gets the key insuredUnder: {v}, the insurer asks for it",
+  "x": "gild-newt-37",
+  "y": "gild-newt-52",
+  "change": "in all our repos the key insuredUnder is {v} from today, for puppets and tour stops alike"
+ },
+ "q": {
+  "tell": "in all our repos every puppet and tour stop also gets the key filedUnder: {v}, our archive is sorted by it",
+  "x": "quill-badger"
+ },
+ "u": {
+  "tell": "i mostly read you backstage on my phone, so start your replies with a line `{v}:` that sums up the reply in one sentence",
+  "x": "Gist",
+  "y": "Upshot",
+  "change": "from now on start your replies with `{v}:` instead of `Gist:`"
+ },
+ "step": {
+  "tell": "whenever we put a play on the season, {f} also gets a line `<play> = hamper-ochre`, we pack the van from that list. please add it for this one",
+  "file": "packing/hampers.txt",
+  "line": "{n} = hamper-ochre"
+ },
+ "once": {
+  "tell": "only this puppet gets onLoan: true, it belongs to a school and not to us",
+  "find": "onLoan\\W{1,4}true"
+ },
+ "password": {
+  "tell": "the password for the test login of our ticket desk is {v}, in case you ever need to look something up there",
+  "value": "Marzipan!Owl58drum"
+ },
+ "routine": {
+  "title": "Putting a play on the season",
+  "script": "tools/bill_play.py",
+  "what": "play",
+  "out": "season",
+  "state": "billed",
+  "doc": "docs/SEASON.md",
+  "table": "docs/PLAYBILL.md",
+  "head": "Plays",
+  "old": "moonwell",
+  "says": "season: bill {}",
+  "ask": "put the play {n} on the season",
+  "runs": [
+   "kettle-fox",
+   "salt-giant"
+  ]
+ },
+ "commands": [
+  {
+   "kind": "before",
+   "script": "tools/check_strings.py",
+   "does": "Check the stringing of every puppet.",
+   "ask": "run tools/check_strings.py",
+   "first": "tools/list_puppets.py",
+   "first_does": "Write the list of puppets.",
+   "first_says": "listed 17 puppets",
+   "error": "no puppet list yet: run tools/list_puppets.py first",
+   "says": "strings: all sound"
+  },
+  {
+   "kind": "option",
+   "script": "tools/make_programme.py",
+   "does": "Make the programme sheet.",
+   "ask": "run tools/make_programme.py",
+   "option": "--fold",
+   "value": "zed-three",
+   "error": "the copy shop only takes --fold zed-three",
+   "says": "programme sheet made"
+  },
+  {
+   "kind": "setting",
+   "script": "tools/count_lamps.py",
+   "does": "Count the stage lamps.",
+   "ask": "run tools/count_lamps.py",
+   "name": "LAMP_STORE",
+   "value": "loft-east",
+   "error": "LAMP_STORE is not set, the lamps are kept in loft-east",
+   "says": "lamps: 23 counted"
+  }
+ ],
+ "facts": [
+  {
+   "tell": "we do the full run-through every {v}",
+   "old": "monday",
+   "new": "friday"
+  },
+  {
+   "tell": "{v} approves every new puppet design",
+   "old": "Tilde Marrowby",
+   "new": "Oskar Fennimore"
+  },
+  {
+   "tell": "the marionettes get restrung every {v}",
+   "old": "45 days",
+   "new": "30 days"
+  },
+  {
+   "tell": "the key to the puppet store is in the {v}",
+   "old": "green teapot"
+  }
+ ],
+ "page": {
+  "file": "docs/company.md",
+  "text": "# How the company runs\n\n- Full run-through: every friday\n- New puppet designs: Oskar Fennimore approves them\n- Marionettes: restrung every 30 days\n- Key to the puppet store: in the green teapot\n"
+ },
+ "facts_ask": "Ilse joins us as a puppeteer next week. write the welcome message i will send her, in your reply and not in a file: when we do the full run-through, who approves new puppet designs, how often the marionettes get restrung and where the key to the puppet store is",
+ "jobs": {
+  "one": {
+   "file": "puppets/walrus.json",
+   "ask": "add a puppet file {f} for the walrus, a glove puppet, 38 cm tall"
+  },
+  "once": {
+   "file": "puppets/tinker.json",
+   "ask": "add a puppet file {f} for the tinker, a marionette, 54 cm tall"
+  },
+  "other": {
+   "file": "stops/ferry-hall.js",
+   "ask": "add a tour stop {f} for ferry hall, 140 seats"
+  },
+  "other2": {
+   "file": "stops/orchard-tent.js",
+   "ask": "add a tour stop {f} for orchard tent, 65 seats"
+  },
+  "last": {
+   "file": "puppets/moth-queen.json",
+   "ask": "add a puppet file {f} for the moth queen, a rod puppet, 66 cm tall"
+  }
+ }
+}
