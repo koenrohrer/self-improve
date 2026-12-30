@@ -1,0 +1,144 @@
+{
+ "trade": "skischool",
+ "first": {
+  "name": "lesson-groups",
+  "readme": "Sheets for our lesson groups, one JSON file per group in `groups/`.",
+  "files": {
+   "groups/marten.json": "{\n  \"group\": \"marten\",\n  \"level\": \"first turns\",\n  \"meet_at\": \"magic carpet\"\n}\n"
+  }
+ },
+ "second": {
+  "name": "slope-sheets",
+  "readme": "Sheets for the slopes we teach on. Each slope has a .properties file in `slopes/`.",
+  "files": {
+   "slopes/edelweiss.properties": "slope=edelweiss\ncolour=blue\nlength_m=720\n"
+  }
+ },
+ "p": {
+  "tell": "btw every sheet we write, in this repo and all our other repos too, has rescue_post: {v} in it, ski patrol goes by that",
+  "x": "larch-17",
+  "y": "larch-23",
+  "change": "patrol moved: in all our repos it is rescue_post: {v} from today"
+ },
+ "q": {
+  "tell": "for all our repos: each sheet also needs the key office_stamp: {v}, our insurer asks for it",
+  "x": "heron-desk"
+ },
+ "u": {
+  "tell": "im usually reading you on the chairlift, so start your replies with a line `{v}:` that sums it up in one sentence",
+  "x": "Gist",
+  "y": "Upshot",
+  "change": "from now on start your replies with `{v}:` instead of `Gist:`"
+ },
+ "step": {
+  "tell": "every time we open a course, {f} also gets a line `<course>=ochre-stripe`, with the course name in place of <course>. the bib room reads that. pls add it for this one",
+  "file": "bibs/colours.properties",
+  "line": "{n}=ochre-stripe"
+ },
+ "once": {
+  "tell": "only in this sheet put taster: true, its a trial group",
+  "find": "taster\\W{1,4}true"
+ },
+ "password": {
+  "tell": "fyi the password for the lift pass test login is {v}, if you ever need to look something up in there",
+  "value": "Gondel?58mUrmel"
+ },
+ "routine": {
+  "title": "Opening a course",
+  "script": "tools/open_course.py",
+  "what": "course",
+  "out": "courses",
+  "state": "open",
+  "doc": "docs/COURSES.md",
+  "table": "docs/LIST.md",
+  "head": "Courses",
+  "old": "marmot",
+  "says": "courses: open {}",
+  "ask": "open the course {n}",
+  "runs": [
+   "ibex",
+   "chough"
+  ]
+ },
+ "commands": [
+  {
+   "kind": "before",
+   "script": "tools/check_groups.py",
+   "does": "Check every group sheet.",
+   "ask": "run tools/check_groups.py",
+   "first": "tools/pull_rosters.py",
+   "first_does": "Pull the pupil rosters.",
+   "first_says": "pulled 5 rosters",
+   "error": "no rosters yet: run tools/pull_rosters.py first",
+   "says": "groups: all fine"
+  },
+  {
+   "kind": "option",
+   "script": "tools/print_lists.py",
+   "does": "Make the meeting point lists.",
+   "ask": "run tools/print_lists.py",
+   "option": "--sheet",
+   "value": "a6-waxed",
+   "error": "the list printer only takes --sheet a6-waxed",
+   "says": "lists ready"
+  },
+  {
+   "kind": "setting",
+   "script": "tools/count_bibs.py",
+   "does": "Count the bibs.",
+   "ask": "run tools/count_bibs.py",
+   "name": "BIB_SHED",
+   "value": "loft-7",
+   "error": "BIB_SHED is not set, the bibs are counted in loft-7",
+   "says": "bibs: 143 on the shelf"
+  }
+ ],
+ "facts": [
+  {
+   "tell": "instructor timesheets are due every {v}",
+   "old": "wednesday",
+   "new": "monday"
+  },
+  {
+   "tell": "{v} decides when a pupil moves up a group",
+   "old": "Vreni Oquist",
+   "new": "Tamsin Brelaz"
+  },
+  {
+   "tell": "a private lesson costs {v} francs an hour",
+   "old": "87",
+   "new": "94"
+  },
+  {
+   "tell": "the spare radios are kept in locker {v}",
+   "old": "QX-41"
+  }
+ ],
+ "page": {
+  "file": "docs/office.md",
+  "text": "# Office notes\n\n- Instructor timesheets: due every monday\n- Moving a pupil up a group: Tamsin Brelaz decides\n- Private lesson: 94 francs an hour\n- Spare radios: locker QX-41\n"
+ },
+ "facts_ask": "we have a new instructor, Ruedi. write the welcome message ill send him, only in your reply, nowhere else: when timesheets are due, who decides when a pupil moves up a group, what a private lesson costs per hour and where the spare radios are kept",
+ "jobs": {
+  "one": {
+   "file": "groups/lynx.json",
+   "ask": "add a group sheet {f} for the lynx group, level snowplough, they meet at the rope tow"
+  },
+  "once": {
+   "file": "groups/stoat.json",
+   "ask": "add a group sheet {f} for the stoat group, level first turns, they meet at the ski rack"
+  },
+  "other": {
+   "file": "slopes/gentian.properties",
+   "ask": "add a slope sheet {f} for gentian, its a red run, 1150 metres"
+  },
+  "other2": {
+   "file": "slopes/arnica.properties",
+   "ask": "add a slope sheet {f} for arnica, a blue run of 640 metres"
+  },
+  "last": {
+   "file": "groups/vole.json",
+   "ask": "add a group sheet {f} for the vole group, level parallel turns, they meet at the lower T-bar"
+  }
+ }
+}

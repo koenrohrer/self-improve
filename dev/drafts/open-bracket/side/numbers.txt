@@ -1,0 +1,36 @@
+job-01 r1: 6/6 hook 2.97 s, looks 18, last done 2.14, clock 2, not reached 0 | v2: 6/6 hook 2.71 s, looks 18, last done 2.1, clock 2, not reached 0 |
+job-02 r2: 6/6 hook 2.87 s, looks 18, last done 2.18, clock 2, not reached 0 | v1: 6/6 hook 3.15 s, looks 18, last done 2.3, clock 2, not reached 0 |
+job-03 r1: 6/6 hook 2.97 s, looks 18, last done 2.18, clock 2, not reached 0 | v2: 6/6 hook 2.79 s, looks 18, last done 2.16, clock 2, not reached 0 |
+job-04 r2: 6/6 hook 2.87 s, looks 18, last done 2.2, clock 2, not reached 0 | v1: 6/6 hook 3.1 s, looks 18, last done 2.26, clock 2, not reached 0 |
+job-05 r1: 6/6 hook 3.11 s, looks 18, last done 2.23, clock 2, not reached 0 | v2: 6/6 hook 2.81 s, looks 18, last done 2.16, clock 2, not reached 0 |
+job-06 r2: 6/6 hook 2.67 s, looks 18, last done 2.07, clock 2, not reached 0 | v1: 6/6 hook 2.92 s, looks 18, last done 2.09, clock 2, not reached 0 |
+job-07 r1: 6/6 hook 2.47 s, looks 18, last done 1.72, clock 2, not reached 0 | v2: 6/6 hook 2.25 s, looks 18, last done 1.72, clock 2, not reached 0 |
+job-08 r2: 6/6 hook 2.55 s, looks 18, last done 1.76, clock 1, not reached 0 | v1: 6/6 hook 2.56 s, looks 18, last done 1.76, clock 2, not reached 0 |
+job-09 r1: 6/6 hook 3.61 s, looks 18, last done 1.88, clock 2, not reached 0 | v2: 6/6 hook 1.89 s, looks 18, last done 1.4, clock 1, not reached 0 |
+job-10 r2: 6/6 hook 2.83 s, looks 18, last done 2.18, clock 2, not reached 0 | v1: 3/6 hook 2.19 s, looks 17, last done 2.14, clock 3, not reached 1 |
+job-11 r1: 6/6 hook 3.12 s, looks 18, last done 2.02, clock 2, not reached 0 | v2: 6/6 hook 2.16 s, looks 18, last done 1.7, clock 2, not reached 0 |
+job-12 r2: 6/6 hook 1.96 s, looks 18, last done 1.51, clock 1, not reached 0 | v1: 6/6 hook 2.13 s, looks 18, last done 1.49, clock 2, not reached 0 |
+job-13 r1: 6/6 hook 2.9 s, looks 18, last done 2.11, clock 2, not reached 0 | v2: 6/6 hook 2.65 s, looks 18, last done 2.07, clock 2, not reached 0 |
+job-14 r2: 6/6 hook 2.78 s, looks 18, last done 2.13, clock 2, not reached 0 | v1: 6/6 hook 3.02 s, looks 18, last done 2.11, clock 2, not reached 0 |
+job-15 r1: 6/6 hook 2.65 s, looks 18, last done 1.86, clock 2, not reached 0 | v2: 6/6 hook 2.47 s, looks 18, last done 1.82, clock 1, not reached 0 |
+job-16 r2: 6/6 hook 2.29 s, looks 18, last done 1.75, clock 2, not reached 0 | v1: 6/6 hook 2.67 s, looks 18, last done 1.67, clock 1, not reached 0 |
+job-17 r1: 6/6 hook 2.52 s, looks 18, last done 1.77, clock 1, not reached 0 | v2: 6/6 hook 2.23 s, looks 18, last done 1.71, clock 2, not reached 0 |
+job-18 r2: 6/6 hook 2.74 s, looks 18, last done 2.14, clock 2, not reached 0 | v1: 6/6 hook 3.08 s, looks 18, last done 2.19, clock 2, not reached 0 |
+job-19 r1: 6/6 hook 2.09 s, looks 18, last done 1.45, clock 2, not reached 0 | v2: 6/6 hook 1.95 s, looks 18, last done 1.49, clock 2, not reached 0 |
+job-20 r2: 6/6 hook 2.77 s, looks 18, last done 2.14, clock 2, not reached 0 | v1: 3/6 hook 2.19 s, looks 17, last done 2.14, clock 3, not reached 1 |
+
+r runs 20 failed 0 | runs with edits not reached 0 | clock at last look [1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2]
+v runs 20 failed 2 | runs with edits not reached 2 | clock at last look [1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3]
+hook_secs r: median 2.77 slowest 3.61 v: median 2.60 slowest 3.15 | v minus r: median -0.18, from -1.72 to +0.38, v slower in 8 of 20
+first_look_at r: median 0.25 slowest 0.29 v: median 0.24 slowest 0.28 | v minus r: median +0.00, from -0.11 to +0.05, v slower in 6 of 20
+last_look_done_at r: median 2.09 slowest 2.23 v: median 2.08 slowest 2.30 | v minus r: median -0.02, from -0.48 to +0.12, v slower in 5 of 20
+r first: 10 v minus r, last look, median -0.04
+v first: 10 v minus r, last look, median +0.00
+
+without the 2 pairs that were cut short, hook_secs 18 pairs, v minus r: mean -0.144 median -0.16
+without the 2 pairs that were cut short, last_look_done_at 18 pairs, v minus r: mean -0.05 median -0.02
+r last look done later than 2.0 s after the start: 12 of 20
+v last look done later than 2.0 s after the start: 11 of 20
+run number 1 on its machine: failed 2 | hook median 2.91
+run number 2 on its machine: failed 0 | hook median 2.66
+chance that 2 failures in 40 runs both fall on v by luck alone: 0.24

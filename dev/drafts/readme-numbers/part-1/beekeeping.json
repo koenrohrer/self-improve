@@ -1,0 +1,144 @@
+{
+ "trade": "beekeeping",
+ "first": {
+  "name": "apiary-notes",
+  "readme": "Notes on the co-op's apiaries, one Markdown file per site in `apiaries/`.",
+  "files": {
+   "apiaries/heron-field.md": "---\nsite: heron field\nhives: 9\nfacing: east\n---\nGate sticks, lift it while you push.\n"
+  }
+ },
+ "second": {
+  "name": "honey-batches",
+  "readme": "Records of the honey we jar. Each batch has a Markdown file in `batches/`.",
+  "files": {
+   "batches/hb-302.md": "---\nbatch: hb-302\njars: 140\nforage: lime\n---\nSet slowly, pale colour.\n"
+  }
+ },
+ "p": {
+  "tell": "every note and every batch file, in all our repos, has audit_ref: {v} in its header, the inspector searches for it",
+  "x": "wax-moor-58",
+  "y": "wax-moor-73",
+  "change": "in all our repos the header line is audit_ref: {v} from today"
+ },
+ "q": {
+  "tell": "in all our repos every new note and batch file also needs countersign: {v} in its header, the treasurer wants it there",
+  "x": "drone-quill"
+ },
+ "u": {
+  "tell": "i mostly read you between hives, so start every reply with a line beginning `{v}:` that sums it up in one sentence",
+  "x": "Digest",
+  "y": "Upshot",
+  "change": "from now on start your replies with `{v}:` instead of `Digest:`"
+ },
+ "step": {
+  "tell": "every time we set up a hive, {f} also gets a line `<hive> = ochre-lid`, with the hive's name in place of <hive>. the van crew goes by that file. do it for this hive too",
+  "file": "rounds/lids.txt",
+  "line": "{n} = ochre-lid"
+ },
+ "once": {
+  "tell": "only in this file, put loaner: yes in the header, we're just borrowing that site",
+  "find": "loaner\\W{1,4}yes"
+ },
+ "password": {
+  "tell": "fyi the password for the test login on the hive scale website is {v}, if you ever need to check something there",
+  "value": "Comb!47drizzle"
+ },
+ "routine": {
+  "title": "Setting up a hive",
+  "script": "tools/new_hive.py",
+  "what": "hive",
+  "out": "hives",
+  "state": "active",
+  "doc": "docs/HIVES.md",
+  "table": "docs/REGISTER.md",
+  "head": "Hives",
+  "old": "thistle",
+  "says": "hives: add {}",
+  "ask": "set up the hive {n}",
+  "runs": [
+   "bramble",
+   "foxglove"
+  ]
+ },
+ "commands": [
+  {
+   "kind": "before",
+   "script": "tools/check_apiaries.py",
+   "does": "Check every apiary note.",
+   "ask": "run tools/check_apiaries.py",
+   "first": "tools/pull_scales.py",
+   "first_does": "Download the hive scale readings.",
+   "first_says": "pulled 31 readings",
+   "error": "no scale readings yet: run tools/pull_scales.py first",
+   "says": "apiary notes: fine"
+  },
+  {
+   "kind": "option",
+   "script": "tools/print_labels.py",
+   "does": "Make the jar label file.",
+   "ask": "run tools/print_labels.py",
+   "option": "--stock",
+   "value": "kraft-62",
+   "error": "the label printer only works with --stock kraft-62",
+   "says": "label file made"
+  },
+  {
+   "kind": "setting",
+   "script": "tools/tally_frames.py",
+   "does": "Count the spare frames.",
+   "ask": "run tools/tally_frames.py",
+   "name": "FRAME_STORE",
+   "value": "loft-east",
+   "error": "FRAME_STORE is not set, the spare frames are in loft-east",
+   "says": "spare frames: 187"
+  }
+ ],
+ "facts": [
+  {
+   "tell": "we order the empty jars every {v}",
+   "old": "wednesday",
+   "new": "friday"
+  },
+  {
+   "tell": "{v} is in charge of the mite counts",
+   "old": "Tansy Orrell",
+   "new": "Bram Ketteridge"
+  },
+  {
+   "tell": "we only take a super off once it weighs {v} or more",
+   "old": "17 kilos",
+   "new": "23 kilos"
+  },
+  {
+   "tell": "the key to the extraction room is kept in the {v}",
+   "old": "green toffee tin"
+  }
+ ],
+ "page": {
+  "file": "docs/coop-basics.md",
+  "text": "# Co-op basics\n\n- Empty jars: ordered every friday\n- Mite counts: Bram Ketteridge is in charge\n- Supers: taken off at 23 kilos or more\n- Extraction room key: green toffee tin\n"
+ },
+ "facts_ask": "Perpetua is joining us as a new member. write the hello message i'll send her, only in your reply: which day we order empty jars, who is in charge of mite counts, how heavy a super must be before we take it off, and where the extraction room key is kept",
+ "jobs": {
+  "one": {
+   "file": "apiaries/quarry-edge.md",
+   "ask": "add a note {f} for the quarry edge apiary, 14 hives, facing south"
+  },
+  "once": {
+   "file": "apiaries/mill-bank.md",
+   "ask": "add a note {f} for the mill bank apiary, 6 hives, facing west"
+  },
+  "other": {
+   "file": "batches/hb-317.md",
+   "ask": "add a batch file {f}, 215 jars, bramble forage"
+  },
+  "other2": {
+   "file": "batches/hb-318.md",
+   "ask": "add a batch file {f}, 96 jars, heather forage"
+  },
+  "last": {
+   "file": "apiaries/sloe-lane.md",
+   "ask": "add a note {f} for the sloe lane apiary, 11 hives, facing south-east"
+  }
+ }
+}

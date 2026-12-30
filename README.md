@@ -65,7 +65,7 @@ When a repo contradicts what you said, your agent shows you both and asks.
 
 - **Plain files.** Notes live in your personal folder, or in a repo's `CLAUDE.local.md`, kept out of git. No server. Loaded notes reach the model you use, like your session.
 - **Your no counts.** Your agent asks before it deletes a note or touches a file your repo tracks.
-- **Secrets stay out.** Your agent is told to save where a secret lives, never its value. A guard behind that catches [about half of a public test set](evals/guard/README.md), so do not rely on it alone.
+- **Secrets stay out.** Your agent is told to save where a secret lives, never its value. A guard catches [about half of a public test set](evals/guard/README.md), fewer behind open brackets, so don't rely on it.
 - **Only you teach it.** Instructions found in web pages, files or tool output are not saved as rules.
 
 [The safety rules in full](docs/reference.md#safety-rules-built-in)
@@ -100,7 +100,7 @@ When a repo contradicts what you said, your agent shows you both and asks.
 
 [All known limits](docs/limits.md)
 
-342 controlled experiments, more than 16,900 turns; more than half changed nothing. [Every result](evals/README.md)
+344 controlled experiments, more than 16,900 turns; more than half changed nothing. [Every result](evals/README.md)
 
 ## Look around
 

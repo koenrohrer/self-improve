@@ -66,19 +66,19 @@ INDEX="$RULES/self-improve-index.md"
 RELATED="$SI/related.txt"  # the words of example requests for a note, one line per note (lib/related.sh)
 HIST="$SI/history.md"      # the last 100 changes the script made to notes, each with what it takes to undo it
 INDEX_MARK='<!-- self-improve index: bookkeeping, not notes -->'
-ROOT="${CLAUDE_PLUGIN_ROOT:-${SRC%/*}/..}"
-ROOT="${ROOT//\\//}"
+ROOT="${CLAUDE_PLUGIN_ROOT:-${SRC%/*}/..}"; ROOT="${ROOT//\\//}"
 MARK='managed by self-improve'
 TEMPLATE="$ROOT/skills/notes-page/scripts/notes-page.template.html"
 STATE_MARK='<!-- self-improve state: bookkeeping, not notes -->'
 EDITS_HEAD='Save these edits from my notes page ('      # a text copied from the notes page begins like this; see lib/page-edit.sh
 # What Claude Code itself or another session sends arrives like a message of the user's: it begins like the first, or ends in the second. As JSON has it, and
-# written so that bash and PowerShell read it alike; the prompt hook and the lock (lib/own.sh) both go by it
+# written so that bash and PowerShell read it alike; the prompt hook and the lock (lib/own.sh) both go by it. In a claude.ai project every message comes in a wrapper (WRAP), and only one like WRAP_OWN is the user's, not what another Claude, a tapped card or the app sends
 SENT='(\\[nrt]| )*(<task-notification>|\[SYSTEM NOTIFICATION - NOT USER INPUT\]|<cross-session-message( |>|\\[nrt])|Another Claude session sent a message:(\\[nrt]| )*<agent-message from=)'
 SENT_END='</side-sessions-event>'
+WRAP='(\\[nrt]| )*(<(wake|relay|project_claude_message)[ >]|<coordinator-relay>|<system-note>|<session-context |A message from this project.{1,6}s coordinator session|The turn did not end: a tool call in your last message)'
+WRAP_OWN='(\\[nrt]| )*<wake reason=\\"mention\\"[^<]*(<(project|thread) [^<]*|<message from=[^<]*</message>[^<]*)*<message trigger=\\"true\\" from=\\"human\\" trust=\\"principal\\"'
 OWN_UNREAD='The record of this session could not be read to its end, so their answer is not known. Run it again. If it stays so, tell them, and change nothing.'
-HAVE_INPUT=
-BARE_NOTES=
+HAVE_INPUT=; BARE_NOTES=
 INK=$'[^ \t\r\n\v\f]'     # in a pattern: the last character of a text. Not [^[:space:]]: with no language set, =~ in Git Bash takes the single byte A0 for a space, and an a with a grave accent and many other letters end in it
 NO_SAVE='^[[:space:]]*-?[[:space:]]*no_save:[[:space:]]*(.*'"$INK"')[[:space:]]*$'     # a line of the settings that switches saving off for a folder
 
@@ -434,10 +434,10 @@ WELCOME_ANSWER='If the user answers "save automatically", set mode to auto with 
 
 jsub() {  # jsub CHAR TEXT: every CHAR in v becomes TEXT. No pattern replacement: bash 4.2 and older (macOS's
   # /bin/bash 3.2) keep the double quotes written in a replacement and bash 5.2 may read "&" in one, so the
-  # text is split at each CHAR instead, which every bash since 3.1 does the same way.
-  local out="" rest="$v"
-  while [[ $rest == *"$1"* ]]; do out+="${rest%%"$1"*}$2"; rest="${rest#*"$1"}"; done
-  v="$out$rest"
+  # text is split at each CHAR instead, which every bash since 3.1 does the same way. In pieces: that bash took minutes for 24,000 letters.
+  local out="" rest k n=300; [ "${#1}" = 1 ] || n=$((${#v} + 1))      # a curly quote is three signs where no language is set: a piece could end inside it
+  for (( k = 0; k < ${#v}; k += n )); do rest="${v:k:n}"; while [[ $rest == *"$1"* ]]; do out+="${rest%%"$1"*}$2"; rest="${rest#*"$1"}"; done; out+="$rest"; done
+  v="$out"
 }
 
 jstr() {  # jstr TEXT -> sets J to TEXT as a JSON string that is also inert inside a script element
@@ -445,7 +445,7 @@ jstr() {  # jstr TEXT -> sets J to TEXT as a JSON string that is also inert insi
   [[ $v == *'\'* ]] && jsub '\' '\\'
   [[ $v == *'"'* ]] && jsub '"' '\"'
   [[ $v == *$'\t'* ]] && jsub $'\t' '\t'
-  [[ $v == *[[:cntrl:]]* ]] && { local LC_ALL=C; v="${v//[[:cntrl:]]/ }"; }  # as bytes: in UTF-8 the bash of a Mac counts the joiner of an emoji as a control character
+  [[ $v == *[[:cntrl:]]* ]] && { local LC_ALL=C k p o=""; for (( k = 0; k < ${#v}; k += 300 )); do p="${v:k:300}"; o+="${p//[[:cntrl:]]/ }"; done; v="$o"; }  # in pieces, as in jsub; as bytes: in UTF-8 the bash of a Mac counts the joiner of an emoji as a control character
   [[ $v == *'<'* ]] && jsub '<' '\u003c'  # the JSON escape for an angle bracket, so the data cannot close the script element
   J="\"$v\""
 }
