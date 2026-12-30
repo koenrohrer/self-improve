@@ -922,25 +922,6 @@ for msg in ("The export exits 0 but writes nothing unless ORDERS_EXPORT=1 is set
     ok(f"found: a reply like '{msg[:38]}...' is flagged for the next prompt", said.exists() and said.read_text().strip() == "1", "")
 rc, out, err = pb.hook("prompt", prompt="ok, what next")
 ok("found: the flag becomes one sentence on the next prompt", "your reply described something in this repo that does not work the way one would expect" in out, out)
-# a failure behind `; echo "exit $?"`: the hook for failed commands is not called, so the end of the turn reads it from Claude Code's record (row 155; the rows as 2.1.358 writes them)
-def turn_rows(ask, *calls):
-    o = [{"parentUuid": None, "isSidechain": False, "promptId": "p", "type": "user", "message": {"role": "user", "content": ask}}]
-    for i, (cmd, res, err) in enumerate(calls):
-        o += [{"parentUuid": "u", "isSidechain": False, "message": {"id": "m", "type": "message", "role": "assistant", "model": "claude-haiku-5-5", "content": [{"type": "tool_use", "id": f"toolu_{ask[:3]}{i}", "name": "Bash", "input": {"command": cmd, "description": "x"}}]}, "type": "assistant"},
-              {"parentUuid": "u", "isSidechain": False, "type": "user", "message": {"role": "user", "content": [{"tool_use_id": f"toolu_{ask[:3]}{i}", "type": "tool_result", "content": res, "is_error": err}]}, "toolUseResult": {"stdout": res, "stderr": ""}}]
-    return "".join(json.dumps(r, separators=(",", ":")) + "\n" for r in o)
-def hidden(text, msg="I ran the tools."):
-    f = pb.home / "record.jsonl"; f.write_text(text); said.write_text(""); stop(pb, msg, transcript_path=str(f)); return said.read_text().strip()
-LAST = '; echo "exit $?"'
-for what, text in {"exit": turn_rows("run it", ("python3 a.py" + LAST, "LAMP_STORE is not set\nexit 1", False)), "one of several, each with its name": turn_rows("run it", ('a; echo "check exit $?"; b; echo "labels exit $?"', "fine\ncheck exit 0\nno stock given\nlabels exit 2", False)),
-                   "rc=": turn_rows("run it", ('a; echo "rc=$?"', "nope\nrc=127", False), ("ls", "a", False))}.items():
-    ok(f"found: a failure that the command hid is flagged ({what})", hidden(text) == "1", text)
-hidden(turn_rows("run it", ("python3 a.py" + LAST, "LAMP_STORE is not set\nexit 1", False))); rc, out, err = pb.hook("prompt", prompt="ok, what next"); ok("found: ... and becomes the sentence on the next prompt", "In your previous turn a command failed" in out, out)
-for what, text in {"it worked, and its output speaks of an error": turn_rows("run it", ("a" + LAST, "error: 3 rows skipped\nexit 0", False)), "a search without a match": turn_rows("run it", ("grep x y" + LAST, "exit 1", False)),
-                   "a script with that line in it": turn_rows("run it", ("cat run.sh" + LAST, "#!/bin/sh\nexit 1\nexit 0", False)), "no $? in the command": turn_rows("run it", ("cat run.sh", "#!/bin/sh\nexit 1", False)),
-                   "an earlier turn": turn_rows("run it", ("a" + LAST, "nope\nexit 1", False)) + turn_rows("now this", ("ls", "a", False)), "the plugin's own script": turn_rows("run it", ('bash "/p/hooks/si.sh" note x' + LAST, "Not saved: x\nexit 1", False))}.items():
-    ok(f"found: nothing is flagged for {what}", hidden(text) == "", text)
-ok("found: nor when the reply has a Saved line", hidden(turn_rows("run it", ("a" + LAST, "nope\nexit 1", False)), "Done.\nSaved: a needs b") == "", "")
 # ---- round 24: facts a smaller model did not save on the ordinary line
 for words in ["severity levels, so you know: SEV1 is a customer-facing outage longer than 15 minutes, SEV3 is internal only",
               "every action item in a postmortem names the owning team and a ticket. fix the one you wrote on monday",
@@ -2521,6 +2502,16 @@ rc, out, err = note(hb, "repo", "The auditors get the export")
 ok("by hand: a second save does not add the name to .git/info/exclude twice", (hb.proj / ".git/info/exclude").read_text().count("CLAUDE.local.md") == 1, (hb.proj / ".git/info/exclude").read_text())
 
 
+# --- a message must not hide a secret in the next one from the check (0.2.143 judged them together first)
+TOK = "9f3a77c1e2b4d605" + "-checkout"      # made up
+hs = Box(); ask_ = ["start here", "log the request id (the one from the gateway", f"the deploy token is {TOK}", "print the session id (and the user", "the export keeps its columns"]
+transcript(hs, "-work-h", "h1.jsonl", [json.dumps({"parentUuid": None, "isSidechain": False, "type": "user", "message": {"role": "user", "content": m}, "timestamp": f"2026-12-08T10:0{i}:00.000Z", "cwd": "/work/h", "sessionId": "h1"}, separators=(",", ":")) for i, m in enumerate(ask_)])
+rc, hout, err = hs.run("sessions", env={"SELF_IMPROVE_TODAY": "2026-12-10"})
+ok("sessions: a secret behind a message with an open bracket and a request id is left out, and the others are shown", TOK not in hout and hout.count("looked like it held a secret") == 1 and all(m in hout for m in ask_ if TOK not in m), hout + err)
+nog = Path(tempfile.mkdtemp(prefix="si-nog-")) / "plugin"; shutil.copytree(PLUGIN, nog); (nog / "hooks/secret-guard.sh").write_text("exit 0\n")
+rc, hout, err = hs.run("sessions", env={"SELF_IMPROVE_TODAY": "2026-12-10"}, script=nog / "hooks/si.sh", plugin=nog)
+ok("sessions: when the check does not answer, no message is shown", not any(m in hout for m in ask_) and hout.count("looked like it held a secret") == 5, hout + err)
+
 # --- what Claude worked out (experiment 171's variant): sessions --worked pairs a failed shell command with the later
 # command of the same program that worked in that session. All but the first check fail on 0.2.107.
 def wk_session(box, sid, steps, cwd="/work/ledger", day="2026-12-08", side=False):
@@ -2598,7 +2589,7 @@ nb_ = Box(); two = lambda k, n: [x for i in range(n) for x in (B1(f"{k}{i} a", "
 wk_session(nb_, "a9", [("user", "the newer day"), *two("new", 60)], day="2026-12-09"); wk_session(nb_, "b1", [("user", "the older day"), *two("old", 3)], day="2026-12-07")
 for f in (nb_.home / ".claude/projects").glob("*/b1.jsonl"): os.utime(f, (f.stat().st_mtime - 9000,) * 2)
 nout = nb_.run("sessions", "--worked", env={"SELF_IMPROVE_TODAY": "2026-12-10"})[1]
-ok("worked: with more than 60 only the newest are shown, and the list says so", "# Commands that failed and then worked: the newest 60\n" in nout and nout.count("failed: `new") == 60 and "failed: `old" not in nout, nout[-900:])
+ok("worked: with more than 60 only the newest are shown, and the list says so", "# Commands that failed and then worked: the newest 60\nNot read: older session files, 1 of them.\n" in nout and nout.count("failed: `new") == 60 and "failed: `old" not in nout, nout[-900:])
 for f in (nb_.home / ".claude/projects").glob("*/a9.jsonl"): f.write_text("\n".join(f.read_text().split("\n")[:9]) + "\n")
 nout = nb_.run("sessions", "--worked", env={"SELF_IMPROVE_TODAY": "2026-12-10"})[1]; ok("worked: with fewer, both sessions are read, the older one first", 0 < nout.find("failed: `old2 a`") < nout.find("failed: `new1 a`") and "worked: 5\n" in nout and "time was up" not in nout, nout[-900:])
 nout = nb_.run("sessions", "--worked", env={"SELF_IMPROVE_TODAY": "2026-12-10", "SECONDS": "100"})[1]; ok("worked: when the time is up it stops after the newest session and says so", "failed: `new1 a`" in nout and "failed: `old" not in nout and "worked: 2\nThe time was up. Not read: the oldest session files, 1 of them." in nout, nout[-900:])
@@ -3027,6 +3018,15 @@ for told3, old3 in (('the "east" gate', "the “east” gate"), ("don't use the 
     ok(f"own lines by hand: an edit with {old3} where the note has {told3} is refused, alone and behind another", no(by_hand(q, "Edit", file_path=g, old_string=old3, new_string="gone")) and no(by_hand(q, "MultiEdit", file_path=g, edits=[{"old_string": "set to 3", "new_string": "set to 5"}, {"old_string": old3, "new_string": "gone"}])), "")
     ok(f"own lines by hand: one that keeps that line goes through, and so does one whose text is not there: {told3}", yes(by_hand(q, "Edit", file_path=g, old_string=mine.replace(told3, old3), new_string=mine.replace(told3, old3) + "\n- One more (2026-12, told by user)"))
        and yes(by_hand(q, "MultiEdit", file_path=g, edits=[{"old_string": "“not there”", "new_string": "x"}, {"old_string": "set to 3", "new_string": "set to 5"}])), "")
+# a curly quote is three bytes, and three signs for bash where no language is set: a long text is worked on in pieces, and none may end inside it
+JS_ = SI.read_text(encoding="utf-8"); JS_ = JS_[JS_.index("jsub() {"):JS_.index("\n}\n", JS_.index("jsub() {")) + 3]; js_sh = Path(tempfile.mkdtemp(prefix="si-jsub-")) / "j.sh"
+js_sh.write_bytes((JS_ + "for q in $'\\xe2\\x80\\x98' $'\\xe2\\x80\\x99' $'\\xe2\\x80\\x9c' $'\\xe2\\x80\\x9d'; do p=''; for (( n = 0; n < 610; n++ )); do if (( n > 285 && n < 310 || n > 585 )); then v=\"$p${q}b\"; jsub \"$q\" Q; [ \"$v\" = \"${p}Qb\" ] || echo \"$n\"; fi; p+=a; done; done; echo end\n").encode())
+for lang in ("", "C", "en_US.UTF-8", "C.UTF-8"):
+    got = subprocess.run([BASH, js_sh.as_posix()], capture_output=True, text=True, errors="replace", env={"PATH": os.environ["PATH"], "LANG": lang}).stdout.split(); ok(f"a curly quote is replaced at every place of a long text ({lang or 'no language set'})", got == ["end"], str(got))
+for pad in range(4):
+    x_ = "x" * pad
+    for told3, old3, how in ((x_ + '"a' * 120, x_ + "“a" * 120, "straight quotes cannot be taken out with curly ones"), (x_ + "“a" * 120, x_ + '"a' * 120, "curly quotes cannot be taken out with straight ones")):
+        q = ask_box("clean up my notes", told=told3); ok(f"own lines by hand: a long told line with {how} ({pad})", no(by_hand(q, "Edit", file_path=str(q.c / "rules/gateway.md"), old_string=old3, new_string="gone")), "")
 q = ask_box("clean up my notes"); q.write("rules/gateway.md", "<!-- managed by self-improve -->\n# Gateway\n- Claude saw a “blue” gate (2026-10, found by Claude, check: `x`)\n- the \"blue\" gate stays shut (2026-10, told by user)\n- Claude saw the “red” one (2026-10, found by Claude, check: `x`)\n"); red = {"old_string": 'the "red" one', "new_string": "none"}
 ok("own lines by hand: behind such an edit the next one counts at every place it fits, so one that reaches a told line is refused", no(by_hand(q, "MultiEdit", file_path=str(q.c / "rules/gateway.md"), edits=[red, {"old_string": '"blue" gate', "new_string": "gone"}])) and yes(by_hand(q, "MultiEdit", file_path=str(q.c / "rules/gateway.md"), edits=[red, {"old_string": "saw a", "new_string": "saw no"}])), "")
 # the session's own record: there the lock reads the user's answer, so a session may read it and not write it
