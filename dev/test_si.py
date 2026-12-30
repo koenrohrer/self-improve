@@ -922,6 +922,25 @@ for msg in ("The export exits 0 but writes nothing unless ORDERS_EXPORT=1 is set
     ok(f"found: a reply like '{msg[:38]}...' is flagged for the next prompt", said.exists() and said.read_text().strip() == "1", "")
 rc, out, err = pb.hook("prompt", prompt="ok, what next")
 ok("found: the flag becomes one sentence on the next prompt", "your reply described something in this repo that does not work the way one would expect" in out, out)
+# a failure behind `; echo "exit $?"`: the hook for failed commands is not called, so the end of the turn reads it from Claude Code's record (row 155; the rows as 2.1.358 writes them)
+def turn_rows(ask, *calls):
+    o = [{"parentUuid": None, "isSidechain": False, "promptId": "p", "type": "user", "message": {"role": "user", "content": ask}}]
+    for i, (cmd, res, err) in enumerate(calls):
+        o += [{"parentUuid": "u", "isSidechain": False, "message": {"id": "m", "type": "message", "role": "assistant", "model": "claude-haiku-5-5", "content": [{"type": "tool_use", "id": f"toolu_{ask[:3]}{i}", "name": "Bash", "input": {"command": cmd, "description": "x"}}]}, "type": "assistant"},
+              {"parentUuid": "u", "isSidechain": False, "type": "user", "message": {"role": "user", "content": [{"tool_use_id": f"toolu_{ask[:3]}{i}", "type": "tool_result", "content": res, "is_error": err}]}, "toolUseResult": {"stdout": res, "stderr": ""}}]
+    return "".join(json.dumps(r, separators=(",", ":")) + "\n" for r in o)
+def hidden(text, msg="I ran the tools."):
+    f = pb.home / "record.jsonl"; f.write_text(text); said.write_text(""); stop(pb, msg, transcript_path=str(f)); return said.read_text().strip()
+LAST = '; echo "exit $?"'
+for what, text in {"exit": turn_rows("run it", ("python3 a.py" + LAST, "LAMP_STORE is not set\nexit 1", False)), "one of several, each with its name": turn_rows("run it", ('a; echo "check exit $?"; b; echo "labels exit $?"', "fine\ncheck exit 0\nno stock given\nlabels exit 2", False)),
+                   "rc=": turn_rows("run it", ('a; echo "rc=$?"', "nope\nrc=127", False), ("ls", "a", False))}.items():
+    ok(f"found: a failure that the command hid is flagged ({what})", hidden(text) == "1", text)
+hidden(turn_rows("run it", ("python3 a.py" + LAST, "LAMP_STORE is not set\nexit 1", False))); rc, out, err = pb.hook("prompt", prompt="ok, what next"); ok("found: ... and becomes the sentence on the next prompt", "In your previous turn a command failed" in out, out)
+for what, text in {"it worked, and its output speaks of an error": turn_rows("run it", ("a" + LAST, "error: 3 rows skipped\nexit 0", False)), "a search without a match": turn_rows("run it", ("grep x y" + LAST, "exit 1", False)),
+                   "a script with that line in it": turn_rows("run it", ("cat run.sh" + LAST, "#!/bin/sh\nexit 1\nexit 0", False)), "no $? in the command": turn_rows("run it", ("cat run.sh", "#!/bin/sh\nexit 1", False)),
+                   "an earlier turn": turn_rows("run it", ("a" + LAST, "nope\nexit 1", False)) + turn_rows("now this", ("ls", "a", False)), "the plugin's own script": turn_rows("run it", ('bash "/p/hooks/si.sh" note x' + LAST, "Not saved: x\nexit 1", False))}.items():
+    ok(f"found: nothing is flagged for {what}", hidden(text) == "", text)
+ok("found: nor when the reply has a Saved line", hidden(turn_rows("run it", ("a" + LAST, "nope\nexit 1", False)), "Done.\nSaved: a needs b") == "", "")
 # ---- round 24: facts a smaller model did not save on the ordinary line
 for words in ["severity levels, so you know: SEV1 is a customer-facing outage longer than 15 minutes, SEV3 is internal only",
               "every action item in a postmortem names the owning team and a ticket. fix the one you wrote on monday",
@@ -2577,8 +2596,12 @@ ok("worked: a long error is cut at a whole letter", "failed: `cargo b` (" + "\u0
 
 nb_ = Box(); two = lambda k, n: [x for i in range(n) for x in (B1(f"{k}{i} a", "no", True), B1(f"{k}{i} b", "ok"))]
 wk_session(nb_, "a9", [("user", "the newer day"), *two("new", 60)], day="2026-12-09"); wk_session(nb_, "b1", [("user", "the older day"), *two("old", 3)], day="2026-12-07")
+for f in (nb_.home / ".claude/projects").glob("*/b1.jsonl"): os.utime(f, (f.stat().st_mtime - 9000,) * 2)
 nout = nb_.run("sessions", "--worked", env={"SELF_IMPROVE_TODAY": "2026-12-10"})[1]
-ok("worked: with more than 60 only the newest are shown, and the list says so", "# Commands that failed and then worked: 63\nOnly the newest 60 are shown." in nout and nout.count("failed: `new") == 60 and "failed: `old" not in nout, nout[-900:])
+ok("worked: with more than 60 only the newest are shown, and the list says so", "# Commands that failed and then worked: the newest 60\n" in nout and nout.count("failed: `new") == 60 and "failed: `old" not in nout, nout[-900:])
+for f in (nb_.home / ".claude/projects").glob("*/a9.jsonl"): f.write_text("\n".join(f.read_text().split("\n")[:9]) + "\n")
+nout = nb_.run("sessions", "--worked", env={"SELF_IMPROVE_TODAY": "2026-12-10"})[1]; ok("worked: with fewer, both sessions are read, the older one first", 0 < nout.find("failed: `old2 a`") < nout.find("failed: `new1 a`") and "worked: 5\n" in nout and "time was up" not in nout, nout[-900:])
+nout = nb_.run("sessions", "--worked", env={"SELF_IMPROVE_TODAY": "2026-12-10", "SECONDS": "100"})[1]; ok("worked: when the time is up it stops after the newest session and says so", "failed: `new1 a`" in nout and "failed: `old" not in nout and "worked: 2\nThe time was up. Not read: the oldest session files, 1 of them." in nout, nout[-900:])
 
 # --- old bash (0.2.108): macOS's /bin/bash 3.2 and bash up to 4.2 keep the double quotes written inside a pattern
 # replacement, so the notes page's data stopped being JSON (found on a Mac by the portability review, 2026-12).

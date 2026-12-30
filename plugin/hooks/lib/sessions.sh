@@ -13,13 +13,12 @@ junesc() {  # junesc TEXT -> sets U to a JSON string's raw value made readable o
   U="${1//\\\\/$b}"; U="${U//\\n/ }"; U="${U//\\r/}"; U="${U//\\t/ }"; U="${U//\\\"/\"}"; U="${U//$b/\\}"
   U="${U#"${U%%[![:space:]]*}"}"
 }
-worked_pairs() {  # worked_pairs FILE... -> prints lines "date<TAB>repo<TAB>failed<TAB>error<TAB>worked"
-  # Claude's own Bash calls, session by session, in order. A call that failed (is_error, or "Exit code N") waits for one
+worked_pairs() {  # worked_pairs FILE -> prints lines "date<TAB>repo<TAB>failed<TAB>error<TAB>worked"
+  # Claude's own Bash calls, in order. A call that failed (is_error, or "Exit code N") waits for one
   # of the next six good calls in the same session that runs the same program; that pair is what was worked out. A
   # rerun of the very same command is left out (the fix was elsewhere), and so is a call that never worked again.
   # awk reads them, since bash took hours for a week of long sessions. It counts bytes, so a cut looks for a whole letter.
-  local f
-  for f; do LC_ALL=C grep -h -e '"name":"Bash"' -e '"type":"tool_result"' -e '"timestamp"' -- "$f" 2>/dev/null | LC_ALL=C grep -v '"isSidechain":true' | LC_ALL=C awk '
+  LC_ALL=C grep -h -e '"name":"Bash"' -e '"type":"tool_result"' -e '"timestamp"' -- "$1" 2>/dev/null | LC_ALL=C grep -v '"isSidechain":true' | LC_ALL=C awk '
     function trim(s) { sub(/^[ \t\r\f\v]+/, "", s); return s }
     function first(s, n,   i, k) {      # the first n letters of s
       if (length(s) <= n) return s
@@ -83,7 +82,7 @@ worked_pairs() {  # worked_pairs FILE... -> prints lines "date<TAB>repo<TAB>fail
         if (index(rest, "\",\"name\":\"Bash\",\"input\":{") != 1) continue
         if ((i = index(rest, "\"command\":\"")) && !(id in cmd)) cmd[id] = first(text(substr(rest, i + 11, 4000)), 200)
       }
-    }' 2>/dev/null; done
+    }' 2>/dev/null
 }
 cut_long() {  # cut_long HEAD [TAIL]: shortens each long line on stdin to its first HEAD characters, a quote and its last TAIL ones
   case "${OSTYPE:-}" in
@@ -181,16 +180,22 @@ mode_sessions() {
   printf '%s\n' "${out[@]}"
   [ "$worked" = 1 ] || return 0
   # what Claude worked out: a command that failed and a later one of the same program that worked
-  local all=(); while IFS= read -r f; do [ -f "$f" ] && all+=("$f"); done <<< "$files"
-  local wout=() rows=() wlast="" wd wr wf we ww top=60
-  while IFS= read -r line; do
-    IFS=$'\t' read -r wd wr wf <<< "$line"
-    is_date "$wd" || continue
-    [[ $wd < $cutoff ]] && continue
-    repo_off "$wr" || rows+=("$line")
-  done < <([ "${#all[@]}" = 0 ] || worked_pairs "${all[@]}" | LC_ALL=C sort -s -t $'\t' -k1,1)
+  # The newest session first, until there are enough pairs or the time is up: a command of Claude's is stopped after two minutes
+  local all=() rows=() new=() wout=() wlast="" wd wr wf we ww top=60 unread=0
+  while IFS= read -r f; do [ -f "$f" ] && all+=("$f"); done <<< "$files"
+  while IFS= read -r f; do
+    if [ "${#rows[@]}" -ge "$top" ] || { [ "$SECONDS" -gt 45 ] && [ -n "$wd" ]; }; then unread=$((unread + 1)); continue; fi
+    new=(); wd=read
+    while IFS= read -r line; do
+      IFS=$'\t' read -r wd wr wf <<< "$line"
+      is_date "$wd" || continue
+      [[ $wd < $cutoff ]] && continue
+      repo_off "$wr" || new+=("$line")
+    done < <(worked_pairs "$f")
+    [ "${#new[@]}" = 0 ] || rows=("${new[@]}" "${rows[@]}")
+  done < <([ "${#all[@]}" = 0 ] || ls -t -- "${all[@]}" 2>/dev/null)
   echo
-  if [ "${#rows[@]}" = 0 ]; then echo "# Commands that failed and then worked: none in these sessions."; return 0; fi
+  if [ "${#rows[@]}" = 0 ]; then echo "# Commands that failed and then worked: none in these sessions."; [ "$unread" = 0 ] || echo "The time was up. Not read: the oldest session files, $unread of them."; return 0; fi
   # each line goes through the secret guard alone, which takes a while: only the newest ones are shown
   i=$((${#rows[@]} - top)); [ "$i" -gt 0 ] || i=0
   for (( ; i < ${#rows[@]}; i++ )); do
@@ -205,8 +210,8 @@ mode_sessions() {
     [ "$wd|${wr##*/}" != "$wlast" ] && { wlast="$wd|${wr##*/}"; wout+=("" "## $wd, repo: ${wr##*/}"); }
     wout+=("- $text")
   done
-  echo "# Commands that failed and then worked: ${#rows[@]}"
-  [ "${#rows[@]}" -le "$top" ] || echo "Only the newest $top are shown."
+  if [ "${#rows[@]}" -ge "$top" ]; then echo "# Commands that failed and then worked: the newest $top"
+  else echo "# Commands that failed and then worked: ${#rows[@]}"; [ "$unread" = 0 ] || echo "The time was up. Not read: the oldest session files, $unread of them."; fi
   echo "Claude's own shell commands, read from the tool calls, not the user's words: each failed command with the start of its error, and the later command of the same program that worked in that session."
   printf '%s\n' "${wout[@]}"
   return 0
