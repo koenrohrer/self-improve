@@ -12,7 +12,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - run: |
-          for k in a b c d; do mkdir -p "$RUNNER_TEMP/$k"; cp -R plugin "$RUNNER_TEMP/$k/plugin"; git init -q "$RUNNER_TEMP/$k"; git -C "$RUNNER_TEMP/$k" config core.autocrlf false; done; P="$GITHUB_WORKSPACE/dev/drafts"
+          for k in a b c d; do mkdir -p "$RUNNER_TEMP/$k"; cp -R plugin "$RUNNER_TEMP/$k/plugin"; cp .gitattributes "$RUNNER_TEMP/$k/"; git init -q "$RUNNER_TEMP/$k"; done; P="$GITHUB_WORKSPACE/dev/drafts"
           for k in b d; do (cd "$RUNNER_TEMP/$k" && git apply --include='plugin/*' "$P/exact-clock/variant.patch"); done
           for k in c d; do (cd "$RUNNER_TEMP/$k" && git apply --include='plugin/*' "$P/open-bracket/variant.patch"); done
           for k in a b c d; do echo "$k late $(grep -c 'edits_late "$UNTIL"' "$RUNNER_TEMP/$k/plugin/hooks/lib/page-edit.sh") guard $(git hash-object "$RUNNER_TEMP/$k/plugin/hooks/secret-guard.sh")"; done
