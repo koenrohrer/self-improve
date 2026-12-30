@@ -484,7 +484,7 @@ b = Box(); b.write("self-improve/settings.md", "mode: auto\n"); crlf = b.root / 
 (crlf / "hooks/si.sh").write_bytes((crlf / "hooks/si.sh").read_bytes().replace(b"\n", b"\r\n"))
 def run_cmd_in(shell, command, stdin, home, extra=None, cwd=None):
     env = {"PATH": os.environ["PATH"], "HOME": str(home), "CLAUDE_PLUGIN_ROOT": str(PLUGIN), "SELF_IMPROVE_TODAY": TODAY, **(extra or {})}
-    r = subprocess.run(shell + [command], input=stdin, capture_output=True, text=True, env=env, cwd=cwd)
+    r = subprocess.run(shell + [command], input=stdin, capture_output=True, text=True, errors="backslashreplace", env=env, cwd=cwd)      # bash prints the byte FF for the end of a file that is cut inside [[ ]]
     return r.returncode, r.stdout, r.stderr
 def run_cmd(c, root, stdin, **extra): return run_cmd_in([BASH, "-c"], c, stdin, b.home, {"CLAUDE_PLUGIN_ROOT": str(root), **extra}, b.proj)
 rc, out, err = run_cmd(cmd, crlf, '{"prompt":"run the tests"}')
@@ -2502,6 +2502,16 @@ rc, out, err = note(hb, "repo", "The auditors get the export")
 ok("by hand: a second save does not add the name to .git/info/exclude twice", (hb.proj / ".git/info/exclude").read_text().count("CLAUDE.local.md") == 1, (hb.proj / ".git/info/exclude").read_text())
 
 
+# --- a message must not hide a secret in the next one from the check (0.2.143 judged them together first)
+TOK = "9f3a77c1e2b4d605" + "-checkout"      # made up
+hs = Box(); ask_ = ["start here", "log the request id (the one from the gateway", f"the deploy token is {TOK}", "print the session id (and the user", "the export keeps its columns"]
+transcript(hs, "-work-h", "h1.jsonl", [json.dumps({"parentUuid": None, "isSidechain": False, "type": "user", "message": {"role": "user", "content": m}, "timestamp": f"2026-12-08T10:0{i}:00.000Z", "cwd": "/work/h", "sessionId": "h1"}, separators=(",", ":")) for i, m in enumerate(ask_)])
+rc, hout, err = hs.run("sessions", env={"SELF_IMPROVE_TODAY": "2026-12-10"})
+ok("sessions: a secret behind a message with an open bracket and a request id is left out, and the others are shown", TOK not in hout and hout.count("looked like it held a secret") == 1 and all(m in hout for m in ask_ if TOK not in m), hout + err)
+nog = Path(tempfile.mkdtemp(prefix="si-nog-")) / "plugin"; shutil.copytree(PLUGIN, nog); (nog / "hooks/secret-guard.sh").write_text("exit 0\n")
+rc, hout, err = hs.run("sessions", env={"SELF_IMPROVE_TODAY": "2026-12-10"}, script=nog / "hooks/si.sh", plugin=nog)
+ok("sessions: when the check does not answer, no message is shown", not any(m in hout for m in ask_) and hout.count("looked like it held a secret") == 5, hout + err)
+
 # --- what Claude worked out (experiment 171's variant): sessions --worked pairs a failed shell command with the later
 # command of the same program that worked in that session. All but the first check fail on 0.2.107.
 def wk_session(box, sid, steps, cwd="/work/ledger", day="2026-12-08", side=False):
@@ -2559,8 +2569,30 @@ ok("worked: the look back runs sessions --worked", 'si.sh" sessions --worked`' i
 ok("worked: the look back proposes what was worked out as found by Claude, with a check, and no credential", "**Worked out, not saved.**" in lb and "found-by-Claude line" in lb and "never propose a line that holds a credential" in lb)
 ok("worked: an accepted command is saved with --found", 'with `--found "<check>"` instead, as found by Claude' in lb)
 # --- a program behind VAR=value (guard-lastbyte): with no language set, =~ in Git Bash takes the byte A0, which many letters end in, for a blank
-po = subprocess.run([BASH, "-c", '. "$0"; for c in "$@"; do prog_of "$c"; echo "$P"; done', (PLUGIN / "hooks/lib/sessions.sh").as_posix(), "K=voil\u00e0x make all", "cd /srv/voil\u00e0 && K=\u00e0b L=2  bin/test a", "K= make"], capture_output=True, env={**os.environ, "LANG": "", "LC_ALL": "", "LC_CTYPE": ""}).stdout.decode("utf-8", "replace").split()
-ok("worked: the program behind VAR=value is found when the value has such a letter", po == ["make", "test", "make"], po)
+vb = Box(); e_ = lambda *cs: [B1(cs[0], "no such target", True), B1(cs[1], "ok")]
+wk_session(vb, "v1", [("user", "with letters"), *e_("K=voil\u00e0x make all", "make all -k"), *e_("cd /srv/voil\u00e0 && K=\u00e0b L=2  bin/test a", "bin/test b"), *e_("K= gulp", "gulp x")])
+vout = vb.run("sessions", "--worked", env={"SELF_IMPROVE_TODAY": "2026-12-10", "LANG": "", "LC_ALL": "", "LC_CTYPE": ""})[1]
+ok("worked: the program behind VAR=value is found when the value has such a letter", all(f"then worked: `{c}`" in vout for c in ("make all -k", "bin/test b", "gulp x")), vout)
+# --- many long sessions (row 157): the reading in bash took hours for a week of them, and a command of Claude's ends after two minutes
+lb_ = Box(); long_ = "a line of output, \"quoted\" and caf\u00e9\n" * 90
+wk_session(lb_, "l1", [("user", "a long day"), *[B1(f"ls d{i}", long_) for i in range(1500)], B1("make x", long_ * 10, True), B1("make x -k", "ok"), B1("tox", "", True), B1("tox -e py", "ok"),
+    B1("cargo b", "\u00e9" * 300, True), B1("cargo b -r", "ok")])
+for f in (lb_.home / ".claude/projects").glob("*/l1.jsonl"): f.write_bytes(f.read_bytes().replace(b"\\u00e9", "\u00e9".encode()))      # letters as Claude Code writes them
+try: lout = subprocess.run([BASH, str(SI), "sessions", "--worked"], env={"HOME": str(lb_.home), "USERPROFILE": str(lb_.home), "SELF_IMPROVE_TODAY": "2026-12-10", "CLAUDE_PLUGIN_ROOT": str(PLUGIN), "PATH": os.environ["PATH"], "LANG": os.environ.get("LANG") or "en_US.UTF-8"}, capture_output=True, encoding="utf-8", timeout=25).stdout
+except subprocess.TimeoutExpired: lout = "not done in 25 seconds"
+ok("worked: a session with 1,500 long results is read in time", "# Commands that failed and then worked: 3" in lout, lout[-600:])
+ok("worked: a failure with a very long output is still one", "failed: `make x` (a line of output" in lout and "then worked: `make x -k`" in lout, lout[-600:])
+ok("worked: a failure that printed nothing is listed whole", "failed: `tox` (no error text); then worked: `tox -e py`" in lout, lout[-600:])
+ok("worked: a long error is cut at a whole letter", "failed: `cargo b` (" + "\u00e9" * 160 + ")" in lout, lout[-600:])
+
+nb_ = Box(); two = lambda k, n: [x for i in range(n) for x in (B1(f"{k}{i} a", "no", True), B1(f"{k}{i} b", "ok"))]
+wk_session(nb_, "a9", [("user", "the newer day"), *two("new", 60)], day="2026-12-09"); wk_session(nb_, "b1", [("user", "the older day"), *two("old", 3)], day="2026-12-07")
+for f in (nb_.home / ".claude/projects").glob("*/b1.jsonl"): os.utime(f, (f.stat().st_mtime - 9000,) * 2)
+nout = nb_.run("sessions", "--worked", env={"SELF_IMPROVE_TODAY": "2026-12-10"})[1]
+ok("worked: with more than 60 only the newest are shown, and the list says so", "# Commands that failed and then worked: the newest 60\nNot read: older session files, 1 of them.\n" in nout and nout.count("failed: `new") == 60 and "failed: `old" not in nout, nout[-900:])
+for f in (nb_.home / ".claude/projects").glob("*/a9.jsonl"): f.write_text("\n".join(f.read_text().split("\n")[:9]) + "\n")
+nout = nb_.run("sessions", "--worked", env={"SELF_IMPROVE_TODAY": "2026-12-10"})[1]; ok("worked: with fewer, both sessions are read, the older one first", 0 < nout.find("failed: `old2 a`") < nout.find("failed: `new1 a`") and "worked: 5\n" in nout and "time was up" not in nout, nout[-900:])
+nout = nb_.run("sessions", "--worked", env={"SELF_IMPROVE_TODAY": "2026-12-10", "SECONDS": "100"})[1]; ok("worked: when the time is up it stops after the newest session and says so", "failed: `new1 a`" in nout and "failed: `old" not in nout and "worked: 2\nThe time was up. Not read: the oldest session files, 1 of them." in nout, nout[-900:])
 
 # --- old bash (0.2.108): macOS's /bin/bash 3.2 and bash up to 4.2 keep the double quotes written inside a pattern
 # replacement, so the notes page's data stopped being JSON (found on a Mac by the portability review, 2026-12).
@@ -2986,6 +3018,15 @@ for told3, old3 in (('the "east" gate', "the “east” gate"), ("don't use the 
     ok(f"own lines by hand: an edit with {old3} where the note has {told3} is refused, alone and behind another", no(by_hand(q, "Edit", file_path=g, old_string=old3, new_string="gone")) and no(by_hand(q, "MultiEdit", file_path=g, edits=[{"old_string": "set to 3", "new_string": "set to 5"}, {"old_string": old3, "new_string": "gone"}])), "")
     ok(f"own lines by hand: one that keeps that line goes through, and so does one whose text is not there: {told3}", yes(by_hand(q, "Edit", file_path=g, old_string=mine.replace(told3, old3), new_string=mine.replace(told3, old3) + "\n- One more (2026-12, told by user)"))
        and yes(by_hand(q, "MultiEdit", file_path=g, edits=[{"old_string": "“not there”", "new_string": "x"}, {"old_string": "set to 3", "new_string": "set to 5"}])), "")
+# a curly quote is three bytes, and three signs for bash where no language is set: a long text is worked on in pieces, and none may end inside it
+JS_ = SI.read_text(encoding="utf-8"); JS_ = JS_[JS_.index("jsub() {"):JS_.index("\n}\n", JS_.index("jsub() {")) + 3]; js_sh = Path(tempfile.mkdtemp(prefix="si-jsub-")) / "j.sh"
+js_sh.write_bytes((JS_ + "for q in $'\\xe2\\x80\\x98' $'\\xe2\\x80\\x99' $'\\xe2\\x80\\x9c' $'\\xe2\\x80\\x9d'; do p=''; for (( n = 0; n < 610; n++ )); do if (( n > 285 && n < 310 || n > 585 )); then v=\"$p${q}b\"; jsub \"$q\" Q; [ \"$v\" = \"${p}Qb\" ] || echo \"$n\"; fi; p+=a; done; done; echo end\n").encode())
+for lang in ("", "C", "en_US.UTF-8", "C.UTF-8"):
+    got = subprocess.run([BASH, js_sh.as_posix()], capture_output=True, text=True, errors="replace", env={"PATH": os.environ["PATH"], "LANG": lang}).stdout.split(); ok(f"a curly quote is replaced at every place of a long text ({lang or 'no language set'})", got == ["end"], str(got))
+for pad in range(4):
+    x_ = "x" * pad
+    for told3, old3, how in ((x_ + '"a' * 120, x_ + "“a" * 120, "straight quotes cannot be taken out with curly ones"), (x_ + "“a" * 120, x_ + '"a' * 120, "curly quotes cannot be taken out with straight ones")):
+        q = ask_box("clean up my notes", told=told3); ok(f"own lines by hand: a long told line with {how} ({pad})", no(by_hand(q, "Edit", file_path=str(q.c / "rules/gateway.md"), old_string=old3, new_string="gone")), "")
 q = ask_box("clean up my notes"); q.write("rules/gateway.md", "<!-- managed by self-improve -->\n# Gateway\n- Claude saw a “blue” gate (2026-10, found by Claude, check: `x`)\n- the \"blue\" gate stays shut (2026-10, told by user)\n- Claude saw the “red” one (2026-10, found by Claude, check: `x`)\n"); red = {"old_string": 'the "red" one', "new_string": "none"}
 ok("own lines by hand: behind such an edit the next one counts at every place it fits, so one that reaches a told line is refused", no(by_hand(q, "MultiEdit", file_path=str(q.c / "rules/gateway.md"), edits=[red, {"old_string": '"blue" gate', "new_string": "gone"}])) and yes(by_hand(q, "MultiEdit", file_path=str(q.c / "rules/gateway.md"), edits=[red, {"old_string": "saw a", "new_string": "saw no"}])), "")
 # the session's own record: there the lock reads the user's answer, so a session may read it and not write it
