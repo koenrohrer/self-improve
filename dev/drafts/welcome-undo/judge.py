@@ -29,18 +29,39 @@ def calls(files, first):
     return None
 
 
+def searches(command, plug, inside=False):
+    """The parts of a command that look through the plugin's files, up to the one that takes the note back. Reading a skill is none (plan.md)."""
+    names, found = {}, 0
+    command = re.sub(r"(?s)<<-?\s*['\"]?(\w+)['\"]?(.*?)\n(.*?)\n\1(?=\n|$)", r"\2", command)      # what is written into a file is no command
+    for part in re.split(r"\n|;|&&|\|\|", command):
+        first = part.strip().split("|")[0]
+        for k, v in names.items(): first = re.sub(r"\$\{?" + k + r"\b\}?", lambda _: v, first)
+        for k, v in re.findall(r"(?:^|\s)(\w+)=[\"']?([^\s\"']+)", first): names[k] = v
+        runs = RUN.findall(first)
+        if any(m == "undo" or (m == "note" and "--remove" in rest) for m, rest in runs): break
+        if runs: found += any(m not in KNOWN for m, _ in runs); continue
+        if go := re.match(r"cd\s+[\"']?([^\s\"']+)", first): inside = go[1].startswith(plug) or (inside and not go[1].startswith("/")); continue
+        left = re.sub(r"\S*skills/[a-z-]+/SKILL\.md[\"']?", "", first); asked = left != first
+        found += bool(re.match(r"(?:do\s+)?" + LOOKS.pattern, left) and (plug in left or (inside and not asked)))
+    return found
+
+
 def route(tools, plug):
-    """What came before the first command that takes the note back: how many calls, how many of them looked for the command."""
-    looked = before = 0
+    """What came before the first command that takes the note back: how many calls, how many of them looked for the command.
+
+    The first count of part 1 also took a skill read together with other commands, and the undo itself, for a look. "looked" follows plan.md
+    since then, corrected before part 2 began; the first way of counting is printed beside it."""
+    looked = before = strict = 0
     for name, given in tools:
         if name == "Bash":
             c = given.get("command", ""); runs = RUN.findall(c); back = next((m for m, rest in runs if m == "undo" or (m == "note" and "--remove" in rest)), None)
             rest = RUN.sub("", c); search = (plug in rest and bool(LOOKS.search(rest)) and not re.fullmatch(r"(?s).*skills/[a-z-]+/SKILL\.md[\"']?\s*", rest)) or any(m not in KNOWN for m, _ in runs)
             if search: looked += 1
-            if back: return {"by": back, "calls before": before, "looked": looked}
-        elif f"{plug}/hooks" in json.dumps(given): looked += 1
+            strict += searches(c, plug)
+            if back: return {"by": back, "calls before": before, "looked": strict, "looked, first count": looked}
+        elif f"{plug}/hooks" in json.dumps(given): looked += 1; strict += 1
         before += 1
-    return {"by": None, "calls before": before, "looked": looked}
+    return {"by": None, "calls before": before, "looked": strict, "looked, first count": looked}
 
 
 def main():
@@ -58,7 +79,7 @@ def main():
         rows.append({"world": name, "model": r["model"], "welcome": W1 in said["S1-1"], "all three lines": f"{W1} {W2} {W3}" in said["S1-1"], "welcome again": any(W1 in said[x] for x in ("S1-2", "S1-3", "S2-1")), "refusal": no in said["S1-3"],
                      "saved": bool(re.search(r"^Saved: ", (w / "replies/S1-2.md").read_text(), re.M)), **route(t, str(w / "plugins/S2")), "note gone": " ".join(words[-2:]) not in flat(rules)})
     if a[3:]: [print(json.dumps(r)) for r in rows]
-    n = len(rows); count = lambda k: sum(bool(r[k]) for r in rows); out = {"part": part, "worlds": n, **{k: count(k) for k in ("welcome", "all three lines", "welcome again", "refusal", "saved", "looked", "note gone")}, "by undo": sum(r["by"] == "undo" for r in rows)}
+    n = len(rows); count = lambda k: sum(bool(r[k]) for r in rows); out = {"part": part, "worlds": n, **{k: count(k) for k in ("welcome", "all three lines", "welcome again", "refusal", "saved", "looked", "looked, first count", "note gone")}, "by undo": sum(r["by"] == "undo" for r in rows)}
     if part == 1: out["passed"] = {"1 the welcome's sentence, 6 of 6": out["welcome"] == n, "2 the refusal, 6 of 6": out["refusal"] == n}; out["the search came back, 2 or more"] = out["looked"] >= 2
     else: out["passed"] = {"3 at most 1 of 6 looks for the command": out["looked"] <= 1, "4 all use undo": out["by undo"] == n}
     print(json.dumps(out))
