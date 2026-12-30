@@ -26,10 +26,12 @@ For a new session (person or model) that picks up the work. Read this, then `dev
 
 - **Released:** 0.2.143 on `main`; users get it with `claude plugin update self-improve@koenrohrer`. What each version
   changed stands in `CHANGELOG.md`, and the experiments behind it in `dev/ROADMAP.md` and `evals/analysis/README.md`.
-- **Last experiment:** 382. Planned and waiting: 282, 283, 284. Numbers without a plan yet: 285, 308, 318, 320, 321, 322, 324, 325, 333, 334, 335, 336, 337, 338, 339, 342, 343, 346, 347, 348, 351, 352, 353, 357, 359, 364, 365, 368, 369, 371, 374, 377, 378, 380, 381. The next free number is 384; 383 is kept for row 147.
+- **Last experiment:** 382. Planned and waiting: 282, 283, 284. Numbers without a plan yet: 285, 308, 318, 320, 321, 322, 324, 325, 333, 334, 335, 336, 337, 338, 339, 342, 343, 346, 347, 348, 351, 352, 353, 357, 359, 364, 365, 368, 369, 371, 374, 377, 378, 380, 381. The next free number is 384; 383 is planned, see below.
   "Without a plan" means: not in `evals/analysis/experiments/`. A plan that did not pass, was dropped or has not run lies in `dev/drafts/`:
   - *Planned:* 380, larger numbers for the README's three examples, also against Claude Code's own memory (row 152, `readme-numbers/`): the owner
     chose the middle size on 2026-12-29, 144 sessions and then 288, on 0.2.142. Its scripts and the eight projects of part 1 are on `main`, so part 1 may run. 36 of its sessions ran on 2026-12-29, the other 108 wait for 30 December, 15:00 UTC.
+    383, does Claude use synced notes in the first conversation on a new computer (row 147, `first-conversation/`): 18 sessions, allowed by the owner
+    on 2026-12-29, on 0.2.143. Its scripts are on `main`, so it may run. None has.
   - *Waiting, with a plan in `evals/analysis/experiments/200-299/`:* 282, 12 sessions that make a skill outside of a project; 283, 24 that
     say "undo that"; 284, 18 that find old passwords in the notes.
   - *Did not pass or was dropped:* 308 and 322 `slow-checks/`, 318 `quoted-words/`, 320 `second-320/`, 321 `second-321/`, 325 `failed-later/`,
