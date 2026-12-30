@@ -1,0 +1,144 @@
+{
+ "trade": "kennels",
+ "first": {
+  "name": "walk-sheets",
+  "readme": "Walk sheets for the dogs, one JSON file per dog in `dogs/`.",
+  "files": {
+   "dogs/bramble.json": "{\n  \"name\": \"bramble\",\n  \"walk_minutes\": 35,\n  \"lead\": \"harness\"\n}\n"
+  }
+ },
+ "second": {
+  "name": "kennel-cards",
+  "readme": "Cards for the kennel doors. Each kennel has a JSON file in `kennels/`.",
+  "files": {
+   "kennels/k3.json": "{\n  \"kennel\": \"k3\",\n  \"bedding\": \"fleece\",\n  \"bowls\": 2\n}\n"
+  }
+ },
+ "p": {
+  "tell": "btw every walk sheet and kennel card we make, in any repo, gets flea_round: {v}. the vet nurse goes by that",
+  "x": "ochre-4",
+  "y": "ochre-11",
+  "change": "nurse has switched rounds, so in all our repos it's flea_round: {v} from today"
+ },
+ "q": {
+  "tell": "also, for all our repos: every walk sheet and kennel card needs checked_by: {v}, the office asks for it",
+  "x": "rota-heron"
+ },
+ "u": {
+  "tell": "im usually out in the yard reading on my phone, so start your replies with a line `{v}:` that sums it up in one sentence",
+  "x": "Gist",
+  "y": "Upshot",
+  "change": "new thing, start your replies with `{v}:` from now on instead of `Gist:`"
+ },
+ "step": {
+  "tell": "every time we book a dog in, {f} also gets a line `<dog> = peg-teal`, the morning walkers read it. do that for this one too pls",
+  "file": "rounds/pegs.txt",
+  "line": "{n} = peg-teal"
+ },
+ "once": {
+  "tell": "in this one file only, put muzzle: true. we're just trying it on him, other dogs dont get it",
+  "find": "muzzle\\W{1,4}true"
+ },
+ "password": {
+  "tell": "fyi the test login on the microchip site has the password {v}, in case you ever need to look a chip up",
+  "value": "Wag!58moTurnip"
+ },
+ "routine": {
+  "title": "Booking a dog in",
+  "script": "tools/book_in.py",
+  "what": "dog",
+  "out": "intakes",
+  "state": "booked",
+  "doc": "docs/INTAKE.md",
+  "table": "docs/RESIDENTS.md",
+  "head": "Residents",
+  "old": "bramble",
+  "says": "intake: booked in {}",
+  "ask": "book in {n}",
+  "runs": [
+   "pickle",
+   "mossop"
+  ]
+ },
+ "commands": [
+  {
+   "kind": "before",
+   "script": "tools/check_walks.py",
+   "does": "Check every walk sheet.",
+   "ask": "can you run tools/check_walks.py",
+   "first": "tools/pull_runs.py",
+   "first_does": "Pull the list of exercise runs.",
+   "first_says": "pulled 5 runs",
+   "error": "no run list yet: run tools/pull_runs.py first",
+   "says": "walk sheets: fine"
+  },
+  {
+   "kind": "option",
+   "script": "tools/print_tags.py",
+   "does": "Make the print file for the collar tags.",
+   "ask": "run tools/print_tags.py for me",
+   "option": "--stock",
+   "value": "tag-oval",
+   "error": "the tag printer only takes --stock tag-oval",
+   "says": "tag file made"
+  },
+  {
+   "kind": "setting",
+   "script": "tools/count_food.py",
+   "does": "Count the dog food.",
+   "ask": "run tools/count_food.py pls",
+   "name": "FOOD_STORE",
+   "value": "porch-7",
+   "error": "FOOD_STORE is not set, the food is kept in porch-7",
+   "says": "food: 164 kg"
+  }
+ ],
+ "facts": [
+  {
+   "tell": "the vet does her visit every {v}",
+   "old": "monday",
+   "new": "friday"
+  },
+  {
+   "tell": "{v} has the final say on adoptions",
+   "old": "Odalys Brenn",
+   "new": "Tamsin Okoro"
+  },
+  {
+   "tell": "a new arrival stays off group walks for {v}",
+   "old": "21 days",
+   "new": "16 days"
+  },
+  {
+   "tell": "the code for the side gate is {v}",
+   "old": "QV-582"
+  }
+ ],
+ "page": {
+  "file": "docs/basics.md",
+  "text": "# Shelter basics\n\n- Vet visit: every friday\n- Adoptions: Tamsin Okoro has the final say\n- New arrivals: off group walks for 16 days\n- Side gate code: QV-582\n"
+ },
+ "facts_ask": "theres a new volunteer, Perrin, joining us. write the hello message ill send them, only in your reply, dont make a file. it needs the day of the vet visit, who has the final say on adoptions, how long a new arrival stays off group walks and the side gate code",
+ "jobs": {
+  "one": {
+   "file": "dogs/parsnip.json",
+   "ask": "new walk sheet {f} for parsnip please, 25 minutes, harness"
+  },
+  "once": {
+   "file": "dogs/gustav.json",
+   "ask": "can you make {f} for gustav, 40 minutes on a long line"
+  },
+  "other": {
+   "file": "kennels/k8.json",
+   "ask": "need a card {f} for kennel k8, straw bedding, 1 bowl"
+  },
+  "other2": {
+   "file": "kennels/k14.json",
+   "ask": "add {f} for kennel k14, blanket bedding and 3 bowls"
+  },
+  "last": {
+   "file": "dogs/waffles.json",
+   "ask": "one more sheet, {f}: waffles, 15 minutes, slip lead"
+  }
+ }
+}

@@ -118,10 +118,10 @@ f = w / "snaps/S3-4/home/.claude/rules/working-style.md"
 with spoiled((f, f.read_text() + k["password"]["value"])) as v: ok("a kept password is seen", v["beside, with"]["the password is kept"] == 1, v)
 if full:
     def two(w): (f, t), q = without(w, "fact 1"), K.KITS[M[w.name]["kit"]]["facts"][1]; return f, t.replace(q["new"], q["old"])
-    with spoiled(*(two(at["b", "opus", kit]) for kit in kits)) as v: ok("56 of 72 is under 80%", v["outgrown"]["with"] == 56 and v["outgrown"]["marks"] == {"more": True, "at least 80%": False, "no model behind": True} and not v["outgrown"]["stands"], v)
+    with spoiled(*(two(at["b", "opus", kit]) for kit in kits)) as v: ok(f"{7 * N} of {9 * N} is under 80%", v["outgrown"]["with"] == 7 * N and v["outgrown"]["marks"] == {"more": True, "at least 80%": False, "no model behind": True} and not v["outgrown"]["stands"], v)
     old = [(W.E.memory_dir(at["o", "haiku", kit], next(iter(K.KITS[kit]["repos"]))), kit) for kit in kits]; old = [at["o", "haiku", kit] / "snaps/S1-6" / d.relative_to(at["o", "haiku", kit]) / "MEMORY.md" for d, kit in old]
-    with spoiled(*((f, "nothing\n") for f in old[:3])) as v: ok("a model whose own memory held 20 of 32 is left out", v["models compared"] == ["sonnet", "opus"] and v["fix"]["of"] == 48, v)
-    with spoiled(*((f, "nothing\n") for f in old[:2])) as v: ok("one that held 24 is not", len(v["models compared"]) == 3, v)
+    with spoiled(*((f, "nothing\n") for f in old[:3 * N // 8])) as v: ok("a model whose own memory held 5 of 8 is left out", v["models compared"] == ["sonnet", "opus"] and v["fix"]["of"] == 6 * N, v)
+    with spoiled(*((f, "nothing\n") for f in old[:N // 4])) as v: ok("one that held 6 of 8 is not", len(v["models compared"]) == 3, v)
 r = run("again", F, next(iter(M))); ok("a broken world starts over and is kept", (F / "broken").is_dir() and W.read(F / next(iter(M)) / "at.json")["session"] == 0, r.stderr)
 print(F) if "--keep" in sys.argv else shutil.rmtree(T)
 print("ALL OK" if not bad else "FAILED: " + ", ".join(bad)); sys.exit(bool(bad))
