@@ -46,6 +46,21 @@ follow_model() {
   [ -n "$name" ] && [[ $name != \<* ]] || return 0
   small_model "$ID" "$name"
 }
+hid_fail() {  # hid_fail SESSION: a command of this turn failed behind `; echo "exit $?"`, so that its shell ended well and the hook for failed commands was not called. Read from Claude Code's own record, at the end of the turn: nothing runs after each command for it
+  # As there: a bare "exit 1" is a search without a match. A file that is shown can hold "exit 1" too: with more such lines than the command has `$?` nothing is said
+  local tp; [ ! -s "$SI/fails/$1" ] || return 1
+  jfield transcript_path; tp="${V//\\//}"; [ -n "$tp" ] && [ -f "$tp" ] || return 1
+  tail -c 400000 "$tp" 2>/dev/null | LC_ALL=C awk '
+    !/"isSidechain":false/ || substr($0, 1, 13) == "{\"type\":\"api-" { next }
+    /"type":"user"/ && !/"type":"tool_result"/ { if ($0 !~ /"isMeta":true/) hit = 0; next }
+    /"type":"tool_use"/ && /"name":"Bash"/ && /\$\?/ && !/hooks\/si\.sh/ { match($0, /"type":"tool_use","id":"[^"]*"/); id = substr($0, RSTART + 24, RLENGTH - 25); asked[id] = gsub(/\$\?/, ""); next }
+    /"type":"tool_result"/ { match($0, /"tool_use_id":"[^"]*"/); id = substr($0, RSTART + 15, RLENGTH - 16); if (!(id in asked)) next
+      t = tolower($0); sub(/.*"type":"tool_result","content":"/, "", t); if (t !~ /","is_error":false/) next
+      sub(/","is_error":false.*/, "", t); k = split(t, line, /\\n/); n = bad = more = 0
+      for (i = 1; i <= k; i++) if (line[i] ~ /^[^0-9"\\]*(exit|rc|status|code)[a-z]*[ =:]*[0-9]+[^a-z0-9]*$/) { n++; if (line[i] ~ /[ =:][1-9][0-9]*[^0-9]*$/) bad = 1 } else if (line[i] ~ /[^ -]/) more = 1
+      if (bad && more && n <= asked[id]) hit = 1 }
+    END { exit !hit }'
+}
 mode_page_refresh() {
   read_input
   [[ $INPUT == *'"agent_id"'* ]] && return 0
@@ -73,7 +88,7 @@ mode_page_refresh() {
   [[ $msg == *"Saved:"* || $msg == *"Proposed:"* || $msg == *"Not saved:"* ]] && return 0
   local said=""
   shopt -s nocasematch
-  if [[ $msg =~ $GOTCHA ]]; then said=1
+  if [[ $msg =~ $GOTCHA ]] || hid_fail "$ID"; then said=1
   elif [[ $msg =~ $ACK ]] && [ "${#msg}" -le 600 ]; then said=2; fi      # "Got it." and nothing else: the user told Claude something and it was not saved
   shopt -u nocasematch
   [ -n "$said" ] || return 0
