@@ -17,8 +17,9 @@ worked_pairs() {  # worked_pairs FILE... -> prints lines "date<TAB>repo<TAB>fail
   # Claude's own Bash calls, session by session, in order. A call that failed (is_error, or "Exit code N") waits for one
   # of the next six good calls in the same session that runs the same program; that pair is what was worked out. A
   # rerun of the very same command is left out (the fix was elsewhere), and so is a call that never worked again.
-  # One awk reads all files: bash took hours for a week of long sessions. It counts bytes, so a cut looks for a whole letter.
-  LC_ALL=C awk '
+  # awk reads them, since bash took hours for a week of long sessions. It counts bytes, so a cut looks for a whole letter.
+  local f
+  for f; do LC_ALL=C grep -h -e '"name":"Bash"' -e '"type":"tool_result"' -e '"timestamp"' -- "$f" 2>/dev/null | LC_ALL=C grep -v '"isSidechain":true' | LC_ALL=C awk '
     function trim(s) { sub(/^[ \t\r\f\v]+/, "", s); return s }
     function first(s, n,   i, k) {      # the first n letters of s
       if (length(s) <= n) return s
@@ -56,10 +57,25 @@ worked_pairs() {  # worked_pairs FILE... -> prints lines "date<TAB>repo<TAB>fail
       }
       nf = k
     }
-    FNR == 1 { date = repo = ""; nf = 0; split("", cmd) }
-    index($0, "\"isSidechain\":true") { next }
     date == "" { date = substr(field("timestamp"), 1, 10) }
     repo == "" { repo = field("cwd"); gsub(/\\/, "/", repo); sub(/\/$/, "", repo) }
+    index($0, "\"type\":\"tool_result\"") {      # long lines: each is copied and searched as seldom as possible, for the awk of a Mac
+      rest = $0
+      while ((i = index(rest, "\"tool_use_id\":\""))) {
+        rest = substr(rest, i + 15); id = substr(rest, 1, index(substr(rest, 1, 200), "\"") - 1); n = length(id)
+        if (!(id in cmd) || cmd[id] == "" || substr(rest, n + 1, 33) != "\",\"type\":\"tool_result\",\"content\":") continue
+        rest = substr(rest, n + 34); res = ""
+        if (substr(rest, 1, 1) == "\"") res = text(substr(rest, 2, 4000))
+        else if (substr(rest, 1, 24) == "[{\"type\":\"text\",\"text\":\"") res = text(substr(rest, 25, 4000))
+        bad = res ~ /^Exit code [1-9]/
+        if (!bad && (k = index(rest, "\"is_error\":true"))) bad = !(i = index(rest, "\"tool_use_id\"")) || k < i
+        if (bad) {
+          sub(/^Exit code [0-9]/, "", res); sub(/^[0-9]/, "", res); sub(/^[0-9]/, "", res); res = first(trim(res), 160)
+          nf++; fc[nf] = cmd[id]; fe[nf] = res == "" ? "no error text" : res; fp[nf] = prog(cmd[id]); age[nf] = 0
+        } else good(cmd[id])
+      }
+      next
+    }
     index($0, "\"name\":\"Bash\"") {
       rest = $0
       while ((i = index(rest, "\"type\":\"tool_use\",\"id\":\""))) {
@@ -67,21 +83,7 @@ worked_pairs() {  # worked_pairs FILE... -> prints lines "date<TAB>repo<TAB>fail
         if (index(rest, "\",\"name\":\"Bash\",\"input\":{") != 1) continue
         if ((i = index(rest, "\"command\":\"")) && !(id in cmd)) cmd[id] = first(text(substr(rest, i + 11, 4000)), 200)
       }
-    }
-    index($0, "\"type\":\"tool_result\"") {
-      rest = $0
-      while ((i = index(rest, "\"tool_use_id\":\""))) {
-        rest = substr(rest, i + 15); i = index(rest, "\""); id = substr(rest, 1, i - 1); rest = substr(rest, i)
-        if (!(id in cmd) || cmd[id] == "" || index(rest, "\",\"type\":\"tool_result\",\"content\":") != 1) continue
-        rest = substr(rest, 34); i = index(rest, "\"tool_use_id\""); block = i ? substr(rest, 1, i - 1) : rest
-        res = ""; if (substr(block, 1, 1) == "\"") res = text(substr(block, 2, 4000))
-        else if (index(block, "[{\"type\":\"text\",\"text\":\"") == 1) res = text(substr(block, 25, 4000))
-        if (index(block, "\"is_error\":true") || res ~ /^Exit code [1-9]/) {
-          sub(/^Exit code [0-9]/, "", res); sub(/^[0-9]/, "", res); sub(/^[0-9]/, "", res); res = first(trim(res), 160)
-          nf++; fc[nf] = cmd[id]; fe[nf] = res == "" ? "no error text" : res; fp[nf] = prog(cmd[id]); age[nf] = 0
-        } else good(cmd[id])
-      }
-    }' "$@" 2>/dev/null
+    }' 2>/dev/null; done
 }
 cut_long() {  # cut_long HEAD [TAIL]: shortens each long line on stdin to its first HEAD characters, a quote and its last TAIL ones
   case "${OSTYPE:-}" in
@@ -180,31 +182,31 @@ mode_sessions() {
   [ "$worked" = 1 ] || return 0
   # what Claude worked out: a command that failed and a later one of the same program that worked
   local all=(); while IFS= read -r f; do [ -f "$f" ] && all+=("$f"); done <<< "$files"
-  local wout=() wn=0 wlast="" wd wr wf we ww j
+  local wout=() rows=() wlast="" wd wr wf we ww top=60
   while IFS= read -r line; do
-    IFS=$'\t' read -r wd wr wf we ww <<< "$line"
+    IFS=$'\t' read -r wd wr wf <<< "$line"
     is_date "$wd" || continue
     [[ $wd < $cutoff ]] && continue
-    repo_off "$wr" && continue
+    repo_off "$wr" || rows+=("$line")
+  done < <([ "${#all[@]}" = 0 ] || worked_pairs "${all[@]}" | LC_ALL=C sort -s -t $'\t' -k1,1)
+  echo
+  if [ "${#rows[@]}" = 0 ]; then echo "# Commands that failed and then worked: none in these sessions."; return 0; fi
+  # each line goes through the secret guard alone, which takes a while: only the newest ones are shown
+  i=$((${#rows[@]} - top)); [ "$i" -gt 0 ] || i=0
+  for (( ; i < ${#rows[@]}; i++ )); do
+    IFS=$'\t' read -r wd wr wf we ww <<< "${rows[$i]}"
     text="failed: \`$wf\` ($we); then worked: \`$ww\`"
     while [[ $text =~ (^|[^A-Za-z0-9+=])([A-Za-z0-9+=]{24,}) ]]; do
       tok="${BASH_REMATCH[2]}"; dig="${tok//[^0-9]/}"; let="${tok//[^A-Za-z]/}"
       if [ "${#dig}" -ge 3 ] && [ "${#let}" -ge 3 ]; then text="${text//"$tok"/[long value left out]}"
       else text="${text//"$tok"/${tok:0:10} ${tok:10}}"; fi
     done
+    unproven "$text" && text="[a command pair that looked like it held a secret was left out]"
     [ "$wd|${wr##*/}" != "$wlast" ] && { wlast="$wd|${wr##*/}"; wout+=("" "## $wd, repo: ${wr##*/}"); }
-    wout+=("- $text"); wn=$((wn + 1))
-  done < <([ "${#all[@]}" = 0 ] || worked_pairs "${all[@]}")
-  # secrets: one check for 40 lines; only where that finds something, line by line
-  for (( i = 0; i < ${#wout[@]}; i += 40 )); do
-    printf -v joined '%s\n' "${wout[@]:i:40}"; unproven "$joined" || continue
-    for (( j = i; j < i + 40 && j < ${#wout[@]}; j++ )); do
-      [[ ${wout[$j]} == "- "* ]] && unproven "${wout[$j]}" && wout[$j]="- [a command pair that looked like it held a secret was left out]"
-    done
+    wout+=("- $text")
   done
-  echo
-  if [ "$wn" = 0 ]; then echo "# Commands that failed and then worked: none in these sessions."; return 0; fi
-  echo "# Commands that failed and then worked: $wn"
+  echo "# Commands that failed and then worked: ${#rows[@]}"
+  [ "${#rows[@]}" -le "$top" ] || echo "Only the newest $top are shown."
   echo "Claude's own shell commands, read from the tool calls, not the user's words: each failed command with the start of its error, and the later command of the same program that worked in that session."
   printf '%s\n' "${wout[@]}"
   return 0

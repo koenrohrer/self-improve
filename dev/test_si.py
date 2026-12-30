@@ -2594,6 +2594,11 @@ ok("worked: a failure with a very long output is still one", "failed: `make x` (
 ok("worked: a failure that printed nothing is listed whole", "failed: `tox` (no error text); then worked: `tox -e py`" in lout, lout[-600:])
 ok("worked: a long error is cut at a whole letter", "failed: `cargo b` (" + "\u00e9" * 160 + ")" in lout, lout[-600:])
 
+nb_ = Box(); two = lambda k, n: [x for i in range(n) for x in (B1(f"{k}{i} a", "no", True), B1(f"{k}{i} b", "ok"))]
+wk_session(nb_, "a9", [("user", "the newer day"), *two("new", 60)], day="2026-12-09"); wk_session(nb_, "b1", [("user", "the older day"), *two("old", 3)], day="2026-12-07")
+nout = nb_.run("sessions", "--worked", env={"SELF_IMPROVE_TODAY": "2026-12-10"})[1]
+ok("worked: with more than 60 only the newest are shown, and the list says so", "# Commands that failed and then worked: 63\nOnly the newest 60 are shown." in nout and nout.count("failed: `new") == 60 and "failed: `old" not in nout, nout[-900:])
+
 # --- old bash (0.2.108): macOS's /bin/bash 3.2 and bash up to 4.2 keep the double quotes written inside a pattern
 # replacement, so the notes page's data stopped being JSON (found on a Mac by the portability review, 2026-12).
 # BASH_COMPAT gives a current bash the old quote handling; every check here but that of level 51 fails on 0.2.107.

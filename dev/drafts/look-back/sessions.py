@@ -12,6 +12,7 @@ for s in range(ns):
             f.write(json.dumps({"parentUuid": "u", "isSidechain": False, "type": t, "message": m, "uuid": "x", "timestamp": f"{day}T10:00:00.000Z", "cwd": f"/work/r{s}", "sessionId": f"s{s}", **k}, separators=(",", ":"), ensure_ascii=False) + "\n")
         row("user", {"role": "user", "content": f"start on part {s}"})
         for i in range(nc):
+            if i % (nc // 6 + 1) == 1: row("user", {"role": "user", "content": f"now part {i}: " + "the export keeps its \"column\" order, " * 6})
             p = R.choice(P); c = f"{p} arg{R.randrange(30)} --n {i % 7}"
             if R.random() < .2: c = f"cd /work/r{s} && A=1 {c} && echo \"done\""
             n = int(R.expovariate(1 / size)); o = R.randrange(1000000); r = fill[o:o + n]; bad = R.random() < .08
