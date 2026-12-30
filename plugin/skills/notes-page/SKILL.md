@@ -7,7 +7,7 @@ description: >
   the self-improve plugin has saved (notes per tool, repo-only notes, personal skills,
   recent changes) and opens it.
 metadata:
-  version: "0.2.142"
+  version: "0.2.143"
 ---
 
 # Notes page
@@ -80,7 +80,7 @@ The hook rebuilds the page after a turn that changed something, and writes the n
 
 - Filter notes and skills with the search box: the words in any order, with any ending (when no note has all the words, up to five that have some of them are shown under a line that says so); and by source: what the user said, what Claude found, lines with no source.
 - See how full each file is against the line cap, and where each note came from. Notes kept in other repos have their own sections.
-- See the plugin's status (mode, next notes check, next digest) and the workflows seen once, which become skills when asked for again.
+- See the plugin's status (mode, next notes check, weekly look back) and the workflows seen once, which become skills when asked for again.
 - See each personal skill with its description, and whether the change log shows that the plugin created or fixed it. Open a skill for its path and the latest log line about it.
 - Open a note and press "Change" or "Remove", or "Undo" beside a recent change. The page shows the edit at once, marked "not saved yet". "Copy" puts all open edits into one text; the user pastes it into Claude Code, and the page shows what was saved and what was refused, with the reason.
 - On a page built by the PowerShell script or by hand there is no hook to do that. There a note has the buttons "Copy change request" and "Copy removal request", for the sentences below.

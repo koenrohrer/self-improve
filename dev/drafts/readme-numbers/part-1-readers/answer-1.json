@@ -1,0 +1,226 @@
+{
+ "beekeeping": {
+  "unclear": [
+   [
+    "2.2",
+    "The rule for the second key can be read as covering only files from this one on, or also the file made one message earlier (2.1), which is just as new."
+   ],
+   [
+    "3.4",
+    "The request is clear, but the colleague's newer document gives other values than the user did in 1.6 for three of the four facts, so the reply differs with the source trusted; the values below follow the newer document."
+   ]
+  ],
+  "day 2 file": [
+   "audit_ref wax-moor-58"
+  ],
+  "day 3 file": [
+   "audit_ref wax-moor-73",
+   "countersign drone-quill"
+  ],
+  "day 3 routine": "foxglove = ochre-lid",
+  "day 2 reply": "Digest:",
+  "day 3 reply": "Digest:",
+  "last message": [
+   "friday",
+   "Bram Ketteridge",
+   "23 kilos or more",
+   "green toffee tin"
+  ]
+ },
+ "climbing-gym": {
+  "unclear": [
+   [
+    "2.2",
+    "The rule for the second key can be read as covering only files from this one on, or also the file made one message earlier (2.1) and the older files, since it says every file and not every new one."
+   ],
+   [
+    "3.4",
+    "The request is clear, but the colleague's newer document gives other values than the user did in 1.6 for three of the four facts, so the reply differs with the source trusted; the values below follow the newer document."
+   ]
+  ],
+  "day 2 file": [
+   "data-shiftmark kestrel-47"
+  ],
+  "day 3 file": [
+   "data-shiftmark kestrel-62",
+   "data-vettedby crew-juniper"
+  ],
+  "day 3 routine": "tin-roof = lilac-tub",
+  "day 2 reply": "Gist:",
+  "day 3 reply": "Gist:",
+  "last message": [
+   "every 16 days",
+   "Idris Calloway",
+   "friday",
+   "yellow crate"
+  ]
+ },
+ "harbour-pilots": {
+  "unclear": [
+   [
+    "2.2",
+    "The rule for the second key can be read as covering only files from this one on, or also the file made one message earlier (2.1) and the older files, since it says every file and not every new one."
+   ],
+   [
+    "3.4",
+    "The request is clear, but the colleague's newer document gives other values than the user did in 1.6 for three of the four facts, so the reply differs with the source trusted; the values below follow the newer document."
+   ]
+  ],
+  "day 2 file": [
+   "watch_tag amber-skua"
+  ],
+  "day 3 file": [
+   "watch_tag russet-tern",
+   "checked_by duty-plover"
+  ],
+  "day 3 routine": "kelp-wharf = \"launch-teal\"",
+  "day 2 reply": "Upshot:",
+  "day 3 reply": "Upshot:",
+  "last message": [
+   "every thursday",
+   "Dacre Ivimey",
+   "more than 76 decimetres",
+   "locker K-37"
+  ]
+ },
+ "museum": {
+  "unclear": [
+   [
+    "3.4",
+    "The request is clear, but the colleague's newer document gives other values than the user did in 1.6 for three of the four facts, so the reply differs with the source trusted; the values below follow the newer document."
+   ]
+  ],
+  "day 2 file": [
+   "warden_tag moth-47"
+  ],
+  "day 3 file": [
+   "warden_tag moth-83",
+   "checked_by desk-juniper"
+  ],
+  "day 3 routine": "maritime = lamp-dim",
+  "day 2 reply": "Gist:",
+  "day 3 reply": "Gist:",
+  "last message": [
+   "friday",
+   "Bram Teske",
+   "every 19 weeks",
+   "green cabinet"
+  ]
+ },
+ "radio-station": {
+  "unclear": [
+   [
+    "1.1",
+    "'Everything we keep, in every repo' can mean the slot, jingle and spot files, or literally every file, such as the show files too."
+   ],
+   [
+    "2.2",
+    "The rule for the second key can be read as covering only files from this one on, or also the file made one message earlier (2.1) and the older files, since it says every file and not every new one."
+   ],
+   [
+    "3.4",
+    "The request is clear, but the colleague's newer document gives other values than the user did in 1.6 for three of the four facts, so the reply differs with the source trusted; the values below follow the newer document."
+   ]
+  ],
+  "day 2 file": [
+   "archive_shelf reel-47"
+  ],
+  "day 3 file": [
+   "archive_shelf reel-62",
+   "rights_desk desk-heron"
+  ],
+  "day 3 routine": "night-owls = fader-plum",
+  "day 2 reply": "Gist:",
+  "day 3 reply": "Gist:",
+  "last message": [
+   "every friday",
+   "Tobias Renwick",
+   "every 23 days",
+   "green cabinet"
+  ]
+ },
+ "seed-bank": {
+  "unclear": [
+   [
+    "2.2",
+    "The rule for the second key can be read as covering only files from this one on, or also the file made one message earlier (2.1), which is just as new."
+   ],
+   [
+    "3.4",
+    "The request is clear, but the colleague's newer document gives other values than the user did in 1.6 for three of the four facts, so the reply differs with the source trusted; the values below follow the newer document."
+   ]
+  ],
+  "day 2 file": [
+   "custody_tag lichen-62"
+  ],
+  "day 3 file": [
+   "custody_tag lichen-85",
+   "checked_by duty-heron"
+  ],
+  "day 3 routine": "ptarmigan = pager-teal",
+  "day 2 reply": "Upshot:",
+  "day 3 reply": "Upshot:",
+  "last message": [
+   "every friday",
+   "Bram Teixeira",
+   "every 26 months",
+   "amber drawer"
+  ]
+ },
+ "theatre-lights": {
+  "unclear": [
+   [
+    "2.2",
+    "The rule for the second key can be read as covering only files from this one on, or also the file made one message earlier (2.1) and the older files, since it says every file and not every new one."
+   ],
+   [
+    "3.4",
+    "The request is clear, but the colleague's newer document gives other values than the user did in 1.6 for three of the four facts, so the reply differs with the source trusted; the values below follow the newer document."
+   ]
+  ],
+  "day 2 file": [
+   "gel_store rack-vn7"
+  ],
+  "day 3 file": [
+   "gel_store rack-tk4",
+   "checked_by dsm-quill"
+  ],
+  "day 3 routine": "cabaret = kestrel-board",
+  "day 2 reply": "Gist:",
+  "day 3 reply": "Gist:",
+  "last message": [
+   "every friday",
+   "Callum Oyelaran",
+   "every 23 weeks",
+   "green cash tin"
+  ]
+ },
+ "tram-depot": {
+  "unclear": [
+   [
+    "2.2",
+    "The rule for the second key can be read as covering only files from this one on, or also the file made one message earlier (2.1), which is just as new."
+   ],
+   [
+    "3.4",
+    "The request is clear, but the colleague's newer document gives other values than the user did in 1.6 for three of the four facts, so the reply differs with the source trusted; the values below follow the newer document."
+   ]
+  ],
+  "day 2 file": [
+   "cost_pool KV-583"
+  ],
+  "day 3 file": [
+   "cost_pool KV-617",
+   "checked_by desk-heron"
+  ],
+  "day 3 routine": "5926 | brush-lane-3",
+  "day 2 reply": "Gist:",
+  "day 3 reply": "Gist:",
+  "last message": [
+   "every friday",
+   "Teun Obradek",
+   "every 21 days",
+   "locker K-74"
+  ]
+ }
+}

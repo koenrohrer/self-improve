@@ -1,0 +1,23 @@
+# The look for the cause in plan.md ("Condition 7"), in place of .github/workflows/checks.yml on a branch of its own. Reads the repo; no secrets.
+name: checks
+on:
+  push:
+    branches: ["ci/**"]
+permissions:
+  contents: read
+jobs:
+  side:
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        n: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]
+        arm: [without, with]
+    runs-on: windows-2025
+    timeout-minutes: 30
+    env: {PYTHONUTF8: "1", SYNC_SERIES: "40"}
+    steps:
+      - uses: actions/checkout@v5
+      - if: matrix.arm == 'with'
+        run: git apply dev/drafts/two-names/variant.patch
+      - run: python dev/test_team.py

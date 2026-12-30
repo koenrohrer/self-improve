@@ -1,5 +1,41 @@
 # Changelog
 
+## 0.2.143
+In ask mode only your own message counts as a yes, also where several Claudes write to each other.
+
+- In the threads of a claude.ai project a "yes" from another Claude no longer saves, changes or removes a note.
+- A password is refused also when two names stand in front of it, as in "1Password: Password for the db is ...".
+- Sync takes your private GitHub repo in a cloud container too, where it was refused as public.
+- `/self-improve:home` names the skills the plugin made.
+- A block of code or other text of your own in a notes file stays as it was when two notes folders are joined. Before, a line of it could get lost.
+- The notes page says "Weekly look back" where it said "Next digest".
+
+### In ask mode only your own message is a yes
+- **What was wrong.** In a claude.ai project other Claudes, cards and the app write into a thread too, and the plugin took such a message for yours. After a proposal, a "yes" in it could save a new note, and could also replace or remove a line you had told. No such change is known to have happened.
+- **Now** only a message that you write in the thread yourself counts. Another Claude's message agrees to nothing, and the proposal waits for you.
+- **What you may notice.** A yes that you give in another chat, and that another Claude passes on, no longer counts, and neither does a card you tap. Answer in the thread itself.
+- **The evidence.** Experiment 382, by script with made-up messages: 0 of 162 cases were written without the user, 112 before. Your own yes gives the same result as before in all 48 cases. The step on each message takes at most 0.2 ms longer.
+- **What stays.** On your own computer a message in a wrapper that the plugin doesn't know still counts as yours. And in a project your own yes to changing or removing a line you told is still refused when the session has a record on disk; the line stays as it was.
+
+### A password behind two names
+- **What was wrong.** "Password for the db is ..." with a password behind it was refused, but "1Password: Password for the db is ..." was saved. The check took the second name for the value of the first and went on behind it.
+- **Now** it looks once more from the second name. Nothing that was refused before gets through because of it.
+- **The evidence: this part missed one of its seven conditions and is in as an exception.** Experiment 379, by script on Linux, Mac and Windows: all 160 made-up passwords behind a first name were refused, where 0.2.142 lets 114 through, and none of 100 harmless lines was newly refused. But with the repair one of 68 check jobs failed, a Windows check on team notes in which git has to be stopped in time. It passed 20 of 20 times afterwards with the repair and 20 of 20 without it, and the cause was not found. The time limit held narrowly on a Mac, in one case on the second run that the plan allows. The owner allowed the release knowing this.
+- **What it costs.** A text of nothing but such lines takes about 15% longer to check, and one of about 200 KB can be refused as too long. A harmless line that names a password twice and ends in a word with digits can be refused.
+
+### Sync in a cloud container
+- **What was wrong.** Sync refuses a public repo, and finds out by asking for it without a password. In a cloud container the network signs in to GitHub by itself, so a private repo gave an answer too and was refused.
+- **Now** the plugin then asks GitHub about this repo. Only GitHub's own answer that this very repo is private lets it through. Anything else, or no answer, and it is refused as before. The owner allowed this change to a safety check.
+
+### Smaller repairs
+- **Your own text when two notes folders are joined.** Since 0.2.141 the join put blank lines into a block of code or an indented text of yours, and a line that begins with `#` inside a block of code was left out. Now such text comes out as it went in.
+- **Home** has a line "Skills it made" with the names, the newest first. It came out of experiment 378, whose other part, a line in the reply when a skill is used, was dropped: the replies named the skill already.
+- **The notes page** says "Weekly look back", as the other texts do since 0.2.142.
+
+### Checks, and what was not tried
+- Script checks: 1679 with bash 3.2; 1688 with a newer bash. New ones cover each change but the words on the notes page, whose old checks now expect the new words.
+- **Not tested:** a session with a real model on this version; a real yes in a real project's thread; sync with a real private repo outside that container; a real Codex or Copilot chat; a user's own Windows computer.
+
 ## 0.2.142
 You now see how far a note holds, and the weekly reply lists only what was missed.
 

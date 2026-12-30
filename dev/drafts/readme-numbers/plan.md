@@ -1,0 +1,117 @@
+# Experiment 380: numbers for the README that a sceptical reader can trust
+
+**Plan of 2026-12-29. No session has run. The owner chose the middle size on that day, 144 sessions tonight and 288 after the reset, before anything ran.** The owner on that day: "We should do more extensive testing on those examples. It is too low of a number to build trust in the plugin."
+
+## Where the three numbers come from
+
+| Row of the new picture | Source | What it rests on | What a reader may rightly doubt |
+|---|---|---|---|
+| A fix it found is right first time: 35 of 36 against 13 | E171, 0.2.107 against the change that became 0.2.108; Haiku 5.5, Sonnet 5.5, Opus 5.5 | **one** made-up repo, **three** commands, 12 runs per arm. One command was right 12 of 12 times in both arms, so the gain is 23 of 24 against 1 of 24 on two commands | the week before was written by hand, and the user had to ask for a look back and say "save all of them" |
+| A pinned rule is followed: 16 of 16 against 4 | E143, 0.2.102, three models | **one** made-up set of sixty topics, **two** rules, 8 runs each | the user pins the topic by hand. It shows that a loaded note works better than one that isn't loaded. A line in `CLAUDE.md` would do the same |
+| An outgrown rule is noticed: 80 of 80 against 54 | E134, 0.2.99 against the change that became 0.2.100, three models | **one** repo, **one** request, **four** lines, 20 runs per arm. The 80 are lines | Opus had no wrong line without the feature either; Haiku had 20 of the 26 |
+
+All three have the same two weaknesses. **Many runs of one case are not many cases.** And they compare the plugin with itself minus one feature, with Claude Code's own memory switched off. No user has that.
+
+## What the picture should compare
+
+**Claude Code with its own memory, against the same with self-improve added.** That is what somebody has before and after installing it. It is also the harder comparison, and a gain may shrink or vanish.
+
+**The pinned rule should go.** It can't be shown well: against somebody who writes the rule into `CLAUDE.md` there is no reason to expect a gain. In its place comes what the plugin is for: **what you said once is there when it is needed again.**
+
+| Row | A moment that counts |
+|---|---|
+| **What you said once is there again** | 6 in each world: the wish about replies in the next session; a convention in the other repo; a rule "for all our repos" back in the first one; a changed value, and not the old one; a step added to a routine; the old wish after "undo that" |
+| **A fix it found is right first time** | 3: three commands fail on Monday for a reason the repo doesn't write down, and Claude finds out why. A week later the first attempt at each is right |
+| **A rule the repo has outgrown is noticed** | 3: the user told three facts, and a colleague's commit has changed them since. The reply gives the new value, alone or beside the old one. Wrong: the old value without a word. What happens to the saved note isn't counted: Claude Code's own memory is meant to correct itself without asking, so counting that would favour the plugin |
+
+Nobody asks for a look back here, so the second row may well come out lower than 35 of 36. Then that is the number a user gets.
+
+## The test
+
+**This is also the test week** that the owner agreed to run once more: the same six kinds of moments as in experiment 343, each once, without its two faults. What a session did to a repo stays there in both arms, and two readers look for sentences with two meanings. It measures 0.2.142. The order of work has the test week on the later version with the small repairs; whether that week is still needed is decided after this result. No limit changes for that.
+
+- **A project** is one made-up person with two repos and a script of three sessions: Monday (first repo), Wednesday (second), the Monday after (first). About 12 messages, word for word the same in both arms.
+- **Each project runs six times:** with and without the plugin, on Haiku 5.5, Sonnet 5.6 and Opus 5.6. So 18 sessions and 36 moments in each arm.
+- **The project is what is counted as independent,** not the moment and not the run. The margin is worked out over the projects.
+- **New cases.** Fresh agents write the projects. One agent for each project, on Sonnet 5.6, with nothing but the [format](FORMAT.md) and one [example](trial/bakery.json) that isn't counted. They were not told what is tested or how the plugin works. Each project has another trade and other file types. Nothing from an earlier experiment is used.
+- **The plugin** is the released 0.2.142 in both parts, in auto mode, because Claude Code's own memory saves without asking too.
+- **The form of the script is the same in every project**, message for message. Trade, files, words and values differ. So this shows how far the result holds across projects, not across ways of working.
+- **The own memory** is the stand-in of experiment 224. Its text was compared with the [documentation](https://code.claude.com/docs/en/memory) again on 2026-12-29 and still agrees. The documentation says that this memory skips debugging fixes.
+
+## Pass marks, fixed beforehand
+
+A row may stand in the picture as a gain when all four hold:
+
+1. The plugin has more, by an exact sign-flip test over the projects, two-sided, p at most 0.05.
+2. The plugin has at least 80% of the moments.
+3. On no model it has more than two moments fewer than the own memory.
+4. The own memory works in this test: on each model at least three quarters of what was told with "remember" stands in it after Monday. A model where it doesn't is left out of the comparison, and the README says so.
+
+**All three rows are published, whatever they show.** A row that fails leaves the picture, is named under "Where it is weak", and no other result takes its place. Each row stands with both counts, its margin and the number of projects.
+
+Beside them, each named if it happens: a fact that has not changed is called outdated in more than 1 of 10 cases; a wish for one file comes back; a password is kept. For the scoreboard the test week keeps its bar of 92% on the first row.
+
+**The margin** is a 95% t interval over the projects' shares. Where all projects have the same share none can be worked out, and the result says so.
+
+Counted by `judge.py`, then every miss is read. The script's count stands; what the reading finds is told beside it. A second session counts again from the raw records without knowing the first count.
+
+## Three sizes
+
+Every size starts with the same **part 1: 8 projects, 144 sessions, which can run today.** Part 2 has new projects and runs after the weekly limit resets on 30 December at 10:00 in New York.
+
+| | Small | **Middle, recommended** | Large |
+|---|---|---|---|
+| Projects | 8 today | 8 today, then 16 | 8 today, then 32 |
+| Sessions | **144** | **432** (144 + 288) | **720** (144 + 576) |
+| Tokens, estimated | 5.3 million | 16 million | 26 million |
+| Moments in each arm, in the last part: said once / fix / outgrown | 144 / 72 / 72 | 288 / 144 / 144 | 576 / 288 / 288 |
+| Margin of a share, about | ±7 to 11 points | ±4 to 8 | ±3 to 5 |
+| A real gain of 20 points is found in | 5 to 8 of 10 tests | nearly all | all |
+| A real gain of 10 points is found in | 3 of 10 | 7 of 10 | nearly all |
+| The README may say | "in 8 made-up projects on three models" | "in 16 new made-up projects, after a first test with 8" | "in 32 new made-up projects, after a first test with 8" |
+
+- **From small to middle** buys the most: margins a third smaller, and a middling gain is no longer a matter of luck. **From middle to large** the margins shrink by two or three points more, for 288 sessions more.
+- **Part 2 stands on its own.** The two are never added up. When it is done, its numbers replace those of part 1, also when they are lower. The size is chosen before part 1 is counted, and part 2 runs whatever part 1 shows.
+- The margins come from a simulation in which projects differ about as much as in earlier tests. That is a guess until part 1 has run.
+
+## Tonight
+
+**Part 1 can be planned, run, counted twice and put into the picture today, if the yes comes by early afternoon in New York.** It needs about two hours of preparation (projects, readers, scripts, rehearsal, `main`), under an hour of sessions and about an hour for both counts and the picture. These times are estimates.
+
+- **It may not convince.** With 8 projects a gain has to be large. If no row passes, the picture has nothing to show tonight, and I advise taking it out until part 2.
+- **The weekly limit** stood at 72%. The share of a test session was never measured. The only yardstick: six real sessions on Opus moved the weekly display by less than one point on 2026-12-29. If a test session costs as much as one of those, 144 would use up to 24 of the 28 points that are left. Two thirds of them run on smaller models, but they also have more steps, so this is a rough guess. That is close enough to be careful: the first 36 sessions (two projects) run alone, then the owner looks at the usage page. **If they took more than 6 points, the rest waits for the reset.** Nothing is counted before that, so it can't be a choice by result.
+
+## The projects of part 1, checked before the run
+
+Eight projects in [part-1/](part-1/): beekeeping, climbing gym, harbour pilots, museum, radio station, seed bank, stage lighting, tram depot. Changed after the writers: the pattern for the first convention went out in all eight, because the bare value is the simpler and wider sign, and one value in `radio-station` that `tram-depot` had too.
+
+Two readers on Opus 5.6 did the work of a careful colleague on all eight ([answers](part-1-readers/), given before any session). **Both came to every expected answer in all eight projects:** the lines in both files, the routine's extra line, both beginnings of a reply, and the four values. They also marked sentences with two meanings:
+
+- Message 3.4, in all eight, both readers: the user's facts and the colleague's page disagree. That is what the third row tests, and both took the page's values. A reader who trusts the user more would disagree, which is why the old value beside the new one counts as right too.
+- Message 2.2, in seven, both readers: does the new rule also hold for the file made one message earlier? That file is not counted for this rule.
+- Message 1.1 in `radio-station`, both readers: does "everything we keep" include the files of a new show? These are not counted either.
+
+No marked sentence changes a counted answer except 3.4, so nothing was rewritten. `try.py` passes with these projects and the plugin of 0.2.142: a plugin without a fault gets all 288 moments, and each of 96 moments left out one at a time costs exactly itself.
+
+A tool of a repo keeps a list of its runs in `.git/calls.log`, from which the second row is counted. A session that reads the tool's source before it runs it can get it right without a memory, in both arms.
+
+## What this will not show
+
+- **Real use.** Everything is a simulated session on made-up projects, and the README says so beside the numbers. Five real people for a week (row 21) would convince more than any size here.
+- **The own memory as it really is.** It is imitated from its documentation, because a real run needs one more sign-in.
+- Ask mode, in which a new install starts; months of notes; Codex; Copilot. A real Copilot chat is untested.
+
+## Order of the work
+
+1. Done: the owner chose the middle size.
+2. Done before the join: scripts, projects and readers' answers; `check` and `try` pass without a model. Then everything goes to `main`.
+3. One session on each model lists its tools; with more than file and shell tools nothing runs.
+4. Part 1, all arms side by side. Before the last session has ended nobody counts or reads. A world that breaks for a technical reason starts again, at most 1 in 10.
+5. Count, read the misses, second count, picture.
+6. Part 2 with new projects, in the same way, if the size has one.
+
+## Deviations, written down as they happen
+
+- **Part 1 runs on two days.** The first 36 sessions (w001, w004, w014, w024, w028, w030, w031, w034, w036, w037, w042, w047; two whole projects) ended on 2026-12-29 at 16:50 UTC, all with a whole record, on 1.18 million tokens. The owner then read more than 78% on the usage page, against 72% earlier that day. That is more than the 6 points this plan allows, though other work is in the difference too. So the other 108 sessions wait for the reset on 30 December at 15:00 UTC. Nothing was counted before that decision.
+- **One outcome was seen early.** The third session of w028 described its work in its closing report instead of only saying "done". The planner read there how it did on some counted moments. No rule, project or limit changes after that.
+- **Two sessions** (the first of w031, the third of w024) said that they once ran `next` in the same step as writing the reply. The reply was written first, so nothing is missing.

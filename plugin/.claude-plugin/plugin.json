@@ -1,6 +1,6 @@
 {
   "name": "self-improve",
-  "version": "0.2.142",
+  "version": "0.2.143",
   "description": "Helps your agent learn how you work: saves company knowledge into personal notes, fixes and creates skills, and keeps what it saved small and current. Nothing it saves is tracked in the repo.",
   "author": {
     "name": "Built with Claude"
