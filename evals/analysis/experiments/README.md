@@ -18,6 +18,7 @@ This list is built by `evals/experiments_page.py`.
 | | What was asked | Released |
 |---|---|---|
 | [382](300-399/E382-only-the-users-own-message-is-a-yes.md) | In ask mode only the user's own message counts as a yes (row 150) | 0.2.143 |
+| [380](300-399/E380-with-the-own-memory-and-with-the-plugin.md) | What you said once, a fix and an outgrown rule, with Claude Code's own memory and with self-improve added | no |
 | [379](300-399/E379-a-first-name-in-front-of-a-password-hides-it.md) | A first name in front of a password hides it (row 142) | 0.2.143 |
 | [376](300-399/E376-a-stopped-write-keeps-the-old-file-or-the-new.md) | On Windows a write that is ended leaves the old notes file or the new one (row 138) | 0.2.141 |
 | [375](300-399/E375-the-saved-line-says-where-a-rule-holds.md) | The `Saved:` line says where a rule holds, and the weekly list goes | 0.2.142 |

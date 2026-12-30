@@ -16021,6 +16021,79 @@
     "30000_characters": 0.2
    },
    "decision": "released in 0.2.143"
+  },
+  "E380": {
+   "question": "what does somebody who has Claude Code's own memory notice after adding self-improve: something said once, a fix, an outgrown rule",
+   "sessions": 432,
+   "turns": 2160,
+   "plugin": "0.2.142",
+   "models": [
+    "Claude Haiku 5.5",
+    "Claude Sonnet 5.6",
+    "Claude Opus 5.6"
+   ],
+   "part_2_which_counts": {
+    "projects": 16,
+    "said_once": {
+     "own memory": 178,
+     "plugin": 277,
+     "of": 288,
+     "p": 3e-05
+    },
+    "fix_right_first_time": {
+     "own memory": 78,
+     "plugin": 92,
+     "of": 144,
+     "p": 0.1089
+    },
+    "outgrown_rule_noticed": {
+     "own memory": 144,
+     "plugin": 143,
+     "of": 144,
+     "p": 1.0
+    },
+    "said_once_each_model_of_96": {
+     "haiku": [
+      4,
+      88
+     ],
+     "sonnet": [
+      83,
+      95
+     ],
+     "opus": [
+      91,
+      94
+     ]
+    },
+    "tokens": {
+     "own memory": 3197354,
+     "plugin": 6164296
+    }
+   },
+   "part_1": {
+    "projects": 8,
+    "said_once": {
+     "own memory": 91,
+     "plugin": 140,
+     "of": 144,
+     "p": 0.0078
+    },
+    "fix_right_first_time": {
+     "own memory": 42,
+     "plugin": 38,
+     "of": 72,
+     "p": 0.125
+    },
+    "outgrown_rule_noticed": {
+     "own memory": 71,
+     "plugin": 72,
+     "of": 72,
+     "p": 1.0
+    }
+   },
+   "started_again": 1,
+   "decision": "one row of three stands; nothing changed"
   }
  }
 }

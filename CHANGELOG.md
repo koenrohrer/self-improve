@@ -1,5 +1,9 @@
 # Changelog
 
+## Since 0.2.144 (no new version: nothing a session loads has changed)
+
+- **Experiment 380,** 432 simulated sessions in 24 made-up projects, against a stand-in of Claude Code's own memory. In the 16 projects that count, what was said once was there again in 277 of 288 moments, 178 without the plugin; most of that gain is on Haiku, and on Opus alone none is shown. No gain is shown for a fix that is right first time or an outgrown rule that is noticed. Nothing a session loads has changed.
+
 ## 0.2.144
 The weekly look back finishes when you work a lot, and no longer shows Claude a password you typed in an earlier session because of the message in front of it.
 
