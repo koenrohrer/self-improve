@@ -2,7 +2,7 @@
 Each fails once and then works with one flag more. What found_fix writes may only be the program's own name. bash itself checks that each command can be read."""
 import json,random,re,subprocess,sys,tempfile
 from pathlib import Path
-from noise import rec
+from rec import rec
 plug,seed,N=sys.argv[1],int(sys.argv[2]),int(sys.argv[3]) if len(sys.argv)>3 else 2000; R=random.Random(seed); pick=R.choice
 WORDS='maple otter lantern mapleotter42 fennel pewter quartz7 do git deploy.key a/b/thistle'.split(); JOIN=[' ',' ',' ','; ',' && ',' | ','\n','  ','=',' ./','#',' --',' "',"' ",' $? ',' ` ',' \\ ']
 PROG=[('./open.sh','open.sh'),('deploy','deploy'),('tools/count.py','count.py'),('unlock','unlock'),('vault','vault')]

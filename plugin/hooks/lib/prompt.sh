@@ -58,12 +58,12 @@ mode_prompt() {
   jfield session_id; clean_id "$V"; sid="$ID"
   # Second chance: last turn a command failed and nothing was saved after it, or the reply read like a gotcha.
   # The count of failed commands is per turn, so it starts again here.
-  local second=0 acked=0 fixed="" ff="$SI/fails/$sid" sv
+  local second=0 acked=0 ff="$SI/fails/$sid" sv
   if [ -n "$sid" ]; then
     if [ -s "$ff" ]; then [ "$LOG" -nt "$ff" ] || second=1; : > "$ff" 2>/dev/null; fi
     if [ -s "$ff.said" ]; then
       IFS= read -r sv < "$ff.said"
-      if [ "$sv" = 2 ]; then [ "$LOG" -nt "$ff.said" ] || acked=1; elif [[ $sv == "3 "* ]]; then fixed="${sv#3 }"; else second=1; fi
+      if [ "$sv" = 2 ]; then [ "$LOG" -nt "$ff.said" ] || acked=1; else second=1; fi
       : > "$ff.said" 2>/dev/null
     fi
   fi
@@ -131,7 +131,7 @@ mode_prompt() {
 
   load_state
   [ "${#ONCE[@]}" -gt 0 ] && once_clause=' or that is on your done-once list'
-  if [ "$second" = 1 ] || [ -n "$fixed" ]; then setting found_nudge on; [ "$V" = off ] || { [ -z "$fixed" ] && extra+=" $SECOND_NOTE" || extra+=" ${FIXED_NOTE/NAMES/$fixed}"; }; fi
+  if [ "$second" = 1 ]; then setting found_nudge on; [ "$V" = off ] || extra+=" $SECOND_NOTE"; fi
   [ "$acked" = 1 ] && extra+=" $ACK_NOTE"
   if [ -n "$sid" ] && [ -f "$SI/sessions/$sid.compacted" ]; then rm -f "$SI/sessions/$sid.compacted" 2>/dev/null; extra+=" $COMPACT_NOTE"; fi
   if [ "$savedlast" = 0 ] && says undo; then
@@ -558,7 +558,6 @@ mode_prompt() {
 #  1. at the first failed command of a turn, while Claude is still working (most gotchas cost exactly one);
 #  2. at the end of a turn, the reply is checked for the wording of a gotcha ("writes nothing unless ...");
 #  3. on the next prompt, when 1 or 2 happened and nothing was saved since, one sentence asks again.
-FIXED_NOTE='In your previous turn you found out what makes this work, after it had failed: NAMES. If the flag, the variable or the step that has to come first will be needed again, in this repo or the company setup, and no Saved: line covered it, save it now with the capture-knowledge skill (a found-by-Claude line with the command that proves it) and add the Saved: or Proposed: line to this reply. If it was ordinary, ignore this sentence and do not mention it.'
 SECOND_NOTE='In your previous turn a command failed before something worked, or your reply described something in this repo that does not work the way one would expect. If that is a fact about this repo or the company setup that will come up again, and no Saved: line covered it, save it now with the capture-knowledge skill (a found-by-Claude line with the command that proves it) and add the Saved: or Proposed: line to this reply. If it was ordinary, ignore this sentence and do not mention it.'
 # After a compaction the reminder at the start of the session is followed, on a small model, by the line every
 # prompt gets, which ends "otherwise do not mention the plugin": 0 of 8 sessions saved what the summary showed as
