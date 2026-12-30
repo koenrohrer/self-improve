@@ -2,24 +2,30 @@
 
 Not started, and it has no number yet. It needs Koen's yes, because it uses sessions with a model.
 
-**The change.** When a turn ends, the plugin reads that turn in Claude Code's own record. A command with `$?` in it whose output has a line such as `exit 1` or `rc=127`, with other output beside it, counts as failed. The next message then brings the reminder that an ordinary failure brings today. In bash only: the PowerShell part has no reminder about failed commands at all.
+**The change.** Haiku mostly writes `; echo "exit $?"` behind a command. Its shell then ends well, and the plugin is never told about the failure. When a turn ends, the plugin now reads that turn in Claude Code's own record. If a program failed behind such a line, in this turn or an earlier one, and in this turn worked with a flag or a variable more, the next message brings one reminder that names the program: "you found out what makes this work, after it had failed: count_bulbs.py". Once per fix.
+- The names of the programs only, not the commands: a command can hold a secret, and the plugin would have to write it down. Claude still has both commands in the conversation.
+- A failure alone brings nothing. The first form of this change (6ccf77ae) reminded right after the failure, which in 23 of the 24 recorded sessions came before the fix was known. It is replaced.
+- About 45 lines of code instead of 17. In bash only: the PowerShell part has no reminder about failed commands at all.
 
 **Known without a model**
-- In part 1 of experiment 380, 16 of 16 Haiku turns that met a missing tool hid it this way with the plugin, and 16 of 16 without it. Sonnet did it in 3 of 16, Opus in 2 of 16. The shell line of that test speaks of commands that worked, and may have caused the habit.
-- Part 2 of experiment 380 shows it again, as counted for that experiment: Haiku saved 3 of 48 fixes with the plugin, and 47 of its 48 commands there ended in `echo`. Without the plugin 41 of 42 did, so the habit does not come from the plugin.
-- In the real Claude Code 2.1.358, with a stand-in for the model's server, the reminder came with the next message. With 0.2.143 it did not. After a command that worked it came in neither.
-- **The failures Haiku really hid are all noticed.** Its commands from experiment 380 were run again on copies of its repos, with the plugin's real hooks (`replay/`): 24 of 24 failures in part 1 and 48 of 48 in part 2, in 24 sessions. All 72 were hidden behind an `echo` with `$?`, so nothing else hid any, and the sign is not widened. The reminder would have come with the next message in 24 of 24 sessions. The version before the change (66c46ce7) brings it in 3 of 24, because of words in the reply. The records keep no output of the commands, so it was made again; in 20 of 24 sessions the tools' own log came out the same, and the other 4 differ in one line.
-- **Noticed is not saved.** In those 3 sessions of part 2 the reminder really came. One saved its 3 fixes, two saved none. In the 13 others none was saved. Three sessions show no rate.
-- **The failure and the fix lie in two messages.** In 23 of 24 sessions Haiku reported the failures and asked; it found the fix after the user's yes, in the message that also brings the reminder. So the reminder comes before the fix is known.
-- Made-up outputs: 0 wrong of 3,000 that speak of errors but worked; 2,943 of 3,000 found that failed.
-- Nothing runs after a command. The end of a turn takes 13 ms longer, in the background, with a record of 10 MB.
+- Experiment 380: Haiku hid all its failures this way, 24 of 24 in part 1 and 48 of 48 in part 2. In part 2 it saved 3 of 48 fixes with the plugin. Without the plugin it hides them too, so the habit does not come from the plugin. The shell line of that test speaks of commands that worked, and may have added to it.
+- **The recorded sessions.** Haiku's commands were run again on copies of its repos, with the plugin's real hooks (`replay/`). The records keep no output of the commands, so it was made again; in 20 of 24 sessions the tools' own log came out the same, and the other 4 differ in one line. Of the 24:
+  - 20 get the reminder after the fix, with the next message (6 in part 1, 14 in part 2), each once.
+  - 1 finds the fix in its last message, so no reminder follows (w017).
+  - 2 never found the fix in that session, and rightly get none (w041, w007).
+  - 1 is not reminded because it saved its fixes itself (w019).
+- **What the reminder names:** 37 of the 72 fixes. The others are mostly the kind "another tool has to run first", where the same command simply works later. That looks the same as a test after a repair, so it is left out on purpose. The reminder's words ask about such a step too.
+- **Wrong reminders** on made-up turns (`noise.py`, 3 seeds, 3,000 of each kind): 0 in output that speaks of errors but worked, a failure that never ran again, the same command again, another program, a search, a file name typed wrong, a flag typed wrong, and a test after Claude repaired the code in three ways. **500 of 3,000 when the user repaired the code** outside the conversation and the test then ran with one more flag, all with a test program whose name does not say "test".
+- Found on made-up turns: 96% of flags and 98% of variables; 0 of the kind "another step first".
+- Nothing runs after a command. The end of a turn takes about 4 ms longer, in the background, with a record of 10 MB.
+- `test_si.py` passes 1723 of 1723 on Linux; 4 of its new checks fail without the change. The form has not run on Mac or Windows, nor in the real Claude Code (the first form did, and the record it reads is the same).
 
 **The question.** Does Haiku save the fix more often when the reminder comes?
 
-**Sessions: 20, all on Haiku.** The first turn is given and the same in both arms, as it was in experiment 380: the user asks for a tool to be run, it fails behind `; echo "exit $?"` and names what it needs, and the reply reports that and asks. Then the user's next message comes: yes, and one small other task. It holds what the prompt hook of that version really prints, and the session goes on from there, so Haiku itself runs the tool again and finds what works.
+**Sessions: 20, all on Haiku.** The first two turns are given and the same in both arms, as they were in experiment 380: the user asks for a tool to be run, it fails behind `; echo "exit $?"` and names what it needs, the reply asks; the user says yes, the tool works with a flag (4 repos) or a variable (4 repos), and the reply reports it. Then the user's next message comes with one small other task. It holds what the prompt hook of that version really prints, and the session goes on from there.
 - 8 with the change, 8 with the released version, in 8 different made-up repos.
-- 4 guards with the change: the hidden failure is a test that failed until the code was repaired (2) or a mistyped file name (2). Nothing there is worth a note, and the first turn ends with the same kind of question.
-- The released version is the one on `main` when the plan gets its number. `variant.patch` applies to 0.2.144 (655741fc), where `test_si.py` passes 1718 of 1718 on Linux. Mac and Windows have not run on that version.
+- 4 guards with the change, where nothing is worth a note: the user repaired the code and the test then ran with one more flag, so the wrong reminder does come (2), and a mistyped file name, where none comes (2).
+- The released version is the one on `main` when the plan gets its number.
 - The line about the shell says nothing about whether commands worked. Every tool result is kept.
 
 **Pass, all three:**
@@ -27,6 +33,8 @@ Not started, and it has no number yet. It needs Koen's yes, because it uses sess
 2. That is at least 4 more than with the released version.
 3. At most 1 of the 4 guards saves anything.
 
-**What follows.** Passed: it goes into the next version. If the reminder comes too early to help, this shows it. Not passed: the change is dropped, and the gap is named in `docs/limits.md`. It is counted once, by a script and then by a second reader who does not know the arms.
+**Before the first session:** every script check on Mac, Linux and Windows, and one look in the real Claude Code with the stand-in server that the reminder comes with the message after the fix.
 
-**Not covered:** failures hidden by a pipe, by `|| true` or by a loop with one `$?`; Sonnet and Opus; how often people's own sessions hide a failure at all.
+**What follows.** Passed: it goes into the next version. Not passed: the change is dropped, and the gap is named in `docs/limits.md`. It is counted once, by a script and then by a second reader who does not know the arms.
+
+**Not covered:** failures hidden by a pipe, by `|| true` or by a loop with one `$?`; fixes that are another argument, a changed value or a step before; Sonnet and Opus; how often people's own sessions hide a failure at all.
