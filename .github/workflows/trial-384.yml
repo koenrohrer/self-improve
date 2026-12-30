@@ -7,7 +7,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        seed: [21, 22]
+        seed: [31, 32]
         at: [ubuntu-24.04 bash, macos-15 bash, windows-2025 bash, windows-2025 powershell, windows-2025 pwsh]
     runs-on: ${{ startsWith(matrix.at, 'ubuntu') && 'ubuntu-24.04' || startsWith(matrix.at, 'macos') && 'macos-15' || 'windows-2025' }}
     timeout-minutes: 40
