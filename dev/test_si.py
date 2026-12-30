@@ -484,7 +484,7 @@ b = Box(); b.write("self-improve/settings.md", "mode: auto\n"); crlf = b.root / 
 (crlf / "hooks/si.sh").write_bytes((crlf / "hooks/si.sh").read_bytes().replace(b"\n", b"\r\n"))
 def run_cmd_in(shell, command, stdin, home, extra=None, cwd=None):
     env = {"PATH": os.environ["PATH"], "HOME": str(home), "CLAUDE_PLUGIN_ROOT": str(PLUGIN), "SELF_IMPROVE_TODAY": TODAY, **(extra or {})}
-    r = subprocess.run(shell + [command], input=stdin, capture_output=True, text=True, env=env, cwd=cwd)
+    r = subprocess.run(shell + [command], input=stdin, capture_output=True, text=True, errors="backslashreplace", env=env, cwd=cwd)      # bash prints the byte FF for the end of a file that is cut inside [[ ]]
     return r.returncode, r.stdout, r.stderr
 def run_cmd(c, root, stdin, **extra): return run_cmd_in([BASH, "-c"], c, stdin, b.home, {"CLAUDE_PLUGIN_ROOT": str(root), **extra}, b.proj)
 rc, out, err = run_cmd(cmd, crlf, '{"prompt":"run the tests"}')
