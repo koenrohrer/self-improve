@@ -26,7 +26,7 @@ For a new session (person or model) that picks up the work. Read this, then `dev
 
 - **Released:** 0.2.144 on `main`; users get it with `claude plugin update self-improve@koenrohrer`. What each version
   changed stands in `CHANGELOG.md`, and the experiments behind it in `dev/ROADMAP.md` and `evals/analysis/README.md`.
-- **Last experiment:** 384. Planned and waiting: 282, 283, 284. Numbers without a plan yet: 285, 308, 318, 320, 321, 322, 324, 325, 333, 334, 335, 336, 337, 338, 339, 342, 343, 346, 347, 348, 351, 352, 353, 357, 359, 364, 365, 368, 369, 371, 374, 377, 378, 380, 381, 383, 384. The next free number is 385.
+- **Last experiment:** 384. Planned and waiting: 282, 283, 284. Numbers without a plan yet: 285, 308, 318, 320, 321, 322, 324, 325, 333, 334, 335, 336, 337, 338, 339, 342, 343, 346, 347, 348, 351, 352, 353, 357, 359, 364, 365, 368, 369, 371, 374, 377, 378, 381, 383, 384. The next free number is 385.
   "Without a plan" means: not in `evals/analysis/experiments/`. A plan that did not pass, was dropped or has not run lies in `dev/drafts/`:
   - *Counted twice, the README picture waits for the owner:* 380, larger numbers for the README's three examples (row 152, `readme-numbers/`). "Said once" stands, 277 against 178 of 288,
     most of the gain on Haiku; the other two rows don't. It was also the test week, over its bar. New from reading the misses: rows 162 (a rule was overwritten by the model's own choice, a known limit) and 163.

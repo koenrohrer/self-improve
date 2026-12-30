@@ -597,6 +597,7 @@ step behind its own experiment with the plan committed first:
      Experiment 375: the `Saved:` line says where a note holds, and the weekly reply lists only what was missed; the week passed, the line missed one limit by its count (18 of 20 on Sonnet, 19 needed) and is in as the owner's exception; **0.2.142**.
      Experiment 376: on Windows without Git Bash a save that is stopped while it writes leaves the old notes file or the new one; 0 files lost in 1,821 stops, 56 in 2,599 before; **0.2.141**.
      Experiment 379: a first name in front of a password no longer hides it from the check; all 160 refused, 114 let through before; one of 68 check jobs failed beside it, so it is in as the owner's exception; **0.2.143**.
+     Experiment 380: against a stand-in of Claude Code's own memory, what was said once is there again in 277 of 288 moments instead of 178, most of the gain on Haiku; no gain shown for a fix or an outgrown rule; nothing changed.
      Experiment 382: in ask mode a yes from another Claude, a tapped card or a notice of the app no longer counts as the user's; 0 of 162 cases written, 112 before; **0.2.143**.
      Next: the undo history and the split of `si.sh` (items 15 and 16 of `dev/IMPROVEMENTS.md`); then an experiment on
      what a session does with a line of the user's that the repo contradicts (29 of 108 first replies
