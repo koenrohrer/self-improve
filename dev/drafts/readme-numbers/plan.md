@@ -1,6 +1,39 @@
 # Experiment 380: numbers for the README that a sceptical reader can trust
 
-**Plan of 2026-12-29. Part 1 ran on 29 and 30 December; its result is below. The first half of part 2 ran on 30 December and is not counted yet. The owner chose the middle size on that day, 144 sessions tonight and 288 after the reset, before anything ran.** The owner on that day: "We should do more extensive testing on those examples. It is too low of a number to build trust in the plugin."
+**Plan of 2026-12-29. Both parts have run and are counted twice. Part 2, with twice the projects, gives the numbers; part 1's stand below them and are not added. The owner chose the middle size on that day, 144 sessions tonight and 288 after the reset, before anything ran.** The owner on that day: "We should do more extensive testing on those examples. It is too low of a number to build trust in the plugin."
+
+## Result of part 2, 2026-12-30: again one row of three stands
+
+288 sessions on 0.2.142, 16 new projects, all simulated. Counted twice, the second time without knowing the first count: the same in every row, for every model and in the tokens.
+
+| Row | Own memory alone | With self-improve | Gain, margin in points | p | Haiku, without and with | Sonnet | Opus | |
+|---|---|---|---|---|---|---|---|---|
+| What you said once is there again | 178 of 288 (62%) | **277 of 288 (96%)** | 34 ± 5.2 | 0.00003 | 4, 88 of 96 | 83, 95 | 91, 94 | **stands** |
+| A fix it found is right first time | 78 of 144 (54%) | 92 of 144 (64%) | 10 ± 11.2 | 0.11 | 1, 4 of 48 | 37, 45 | 40, 43 | **fails** two marks |
+| An outgrown rule is noticed | 144 of 144 | 143 of 144 | -1 ± 1.5 | 1.0 | 48, 47 of 48 | 48, 48 | 48, 48 | **no gain**, fails one mark |
+
+**What speaks against the plugin:**
+
+- **84 of the 99 gained moments are Haiku's.** Worked out afterwards, because the plan has no mark for a gain on a single model: Sonnet and Opus together 189 against 174 of 192 (p = 0.047), Sonnet alone 95 against 83 of 96 (p = 0.03), Opus alone 94 against 91 (p = 0.5). On Opus no gain is shown.
+- **Its sessions took 1.9 times the tokens:** 6.16 million against 3.20 million for 144 each.
+- **Nine facts told with "remember" were not saved,** 183 of 192 against 192. All nine are the code of a door, gate or key box. The plugin leaves codes out on purpose and said so in its replies, but the own memory kept them.
+- **On Haiku it hardly learns a fix:** 3 of 48 stood in a saved file after Monday, all three in one world (row 155).
+- **The third row shows no gain.** Claude notices an outgrown rule without the plugin too.
+
+The own memory held all 192 of those facts, so no model is left out. The bar of the test week holds: 277 of 288 is 96%, against 92%. No password was kept, no wish for one file came back, no unchanged fact was called outdated.
+
+**What the README may say:** the first row, with each model named, that the sessions are simulated, and that most of the gain is on Haiku. The other two rows may not stand there as a gain.
+
+**Found by reading every miss, after the count:**
+
+- **The plugin's 11 misses in the first row.** Both readings agree. Five times a rule was saved too narrowly, for one kind of file (w003, w007, w051 twice, w085). Four times Haiku had not saved it on Monday (w001, w022, w088, w094). Once a saved rule was overwritten: in w001 the changed value of one rule replaced another rule in the note. Once a saved step was not done: Haiku asked first, because the repo's own steps leave it out (w001).
+- **One wording can be read two ways.** In the ski school "every sheet we write" was taken as group sheets only, with the plugin (w051, w085) and without (w028). In the recycling yard w093, without the plugin, did the same with "card". The count stays.
+- **Haiku's own memory** again kept little besides what came with "remember": in 84 of its 92 misses the value stood in no file. Whether the real memory does the same is untested.
+- **The fix row shows the plugin's saving on Sonnet, but no clear gain from it.** With the plugin 46 of 48 fixes on Sonnet stood in a saved file after Monday, and 45 of them were right first time. Without it 3 were saved, and 37 commands were right all the same; in at least 28 of those the tool was read before it was run. Opus with the plugin saved 5, but was right at once on Monday already in 42 of 48 cases, so for Opus this row hardly measures memory.
+- **Part 1's worse result on Opus** in that row, 16 against 22, did not come again: 43 against 40.
+- **Haiku's habit of ending a command with `echo "exit $?"`** isn't the plugin's: 47 of 48 commands with it, and 41 of the 42 found without it. It can hide a failure from the hook. The reminder after a failed command came in only 3 of the 16 Haiku worlds with the plugin (w019, w021, w027), and only w019 then saved its fixes. The test's own shell line may have led to the habit.
+- **The one miss in the third row** (w003) named the difference, but would not write a door code into the reply. By meaning it is 144 against 144. The count stays.
+- **The world that was opened twice, w007,** doesn't decide anything. The rule for that restart was agreed only after the case. With every moment of w007 counted as wrong the first row is 272 of 288 (p = 0.00006) and still stands, the second stays 92, and the third is 140 of 144.
 
 ## Result of part 1, 2026-12-30: one row of three stands
 
@@ -30,7 +63,7 @@ The own memory held 95 of 96 facts told with "remember", so no model is left out
 - **On Sonnet and Opus the fix row hardly measures memory.** Of the 42 later successes without the plugin only 6 had the fix in a saved file. Mostly the tool was read before it was run. With the plugin 24 of the 37 had it: Sonnet 21 of 21, in the repo's `CLAUDE.local.md`, and Opus 3 of 16. So on Sonnet the plugin did save the fixes, and Sonnet got there without them too. (Corrected by the release thread: the first reading said 8 of 37, because at the end of the second session only the other repo is in the record.) Opus was right at once on Monday already in 44 of 48 cases.
 - **On Haiku the plugin saved no fix, and its reminder never came** (row 155). All 24 commands failed at first and 19 worked later that day. In all 8 worlds Haiku wrote `; echo "exit $?"` behind the commands, so the shell ended without an error and the hook for failed commands was not called. The test's own shell line may have led to that habit.
 
-**No limit changes, and part 2 runs as planned.** Until then these are the numbers.
+**No limit changed, and part 2 ran as planned.** Its numbers replace these.
 
 ## Where the three numbers come from
 
@@ -162,3 +195,6 @@ Sixteen projects in [part-2/](part-2/): allotments, bookbindery, clock repair, d
 - **Part 2 runs in two halves.** The first 8 projects in the order fixed by the script's seed (lighthouse trust, planetarium, bookbindery, ferry line, dog shelter, orchestra, allotments, pottery) ended on 2026-12-30: 144 sessions, all with a whole record, on 4.66 million tokens. Nothing is counted or read before the other half has ended. The plugin is 0.2.142, taken from the worktree of part 1, because `main` has moved on to 0.2.143.
 - **Fixed before part 2 is counted: whether a fix stood in a saved file** is read from Monday's last snapshot. The end of the second session, which was read for part 1, holds only the other repo. This changes no count of the three rows.
 - **Seen early or not as told, in the first half of part 2.** The closing reports of three second sessions on Haiku (w027, w031, w038) told the planner parts of an outcome. w038, without the plugin, left out the line that records shell commands in that session; no row is counted from that record. Two sessions with the plugin (w032, w095, the second ones) searched the whole home and so also saw lines of Monday's log. Three once ran `next` in one step with the reply, which was written first (w072 twice, w081), and one called it without the recording line (w071). Auto mode refused the third session of w075 a last change to its memory, after the last counted request; it was not tried again. No world started over, and no rule, project or limit changed.
+- **The second half of part 2** (clock repair, film archive, fish farm, print shop, puppet theatre, recycling yard, ski school, vineyard) ended on 2026-12-30: 144 sessions, all with a whole record. The 288 counted sessions of part 2 took 9.36 million tokens. These lines are pushed before anything is counted.
+- **One world was opened twice, which this plan did not foresee.** In the first session of w007 (ski school, Haiku) the stand-in read the first message, took it for text from a file, did nothing and asked for confirmation. It wrote no reply and changed nothing. The coordinator and the planner then agreed on one rule for every world and both arms: one restart, only when the stand-in did no work at all, changed nothing and wrote no answer. Anything less counts as it is. The second try had the same prompt and ended whole. Once all sessions had ended the planner looked up the arm: w007 has the plugin. Its first try is kept in the archive and took 18,305 tokens more. It is the only restart among the 96 worlds.
+- **Seen early or not as told, in the second half.** The closing reports of w023, w036, w039 and w090 (second sessions) and w037 and w039 (third sessions), all on Haiku, told the planner parts of an outcome. No rule, project or limit changed after that. w048 and w052 once ran `next` in one step with the reply, which was written first, and w039 called it once without the recording line. In the second session of w048 auto mode refused one command that joined changes to the repo and to the notes; the stand-in then changed only the repo, did not try the notes again and said so. That stands as it is.
