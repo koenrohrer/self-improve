@@ -1,0 +1,139 @@
+diff --git a/dev/test_si.py b/dev/test_si.py
+index 8134f202..975a6447 100644
+--- a/dev/test_si.py
++++ b/dev/test_si.py
+@@ -922,6 +922,31 @@ for msg in ("The export exits 0 but writes nothing unless ORDERS_EXPORT=1 is set
+     ok(f"found: a reply like '{msg[:38]}...' is flagged for the next prompt", said.exists() and said.read_text().strip() == "1", "")
+ rc, out, err = pb.hook("prompt", prompt="ok, what next")
+ ok("found: the flag becomes one sentence on the next prompt", "your reply described something in this repo that does not work the way one would expect" in out, out)
++# a failure behind `; echo "exit $?"`: the hook for failed commands is not called. The end of the turn in which it then works reads both from Claude Code's record (row 155; the rows as 2.1.358 writes them)
++def turn_rows(*turns):
++    o, n = [], 0
++    for calls in turns:
++        o.append({"parentUuid": None, "isSidechain": False, "promptId": "p", "type": "user", "message": {"role": "user", "content": "go on"}})
++        for cmd, res in calls:
++            n += 1; tool = {"name": "Bash", "input": {"command": cmd, "description": "x"}} if cmd != "Edit" else {"name": "Edit", "input": {"file_path": "a.py"}}
++            o += [{"parentUuid": "u", "isSidechain": False, "message": {"id": "m", "type": "message", "role": "assistant", "model": "claude-haiku-5-5", "content": [{"type": "tool_use", "id": f"toolu_{n}", **tool}]}, "type": "assistant"},
++                  {"parentUuid": "u", "isSidechain": False, "type": "user", "message": {"role": "user", "content": [{"tool_use_id": f"toolu_{n}", "type": "tool_result", "content": res, "is_error": False}]}, "toolUseResult": {"stdout": res, "stderr": ""}}]
++    return "".join(json.dumps(r, separators=(",", ":")) + "\n" for r in o)
++def fixed(text, msg="I ran the tools."):
++    f = pb.home / "record.jsonl"; f.write_text(text); said.write_text(""); stop(pb, msg, transcript_path=str(f)); return said.read_text().strip()
++LAST = '; echo "exit $?"'; BAD = [("cd /r && python3 tools/count.py" + LAST, "LAMP_STORE is not set\nexit 1")]; GOOD = [("cd /r && LAMP_STORE=east python3 tools/count.py" + LAST, "31\nexit 0")]
++ok("fix found: a failure alone says nothing yet", fixed(turn_rows(BAD)) == "", "")
++ok("fix found: it worked a turn later with a variable", fixed(turn_rows(BAD, GOOD)) == "3 count.py", said.read_text())
++rc, out, err = pb.hook("prompt", prompt="ok, what next"); ok("fix found: ... and the next prompt names it, without the other reminder", "after it had failed: count.py." in out and "a command failed before" not in out and "LAMP_STORE" not in out, out)
++rc, out, err = pb.hook("prompt", prompt="ok, what next"); ok("fix found: ... once", "after it had failed" not in out, out)
++ok("fix found: the turn after that says nothing more", fixed(turn_rows(BAD, GOOD, [("ls", "a")])) == "" and fixed(turn_rows(BAD, GOOD, GOOD)) == "", "")
++ok("fix found: in the same turn, two tools in one command each", fixed(turn_rows([('python3 a.py; echo "[a exit $?]"; ./b; echo "[b exit $?]"', "nope\n[a exit 1]\nno stock\n[b exit 2]"), ('python3 a.py --all; echo "[a exit $?]"; ./b --stock x; echo "[b exit $?]"', "fine\n[a exit 0]\nfine\n[b exit 0]")])) == "3 a.py, b", said.read_text())
++ok("fix found: another note's Saved: line does not hide it, its own does", fixed(turn_rows(BAD, GOOD), "Done.\nSaved: replies start with Gist") == "3 count.py" and fixed(turn_rows(BAD, GOOD), "Done.\nSaved: count.py needs LAMP_STORE") == "", "")
++for what, text in {"output that speaks of errors": turn_rows([("a" + LAST, "error: 3 skipped\nexit 0")], [("a -x" + LAST, "exit 1 is retried\nexit 0")]), "a search without a match": turn_rows([("grep x y" + LAST, "exit 1")], [("grep -r x y" + LAST, "y\nexit 0")]),
++                   "the same command again": turn_rows(BAD, [(BAD[0][0], "31\nexit 0")]), "code repaired in between": turn_rows(BAD, [("Edit", "ok"), GOOD[0]]), "a test with one flag more": turn_rows([("npm test" + LAST, "1 failed\nexit 1")], [("npm test --quiet" + LAST, "ok\nexit 0")]),
++                   "a flag typed wrong": turn_rows([("a --limt 5" + LAST, "unknown\nexit 2"), ("a --limit 5" + LAST, "ok\nexit 0")]), "another program": turn_rows([("git push" + LAST, "rejected\nexit 1")], [("git status -s" + LAST, "M a\nexit 0")]),
++                   "more such lines than the command asked for": turn_rows([("cat run.sh" + LAST, "exit 1\nexit 0")], GOOD), "the plugin's own script": turn_rows([('bash "/p/hooks/si.sh" note x' + LAST, "Not saved: x\nexit 1")], [('bash "/p/hooks/si.sh" note x --new' + LAST, "Saved\nexit 0")])}.items():
++    ok(f"fix found: nothing for {what}", fixed(text) == "", said.read_text())
+ # ---- round 24: facts a smaller model did not save on the ordinary line
+ for words in ["severity levels, so you know: SEV1 is a customer-facing outage longer than 15 minutes, SEV3 is internal only",
+               "every action item in a postmortem names the owning team and a ticket. fix the one you wrote on monday",
+diff --git a/plugin/hooks/lib/prompt.sh b/plugin/hooks/lib/prompt.sh
+index dd1d3872..ecbf9e47 100644
+--- a/plugin/hooks/lib/prompt.sh
++++ b/plugin/hooks/lib/prompt.sh
+@@ -58,12 +58,12 @@ mode_prompt() {
+   jfield session_id; clean_id "$V"; sid="$ID"
+   # Second chance: last turn a command failed and nothing was saved after it, or the reply read like a gotcha.
+   # The count of failed commands is per turn, so it starts again here.
+-  local second=0 acked=0 ff="$SI/fails/$sid" sv
++  local second=0 acked=0 fixed="" ff="$SI/fails/$sid" sv
+   if [ -n "$sid" ]; then
+     if [ -s "$ff" ]; then [ "$LOG" -nt "$ff" ] || second=1; : > "$ff" 2>/dev/null; fi
+     if [ -s "$ff.said" ]; then
+       IFS= read -r sv < "$ff.said"
+-      if [ "$sv" = 2 ]; then [ "$LOG" -nt "$ff.said" ] || acked=1; else second=1; fi
++      if [ "$sv" = 2 ]; then [ "$LOG" -nt "$ff.said" ] || acked=1; elif [[ $sv == "3 "* ]]; then fixed="${sv#3 }"; else second=1; fi
+       : > "$ff.said" 2>/dev/null
+     fi
+   fi
+@@ -131,7 +131,7 @@ mode_prompt() {
+ 
+   load_state
+   [ "${#ONCE[@]}" -gt 0 ] && once_clause=' or that is on your done-once list'
+-  if [ "$second" = 1 ]; then setting found_nudge on; [ "$V" = off ] || extra+=" $SECOND_NOTE"; fi
++  if [ "$second" = 1 ] || [ -n "$fixed" ]; then setting found_nudge on; [ "$V" = off ] || { [ -z "$fixed" ] && extra+=" $SECOND_NOTE" || extra+=" ${FIXED_NOTE/NAMES/$fixed}"; }; fi
+   [ "$acked" = 1 ] && extra+=" $ACK_NOTE"
+   if [ -n "$sid" ] && [ -f "$SI/sessions/$sid.compacted" ]; then rm -f "$SI/sessions/$sid.compacted" 2>/dev/null; extra+=" $COMPACT_NOTE"; fi
+   if [ "$savedlast" = 0 ] && says undo; then
+@@ -558,6 +558,7 @@ mode_prompt() {
+ #  1. at the first failed command of a turn, while Claude is still working (most gotchas cost exactly one);
+ #  2. at the end of a turn, the reply is checked for the wording of a gotcha ("writes nothing unless ...");
+ #  3. on the next prompt, when 1 or 2 happened and nothing was saved since, one sentence asks again.
++FIXED_NOTE='In your previous turn you found out what makes this work, after it had failed: NAMES. If the flag, the variable or the step that has to come first will be needed again, in this repo or the company setup, and no Saved: line covered it, save it now with the capture-knowledge skill (a found-by-Claude line with the command that proves it) and add the Saved: or Proposed: line to this reply. If it was ordinary, ignore this sentence and do not mention it.'
+ SECOND_NOTE='In your previous turn a command failed before something worked, or your reply described something in this repo that does not work the way one would expect. If that is a fact about this repo or the company setup that will come up again, and no Saved: line covered it, save it now with the capture-knowledge skill (a found-by-Claude line with the command that proves it) and add the Saved: or Proposed: line to this reply. If it was ordinary, ignore this sentence and do not mention it.'
+ # After a compaction the reminder at the start of the session is followed, on a small model, by the line every
+ # prompt gets, which ends "otherwise do not mention the plugin": 0 of 8 sessions saved what the summary showed as
+diff --git a/plugin/hooks/lib/turn.sh b/plugin/hooks/lib/turn.sh
+index e57c548a..114f3762 100644
+--- a/plugin/hooks/lib/turn.sh
++++ b/plugin/hooks/lib/turn.sh
+@@ -46,6 +46,45 @@ follow_model() {
+   [ -n "$name" ] && [[ $name != \<* ]] || return 0
+   small_model "$ID" "$name"
+ }
++found_fix() {  # found_fix RECORD: the programs that failed behind `; echo "exit $?"` and then worked with a flag or a variable more, in the turn that just ended, one per line. The shell of such a command ends well, so the hook for failed commands is not called. Read from Claude Code's own record: nothing runs after each command for it
++  # The n-th `$?` of a command belongs to the n-th such line of its output; with another number of lines nothing is said. A file changed in between was the fix, so what failed before it is forgotten. Only names come out, never a command: it may hold a secret
++  tail -c 400000 "$1" 2>/dev/null | LC_ALL=C awk '
++    function name(c,   n, w, i, p) {      # the program of a command and its extras: flags and variables, in X
++      n = split(c, w, /[ \t]+/); p = ""; X = " "
++      for (i = 1; i <= n; i++) {
++        if (w[i] == "") continue
++        if (w[i] ~ /^-/ || (p == "" && w[i] ~ /^[A-Za-z_][A-Za-z0-9_]*=/)) { if (p == "" && w[i] ~ /^-[ce]$/) return ""; X = X w[i] " "; if (p != "") q = 1; continue }
++        if (p == "" && w[i] ~ /^([^ ]*\/)?(python[0-9.]*|node|bash|sh|ruby|perl|npx|env|sudo|time|uv|poetry|run|export)$/) continue
++        if (p == "") { p = w[i]; sub(/^.*\//, "", p); if (p ~ /^(cat|ls|grep|rg|cd|head|tail|find|sed|awk|test|rm|cp|mv|mkdir|echo|printf|diff|which|wc|sort|true|false|curl)$/ || p !~ /^[A-Za-z0-9_.-]+$/ || length(p) > 60) return ""; if (p ~ /\./) q = 1; else q = 0; continue }
++        if (!q && w[i] ~ /^[a-z][a-z:-]*$/ && length(w[i]) < 30) p = p " " w[i]
++        q = 1
++      }
++      return p
++    }
++    function more_of(old, now, p,   n, w, i, got) {      # a flag or variable came in and none went out: a swapped one is mostly a typing error. A test that passes with one flag more was mostly repaired
++      n = split(old, w, " "); for (i = 1; i <= n; i++) if (!index(now, " " w[i] " ")) return 0
++      n = split(now, w, " "); for (i = 1; i <= n; i++) if (!index(old, " " w[i] " ") && (w[i] !~ /^-/ || p !~ /test|lint/)) got = 1
++      return got
++    }
++    !/"isSidechain":false/ || substr($0, 1, 13) == "{\"type\":\"api-" { next }
++    /"type":"user"/ && !/"type":"tool_result"/ { if ($0 !~ /"isMeta":true/) hits = ""; next }
++    /"type":"tool_use"/ && (/"name":"(Edit|Write|MultiEdit|NotebookEdit)"/ || (/"name":"Bash"/ && /sed -i|git (apply|checkout|stash|pull|merge)|\.write|>[ ]*[^ ;&|<]*\.(py|jsx?|tsx?|go|rs|java|rb|sh|c|h|cpp|kt|php|cs)[ ;\\"]/)) { split("", open) }
++    /"type":"tool_use"/ && /"name":"Bash"/ && /\$\?/ && !/hooks\/si\.sh/ {
++      match($0, /"type":"tool_use","id":"[^"]*"/); id = substr($0, RSTART + 24, RLENGTH - 25)
++      c = $0; sub(/.*"command":"/, "", c); gsub(/\\"/, "\001", c); sub(/".*/, "", c); gsub(/\\n/, ";", c); gsub(/\001/, "\"", c)
++      asked[id] = split(c, part, /\$\?/) - 1
++      for (i = 1; i <= asked[id]; i++) { c = part[i]; if (i > 1) sub(/^[^;]*;/, "", c); if (!sub(/[ \t]*;[^;]*$/, "", c)) c = ""; sub(/^.*(;|&&|\|)[ \t]*/, "", c); cmd[id, i] = c }
++      next }
++    /"type":"tool_result"/ { match($0, /"tool_use_id":"[^"]*"/); id = substr($0, RSTART + 15, RLENGTH - 16); if (!(id in asked)) next
++      t = $0; sub(/.*"type":"tool_result","content":"/, "", t); if (t !~ /","is_error":false/) next
++      sub(/","is_error":false.*/, "", t); k = split(t, line, /\\n/); n = more = 0
++      for (i = 1; i <= k; i++) if (tolower(line[i]) ~ /^[^0-9"\\]*(exit|rc|status|code)[a-z]*[ =:]*[0-9]+[^a-z0-9]*$/) { n++; bad[n] = line[i] ~ /[ =:][1-9][0-9]*[^0-9]*$/ ? 1 + more : 0; more = 0 } else if (line[i] ~ /[^ =-]/) more = 1
++      if (n != asked[id]) next
++      for (i = 1; i <= n; i++) { if ((p = name(cmd[id, i])) == "") continue
++        if (bad[i] == 2) { if (!(p in open)) open[p] = X }
++        else if (!bad[i] && p in open) { if (more_of(open[p], X, p)) hits = hits p "\n"; delete open[p] } } }
++    END { printf "%s", hits }'
++}
+ mode_page_refresh() {
+   read_input
+   [[ $INPUT == *'"agent_id"'* ]] && return 0
+@@ -70,10 +109,13 @@ mode_page_refresh() {
+   jfield last_assistant_message; msg="$V"
+   jfield session_id; clean_id "$V"
+   [ -n "$ID" ] && [ -n "$msg" ] || return 0
+-  [[ $msg == *"Saved:"* || $msg == *"Proposed:"* || $msg == *"Not saved:"* ]] && return 0
+-  local said=""
++  local said="" tp fix names="" told=""; tp="$(jfield transcript_path; printf '%s' "${V//\\//}")"
++  [[ $msg =~ (Saved|Proposed|Not\ saved): ]] && told="${msg#*"${BASH_REMATCH[0]}"}"
++  [ -z "$tp" ] || [ ! -f "$tp" ] || while IFS= read -r fix; do [[ $told == *"$fix"* || ", $names," == *", $fix,"* ]] || names+="${names:+, }$fix"; done < <(found_fix "$tp")
++  if [ -n "$names" ]; then said="3 $names"; elif [ -n "$told" ]; then return 0; fi
+   shopt -s nocasematch
+-  if [[ $msg =~ $GOTCHA ]]; then said=1
++  if [ -n "$said" ]; then :
++  elif [[ $msg =~ $GOTCHA ]]; then said=1
+   elif [[ $msg =~ $ACK ]] && [ "${#msg}" -le 600 ]; then said=2; fi      # "Got it." and nothing else: the user told Claude something and it was not saved
+   shopt -u nocasematch
+   [ -n "$said" ] || return 0
