@@ -1,0 +1,20 @@
+# Beside experiment 384, a diagnosis: dev/drafts/open-bracket/side/plan.md. Reads the repo; no secrets.
+name: side-384
+on: {push: {branches: ["koen/project-thread-9hm9ru"]}}
+permissions: {contents: read}
+jobs:
+  side:
+    strategy: {fail-fast: false, matrix: {n: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]}}
+    runs-on: windows-2025
+    timeout-minutes: 20
+    env: {PYTHONUTF8: "1"}
+    defaults: {run: {shell: bash}}
+    steps:
+      - uses: actions/checkout@v5
+      - run: |
+          mkdir -p "$RUNNER_TEMP/r" "$RUNNER_TEMP/v"; cp -R plugin "$RUNNER_TEMP/r/plugin"; cp -R plugin "$RUNNER_TEMP/v/plugin"
+          (cd "$RUNNER_TEMP/v" && git init -q . && git apply --include='plugin/*' "$GITHUB_WORKSPACE/dev/drafts/open-bracket/variant.patch")
+          if cmp -s "$RUNNER_TEMP/r/plugin/hooks/secret-guard.sh" "$RUNNER_TEMP/v/plugin/hooks/secret-guard.sh"; then echo "the patch is not in"; exit 1; fi
+          python3 -m venv v; P=v/Scripts/python; $P -m pip -q install playwright
+          if [ $((${{ matrix.n }} % 2)) = 1 ]; then f=r; else f=v; fi
+          $P dev/drafts/open-bracket/side/side.py "$RUNNER_TEMP/r/plugin" "$RUNNER_TEMP/v/plugin" $f
