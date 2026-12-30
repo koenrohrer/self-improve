@@ -42,7 +42,7 @@ Three trials on GitHub's machines with the lines of `trial.json`, seeds 11, 12, 
   while the same change was 9% *faster* on another Mac. So time is processor time now on Mac and Linux, over 15 rounds, and the limit is 10%.
 - **What the time limit can see:** a text 15% longer, asked of r alone, was found in all 6 jobs with bash. In PowerShell it was found in none of 4 with a limit of 20 ms. It is 10 ms now, which would have found it in 3 of those 4.
   No trial has run with the 10 ms; in the last one v was at most 0.1 ms slower than the slower r there.
-- "docs" fails over the README's pictures on be2d91a6 without the patch as well.
+- Every script check with the patch: 67 of 68 jobs passed ([run](https://github.com/koenrohrer/self-improve/actions/runs/52826252129)). "docs" failed over the README's pictures, as it does on be2d91a6 without the patch; the release has since repaired them.
 
 Nothing of `sealed.json` had been asked of either version.
 
@@ -66,7 +66,7 @@ In every job:
 6. **Time,** the lowest of 15 rounds, v against the slower of two times r: a note with the word at most 0.5 ms more (Windows 3), twelve notes below an open bracket at most 3 ms (Windows 15),
    36 KB of documents at most 10% or 5 ms (Windows 10), whichever is more. Processor time on Mac and Linux, the clock on Windows.
 7. **The ways in** (`ways_ps.py`, both PowerShells): with v every secret in the table is refused and the harmless line passes. It prints and is read by hand.
-8. **Every script check** passes with the patch on Linux, Mac and Windows. `docs` may fail over the number of checks in the changelog alone, and over the pictures of the README if it does so without the patch too.
+8. **Every script check** passes with the patch on Linux, Mac and Windows. `docs` may fail over the number of checks in the changelog alone.
 
 **What follows.** All hold: the patch goes into the next version. One of 1 to 5, 7 or 8 fails: it stays out, and a second attempt is declared as one. Only 6 fails: not released
 without the owner. Counted once, judged once, and no limit changes afterwards. A job that GitHub itself ends without a verdict runs again whole, once, and that is told.
