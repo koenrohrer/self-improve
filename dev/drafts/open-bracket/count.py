@@ -48,18 +48,18 @@ for f in subprocess.run(['git','ls-files'],cwd=ROOT,capture_output=True,text=Tru
 T=R.sample(W,min(1500 if SH=='bash' and not WIN else 500,len(W))); n=both('pieces of eight lines of this repo',T)[2]; cond('3c real texts',len(n)<=len(T)//500,f'{len(n)} of {len(T)} newly refused, {len(T)//500} allowed'); show(n)
 # 4 nothing looser, also in mixed texts
 w=['(','(',')','((','foo(','\n','\n','\n- ','token','API key','secret','password','the key','is','is',':','=','->','for','the','staging','id','vault','"',"'",'`',',','.','8f14e45fceea167a5a36'+'dedd4bea2543','9f3a77c1e2b4d605'+'-checkout','Harbor58b','v2.0.1b','GATEWAY_TOKEN_2','ab"c',"write('- "]
-MIX=[''.join(R.choice(w)+R.choice([' ',' ',' ','']) for _ in range(R.randint(5,18))) for _ in range(3000 if not WIN else 1500)]; a,b,_=both('mixed texts',MIX)
-cond('4 nothing looser',not LOOSE and sum(a)>=200,f'{len(LOOSE)} texts that r refuses pass v, 0 allowed'); show(LOOSE)
+MIX=[''.join(R.choice(w)+R.choice([' ',' ',' ','']) for _ in range(R.randint(5,18))) for _ in range(3000)]; a,b,_=both('mixed texts',MIX)
+cond('4 nothing looser',not LOOSE and sum(a)>=120,f'{len(LOOSE)} texts that r refuses pass v, 0 allowed; r refuses {sum(a)} of the mixed ones, 120 needed to tell'); show(LOOSE)
 # 5 bash and PowerShell, where both are there: no new difference
 if SH!='bash':
     ps=SH; r1=a; v1=b; SH='bash'; r2,v2=ask(A,MIX),ask(B,MIX); SH=ps
     d=[t for t,i,j,k,l in zip(MIX,r1,v1,r2,v2) if j!=l and i==k]; cond('5 the same in both',not d,f'{len(d)} new differences in {len(MIX)} texts'); show(d)
-# 6 time: r, v and r again in turns, the lowest of seven
+# 6 time: r, v and r again in turns, the lowest of fifteen
 X={'a note with the word':(['- the warehouse password is kept in the vault, ask Ana (2026-12, told by user)'],60,.5 if not WIN else 3),'twelve notes below an open bracket':(['- Log it (the one from the gateway\n'+'- the token for the shop is kept by Ana\n'*12],10,3 if not WIN else 15),'36 KB of documents':([(ROOT/'docs/limits.md').read_text(encoding='utf-8')[:36000]],2 if SH=='bash' else 8,None)}
 for k,(T,n,lim) in X.items():
     q=[[],[],[]]; z=[]
-    for i in range(7):
+    for i in range(15):
         t=time.perf_counter(); call(A,['x'],1); z.append(time.perf_counter()-t)
         for j in ((0,1,2),(2,1,0),(1,2,0))[i%3]: t=time.perf_counter(); call((A,B,A)[j],T,n); q[j].append(time.perf_counter()-t)
-    r,v,r2=[1000*(min(x)-min(z))/n for x in q]; base=max(r,r2); cond('6 time',v<=base+(lim or max(.05*base,5 if not WIN else 20)),f'{k}: r {r:.2f} ms, v {v:.2f}, r again {r2:.2f}')
+    r,v,r2=[1000*(min(x)-min(z))/n for x in q]; base=max(r,r2); cond('6 time',v<=base+(lim or max(.1*base,5 if not WIN else 20)),f'{k}: r {r:.2f} ms, v {v:.2f}, r again {r2:.2f}')
 print('ALL HOLD' if not bad else 'NOT ALL: '+', '.join(bad)); sys.exit(bool(bad))

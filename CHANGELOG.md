@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.2.144
+The weekly look back finishes when you work a lot, and no longer shows Claude a password you typed in an earlier session because of the message in front of it.
+
+- The look back ends in time with many long sessions. Before, it could run for hours, and its part on commands that failed and then worked never came.
+- Each of your messages is checked for secrets by itself. Before, a message with an open bracket could hide a password in the next one.
+
+### The look back finishes with many long sessions
+- **What was wrong.** On a Mac with 38 sessions of 750 MB from one week it was stopped after 24 minutes and had not finished. A command of Claude's ends after two minutes, so somebody who works that much never saw which commands had failed and then worked.
+- **Now** 38 made-up sessions with 800 MB take up to 17 seconds on Linux and Windows and up to 46 on a Mac. It reads the newest sessions first and stops at 60 finds or after about 45 seconds. When it stops early, it says how many session files it did not read.
+- **The evidence,** by script: the same pairs as before in 40 homes with made-up sessions, 546 pairs. One thing is better: when a failed command had printed nothing, the old list showed the working command as its error.
+
+### Each message is checked for secrets by itself
+- **What was wrong.** The look back shows Claude what you typed that week, without anything that looks like a secret. It checked all messages together first. A message with an open bracket, such as "log the request id (the one from the gateway", could hide a password or token in the message behind it, and Claude then saw it again in a later session. Nothing was sent anywhere else or saved by this step. It was found with made-up secrets, and no real case is known.
+- **Now** each message is judged alone, and when the check doesn't answer, none is shown. In 60 made-up weeks none of the 134 messages that the check refuses alone was shown, and no harmless one was hidden. It is also faster: 150 messages took 0.2 seconds on a Mac instead of 33.
+- **What stays.** An open bracket can still hide a secret behind it in the same message, and in the next line of a notes file that Claude writes by hand. That is older than this version and is next on the list.
+
+### Checks, and what was not tried
+- Script checks: 1700 with bash 3.2; 1709 with a newer bash. One old check, on commands that begin with `VAR=value`, now goes through the real command, because the function it called is gone.
+- **Not tested:** a session with a real model on this version; the look back on real sessions; a real Codex or Copilot chat; a user's own Windows computer.
+
 ## 0.2.143
 In ask mode only your own message counts as a yes, also where several Claudes write to each other.
 

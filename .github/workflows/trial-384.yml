@@ -1,3 +1,4 @@
+# The count of plan.md (experiment 384), once, as a workflow on a branch that holds main. Reads the repo; no secrets.
 name: trial-384
 on: {push: {branches: ["koen/project-thread-9hm9ru"]}}
 permissions: {contents: read}
@@ -6,7 +7,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        seed: [11, 12]
+        seed: [21, 22]
         at: [ubuntu-24.04 bash, macos-15 bash, windows-2025 bash, windows-2025 powershell, windows-2025 pwsh]
     runs-on: ${{ startsWith(matrix.at, 'ubuntu') && 'ubuntu-24.04' || startsWith(matrix.at, 'macos') && 'macos-15' || 'windows-2025' }}
     timeout-minutes: 40
@@ -21,7 +22,7 @@ jobs:
           if command -v python3 > /dev/null; then p=python3; else p=python; fi; s="${AT#* }"
           if [ "$s" != bash ]; then for x in r v; do echo "== ways, $x"; "$p" dev/drafts/open-bracket/ways_ps.py "$RUNNER_TEMP/$x/plugin" "$s"; done; fi
           "$p" dev/drafts/open-bracket/count.py "$RUNNER_TEMP/r/plugin" "$RUNNER_TEMP/v/plugin" "$s" ${{ matrix.seed }} trial.json
-  checks:
+  without:      # the new checks on unrepaired code: they must fail
     strategy:
       fail-fast: false
       matrix: {t: [test_secret_guard.py, test_windows.py both 5.1, test_windows.py both 7]}
@@ -30,5 +31,5 @@ jobs:
     env: {PYTHONUTF8: "1"}
     steps:
       - uses: actions/checkout@v5
-      - run: git apply dev/drafts/open-bracket/variant.patch
+      - run: git apply --include=dev/test_secret_guard.py dev/drafts/open-bracket/variant.patch
       - run: python dev/${{ matrix.t }}
