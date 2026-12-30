@@ -1,6 +1,6 @@
 # Experiment 380: numbers for the README that a sceptical reader can trust
 
-**Plan of 2026-12-29. Part 1 ran on 29 and 30 December; its result is below. The first half of part 2 ran on 30 December and is not counted yet. The owner chose the middle size on that day, 144 sessions tonight and 288 after the reset, before anything ran.** The owner on that day: "We should do more extensive testing on those examples. It is too low of a number to build trust in the plugin."
+**Plan of 2026-12-29. Part 1 ran on 29 and 30 December; its result is below. Part 2 ran on 30 December and is not counted yet. The owner chose the middle size on that day, 144 sessions tonight and 288 after the reset, before anything ran.** The owner on that day: "We should do more extensive testing on those examples. It is too low of a number to build trust in the plugin."
 
 ## Result of part 1, 2026-12-30: one row of three stands
 
