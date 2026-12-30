@@ -6,6 +6,7 @@ Not started, and it has no number yet. It needs Koen's yes, because it uses sess
 
 **Known without a model**
 - In part 1 of experiment 380, 16 of 16 Haiku turns that met a missing tool hid it this way with the plugin, and 16 of 16 without it. Sonnet did it in 3 of 16, Opus in 2 of 16. The shell line of that test speaks of commands that worked, and may have caused the habit.
+- Part 2 of experiment 380 shows it again, as counted for that experiment: Haiku saved 3 of 48 fixes with the plugin, and 47 of its 48 commands there ended in `echo`. Without the plugin 41 of 42 did, so the habit does not come from the plugin.
 - In the real Claude Code 2.1.358, with a stand-in for the model's server, the reminder came with the next message. With 0.2.143 it did not. After a command that worked it came in neither.
 - Made-up outputs: 0 wrong of 3,000 that speak of errors but worked; 2,943 of 3,000 found that failed.
 - Nothing runs after a command. The end of a turn takes 13 ms longer, in the background, with a record of 10 MB.
