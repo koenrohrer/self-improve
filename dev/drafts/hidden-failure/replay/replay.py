@@ -4,7 +4,7 @@ import json,os,re,shutil,subprocess,sys
 from pathlib import Path
 from hc import runs
 from look import items
-P={1:('p1/numbers-worlds',Path('/tmp/numbers-worlds')),2:('p2/numbers2-worlds',Path('/tmp/numbers2-worlds'))}; PLUG={k:f'/tmp/h155/{k}/plugin' for k in ('new','late')}
+P={1:('p1/numbers-worlds',Path('/tmp/numbers-worlds')),2:('p2/numbers2-worlds',Path('/tmp/numbers2-worlds'))}; PLUG={k:f'/tmp/h155/{k}/plugin' for k in ('old','late')}
 W={}
 for part,w,arm,turn,i,x,k,f in runs():
     if arm=='b': W[(part,w)]=(k,f)
@@ -38,7 +38,7 @@ for (part,w),(k,f) in sorted(W.items()):
 json.dump(rows,open('rows2.json','w')); json.dump(LOGS,open('logs2.json','w'))
 
 for part in (1,2):
-    for plug in ('new','late'):
+    for plug in ('old','late'):
         X=[r for r in rows if r['part']==part and r['plug']==plug]; F=[r for r in X if r['failed']]; nx={(r['w'],r['turn']):r for r in X}
         print(f"part {part}, {plug}: sessions {len({r['w'] for r in X})}; failures of the three tools {len({(r['w'],s) for r in F for s in r['failed']})}, hidden (shell ended with 0) {sum(v==0 for r in F for v in r['failed'].values())} of {sum(len(r['failed']) for r in F)} runs; messages with a failure {[(r['turn']) for r in F].__repr__()}; flagged at the end {sum(r['flag']=='1' for r in F)} of {len(F)}; failures in flagged messages {len({(r['w'],s) for r in F if r['flag']=='1' for s in r['failed']})}; reminder with the next message {sum(nx.get((r['w'],r['turn']+1),{}).get('reminded',False) for r in F)}; flagged without a failure {[(r['w'],r['turn']) for r in X if r['flag']=='1' and not r['failed']]}")
 print({x['which'] for x in rows if x['reminded']})
