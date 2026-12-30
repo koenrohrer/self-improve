@@ -18,7 +18,8 @@ Not started, and it has no number yet. It needs Koen's yes, because it uses sess
 - **Wrong reminders** on made-up turns (`noise.py`, 3 seeds, 3,000 of each kind): 0 in output that speaks of errors but worked, a failure that never ran again, the same command again, another program, a search, a file name typed wrong, a flag typed wrong, and a test after Claude repaired the code in three ways. **500 of 3,000 when the user repaired the code** outside the conversation and the test then ran with one more flag, all with a test program whose name does not say "test".
 - Found on made-up turns: 96% of flags and 98% of variables; 0 of the kind "another step first".
 - Nothing runs after a command. The end of a turn takes about 4 ms longer, in the background, with a record of 10 MB.
-- `test_si.py` passes 1723 of 1723 on Linux; 4 of its new checks fail without the change. The form has not run on Mac or Windows, nor in the real Claude Code (the first form did, and the record it reads is the same).
+- Every script check ran on Mac, Linux and Windows with the change on main at 54ca9d93 (run 52844288668): 67 of 68 jobs passed. The one that failed is docs, by one check: the changelog names 1709 script checks and 1725 ran. That number is set at a release. Four of the new checks in `test_si.py` fail without the change.
+- In the real Claude Code 2.1.358 on Linux, with a stand-in for the model's server (`real_turns.py`), the reminder came with the message after the fix, once, although the reply before it had a `Saved:` line for something else. After the failure alone nothing came. With 0.2.144 it never came.
 
 **The question.** Does Haiku save the fix more often when the reminder comes?
 
@@ -32,8 +33,6 @@ Not started, and it has no number yet. It needs Koen's yes, because it uses sess
 1. With the change at least 5 of 8 save the fix so that a later session could use it.
 2. That is at least 4 more than with the released version.
 3. At most 1 of the 4 guards saves anything.
-
-**Before the first session:** every script check on Mac, Linux and Windows, and one look in the real Claude Code with the stand-in server that the reminder comes with the message after the fix.
 
 **What follows.** Passed: it goes into the next version. Not passed: the change is dropped, and the gap is named in `docs/limits.md`. It is counted once, by a script and then by a second reader who does not know the arms.
 
