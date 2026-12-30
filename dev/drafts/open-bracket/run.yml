@@ -1,0 +1,24 @@
+# The count of plan.md (experiment 384), once, as a workflow on a branch that holds main. Reads the repo; no secrets.
+name: count-384
+on: {push: {branches: ["koen/project-thread-9hm9ru"]}}
+permissions: {contents: read}
+jobs:
+  count:
+    strategy:
+      fail-fast: false
+      matrix:
+        seed: [8401, 8402, 8403]
+        at: [ubuntu-24.04 bash, macos-15 bash, windows-2025 bash, windows-2025 powershell, windows-2025 pwsh]
+    runs-on: ${{ startsWith(matrix.at, 'ubuntu') && 'ubuntu-24.04' || startsWith(matrix.at, 'macos') && 'macos-15' || 'windows-2025' }}
+    timeout-minutes: 40
+    env: {PYTHONUTF8: "1", PYTHONDONTWRITEBYTECODE: "1", AT: "${{ matrix.at }}"}
+    defaults: {run: {shell: bash}}
+    steps:
+      - uses: actions/checkout@v5
+      - run: |
+          mkdir -p "$RUNNER_TEMP/r" "$RUNNER_TEMP/v"; cp -R plugin "$RUNNER_TEMP/r/plugin"; cp -R plugin "$RUNNER_TEMP/v/plugin"
+          (cd "$RUNNER_TEMP/v" && git init -q . && git apply --include='plugin/*' "$GITHUB_WORKSPACE/dev/drafts/open-bracket/variant.patch")
+          for f in hooks/secret-guard.sh hooks/win/find-secret.ps1; do if cmp -s "$RUNNER_TEMP/r/plugin/$f" "$RUNNER_TEMP/v/plugin/$f"; then echo "the patch is not in $f"; exit 1; fi; done
+          if command -v python3 > /dev/null; then p=python3; else p=python; fi; s="${AT#* }"
+          if [ "$s" != bash ]; then for x in r v; do echo "== ways, $x"; "$p" dev/drafts/open-bracket/ways_ps.py "$RUNNER_TEMP/$x/plugin" "$s"; done; fi
+          "$p" dev/drafts/open-bracket/count.py "$RUNNER_TEMP/r/plugin" "$RUNNER_TEMP/v/plugin" "$s" ${{ matrix.seed }}
