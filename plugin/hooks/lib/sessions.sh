@@ -165,15 +165,11 @@ mode_sessions() {
     kept+=("${out[$i]}")
   done
   out=("${kept[@]}")
-  # secrets: one check of everything; only when that finds something, message by message
-  local joined
-  printf -v joined '%s\n' "${out[@]}"
-  if unproven "$joined"; then
-    for (( i = 0; i < ${#out[@]}; i++ )); do
-      [[ ${out[$i]} == "- "* ]] || continue
-      unproven "${out[$i]}" && out[$i]="- [a message that looked like it held a secret was left out]"
-    done
-  fi
+  # secrets: each message is judged alone, since one with an open bracket or "request id" in it can hide the next from the guard
+  local HIDE=""; [ "${#out[@]}" = 0 ] || guard_each "${out[@]}"
+  for (( i = 0; i < ${#out[@]}; i++ )); do
+    [[ ${out[$i]} == "- "* && $HIDE == *" $i "* ]] && out[$i]="- [a message that looked like it held a secret was left out]"
+  done
   echo "# What the user typed, $cutoff to $T: $n messages in $nsess sessions"
   echo "Only the user's own messages, oldest session first; long ones are cut at 400 characters."
   [ "$cutnote" = 1 ] && echo "The oldest messages were left out to stay near $max characters."

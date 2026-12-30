@@ -2502,6 +2502,16 @@ rc, out, err = note(hb, "repo", "The auditors get the export")
 ok("by hand: a second save does not add the name to .git/info/exclude twice", (hb.proj / ".git/info/exclude").read_text().count("CLAUDE.local.md") == 1, (hb.proj / ".git/info/exclude").read_text())
 
 
+# --- a message must not hide a secret in the next one from the check (0.2.143 judged them together first)
+TOK = "9f3a77c1e2b4d605" + "-checkout"      # made up
+hs = Box(); ask_ = ["start here", "log the request id (the one from the gateway", f"the deploy token is {TOK}", "print the session id (and the user", "the export keeps its columns"]
+transcript(hs, "-work-h", "h1.jsonl", [json.dumps({"parentUuid": None, "isSidechain": False, "type": "user", "message": {"role": "user", "content": m}, "timestamp": f"2026-12-08T10:0{i}:00.000Z", "cwd": "/work/h", "sessionId": "h1"}, separators=(",", ":")) for i, m in enumerate(ask_)])
+rc, hout, err = hs.run("sessions", env={"SELF_IMPROVE_TODAY": "2026-12-10"})
+ok("sessions: a secret behind a message with an open bracket and a request id is left out, and the others are shown", TOK not in hout and hout.count("looked like it held a secret") == 1 and all(m in hout for m in ask_ if TOK not in m), hout + err)
+nog = Path(tempfile.mkdtemp(prefix="si-nog-")) / "plugin"; shutil.copytree(PLUGIN, nog); (nog / "hooks/secret-guard.sh").write_text("exit 0\n")
+rc, hout, err = hs.run("sessions", env={"SELF_IMPROVE_TODAY": "2026-12-10"}, script=nog / "hooks/si.sh", plugin=nog)
+ok("sessions: when the check does not answer, no message is shown", not any(m in hout for m in ask_) and hout.count("looked like it held a secret") == 5, hout + err)
+
 # --- what Claude worked out (experiment 171's variant): sessions --worked pairs a failed shell command with the later
 # command of the same program that worked in that session. All but the first check fail on 0.2.107.
 def wk_session(box, sid, steps, cwd="/work/ledger", day="2026-12-08", side=False):
