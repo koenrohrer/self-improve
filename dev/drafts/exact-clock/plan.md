@@ -6,7 +6,7 @@ Not run yet. No model. It stays apart from experiment 384, which stays not passe
 
 **The 3 seconds stay.** Claude Code ends the prompt hook after 5 (`hooks.json`), and an ended hook answers nothing: the edits would be neither done nor named. A look at 20 edits that has begun is finished, and what waits still has to be written.
 
-**The change** (`variant.patch`): `late()` in `lib/page-edit.sh` asks bash's exact clock, `EPOCHREALTIME`, counted from the start of the script. 6 lines, and one more on an existing line of `si.sh`.
+**The change** (`variant.patch`): `edits_late` in `lib/page-edit.sh` asks bash's exact clock, `EPOCHREALTIME`, counted from the start of the script. 6 lines, and one more on an existing line of `si.sh`.
 - The hook never looks at edits for longer than 3 seconds, which it could already do before when it began right after a full second. So its longest time does not grow, but for the few hundredths that bash needs to start.
 - An edit that is not reached stays open and is named, as before.
 - The check for secrets is not touched. No look is left out or cut short.

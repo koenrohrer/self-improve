@@ -19,26 +19,26 @@ index 8134f202..e972c1b3 100644
  for name, good, detail in bad:
      print("FAIL", name, "\n    ", detail.strip()[:600])
 diff --git a/plugin/hooks/lib/page-edit.sh b/plugin/hooks/lib/page-edit.sh
-index 60f27aa5..c2d6a09b 100644
+index 60f27aa5..6bb81d37 100644
 --- a/plugin/hooks/lib/page-edit.sh
 +++ b/plugin/hooks/lib/page-edit.sh
 @@ -104,9 +104,13 @@ edit_do() {  # edit_do I: one edit, and what came of it, for the page and for th
    [ "${EOP[$1]}" = undo ] && name="change $name"
    BAD+="Not saved (${EOP[$1]}, $name): $WHY"$'\n'; printf '%s\n' "${EID[$1]} no $WHY" >> "$EDITS_DONE"
  }
-+late() {  # late SECONDS: whether that long has gone by since the hook began. bash's own clock counts whole seconds and says 3 soon after 2 (row 161), so from bash 5 on the exact one is asked; with the older bash of a Mac it stays
++edits_late() {  # edits_late SECONDS: whether that long has gone by since the hook began. bash's own clock counts whole seconds and says 3 soon after 2 (row 161), so from bash 5 on the exact one is asked; with the older bash of a Mac it stays
 +  local now="${EPOCHREALTIME:-}"; now="${now/[.,]/}"
 +  if [ -n "$now" ] && [ -n "${BEGAN:-}" ]; then [ $((now - BEGAN)) -ge $(($1 * 1000000)) ]; else [ "$SECONDS" -ge "$1" ]; fi
 +}
  edits_sift() {  # edits_sift A B: TODO[A] to TODO[B - 1] may wait in a file once the guard has looked at them. The one it objects to is found by halving and handled right here: a new secret is refused, an old note that holds one can still be removed
    local i l json="" out lines=()
 -  [ "$1" -gt 0 ] && [ "$SECONDS" -ge "$UNTIL" ] && { OPEN=$((OPEN + $2 - $1)); return; }
-+  [ "$1" -gt 0 ] && late "$UNTIL" && { OPEN=$((OPEN + $2 - $1)); return; }
++  [ "$1" -gt 0 ] && edits_late "$UNTIL" && { OPEN=$((OPEN + $2 - $1)); return; }
    for (( i = $1; i < $2; i++ )); do
      lines+=("#${EID[${TODO[$i]}]} ${EOP[${TODO[$i]}]} ${EWHERE[${TODO[$i]}]}"); while IFS= read -r l; do [ -n "$l" ] && lines+=("$l"); done <<< "${ETEXT[${TODO[$i]}]}"
    done
 diff --git a/plugin/hooks/si.sh b/plugin/hooks/si.sh
-index c517a21a..3775bfe8 100644
+index c517a21a..2e975ebb 100644
 --- a/plugin/hooks/si.sh
 +++ b/plugin/hooks/si.sh
 @@ -42,7 +42,7 @@ CR_CHECK=
@@ -46,7 +46,7 @@ index c517a21a..3775bfe8 100644
  
  # Claude Code keeps ~/.claude under %USERPROFILE% on Windows; Git Bash's HOME can point elsewhere (a network share).
 -HERE="$PWD"               # the current folder the way Claude Code writes it: Git Bash says /c/Users or /tmp, the hooks are given C:/Users
-+BEGAN="${EPOCHREALTIME:-}"; BEGAN="${BEGAN/[.,]/}"; HERE="$PWD"      # when this began, for late() in lib/page-edit.sh; and the current folder the way Claude Code writes it: Git Bash says /c/Users or /tmp, the hooks are given C:/Users
++BEGAN="${EPOCHREALTIME:-}"; BEGAN="${BEGAN/[.,]/}"; HERE="$PWD"      # when this began, for edits_late in lib/page-edit.sh; and the current folder the way Claude Code writes it: Git Bash says /c/Users or /tmp, the hooks are given C:/Users
  case "${SELF_IMPROVE_OS:-${OSTYPE:-}}" in
    msys*|cygwin*|win*) H="${USERPROFILE:-${HOME:-}}"
      if [[ $PWD =~ ^/([a-z])(/.*)?$ ]]; then HERE="${BASH_REMATCH[1]^^}:${BASH_REMATCH[2]:-/}"
