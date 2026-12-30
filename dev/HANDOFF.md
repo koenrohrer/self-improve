@@ -30,7 +30,7 @@ For a new session (person or model) that picks up the work. Read this, then `dev
   "Without a plan" means: not in `evals/analysis/experiments/`. A plan that did not pass, was dropped or has not run lies in `dev/drafts/`:
   - *Planned:* 380, larger numbers for the README's three examples, also against Claude Code's own memory (row 152, `readme-numbers/`): the owner
     chose the middle size on 2026-12-29, 144 sessions and then 288, on 0.2.142. Part 1 ended on 2026-12-30 and is counted twice: one row of three stands, nearly all of it on Haiku. The first half of part 2 (8 of 16 new projects, 144 sessions) has run and is not counted. The other 144 sessions wait until the owner has looked at the usage page; both halves are counted together.
-  - *Planned:* 384, an open bracket no longer hides a secret behind it (row 159, `open-bracket/`), by script. A safety gap, so it comes first.
+  - *Not passed, waits for the owner:* 384, an open bracket no longer hides a secret behind it (row 159, `open-bracket/`). Conditions 1 to 7 held; one of 68 check jobs failed beside it. It goes into no version without the owner's yes.
   - *Waiting, with a plan in `evals/analysis/experiments/200-299/`:* 282, 12 sessions that make a skill outside of a project; 283, 24 that
     say "undo that"; 284, 18 that find old passwords in the notes.
   - *Did not pass or was dropped:* 308 and 322 `slow-checks/`, 318 `quoted-words/`, 320 `second-320/`, 321 `second-321/`, 325 `failed-later/`,

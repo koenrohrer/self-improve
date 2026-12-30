@@ -79,3 +79,28 @@ without the owner. Counted once, judged once, and no limit changes afterwards. A
 - Notes files that hold such a secret already are not cleaned; "check self-improve" can find them after the update.
 
 Not tested: a session with a model, texts in other languages than English, and the ways named as not tried above.
+
+## Result, 2026-12-30: not passed, by condition 8 alone
+
+Counted once, on 01dc9ded with the two workflow files added (1aa7cb2f), first attempt of both runs: [the count](https://github.com/koenrohrer/self-improve/actions/runs/52833774414) and
+[every script check](https://github.com/koenrohrer/self-improve/actions/runs/52833774295). Counted a second time by the release thread, from GitHub's logs with a script of its own, before it saw the first count: the same for every condition.
+
+| Condition | All 15 jobs |
+|---|---|
+| 1 caught | holds: 8,095 of 8,095 refused by v; r lets 5,400 of them through |
+| 2 the test's own | holds: 157 of 157 in each |
+| 3 harmless, a to c | holds: 0 newly refused |
+| 4 nothing looser | holds: 0 |
+| 5 the same in both | holds: 0 new differences in 6 PowerShell jobs |
+| 6 time | holds, 45 of 45. 36 KB: at most 6.5% more (5.7 ms), in one job with PowerShell 7 |
+| 7 the ways in | holds: with v every secret refused, the harmless line passes |
+| 8 every script check | **fails:** 67 of 68 jobs. `page-edit` on windows-2025 had 210 of 213 |
+
+**The failed job.** The three misses are one event, in the check "sifted", which pastes 25 edits from the notes page. The hook looks at such a list for at most 3 seconds. The time was up before the last edit,
+so that one stayed open on the page and the user is asked to paste again. Nothing was lost, and no text was judged wrongly.
+
+**Is the repair to blame? Not cleared, and not shown to be the cause** ([side/](side/plan.md), [run](https://github.com/koenrohrer/self-improve/actions/runs/52836856207), written down before it ran, decides nothing about the verdict).
+The check alone failed in 0 of 20 runs without the repair and in 2 of 20 with it, with the same miss. By chance alone both would fall on that side 24% of the time. No slowdown was found: the last look was done after 2.09 seconds
+without and 2.08 with it (medians). The hook's clock counts whole seconds and jumps when the computer's clock does, so it can say 3 a little after 2 seconds, and 12 of 20 runs without the repair and 11 of 20 with it were past 2 there. That is row 161.
+
+**What follows, by the plan:** the patch stays out of every version. Only the owner can make an exception.
