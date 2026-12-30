@@ -14,12 +14,15 @@ Not run yet. No model. It stays apart from experiment 384, which stays not passe
 
 **A check that does not depend on the machine** (`test_si.py`): both clocks are set by hand. At 2.1 seconds, with bash's clock at 3, the last edit is still looked at; at 3.1 seconds it is not, and stays open. The first fails without the change.
 
-**The run.** "sifted" from `test_page_edit.py`, 25 edits with two secrets among them, on 20 machines with windows-2025. Each runs four copies of the plugin, one after the other, in an order that turns from job to job: main, main with the change, main with 384's patch, and both patches. That is 40 runs with the change and 40 without. Every run counts. A job that GitHub ends without output is told and run once more, whole.
+**Already known.**
+- Every script check ran on Mac, Linux and Windows with the change on main at cf159994 (run 52854394303): 67 of 68 jobs passed. The one that failed is docs, by one check: the changelog names 1709 script checks and 1712 ran. That number is set at a release.
+- A trial of the probe on two machines (run 52856399028, jobs 101 and 102, which are not among the 20) worked: 8 of 8 runs reached the last edit, 4 of them without the change. Two earlier starts gave no run at all, because the copies had the wrong line ends.
 
-**Passes when all hold:**
+**The run** (`run.yml`, judged by `read.py`). "sifted" from `test_page_edit.py`, 25 edits with two secrets among them, on 20 machines with windows-2025. Each runs four copies of the plugin, one after the other, in an order that turns from job to job: main, main with the change, main with 384's patch, and both patches. That is 40 runs with the change and 40 without. Every run counts. A job that GitHub ends without output is told and run once more, whole.
+
+**Passes when both hold:**
 1. All 40 runs with the change reach the last edit and pass the check.
 2. In all 40 the hook ends in under 5 seconds.
-3. Every script check passes on Mac, Linux and Windows with the change on main, but for the changelog's count of checks, which is set at a release.
 
 The runs without the change are reported and decide nothing: it was cut short in 2 of 40 runs before, so 40 runs may well show none. That the change repairs the cause is shown by the check above, not by these runs.
 
