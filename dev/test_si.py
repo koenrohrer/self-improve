@@ -2559,8 +2559,30 @@ ok("worked: the look back runs sessions --worked", 'si.sh" sessions --worked`' i
 ok("worked: the look back proposes what was worked out as found by Claude, with a check, and no credential", "**Worked out, not saved.**" in lb and "found-by-Claude line" in lb and "never propose a line that holds a credential" in lb)
 ok("worked: an accepted command is saved with --found", 'with `--found "<check>"` instead, as found by Claude' in lb)
 # --- a program behind VAR=value (guard-lastbyte): with no language set, =~ in Git Bash takes the byte A0, which many letters end in, for a blank
-po = subprocess.run([BASH, "-c", '. "$0"; for c in "$@"; do prog_of "$c"; echo "$P"; done', (PLUGIN / "hooks/lib/sessions.sh").as_posix(), "K=voil\u00e0x make all", "cd /srv/voil\u00e0 && K=\u00e0b L=2  bin/test a", "K= make"], capture_output=True, env={**os.environ, "LANG": "", "LC_ALL": "", "LC_CTYPE": ""}).stdout.decode("utf-8", "replace").split()
-ok("worked: the program behind VAR=value is found when the value has such a letter", po == ["make", "test", "make"], po)
+vb = Box(); e_ = lambda *cs: [B1(cs[0], "no such target", True), B1(cs[1], "ok")]
+wk_session(vb, "v1", [("user", "with letters"), *e_("K=voil\u00e0x make all", "make all -k"), *e_("cd /srv/voil\u00e0 && K=\u00e0b L=2  bin/test a", "bin/test b"), *e_("K= gulp", "gulp x")])
+vout = vb.run("sessions", "--worked", env={"SELF_IMPROVE_TODAY": "2026-12-10", "LANG": "", "LC_ALL": "", "LC_CTYPE": ""})[1]
+ok("worked: the program behind VAR=value is found when the value has such a letter", all(f"then worked: `{c}`" in vout for c in ("make all -k", "bin/test b", "gulp x")), vout)
+# --- many long sessions (row 157): the reading in bash took hours for a week of them, and a command of Claude's ends after two minutes
+lb_ = Box(); long_ = "a line of output, \"quoted\" and caf\u00e9\n" * 90
+wk_session(lb_, "l1", [("user", "a long day"), *[B1(f"ls d{i}", long_) for i in range(1500)], B1("make x", long_ * 10, True), B1("make x -k", "ok"), B1("tox", "", True), B1("tox -e py", "ok"),
+    B1("cargo b", "\u00e9" * 300, True), B1("cargo b -r", "ok")])
+for f in (lb_.home / ".claude/projects").glob("*/l1.jsonl"): f.write_bytes(f.read_bytes().replace(b"\\u00e9", "\u00e9".encode()))      # letters as Claude Code writes them
+try: lout = subprocess.run([BASH, str(SI), "sessions", "--worked"], env={"HOME": str(lb_.home), "USERPROFILE": str(lb_.home), "SELF_IMPROVE_TODAY": "2026-12-10", "CLAUDE_PLUGIN_ROOT": str(PLUGIN), "PATH": os.environ["PATH"], "LANG": os.environ.get("LANG") or "en_US.UTF-8"}, capture_output=True, encoding="utf-8", timeout=25).stdout
+except subprocess.TimeoutExpired: lout = "not done in 25 seconds"
+ok("worked: a session with 1,500 long results is read in time", "# Commands that failed and then worked: 3" in lout, lout[-600:])
+ok("worked: a failure with a very long output is still one", "failed: `make x` (a line of output" in lout and "then worked: `make x -k`" in lout, lout[-600:])
+ok("worked: a failure that printed nothing is listed whole", "failed: `tox` (no error text); then worked: `tox -e py`" in lout, lout[-600:])
+ok("worked: a long error is cut at a whole letter", "failed: `cargo b` (" + "\u00e9" * 160 + ")" in lout, lout[-600:])
+
+nb_ = Box(); two = lambda k, n: [x for i in range(n) for x in (B1(f"{k}{i} a", "no", True), B1(f"{k}{i} b", "ok"))]
+wk_session(nb_, "a9", [("user", "the newer day"), *two("new", 60)], day="2026-12-09"); wk_session(nb_, "b1", [("user", "the older day"), *two("old", 3)], day="2026-12-07")
+for f in (nb_.home / ".claude/projects").glob("*/b1.jsonl"): os.utime(f, (f.stat().st_mtime - 9000,) * 2)
+nout = nb_.run("sessions", "--worked", env={"SELF_IMPROVE_TODAY": "2026-12-10"})[1]
+ok("worked: with more than 60 only the newest are shown, and the list says so", "# Commands that failed and then worked: the newest 60\n" in nout and nout.count("failed: `new") == 60 and "failed: `old" not in nout, nout[-900:])
+for f in (nb_.home / ".claude/projects").glob("*/a9.jsonl"): f.write_text("\n".join(f.read_text().split("\n")[:9]) + "\n")
+nout = nb_.run("sessions", "--worked", env={"SELF_IMPROVE_TODAY": "2026-12-10"})[1]; ok("worked: with fewer, both sessions are read, the older one first", 0 < nout.find("failed: `old2 a`") < nout.find("failed: `new1 a`") and "worked: 5\n" in nout and "time was up" not in nout, nout[-900:])
+nout = nb_.run("sessions", "--worked", env={"SELF_IMPROVE_TODAY": "2026-12-10", "SECONDS": "100"})[1]; ok("worked: when the time is up it stops after the newest session and says so", "failed: `new1 a`" in nout and "failed: `old" not in nout and "worked: 2\nThe time was up. Not read: the oldest session files, 1 of them." in nout, nout[-900:])
 
 # --- old bash (0.2.108): macOS's /bin/bash 3.2 and bash up to 4.2 keep the double quotes written inside a pattern
 # replacement, so the notes page's data stopped being JSON (found on a Mac by the portability review, 2026-12).
