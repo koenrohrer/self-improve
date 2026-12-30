@@ -29,7 +29,7 @@ For a new session (person or model) that picks up the work. Read this, then `dev
 - **Last experiment:** 383. Planned and waiting: 282, 283, 284. Numbers without a plan yet: 285, 308, 318, 320, 321, 322, 324, 325, 333, 334, 335, 336, 337, 338, 339, 342, 343, 346, 347, 348, 351, 352, 353, 357, 359, 364, 365, 368, 369, 371, 374, 377, 378, 380, 381, 383. The next free number is 384.
   "Without a plan" means: not in `evals/analysis/experiments/`. A plan that did not pass, was dropped or has not run lies in `dev/drafts/`:
   - *Planned:* 380, larger numbers for the README's three examples, also against Claude Code's own memory (row 152, `readme-numbers/`): the owner
-    chose the middle size on 2026-12-29, 144 sessions and then 288, on 0.2.142. Part 1 ended on 2026-12-30 and is counted twice: one row of three stands, nearly all of it on Haiku. The first half of part 2 (16 new projects) is running; then it stops until the owner has looked at the usage page.
+    chose the middle size on 2026-12-29, 144 sessions and then 288, on 0.2.142. Part 1 ended on 2026-12-30 and is counted twice: one row of three stands, nearly all of it on Haiku. The first half of part 2 (8 of 16 new projects, 144 sessions) has run and is not counted. The other 144 sessions wait until the owner has looked at the usage page; both halves are counted together.
   - *Waiting, with a plan in `evals/analysis/experiments/200-299/`:* 282, 12 sessions that make a skill outside of a project; 283, 24 that
     say "undo that"; 284, 18 that find old passwords in the notes.
   - *Did not pass or was dropped:* 308 and 322 `slow-checks/`, 318 `quoted-words/`, 320 `second-320/`, 321 `second-321/`, 325 `failed-later/`,
