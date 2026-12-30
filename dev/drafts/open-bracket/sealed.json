@@ -28,7 +28,9 @@
   "Webhook secret (production) {}",
   "* the encryption key -> {}",
   "the licence server credential is {}",
-  "Search API token for the crawler: {}"
+  "Search API token for the crawler: {}",
+  "the password for the importer is {} (renewed every month)",
+  "- The staging token, valid until March, is {}"
  ],
  "harmless": [
   "The access key id (this is no\nsecret) is {}",
@@ -44,6 +46,10 @@
   "The token endpoint (see the\nrunbook) is aks-nodepool1-12345678-vmss000002",
   "Sort by key (default is\ncreatedAt_v2) unless told otherwise",
   "The session (its token\nlives 3600 s) ends at logout",
-  "The password policy (at least\n14 signs, since 2026-10) is enforced"
+  "The password policy (at least\n14 signs, since 2026-10) is enforced",
+  "- Move the backups (see ticket 4812\n- the key for the shed is with Tom\n- done by 2026-11-30)",
+  "- Restart the gateway (steps are in the runbook\n- the token is kept in the vault, ask Ana)",
+  "Before the release (at 18:00\nthe token is valid for 3600 seconds\nand then renewed) check the login",
+  "Two steps (first the token is\nread from GATEWAY_TOKEN_2, then the job starts) run at night"
  ]
 }

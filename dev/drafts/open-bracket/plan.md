@@ -48,8 +48,9 @@ Nothing of `sealed.json` had been asked of either version.
 
 ## The count
 
-r is the plugin of `main` at the counted commit, v the same with `variant.patch`. `count.py` asks and judges. `sealed.json` has 12 lines with an open bracket, 7 ways to name a secret and
-14 harmless texts with a bracket over two or more lines. The session that wrote the change wrote them too, so it is no outsider's test. sha256 `8049ddc5bfb2cd4c33d8f591d830f48756d15b4e2ee37e42093b11592cbd122f`.
+r is the plugin of `main` at the counted commit, v the same with `variant.patch`. `count.py` asks and judges. `sealed.json` has 12 lines with an open bracket, 9 ways to name a secret and
+18 harmless texts with a bracket over two or more lines. The session that wrote the change wrote most of them, so it is no outsider's test; the last 2 ways and the last 4 harmless texts
+are from the session that reviewed the plan, added before the count and asked of neither version. sha256 `7d9657ef07a23718b292fa7b2d38da98d9b828197912cbe5053fe1e17d9ad705`.
 
 `run.yml` is the workflow: seeds **8401, 8402 and 8403** on Ubuntu, macOS (bash 3.2) and Windows (Git Bash, PowerShell 5.1 and 7), 15 jobs. Trials take 1 to 99. Beside it runs every
 script check with the patch: `python3 dev/drafts/open-bracket/all_checks.py BRANCH > .github/workflows/checks-384.yml`.
@@ -59,7 +60,7 @@ script check with the patch: `python3 dev/drafts/open-bracket/all_checks.py BRAN
 In every job:
 1. **Caught:** v refuses at least 98% of the secrets below an open bracket, or behind one in the same line, that r refuses alone; r lets at least half of them through.
 2. **The secrets of `dev/test_secret_guard.py`** below such a line: v refuses at least 98% of those refused alone.
-3. **Harmless.** a: of the 14 fresh texts none is newly refused. b: of the test's own harmless lines below or behind an open bracket none is refused that passes alone.
+3. **Harmless.** a: of the 18 fresh texts none is newly refused. b: of the test's own harmless lines below or behind an open bracket none is refused that passes alone.
    c: of pieces of eight lines from this repo at most 1 in 500 is newly refused.
 4. **Nothing looser:** no text that r refuses passes v, 3,000 mixed ones included. One is enough to fail.
 5. **The same in both:** no difference between bash and PowerShell that r doesn't have.
