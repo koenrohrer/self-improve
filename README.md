@@ -79,18 +79,18 @@ When a repo contradicts what you said, your agent shows you both and asks.
   </picture>
 </p>
 
-<sub>Experiment 380. The gain is 34 points, give or take 5. Most is Haiku's; on Opus alone none is proven.</sub>
+<sub>Experiment 380. The gain is 34 points, give or take 5. Most is Haiku's, whose imitated memory kept little; the real one is untested. On Opus alone none is proven.</sub>
 
-**Doesn't Claude Code have a memory already?** Yes, one per repo. The picture compares the two. Earlier, on Sonnet, both followed a rule in the same repo 48 of 48 times, and in the next repo 17 of 32 against the plugin's 29.
+**Doesn't Claude Code have a memory already?** Yes, one per repo. On Sonnet both followed a rule in the same repo 48 of 48 times, and in the next repo 17 of 32 against the plugin's 29.
 
 <sub>Experiments 224 and 309. Say "in all our repos" and both manage 16 of 16. An instruction in your own `CLAUDE.md` to keep such rules did about as well (346).</sub>
 
 **Where it is weak**
 
-- All this comes from scripted sessions, not real use.
+- Tested in scripted sessions, not real use.
 - Experiment 380 proved no gain in repeating a fix (92 of 144 against 78) or noticing an outdated fact (143 against 144), and took 1.9 times the tokens.
-- In an earlier test, what was said once was there when needed 71 of 90 times. We wanted 83. Lost most often: a team rule said in passing, needed in another repo.
-- It listens for English. In another language it can miss a rule.
+- In an earlier test, what was said once was there when needed 71 of 90 times. We wanted 83. Lost most: team rules said in passing, needed in another repo.
+- It listens for English and can miss a rule in another language.
 - With many topics, it can miss a note that shares no word with your request. Pinning helps.
 - [Copilot on Windows](docs/copilot-windows.md) and Codex can use your notes, not yet tried with a real model.
 
