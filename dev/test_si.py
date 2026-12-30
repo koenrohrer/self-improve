@@ -2589,7 +2589,7 @@ nb_ = Box(); two = lambda k, n: [x for i in range(n) for x in (B1(f"{k}{i} a", "
 wk_session(nb_, "a9", [("user", "the newer day"), *two("new", 60)], day="2026-12-09"); wk_session(nb_, "b1", [("user", "the older day"), *two("old", 3)], day="2026-12-07")
 for f in (nb_.home / ".claude/projects").glob("*/b1.jsonl"): os.utime(f, (f.stat().st_mtime - 9000,) * 2)
 nout = nb_.run("sessions", "--worked", env={"SELF_IMPROVE_TODAY": "2026-12-10"})[1]
-ok("worked: with more than 60 only the newest are shown, and the list says so", "# Commands that failed and then worked: the newest 60\n" in nout and nout.count("failed: `new") == 60 and "failed: `old" not in nout, nout[-900:])
+ok("worked: with more than 60 only the newest are shown, and the list says so", "# Commands that failed and then worked: the newest 60\nNot read: older session files, 1 of them.\n" in nout and nout.count("failed: `new") == 60 and "failed: `old" not in nout, nout[-900:])
 for f in (nb_.home / ".claude/projects").glob("*/a9.jsonl"): f.write_text("\n".join(f.read_text().split("\n")[:9]) + "\n")
 nout = nb_.run("sessions", "--worked", env={"SELF_IMPROVE_TODAY": "2026-12-10"})[1]; ok("worked: with fewer, both sessions are read, the older one first", 0 < nout.find("failed: `old2 a`") < nout.find("failed: `new1 a`") and "worked: 5\n" in nout and "time was up" not in nout, nout[-900:])
 nout = nb_.run("sessions", "--worked", env={"SELF_IMPROVE_TODAY": "2026-12-10", "SECONDS": "100"})[1]; ok("worked: when the time is up it stops after the newest session and says so", "failed: `new1 a`" in nout and "failed: `old" not in nout and "worked: 2\nThe time was up. Not read: the oldest session files, 1 of them." in nout, nout[-900:])
@@ -3018,6 +3018,15 @@ for told3, old3 in (('the "east" gate', "the “east” gate"), ("don't use the 
     ok(f"own lines by hand: an edit with {old3} where the note has {told3} is refused, alone and behind another", no(by_hand(q, "Edit", file_path=g, old_string=old3, new_string="gone")) and no(by_hand(q, "MultiEdit", file_path=g, edits=[{"old_string": "set to 3", "new_string": "set to 5"}, {"old_string": old3, "new_string": "gone"}])), "")
     ok(f"own lines by hand: one that keeps that line goes through, and so does one whose text is not there: {told3}", yes(by_hand(q, "Edit", file_path=g, old_string=mine.replace(told3, old3), new_string=mine.replace(told3, old3) + "\n- One more (2026-12, told by user)"))
        and yes(by_hand(q, "MultiEdit", file_path=g, edits=[{"old_string": "“not there”", "new_string": "x"}, {"old_string": "set to 3", "new_string": "set to 5"}])), "")
+# a curly quote is three bytes, and three signs for bash where no language is set: a long text is worked on in pieces, and none may end inside it
+JS_ = SI.read_text(encoding="utf-8"); JS_ = JS_[JS_.index("jsub() {"):JS_.index("\n}\n", JS_.index("jsub() {")) + 3]; js_sh = Path(tempfile.mkdtemp(prefix="si-jsub-")) / "j.sh"
+js_sh.write_bytes((JS_ + "for q in $'\\xe2\\x80\\x98' $'\\xe2\\x80\\x99' $'\\xe2\\x80\\x9c' $'\\xe2\\x80\\x9d'; do p=''; for (( n = 0; n < 610; n++ )); do if (( n > 285 && n < 310 || n > 585 )); then v=\"$p${q}b\"; jsub \"$q\" Q; [ \"$v\" = \"${p}Qb\" ] || echo \"$n\"; fi; p+=a; done; done; echo end\n").encode())
+for lang in ("", "C", "en_US.UTF-8", "C.UTF-8"):
+    got = subprocess.run([BASH, js_sh.as_posix()], capture_output=True, text=True, errors="replace", env={"PATH": os.environ["PATH"], "LANG": lang}).stdout.split(); ok(f"a curly quote is replaced at every place of a long text ({lang or 'no language set'})", got == ["end"], str(got))
+for pad in range(4):
+    x_ = "x" * pad
+    for told3, old3, how in ((x_ + '"a' * 120, x_ + "“a" * 120, "straight quotes cannot be taken out with curly ones"), (x_ + "“a" * 120, x_ + '"a' * 120, "curly quotes cannot be taken out with straight ones")):
+        q = ask_box("clean up my notes", told=told3); ok(f"own lines by hand: a long told line with {how} ({pad})", no(by_hand(q, "Edit", file_path=str(q.c / "rules/gateway.md"), old_string=old3, new_string="gone")), "")
 q = ask_box("clean up my notes"); q.write("rules/gateway.md", "<!-- managed by self-improve -->\n# Gateway\n- Claude saw a “blue” gate (2026-10, found by Claude, check: `x`)\n- the \"blue\" gate stays shut (2026-10, told by user)\n- Claude saw the “red” one (2026-10, found by Claude, check: `x`)\n"); red = {"old_string": 'the "red" one', "new_string": "none"}
 ok("own lines by hand: behind such an edit the next one counts at every place it fits, so one that reaches a told line is refused", no(by_hand(q, "MultiEdit", file_path=str(q.c / "rules/gateway.md"), edits=[red, {"old_string": '"blue" gate', "new_string": "gone"}])) and yes(by_hand(q, "MultiEdit", file_path=str(q.c / "rules/gateway.md"), edits=[red, {"old_string": "saw a", "new_string": "saw no"}])), "")
 # the session's own record: there the lock reads the user's answer, so a session may read it and not write it

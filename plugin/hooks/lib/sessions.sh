@@ -206,7 +206,7 @@ mode_sessions() {
     [ "$wd|${wr##*/}" != "$wlast" ] && { wlast="$wd|${wr##*/}"; wout+=("" "## $wd, repo: ${wr##*/}"); }
     wout+=("- $text")
   done
-  if [ "${#rows[@]}" -ge "$top" ]; then echo "# Commands that failed and then worked: the newest $top"
+  if [ "${#rows[@]}" -ge "$top" ]; then echo "# Commands that failed and then worked: the newest $top"; [ "$unread" = 0 ] || echo "Not read: older session files, $unread of them."
   else echo "# Commands that failed and then worked: ${#rows[@]}"; [ "$unread" = 0 ] || echo "The time was up. Not read: the oldest session files, $unread of them."; fi
   echo "Claude's own shell commands, read from the tool calls, not the user's words: each failed command with the start of its error, and the later command of the same program that worked in that session."
   printf '%s\n' "${wout[@]}"
