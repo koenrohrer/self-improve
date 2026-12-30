@@ -1,0 +1,15 @@
+name: trial-157-mac
+on: {push: {branches: ["koen/project-thread-9hm9ru"]}}
+permissions: {contents: read}
+jobs:
+  mac:
+    runs-on: macos-15
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - run: |
+          for rate in 0.08 0; do
+            h="$RUNNER_TEMP/home$rate"; python3 dev/drafts/look-back/sessions.py "$h" 38 2600 3300 $rate; export HOME="$h"
+            time /bin/bash plugin/hooks/si.sh sessions --days 8 > "$h/said"; time /bin/bash plugin/hooks/si.sh sessions --days 8 --worked > "$h/out"; wc -c "$h/said"; grep '^# \|^The time' "$h/out"
+          done
+        shell: /bin/bash -e {0}

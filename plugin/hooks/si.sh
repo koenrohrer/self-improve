@@ -445,7 +445,7 @@ jstr() {  # jstr TEXT -> sets J to TEXT as a JSON string that is also inert insi
   [[ $v == *'\'* ]] && jsub '\' '\\'
   [[ $v == *'"'* ]] && jsub '"' '\"'
   [[ $v == *$'\t'* ]] && jsub $'\t' '\t'
-  [[ $v == *[[:cntrl:]]* ]] && { local LC_ALL=C; v="${v//[[:cntrl:]]/ }"; }  # as bytes: in UTF-8 the bash of a Mac counts the joiner of an emoji as a control character
+  [[ $v == *[[:cntrl:]]* ]] && { local LC_ALL=C k p o=""; for (( k = 0; k < ${#v}; k += 300 )); do p="${v:k:300}"; o+="${p//[[:cntrl:]]/ }"; done; v="$o"; }  # in pieces, as in jsub; as bytes: in UTF-8 the bash of a Mac counts the joiner of an emoji as a control character
   [[ $v == *'<'* ]] && jsub '<' '\u003c'  # the JSON escape for an angle bracket, so the data cannot close the script element
   J="\"$v\""
 }
