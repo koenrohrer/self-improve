@@ -1,0 +1,15 @@
+name: trial-157-steps
+on: {push: {branches: ["koen/project-thread-9hm9ru"]}}
+permissions: {contents: read}
+jobs:
+  steps:
+    strategy: {fail-fast: false, matrix: {os: [macos-15, windows-2025]}}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    env: {PYTHONUTF8: "1"}
+    defaults: {run: {shell: bash}}
+    steps:
+      - uses: actions/checkout@v5
+      - run: |
+          b=bash; [ "$RUNNER_OS" = macOS ] && b=/bin/bash; h="$RUNNER_TEMP/home"
+          python3 dev/drafts/look-back/sessions.py "$h" 4 2600 3300; $b dev/drafts/look-back/steps.sh "$h"
