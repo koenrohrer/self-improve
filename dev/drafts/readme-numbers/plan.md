@@ -103,6 +103,7 @@ Sixteen projects in [part-2/](part-2/): allotments, bookbindery, clock repair, d
 - **Two values in `bookbindery` were replaced by script**, because `pottery` and `museum` had them too.
 - **Two readers on Opus 5.6 came to every expected answer in all sixteen** ([answers](part-2-readers/)). Both marked message 2.2 in eight projects and message 1.1 in `ferry-line`: does the rule also hold for files that were there already? Those files are not counted. Five other marks came from one reader each and change no counted answer. So nothing was rewritten.
 - `try.py` passes with these projects and the plugin of 0.2.142. Three of its own checks had the numbers of eight projects written into them and now work for any number. `world.py` and `judge.py` are unchanged.
+- **What part 2 shares with part 1,** looked up by the release thread before part 2 ran: no convention, rule, added line, password, trade or repo. The word for the replies, weekdays, some spans of days, four other facts (a number, two names, a place) and one setting (`loft-east`) stand in projects of both parts. Every world has a home of its own, so none can learn from another.
 
 ## What this will not show
 
