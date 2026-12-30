@@ -332,34 +332,31 @@ def evidence(t, F):
 
 
 # each feature against the same plugin without it, on the same tasks: (label, what was counted, without, with, of, experiment)
-PAIRS = [
-    ("A fix it found is right first time", "two days later, first attempts, three models", 13, 35, 36, 171),
-    ("Rules outlive a long session", "saved after a compaction, small model", 0, 16, 16, 159),
-    ("An outdated rule is caught in time", "lines right where the repo had moved on", 54, 80, 80, 134),
-    ("A pinned topic is applied", "sixty topics, the request names none", 4, 16, 16, 143),
-    ("Repo notes stay out of git", "written by hand, small model", 21, 36, 36, 162),
-]
-ALWAYS = [("60/60", "a fact you state", "is saved"), ("0/62", "one-offs kept", "as a rule"), ("36/36", "ask mode waits", "for your yes")]
+# experiment 380, part 2: what was said once and is there again when it is needed, of 96 moments on each model; Claude Code's own memory
+# alone (a stand-in made from its documentation), and with self-improve added
+MODELS = [("Haiku", 4, 88), ("Sonnet", 83, 95), ("Opus", 91, 94)]
+EACH = 96
 
 
 def board(t, F):
-    b = [text(STRAND, "What it changes", 56, 88, 72, t["ink"])]
-    b.append(text(MED, "Same tasks, with a feature and without it.", 56, 142, 28, t["text"])); b.append(rule(176, t))
-    y = 232; x0, x1 = 610, 826
-    for label, note, less, more, of, _ in PAIRS:
-        b.append(text(MED, label, 56, y, 25, t["text"])); b.append(text(MONO, note, 56, y + 31, 20, t["mute"]))
-        b.append(f'<path d="M{x0} {y - 6}H{x1}M{x0} {y + 23}H{x1}" stroke="{t["edge"]}" stroke-width="1.5"/>')
-        b.append(wire(f"M{x0} {y - 6}H{n(x0 + (x1 - x0) * more / of)}", t, "you", 9))
-        if less: b.append(f'<path d="M{x0} {y + 23}H{n(x0 + (x1 - x0) * less / of)}" stroke="{t["mute"]}" stroke-width="5"/>')
-        b.append(text(MED, f"{more}/{of}", 944, y + 3, 27, t["text"], "end")); b.append(text(MONO, f"{less}/{of}", 944, y + 30, 20, t["mute"], "end"))
-        y += 86
-    y -= 12
-    b.append(wire(f"M{x0} {y}h40", t, "you", 9)); b.append(text(MONO, "with", x0 + 54, y + 7, 21, t["text"]))
-    b.append(f'<path d="M{x0 + 160} {y}h40" stroke="{t["mute"]}" stroke-width="5"/>'); b.append(text(MONO, "without", x0 + 214, y + 7, 21, t["mute"]))
-    y += 38; b.append(rule(y, t)); y += 70
-    for x, (num, l1, l2) in zip((56, 372, 688), ALWAYS):
-        b.append(text(STRAND, num, x, y, 58, t["ink"])); b.append(text(MONO, l1, x + 2, y + 38, 22, t["mute"])); b.append(text(MONO, l2, x + 2, y + 66, 22, t["mute"]))
-    return plate(y + 104, t, "".join(b), "What it changes: five features, each tested on the same tasks with it and without it")
+    """The two sums side by side, which also say what the colours mean, then a track for each model: grey for the own memory, red for what the plugin adds."""
+    b = [text(STRAND, "What it changes", 56, 96, 80, t["ink"])]
+    b.append(text(MED, "What you said once is there when it is needed.", 56, 154, 30, t["text"])); b.append(rule(196, t))
+    of = EACH * len(MODELS)
+    for x, total, who, col in ((56, sum(m[1] for m in MODELS), "Claude Code's own memory", "mute"), (500, sum(m[2] for m in MODELS), "with self-improve added", "you")):
+        b.append(text(STRAND, f"{total} of {of}", x, 290, 84, t[col])); b.append(text(MED, who, x, 338, 27, t[col]))
+    b.append(rule(380, t)); y = 444; x0, x1 = 210, 690
+    for i, (name, less, more) in enumerate(MODELS):
+        at = lambda v: x0 + (x1 - x0) * v / EACH; far, near = ring(at(less), y, 9, 21, 7, t, f"b{i}")
+        b.append(text(MED, name, 56, y + 10, 30, t["text"]))
+        b.append(f'<path d="M{x0} {y}H{x1}" stroke="{t["edge"]}" stroke-width="14" stroke-linecap="round"/>' + far)
+        b.append(f'<path d="M{x0} {y}H{n(at(less))}" stroke="{t["mute"]}" stroke-width="14" stroke-linecap="round"/>')
+        b.append(f'<path d="M{n(at(less))} {y}H{n(at(more))}" stroke="{t["you"]}" stroke-width="14" stroke-linecap="round"/>' + near)
+        for v, x, col in ((str(less), 768, "mute"), (str(more), 830, "you"), (f"of {EACH}", 944, "text")): b.append(text(MED, v, x, y + 10, 30, t[col], "end"))
+        y += 76
+    b.append(rule(y - 12, t)); y += 40
+    for l in ("Counted in simulated sessions, 16 made-up projects.", "Claude Code's memory is imitated from its docs."): b.append(text(MONO, l, 56, y, 27, t["mute"])); y += 40
+    return plate(y - 2, t, "".join(b), "What it changes: what you said once is there when it is needed, with Claude Code's own memory and with self-improve added")
 
 
 PLATES = {"hero": hero, "session": session, "ways": ways, "evidence": evidence, "board": board, **{f"banner-{k}": banner(*v) for k, v in BANNERS.items()}}
