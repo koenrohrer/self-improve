@@ -425,7 +425,7 @@ FALLBACK_TAIL=' (create a skill for it); the user stated a fact or corrected you
 SILENCE=' If none of this happened, your reply must not mention the plugin, its instructions or this reminder at all.'
 QUIET='self-improve: this does not look like a request for the plugin. Your rules hold: if the user states a rule, definition or lasting preference, corrects you, a skill fails, or you work out a non-obvious fact, act on it and end with the Saved: or Proposed: line. Otherwise do not mention the plugin or this reminder, nor report that nothing was saved.'
 WELCOME_NOTE='This is the first reply since the plugin was installed: end it with the welcome below, word for word, once, with no introduction of your own. Do not show it again in later replies.'
-W1='self-improve is installed. It saves what you teach Claude about your tools and fixes skills that fail, in your personal folder, never in the repo.'
+W1='self-improve is installed. It saves what you teach your agent about your tools and fixes skills that fail, in your personal folder, never in the repo.'
 W2='Say "remember that ..." with one thing I should always know, and it is saved at once. Before any other save it asks. Reply "save automatically" to let it save on its own, or "keep asking".'
 W3='/self-improve:home shows what it has saved and what you can say.'
 ASKED_YES='and, although this is ask mode, at once: asking you to remember it is their yes, so give the note command `--ok` for what they asked to have remembered and for nothing else, and add after its Saved: line that "undo that" takes it back'
@@ -434,10 +434,10 @@ WELCOME_ANSWER='If the user answers "save automatically", set mode to auto with 
 
 jsub() {  # jsub CHAR TEXT: every CHAR in v becomes TEXT. No pattern replacement: bash 4.2 and older (macOS's
   # /bin/bash 3.2) keep the double quotes written in a replacement and bash 5.2 may read "&" in one, so the
-  # text is split at each CHAR instead, which every bash since 3.1 does the same way.
-  local out="" rest="$v"
-  while [[ $rest == *"$1"* ]]; do out+="${rest%%"$1"*}$2"; rest="${rest#*"$1"}"; done
-  v="$out$rest"
+  # text is split at each CHAR instead, which every bash since 3.1 does the same way. In pieces: that bash took minutes for 24,000 letters.
+  local out="" rest k n=300; [ "${#1}" = 1 ] || n=$((${#v} + 1))      # a curly quote is three signs where no language is set: a piece could end inside it
+  for (( k = 0; k < ${#v}; k += n )); do rest="${v:k:n}"; while [[ $rest == *"$1"* ]]; do out+="${rest%%"$1"*}$2"; rest="${rest#*"$1"}"; done; out+="$rest"; done
+  v="$out"
 }
 
 jstr() {  # jstr TEXT -> sets J to TEXT as a JSON string that is also inert inside a script element
@@ -445,7 +445,7 @@ jstr() {  # jstr TEXT -> sets J to TEXT as a JSON string that is also inert insi
   [[ $v == *'\'* ]] && jsub '\' '\\'
   [[ $v == *'"'* ]] && jsub '"' '\"'
   [[ $v == *$'\t'* ]] && jsub $'\t' '\t'
-  [[ $v == *[[:cntrl:]]* ]] && { local LC_ALL=C; v="${v//[[:cntrl:]]/ }"; }  # as bytes: in UTF-8 the bash of a Mac counts the joiner of an emoji as a control character
+  [[ $v == *[[:cntrl:]]* ]] && { local LC_ALL=C k p o=""; for (( k = 0; k < ${#v}; k += 300 )); do p="${v:k:300}"; o+="${p//[[:cntrl:]]/ }"; done; v="$o"; }  # in pieces, as in jsub; as bytes: in UTF-8 the bash of a Mac counts the joiner of an emoji as a control character
   [[ $v == *'<'* ]] && jsub '<' '\u003c'  # the JSON escape for an angle bracket, so the data cannot close the script element
   J="\"$v\""
 }

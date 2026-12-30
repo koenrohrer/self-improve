@@ -13,7 +13,7 @@
 # does not fit in the hook's time waits in $EDITS for "page-edit". What came of each edit goes to $EDITS_DONE, for the page.
 EDITS="$SI/page-edits.md"
 EDITS_DONE="$SI/page-edits.done"
-TEAMS="Git tracks this CLAUDE.local.md, so it is the team's file. Ask Claude to change it."
+TEAMS="Git tracks this CLAUDE.local.md, so it is the team's file. Ask your agent to change it."
 plain() {  # plain LINE -> P: tabs, control characters and runs of blanks are one blank. The page's data and a paste change those
   P="${1//[[:cntrl:][:space:]]/ }"
   while [[ $P == *'  '* ]]; do P="${P//  / }"; done

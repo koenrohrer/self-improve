@@ -19,12 +19,12 @@ The owner chose this on 2026-12-26. It is an ambition, not a claim: the README p
 ## For a new session
 
 For a new session (person or model) that picks up the work. Read this, then `dev/PRINCIPLES.md`,
-`dev/RELEASING.md` and the work list in `dev/IMPROVEMENTS.md`. Last updated 2026-12-30 at 0.2.143, after experiment 382.
+`dev/RELEASING.md` and the work list in `dev/IMPROVEMENTS.md`. Last updated 2026-12-30 at 0.2.144, after experiment 383.
 
 
 ## Where things stand
 
-- **Released:** 0.2.143 on `main`; users get it with `claude plugin update self-improve@koenrohrer`. What each version
+- **Released:** 0.2.144 on `main`; users get it with `claude plugin update self-improve@koenrohrer`. What each version
   changed stands in `CHANGELOG.md`, and the experiments behind it in `dev/ROADMAP.md` and `evals/analysis/README.md`.
 - **Last experiment:** 383. Planned and waiting: 282, 283, 284. Numbers without a plan yet: 285, 308, 318, 320, 321, 322, 324, 325, 333, 334, 335, 336, 337, 338, 339, 342, 343, 346, 347, 348, 351, 352, 353, 357, 359, 364, 365, 368, 369, 371, 374, 377, 378, 380, 381, 383. The next free number is 384.
   "Without a plan" means: not in `evals/analysis/experiments/`. A plan that did not pass, was dropped or has not run lies in `dev/drafts/`:
@@ -37,7 +37,7 @@ For a new session (person or model) that picks up the work. Read this, then `dev
     364 `cut-undo/`, 365 `which-repo-second/`, 371 `cut-undo-second/`, 374 `which-repo-third/`,
     377 `what-to-do/` (on Sonnet; its 16 runs on Haiku do not happen),
     378 `skill-in-use/` (the released version names the skill as often; its other part, `home.patch`, is in 0.2.143),
-    381 `welcome-undo/` (the line that names the undo command, row 144; its other part, "your agent" in the welcome and one refusal, passed and goes into the next version),
+    381 `welcome-undo/` (the line that names the undo command, row 144; its other part, "your agent" in the welcome and one refusal, passed and is in 0.2.144),
     383 `first-conversation/` (showing synced notes at the start on a new computer, row 147: 0.2.143 points to them already).
   - *Counted, and nothing followed or something else took its place:* 342 `long-session/`, 343 `ordinary-week/` (the test week on 0.2.138: 71 of 90,
     the bar was 83; its worst place is row 106), 368 `copilot-368/` (counted again as 372).
