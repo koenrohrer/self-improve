@@ -28,8 +28,8 @@ For a new session (person or model) that picks up the work. Read this, then `dev
   changed stands in `CHANGELOG.md`, and the experiments behind it in `dev/ROADMAP.md` and `evals/analysis/README.md`.
 - **Last experiment:** 384. Planned and waiting: 282, 283, 284. Numbers without a plan yet: 285, 308, 318, 320, 321, 322, 324, 325, 333, 334, 335, 336, 337, 338, 339, 342, 343, 346, 347, 348, 351, 352, 353, 357, 359, 364, 365, 368, 369, 371, 374, 377, 378, 380, 381, 383, 384. The next free number is 385.
   "Without a plan" means: not in `evals/analysis/experiments/`. A plan that did not pass, was dropped or has not run lies in `dev/drafts/`:
-  - *Planned:* 380, larger numbers for the README's three examples, also against Claude Code's own memory (row 152, `readme-numbers/`): the owner
-    chose the middle size on 2026-12-29, 144 sessions and then 288, on 0.2.142. Part 1 ended on 2026-12-30 and is counted twice: one row of three stands, nearly all of it on Haiku. Part 2 (16 new projects, 288 sessions) ran on the same day and is not counted yet.
+  - *Counted twice, the README picture waits for the owner:* 380, larger numbers for the README's three examples (row 152, `readme-numbers/`). "Said once" stands, 277 against 178 of 288,
+    most of the gain on Haiku; the other two rows don't. It was also the test week, over its bar. New from reading the misses: rows 162 (a rule was overwritten by the model's own choice, a known limit) and 163.
   - *Not passed, waits for the owner:* 384, an open bracket no longer hides a secret behind it (row 159, `open-bracket/`). Conditions 1 to 7 held; one of 68 check jobs failed beside it. It goes into no version without the owner's yes.
   - *Waiting, with a plan in `evals/analysis/experiments/200-299/`:* 282, 12 sessions that make a skill outside of a project; 283, 24 that
     say "undo that"; 284, 18 that find old passwords in the notes.
