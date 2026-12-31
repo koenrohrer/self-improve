@@ -36,6 +36,10 @@ Then the table and the pattern of the change were compared alone on 7.5 million 
 In [every script check](https://github.com/koenrohrer/self-improve/actions/runs/52906272728) 66 of 68 jobs passed. `docs` failed over the changelog's number alone. `locks` could not read one new check, which is written in another way now; that job alone and the probe ran once more,
 with seeds 13 and 14 ([run](https://github.com/koenrohrer/self-improve/actions/runs/52907652728)): all 11 jobs passed, `locks` included, with 6,440 cases and no difference beside the wordings. The plugin was the same in both rounds.
 
+**With the four wordings, on 0.2.145 (63e644d8)**, seeds 21 and 22 ([run](https://github.com/koenrohrer/self-improve/actions/runs/52909150552)): all 14 jobs passed. 6,410 cases on the five systems, every condition held in each job.
+The new checks passed on Linux, macOS and Windows, and so did `locks`. The table and the pattern agree on 3.8 million mixed messages. The probe now fails the first form with six wordings, under condition 3.
+The other script checks have not run on 0.2.145 with the change; they run with the count.
+
 ## The count
 
 r is the plugin without the change, v with it. `probe.py` gives both the same message and command and compares the answer and the files. What a message is, says its own table of words, not the plugin's pattern.
