@@ -1,0 +1,21 @@
+name: trial
+on: {push: {branches: ["ci/trial-**"]}}
+permissions: {contents: read}
+jobs:
+  page:
+    strategy: {fail-fast: false, matrix: {shell: [powershell, pwsh]}}
+    runs-on: windows-2025
+    timeout-minutes: 20
+    env: {PYTHONUTF8: "1", PYTHONDONTWRITEBYTECODE: "1"}
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
+      - shell: pwsh
+        run: |
+          git fetch -q origin koen/project-thread-b8l1nt
+          mkdir C:\t | Out-Null
+          git worktree add -q --detach C:\t\r a6e88718
+          git worktree add -q --detach C:\t\v 3b9f3e38
+          git worktree add -q --detach C:\t\w 6d1072d0a60e736d05e86dcca1d3dc4b633bad54
+          copy dev\trial\probe.py C:\t\probe.py
+          python dev\trial\req.py C:\t ${{ matrix.shell }}
