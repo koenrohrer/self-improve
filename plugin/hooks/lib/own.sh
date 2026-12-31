@@ -182,6 +182,10 @@ own_tie() {  # own_tie LINE FILE: of a dialog with several questions, TIE = the 
   done
   [ -z "$tie" ] || TIE="${tie//[\[\]]/ }"; [ "$at" = 0 ] || [ -n "$TK_NOTE" ] || TIE_NO="${no//[\[\]]/ }"
 }
+own_whole() {  # own_whole ANSWER TEXT, both from own_plain: is a word of ANSWER that has a letter beyond a to z in TEXT as it is? Then it did not arrive garbled
+  local LC_ALL=C k; own_split $' \n' "$1"
+  for k in "${WS[@]}"; do [[ $k == *[$'\200'-$'\377']* && $2 == *" $k "* ]] && return 0; done; return 1
+}
 own_asked() {  # own_asked ANSWER SESSION LINE FILE [undo ID] -> true when the user has agreed to a change of LINE; otherwise WHY says what is missing
   local said N last no all TIE TIE_NO w OUT PASTED typed="" was aye='(yes|yep|yeah|yup|ok|okay|sure|ja|oui|si|agreed|go ahead|do it|do that|please (do|change|replace|remove|delete|update))' sid="${CLAUDE_CODE_SESSION_ID:-$2}" ask='End your reply with a Proposed: line that gives the old text and the new one, say what speaks for it, and wait. After their yes run the command again with --answer "<their words>".'
   own_plain "$1"; said="$N"; WHY="They have not been asked. $ask"
@@ -205,7 +209,7 @@ own_asked() {  # own_asked ANSWER SESSION LINE FILE [undo ID] -> true when the u
   [[ $last == *"$said"* ]] || { WHY="--answer has to be words from their latest message. If that message was no answer to this, they have not been asked. $ask"; return 1; }
   if own_typed "$TIE"; then      # words that stand only inside a paste are not the user's. A no or a question there still counts, as before
     all="$last"; own_plain "$OUT"; typed="$N"; printf -v w ' %s \036' "${PASTED[@]}"; own_plain "$typed"$'\036'" $w"
-    w="$N"; N=""; [ "$said" = "$was" ] || { own_plain "$(printf '%s' "$w" | LC_ALL=C tr '\200-\377' ' ')"; last="$N"; own_plain "$(printf '%s' "$was" | LC_ALL=C tr '\200-\377' ' ')"; }      # only when it arrived garbled, as above: else the exact words decide alone, also a yes without Latin letters
+    w="$N"; N=""; [ "$said" = "$was" ] || own_whole "$was" "$typed" || { own_plain "$(printf '%s' "$w" | LC_ALL=C tr '\200-\377' ' ')"; last="$N"; own_plain "$(printf '%s' "$was" | LC_ALL=C tr '\200-\377' ' ')"; }      # only when it arrived garbled, as above: else the exact words decide alone, also a yes without Latin letters that is named with words of the paste
     [[ $typed == *"$was"* || ( -n ${N// /} && ${last%%$'\036'*} == *"$N"* ) ]] || [[ $w != *"$was"* && ( -z ${N// /} || $last != *"$N"* ) ]] || { WHY="Those words stand only inside a text they pasted, so they are no answer of theirs. $ask"; return 1; }
     last="$all"; all="$no"
   fi

@@ -185,7 +185,7 @@ function Own-Asked([string]$answer, [string]$sid, [string]$l, [string]$file, [bo
   }
   if (-not $last.Contains($said)) { $script:WHY = "--answer has to be words from their latest message. If that message was no answer to this, they have not been asked. $ask"; return $false }
   if (Own-Typed $tie) {      # words that stand only inside a paste are not the user's. A no or a question there still counts, as before
-    $typed = Own-Plain $script:TyOut; $bare = { param($t) Own-Plain ($t -creplace '[^\x00-\x7f]', ' ') }; $x = if ($said -ceq $was) { ' ' } else { & $bare $was }      # only when it arrived garbled, as above: else the exact words decide alone, also a yes without Latin letters
+    $typed = Own-Plain $script:TyOut; $bare = { param($t) Own-Plain ($t -creplace '[^\x00-\x7f]', ' ') }; $x = if ($said -ceq $was -or @($was.Split(' ') | Where-Object { $_ -cmatch '[^\x00-\x7f]' -and $typed.Contains(" $_ ") }).Count) { ' ' } else { & $bare $was }      # only when it arrived garbled, as above: else the exact words decide alone, also a yes without Latin letters that is named with words of the paste
     if (-not $typed.Contains($was) -and ($x -ceq ' ' -or -not (& $bare $typed).Contains($x)) -and @($script:TyPasted | Where-Object { $n = Own-Plain $_; $n.Contains($was) -or ($x -cne ' ' -and (& $bare $n).Contains($x)) }).Count) { $script:WHY = "Those words stand only inside a text they pasted, so they are no answer of theirs. $ask"; return $false }
   }
   foreach ($w in 'problem', 'worries', 'objection', 'objections') { if ($no.StartsWith(" no $w", [StringComparison]::Ordinal)) { $no = $no.Substring(4 + $w.Length) } }

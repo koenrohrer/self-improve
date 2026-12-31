@@ -3005,7 +3005,7 @@ b = ask_box(("x", "The tests are green."), "look at this:\n" + IDS.format("yes, 
 ok("own lines: what stands only inside a paste is not said by the user, also with typed words beside it", not got, got); got = []
 for w, a in ((DO + ":\n" + IDS.format(DO), DO), ("look:\n" + IDS.format(DO) + "\n\n" + DO, DO), (DO + "\n" + IDS.format("a log"), DO + "\n" + IDS.format("a log")), ({GO: (DO + " " + IDS.format("a log"),), "Which files?": "a"}, DO)): taken(w, a) or got.append((w, a))
 JA = "\u306f\u3044"; LOG = IDS.format("a log")      # a yes without Latin letters, given alone, as the whole message, and with words of the paste
-for w, a in ((JA + "\n" + LOG, JA), (JA + "\n" + LOG, JA + "\n" + LOG), ("\n\n" + LOG + "\n" + JA, LOG + "\n" + JA), (JA + "\n" + LOG, JA + "\n" + LOG[:32])): taken(w, a) or got.append((w, a))
+for w, a in ((JA + "\n" + LOG, JA), (JA + "\n" + LOG, JA + "\n" + LOG), ("\n\n" + LOG + "\n" + JA, LOG + "\n" + JA), (JA + "\n" + LOG, JA + "\n" + LOG[:32]), (JA + "\n" + LOG, JA + " a log")): taken(w, a) or got.append((w, a))
 for w in ("forget the note about this:\n" + IDS.format(TOLD), IDS.format("a log").join(("see ", "\n\n")) + " " + GONE): b = ask_box(w); o = change(b, "--ok"); o.startswith("Saved:") or got.append((w, o))
 b = ask_box(("x", "The tests are green."), "yes, change this line:\n" + IDS.format(TOLD)); o = change(b, "--ok", "--answer", "yes, change this line"); o.startswith("Saved:") or got.append(o)
 ok("own lines: a typed answer or request counts, also when the paste says the same or names the line", not got, got)
