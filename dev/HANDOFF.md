@@ -31,7 +31,7 @@ For a new session (person or model) that picks up the work. Read this, then `dev
   - *Counted twice, in the README since 2026-12-30:* 380, larger numbers for the README's three examples (row 152, `readme-numbers/`). "Said once" stands, 277 against 178 of 288,
     most of the gain on Haiku; the other two rows don't. It was also the test week, over its bar. New from reading the misses: rows 162 (a rule was overwritten by the model's own choice, a known limit) and 163.
   - *Passed, counted twice, for 0.2.146:* 385, a reminder to save the fix when a command had hidden its failure (row 155, `hidden-failure/`).
-  - *Its plan is being repaired before the count:* 387, "undo your last save" as the user's yes in ask mode (row 153). The owner allowed it on 2026-12-31. If it doesn't pass, 0.2.146 goes out with row 155 alone.
+  - *Planned and reviewed, its count comes next:* 387, "undo your last save" as the user's yes in ask mode (row 153, `last-save/`). The owner allowed it on 2026-12-31. If it doesn't pass, 0.2.146 goes out with row 155 alone.
   - *Dropped before its count:* 386, an exact clock for pasted edits on Windows (row 161, `exact-clock/`), now a known limit.
   - *Waiting, with a plan in `evals/analysis/experiments/200-299/`:* 282, 12 sessions that make a skill outside of a project; 283, 24 that
     say "undo that"; 284, 18 that find old passwords in the notes.

@@ -54,6 +54,10 @@ Fourth trial, seeds 31 and 32 on all five systems, commit d3a0eff6, run 52929280
 The new Windows checks are in the part `alone`. Two earlier jobs ran the parts `both` and `locks` against the old PowerShell and saw nothing, which was a mistake of the trial. In `alone` (commit 6204aecc, run 52932022729) 657 of 658 passed with the repairs and 649 without, in 5.1 and in 7 alike.
 The one that failed both times wants a machine without bash, which that job had not prepared. Some of the 8 fail because the one before them already took the save back; the probe shows the two faults apart. PowerShell never took an odd blank for a blank, so its check for that is a guard and failed nowhere.
 
+**The second review, 2026-12-31, by the release thread, before the count.** On a Mac with bash 3.2: its own cases from the first review and some 30 new ones on pictures, cut rows and spoiled histories, and `probe.py` with seed 9254 (910 cases, no fault). No fault found that lets an undo through.
+"Undo that" and "yes" did the same with and without the change in each of these cases. That a row was cut is noted for every message, but only the four wordings read it. The PowerShell part was read, and its trial runs on GitHub were looked at; there is no PowerShell on that Mac.
+A sentence on large pictures comes into `docs/limits.md` at the release; the patch does not have it.
+
 ## The count
 
 r is the plugin without the change, v with it. `probe.py` gives both the same message and command and compares the answer and the files. What a message is, says its own table of words, not the plugin's pattern.
@@ -78,7 +82,7 @@ A job that GitHub itself ends without a verdict runs again whole, once, and that
 - A message that was typed and one that was pasted without any mark look the same in Claude Code's record. Whoever pastes exactly these words and nothing else has said them. It is the same with "undo that".
 - "Undo that" itself is not changed. Run twice after one message, the undo command takes back two saves, today and with the change. With a history that is cut in its latest entry it takes back the save before it. And it takes other blanks for blanks when a language is set.
 - When a history is cut exactly between two entries, nothing shows that one is missing. Then the save before it is the latest.
-- A marked paste sent alone after the words is no message to the plugin, so the words before it still count, for the one save.
+- A marked paste or a small picture sent alone after the words is no message to the plugin, so the words before it still count, for the one save. It is the same with "undo that". How a real record stores a lone paste is row 164 of the list.
 - "Latest" counts over all projects and sessions, as for "undo that". The reply names what went, and "show the history of my notes" brings it back.
 - "Undo your last save please", "undo last save", "take back the last save" and other languages still get the question first.
 
