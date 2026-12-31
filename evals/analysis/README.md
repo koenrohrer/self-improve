@@ -1674,6 +1674,8 @@ Experiment 382 (`experiments/300-399/E382-only-the-users-own-message-is-a-yes.md
 
 Experiment 380 (`experiments/300-399/E380-with-the-own-memory-and-with-the-plugin.md`): Against a stand-in of Claude Code's own memory, what was said once was there again in 277 of 288 moments and 178 without the plugin, most of the gain on Haiku; no gain shown for repeating a fix or noticing an outgrown rule; nothing changed.
 
+Experiment 384 (`experiments/300-399/E384-an-open-bracket-hides-a-secret-behind-it.md`): A secret below or behind an open bracket is refused; 8,095 of 8,095, 2,695 before; one of 68 check jobs failed beside it, so it missed a condition; released in 0.2.145 by the owner's exception.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

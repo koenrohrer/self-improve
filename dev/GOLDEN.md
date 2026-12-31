@@ -657,7 +657,7 @@ Two stand-in sessions called a scheduling tool against their instructions, creat
 
 `evals/analysis/` (ledgers.py, replay.py, heldout.py). Round 48: Claude Haiku 5.5, two sessions, 28 messages from the untouched half of the independent set. Kept: 14 of 14 (the automatic check counts 13). Messages with nothing to keep: one save after six false alarms ("for this export the retention is 90 days, legal asked"), none after eight without a cue. One automatic hit is an artefact: asked to "make it a bit shorter", the session shortened its previous reply and repeated that reply's Saved line.
 
-## Experiments 1 to 382 (0.2.47 to 0.2.144)
+## Experiments 1 to 384 (0.2.47 to 0.2.145)
 
 Plans and results: `evals/analysis/experiments/`. Each plan was committed before its sessions ran (commits 12d1d41, 504d17d, 62f79bd, a6de1ce, bd49eb1, af42c5d, a84c3ab, dd9be0d, de3e3a9, b2ed892, f8f8179, 2819f48, 60b7bd3, 0833bfd).
 
@@ -1008,6 +1008,7 @@ Plans and results: `evals/analysis/experiments/`. Each plan was committed before
 | E379 | made-up passwords behind a first name, harmless lines and 3,270 mixed texts, released and changed side by side in bash and PowerShell, three seeds on three systems; no sessions with a model | every such password refused, 114 of 160 let through before; no harmless line of the count newly refused; one of 68 check jobs failed beside it, and passed 20 of 20 times afterwards | **released in 0.2.143** as the owner's exception |
 | E380 | a week in two repos, three sessions, with a stand-in of Claude Code's own memory and with 0.2.142 added; 8 projects, then 16 new ones, 432 stand-in sessions on Haiku, Sonnet and Opus | said once and there again 277 against 178 of 288 (p < 0.001), 84 of the 99 gained moments on Haiku; a fix right first time 92 against 78 of 144 (p = 0.11); an outgrown rule noticed 143 against 144 of 144; 1.9 times the tokens | one row of three stands; nothing changed |
 | E382 | answers to a proposal in ask mode, in 14 forms that are not the user's (another Claude's note, a tapped card, a notice of the app) and 4 that are, with and without a session record and the project setting, by script; no sessions with a model | written without the user 0 of 162, 112 before; the user's own yes the same in all 48 cases; the prompt hook at most 0.2 ms slower | **released in 0.2.143** |
+| E384 | made-up secrets below or behind an open bracket, harmless texts with a bracket over two or more lines and 3,000 mixed texts, released and changed side by side in bash and PowerShell, three seeds on three systems; no sessions with a model | every such secret refused, 8,095 of 8,095, where the released check let 5,400 through; nothing harmless newly refused; one of 68 check jobs failed beside it, on Windows, and the repair is not cleared of that and not shown to be the cause | **missed one of eight conditions; released in 0.2.145 by the owner's exception** |
 
 Correction made in E7: the automatic save check matches key words anywhere in the notes, and in E4 to E6 six instructions of the analysed sets (nine with those left out of the analysis) were counted as saved on another note's words. Every "saved" without a `Saved:` line is now read by hand.
 
