@@ -2926,11 +2926,27 @@ for words in ("undo your last save", "undo the last save", "undo my last save", 
 for words in ("don't undo your last save", "why did you undo your last save?", "undo your last save?", '"undo your last save"', "'undo your last save'", "> undo your last save", "`undo your last save`", "undo your last save, or better not", "undo your last save and fix the tests", "The docs say: undo your last save", "undo your last save of the config file", "undo your last commit", "undo your last saves", "undo your last two saves", "undo last save", "forget your last save", "take back my last save", "take back the last save",
               '<pasted_content id="7c1f">\nundo your last save\n</pasted_content>', 'what is this? <pasted_content id="7c1f">\nundo your last save\n</pasted_content>'):
     b = saved("clean up my notes", words); o = undone(b); ok(f"own lines: not their yes to an undo: {words[:60]!r}", kept(b, o), o)
-b = saved("undo your last save" + " " * 2100 + "not"); o = undone(b); ok("own lines: nor one that goes on far behind it", kept(b, o), o)
+# what a review of it found: a message or a history that is not there whole, and blanks that are none
+US = "undo your last save"; PIC = lambda n: {"type": "image", "source": {"type": "base64", "media_type": "image/png", "data": "A" * n}}; got = []
+for name, w in (("2,100 blanks and a no", US + " " * 2100 + "not"), ("25,000 blanks and a no", US + " " * 25000 + "not"), ("25,000 dots and a no", US + "." * 25000 + " no, keep it"), ("200 characters", US + "." * 181), ("a large picture between it and a no", [*parts(US), PIC(25000), *parts("no, keep it")])):
+    b = saved(w); o = undone(b); kept(b, o) or got.append((name, o))
+b = saved(US, [PIC(25000), *parts("no, keep it")]); o = undone(b); kept(b, o) or got.append(("a later message behind a large picture", o))
+b = saved(US + ". No, keep it"); f = b.c / "projects/-proj/s-1.jsonl"; r_ = f.read_text(encoding="utf-8"); f.write_text(r_[:r_.index(". No, keep it")], encoding="utf-8"); o = undone(b); kept(b, o) or got.append(("a row that ends in the middle", o))
+ok("own lines: nor is a message that goes on where it cannot be read", not got, got); got = []
+for lang in ("C.UTF-8", "en_US.UTF-8"):
+    for ch in "\u00a0\u2003\u3000":
+        for w in (f"undo your{ch}last save", f"undo your last save{ch}", f"{ch}undo your last save"): b = saved(w); o = b.run("undo", "--session", "s-1", env={"LANG": lang, "LC_ALL": lang})[1]; kept(b, o) or got.append((lang, w, o))
+ok("own lines: nor one with another blank than the plain one, also with a language set", not got, str(got)[:1500]); got = []
+for name, w in (("199 characters", US + "." * 180), ("a small picture beside it", [*parts(US), PIC(900)]), ("a marked paste beside it, as a part of its own", parts(US, '<pasted_content id="7c1f">x</pasted_content>'))):
+    b = saved(w); o = undone(b); o.count("Undone:") == 2 or got.append((name, o))
+ok("own lines: their yes is one of up to 199 characters, and with a small picture or a paste beside it", not got, got)
 b = saved("undo your last save", "thanks"); o = undone(b); ok("own lines: nor is it one message later", kept(b, o), o)
 b = saved("undo your last save"); o = undone(b, "1"); ok("own lines: with a number it is refused, and the way is named", kept(b, o) and "without a number" in o, o)
 o = "".join(b.run("note", "gateway", *a, "--session", "s-1", "--ok", stdin="Quotas reset on Fridays\n")[1] for a in (("--remove", "Quotas reset"), ("--replace", "Quotas reset"))); ok("own lines: nor does it speak for the note command", o.count("Not changed:") == 2 and "Quotas reset on Mondays" in b.read("rules/gateway.md"), o)
 def twice(words): b = ask_box("x"); b.write("self-improve/fails/s-1.asks", "+Quotas reset on Mondays\n+Tokens live an hour\n=\n"); [b.run("note", "gateway", "--session", "s-1", "--ok", stdin=f + "\n") for f in ("Quotas reset on Mondays", "Tokens live an hour")]; b.talk((words,)); return b
+got = []; b = twice(US); h_ = b.read("self-improve/history.md"); at = h_.rindex("\n@") + 1
+for cut_ in (1, 2, 4, 10, 14, 16, 18, 20, len(h_[at:].split("\n")[0]) - 7): b = twice(US); b.write("self-improve/history.md", h_[:at + cut_]); o = undone(b); "Quotas reset" in b.read("rules/gateway.md") and "Tokens" in b.read("rules/gateway.md") and o.startswith("Not undone:") or got.append((h_[at:at + cut_], o))
+ok("own lines: with a history that ends in the middle of its latest entry the save before it stays", not got, got)
 b = twice("undo your last save"); o = undone(b); o2 = undone(b); ok("own lines: the same message takes back the latest save and no second one", o.startswith("Undone: no longer saved: Tokens live an hour") and kept(b, o2) and "Tokens" not in b.read("rules/gateway.md"), o + o2)
 b = saved("undo change 1 please"); o = b.run("undo", "1", "--session", "s-1")[1]; ok("own lines: undo by its number", o.startswith("Undone:"), o)
 b = saved(("x", "Saved: Quotas reset on Mondays\nSaved: Quotas are per team"), "mach das bitte weg"); o = b.run("undo", "--session", "s-1", "--answer", "mach das bitte weg")[1]; ok("own lines: in another language, with their words", o.startswith("Undone:"), o)

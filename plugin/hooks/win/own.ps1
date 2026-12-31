@@ -27,8 +27,8 @@ function Own-Said([string]$l) {      # of a tool's result only what the user sai
   $k = if ($l.Contains('"type":"tool_result","content":"')) { $l.IndexOf($x, [StringComparison]::Ordinal) } else { $m = [regex]::Match($l, '(\]|"is_error":[a-z]*|"tool_use_id":"[^"]*")(?=' + [regex]::Escape($x) + ')'); if ($m.Success) { $m.Index + $m.Length } else { -1 } }
   if ($k -lt 0) { return '' }; return '"allowed","text":"' + $l.Substring($k + $x.Length)
 }
-function Own-Talk([string]$sid) {      # TkN messages of the user's, TkLast the latest, TkSaid what was replied between the last two; TkQ and TkA the questions and answers when it came from the question dialog, TkAsk what was offered there, TkPick what was picked beside a reply of their own, TkNote the notes they added to their answers, and what they said since when they refused or allowed a tool; false without a record, and with TkBad when it cannot be read to its end: then what was read so far is no answer
-  $script:TkBad = $true; $script:TkN = 0; $script:TkLast = ''; $script:TkSaid = ''; $script:TkQ = @(); $script:TkA = @(); $script:TkAsk = ''; $script:TkPick = ''; $script:TkNote = ''; $said = New-Object Text.StringBuilder; $f = ''
+function Own-Talk([string]$sid) {      # TkN messages of the user's, TkLast the latest, TkSaid what was replied between the last two; TkQ and TkA the questions and answers when it came from the question dialog, TkAsk what was offered there, TkPick what was picked beside a reply of their own, TkNote the notes they added to their answers, and what they said since when they refused or allowed a tool; TkCut when the row of the latest one is not there whole; false without a record, and with TkBad when it cannot be read to its end: then what was read so far is no answer
+  $script:TkBad = $true; $script:TkN = 0; $script:TkLast = ''; $script:TkSaid = ''; $script:TkQ = @(); $script:TkA = @(); $script:TkAsk = ''; $script:TkPick = ''; $script:TkNote = ''; $script:TkCut = $false; $said = New-Object Text.StringBuilder; $f = ''
   try { $dirs = @()
   if ([IO.Directory]::Exists("$CONF/projects")) {
     $dirs = [IO.Directory]::GetDirectories("$CONF/projects"); [Array]::Sort($dirs, [StringComparer]::Ordinal)
@@ -49,7 +49,7 @@ function Own-Talk([string]$sid) {      # TkN messages of the user's, TkLast the 
   $sent = '\A(' + (Shared 'SENT') + '|' + (Shared 'WRAP') + '|.*' + (Shared 'SENT_END') + '\z)'; $sent = New-Object Text.RegularExpressions.Regex($sent, 'Singleline, CultureInvariant')      # by Claude Code or another session, not by the user
   foreach ($l in $rows) {
     $k = $l.LastIndexOf('"toolUseResult":{"questions"', [StringComparison]::Ordinal); if ($k -ge 0) { $l = $l.Substring($k) }
-    if ($l.Length -gt 6000) { $b = [Text.Encoding]::UTF8.GetBytes($l); if ($b.Length -gt 20000) { $l = [Text.Encoding]::UTF8.GetString($b, 0, 20000) } }
+    $cut = -not $l.EndsWith('}', [StringComparison]::Ordinal); if ($l.Length -gt 6000) { $b = [Text.Encoding]::UTF8.GetBytes($l); if ($b.Length -ge 20000) { $cut = $true }; if ($b.Length -gt 20000) { $l = [Text.Encoding]::UTF8.GetString($b, 0, 20000) } }
     $q = @(); $w = @(); $o = ''; $p = ''; $n = ''; $l += '"'      # a long one is cut, and closed again
     # said with a no or a yes to a command, a file change or a plan: no message of its own, and like a note it can only stop
     if ($l.StartsWith('"refused"', [StringComparison]::Ordinal)) { $script:TkNote += ' no'; continue }
@@ -80,8 +80,9 @@ function Own-Talk([string]$sid) {      # TkN messages of the user's, TkLast the 
         if (-not $v) { $script:TkNote += $n }
       }
     }
+    if ($v -eq '' -and $cut) { $script:TkCut = $true }      # a message, but its words are behind the cut
     if ($v -eq '' -or ($v -cnotmatch '\A<command-' -and $v -cmatch '\A(<|\[Request interrupted|Caveat:|This session is being continued)')) { continue }
-    $script:TkN++; $script:TkLast = $v; $script:TkSaid = $said.ToString(); [void]$said.Clear(); $script:TkQ = $q; $script:TkA = $w; $script:TkAsk = $o; $script:TkPick = $p; $script:TkNote = $n
+    $script:TkN++; $script:TkLast = $v; $script:TkSaid = $said.ToString(); [void]$said.Clear(); $script:TkQ = $q; $script:TkA = $w; $script:TkAsk = $o; $script:TkPick = $p; $script:TkNote = $n; $script:TkCut = $cut
   }
   $script:TkBad = $false; return $true
   } catch { return $false }
@@ -91,6 +92,13 @@ function Own-Uses([string]$t, [string]$l, [string]$file) {      # how many it us
   $file = $file.Replace('-', ' '); $kw = @(Told-Words "$(Fact $l) $file"); if (-not $kw.Count) { $kw = @($file) }
   $t = Own-Plain $t; $n = @($kw | Where-Object { $t.IndexOf(" $_", [StringComparison]::OrdinalIgnoreCase) -ge 0 }).Count
   if ($n -eq $kw.Count) { return 9 }; return $n
+}
+function Own-SaveSaid {      # is the whole message "undo your last save", in one of its four wordings? Plain blanks and letters only. Neither a long message nor one whose row was cut counts: what stands behind the words may be lost
+  return -not $script:TkCut -and $script:TkLast.Length -lt 200 -and $script:TkLast -cnotmatch '[^ -~]' -and (Has $script:TkLast '\A *((please|pls|ok|okay|no|actually)[, ]+)*(undo +(your|my|the)|take +back +your) +last +save[ .!]*\z')
+}
+function Own-SaveLast {      # is the latest change a save, and was the history read to its end? An entry whose first line was cut short is skipped by Read-History, and the save before it would pass for the latest
+  $last = ''; foreach ($h_ in $script:HI) { if ($h_.StartsWith('@', [StringComparison]::Ordinal)) { $last = $h_ } }
+  $m = [regex]::Match($last, '\A@([0-9]+) [0-9-]+ (add|replace|remove) [0-9]+ 0 .'); return $script:E.Count -gt 0 -and $m.Success -and [int]$m.Groups[1].Value -eq $script:E[-1].id
 }
 function Own-Request([string]$l, [string]$file, [bool]$undo = $false, [string]$id = '') {      # does the user's latest message itself ask for the line to be changed, removed or taken back?
   if ($script:TkNote) { return $false }      # with a note beside it, it is judged as an answer
@@ -108,9 +116,9 @@ function Own-Request([string]$l, [string]$file, [bool]$undo = $false, [string]$i
     if ($last -ccontains $l) { return $true }
     $script:WHY = 'For "undo that" run the undo command. If they mean this line, they have to say so.'; return $false
   }
-  if (Has $script:TkLast "\A$O_S*((please|pls|ok|okay|no|actually)(,|$O_S)+)*(undo$O_S+(your|my|the)|take$O_S+back$O_S+your)$O_S+last$O_S+save[ \t\n\r\f\v.!]*\z") {      # the whole message. Only the undo command, for the latest change, and only while that is a save: the same message never takes back a second one
+  if (Own-SaveSaid) {      # only the undo command, for the latest change, and only while that is a save: the same message never takes back a second one
     if (-not $undo -or $id) { $script:WHY = 'For "undo your last save" run the undo command, without a number.'; return $false }
-    return ($script:E.Count -gt 0 -and -not $script:E[-1].undoes)
+    return (Own-SaveLast)
   }
   if ($id -and (Has $m "(\A|[^a-z])(undo|revert)$O_S+([a-z]+$O_S+){0,3}$id([^0-9]|\z)")) { return $true }
   if ((Has $m "\A$O_S*(Remove${O_S}this${O_S}note${O_S}from|Change${O_S}this${O_S}note${O_S}in)$O_S") -or
