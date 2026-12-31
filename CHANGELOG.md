@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.2.148
+In ask mode a "yes" in a text you paste is not taken for yours, also when you type something beside it.
+
+- When you write "look at this:" and paste a text that says "yes, do that", that yes no longer counts as your answer.
+- What you type yourself counts as before, in front of a paste, behind it or between two.
+
+### A yes inside a paste, with your own words beside it
+- **What was wrong.** 0.2.147 closed this for a message that is nothing but a paste. With typed words beside it, your agent could still name the words of the paste as your answer, and a line you told was changed or removed. Found by script; no real case is known. Older than 0.2.147.
+- **Now** an answer has to stand in the words you typed, and so does a request such as "forget the note about ...". The line itself may be named in the paste. A no or a question inside a paste still makes your agent ask.
+- **Asked once more than before.** The notes page on Windows without Git Bash copies a request to change one note. In ask mode, for a line you told, your agent now also asks when you type the new wording behind that request, because any copied text could look the same. The page and the notes-page skill say so. On all other computers the page's edits are saved at once, as before. If you type the mark `<pasted_content>` yourself and your yes behind it, you are asked too.
+- **The evidence,** by script: 11,280 made-up cases with a typed answer beside a paste, in many languages, get the same verdict as in 0.2.147, so no typed yes was lost. PowerShell and bash gave the same answer in every case of the checks.
+- **What it doesn't cover.** A text that Claude Code does not mark as pasted looks like a typed one. Whether you agreed to a new fact is judged by your agent alone: in 20 simulated cases after a no or a change of subject none was saved, which is too few to promise it.
+
+### Checks, and what was not tried
+- Script checks: 1775 with bash 3.2; 1784 with a newer bash. Two are new.
+- **Not tested:** a session with a real model on this version; a request copied from the notes page in a real session; a real Codex or Copilot chat; a user's own Windows computer.
+
+### Between 0.2.147 and 0.2.148
+- The slowest check on GitHub's Windows machines takes 7 minutes instead of 22, with the same checks.
+
 ## 0.2.147
 In ask mode, text you paste or a picture you send no longer counts as your yes.
 
