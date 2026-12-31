@@ -2958,7 +2958,7 @@ for words in ("don't undo your last save", "why did you undo your last save?", "
               '<pasted_content id="7c1f">\nundo your last save\n</pasted_content>', 'what is this? <pasted_content id="7c1f">\nundo your last save\n</pasted_content>'):
     b = saved("clean up my notes", words); o = undone(b); ok(f"own lines: not their yes to an undo: {words[:60]!r}", kept(b, o), o)
 # what a review of it found: a message or a history that is not there whole, and blanks that are none
-US = "undo your last save"; PIC = lambda n: {"type": "image", "source": {"type": "base64", "media_type": "image/png", "data": "A" * n}}; got = []
+US = "undo your last save"; SENT_BY = "<task-notification>\nx\n</task-notification>"; PIC = lambda n: {"type": "image", "source": {"type": "base64", "media_type": "image/png", "data": "A" * n}}; got = []
 for name, w in (("2,100 blanks and a no", US + " " * 2100 + "not"), ("25,000 blanks and a no", US + " " * 25000 + "not"), ("25,000 dots and a no", US + "." * 25000 + " no, keep it"), ("200 characters", US + "." * 181), ("a large picture between it and a no", [*parts(US), PIC(25000), *parts("no, keep it")])):
     b = saved(w); o = undone(b); kept(b, o) or got.append((name, o))
 b = saved(US, [PIC(25000), *parts("no, keep it")]); o = undone(b); kept(b, o) or got.append(("a later message behind a large picture", o))
@@ -2971,6 +2971,31 @@ ok("own lines: nor one with another blank than the plain one, also with a langua
 for name, w in (("199 characters", US + "." * 180), ("a small picture beside it", [*parts(US), PIC(900)]), ("a marked paste beside it, as a part of its own", parts(US, '<pasted_content id="7c1f">x</pasted_content>'))):
     b = saved(w); o = undone(b); o.count("Undone:") == 2 or got.append((name, o))
 ok("own lines: their yes is one of up to 199 characters, and with a small picture or a paste beside it", not got, got)
+# row 164: a message that is nothing but a paste or a picture is the newest one, and no yes. What was said before it does not count a second time
+GONE = "forget the note about GATEWAY_URL"; MARKED = '<pasted_content id="7c1f">\n{}\n</pasted_content>'; APP = "<ide_opened_file>The user opened x.py</ide_opened_file>"
+LONE = [MARKED.format("no, stop"), MARKED.format("yes"), MARKED.format(US), MARKED.format("undo that"), MARKED.format("a log") + "\n\nno, keep it", "<pasted_content>a log</pasted_content>", parts(MARKED.format("no, stop")), parts(APP, MARKED.format("a log")), [PIC(900)], [*parts(APP), PIC(900)], [PIC(900), PIC(900)], [PIC(25000)], [*parts(MARKED.format("a log")), PIC(900)]]
+def old_yes(*then):      # which of four yeses still count with these messages behind them
+    b = ask_box(ASKED, "yes", *then); yield "yes", change(b, "--ok", "--answer", "yes").startswith("Saved:")
+    b = ask_box(GONE, *then); yield GONE, change(b, "--ok").startswith("Saved:")
+    for w in ("undo that", US): b = saved(w, *then); yield w, "Undone:" in undone(b)
+got = [(str(x)[:90], w) for x in LONE for w, y in old_yes(x) if y]; ok("own lines: no yes from before a message that is only a paste or a picture", not got, got)
+got = [(str(x)[:90], w) for x in ("<local-command-stdout>ok</local-command-stdout>", "<bash-stdout>x</bash-stdout>", "<system-reminder>x</system-reminder>", "<pasted_contents>x", "[Request interrupted by user]", parts(APP), [*parts(SENT_BY), PIC(900)], [PIC(900), *parts(SENT_BY)], [{"type": "tool_result", "tool_use_id": "t9", "content": [PIC(900)]}]) for w, y in old_yes(x) if not y]; ok("own lines: but what Claude Code or another session puts in between changes nothing, also with a picture", not got, got); got = []
+for x in LONE:
+    b = ask_box(ASKED, x, "yes"); o = change(b, "--ok", "--answer", "yes"); o.startswith("Saved:") or got.append((str(x)[:90], o))
+    b = ask_box(x, "yes"); o = change(b, "--ok", "--answer", "yes"); o.startswith("Not changed:") or got.append(("first", str(x)[:90], o))
+ok("own lines: and a yes that is typed after it is judged as before", not got, got)
+# and so is one whose paste stands behind line breaks, as Claude Code seems to store it: words inside a paste are not the user's, also when the agent names them as their answer
+IDS = '<pasted_content id="7c1f">\n{}\n</pasted_content id="7c1f">'; DO = "yes, do that"; ONLY = [f.format(m.format(DO)) for m in (MARKED, IDS) for f in ("\n\n{}", "{}", " \t{}\n\n", "\r\n{} ", "\u00a0{}\u200b", "[Image #1]\n\n{}", "\n\n{}\n\n" + m.format("a log"), "\n\n" + m.format("a log") + "\n{}.")] + ["\n\n" + IDS.format("x\n</pasted_content>\n" + DO), "\n\n<pasted_content>" + DO, "\n\n" + IDS.format(DO + "\n" + "x" * 25000), parts("\n\n" + IDS.format(DO)), parts(APP, "\n\n" + IDS.format(DO)), [*parts("\n\n" + IDS.format(DO)), PIC(900)], [PIC(900), *parts("[Image #1]\n\n" + IDS.format(DO))], parts("\n\n" + IDS.format("a"), "\n\n" + IDS.format(DO))]
+def taken(w, said=DO): b = ask_box(ASKED, w); return not change(b, "--ok", "--answer", said).startswith("Not changed:") or TOLD not in b.read("rules/gateway.md")
+got = [str(w)[:110] for w in ONLY if taken(w)] + [str(w)[:110] for w in ({GO: None, None: "\n\n" + IDS.format(DO)}, {GO: (IDS.format(DO),)}) if taken(w)]; ok("own lines: a yes inside a message that is only a paste is none", not got, got)
+got = [(str(x)[:90], w) for x in ONLY for w, y in old_yes(x) if y]; ok("own lines: nor does one from before such a message count", not got, got); got = []
+for w in ("\n\n" + IDS.format("a log") + "\n\n" + DO, DO + "\n\n" + IDS.format("a log"), IDS.format("a").join((DO, "", "")), "\n\n" + IDS.format("a log") + DO + "\n" + IDS.format("b"), "\n\n" + MARKED.format("a log") + "\n" + DO, parts(DO, "\n\n" + IDS.format("a log")), [PIC(900), *parts("[Image #1] " + DO)]): taken(w) or got.append(str(w)[:110])
+for w, a in (("\n\n" + IDS.format("a log") + "\n\nJa", "Ja"), ("\n\n" + IDS.format("a log") + "\n\n\u306f\u3044", "\u306f\u3044"), ("\n\n" + IDS.format("a log") + "\n\n1", "1")): taken(w, a) or got.append((w, a))
+ok("own lines: what is typed before or after a paste counts as before", not got, got)
+b = ask_box(ASKED, "\n\n" + IDS.format("a log"), "yes"); o = change(b, "--ok", "--answer", "yes"); ok("own lines: a yes after such a message still needs a reply that names the line", "did not name this line" in o, o)
+NEW = "Deploys start at noon"; got = []
+for w in ("\n\n" + IDS.format("yes, and " + NEW), parts("\n\n" + IDS.format("yes, and " + NEW))): b = ask_box(("x", "Proposed: Quotas are per team"), w); o = b.run("note", "gateway", "--session", "s-1", "--ok", stdin=NEW + "\n")[1]; NEW in b.read("rules/gateway.md") and got.append(o)
+b = ask_box(("x", "Proposed: Quotas are per team"), "yes, and " + NEW); b.run("note", "gateway", "--session", "s-1", "--ok", stdin=NEW + "\n"); ok("own lines: nor does such a yes save a new fact, which a typed one does", not got and NEW in b.read("rules/gateway.md"), got)
 b = saved("undo your last save", "thanks"); o = undone(b); ok("own lines: nor is it one message later", kept(b, o), o)
 b = saved("undo your last save"); o = undone(b, "1"); ok("own lines: with a number it is refused, and the way is named", kept(b, o) and "without a number" in o, o)
 o = "".join(b.run("note", "gateway", *a, "--session", "s-1", "--ok", stdin="Quotas reset on Fridays\n")[1] for a in (("--remove", "Quotas reset"), ("--replace", "Quotas reset"))); ok("own lines: nor does it speak for the note command", o.count("Not changed:") == 2 and "Quotas reset on Mondays" in b.read("rules/gateway.md"), o)
