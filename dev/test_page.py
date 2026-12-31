@@ -944,6 +944,9 @@ def _():
     pg.context.close()
     p.settings(mode="ask", digest="off"); p.state(cleanup="2020-01-01", digest="2020-01-01"); path = p.build(); pg = B.open(path); st = pg.inner_text("#statblock")
     ok("status: ask mode is described", "ask: your agent proposes, you confirm" in st, st)
+    told = "Array.from(document.querySelectorAll('#loom .row, .row[data-kind]')).filter(d => d.dataset.kind !== 'skill').map(d => d.dataset.kind + ' ' + /ask once more/.test(d.textContent))"
+    ok("status: a page with a key does not speak of a second question", "once more" not in pg.inner_text("#how") and not any("true" in x for x in pg.evaluate(told)), pg.evaluate(told)); nk = B.open(no_key(path)); got = set(nk.evaluate(told))
+    ok("status: ... and one without says it, beside what the user told alone", "ask once more" in nk.inner_text("#how") and "you true" in got and not got & {"you false", "claude true"}, got); nk.context.close()
     ok("status: a notes check that is due says what to say", 'due: say "clean up my notes"' in st, st)
     ok("status: a weekly look back that is switched off says off", re.search(r"WEEKLY LOOK BACK\s+off", st, re.I), st)
     ok("status: no 'seen once' block when nothing is waiting", not pg.is_visible("#onceblock"), "")

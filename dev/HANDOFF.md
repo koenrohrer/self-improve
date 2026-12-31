@@ -19,12 +19,12 @@ The owner chose this on 2026-12-26. It is an ambition, not a claim: the README p
 ## For a new session
 
 For a new session (person or model) that picks up the work. Read this, then `dev/PRINCIPLES.md`,
-`dev/RELEASING.md` and the work list in `dev/IMPROVEMENTS.md`. Last updated 2026-12-31 at 0.2.147, after experiment 387.
+`dev/RELEASING.md` and the work list in `dev/IMPROVEMENTS.md`. Last updated 2026-12-31 at 0.2.148, after experiment 387.
 
 
 ## Where things stand
 
-- **Released:** 0.2.147 on `main`; users get it with `claude plugin update self-improve@koenrohrer`. What each version
+- **Released:** 0.2.148 on `main`; users get it with `claude plugin update self-improve@koenrohrer`. What each version
   changed stands in `CHANGELOG.md`, and the experiments behind it in `dev/ROADMAP.md` and `evals/analysis/README.md`.
 - **Last experiment:** 387. Planned and waiting: 282, 283, 284. Numbers without a plan yet: 285, 308, 318, 320, 321, 322, 324, 325, 333, 334, 335, 336, 337, 338, 339, 342, 343, 346, 347, 348, 351, 352, 353, 357, 359, 364, 365, 368, 369, 371, 374, 377, 378, 381, 383, 386. The next free number is 388.
   "Without a plan" means: not in `evals/analysis/experiments/`. A plan that did not pass, was dropped or has not run lies in `dev/drafts/`:
@@ -110,4 +110,4 @@ For a new session (person or model) that picks up the work. Read this, then `dev
 
 ## Next
 
-The order stands in `dev/IMPROVEMENTS.md` under "Order". Faults and safety gaps come first. Rows 150 and 142 are done in 0.2.143. The larger test of the README's three examples (row 152) is done, and it was the test week too. The small repairs are done with row 136, and the open bracket (row 159) is repaired, both in 0.2.145 as the owner's exceptions. Rows 155 and 153 are done in 0.2.146. No row is planned yet as the next one. Row 164 is repaired in 0.2.147. What is left beside it is row 167, small; its repair waits for the next version. Row 168 is a known limit.
+The order stands in `dev/IMPROVEMENTS.md` under "Order". Faults and safety gaps come first. Rows 150 and 142 are done in 0.2.143. The larger test of the README's three examples (row 152) is done, and it was the test week too. The small repairs are done with row 136, and the open bracket (row 159) is repaired, both in 0.2.145 as the owner's exceptions. Rows 155 and 153 are done in 0.2.146. No row is planned yet as the next one. Row 164 is repaired in 0.2.147. Row 167 beside it is repaired in 0.2.148, and row 168 is a known limit.

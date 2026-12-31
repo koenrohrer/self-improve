@@ -27,15 +27,17 @@ function Own-Said([string]$l) {      # of a tool's result only what the user sai
   $k = if ($l.Contains('"type":"tool_result","content":"')) { $l.IndexOf($x, [StringComparison]::Ordinal) } else { $m = [regex]::Match($l, '(\]|"is_error":[a-z]*|"tool_use_id":"[^"]*")(?=' + [regex]::Escape($x) + ')'); if ($m.Success) { $m.Index + $m.Length } else { -1 } }
   if ($k -lt 0) { return '' }; return '"allowed","text":"' + $l.Substring($k + $x.Length)
 }
-function Own-Pasted([string]$v) {      # is it, as it stands in JSON, nothing but marked pastes, with blanks, signs and "[Image #1]" around them? One without an end goes to the end of the text
-  $m = [regex]::Match($v, '<pasted_content[ >]'); if (-not $m.Success) { return $false }; $out = ''
+function Own-Blank([string]$t) { return $t -cmatch '\A(\\[nrtbf]|\\u00[01][0-9a-f]|\[Image #[0-9]+\]|[\x00-/:-@\[-`{-~]|[\u00a0\u2000-\u200f\u2028\u2029\u202f\u2060\u3000\ufeff])*\z' }      # nothing but blanks, signs and "[Image #1]", as it stands in JSON
+function Own-Typed([string]$v) {      # with a marked paste in the text, as it stands in JSON: TyOut = what is typed around the pastes, with " . " for each of them, and TyPasted = the pastes, those with only blanks, signs or "[Image #1]" between them as one. A paste without an end goes to the end of the text. False, and TyOut = the text, without a paste
+  $script:TyOut = $v; $script:TyPasted = @(); $m = [regex]::Match($v, '<pasted_content[ >]'); if (-not $m.Success) { return $false }; $o = ''; $l = @()
   while ($m.Success) {
-    $out += $v.Substring(0, $m.Index); $v = $v.Substring($m.Index); $e = '</pasted_content>'
+    $gap = $v.Substring(0, $m.Index); $o += "$gap . "; $v = $v.Substring($m.Index); $e = '</pasted_content>'
     $m = [regex]::Match($v, '\A<pasted_content id=(\\"[^"\\]*\\")>'); if ($m.Success -and $v.Contains("</pasted_content id=$($m.Groups[1].Value)>")) { $e = "</pasted_content id=$($m.Groups[1].Value)>" }      # its own end: a paste may hold the plain one
-    $k = $v.IndexOf($e, [StringComparison]::Ordinal); if ($k -lt 0) { $v = ''; break }
-    $v = $v.Substring($k + $e.Length); $m = [regex]::Match($v, '<pasted_content[ >]')
+    $k = $v.IndexOf($e, [StringComparison]::Ordinal); $k = if ($k -lt 0) { $v.Length } else { $k + $e.Length }; $t = $v.Substring(0, $k); $v = $v.Substring($k)
+    if ($l.Count -and (Own-Blank $gap)) { $l[-1] += $gap + $t } else { $l += $t }
+    $m = [regex]::Match($v, '<pasted_content[ >]')
   }
-  return "$out$v" -cmatch '\A(\\[nrtbf]|\\u00[01][0-9a-f]|\[Image #[0-9]+\]|[\x00-/:-@\[-`{-~]|[\u00a0\u2000-\u200f\u2028\u2029\u202f\u2060\u3000\ufeff])*\z'
+  $script:TyOut = $o + $v; $script:TyPasted = $l; return $true
 }
 function Own-Talk([string]$sid) {      # TkN messages of the user's, TkLast the latest, TkSaid what was replied between the last two; TkQ and TkA the questions and answers when it came from the question dialog, TkAsk what was offered there, TkPick what was picked beside a reply of their own, TkNote the notes they added to their answers, and what they said since when they refused or allowed a tool; TkCut when the row of the latest one is not there whole; TkLast has no words when the latest one, or what came after it, is only a paste or a picture; false without a record, and with TkBad when it cannot be read to its end: then what was read so far is no answer
   $script:TkBad = $true; $script:TkN = 0; $script:TkLast = ''; $script:TkSaid = ''; $script:TkQ = @(); $script:TkA = @(); $script:TkAsk = ''; $script:TkPick = ''; $script:TkNote = ''; $script:TkCut = $false; $said = New-Object Text.StringBuilder; $f = ''
@@ -96,7 +98,7 @@ function Own-Talk([string]$sid) {      # TkN messages of the user's, TkLast the 
     if ($v -eq '' -or ($v -cnotmatch '\A<command-' -and $v -cmatch '\A(<|\[Request interrupted|Caveat:|This session is being continued)')) { continue }
     $script:TkN++; $script:TkLast = $v; $script:TkSaid = $said.ToString(); [void]$said.Clear(); $script:TkQ = $q; $script:TkA = $w; $script:TkAsk = $o; $script:TkPick = $p; $script:TkNote = $n; $script:TkCut = $cut
   }
-  if (Own-Pasted $script:TkLast) { $script:TkLast = ' '; $script:TkQ = @(); $script:TkA = @() }      # what stands inside a paste is not said by the user: a message, but one without words
+  if ((Own-Typed $script:TkLast) -and (Own-Blank $script:TyOut)) { $script:TkLast = ' '; $script:TkQ = @(); $script:TkA = @() }      # what stands inside a paste is not said by the user: a message, but one without words
   $script:TkBad = $false; return $true
   } catch { return $false }
 }
@@ -113,14 +115,25 @@ function Own-SaveLast {      # is the latest change a save, and was the history 
   $last = ''; foreach ($h_ in $script:HI) { if ($h_.StartsWith('@', [StringComparison]::Ordinal)) { $last = $h_ } }
   $m = [regex]::Match($last, '\A@([0-9]+) [0-9-]+ (add|replace|remove) [0-9]+ 0 .'); return $script:E.Count -gt 0 -and $m.Success -and [int]$m.Groups[1].Value -eq $script:E[-1].id
 }
+function Own-Kind([string]$m, [string]$id) {      # what does the text ask for? 'that' for "undo that", 'save' for "undo your last save", 'id' for the change ID, 'line' for the line it names, or ''
+  $verb = '(remove|delete|drop|correct|update|change|replace|reword|fix|forget|undo|revert)'; $no = '(not|never|cannot|without|if|unless|whether|why|how|what|explain|nobody|stop|avoid|(do|does|did|wo|would|should|could|ca|is|was)n[^a-z ]{0,3}t)'
+  $ask = "\A$O_S*((and|but|so|hey|wait)(,|$O_S)+)?(why|when|who|how|what|which|where|did|do|does|have|has|had|was|were|is|are|should|shall)$O_S"
+  if ((Has $m "(\A|[^a-z])$no(,|$O_S)([^.;!?]*$O_S)?$verb") -or (Has $m $ask)) { return '' }      # "don't ever delete ...", "why did you delete ...?"
+  if ($m.Contains('?') -and -not (Has $m "(can|could|would|will)$O_S+(you|we)$O_S+((please|also|just)$O_S+)*$verb$O_S") -and -not (Has $m "\A$O_S*((please|ok|okay)(,|$O_S)+)*$verb$O_S")) { return '' }
+  if (Has $m "\A$O_S*((please|pls|ok|okay|no|actually)(,|$O_S)+)*(undo|revert|forget|take)($O_S+(that|it|this|the${O_S}last$O_S(one|change|thing|note)))?($O_S+back)?[ \t\n\r\f\v.!]*\z") { return 'that' }
+  if (Own-SaveSaid) { return 'save' }
+  if ($id -and (Has $m "(\A|[^a-z])(undo|revert)$O_S+([a-z]+$O_S+){0,3}$id([^0-9]|\z)")) { return 'id' }
+  if ((Has $m "\A$O_S*(Remove${O_S}this${O_S}note${O_S}from|Change${O_S}this${O_S}note${O_S}in)$O_S") -or
+      (Has $m "(\A|[^a-z])(remove|delete|drop|correct|update|change|replace|reword|fix)$O_S+(the|that|this|my|your)$O_S+([^ \t\n\r\f\v]+$O_S+){0,3}note([^a-z]|\z)") -or
+      (Has $m "(\A|[^a-z])forget$O_S+(that|this|it|about|the|what|my)([^a-z]|\z)")) { return 'line' }
+  return ''
+}
 function Own-Request([string]$l, [string]$file, [bool]$undo = $false, [string]$id = '') {      # does the user's latest message itself ask for the line to be changed, removed or taken back?
   if ($script:TkNote) { return $false }      # with a note beside it, it is judged as an answer
   $m = $script:TkLast; if ($m.Length -gt 2000) { $m = $m.Substring(0, 2000) }
-  $verb = '(remove|delete|drop|correct|update|change|replace|reword|fix|forget|undo|revert)'; $no = '(not|never|cannot|without|if|unless|whether|why|how|what|explain|nobody|stop|avoid|(do|does|did|wo|would|should|could|ca|is|was)n[^a-z ]{0,3}t)'
-  $ask = "\A$O_S*((and|but|so|hey|wait)(,|$O_S)+)?(why|when|who|how|what|which|where|did|do|does|have|has|had|was|were|is|are|should|shall)$O_S"
-  if ((Has $m "(\A|[^a-z])$no(,|$O_S)([^.;!?]*$O_S)?$verb") -or (Has $m $ask)) { return $false }      # "don't ever delete ...", "why did you delete ...?"
-  if ($m.Contains('?') -and -not (Has $m "(can|could|would|will)$O_S+(you|we)$O_S+((please|also|just)$O_S+)*$verb$O_S") -and -not (Has $m "\A$O_S*((please|ok|okay)(,|$O_S)+)*$verb$O_S")) { return $false }
-  if (Has $m "\A$O_S*((please|pls|ok|okay|no|actually)(,|$O_S)+)*(undo|revert|forget|take)($O_S+(that|it|this|the${O_S}last$O_S(one|change|thing|note)))?($O_S+back)?[ \t\n\r\f\v.!]*\z") {
+  $kind = Own-Kind $m $id
+  if ($kind -and (Own-Typed $m)) { $kind = Own-Kind $script:TyOut $id; if ($kind -cin 'that', 'save') { $kind = '' } }      # what is asked for has to be typed; the line may be named in a paste. "undo that" beside one is no whole message, as before
+  if ($kind -ceq 'that') {
     if ($undo -and -not $id) { return $true }
     $at = ''; $last = @()
     foreach ($h_ in (Lines $HIST)) {      # every line of the latest save
@@ -129,14 +142,12 @@ function Own-Request([string]$l, [string]$file, [bool]$undo = $false, [string]$i
     if ($last -ccontains $l) { return $true }
     $script:WHY = 'For "undo that" run the undo command. If they mean this line, they have to say so.'; return $false
   }
-  if (Own-SaveSaid) {      # only the undo command, for the latest change, and only while that is a save: the same message never takes back a second one
+  if ($kind -ceq 'save') {      # only the undo command, for the latest change, and only while that is a save: the same message never takes back a second one
     if (-not $undo -or $id) { $script:WHY = 'For "undo your last save" run the undo command, without a number.'; return $false }
     return (Own-SaveLast)
   }
-  if ($id -and (Has $m "(\A|[^a-z])(undo|revert)$O_S+([a-z]+$O_S+){0,3}$id([^0-9]|\z)")) { return $true }
-  if ((Has $m "\A$O_S*(Remove${O_S}this${O_S}note${O_S}from|Change${O_S}this${O_S}note${O_S}in)$O_S") -or
-      (Has $m "(\A|[^a-z])(remove|delete|drop|correct|update|change|replace|reword|fix)$O_S+(the|that|this|my|your)$O_S+([^ \t\n\r\f\v]+$O_S+){0,3}note([^a-z]|\z)") -or
-      (Has $m "(\A|[^a-z])forget$O_S+(that|this|it|about|the|what|my)([^a-z]|\z)")) { return Own-Names $m $l $file }
+  if ($kind -ceq 'id') { return $true }
+  if ($kind -ceq 'line') { return Own-Names $m $l $file }
   return $false
 }
 function Own-Tie([string]$l, [string]$file) {      # of a dialog with several questions, the answer to the one that names the line best, and those where a no counts: see own_tie
@@ -167,12 +178,16 @@ function Own-Asked([string]$answer, [string]$sid, [string]$l, [string]$file, [bo
   }
   if (Own-Request $l $file $undo $id) { return $true }
   if ($said -ceq ' ' -or $script:TkN -le 1) { return $false }
-  $tie, $no = Own-Tie $l $file; $last = Own-Plain $tie; $no = Own-Plain $no; $all = $no
+  $was = $said; $typed = ''; $tie, $no = Own-Tie $l $file; $last = Own-Plain $tie; $no = Own-Plain $no; $all = $no
   if (-not $last.Contains($said)) {      # an emoji or accent may arrive garbled in a Windows terminal: then the rest has to match
     $w = Own-Plain ($said -creplace '[^\x00-\x7f]', ' ')
     if ($w -cne ' ' -and (Own-Plain ($last -creplace '[^\x00-\x7f]', ' ')).Contains($w)) { $said = $last }
   }
   if (-not $last.Contains($said)) { $script:WHY = "--answer has to be words from their latest message. If that message was no answer to this, they have not been asked. $ask"; return $false }
+  if (Own-Typed $tie) {      # words that stand only inside a paste are not the user's. A no or a question there still counts, as before
+    $typed = Own-Plain $script:TyOut; $bare = { param($t) Own-Plain ($t -creplace '[^\x00-\x7f]', ' ') }; $x = if ($said -ceq $was -or @($was.Split(' ') | Where-Object { $_ -cmatch '[^\x00-\x7f]' -and $typed.Contains(" $_ ") }).Count) { ' ' } else { & $bare $was }      # only when it arrived garbled, as above: else the exact words decide alone, also a yes without Latin letters that is named with words of the paste
+    if (-not $typed.Contains($was) -and ($x -ceq ' ' -or -not (& $bare $typed).Contains($x)) -and @($script:TyPasted | Where-Object { $n = Own-Plain $_; $n.Contains($was) -or ($x -cne ' ' -and (& $bare $n).Contains($x)) }).Count) { $script:WHY = "Those words stand only inside a text they pasted, so they are no answer of theirs. $ask"; return $false }
+  }
   foreach ($w in 'problem', 'worries', 'objection', 'objections') { if ($no.StartsWith(" no $w", [StringComparison]::Ordinal)) { $no = $no.Substring(4 + $w.Length) } }
   $k = $no.IndexOf(' why not ', [StringComparison]::Ordinal); if ($k -ge 0) { $no = $no.Substring(0, $k) + ' ' + $no.Substring($k + 9) }
   if (Has $no ' (no|nope|nah|not|don t|dont|do not|never|stop|wait|keep|leave|stay|stays|unchanged|cancel|skip|except|but|nein|nicht|kein|keine|lass|bleibt|non|pas) ') {
@@ -182,12 +197,12 @@ function Own-Asked([string]$answer, [string]$sid, [string]$l, [string]$file, [bo
     if (Own-Names $all $l $file) { return $false }
     if ($said -cne $all) { if ($last -ceq $all) { $script:WHY = 'Their latest message also says no to something. Read it again: only if it agrees to this very change, run the command again with the whole message as --answer.' }; return $false }
   }
-  if (-not (Has $last "\A $aye ") -and ($script:TkNote.Contains('?') -or ($tie.Contains('?') -and -not (Has (Own-Plain $tie.Substring($tie.LastIndexOf('?') + 1)) "\A $aye ")))) {      # a question is no yes, unless one stands beside it
+  if (-not (Has $last "\A $aye ") -and ($script:TkNote.Contains('?') -or ($tie.Contains('?') -and (-not (Has (Own-Plain $tie.Substring($tie.LastIndexOf('?') + 1)) "\A $aye ") -or ($typed -and $script:TyOut.Contains('?') -and -not (Has (Own-Plain $script:TyOut.Substring($script:TyOut.LastIndexOf('?') + 1)) "\A $aye ")))))) {      # a question is no yes, unless one stands beside it
     $script:WHY = 'Their latest message is a question, not an answer. Answer it, ask about this line again, and wait.'; return $false
   }
   if (Own-Names $script:TkSaid $l $file 2) { return $true }
   # or they name it themselves, and say what is to happen: "yes, and change my GATEWAY_URL line too"
-  if (-not $tie.Contains('?') -and (Has $last ' (yes|yep|ok|okay|sure|ja|oui|si|change|replace|correct|update|remove|delete|drop|fix|forget) ') -and (Own-Names $last $l $file 2)) { return $true }
+  if (-not $tie.Contains('?') -and (Has $(if ($typed) { $typed } else { $last }) ' (yes|yep|ok|okay|sure|ja|oui|si|change|replace|correct|update|remove|delete|drop|fix|forget) ') -and (Own-Names $last $l $file 2)) { return $true }
   $script:WHY = "Your reply before their latest message did not name this line, so that message was no answer about it. $ask"
   return $false
 }

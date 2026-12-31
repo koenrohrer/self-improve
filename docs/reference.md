@@ -115,7 +115,7 @@ Three things always ask first: deleting anything, rewriting a skill wholesale, a
 
 ### An open note on the notes page
 
-Point at a wire to read its note, or type a word to light the wires that match. An open note shows where it came from, and you can change or remove it there. Copy then gives you one text to paste into Claude Code. On Windows without Git Bash the page copies one request at a time instead. In ask mode your agent asks once more before it changes a line you told it: answer yes.
+Point at a wire to read its note, or type a word to light the wires that match. An open note shows where it came from, and you can change or remove it there. Copy then gives you one text to paste into Claude Code. On Windows without Git Bash the page copies one request at a time instead. There, in ask mode, your agent may ask once more before it changes a line you told it: answer yes.
 
 <p align="center">
   <picture>
