@@ -17,6 +17,7 @@ This list is built by `evals/experiments_page.py`.
 
 | | What was asked | Released |
 |---|---|---|
+| [384](300-399/E384-an-open-bracket-hides-a-secret-behind-it.md) | An open bracket hides a secret behind it (row 159) | 0.2.145 |
 | [382](300-399/E382-only-the-users-own-message-is-a-yes.md) | In ask mode only the user's own message counts as a yes (row 150) | 0.2.143 |
 | [380](300-399/E380-with-the-own-memory-and-with-the-plugin.md) | What you said once, a fix and an outgrown rule, with Claude Code's own memory and with self-improve added | no |
 | [379](300-399/E379-a-first-name-in-front-of-a-password-hides-it.md) | A first name in front of a password hides it (row 142) | 0.2.143 |

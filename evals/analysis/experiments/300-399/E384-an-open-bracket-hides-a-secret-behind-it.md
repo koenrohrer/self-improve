@@ -99,9 +99,13 @@ Counted once, on 01dc9ded with the two workflow files added (1aa7cb2f), first at
 **The failed job.** The three misses are one event, in the check "sifted", which pastes 25 edits from the notes page. The hook looks at such a list for at most 3 seconds. The time was up before the last edit,
 so that one stayed open on the page and the user is asked to paste again. Nothing was lost, and no text was judged wrongly.
 
-**Is the repair to blame? Not cleared, and not shown to be the cause** ([side/](side/plan.md), [run](https://github.com/koenrohrer/self-improve/actions/runs/52836856207), written down before it ran, decides nothing about the verdict).
+**Is the repair to blame? Not cleared, and not shown to be the cause** ([side/](E384-set/side/plan.md), [run](https://github.com/koenrohrer/self-improve/actions/runs/52836856207), written down before it ran, decides nothing about the verdict).
 The check alone failed in 0 of 20 runs without the repair and in 2 of 20 with it, with the same miss. By chance alone both would fall on that side 24% of the time. No slowdown was found: the last look was done after 2.09 seconds
 without and 2.08 with it (medians). The hook's clock counts whole seconds and jumps when the computer's clock does, so it can say 3 a little after 2 seconds, and 12 of 20 runs without the repair and 11 of 20 with it were past 2 there. That is row 161.
 **Seen without the repair too, later the same day:** in experiment 386 the released version left two edits of a list of 12 open in 1 of 20 runs, by the same clock (run 52858035894). That was another list than in "sifted". It makes chance likelier as the cause and changes no verdict.
 
 **What follows, by the plan:** the patch stays out of every version. Only the owner can make an exception.
+
+### The owner's exception
+
+The owner was told that the repair did not pass and what had failed, and allowed it for the next version on 2026-12-31: 0.2.145. Condition 8 stays missed in this record, and the repair stays neither cleared nor shown to be the cause. The patch went in as it was counted.
