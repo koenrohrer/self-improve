@@ -1,8 +1,32 @@
 # Changelog
 
-## Since 0.2.144 (no new version: nothing a session loads has changed)
+## 0.2.145
+An open bracket no longer hides a password or token from the check for secrets, and the welcome says "your agent".
 
+- Below a line with a bracket that never closes, such as "- Log it (the one from the gateway", the check for secrets let a password or token through. Now it is refused.
+- The welcome after an install and one refusal of the notes page say "your agent" instead of "Claude", as the notes page and the guides do since 0.2.141.
+
+Both are in as exceptions that the owner allowed on 2026-12-31. Each section says what was missed.
+
+### An open bracket no longer hides a secret
+- **What was wrong.** The check takes a sentence in brackets such as "(not the token itself)" for a side remark. It never asked whether the bracket closes, so one open bracket switched off its rule for sentences like "the deploy token is ..." in every line below, up to the next closing bracket. It was found with made-up secrets, and no real case is known. It is older than 0.2.144.
+- **Now** a bracket counts only when it closes on the line of the value. This holds in bash and in PowerShell.
+- **The evidence: this repair did not pass its test and is in as an exception.** Experiment 384, by script on Linux, Mac and Windows: all 8,095 made-up secrets below or behind an open bracket were refused, where 0.2.144 lets 5,400 through. Nothing harmless was newly refused, nothing refused before got through, and the check takes no longer than the limit allowed. But one of its eight conditions was missed: with the repair one of 68 check jobs failed, a Windows check in which 25 edits from the notes page are pasted. The hook's time was up before the last edit, so that one stayed open on the page; nothing was lost.
+- **Is the repair to blame?** It is not cleared, and not shown to be the cause. That check alone failed in 2 of 20 runs with the repair and in 0 of 20 without. No slowdown was found. The version without it also left pasted edits open in 1 of 20 runs, with another list (experiment 386).
+- **What stays.** A secret inside a bracket that does close on its line still passes, as in "(the token is ...)". A random looking id can be refused when the bracket around the word "key" or "token" closes only in a later line. Notes that hold such a secret already are not cleaned: say "check self-improve" to find them.
+
+### "Your agent" in the welcome
+- **What changed.** Two sentences: the first line of the welcome, and "Ask your agent to change it." when an edit on the notes page is about the team's file.
+- **The evidence.** Your agent passes both on, so they were tested with a real model in simulated sessions: word for word in 6 of 6 each (experiment 381, `dev/drafts/welcome-undo/result.md`). The other part of that test, a line that names the undo command, failed and is not in.
+- **Why it is an exception.** The changed text was on a branch and not on `main` before those sessions ran, which the release steps ask for.
+
+### Checks, and what was not tried
+- Script checks: 1700 with bash 3.2; 1709 with a newer bash. The check for secrets has nine new ones of its own.
+- **Not tested:** a session with a real model on this version; open brackets in texts that are not English; a real Codex or Copilot chat; a user's own Windows computer.
+
+### Between 0.2.144 and 0.2.145
 - **Experiment 380,** 432 simulated sessions in 24 made-up projects, against a stand-in of Claude Code's own memory. In the 16 projects that count, what was said once was there again in 277 of 288 moments, 178 without the plugin; most of that gain is on Haiku, and on Opus alone none is shown. No gain is shown for a fix that is right first time or an outgrown rule that is noticed. Nothing a session loads has changed.
+- **Experiment 386** was dropped before its count: a more exact clock for pasted edits on Windows. It reached the last edit, but in 1 of 150 runs the hook took longer than Claude Code allows. The gap is a known limit.
 
 ## 0.2.144
 The weekly look back finishes when you work a lot, and no longer shows Claude a password you typed in an earlier session because of the message in front of it.
