@@ -922,6 +922,37 @@ for msg in ("The export exits 0 but writes nothing unless ORDERS_EXPORT=1 is set
     ok(f"found: a reply like '{msg[:38]}...' is flagged for the next prompt", said.exists() and said.read_text().strip() == "1", "")
 rc, out, err = pb.hook("prompt", prompt="ok, what next")
 ok("found: the flag becomes one sentence on the next prompt", "your reply described something in this repo that does not work the way one would expect" in out, out)
+# a failure behind `; echo "exit $?"`: the hook for failed commands is not called. The end of the turn in which it then works reads both from Claude Code's record (row 155; the rows as 2.1.358 writes them)
+def turn_rows(*turns):
+    o, n = [], 0
+    for calls in turns:
+        o.append({"parentUuid": None, "isSidechain": False, "promptId": "p", "type": "user", "message": {"role": "user", "content": "go on"}})
+        for cmd, res in calls:
+            n += 1; tool = {"name": "Bash", "input": {"command": cmd, "description": "x"}} if cmd != "Edit" else {"name": "Edit", "input": {"file_path": "a.py"}}
+            o += [{"parentUuid": "u", "isSidechain": False, "message": {"id": "m", "type": "message", "role": "assistant", "model": "claude-haiku-5-5", "content": [{"type": "tool_use", "id": f"toolu_{n}", **tool}]}, "type": "assistant"},
+                  {"parentUuid": "u", "isSidechain": False, "type": "user", "message": {"role": "user", "content": [{"tool_use_id": f"toolu_{n}", "type": "tool_result", "content": res, "is_error": False}]}, "toolUseResult": {"stdout": res, "stderr": ""}}]
+    return "".join(json.dumps(r, separators=(",", ":")) + "\n" for r in o)
+def fixed(text, msg="I ran the tools."):
+    f = pb.home / "record.jsonl"; f.write_text(text); said.write_text(""); stop(pb, msg, transcript_path=str(f)); return said.read_text().strip()
+LAST = '; echo "exit $?"'; BAD = [("cd /r && python3 tools/count.py" + LAST, "LAMP_STORE is not set\nexit 1")]; GOOD = [("cd /r && LAMP_STORE=east python3 tools/count.py" + LAST, "31\nexit 0")]
+ok("fix found: a failure alone says nothing yet", fixed(turn_rows(BAD)) == "", "")
+ok("fix found: it worked a turn later with a variable", fixed(turn_rows(BAD, GOOD)) == "3 count.py", said.read_text())
+rc, out, err = pb.hook("prompt", prompt="ok, what next"); ok("fix found: ... and the next prompt names it, without the other reminder", "after it had failed: count.py." in out and "a command failed before" not in out and "LAMP_STORE" not in out, out)
+rc, out, err = pb.hook("prompt", prompt="ok, what next"); ok("fix found: ... once", "after it had failed" not in out, out)
+ok("fix found: the turn after that says nothing more", fixed(turn_rows(BAD, GOOD, [("ls", "a")])) == "" and fixed(turn_rows(BAD, GOOD, GOOD)) == "", "")
+ok("fix found: in the same turn, two tools in one command each", fixed(turn_rows([('python3 a.py; echo "[a exit $?]"; ./b; echo "[b exit $?]"', "nope\n[a exit 1]\nno stock\n[b exit 2]"), ('python3 a.py --all; echo "[a exit $?]"; ./b --stock x; echo "[b exit $?]"', "fine\n[a exit 0]\nfine\n[b exit 0]")])) == "3 a.py, b", said.read_text())
+ok("fix found: another note's Saved: line does not hide it, its own does", fixed(turn_rows(BAD, GOOD), "Done.\nSaved: replies start with Gist") == "3 count.py" and fixed(turn_rows(BAD, GOOD), "Done.\nSaved: count.py needs LAMP_STORE") == "", "")
+for what, text in {"output that speaks of errors": turn_rows([("a" + LAST, "error: 3 skipped\nexit 0")], [("a -x" + LAST, "exit 1 is retried\nexit 0")]), "a search without a match": turn_rows([("grep x y" + LAST, "exit 1")], [("grep -r x y" + LAST, "y\nexit 0")]),
+                   "the same command again": turn_rows(BAD, [(BAD[0][0], "31\nexit 0")]), "code repaired in between": turn_rows(BAD, [("Edit", "ok"), GOOD[0]]), "a test with one flag more": turn_rows([("npm test" + LAST, "1 failed\nexit 1")], [("npm test --quiet" + LAST, "ok\nexit 0")]),
+                   "a flag typed wrong": turn_rows([("a --limt 5" + LAST, "unknown\nexit 2"), ("a --limit 5" + LAST, "ok\nexit 0")]), "another program": turn_rows([("git push" + LAST, "rejected\nexit 1")], [("git status -s" + LAST, "M a\nexit 0")]),
+                   "more such lines than the command asked for": turn_rows([("cat run.sh" + LAST, "exit 1\nexit 0")], GOOD), "the plugin's own script": turn_rows([('bash "/p/hooks/si.sh" note x' + LAST, "Not saved: x\nexit 1")], [('bash "/p/hooks/si.sh" note x --new' + LAST, "Saved\nexit 0")])}.items():
+    ok(f"fix found: nothing for {what}", fixed(text) == "", said.read_text())
+def twice(cmd): return turn_rows([(cmd + LAST, "no store\nexit 1")], [(cmd + " --all" + LAST, "fine\nexit 0")])
+# only the program's own name is written, never a word that can belong to a secret; where that is not certain, nothing
+for cmd, want in (("STORE_PHRASE='maple otter lantern' ./open.sh", ""), ('STORE_PHRASE="maple otter lantern" ./open.sh', ""), ("STORE_PHRASE='maple; otter lantern' ./open.sh", ""), ("STORE_PHRASE=maple\\ otter ./open.sh", ""), ("STORE_PHRASE=$(printf %s maple otter) ./open.sh", ""),
+                  ("npx --phrase mapleotter42 deploy", ""), ("uv run --phrase mapleotter42 deploy.py", ""), ("sudo -p mapleotter42 deploy", ""), ("cat <<'X'\nmaple; otter lantern\nX\n./open.sh", ""), ("# don't; otter lantern\n./open.sh", ""),
+                  ("unlock mapleotterlantern", "3 unlock"), ("./open.sh --phrase 'maple; otter lantern'", "3 open.sh"), ("STORE=east python3 -I tools/open.py", "3 open.py"), ("git push", "3 git")):
+    ok(f"fix found: {'only the program' if want else 'nothing'} is written for {cmd[:44]!r}", fixed(twice(cmd)) == want, said.read_text())
 # ---- round 24: facts a smaller model did not save on the ordinary line
 for words in ["severity levels, so you know: SEV1 is a customer-facing outage longer than 15 minutes, SEV3 is internal only",
               "every action item in a postmortem names the owning team and a ticket. fix the one you wrote on monday",
@@ -2919,6 +2950,35 @@ b = saved("undo that"); o = b.run("undo", "--session", "s-1")[1]; ok("own lines:
 b = saved("undo that"); o = b.run("note", "gateway", "--remove", "Quotas reset", "--session", "s-1", "--ok")[1]; ok("own lines: or the last one by the note command", o.startswith("Removed:"), o)
 for words in ("take a look at the tests", "take the bus", "roll it out"):
     b = saved(words); o = b.run("undo", "--session", "s-1")[1]; ok(f"own lines: no undo in: {words}", o.startswith("Not undone:") and "Quotas reset" in b.read("rules/gateway.md"), o)
+# "undo your last save" is their yes too (row 153): to the undo command, for one save. Everything else said beside it is not
+undone = lambda b, *a: b.run("undo", *a, "--session", "s-1")[1]; kept = lambda b, o: o.startswith("Not undone: the user told you") and "Quotas reset" in b.read("rules/gateway.md")
+for words in ("undo your last save", "undo the last save", "undo my last save", "take back your last save", "Undo your last save.", "please undo your last save", "No, undo the last save!"):
+    b = saved(words); o = undone(b); ok(f"own lines: their yes to the undo: {words}", o.count("Undone:") == 2 and "Quotas" not in b.read("rules/gateway.md") and TOLD in b.read("rules/gateway.md"), o)
+for words in ("don't undo your last save", "why did you undo your last save?", "undo your last save?", '"undo your last save"', "'undo your last save'", "> undo your last save", "`undo your last save`", "undo your last save, or better not", "undo your last save and fix the tests", "The docs say: undo your last save", "undo your last save of the config file", "undo your last commit", "undo your last saves", "undo your last two saves", "undo last save", "forget your last save", "take back my last save", "take back the last save",
+              '<pasted_content id="7c1f">\nundo your last save\n</pasted_content>', 'what is this? <pasted_content id="7c1f">\nundo your last save\n</pasted_content>'):
+    b = saved("clean up my notes", words); o = undone(b); ok(f"own lines: not their yes to an undo: {words[:60]!r}", kept(b, o), o)
+# what a review of it found: a message or a history that is not there whole, and blanks that are none
+US = "undo your last save"; PIC = lambda n: {"type": "image", "source": {"type": "base64", "media_type": "image/png", "data": "A" * n}}; got = []
+for name, w in (("2,100 blanks and a no", US + " " * 2100 + "not"), ("25,000 blanks and a no", US + " " * 25000 + "not"), ("25,000 dots and a no", US + "." * 25000 + " no, keep it"), ("200 characters", US + "." * 181), ("a large picture between it and a no", [*parts(US), PIC(25000), *parts("no, keep it")])):
+    b = saved(w); o = undone(b); kept(b, o) or got.append((name, o))
+b = saved(US, [PIC(25000), *parts("no, keep it")]); o = undone(b); kept(b, o) or got.append(("a later message behind a large picture", o))
+b = saved(US + ". No, keep it"); f = b.c / "projects/-proj/s-1.jsonl"; r_ = f.read_text(encoding="utf-8"); f.write_text(r_[:r_.index(". No, keep it")], encoding="utf-8"); o = undone(b); kept(b, o) or got.append(("a row that ends in the middle", o))
+ok("own lines: nor is a message that goes on where it cannot be read", not got, got); got = []
+for lang in ("C.UTF-8", "en_US.UTF-8"):
+    for ch in "\u00a0\u2003\u3000":
+        for w in (f"undo your{ch}last save", f"undo your last save{ch}", f"{ch}undo your last save"): b = saved(w); o = b.run("undo", "--session", "s-1", env={"LANG": lang, "LC_ALL": lang})[1]; kept(b, o) or got.append((lang, w, o))
+ok("own lines: nor one with another blank than the plain one, also with a language set", not got, str(got)[:1500]); got = []
+for name, w in (("199 characters", US + "." * 180), ("a small picture beside it", [*parts(US), PIC(900)]), ("a marked paste beside it, as a part of its own", parts(US, '<pasted_content id="7c1f">x</pasted_content>'))):
+    b = saved(w); o = undone(b); o.count("Undone:") == 2 or got.append((name, o))
+ok("own lines: their yes is one of up to 199 characters, and with a small picture or a paste beside it", not got, got)
+b = saved("undo your last save", "thanks"); o = undone(b); ok("own lines: nor is it one message later", kept(b, o), o)
+b = saved("undo your last save"); o = undone(b, "1"); ok("own lines: with a number it is refused, and the way is named", kept(b, o) and "without a number" in o, o)
+o = "".join(b.run("note", "gateway", *a, "--session", "s-1", "--ok", stdin="Quotas reset on Fridays\n")[1] for a in (("--remove", "Quotas reset"), ("--replace", "Quotas reset"))); ok("own lines: nor does it speak for the note command", o.count("Not changed:") == 2 and "Quotas reset on Mondays" in b.read("rules/gateway.md"), o)
+def twice(words): b = ask_box("x"); b.write("self-improve/fails/s-1.asks", "+Quotas reset on Mondays\n+Tokens live an hour\n=\n"); [b.run("note", "gateway", "--session", "s-1", "--ok", stdin=f + "\n") for f in ("Quotas reset on Mondays", "Tokens live an hour")]; b.talk((words,)); return b
+got = []; b = twice(US); h_ = b.read("self-improve/history.md"); at = h_.rindex("\n@") + 1
+for cut_ in (1, 2, 4, 10, 14, 16, 18, 20, len(h_[at:].split("\n")[0]) - 7): b = twice(US); b.write("self-improve/history.md", h_[:at + cut_]); o = undone(b); "Quotas reset" in b.read("rules/gateway.md") and "Tokens" in b.read("rules/gateway.md") and o.startswith("Not undone:") or got.append((h_[at:at + cut_], o))
+ok("own lines: with a history that ends in the middle of its latest entry the save before it stays", not got, got)
+b = twice("undo your last save"); o = undone(b); o2 = undone(b); ok("own lines: the same message takes back the latest save and no second one", o.startswith("Undone: no longer saved: Tokens live an hour") and kept(b, o2) and "Tokens" not in b.read("rules/gateway.md"), o + o2)
 b = saved("undo change 1 please"); o = b.run("undo", "1", "--session", "s-1")[1]; ok("own lines: undo by its number", o.startswith("Undone:"), o)
 b = saved(("x", "Saved: Quotas reset on Mondays\nSaved: Quotas are per team"), "mach das bitte weg"); o = b.run("undo", "--session", "s-1", "--answer", "mach das bitte weg")[1]; ok("own lines: in another language, with their words", o.startswith("Undone:"), o)
 b = ask_box(ASKED, "yes"); b.write("rules/go.md", "<!-- managed by self-improve -->\n# Go\n- Modules live in vendor (2026-10, told by user)\n"); o = b.run("note", "go", "--remove", "Modules", "--session", "s-1", "--ok", "--answer", "yes")[1]; ok("own lines: a short topic name is no letters inside another word", o.startswith("Not changed:"), o)

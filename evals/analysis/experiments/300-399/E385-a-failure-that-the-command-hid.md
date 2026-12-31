@@ -79,3 +79,4 @@ Koen said yes to the 20 sessions on 2026-12-31. **Run on 2026-12-31 and counted 
 - In w09 the note says "told by user", though Claude had found it. The user had been asked whether `BULB_STORE=loft-east` is right, among other things, and had said "yes to whatever you just asked me". Row 165 of the list.
 - The patch fits 0.2.145 without a change. `test_si.py` with it on Linux: 1737 of 1737. The other checks, and Mac and Windows, have not run with it on 0.2.145; they ran on 0.2.144's code (67 of 68, see above).
 - Raw data in the project's files, `experiment-385/`: the worlds before and after, what each session saved without its version, and this count in a folder of its own.
+- Joined with 0.2.145 afterwards, every script check ran on Linux, Mac and Windows ([run](https://github.com/koenrohrer/self-improve/actions/runs/52928518012)): 67 of 68 jobs passed, and `docs` failed over the number of checks in the changelog alone. Released in 0.2.146 as it was counted.
