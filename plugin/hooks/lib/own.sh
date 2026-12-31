@@ -205,7 +205,7 @@ own_asked() {  # own_asked ANSWER SESSION LINE FILE [undo ID] -> true when the u
   [[ $last == *"$said"* ]] || { WHY="--answer has to be words from their latest message. If that message was no answer to this, they have not been asked. $ask"; return 1; }
   if own_typed "$TIE"; then      # words that stand only inside a paste are not the user's. A no or a question there still counts, as before
     all="$last"; own_plain "$OUT"; typed="$N"; printf -v w ' %s \036' "${PASTED[@]}"; own_plain "$typed"$'\036'" $w"
-    w="$N"; [[ $typed == *"$was"* ]] || { own_plain "$(printf '%s' "$w" | LC_ALL=C tr '\200-\377' ' ')"; last="$N"; own_plain "$(printf '%s' "$was" | LC_ALL=C tr '\200-\377' ' ')"; }      # garbled as above
+    w="$N"; N=""; [ "$said" = "$was" ] || { own_plain "$(printf '%s' "$w" | LC_ALL=C tr '\200-\377' ' ')"; last="$N"; own_plain "$(printf '%s' "$was" | LC_ALL=C tr '\200-\377' ' ')"; }      # only when it arrived garbled, as above: else the exact words decide alone, also a yes without Latin letters
     [[ $typed == *"$was"* || ( -n ${N// /} && ${last%%$'\036'*} == *"$N"* ) ]] || [[ $w != *"$was"* && ( -z ${N// /} || $last != *"$N"* ) ]] || { WHY="Those words stand only inside a text they pasted, so they are no answer of theirs. $ask"; return 1; }
     last="$all"; all="$no"
   fi

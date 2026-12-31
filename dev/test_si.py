@@ -2995,11 +2995,16 @@ ok("own lines: what is typed before or after a paste counts as before", not got,
 # row 167: with typed words beside it, what stands only inside the paste is not theirs either: no answer, no request, no naming of what is to happen
 got = [str(w)[:110] for w in ("look at this:\n" + IDS.format(DO), "\n\n" + IDS.format(DO) + "\n\nlook at this", "one\n" + IDS.format("a") + "\n\n" + IDS.format(DO) + " two", "look: <pasted_content>" + DO, "look:\n" + IDS.format("x\n</pasted_content>\n" + DO), parts("look at this", "\n\n" + IDS.format(DO)), "what is this?\n" + IDS.format("Shall I?\n" + DO), {GO: ("look at this " + IDS.format(DO),)}, {GO: (IDS.format(DO),), "Which files?": "a"}) if taken(w)]
 for w in ("look at this:\n" + IDS.format(GONE), "what is this?\n" + IDS.format("can you remove the note about GATEWAY_URL"), "see " + IDS.format("Remove this note from gateway: " + TOLD)): b = ask_box(w); o = change(b, "--ok"); o.startswith("Not changed:") or got.append((w, o))
+taken("look at this:\n" + IDS.format("\u306f\u3044"), "\u306f\u3044") and got.append("a pasted yes without Latin letters")
+for w in ("Remove this note from ~/.claude/rules/gateway.md: \"" + TOLD + "\"", "Change this note in ~/.claude/rules/gateway.md: \"" + TOLD + "\" to: "):      # copied from a notes page without a key and pasted with a mark, the new wording typed behind it: asked once more, because a text that imitates the page looks the same
+    b = ask_box(IDS.format(w) + " the gateway address is in GATEWAY_BASE_URL"); o = change(b, "--ok"); o.startswith("Not changed:") or got.append((w, o))
 b = saved("see\n" + IDS.format("undo change 1 please")); o = b.run("undo", "1", "--session", "s-1")[1]; o.startswith("Undone:") and got.append(o)
 b = saved("undo that " + IDS.format("forget the note about cheese")); o = undone(b); kept(b, o) or got.append(o)
 b = ask_box(("x", "The tests are green."), "look at this:\n" + IDS.format("yes, change the GATEWAY_URL line")); o = change(b, "--ok", "--answer", "look at this"); o.startswith("Not changed:") or got.append(o)
 ok("own lines: what stands only inside a paste is not said by the user, also with typed words beside it", not got, got); got = []
 for w, a in ((DO + ":\n" + IDS.format(DO), DO), ("look:\n" + IDS.format(DO) + "\n\n" + DO, DO), (DO + "\n" + IDS.format("a log"), DO + "\n" + IDS.format("a log")), ({GO: (DO + " " + IDS.format("a log"),), "Which files?": "a"}, DO)): taken(w, a) or got.append((w, a))
+JA = "\u306f\u3044"; LOG = IDS.format("a log")      # a yes without Latin letters, given alone, as the whole message, and with words of the paste
+for w, a in ((JA + "\n" + LOG, JA), (JA + "\n" + LOG, JA + "\n" + LOG), ("\n\n" + LOG + "\n" + JA, LOG + "\n" + JA), (JA + "\n" + LOG, JA + "\n" + LOG[:32])): taken(w, a) or got.append((w, a))
 for w in ("forget the note about this:\n" + IDS.format(TOLD), IDS.format("a log").join(("see ", "\n\n")) + " " + GONE): b = ask_box(w); o = change(b, "--ok"); o.startswith("Saved:") or got.append((w, o))
 b = ask_box(("x", "The tests are green."), "yes, change this line:\n" + IDS.format(TOLD)); o = change(b, "--ok", "--answer", "yes, change this line"); o.startswith("Saved:") or got.append(o)
 ok("own lines: a typed answer or request counts, also when the paste says the same or names the line", not got, got)

@@ -54,7 +54,7 @@ src: url(data:font/woff2;base64,d09GMgABAAAAADo4ABEAAAAAoiwAADnUAAEAAAAAAAAAAAAA
 <footer class="foot case pad"><div class="foot-in">
 <div class="f-side f-log"><section><h2>Recent changes</h2><ul class="log" id="log"></ul></section>
 <section><h2>Changing a note</h2>
-<p class="help" id="how">Open a note and copy a removal or change request. Paste it into Claude Code: the note is removed or reworded, and the change is logged.</p>
+<p class="help" id="how">Open a note and copy a removal or change request. Paste it into Claude Code: the note is removed or reworded, and the change is logged. In ask mode your agent may ask once more about a note you told it.</p>
 <p class="help">Each file is plain text, so you can also edit it by hand.</p>
 <p class="help">After a turn that changed something this page is rebuilt, and an open tab reloads within a few seconds. Not with page_refresh: off in the settings.</p></section>
 </div>
@@ -657,7 +657,7 @@ more.appendChild(p);
 var acts = el('div', 'acts'), copyNote = button('link', 'Copy note', () => { copy(f.text, 'Note copied'); });
 more.appendChild(acts);
 if (g.path && !data.key) {
-more.insertBefore(el('p', 'help', 'Copy a request, paste it into Claude Code, and the note is reworded or removed.'), acts);
+more.insertBefore(el('p', 'help', 'Copy a request, paste it into Claude Code, and the note is reworded or removed.' + (f.kind === 'you' && data.mode !== 'auto' ? ' In ask mode your agent may ask once more first.' : '')), acts);
 acts.appendChild(button('key full', 'Copy change request', function () {
 copy('Change this note in ' + g.path + ': "' + f.raw + '" to: ', 'Change request copied. Paste it into Claude Code and type the new wording after it.'); }));
 acts.appendChild(button('key', 'Copy removal request', function () {
