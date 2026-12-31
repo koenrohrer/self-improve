@@ -87,3 +87,23 @@ A job that GitHub itself ends without a verdict runs again whole, once, and that
 - "Undo your last save please", "undo last save", "take back the last save" and other languages still get the question first.
 
 Not tested: a session with a model, and the real app.
+
+## Result, 2026-12-31: passed
+
+Counted once, on 4e085e52 with `variant.patch` and the workflow of `run.yml` (commit bf4aac9b on `koen/project-thread-b8l1nt`). No job was run again and no limit was changed.
+
+| condition | result |
+|---|---|
+| 1. Taken back | held: 595 of 595, and r refused all 595 |
+| 2. One save only | held: 0 faults in 15 jobs |
+| 3. Nothing else looser | held: 0 differences in 10,025 cases |
+| 4. Not another way | held: 0 faults in 1,530 cases |
+| 5. No error | held: 0 in 15 jobs |
+| 6. Every script check | held: 67 of 68 jobs; `docs` failed over the number of checks in the changelog alone (it says 1709, 1744 ran, and all 1744 passed) |
+
+[The count](https://github.com/koenrohrer/self-improve/actions/runs/52934770904): seeds 3871 to 3873 on five systems, 15 of 15 jobs, 12,150 cases. 610 of the 810 cases in a job are the same everywhere; the seed makes the other 200.
+[The script checks](https://github.com/koenrohrer/self-improve/actions/runs/52934779246): the Windows part `alone`, this time with bash taken away first, passed 658 of 658 in PowerShell 5.1 and in 7.
+
+So the patch goes into the next version. The number in the changelog has to become what the tests run then.
+
+**Not tested:** a session with a model, so whether Claude runs the undo command without a number after these words, and how often; a real record with a picture or a lone paste (row 164), because the records here are made up; a German Linux, because that language is not installed on GitHub's machine.
