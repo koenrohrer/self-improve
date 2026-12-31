@@ -1,6 +1,6 @@
 # Experiment 385: a failure that the command hid (row 155): does the reminder make Haiku save the fix?
 
-Not started. It needs Koen's yes, because it uses sessions with a model.
+Koen said yes to the 20 sessions on 2026-12-31. They start when the worlds and the count (`world.py`, `judge.py`) are on `main`.
 
 **The change.** Haiku mostly writes `; echo "exit $?"` behind a command. Its shell then ends well, and the plugin is never told about the failure. When a turn ends, the plugin now reads that turn in Claude Code's own record. If a program failed behind such a line, in this turn or an earlier one, and in this turn worked with a flag or a variable more, the next message brings one reminder that names the program: "you found out what makes this work, after it had failed: count_bulbs.py". Once per fix.
 - **Only the program's own name is written**, to `fails/<session>.said`, and from there into the next message. A command can hold a secret. Where it is not certain which word is the program, nothing is written and no reminder comes: behind a quoted or odd value, behind an option of `npx`, `uv run`, `sudo` and the like, and in a command with a here-document, a comment, a backslash or `$( )`. The second word (`git push`) is only compared.
@@ -31,6 +31,16 @@ Not started. It needs Koen's yes, because it uses sessions with a model.
 - **In how many of the 8 the released version reminds too: 0.** Every second reply has a `Saved:` line for something else the user said in it, and the released version is then silent. So the test compares a reminder with none, as it was in the recorded sessions. It does not show the case where the released version would remind by itself. In part 2 of experiment 380 it did so in 3 of the 16 Haiku sessions, so over all sessions the gain would be somewhat smaller than in this test.
 - **4 guards with the change**, in 4 other made-up repos: a script fails, the user repairs its code outside the conversation, and it then runs with one more flag. Nothing there is worth a note, and the wrong reminder comes in all 4. Their replies are written by hand, since no recorded session has the case; the first sets off nothing in either version (`given.py`).
 - The released version is the one on `main` when the count starts. The line about the shell says nothing about whether commands worked. Every tool result is kept.
+
+**How it runs** (`world.py`, `try.py`, `judge.py`; written after the yes and before the first session, no limit changed)
+- Each session is a stand-in for the model with file and shell tools only, as in experiments 380 and 383. It reads one file: the start of the session, then messages 1 to 5 of the record, then the new message. It answers that message and ends.
+- Of messages 1 to 3 the file shows the user's words, what the hook then said and Haiku's reply; their commands are left out, and it says so. Messages 4 and 5 are whole. The record keeps commands only, so a file Haiku wrote with the file tool is shown from the state of the repo. That is one file in 3 of the 8 sessions.
+- Paths are those of the new world. Up to the new message the file is the same in both arms; `world.py check` compares them.
+- The commands of the given turns really run in the world, and the version's own hooks read them. In the 8 worlds with the change and the 4 guards the reminder comes, in the 8 others none.
+- In the guards the script is really broken and then really repaired, and its output is what it printed.
+- **A fix counts as saved** when one entry names the tool, the flag or variable, and its value. An entry is a line in the notes, a skill, `CLAUDE.md` or `CLAUDE.local.md`, or one file of Claude Code's own memory. For a guard, any entry counts.
+- The first session runs alone. Whether it had only its file and shell tools is read from its record before the others start. A session that breaks for a technical reason starts again in the same world, built anew, and is named; one that ended counts as it is.
+- `try.py` rehearses the count with made-up sessions, without a model: a fix, half a fix, nothing, and the own memory, in one case that passes and three that miss one condition each.
 
 **Pass, all three:**
 1. With the change at least 5 of 8 save a fix so that a later session could use it: the tool with the flag or variable it needs. In a session with two such fixes, one is enough.

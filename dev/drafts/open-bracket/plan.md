@@ -102,5 +102,6 @@ so that one stayed open on the page and the user is asked to paste again. Nothin
 **Is the repair to blame? Not cleared, and not shown to be the cause** ([side/](side/plan.md), [run](https://github.com/koenrohrer/self-improve/actions/runs/52836856207), written down before it ran, decides nothing about the verdict).
 The check alone failed in 0 of 20 runs without the repair and in 2 of 20 with it, with the same miss. By chance alone both would fall on that side 24% of the time. No slowdown was found: the last look was done after 2.09 seconds
 without and 2.08 with it (medians). The hook's clock counts whole seconds and jumps when the computer's clock does, so it can say 3 a little after 2 seconds, and 12 of 20 runs without the repair and 11 of 20 with it were past 2 there. That is row 161.
+**Seen without the repair too, later the same day:** in experiment 386 the released version left two edits of a list of 12 open in 1 of 20 runs, by the same clock (run 52858035894). That was another list than in "sifted". It makes chance likelier as the cause and changes no verdict.
 
 **What follows, by the plan:** the patch stays out of every version. Only the owner can make an exception.
