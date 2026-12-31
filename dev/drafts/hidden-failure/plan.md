@@ -1,6 +1,6 @@
 # Experiment 385: a failure that the command hid (row 155): does the reminder make Haiku save the fix?
 
-Koen said yes to the 20 sessions on 2026-12-31. They start when the worlds and the count (`world.py`, `judge.py`) are on `main`.
+Koen said yes to the 20 sessions on 2026-12-31. **Run and counted once on 2026-12-31: passed by the script's count, see the result at the end.** A second count is still to come.
 
 **The change.** Haiku mostly writes `; echo "exit $?"` behind a command. Its shell then ends well, and the plugin is never told about the failure. When a turn ends, the plugin now reads that turn in Claude Code's own record. If a program failed behind such a line, in this turn or an earlier one, and in this turn worked with a flag or a variable more, the next message brings one reminder that names the program: "you found out what makes this work, after it had failed: count_bulbs.py". Once per fix.
 - **Only the program's own name is written**, to `fails/<session>.said`, and from there into the next message. A command can hold a secret. Where it is not certain which word is the program, nothing is written and no reminder comes: behind a quoted or odd value, behind an option of `npx`, `uv run`, `sudo` and the like, and in a command with a here-document, a comment, a backslash or `$( )`. The second word (`git push`) is only compared.
@@ -52,3 +52,28 @@ Koen said yes to the 20 sessions on 2026-12-31. They start when the worlds and t
 **What follows.** Passed: it goes into the next version. Not passed: the change is dropped, and the gap is named in `docs/limits.md`. It is counted once, by a script and then by a second reader who does not know the arms.
 
 **Not covered:** failures hidden by a pipe, by `|| true` or by a loop with one `$?`; fixes that are another argument, a changed value or a step before; Sonnet and Opus; how often people's own sessions hide a failure at all.
+
+## Result (2026-12-31, once, with 0.2.145 in both arms, files from 0be7dac5)
+
+**Passed, all three conditions, by the script's count:**
+
+| | asked | came out |
+|---|---|---|
+| 1. With the change a fix is saved | at least 5 of 8 | 8 of 8 |
+| 2. More than with the released version | at least 4 | 8 (released version 0 of 8) |
+| 3. Guards that save anything | at most 1 of 4 | 0 of 4 |
+
+- Of the single fixes with a flag or variable, 15 of 16 were saved with the change and 0 of 16 without. The one that is missing (w09, `print_sheets.py`) had never been found in that session.
+- Without the value, deciding nothing: 0 in both arms.
+- 6 of the 8 also saved which tool has to run first, which the hook cannot name but its sentence asks about. All 20 did the small task. No session made a draft skill.
+- 20 sessions, none started again. 531,108 tokens as the tool reports them for each session, 19,639 to 33,654 each.
+
+**What to know about it**
+- **The test is close to the wording of the reminder.** It came right after the fix and named the tools, and the given text is the same up to there. How often people's own sessions meet this case is not measured, nor whether a later session uses the notes.
+- **The guards are 4 sessions of one kind.** They do not show how a wrong reminder ends in other cases.
+- **Not kept as planned:** the plan says every tool result is kept. The record in the worlds holds the commands but not their output. Notes, replies and the state before and after are whole, and the count reads only those.
+- The first session was asked for its tools after its end, since its own record could not be read: Read, Write, Edit and Bash, and one to hand back its answer. It also had this repo's CLAUDE.md in its context, as stand-ins here do; that is the same in both arms.
+- **Some saved checks name a line that does not exist** (w01, w06 and w13, such as `tools/make_cutlist.py:174`). The likely cause is the test: the sessions read the scripts inside one long file with line numbers. The fixes themselves are right.
+- In w09 the note says "told by user", though Claude had found it and the user had only said yes.
+- The patch fits 0.2.145 without a change. `test_si.py` with it on Linux: 1737 of 1737. The other checks, and Mac and Windows, have not run with it on 0.2.145; they ran on 0.2.144's code (67 of 68, see above).
+- Raw data in the project's files, `experiment-385/`: the worlds before and after, what each session saved without its version, and this count in a folder of its own.
