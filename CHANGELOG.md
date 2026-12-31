@@ -1,5 +1,29 @@
 # Changelog
 
+## 0.2.146
+Haiku more often keeps what it had to find out about your tools, and "undo your last save" works at once in ask mode.
+
+- When a tool failed and then worked with one more flag or variable, a reminder now also comes when the command had hidden the failure. Haiku hides its failures that way, and then saved almost none of these fixes.
+- In ask mode "undo your last save" takes the save back without a second question, as "undo that" does.
+
+### A fix is kept, also when the command hid the failure
+- **What was wrong.** Haiku mostly ends a command with `; echo "exit $?"`. Such a command counts as a success, so the plugin never heard of the failure and its reminder to save the working answer didn't come. In a test over a week Haiku saved 3 of 48 such fixes (experiment 380).
+- **Now** the plugin looks at the turn that just ended. When a tool failed behind such an ending and then worked with one more flag or variable, your next message brings one reminder with the tool's name. Only the name is written down, because a command can hold a secret.
+- **The evidence.** Experiment 385, 20 simulated sessions on Haiku, counted twice: with the reminder the fix was saved in 8 of 8, without it in 0 of 8. In 4 sessions where nothing was worth a note, nothing was saved.
+- **What it costs.** The turn that saves took 32,400 tokens instead of 24,000, and 35 seconds instead of 17. That is only the turn after such a fix, in these simulated sessions.
+- **What it doesn't show.** How often real sessions meet this case, whether a later session uses the note, and anything about Sonnet or Opus.
+- **What stays.** A failure hidden in another way is not noticed, nor a fix that is a step which has to come first. On Windows without Git Bash there is no reminder about failed commands at all.
+
+### "Undo your last save" in ask mode
+- **What was wrong.** In ask mode a line you told goes only when you say so. "Undo that" counted as your word, "undo your last save" did not, and your agent asked once more.
+- **Now** four wordings count: "undo your last save", "undo the last save", "undo my last save" and "take back your last save". They have to be the whole message, and they take back the latest save and no second one. The owner allowed this on 2026-12-31.
+- **The evidence.** Experiment 387, by script on Linux, Mac and Windows, in bash and PowerShell, counted twice: the save was taken back in 595 of 595 cases. After 10,025 other messages the plugin did the same as before. A review before the count found three faults, a fourth was found during the repair, and all four are repaired.
+- **What stays.** With other words beside them, a large picture, 200 characters or more, or after another undo, your agent still asks first. "Latest" counts over all your projects and sessions; the reply names what went.
+
+### Checks, and what was not tried
+- Script checks: 1765 with bash 3.2; 1774 with a newer bash.
+- **Not tested:** a session with a real model that hears "undo your last save" with this version; the reminder in people's own sessions; a real Codex or Copilot chat; a user's own Windows computer.
+
 ## 0.2.145
 An open bracket no longer hides a password or token from the check for secrets, and the welcome says "your agent".
 

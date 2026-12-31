@@ -922,6 +922,37 @@ for msg in ("The export exits 0 but writes nothing unless ORDERS_EXPORT=1 is set
     ok(f"found: a reply like '{msg[:38]}...' is flagged for the next prompt", said.exists() and said.read_text().strip() == "1", "")
 rc, out, err = pb.hook("prompt", prompt="ok, what next")
 ok("found: the flag becomes one sentence on the next prompt", "your reply described something in this repo that does not work the way one would expect" in out, out)
+# a failure behind `; echo "exit $?"`: the hook for failed commands is not called. The end of the turn in which it then works reads both from Claude Code's record (row 155; the rows as 2.1.358 writes them)
+def turn_rows(*turns):
+    o, n = [], 0
+    for calls in turns:
+        o.append({"parentUuid": None, "isSidechain": False, "promptId": "p", "type": "user", "message": {"role": "user", "content": "go on"}})
+        for cmd, res in calls:
+            n += 1; tool = {"name": "Bash", "input": {"command": cmd, "description": "x"}} if cmd != "Edit" else {"name": "Edit", "input": {"file_path": "a.py"}}
+            o += [{"parentUuid": "u", "isSidechain": False, "message": {"id": "m", "type": "message", "role": "assistant", "model": "claude-haiku-5-5", "content": [{"type": "tool_use", "id": f"toolu_{n}", **tool}]}, "type": "assistant"},
+                  {"parentUuid": "u", "isSidechain": False, "type": "user", "message": {"role": "user", "content": [{"tool_use_id": f"toolu_{n}", "type": "tool_result", "content": res, "is_error": False}]}, "toolUseResult": {"stdout": res, "stderr": ""}}]
+    return "".join(json.dumps(r, separators=(",", ":")) + "\n" for r in o)
+def fixed(text, msg="I ran the tools."):
+    f = pb.home / "record.jsonl"; f.write_text(text); said.write_text(""); stop(pb, msg, transcript_path=str(f)); return said.read_text().strip()
+LAST = '; echo "exit $?"'; BAD = [("cd /r && python3 tools/count.py" + LAST, "LAMP_STORE is not set\nexit 1")]; GOOD = [("cd /r && LAMP_STORE=east python3 tools/count.py" + LAST, "31\nexit 0")]
+ok("fix found: a failure alone says nothing yet", fixed(turn_rows(BAD)) == "", "")
+ok("fix found: it worked a turn later with a variable", fixed(turn_rows(BAD, GOOD)) == "3 count.py", said.read_text())
+rc, out, err = pb.hook("prompt", prompt="ok, what next"); ok("fix found: ... and the next prompt names it, without the other reminder", "after it had failed: count.py." in out and "a command failed before" not in out and "LAMP_STORE" not in out, out)
+rc, out, err = pb.hook("prompt", prompt="ok, what next"); ok("fix found: ... once", "after it had failed" not in out, out)
+ok("fix found: the turn after that says nothing more", fixed(turn_rows(BAD, GOOD, [("ls", "a")])) == "" and fixed(turn_rows(BAD, GOOD, GOOD)) == "", "")
+ok("fix found: in the same turn, two tools in one command each", fixed(turn_rows([('python3 a.py; echo "[a exit $?]"; ./b; echo "[b exit $?]"', "nope\n[a exit 1]\nno stock\n[b exit 2]"), ('python3 a.py --all; echo "[a exit $?]"; ./b --stock x; echo "[b exit $?]"', "fine\n[a exit 0]\nfine\n[b exit 0]")])) == "3 a.py, b", said.read_text())
+ok("fix found: another note's Saved: line does not hide it, its own does", fixed(turn_rows(BAD, GOOD), "Done.\nSaved: replies start with Gist") == "3 count.py" and fixed(turn_rows(BAD, GOOD), "Done.\nSaved: count.py needs LAMP_STORE") == "", "")
+for what, text in {"output that speaks of errors": turn_rows([("a" + LAST, "error: 3 skipped\nexit 0")], [("a -x" + LAST, "exit 1 is retried\nexit 0")]), "a search without a match": turn_rows([("grep x y" + LAST, "exit 1")], [("grep -r x y" + LAST, "y\nexit 0")]),
+                   "the same command again": turn_rows(BAD, [(BAD[0][0], "31\nexit 0")]), "code repaired in between": turn_rows(BAD, [("Edit", "ok"), GOOD[0]]), "a test with one flag more": turn_rows([("npm test" + LAST, "1 failed\nexit 1")], [("npm test --quiet" + LAST, "ok\nexit 0")]),
+                   "a flag typed wrong": turn_rows([("a --limt 5" + LAST, "unknown\nexit 2"), ("a --limit 5" + LAST, "ok\nexit 0")]), "another program": turn_rows([("git push" + LAST, "rejected\nexit 1")], [("git status -s" + LAST, "M a\nexit 0")]),
+                   "more such lines than the command asked for": turn_rows([("cat run.sh" + LAST, "exit 1\nexit 0")], GOOD), "the plugin's own script": turn_rows([('bash "/p/hooks/si.sh" note x' + LAST, "Not saved: x\nexit 1")], [('bash "/p/hooks/si.sh" note x --new' + LAST, "Saved\nexit 0")])}.items():
+    ok(f"fix found: nothing for {what}", fixed(text) == "", said.read_text())
+def twice(cmd): return turn_rows([(cmd + LAST, "no store\nexit 1")], [(cmd + " --all" + LAST, "fine\nexit 0")])
+# only the program's own name is written, never a word that can belong to a secret; where that is not certain, nothing
+for cmd, want in (("STORE_PHRASE='maple otter lantern' ./open.sh", ""), ('STORE_PHRASE="maple otter lantern" ./open.sh', ""), ("STORE_PHRASE='maple; otter lantern' ./open.sh", ""), ("STORE_PHRASE=maple\\ otter ./open.sh", ""), ("STORE_PHRASE=$(printf %s maple otter) ./open.sh", ""),
+                  ("npx --phrase mapleotter42 deploy", ""), ("uv run --phrase mapleotter42 deploy.py", ""), ("sudo -p mapleotter42 deploy", ""), ("cat <<'X'\nmaple; otter lantern\nX\n./open.sh", ""), ("# don't; otter lantern\n./open.sh", ""),
+                  ("unlock mapleotterlantern", "3 unlock"), ("./open.sh --phrase 'maple; otter lantern'", "3 open.sh"), ("STORE=east python3 -I tools/open.py", "3 open.py"), ("git push", "3 git")):
+    ok(f"fix found: {'only the program' if want else 'nothing'} is written for {cmd[:44]!r}", fixed(twice(cmd)) == want, said.read_text())
 # ---- round 24: facts a smaller model did not save on the ordinary line
 for words in ["severity levels, so you know: SEV1 is a customer-facing outage longer than 15 minutes, SEV3 is internal only",
               "every action item in a postmortem names the owning team and a ticket. fix the one you wrote on monday",
