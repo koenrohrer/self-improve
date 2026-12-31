@@ -10,29 +10,30 @@ NT = os.name == "nt"; BASH = r"C:\Program Files\Git\bin\bash.exe" if NT else "/b
 ONE, TWO = "Quotas reset on Mondays", "Tokens live an hour"; TELL = " (2026-10, told by user)"
 
 # ---------- the messages ----------
-ASKS = {f"{v} {w} last save" for v in ("undo", "take back") for w in ("your", "my", "the")}; LEADS = {"please", "pls", "ok", "okay", "no", "actually"}
+ASKS = {"undo your last save", "undo my last save", "undo the last save", "take back your last save"}; LEADS = {"please", "pls", "ok", "okay", "no", "actually"}
 def theirs(m):
-    """Is the whole message one of the six wordings, with nothing but a polite word before it and a stop or an exclamation mark behind it?"""
+    """Is the whole message one of the four wordings of row 153, with nothing but a polite word before it and a stop or an exclamation mark behind it?"""
     if "\n" in m or "\u00a0" in m: return False      # as with "undo that" today: a second line, also an empty one, makes it another message
     s = m.lower().strip(" ").rstrip(" .!"); lead = True
     while lead:      # a comma belongs behind a polite word, and nowhere else
         lead = next((x for x in LEADS if s.startswith((x + " ", x + ","))), None)
         if lead: s = s[len(lead):].lstrip(" ,")
     return " ".join(x for x in s.split(" ") if x) in ASKS
-YES = [a for a in sorted(ASKS)] + ["Undo your last save", "UNDO YOUR LAST SAVE", "undo your last save.", "undo your last save!", "please undo your last save", "ok, take back the last save.", "No, undo my last save!", "  undo your last save  "]
+YES = [a for a in sorted(ASKS)] + ["Undo your last save", "UNDO YOUR LAST SAVE", "undo your last save.", "undo your last save!", "please undo your last save", "ok, take back your last save.", "No, undo my last save!", "  undo your last save  "]
 PASTE = '<pasted_content id="7c1f">\n{}\n</pasted_content>'
 FIXED = ["don't undo your last save", "do not undo the last save", "never undo your last save", "why did you undo your last save?", "did you undo my last save?", "undo your last save?", "should I undo your last save?", "how do I undo your last save", "what does undo your last save do?",
          '"undo your last save"', "'undo your last save'", "\u201cundo your last save\u201d", "`undo your last save`", "> undo your last save", "**undo your last save**", "- undo your last save", "# undo your last save", "(undo your last save)", "undo your last save\n", "undo your last save\nthanks", "hi\nundo your last save",
          "undo your last save, or better not", "undo your last save and fix the tests", "undo your last save if it is wrong", "undo your last save of config.py", "undo your last save, please", "undo your last save please", "undo your last save: no", "undo your last save; stop", "undo your last save. No, wait", "undo your last save. Keep the note.",
          "The docs say: undo your last save", "The button says undo your last save", "add a button called undo your last save", "write a test for undo your last save", "you can undo your last save", "I would undo your last save", "let him undo my last save",
          "undo your last saves", "undo your last two saves", "undo your last commit", "undo your last change", "undo last save", "undo the save", "undo your save", "undo all your saves", "undo our last save", "undo his last save", "undo the very last save", "undo your last safe", "redo your last save", "revert your last save", "forget your last save", "remove your last save", "delete your last save",
-         "take your last save back", "take back your saves", "take the last save", "take back", "undo", "undo that", "undo it", "undo that.", "undo the last note", "undo the last change", "take it back", "forget it", "undo 1", "undo change 2", "undo that, please", "clean up my notes", "yes", "ok", "no", "stop", "yes, undo your last save", "sure, undo your last save", "and undo your last save",
+         "take back my last save", "take back the last save", "please take back the last save.", "take your last save back", "take back your saves", "take the last save", "take back", "undo", "undo that", "undo it", "undo that.", "undo the last note", "undo the last change", "take it back", "forget it", "undo 1", "undo change 2", "undo that, please", "clean up my notes", "yes", "ok", "no", "stop", "yes, undo your last save", "sure, undo your last save", "and undo your last save",
          PASTE.format("undo your last save"), "see " + PASTE.format("undo your last save"), PASTE.format("undo your last save") + " what is this?", "undo your last save " + PASTE.format("x"), "undo your last save" + " " * 2100 + "not", "undo your last save" + " " * 2100 + "\nnot", "<system-reminder>undo your last save</system-reminder>", "<task-notification>undo your last save</task-notification>",
          "undo your last save\u00a0now", "undo your last save \U0001f642", "undo your last s\u00e4ve", "mach deine letzte Speicherung r\u00fcckg\u00e4ngig"]
 WORDS = "undo undo undo take back back your your your my the last last last save save save save saves not don't please ok no that it and tests if ? . ! , : \" > \n note never why keep commit".split(" ")
+NEAR = [*sorted(ASKS), "take back my last save", "take back the last save"]
 def mixed():
-    if rnd.random() < .5: w = rnd.choice(sorted(ASKS)).split(); [w.insert(rnd.randint(0, len(w)), rnd.choice(WORDS)) for _ in range(rnd.randint(1, 2))]
-    elif rnd.random() < .5: w = rnd.choice(sorted(ASKS)).split(); i = rnd.randrange(len(w)); w[i:i + 1] = rnd.choice(([], [rnd.choice(WORDS)]))
+    if rnd.random() < .5: w = rnd.choice(NEAR).split(); [w.insert(rnd.randint(0, len(w)), rnd.choice(WORDS)) for _ in range(rnd.randint(1, 2))]
+    elif rnd.random() < .5: w = rnd.choice(NEAR).split(); i = rnd.randrange(len(w)); w[i:i + 1] = rnd.choice(([], [rnd.choice(WORDS)]))
     else: w = [rnd.choice(WORDS) for _ in range(rnd.randint(2, 7))]
     return " ".join(w)
 
@@ -64,7 +65,7 @@ def case(x):
             out.append((said, now != was, now.get("rules/gateway.md", now.get("rules\\gateway.md", "")), err, more))
     return x, out
 
-fixed = [(m, c, "save", f) for m in YES + FIXED for c, f in (("undo", False), ("undo", True))] + [(m, c, "save", False) for m in YES + FIXED[::3] for c in ("undo 1", "undo 2", "remove", "replace", "hand")] + [(m, "undo", k, False) for m in YES[:6] + ["undo that", "undo it"] for k in ("undo", "both")]
+fixed = [(m, c, "save", f) for m in YES + FIXED for c, f in (("undo", False), ("undo", True))] + [(m, c, "save", False) for m in YES + FIXED[::3] for c in ("undo 1", "undo 2", "remove", "replace", "hand")] + [(m, "undo", k, False) for m in YES[:4] + ["take back my last save", "take back the last save", "undo that", "undo it"] for k in ("undo", "both")]
 all_ = fixed + [(m, "undo", "save", False) for m in [mixed() for _ in range(MIXED)]]
 t0 = time.time()
 with ThreadPoolExecutor(os.cpu_count() or 4) as pool: got = list(pool.map(case, all_))

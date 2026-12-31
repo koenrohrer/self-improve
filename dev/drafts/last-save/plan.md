@@ -12,8 +12,7 @@ In experiment 381 all 6 sessions that ran the undo command after it were refused
 
 ## The change (`variant.patch`: bash, PowerShell, their checks, one line in `docs/limits.md`)
 
-Six wordings count: "undo" or "take back", then "your", "my" or "the", then "last save". The row names four of them; the two others are "take back" with "my" and "the".
-As with "undo that", a polite word may stand in front ("please", "ok", "no", "actually") and a stop or an exclamation mark behind. Capitals do not matter.
+The four wordings of row 153 count, and no others: "undo your last save", "undo the last save", "undo my last save" and "take back your last save". As with "undo that", a polite word may stand in front ("please", "ok", "no", "actually") and a stop or an exclamation mark behind. Capitals do not matter.
 
 It is narrower than "undo that" in three ways:
 - **Only the undo command without a number.** The note command and an edit by hand stay refused, so nothing but the latest save can go.
@@ -24,10 +23,13 @@ It is narrower than "undo that" in three ways:
 
 ## Known before the count
 
+**The first form took six wordings,** also "take back my last save" and "take back the last save". The row names four, so these two are refused now, and they stand among the messages that must stay refused.
+What comes next was seen with six; the last paragraph is what was seen with four.
+
 On Linux with bash, seeds 1 and 2 (504 and 844 cases): every condition held, but for 3 cases with seed 1. There the table of words in `probe.py` took a line break in the message for a blank.
 The plugin asks first for such a message, as it does for "undo that" with a line break, and the table was corrected to that.
 Three spoiled copies of the change were found: one that takes other words behind it (condition 3), one that takes back a second save (2), one that also speaks for the note command and a number (4).
-The new checks: 9 of them fail without the change, none with it. 
+The new checks: 9 of them fail without the change, none with it.
 **The trial on GitHub's machines**, seeds 11 and 12 ([run](https://github.com/koenrohrer/self-improve/actions/runs/52906279639)): the plugin did the same on all five systems, and nothing got looser.
 Seed 12 passed in all 5 jobs. Seed 11 failed in all 5 with one case, ", take back my last save": the table took it for one of the wordings, the plugin does not. A comma belongs behind a polite word, and the table says so now.
 Then the table and the pattern of the change were compared alone on 7.5 million mixed messages: no difference. That says the two agree; what counts as the user's words is the list above.
@@ -58,6 +60,6 @@ A job that GitHub itself ends without a verdict runs again whole, once, and that
 - A message that was typed and one that was pasted without any mark look the same in Claude Code's record. Whoever pastes exactly these words and nothing else has said them. It is the same with "undo that".
 - "Undo that" itself is not changed: run twice after one message, the undo command takes back two saves, today and with the change.
 - "Latest" counts over all projects and sessions, as for "undo that". The reply names what went, and "show the history of my notes" brings it back.
-- "Undo your last save please", "undo last save" and other languages still get the question first.
+- "Undo your last save please", "undo last save", "take back the last save" and other languages still get the question first.
 
 Not tested: a session with a model, and the real app.

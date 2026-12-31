@@ -108,7 +108,7 @@ function Own-Request([string]$l, [string]$file, [bool]$undo = $false, [string]$i
     if ($last -ccontains $l) { return $true }
     $script:WHY = 'For "undo that" run the undo command. If they mean this line, they have to say so.'; return $false
   }
-  if (Has $script:TkLast "\A$O_S*((please|pls|ok|okay|no|actually)(,|$O_S)+)*(undo|take$O_S+back)$O_S+(your|my|the)$O_S+last$O_S+save[ \t\n\r\f\v.!]*\z") {      # the whole message. Only the undo command, for the latest change, and only while that is a save: the same message never takes back a second one
+  if (Has $script:TkLast "\A$O_S*((please|pls|ok|okay|no|actually)(,|$O_S)+)*(undo$O_S+(your|my|the)|take$O_S+back$O_S+your)$O_S+last$O_S+save[ \t\n\r\f\v.!]*\z") {      # the whole message. Only the undo command, for the latest change, and only while that is a save: the same message never takes back a second one
     if (-not $undo -or $id) { $script:WHY = 'For "undo your last save" run the undo command, without a number.'; return $false }
     return ($script:E.Count -gt 0 -and -not $script:E[-1].undoes)
   }

@@ -111,7 +111,7 @@ own_request() {  # own_request LINE FILE [undo [ID]]: does the user's latest mes
   if [[ $m =~ (^|[^a-z])$no[,[:space:]]([^.\;!?]*[[:space:]])?$verb || $m =~ $ask ]]; then :      # "don't ever delete ...", "why did you delete ...?"
   elif [[ $m == *'?'* && ! $m =~ (can|could|would|will)[[:space:]]+(you|we)[[:space:]]+((please|also|just)[[:space:]]+)*$verb[[:space:]] && ! $m =~ ^[[:space:]]*((please|ok|okay)[,[:space:]]+)*$verb[[:space:]] ]]; then :
   elif [[ $m =~ ^[[:space:]]*((please|pls|ok|okay|no|actually)[,[:space:]]+)*(undo|revert|forget|take)([[:space:]]+(that|it|this|the[[:space:]]last[[:space:]](one|change|thing|note)))?([[:space:]]+back)?[[:space:].!]*$ ]]; then bare=0
-  elif [[ $TK_LAST =~ ^[[:space:]]*((please|pls|ok|okay|no|actually)[,[:space:]]+)*(undo|take[[:space:]]+back)[[:space:]]+(your|my|the)[[:space:]]+last[[:space:]]+save[[:space:].!]*$ ]]; then bare=2      # the whole message, and nothing else in it
+  elif [[ $TK_LAST =~ ^[[:space:]]*((please|pls|ok|okay|no|actually)[,[:space:]]+)*(undo[[:space:]]+(your|my|the)|take[[:space:]]+back[[:space:]]+your)[[:space:]]+last[[:space:]]+save[[:space:].!]*$ ]]; then bare=2      # the whole message, and nothing else in it
   elif [ -n "${4:-}" ] && [[ $m =~ (^|[^a-z])(undo|revert)[[:space:]]+([a-z]+[[:space:]]+){0,3}"$4"([^0-9]|$) ]]; then r=0
   elif [[ $m =~ ^[[:space:]]*(Remove[[:space:]]this[[:space:]]note[[:space:]]from|Change[[:space:]]this[[:space:]]note[[:space:]]in)[[:space:]] \
      || $m =~ (^|[^a-z])(remove|delete|drop|correct|update|change|replace|reword|fix)[[:space:]]+(the|that|this|my|your)[[:space:]]+([^[:space:]]+[[:space:]]+){0,3}note([^a-z]|$) \
