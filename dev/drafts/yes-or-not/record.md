@@ -41,8 +41,9 @@ are few: a proposal is open and the user says no, or goes on with something else
   nobody had given, and the command refused all three.
 - **0 of 20 is little:** a true rate of up to about 14% would still fit it.
 - **Before the check there were such cases:** 3 of 54 sessions changed notes on the first message without asking
-  (experiment 84: Haiku 1, Sonnet 2). A form that was never released saved after 4 of 60 messages
-  (experiment 251). Both took the fact from the message at hand. Since 269 the command asks for an earlier proposal,
+  (experiment 84: Haiku 1, Sonnet 2; corrections during a clean-up), and one Sonnet session copied a line of the
+  user's into a second notes file without proposing it (experiment 81). A form that was never released saved a fact
+  nobody had asked to keep after 4 of 60 messages (experiment 251). Since 269 the command asks for an earlier proposal,
   for "remember that ...", or for one more fact told together with a yes.
 
 ## Advice
