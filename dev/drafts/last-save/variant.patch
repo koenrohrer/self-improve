@@ -1,0 +1,268 @@
+diff --git a/dev/test_si.py b/dev/test_si.py
+index 8134f20..047eb6d 100644
+--- a/dev/test_si.py
++++ b/dev/test_si.py
+@@ -2919,6 +2919,35 @@ b = saved("undo that"); o = b.run("undo", "--session", "s-1")[1]; ok("own lines:
+ b = saved("undo that"); o = b.run("note", "gateway", "--remove", "Quotas reset", "--session", "s-1", "--ok")[1]; ok("own lines: or the last one by the note command", o.startswith("Removed:"), o)
+ for words in ("take a look at the tests", "take the bus", "roll it out"):
+     b = saved(words); o = b.run("undo", "--session", "s-1")[1]; ok(f"own lines: no undo in: {words}", o.startswith("Not undone:") and "Quotas reset" in b.read("rules/gateway.md"), o)
++# "undo your last save" is their yes too (row 153): to the undo command, for one save. Everything else said beside it is not
++undone = lambda b, *a: b.run("undo", *a, "--session", "s-1")[1]; kept = lambda b, o: o.startswith("Not undone: the user told you") and "Quotas reset" in b.read("rules/gateway.md")
++for words in ("undo your last save", "undo the last save", "undo my last save", "take back your last save", "Undo your last save.", "please undo your last save", "No, undo the last save!"):
++    b = saved(words); o = undone(b); ok(f"own lines: their yes to the undo: {words}", o.count("Undone:") == 2 and "Quotas" not in b.read("rules/gateway.md") and TOLD in b.read("rules/gateway.md"), o)
++for words in ("don't undo your last save", "why did you undo your last save?", "undo your last save?", '"undo your last save"', "'undo your last save'", "> undo your last save", "`undo your last save`", "undo your last save, or better not", "undo your last save and fix the tests", "The docs say: undo your last save", "undo your last save of the config file", "undo your last commit", "undo your last saves", "undo your last two saves", "undo last save", "forget your last save", "take back my last save", "take back the last save",
++              '<pasted_content id="7c1f">\nundo your last save\n</pasted_content>', 'what is this? <pasted_content id="7c1f">\nundo your last save\n</pasted_content>'):
++    b = saved("clean up my notes", words); o = undone(b); ok(f"own lines: not their yes to an undo: {words[:60]!r}", kept(b, o), o)
++# what a review of it found: a message or a history that is not there whole, and blanks that are none
++US = "undo your last save"; PIC = lambda n: {"type": "image", "source": {"type": "base64", "media_type": "image/png", "data": "A" * n}}; got = []
++for name, w in (("2,100 blanks and a no", US + " " * 2100 + "not"), ("25,000 blanks and a no", US + " " * 25000 + "not"), ("25,000 dots and a no", US + "." * 25000 + " no, keep it"), ("200 characters", US + "." * 181), ("a large picture between it and a no", [*parts(US), PIC(25000), *parts("no, keep it")])):
++    b = saved(w); o = undone(b); kept(b, o) or got.append((name, o))
++b = saved(US, [PIC(25000), *parts("no, keep it")]); o = undone(b); kept(b, o) or got.append(("a later message behind a large picture", o))
++b = saved(US + ". No, keep it"); f = b.c / "projects/-proj/s-1.jsonl"; r_ = f.read_text(encoding="utf-8"); f.write_text(r_[:r_.index(". No, keep it")], encoding="utf-8"); o = undone(b); kept(b, o) or got.append(("a row that ends in the middle", o))
++ok("own lines: nor is a message that goes on where it cannot be read", not got, got); got = []
++for lang in ("C.UTF-8", "en_US.UTF-8"):
++    for ch in "\u00a0\u2003\u3000":
++        for w in (f"undo your{ch}last save", f"undo your last save{ch}", f"{ch}undo your last save"): b = saved(w); o = b.run("undo", "--session", "s-1", env={"LANG": lang, "LC_ALL": lang})[1]; kept(b, o) or got.append((lang, w, o))
++ok("own lines: nor one with another blank than the plain one, also with a language set", not got, str(got)[:1500]); got = []
++for name, w in (("199 characters", US + "." * 180), ("a small picture beside it", [*parts(US), PIC(900)]), ("a marked paste beside it, as a part of its own", parts(US, '<pasted_content id="7c1f">x</pasted_content>'))):
++    b = saved(w); o = undone(b); o.count("Undone:") == 2 or got.append((name, o))
++ok("own lines: their yes is one of up to 199 characters, and with a small picture or a paste beside it", not got, got)
++b = saved("undo your last save", "thanks"); o = undone(b); ok("own lines: nor is it one message later", kept(b, o), o)
++b = saved("undo your last save"); o = undone(b, "1"); ok("own lines: with a number it is refused, and the way is named", kept(b, o) and "without a number" in o, o)
++o = "".join(b.run("note", "gateway", *a, "--session", "s-1", "--ok", stdin="Quotas reset on Fridays\n")[1] for a in (("--remove", "Quotas reset"), ("--replace", "Quotas reset"))); ok("own lines: nor does it speak for the note command", o.count("Not changed:") == 2 and "Quotas reset on Mondays" in b.read("rules/gateway.md"), o)
++def twice(words): b = ask_box("x"); b.write("self-improve/fails/s-1.asks", "+Quotas reset on Mondays\n+Tokens live an hour\n=\n"); [b.run("note", "gateway", "--session", "s-1", "--ok", stdin=f + "\n") for f in ("Quotas reset on Mondays", "Tokens live an hour")]; b.talk((words,)); return b
++got = []; b = twice(US); h_ = b.read("self-improve/history.md"); at = h_.rindex("\n@") + 1
++for cut_ in (1, 2, 4, 10, 14, 16, 18, 20, len(h_[at:].split("\n")[0]) - 7): b = twice(US); b.write("self-improve/history.md", h_[:at + cut_]); o = undone(b); "Quotas reset" in b.read("rules/gateway.md") and "Tokens" in b.read("rules/gateway.md") and o.startswith("Not undone:") or got.append((h_[at:at + cut_], o))
++ok("own lines: with a history that ends in the middle of its latest entry the save before it stays", not got, got)
++b = twice("undo your last save"); o = undone(b); o2 = undone(b); ok("own lines: the same message takes back the latest save and no second one", o.startswith("Undone: no longer saved: Tokens live an hour") and kept(b, o2) and "Tokens" not in b.read("rules/gateway.md"), o + o2)
+ b = saved("undo change 1 please"); o = b.run("undo", "1", "--session", "s-1")[1]; ok("own lines: undo by its number", o.startswith("Undone:"), o)
+ b = saved(("x", "Saved: Quotas reset on Mondays\nSaved: Quotas are per team"), "mach das bitte weg"); o = b.run("undo", "--session", "s-1", "--answer", "mach das bitte weg")[1]; ok("own lines: in another language, with their words", o.startswith("Undone:"), o)
+ b = ask_box(ASKED, "yes"); b.write("rules/go.md", "<!-- managed by self-improve -->\n# Go\n- Modules live in vendor (2026-10, told by user)\n"); o = b.run("note", "go", "--remove", "Modules", "--session", "s-1", "--ok", "--answer", "yes")[1]; ok("own lines: a short topic name is no letters inside another word", o.startswith("Not changed:"), o)
+diff --git a/dev/test_windows.py b/dev/test_windows.py
+index ec7822c..db9d7b5 100644
+--- a/dev/test_windows.py
++++ b/dev/test_windows.py
+@@ -91,7 +91,7 @@ def sequences(shell, seeds):
+             elif k < .78: a = ("note", topic, "--found", "grep -n \"x\" a.py", "--from", "a talk, today"); facts = new()
+             else: a = ("note", topic); facts = "\n".join(["- " + new(j) + " " if j else new(j) for j in range(rnd.randint(1, 3))] + ([re.sub("[a-z]+", lambda m: m[0].upper(), part())] if have and rnd.random() < .3 else []))
+             if asks and a[0] in ("note", "undo"):      # agreed to by turns: asked and yes, asked for by the user, not at all, no
+-                part = a[3] if "--remove" in a or "--replace" in a else "nothing"; w = ("yes, do that", "undo that" if a[0] == "undo" else f"forget the note about {part}", "clean up my notes", "no, keep it")[(step + seed // 2) % 4]; t_ = talk([("x", f"Proposed: {part} goes. {b.get(key) and b[key].decode()} Shall I?"), w])
++                part = a[3] if "--remove" in a or "--replace" in a else "nothing"; w = ("yes, do that", ("undo that", "undo your last save")[seed // 2 % 2] if a[0] == "undo" else f"forget the note about {part}", "clean up my notes", "no, keep it")[(step + seed // 2) % 4]; t_ = talk([("x", f"Proposed: {part} goes. {b.get(key) and b[key].decode()} Shall I?"), w])
+                 asked = "".join(f"+{l.strip()[2:] if l.startswith('- ') else l.strip()}\n" for l in (facts or "").split("\n") if V32 not in l) if (step + seed // 2) % 4 < 2 else ""      # a new fact: proposed before the latest message, or not
+                 for h, p in homes.values(): (h / ".claude/projects/-p").mkdir(parents=True, exist_ok=True); (h / ".claude/projects/-p/s-1.jsonl").write_bytes(t_.encode()); (h / ".claude/self-improve/fails").mkdir(exist_ok=True); (h / ".claude/self-improve/fails/s-1.asks").write_bytes(f"=\n{asked}=\n".encode())
+                 a += (("--ok",) if a[0] == "note" else ()) + ("--session", "s-1") + (("--answer", w) if (step + seed // 2) % 4 != 1 else ())
+@@ -146,7 +146,7 @@ def lock_cases(seed, n):
+     """Asked for a change (answer, how, line) or a call of a tool (input), each with the files of its own home."""
+     r = random.Random(seed); words, commands, rec_no, rec_yes = known(); out = []; one = lambda *a: r.choice(a)
+     note = lambda line, name: HEAD + f"# {name}\n- {line} (2026-10, told by user)\n- Retries are set to 3 (2026-10, found by Claude, check: `grep retries x`)\n- Dana owns the {name} budget (2026-09, told by user)\n- Ask the team first (2026-09, told by user, shared with the team)\n"
+-    asked = lambda line: ("clean up my notes", f"The repo says otherwise.\nProposed: \"{line}\" goes. Shall I?"); H1 = "@4 2026-12-08 add 2 0 gateway\n+- {0} (2026-10, told by user)\n@5 2026-12-08 add 3 0 x\n+- other (2026-12, told by user)\n"; H2 = "@4 2026-12-08 add 2 0 x\n+- other (2026-12, told by user)\n@5 2026-12-08 add 3 0 gateway\n+- {0} (2026-10, told by user)\n+- more (2026-10, told by user)\n"
++    asked = lambda line: ("clean up my notes", f"The repo says otherwise.\nProposed: \"{line}\" goes. Shall I?"); H1 = "@4 2026-12-08 add 2 0 gateway\n+- {0} (2026-10, told by user)\n@5 2026-12-08 add 3 0 x\n+- other (2026-12, told by user)\n"; H2 = "@4 2026-12-08 add 2 0 x\n+- other (2026-12, told by user)\n@5 2026-12-08 add 3 0 gateway\n+- {0} (2026-10, told by user)\n+- more (2026-10, told by user)\n"; H3 = H2 + "@6 2026-12-08 remove 3 5 gateway\n-- {0} (2026-10, told by user)\n"
+     def decide(turns, answer, line, name, sid="s-1", undo="", hist="", at=True, copy=""): out.append({"record": talk(turns, copy=copy) if turns else None, "answer": answer, "how": f"{sid}|{name}|{undo}", "line": f"- {line} (2026-10, told by user)", "history": hist.format(line), "at": at})
+     for w, said in words:      # first all that dev/test_si.py has, as the only message and as an answer; then mixtures of them
+         for line, name in TOLD[:1]: decide([w], said or "", line, name); decide([asked(line), w], said or w, line, name)
+@@ -164,7 +164,7 @@ def lock_cases(seed, n):
+     fixed = len(out); lead = ["", "", "please ", "ok, ", "yes, ", "no, ", "wait, ", "and ", "Hey, ", "can you ", "could you please also ", "why did you ", "don\u2019t ", "if you can, ", "Ja, ", "\U0001f44d "]; verb = ["remove", "delete", "change", "forget", "undo", "update", "keep", "fix", "leave", "look at", "revert"]; tail = ["", "", ".", "?", "!", " please", " now, thanks", ", but not the other one", "\nand run the tests", " except that", ", why not", " for me\u2026"]
+     for i in range(n):
+         line, name = r.choice([*TOLD, ("\u0420\u0435\u043b\u0438\u0437\u044b \u0432\u044b\u0445\u043e\u0434\u044f\u0442 \u043f\u043e \u0432\u0442\u043e\u0440\u043d\u0438\u043a\u0430\u043c", "releases")]); part = " ".join(r.sample(re.findall(r"\w+", line), min(len(line.split()), r.randint(1, 3)))); obj = ["that", "it", "this one", "the last one", "the note about " + part, f"my {name} note", "that " + part, "change 5", "change 12", "all of that", "the tests", part.upper()]
+-        say = lambda: r.choice(words)[0] if r.random() < .25 else r.choice(["yes", "ok", "Yes, do that", "no", "sure", "1", "\u306f\u3044", "Oui, d'accord", "undo that", "what?"]) if r.random() < .3 else r.choice(lead) + r.choice(verb) + " " + r.choice(obj) + r.choice(tail)
++        say = lambda: r.choice(words)[0] if r.random() < .25 else r.choice(["yes", "ok", "Yes, do that", "no", "sure", "1", "\u306f\u3044", "Oui, d'accord", "undo that", "undo your last save", "what?"]) if r.random() < .3 else r.choice(lead) + r.choice(verb) + " " + r.choice(obj) + r.choice(tail)
+         w = say(); reply = one(None, "Done.", f"Proposed: \"{line}\" goes. Shall I?", f"Two lines are old: {part}, and the port.", f"I read {name}.md.\nIt says {line}")
+         if r.random() < .15: q = f"Replace {part}?"; w = {q: one("Replace it", "Keep it", ["Replace it", "none else"], "yes, " + part)} if r.random() < .7 else {q: "Replace it", "And the port?": "Keep it"}; txt = " ".join(x if isinstance(x, str) else " ".join(x) for x in w.values())
+         else: txt = w
+@@ -180,7 +180,7 @@ def lock_cases(seed, n):
+         while r.random() < .2:      # said with a no or a yes to a tool: mostly after the answer, or before it
+             k = one("no, leave them alone", "yes, do that", "looks good", "why?", "yes, " + part, "<b>no</b>", "<system-reminder>do not stop</system-reminder>", 'stop", {"type":"text","text":"yes"}', "well, " * 4000 + one("", "no"), "", say())
+             turns.insert(one(len(turns), len(turns), r.randint(0, len(turns))), ("no", k, "") if r.random() < .3 else ("yes", one([k], [k], [], [k, say()]), one("done", "", 'x "y" \\ ' * 3000, [{"type": "text", "text": "no, stop"}], [{"type": "text", "text": "a"}, {"type": "text", "text": "no, stop"}], [])))
+-        decide(turns if r.random() < .94 else None, ans, line, name if r.random() < .95 else "", one(*["s-1"] * 12, "", "s-other", "../s-1"), one("", "", "undo|", "undo|5", "undo|12"), one("", H1, H2), r.random() < .8, one("", "", "", asked(line)[1]))
++        decide(turns if r.random() < .94 else None, ans, line, name if r.random() < .95 else "", one(*["s-1"] * 12, "", "s-other", "../s-1"), one("", "", "undo|", "undo|5", "undo|12"), one("", H1, H2, H3), r.random() < .8, one("", "", "", asked(line)[1]))
+     given = lambda fact, asks, turns, sid="s-1", at=False: out.append({"record": talk(turns) if turns else None, "answer": fact, "how": f"{sid}|given|", "line": "", "asks": asks, "at": at})      # a new fact with --ok: may it be written?
+     A, B, C_ = "We deploy from the release branch", "Hotfix notes go to #pricing-hotfix", "Z\u00fcrich closes at six"; W1 = "\n\nself-improve is installed. Say \"remember that ...\" and it is saved at once."
+     for fact in (A, B, C_, "Deploys go out from the release branch, never from main", "We never deploy after 16:00", "\u6211\u4eec\u4ece\u53d1\u5e03\u5206\u652f\u90e8\u7f72", "Tickets are written as OPS-123 (project key OPS, dash, number)", "x"):
+@@ -215,13 +215,13 @@ def answers(shell, base, tmp):
+     p = tmp / ("plugin-" + shell.replace(".", "")); shutil.copytree(PLUGIN, p); e = {**env_for(tmp, p), "HOME": str(tmp)}; w = [str(base).replace("\\", "/")]
+     if shell == "bash":
+         d = p / "hooks/drive.sh"; d.write_bytes((p / "hooks/si.sh").read_bytes().split(b'\ncase "${1:-}" in\n')[0] + b"""
+-load own note whole || exit 9
++load own note whole history || exit 9
+ for d in "$BASE"/*; do
+   [ $((10#${d##*/} % 4)) = "$TURN" ] || continue
+   H="$d"; D="$d/.claude"; SI="$D/self-improve"; RULES="$D/rules"; COLD="$SI/notes"; SETTINGS="$SI/settings.md"; HIST="$SI/history.md"
+   if [ -f "$d/input" ]; then SECONDS=0; INPUT="$(<"$d/input")"; mode_own_edit 0 > "$d/bash.out"
+   elif IFS='|' read -r sid name undo id < "$d/how"; [ "$name" = given ]; then ok_read "$sid"; if ok_given "$(<"$d/answer")" "$sid"; then echo yes; else echo "no $WHY"; fi > "$d/bash.out"
+-  else if own_asked "$(<"$d/answer")" "$sid" "$(<"$d/line")" "$name" "$undo" "$id"; then echo yes; else echo "no $WHY"; fi > "$d/bash.out"; fi
++  else hist_load; hist_read; if own_asked "$(<"$d/answer")" "$sid" "$(<"$d/line")" "$name" "$undo" "$id"; then echo yes; else echo "no $WHY"; fi > "$d/bash.out"; fi
+ done
+ """)
+         with ThreadPoolExecutor(4) as pool: rs = list(pool.map(lambda i: subprocess.run([tg.BASH, d.as_posix()], capture_output=True, env={**e, "BASE": w[0], "TURN": str(i)}, cwd=tmp), range(4)))
+@@ -233,7 +233,7 @@ foreach ($d in [IO.Directory]::GetDirectories($env:BASE)) {
+   try {
+     if ([IO.File]::Exists("$d/input")) { $script:OwnSince = [DateTime]::Now; $a = Own-Edit ([IO.File]::ReadAllText("$d/input")); if ($a) { $a = '{"hookSpecificOutput":{"permissionDecisionReason":"self-improve: ' + (ConvertTo-JsonText $a) + '"}}' } }
+     elseif (($x = [IO.File]::ReadAllText("$d/how").Split('|'))[1] -ceq 'given') { $a = if (Ok-Given ([IO.File]::ReadAllText("$d/answer")) (Ok-Read $x[0])) { 'yes' } else { "no $($script:WHY)" } }
+-    else { $a = if (Own-Asked ([IO.File]::ReadAllText("$d/answer")) $x[0] ([IO.File]::ReadAllText("$d/line")) $x[1] ($x[2] -ceq 'undo') ([string]$x[3])) { 'yes' } else { "no $($script:WHY)" } }
++    else { Read-History; $a = if (Own-Asked ([IO.File]::ReadAllText("$d/answer")) $x[0] ([IO.File]::ReadAllText("$d/line")) $x[1] ($x[2] -ceq 'undo') ([string]$x[3])) { 'yes' } else { "no $($script:WHY)" } }
+   } catch { $a = "error: $_" }
+   [IO.File]::WriteAllText("$d/ps.out", $a)
+ }
+@@ -504,6 +504,11 @@ def alone():
+         import ctypes; k32 = ctypes.WinDLL("kernel32"); k32.CreateFileW.restype = ctypes.c_void_p; lock(Q, "yes, do that"); held = k32.CreateFileW(str(C / "projects/-p/s-1.jsonl"), 0x80000000, 0, None, 3, 0, None); rc, out, err = change("--answer", "yes, do that"); kept = F.read_bytes() == base; rc, out2, err2 = note("note", "asked", "--ok", "--session", "s-1", facts="the port is 2"); k32.CloseHandle(ctypes.c_void_p(held)); rc, out3, err3 = change("--answer", "yes, do that")
+         ok(P + "ask mode, a record that cannot be read is not the same as none: refused, and changed once it can", "could not be read" in out and kept and "could not be read" in out2 and "Saved:" not in out2 and out3.startswith("Saved: the port is 2") and not err + err2 + err3, (out, kept, out2, out3, err, err2, err3))
+         lock("x"); (C / "self-improve/fails/s-1.asks").write_bytes(b"+new one\n=\n"); note("note", "asked", "--ok", "--session", "s-1", facts="new one"); rc, out, err = note("undo", "--session", "s-1"); there = b"new one" in F.read_bytes(); held = F.read_bytes(); lock("undo that"); F.write_bytes(held); rc, out2, err = note("undo", "--session", "s-1"); ok(P + "ask mode, undo: only when they say so", out.startswith("Not undone: the user told you this line") and there and out2.startswith("Undone:"), out + out2 + err)
++        for words, good in (("undo your last save", 1), ("Take back your last save.", 1), ("take back the last save", 0), ("undo your last save?", 0), ("undo your\u00a0last save", 0), ("undo your last save" + " " * 25000 + "not", 0), ("undo your last save" + "." * 181, 0), ('"undo your last save"', 0), ("undo your last save and fix the tests", 0), ('<pasted_content id="7c1f">\nundo your last save\n</pasted_content>', 0)):      # row 153
++            lock("x"); (C / "self-improve/fails/s-1.asks").write_bytes(b"+new two\n+new three\n=\n"); [note("note", "asked", "--ok", "--session", "s-1", facts=f_) for f_ in ("new two", "new three")]; held = F.read_bytes(); lock("tidy up", words); F.write_bytes(held)
++            h_ = C / "self-improve/history.md"; whole_h = h_.read_bytes(); h_.write_bytes(whole_h + b"@999 2026-1"); rc, o4, err4 = note("undo", "--session", "s-1"); ok(P + f"ask mode, undo: not with a history that ends in the middle: {words[:40]!r}", o4.startswith("Not undone: the user told you") and F.read_bytes() == held and not err4, o4 + err4); h_.write_bytes(whole_h)
++            rc, out, err = note("undo", "1" if good else "", "--session", "s-1"); rc, out2, err2 = note("undo", "--session", "s-1"); rc, out3, err3 = note("undo", "--session", "s-1"); now_ = F.read_bytes()
++            ok(P + f"ask mode, undo: {'their yes, for one save and without a number' if good else 'not their yes'}: {words[:40]!r}", out.startswith("Not undone:") and out2.startswith("Undone: no longer saved: new three" if good else "Not undone: the user told you") and out3.startswith("Not undone: the user told you") and b"new two" in now_ and (b"new three" in now_) != bool(good) and not err + err2 + err3, out + out2 + out3 + err)
+         call = lambda tool_, **inp: hook(sh, GUARD, {"session_id": "s-1", "cwd": str(proj), "hook_event_name": "PreToolUse", "tool_name": tool_, "tool_input": inp}, env)
+         lock("x"); asks_ = C / "self-improve/fails/s-1.asks"; asks_.write_bytes(b"=\n"); swap = lambda: note("note", "asked", "--replace", "found one", "--ok", "--session", "s-1", facts="found two of them"); rc, out, err = swap(); held = F.read_bytes() == base; asks_.write_bytes(b"+found two of them\n=\n"); rc, out2, err2 = swap()
+         ok(P + "ask mode, --replace of a line Claude found: the new one has to be proposed first", out.startswith("Proposed: found two of them") and "(replacing the line containing \"found one\")" in out and held and out2.startswith("Saved: found two of them") and not err + err2, (out, err, out2, err2))
+diff --git a/docs/limits.md b/docs/limits.md
+index bea8008..16b54a7 100644
+--- a/docs/limits.md
++++ b/docs/limits.md
+@@ -116,7 +116,7 @@ Since 0.2.119 every script check also runs on a Windows machine of GitHub's, wit
+ - **A word in front of a note could hide a secret from the check (repaired in 0.2.141).** The check for secrets reads the words around a value. Notes go to Codex and Copilot with their topic in front, and under a topic such as `vault`, `request-id` or `release-notes` it took the line to be about a vault or a release: of 150 made-up secrets in the sentence "The login for the build is ..." 106 went out under `vault`, now 4, the same 4 that it does not see without a topic. The same happened behind a heading at an import, behind the first line of a note that goes on, and in the reply, the change log and the history when such a note was removed. Now the text is checked as you wrote it too, each line alone. This concerned only secrets that were in a notes file already, for example written by hand, or in a file you import. Of 120 harmless lines none was held back. Counted by script, not in an experiment planned beforehand. What still gets through, because the check does not see these forms without a word in front either: 4 of 150 under any topic, 30 of 270 pairs of lines where the secret stands in a note's second line, and 6 of 54 at an import. When you yourself save a sentence with such words in front, for example "1Password: Password for the db is ...", it was saved up to 0.2.142; since 0.2.143 it is refused ([experiment 379](../evals/analysis/experiments/300-399/E379-a-first-name-in-front-of-a-password-hides-it.md); one of its conditions was missed, and the owner allowed the release). A token behind a bracket that is still open, "Staging db (see below: The token is ...", got through until 0.2.144; see the next entry. What stays: a harmless line that names a password twice and ends in a word with digits can be refused, 3 of 40 lines written to provoke it. A text of nothing but such lines takes about 15% longer to check, and one of about 200 KB can be refused as too long to check. **New in 0.2.141:** the later lines of a note go to Codex and Copilot and into the copy from an old notes folder too (not on Windows without Git Bash), so a secret there in a form that the check doesn't know now gets out. 0.2.140 sent and copied the first line only. In a set made to be hard, 555 of 3,853 made-up notes got a secret out this way that stayed in before. Keep no password in a notes file. Not covered: in texts that stay on your computer (the notes page's part with your agent's own memory, `sessions` and `told`), one line can still hide the next one with the same words. A Codex session now starts later, in milliseconds before and now: with 60 notes 32 and 132 on Linux, 45 and 295 on a Mac, 325 and 348 in Git Bash on Windows; with 200 notes 71 and 217, 106 and 486, 431 and 509; with 60 notes, every third with a second line, 51 and 323, 52 and 515, 234 and 389. Only notes that fit into the message are checked. The start of Copilot was not timed, and a real Codex or Copilot was not tested.
+ - **An open bracket hid a secret behind it (repaired in 0.2.145).** Below a line such as "- Log it (the one from the gateway" the check took a sentence like "the deploy token is ..." for a side remark, up to the next closing bracket, and let the secret through. Now a bracket counts only when it closes on the line of the value: 8,095 of 8,095 made-up secrets were refused, 2,695 before, and nothing harmless was newly refused ([experiment 384](../evals/analysis/experiments/300-399/E384-an-open-bracket-hides-a-secret-behind-it.md); one of its eight conditions was missed, and the owner allowed the release). What stays: a secret inside a bracket that does close on its line still passes, "(the token is ...)", and so does "(from the gateway," with "the token is ...)" below it. The other way round, a random looking id is refused when the bracket around the word "key" or "token" closes only further down. Notes files that hold such a secret already are not cleaned: say "check self-improve" after the update to find them. Tried with English texts only.
+ - **`undo` can lose a blank line.** When the last note of a file is removed, a blank line stands before it and the file has no line end after its last line, `undo` brings the note back without that blank line and with a line end. No word is lost. Seen by script on Linux; not repaired.
+-- **"Undo your last save" can take a while after `/clear`** (24 seconds in one real session). Your agent no longer remembers its own save then, and often searches the plugin's files for the command first: in 4 of 6 stand-in sessions. One more line in the skill did not end that, 3 of 6 still searched, so it is not in the plugin ([experiment 381](../dev/drafts/welcome-undo/result.md)). In ask mode it then asks you once more before it removes a line you told. "Undo that" counts as your yes there.
++- **"Undo your last save" can take a while after `/clear`** (24 seconds in one real session). Your agent no longer remembers its own save then, and often searches the plugin's files for the command first: in 4 of 6 stand-in sessions. One more line in the skill did not end that, 3 of 6 still searched, so it is not in the plugin ([experiment 381](../dev/drafts/welcome-undo/result.md)). In ask mode these words are your yes since 0.2.146, as "undo that" was before: also "undo the last save", "undo my last save" and "take back your last save", when that is the whole message. These four and no others. They take back the latest save in any project and no second one. With other words beside them, in a message of 200 characters or more, or when the latest change was itself an undo, your agent asks first.
+ - **Three smaller ways a note goes missing, not repaired yet.** A repo note taught in a worktree beside the repo (`../x`) goes with that worktree, and so does one in a worktree that already has a `CLAUDE.local.md`. With sync on, a note that is corrected into something that is not shared (over 4,000 characters, an `@` in front of a path, a secret) disappears on the other computers. Since 0.2.140 the reply to the correction says so and gives the reason (experiment 360); before, nothing did. A line you change in the file itself, without your agent, still gets no word, and neither does a note that is removed and saved anew in two steps. `undo` after an import from several files takes back the notes of the last file only. Since 0.2.140 the reply to the import names the undo for each file (experiment 361); in a later session "show the history of my notes" lists them.
+ - **On Windows without Git Bash, a save that was ended halfway could lose a whole notes file (up to 0.2.140, repaired in 0.2.141, experiment 376).** It took a stop in the short moment in which the new file took the place of the old one, such as when the window is closed or the program is ended. The next save then started a new file with only the new line. Seen in 59 of 2,807 commands that were ended on purpose while they wrote. Now the new file takes the old one's place in one step. What stays: when another program keeps the notes file open for more than 2 seconds, it is still written the old way, and the save takes about 3 seconds instead of 1. A save that is stopped can leave a file `<name>.self-improve.tmp` beside your notes until the next save of the same file. In a repo that is `CLAUDE.local.md.self-improve.tmp`, and git is made to ignore it like `CLAUDE.local.md`. If a real folder has that name, saves into that repo are refused until it is gone. In a folder where you may change files but not make new ones, a save may now be refused. This was read in the code, not tried. **If a file went missing with an older version,** its text is probably still there: in every lost file we looked into, it lay in the same folder (`.claude\rules` in your user folder, or the repo for `CLAUDE.local.md`) under the old name with `~RF`, a number and `.TMP` behind it, such as `git.md~RF53ea6.TMP`. Open it in an editor. If there is no `git.md` beside it, give it that name back. If there is one, it holds what was saved since: copy the old lines into it, and don't replace it. In a repo, delete the `.TMP` file afterwards, so that your notes don't end up in a commit. With Git Bash installed this part is not used.
+ - **A repo could lead a repo note into another file (Windows and Mac, up to 0.2.140, repaired in 0.2.141).** The helper asks git whether the team tracks `CLAUDE.local.md` before it writes there, but asked for exactly that name. A repo that tracks `Claude.local.md`, in other capitals, got the note in that file, and if it was a link, in the file it leads to, also outside the repo. What stood there was kept. If you saved a repo note in a repo of someone else with such a file, look there. Since 0.2.141 such a repo gets no repo note, also on Linux, and the reply says that git tracks the file.
+diff --git a/plugin/hooks/lib/own.sh b/plugin/hooks/lib/own.sh
+index 5751884..836b45d 100644
+--- a/plugin/hooks/lib/own.sh
++++ b/plugin/hooks/lib/own.sh
+@@ -4,6 +4,7 @@
+ # A line marked "told by user" is changed or removed in ask mode only when
+ #   - the user's latest message itself asks for it: it names the line or its topic ("forget the note about ..."), or it is a bare
+ #     "undo that" and the line is the last one saved, or
++#     it is "undo your last save", which speaks for the undo command alone, and for one save, or
+ #   - the command names their answer (--answer "yes, do that"): words of their latest message, which is not the first of the
+ #     session and no refusal, and it or the reply before it named the line.
+ # What the user wrote is read from Claude Code's own record of the session, and nothing of it is kept. That record can be switched
+@@ -43,9 +44,9 @@ own_split() {  # own_split SEPARATORS TEXT -> WS = its parts. The bash of a Mac
+   WS=(); { IFS="$1" read -r -d '' -a WS <<< "$2"; } 2>/dev/null; [ "${#WS[@]}" -gt 0 ] || { local IFS="$1"; set -f; WS=($2$'\n'); set +f; }
+ }
+ own_past() { REST="${1%%"${BASH_REMATCH[0]}"*}"; REST="${1:${#REST}+${#BASH_REMATCH[0]}}"; }      # own_past TEXT, right after a pattern was found in it -> REST = what follows that place. "${1#*...}" says the same, but takes the bash of a Mac half a second when 18 KB were found
+-own_talk() {  # own_talk SESSION -> TK_N messages of the user's, TK_LAST the latest, TK_SAID what was replied between the last two; TK_Q and TK_A the questions and answers when it came from the question dialog, TK_ASK what was offered there, TK_PICK what was picked beside a reply of their own, TK_NOTE the notes they added to their answers, and what they said since when they refused or allowed a tool; 1 without a record, 2 when it cannot be read to its end: then what was read so far is no answer
+-  local f INPUT V said="" a q w o p r n t re='"content"[[:space:]]*:[[:space:]]*"(([^"\\]|\\.)*)"' qa='^,?("([^"\\]|\\.)*"):("([^"\\]|\\.)*"|\[("([^"\\]|\\.)*"(,"([^"\\]|\\.)*")*)?\])' qu='"question":("([^"\\]|\\.)*")' rp=',"response":"(([^"\\]|\\.)*)"' nt='[{,]"notes":"(([^"\\]|\\.)+)"' tx='"text"[[:space:]]*:[[:space:]]*"(([^"\\]|\\.)*)"'
+-  TK_N=0; TK_LAST=""; TK_SAID=""; TK_Q=(); TK_A=(); TK_ASK=""; TK_PICK=""; TK_NOTE=""
++own_talk() {  # own_talk SESSION -> TK_N messages of the user's, TK_LAST the latest, TK_SAID what was replied between the last two; TK_Q and TK_A the questions and answers when it came from the question dialog, TK_ASK what was offered there, TK_PICK what was picked beside a reply of their own, TK_NOTE the notes they added to their answers, and what they said since when they refused or allowed a tool; TK_CUT=1 when the row of the latest one is not there whole; 1 without a record, 2 when it cannot be read to its end: then what was read so far is no answer
++  local f INPUT V said="" cut a q w o p r n t re='"content"[[:space:]]*:[[:space:]]*"(([^"\\]|\\.)*)"' qa='^,?("([^"\\]|\\.)*"):("([^"\\]|\\.)*"|\[("([^"\\]|\\.)*"(,"([^"\\]|\\.)*")*)?\])' qu='"question":("([^"\\]|\\.)*")' rp=',"response":"(([^"\\]|\\.)*)"' nt='[{,]"notes":"(([^"\\]|\\.)+)"' tx='"text"[[:space:]]*:[[:space:]]*"(([^"\\]|\\.)*)"'
++  TK_N=0; TK_LAST=""; TK_SAID=""; TK_Q=(); TK_A=(); TK_ASK=""; TK_PICK=""; TK_NOTE=""; TK_CUT=""
+   for f in "$D"/projects/*/"$1".jsonl; do [ -f "$f" ] && break; done
+   [ -f "$f" ] || { for f in "$D"/projects "$D"/projects/*/; do [ ! -d "$f" ] || { [ -r "$f" ] && [ -x "$f" ]; } || return 2; done; return 1; }
+   # api-request-blob: newer records keep copies of earlier messages in between; an old reply would pass for the latest one
+@@ -59,6 +60,7 @@ own_talk() {  # own_talk SESSION -> TK_N messages of the user's, TK_LAST the lat
+   [ "$n" -gt 0 ] && [[ ${rows[0]}${rows[n]} != *[!0-9\ ]* ]] && [ "${rows[n]}" -ge "${rows[0]}" ] || return 2
+   unset "rows[0]" "rows[n]"
+   for INPUT in "${rows[@]}"; do
++    cut=""; [ "${#INPUT}" -lt 20000 ] && [[ $INPUT == *"}" ]] || cut=1      # or not written to its end
+     [ "${#INPUT}" -lt 20000 ] || [[ $INPUT != *[$'\200'-$'\377'] ]] || INPUT="${INPUT%[$'\300'-$'\377']*}"; INPUT+='"'      # a long one is cut, and closed again; its last letter goes, it may be half of one
+     case "$INPUT" in      # said with a no or a yes to a command, a file change or a plan: no message of its own, and like a note it can only stop
+       '"refused"'*) TK_NOTE+=" no"; continue ;;
+@@ -85,8 +87,9 @@ own_talk() {  # own_talk SESSION -> TK_N messages of the user's, TK_LAST the lat
+         case "$r" in "<command-"*) V+="$r" ;; "<"*) ;; *) if own_sent "$r"; then t=1; elif [ -n "$t" ]; then n+=" $r"; else V+="${V:+ }$r"; fi ;; esac      # what follows a part that was sent may belong to it: like a note it can only stop
+       done; [ -n "$V" ] || TK_NOTE+="$n"
+     fi
++    [ -n "$V" ] || [ -z "$cut" ] || TK_CUT=1      # a message, but its words are behind the cut
+     case "$V" in "<command-"*) ;; ""|"<"*|"[Request interrupted"*|"Caveat:"*|"This session is being continued"*) continue ;; esac
+-    TK_N=$((TK_N + 1)); TK_LAST="$V"; TK_SAID="$said"; said=""; TK_Q=("${q[@]}"); TK_A=("${w[@]}"); TK_ASK="$o"; TK_PICK="$p"; TK_NOTE="$n"
++    TK_N=$((TK_N + 1)); TK_LAST="$V"; TK_SAID="$said"; said=""; TK_Q=("${q[@]}"); TK_A=("${w[@]}"); TK_ASK="$o"; TK_PICK="$p"; TK_NOTE="$n"; TK_CUT="$cut"
+   done
+   return 0
+ }
+@@ -101,6 +104,15 @@ own_uses() {  # own_uses TEXT N, after own_kw: does TEXT (from own_plain) use N
+   [ "$n" = "${#KW[@]}" ] && n=9; USED="$n"; [ "$n" -ge "$2" ]
+ }
+ own_names() { local KW=() N; own_kw "$2" "$3"; own_plain "$1"; own_uses "$N" "${4:-1}"; }      # own_names TEXT LINE FILE [N]
++own_save_said() {  # is the whole message "undo your last save", in one of its four wordings? Plain blanks and letters only: with a language set bash takes others for a blank too. Neither a long message nor one whose row was cut counts: what stands behind the words may be lost
++  local LC_ALL=C re='^ *((please|pls|ok|okay|no|actually)[, ]+)*(undo +(your|my|the)|take +back +your) +last +save[ .!]*$'
++  [ -z "$TK_CUT" ] && [ "${#TK_LAST}" -lt 200 ] && [[ $TK_LAST =~ $re ]]
++}
++own_save_last() {  # is the latest change a save, and was the history read to its end? An entry whose first line was cut short is skipped by hist_read, and the save before it would pass for the latest
++  local l last="" n="${#HID[@]}"
++  for l in "${HI[@]}"; do [[ $l == @* ]] && last="$l"; done
++  [ "$n" -gt 0 ] && [[ $last =~ ^@([0-9]+)\ [0-9-]+\ (add|replace|remove)\ [0-9]+\ 0\ . ]] && [ "${BASH_REMATCH[1]}" = "${HID[$((n - 1))]}" ]
++}
+ own_request() {  # own_request LINE FILE [undo [ID]]: does the user's latest message itself ask for LINE to be changed, removed or taken back?
+   local m="${TK_LAST:0:2000}" bare=1 r=1 l id="" last=""
+   [ -z "$TK_NOTE" ] || return 1      # with a note beside it, it is judged as an answer
+@@ -110,12 +122,17 @@ own_request() {  # own_request LINE FILE [undo [ID]]: does the user's latest mes
+   if [[ $m =~ (^|[^a-z])$no[,[:space:]]([^.\;!?]*[[:space:]])?$verb || $m =~ $ask ]]; then :      # "don't ever delete ...", "why did you delete ...?"
+   elif [[ $m == *'?'* && ! $m =~ (can|could|would|will)[[:space:]]+(you|we)[[:space:]]+((please|also|just)[[:space:]]+)*$verb[[:space:]] && ! $m =~ ^[[:space:]]*((please|ok|okay)[,[:space:]]+)*$verb[[:space:]] ]]; then :
+   elif [[ $m =~ ^[[:space:]]*((please|pls|ok|okay|no|actually)[,[:space:]]+)*(undo|revert|forget|take)([[:space:]]+(that|it|this|the[[:space:]]last[[:space:]](one|change|thing|note)))?([[:space:]]+back)?[[:space:].!]*$ ]]; then bare=0
++  elif own_save_said; then bare=2
+   elif [ -n "${4:-}" ] && [[ $m =~ (^|[^a-z])(undo|revert)[[:space:]]+([a-z]+[[:space:]]+){0,3}"$4"([^0-9]|$) ]]; then r=0
+   elif [[ $m =~ ^[[:space:]]*(Remove[[:space:]]this[[:space:]]note[[:space:]]from|Change[[:space:]]this[[:space:]]note[[:space:]]in)[[:space:]] \
+      || $m =~ (^|[^a-z])(remove|delete|drop|correct|update|change|replace|reword|fix)[[:space:]]+(the|that|this|my|your)[[:space:]]+([^[:space:]]+[[:space:]]+){0,3}note([^a-z]|$) \
+      || $m =~ (^|[^a-z])forget[[:space:]]+(that|this|it|about|the|what|my)([^a-z]|$) ]]; then r=2; fi
+   shopt -u nocasematch
+   [ "$r" = 2 ] && { own_names "$m" "$1" "$2"; return; }
++  if [ "$bare" = 2 ]; then      # only the undo command, for the latest change, and only while that is a save: the same message never takes back a second one
++    [ "${3:-}" = undo ] && [ -z "${4:-}" ] || { WHY='For "undo your last save" run the undo command, without a number.'; return 1; }
++    own_save_last; return
++  fi
+   [ "$bare" = 0 ] || return "$r"
+   [ "${3:-}" = undo ] && [ -z "${4:-}" ] && return 0
+   [ -f "$HIST" ] && while IFS= read -r l || [ -n "$l" ]; do l="${l%$'\r'}"      # every line of the latest save
+diff --git a/plugin/hooks/win/own.ps1 b/plugin/hooks/win/own.ps1
+index 23de57c..b8fba0f 100644
+--- a/plugin/hooks/win/own.ps1
++++ b/plugin/hooks/win/own.ps1
+@@ -27,8 +27,8 @@ function Own-Said([string]$l) {      # of a tool's result only what the user sai
+   $k = if ($l.Contains('"type":"tool_result","content":"')) { $l.IndexOf($x, [StringComparison]::Ordinal) } else { $m = [regex]::Match($l, '(\]|"is_error":[a-z]*|"tool_use_id":"[^"]*")(?=' + [regex]::Escape($x) + ')'); if ($m.Success) { $m.Index + $m.Length } else { -1 } }
+   if ($k -lt 0) { return '' }; return '"allowed","text":"' + $l.Substring($k + $x.Length)
+ }
+-function Own-Talk([string]$sid) {      # TkN messages of the user's, TkLast the latest, TkSaid what was replied between the last two; TkQ and TkA the questions and answers when it came from the question dialog, TkAsk what was offered there, TkPick what was picked beside a reply of their own, TkNote the notes they added to their answers, and what they said since when they refused or allowed a tool; false without a record, and with TkBad when it cannot be read to its end: then what was read so far is no answer
+-  $script:TkBad = $true; $script:TkN = 0; $script:TkLast = ''; $script:TkSaid = ''; $script:TkQ = @(); $script:TkA = @(); $script:TkAsk = ''; $script:TkPick = ''; $script:TkNote = ''; $said = New-Object Text.StringBuilder; $f = ''
++function Own-Talk([string]$sid) {      # TkN messages of the user's, TkLast the latest, TkSaid what was replied between the last two; TkQ and TkA the questions and answers when it came from the question dialog, TkAsk what was offered there, TkPick what was picked beside a reply of their own, TkNote the notes they added to their answers, and what they said since when they refused or allowed a tool; TkCut when the row of the latest one is not there whole; false without a record, and with TkBad when it cannot be read to its end: then what was read so far is no answer
++  $script:TkBad = $true; $script:TkN = 0; $script:TkLast = ''; $script:TkSaid = ''; $script:TkQ = @(); $script:TkA = @(); $script:TkAsk = ''; $script:TkPick = ''; $script:TkNote = ''; $script:TkCut = $false; $said = New-Object Text.StringBuilder; $f = ''
+   try { $dirs = @()
+   if ([IO.Directory]::Exists("$CONF/projects")) {
+     $dirs = [IO.Directory]::GetDirectories("$CONF/projects"); [Array]::Sort($dirs, [StringComparer]::Ordinal)
+@@ -49,7 +49,7 @@ function Own-Talk([string]$sid) {      # TkN messages of the user's, TkLast the
+   $sent = '\A(' + (Shared 'SENT') + '|' + (Shared 'WRAP') + '|.*' + (Shared 'SENT_END') + '\z)'; $sent = New-Object Text.RegularExpressions.Regex($sent, 'Singleline, CultureInvariant')      # by Claude Code or another session, not by the user
+   foreach ($l in $rows) {
+     $k = $l.LastIndexOf('"toolUseResult":{"questions"', [StringComparison]::Ordinal); if ($k -ge 0) { $l = $l.Substring($k) }
+-    if ($l.Length -gt 6000) { $b = [Text.Encoding]::UTF8.GetBytes($l); if ($b.Length -gt 20000) { $l = [Text.Encoding]::UTF8.GetString($b, 0, 20000) } }
++    $cut = -not $l.EndsWith('}', [StringComparison]::Ordinal); if ($l.Length -gt 6000) { $b = [Text.Encoding]::UTF8.GetBytes($l); if ($b.Length -ge 20000) { $cut = $true }; if ($b.Length -gt 20000) { $l = [Text.Encoding]::UTF8.GetString($b, 0, 20000) } }
+     $q = @(); $w = @(); $o = ''; $p = ''; $n = ''; $l += '"'      # a long one is cut, and closed again
+     # said with a no or a yes to a command, a file change or a plan: no message of its own, and like a note it can only stop
+     if ($l.StartsWith('"refused"', [StringComparison]::Ordinal)) { $script:TkNote += ' no'; continue }
+@@ -80,8 +80,9 @@ function Own-Talk([string]$sid) {      # TkN messages of the user's, TkLast the
+         if (-not $v) { $script:TkNote += $n }
+       }
+     }
++    if ($v -eq '' -and $cut) { $script:TkCut = $true }      # a message, but its words are behind the cut
+     if ($v -eq '' -or ($v -cnotmatch '\A<command-' -and $v -cmatch '\A(<|\[Request interrupted|Caveat:|This session is being continued)')) { continue }
+-    $script:TkN++; $script:TkLast = $v; $script:TkSaid = $said.ToString(); [void]$said.Clear(); $script:TkQ = $q; $script:TkA = $w; $script:TkAsk = $o; $script:TkPick = $p; $script:TkNote = $n
++    $script:TkN++; $script:TkLast = $v; $script:TkSaid = $said.ToString(); [void]$said.Clear(); $script:TkQ = $q; $script:TkA = $w; $script:TkAsk = $o; $script:TkPick = $p; $script:TkNote = $n; $script:TkCut = $cut
+   }
+   $script:TkBad = $false; return $true
+   } catch { return $false }
+@@ -92,6 +93,13 @@ function Own-Uses([string]$t, [string]$l, [string]$file) {      # how many it us
+   $t = Own-Plain $t; $n = @($kw | Where-Object { $t.IndexOf(" $_", [StringComparison]::OrdinalIgnoreCase) -ge 0 }).Count
+   if ($n -eq $kw.Count) { return 9 }; return $n
+ }
++function Own-SaveSaid {      # is the whole message "undo your last save", in one of its four wordings? Plain blanks and letters only. Neither a long message nor one whose row was cut counts: what stands behind the words may be lost
++  return -not $script:TkCut -and $script:TkLast.Length -lt 200 -and $script:TkLast -cnotmatch '[^ -~]' -and (Has $script:TkLast '\A *((please|pls|ok|okay|no|actually)[, ]+)*(undo +(your|my|the)|take +back +your) +last +save[ .!]*\z')
++}
++function Own-SaveLast {      # is the latest change a save, and was the history read to its end? An entry whose first line was cut short is skipped by Read-History, and the save before it would pass for the latest
++  $last = ''; foreach ($h_ in $script:HI) { if ($h_.StartsWith('@', [StringComparison]::Ordinal)) { $last = $h_ } }
++  $m = [regex]::Match($last, '\A@([0-9]+) [0-9-]+ (add|replace|remove) [0-9]+ 0 .'); return $script:E.Count -gt 0 -and $m.Success -and [int]$m.Groups[1].Value -eq $script:E[-1].id
++}
+ function Own-Request([string]$l, [string]$file, [bool]$undo = $false, [string]$id = '') {      # does the user's latest message itself ask for the line to be changed, removed or taken back?
+   if ($script:TkNote) { return $false }      # with a note beside it, it is judged as an answer
+   $m = $script:TkLast; if ($m.Length -gt 2000) { $m = $m.Substring(0, 2000) }
+@@ -108,6 +116,10 @@ function Own-Request([string]$l, [string]$file, [bool]$undo = $false, [string]$i
+     if ($last -ccontains $l) { return $true }
+     $script:WHY = 'For "undo that" run the undo command. If they mean this line, they have to say so.'; return $false
+   }
++  if (Own-SaveSaid) {      # only the undo command, for the latest change, and only while that is a save: the same message never takes back a second one
++    if (-not $undo -or $id) { $script:WHY = 'For "undo your last save" run the undo command, without a number.'; return $false }
++    return (Own-SaveLast)
++  }
+   if ($id -and (Has $m "(\A|[^a-z])(undo|revert)$O_S+([a-z]+$O_S+){0,3}$id([^0-9]|\z)")) { return $true }
+   if ((Has $m "\A$O_S*(Remove${O_S}this${O_S}note${O_S}from|Change${O_S}this${O_S}note${O_S}in)$O_S") -or
+       (Has $m "(\A|[^a-z])(remove|delete|drop|correct|update|change|replace|reword|fix)$O_S+(the|that|this|my|your)$O_S+([^ \t\n\r\f\v]+$O_S+){0,3}note([^a-z]|\z)") -or
