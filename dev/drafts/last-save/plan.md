@@ -27,7 +27,11 @@ It is narrower than "undo that" in three ways:
 On Linux with bash, seeds 1 and 2 (504 and 844 cases): every condition held, but for 3 cases with seed 1. There the table of words in `probe.py` took a line break in the message for a blank.
 The plugin asks first for such a message, as it does for "undo that" with a line break, and the table was corrected to that.
 Three spoiled copies of the change were found: one that takes other words behind it (condition 3), one that takes back a second save (2), one that also speaks for the note command and a number (4).
-The new checks: 9 of them fail without the change, none with it. The trial on GitHub's machines stands under "Trial" below.
+The new checks: 9 of them fail without the change, none with it. 
+**The trial on GitHub's machines**, seeds 11 and 12 ([run](https://github.com/koenrohrer/self-improve/actions/runs/52906279639)): the plugin did the same on all five systems, and nothing got looser.
+Seed 12 passed in all 5 jobs. Seed 11 failed in all 5 with one case, ", take back my last save": the table took it for one of the wordings, the plugin does not. A comma belongs behind a polite word, and the table says so now.
+Then the table and the pattern of the change were compared alone on 7.5 million mixed messages: no difference. That says the two agree; what counts as the user's words is the list above.
+In [every script check](https://github.com/koenrohrer/self-improve/actions/runs/52906272728) 66 of 68 jobs passed. `docs` failed over the changelog's number alone. `locks` could not read one new check, which is written in another way now; that job alone and the probe ran once more, see the end of this section.
 
 ## The count
 

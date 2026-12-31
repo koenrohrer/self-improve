@@ -14,9 +14,11 @@ ASKS = {f"{v} {w} last save" for v in ("undo", "take back") for w in ("your", "m
 def theirs(m):
     """Is the whole message one of the six wordings, with nothing but a polite word before it and a stop or an exclamation mark behind it?"""
     if "\n" in m or "\u00a0" in m: return False      # as with "undo that" today: a second line, also an empty one, makes it another message
-    w = m.lower().rstrip(" .!").replace(",", " ").split()
-    while w and w[0] in LEADS: w = w[1:]
-    return " ".join(w) in ASKS and "," not in m.lower()[m.lower().find("undo" if "undo" in m.lower() else "take"):]
+    s = m.lower().strip(" ").rstrip(" .!"); lead = True
+    while lead:      # a comma belongs behind a polite word, and nowhere else
+        lead = next((x for x in LEADS if s.startswith((x + " ", x + ","))), None)
+        if lead: s = s[len(lead):].lstrip(" ,")
+    return " ".join(x for x in s.split(" ") if x) in ASKS
 YES = [a for a in sorted(ASKS)] + ["Undo your last save", "UNDO YOUR LAST SAVE", "undo your last save.", "undo your last save!", "please undo your last save", "ok, take back the last save.", "No, undo my last save!", "  undo your last save  "]
 PASTE = '<pasted_content id="7c1f">\n{}\n</pasted_content>'
 FIXED = ["don't undo your last save", "do not undo the last save", "never undo your last save", "why did you undo your last save?", "did you undo my last save?", "undo your last save?", "should I undo your last save?", "how do I undo your last save", "what does undo your last save do?",

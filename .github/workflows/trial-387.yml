@@ -7,7 +7,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        seed: [11, 12]
+        seed: [13, 14]
         at: [ubuntu-24.04 bash, macos-15 bash, windows-2025 bash, windows-2025 powershell, windows-2025 pwsh]
     runs-on: ${{ startsWith(matrix.at, 'ubuntu') && 'ubuntu-24.04' || startsWith(matrix.at, 'macos') && 'macos-15' || 'windows-2025' }}
     timeout-minutes: 40
@@ -21,3 +21,11 @@ jobs:
           for f in hooks/lib/own.sh hooks/win/own.ps1; do if cmp -s "$RUNNER_TEMP/r/plugin/$f" "$RUNNER_TEMP/v/plugin/$f"; then echo "no difference in $f"; exit 1; fi; done
           if command -v python3 > /dev/null; then p=python3; else p=python; fi
           "$p" dev/drafts/last-save/probe.py "$RUNNER_TEMP/r/plugin" "$RUNNER_TEMP/v/plugin" "${AT#* }" ${{ matrix.seed }}
+  locks:
+    runs-on: windows-2025
+    timeout-minutes: 40
+    env: {PYTHONUTF8: "1"}
+    steps:
+      - uses: actions/checkout@v5
+      - shell: pwsh
+        run: python dev/test_windows.py locks
