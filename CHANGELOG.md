@@ -10,7 +10,7 @@ Haiku more often keeps what it had to find out about your tools, and "undo your 
 - **What was wrong.** Haiku mostly ends a command with `; echo "exit $?"`. Such a command counts as a success, so the plugin never heard of the failure and its reminder to save the working answer didn't come. In a test over a week Haiku saved 3 of 48 such fixes (experiment 380).
 - **Now** the plugin looks at the turn that just ended. When a tool failed behind such an ending and then worked with one more flag or variable, your next message brings one reminder with the tool's name. Only the name is written down, because a command can hold a secret.
 - **The evidence.** Experiment 385, 20 simulated sessions on Haiku, counted twice: with the reminder the fix was saved in 8 of 8, without it in 0 of 8. In 4 sessions where nothing was worth a note, nothing was saved.
-- **What it costs.** The turn that saves took 32,400 tokens instead of 24,000, and 35 seconds instead of 17. That is only the turn after such a fix, in these simulated sessions.
+- **What it costs.** After the turn that saves, the conversation held 32,400 tokens instead of 24,000, and the turn took 35 seconds instead of 17. (Corrected on 2026-12-31: before, it said that the turn took these tokens.) That is only the turn after such a fix, in these simulated sessions.
 - **What it doesn't show.** How often real sessions meet this case, whether a later session uses the note, and anything about Sonnet or Opus.
 - **What stays.** A failure hidden in another way is not noticed, nor a fix that is a step which has to come first. On Windows without Git Bash there is no reminder about failed commands at all.
 

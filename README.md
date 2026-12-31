@@ -88,7 +88,7 @@ When a repo contradicts what you said, your agent shows you both and asks.
 **Where it is weak**
 
 - Tested in scripted sessions, not real use.
-- Experiment 380 proved no gain in repeating a fix (92 of 144 against 78) or noticing an outdated fact (143 against 144), and took 1.9 times the tokens.
+- Experiment 380 proved no gain in repeating a fix (92 of 144 against 78) or noticing an outdated fact (143 against 144), and conversations with the plugin ended 1.9 times as long.
 - In an earlier test, what was said once was there when needed 71 of 90 times. We wanted 83. Lost most: team rules said in passing, needed in another repo.
 - It listens for English and can miss a rule in another language.
 - With many topics, it can miss a note that shares no word with your request. Pinning helps.

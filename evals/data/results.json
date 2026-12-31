@@ -16066,7 +16066,7 @@
       94
      ]
     },
-    "tokens": {
+    "tokens_in_the_conversations_at_their_end": {
      "own memory": 3197354,
      "plugin": 6164296
     }
@@ -16139,7 +16139,7 @@
     "with": 0,
     "of": 4
    },
-   "tokens_in_that_turn": {
+   "tokens_in_the_conversation_after_that_turn": {
     "with": 32400,
     "without": 24000
    },
