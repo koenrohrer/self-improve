@@ -15,7 +15,7 @@
 **What speaks against the plugin:**
 
 - **84 of the 99 gained moments are Haiku's.** Worked out afterwards, because the plan has no mark for a gain on a single model: Sonnet and Opus together 189 against 174 of 192 (p = 0.047), Sonnet alone 95 against 83 of 96 (p = 0.03), Opus alone 94 against 91 (p = 0.5). On Opus no gain is shown.
-- **Its sessions took 1.9 times the tokens:** 6.16 million against 3.20 million for 144 each.
+- **Its conversations were 1.9 times as long at the end:** 6.16 million tokens against 3.20 million for 144 each. Corrected on 2026-12-31: every token number in this plan is the length of the conversations at their end, not what all their steps used together. That comes to about 2 times, worked out and not measured (`dev/drafts/token-use/record.md`).
 - **Nine facts told with "remember" were not saved,** 183 of 192 against 192. All nine are the code of a door, gate or key box. The plugin leaves codes out on purpose and said so in its replies, but the own memory kept them.
 - **On Haiku it hardly learns a fix:** 3 of 48 stood in a saved file after Monday, all three in one world (row 155).
 - **The third row shows no gain.** Claude notices an outgrown rule without the plugin too.
@@ -49,7 +49,7 @@ The own memory held all 192 of those facts, so no model is left out. The bar of 
 
 - **43 of the 49 gained moments are Haiku's.** On Sonnet and Opus together it is 95 against 89 of 96, which can be chance (p = 0.06, worked out afterwards).
 - **On Opus the fix row was worse with it,** 16 of 24 against 22 (p = 0.03, looked at afterwards). Whether the plugin causes that isn't known (row 156).
-- **Its sessions took twice the tokens:** 3.13 million against 1.59 million for 72 each.
+- **Its conversations were twice as long at the end:** 3.13 million tokens against 1.59 million for 72 each.
 
 The own memory held 95 of 96 facts told with "remember", so no model is left out. The bar of the test week holds: 140 of 144 is 97%, against 92%. No password was kept, no wish for one file came back, no unchanged fact was called outdated.
 

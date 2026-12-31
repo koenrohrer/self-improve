@@ -67,8 +67,8 @@ Koen said yes to the 20 sessions on 2026-12-31. **Run on 2026-12-31 and counted 
 - Without the value, deciding nothing: 0 in both arms.
 - 6 of the 8 also saved which tool has to run first, which the hook cannot name but its sentence asks about. All 20 did the small task. No session made a draft skill.
 - **The second count**, by the release thread: it read what each session saved, wrote its reading down, checked it in the worlds, and only then opened which session had which version. No reading differs from the script's in any of the 20. It did not know the first count. The plugin's scripts in each world are those of 0.2.145, in the 12 sessions with the change with the patch on `main`.
-- 20 sessions, none started again. 531,108 tokens as the tool reports them for each session, 19,639 to 33,654 each.
-- **What it costs:** the turn that saved took 32,400 tokens and 35 seconds on average, against 24,000 and 17 with the released version. That is only the turn after such a fix, and in these stand-in sessions.
+- 20 sessions, none started again. 531,108 tokens as the tool reports them for each session, 19,639 to 33,654 each. That is how long each conversation was at its end, not what all its steps used.
+- **What it costs:** after the turn that saved, the conversation held 32,400 tokens on average, against 24,000 with the released version, and the turn took 35 seconds against 17. (Corrected on 2026-12-31: before, it said that the turn took these tokens.) That is only the turn after such a fix, and in these stand-in sessions.
 
 **What to know about it**
 - **The test is close to the wording of the reminder.** It came right after the fix and named the tools, and the given text is the same up to there. How often people's own sessions meet this case is not measured, nor whether a later session uses the notes.

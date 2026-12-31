@@ -38,6 +38,8 @@ Two hooks fire on tool calls, which a stand-in session does not have. Where a ro
 
 The harness does not launch the sessions itself. In our runs each one was a Claude Code subagent on Claude Sonnet 5.5 or Claude Haiku 5.5, and the sessions of a day ran side by side. Anything that can read a file, run shell commands and write a reply can stand in.
 
+**What a token number means.** Claude Code reports for a finished subagent how long its conversation was at the end, not what all its steps used together. So write "held N tokens at the end", never "took" or "used".
+
 ## What you need
 
 - Linux or macOS with bash, git and Python 3.
