@@ -154,6 +154,9 @@ FAKE = {
     # an id that is a piece of a path, a file name, an option or a longer name says nothing about the value (experiment 293)
     **{f"behind {n}": f"{x} " + V32 for n, x in {"a path with an id in it": "in /srv/ab3_id_9/app the token:", "a file name with an id in it": "`config/9id6.yml` holds the token:", "a folder named id": "/srv/id/app has the password:",
                                                  "an address with an id": "https://x.example/id/3 with the token", "an option that is an id": "deploy --my-id 5 'token:", "a longer name with an id in it": "ab3_id_9 has the token:"}.items()},
+    # a first name in front of the one that belongs to the value: the rule took the second name for the first one's value and went on behind it (row 142)
+    **{f"behind a first name, {x}": f"{x} " + "Hd9sKv" "3nPxQ7" for x in ("Kept in 1Password: Password for the db is", "Password policy: password:", "Set DB_PASSWORD= Password for the db is", "Kept in 1Password: wiki-password is", "The old passphrase is password =")},
+    "behind a first name, in round brackets": "Kept in 1Password: (password: Hd9sKv" "3nPxQ7)", "behind two first names": "Password: password: Password for the db is Hd9sKv" "3nPxQ7",
     **UNSEEN,
 }
 
@@ -249,6 +252,9 @@ SAFE = {
     "a key's id": "GPG signing key id is 0x5E1A9C3B72D4F608",
     "a vault's name behind credentials": "Shared Key Vault name for pipeline credentials: kv-platform-shared-weu-01",
     "the password manager": "The password manager is 1Password",
+    # a name behind a first name counts only with a value of its own on the same line, and 1Password is no such name (row 142)
+    "the password manager, and another name in the line": "The password manager is 1Password and the build is Harbor58b", "the password manager, a name on the next line": "The password manager is 1Password\n- The secret name is gatewayOauth2ClientSecretV3",
+    "a name of a password at the end of a line": "Reset password: forgot-password\n- The build is Harbor58b", "two names and no value": "Kept in 1Password: password for the db is with Ana",
     "a secret's name in camel case": "The secret name is gatewayOauth2ClientSecretV3",
     "a subscription behind a vault": "Subscription that holds the shared Key Vault for secrets: 0a83e5c2-6f14-47d9-bb30-c5e1928d7a46",
     # since 0.2.105: a UUID that is an id, and a public key (experiments 152 and 153)

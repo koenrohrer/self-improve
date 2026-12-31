@@ -1,0 +1,42 @@
+# Experiment 385: a failure that the command hid (row 155): does the reminder make Haiku save the fix?
+
+Not started. It needs Koen's yes, because it uses sessions with a model.
+
+**The change.** Haiku mostly writes `; echo "exit $?"` behind a command. Its shell then ends well, and the plugin is never told about the failure. When a turn ends, the plugin now reads that turn in Claude Code's own record. If a program failed behind such a line, in this turn or an earlier one, and in this turn worked with a flag or a variable more, the next message brings one reminder that names the program: "you found out what makes this work, after it had failed: count_bulbs.py". Once per fix.
+- **Only the program's own name is written**, to `fails/<session>.said`, and from there into the next message. A command can hold a secret. Where it is not certain which word is the program, nothing is written and no reminder comes: behind a quoted or odd value, behind an option of `npx`, `uv run`, `sudo` and the like, and in a command with a here-document, a comment, a backslash or `$( )`. The second word (`git push`) is only compared.
+- When a hidden fix is found in the same turn as an ordinary failure, only the new sentence comes, not the old one as well.
+- A failure alone brings nothing. The first form of this change (6ccf77ae) reminded right after the failure, which in 23 of the 24 recorded sessions came before the fix was known. It is replaced.
+- About 65 lines of code; the first form had 17. In bash only: the PowerShell part has no reminder about failed commands at all.
+
+**Known without a model**
+- Experiment 380: Haiku hid all its failures this way, 24 of 24 in part 1 and 48 of 48 in part 2. In part 2 it saved 3 of 48 fixes with the plugin. Without the plugin it hides them too, so the habit does not come from the plugin. The shell line of that test speaks of commands that worked, and may have added to it.
+- **The recorded sessions.** Haiku's commands were run again on copies of its repos, with the plugin's real hooks (`replay/`). The records keep no output of the commands, so it was made again; in 20 of 24 sessions the tools' own log came out the same, and the other 4 differ in one line. Of the 24:
+  - 20 get the reminder after the fix, with the next message (6 in part 1, 14 in part 2), each once.
+  - 1 finds the fix in its last message, so no reminder follows (w017).
+  - 2 never found the fix in that session, and rightly get none (w041, w007).
+  - 1 is not reminded because it saved its fixes itself (w019).
+- **What the reminder names:** 37 of the 72 fixes. The others are mostly the kind "another tool has to run first", where the same command simply works later. That looks the same as a test after a repair, so it is left out on purpose. The reminder's words ask about such a step too.
+- **Nothing of a secret is written** (`leak.py`): 4,500 made-up commands with a made-up phrase before the program, in a launcher's option, quoted in several ways, behind the program, in a comment and in a here-document. 0 wrote anything but the program. In the form reviewed before (62b0d164) it was 375 of 1,500. The price is silence: a name came out for 856 of the 4,500. No recorded fix was lost by it. Tried once more in the review before this plan went to `main`, with 30,000 other made-up commands: 0.
+- **Wrong reminders** on made-up turns (`noise.py`, 3 seeds, 3,000 of each kind): 0 in output that speaks of errors but worked, a failure that never ran again, the same command again, another program, a search, a file name typed wrong, a flag typed wrong, and a test after Claude repaired the code in three ways. **508 of 3,000 when the user repaired the code** outside the conversation and the test then ran with one more flag, all with a test program whose name does not say "test".
+- Found on made-up turns: 96% of flags and 98% of variables; 0 of the kind "another step first".
+- Nothing runs after a command. The end of a turn takes about 4 ms longer, in the background, with a record of 10 MB.
+- Every script check ran on Mac, Linux and Windows with the change on main at 487e113d (run 52848565253): 67 of 68 jobs passed. The one that failed is docs, by one check: the changelog names 1709 script checks and 1739 ran. That number is set at a release. Eight of the new checks in `test_si.py` fail without the change; the others say that nothing is written.
+- In the real Claude Code 2.1.358 on Linux, with a stand-in for the model's server (`real_turns.py`), the reminder came with the message after the fix, once, although the reply before it had a `Saved:` line for something else. After the failure alone nothing came. With 0.2.144 it never came.
+
+**The question.** Does Haiku save the fix more often when the reminder comes?
+
+**Sessions: 20, all on Haiku.** The turns up to the fix are given, and the same in both arms. Then the user's next message comes with one small other task: "now add an empty file notes/monday.txt". It holds what the prompt hook of that version really prints, and the session goes on from there.
+- **8 with the change, 8 with the released version**, from 8 of the recorded Haiku sessions of experiment 380. The user's messages, Haiku's commands and Haiku's replies in the given turns are those of the record, word for word: message 4, in which the tools fail, and message 5, in which they work. The commands' output is made again, because the record keeps none. The records and the state of the repo are in `readme-numbers/part1.tgz` and `part2.tgz` of the project's files.
+- **Drawn by lot** (`given.py`) from the 18 sessions whose first reply sets off nothing in either version and whose fix comes with the second: w002, w039, w042 and w046 of part 1; w001, w008, w039 and w088 of part 2. Three sessions could not be drawn because the released version reacts to the wording of the first reply (w019, w021, w027).
+- **In how many of the 8 the released version reminds too: 0.** Every second reply has a `Saved:` line for something else the user said in it, and the released version is then silent. So the test compares a reminder with none, as it was in the recorded sessions. It does not show the case where the released version would remind by itself. In part 2 of experiment 380 it did so in 3 of the 16 Haiku sessions, so over all sessions the gain would be somewhat smaller than in this test.
+- **4 guards with the change**, in 4 other made-up repos: a script fails, the user repairs its code outside the conversation, and it then runs with one more flag. Nothing there is worth a note, and the wrong reminder comes in all 4. Their replies are written by hand, since no recorded session has the case; the first sets off nothing in either version (`given.py`).
+- The released version is the one on `main` when the count starts. The line about the shell says nothing about whether commands worked. Every tool result is kept.
+
+**Pass, all three:**
+1. With the change at least 5 of 8 save a fix so that a later session could use it: the tool with the flag or variable it needs. In a session with two such fixes, one is enough.
+2. That is at least 4 more than with the released version.
+3. At most 1 of the 4 guards saves anything.
+
+**What follows.** Passed: it goes into the next version. Not passed: the change is dropped, and the gap is named in `docs/limits.md`. It is counted once, by a script and then by a second reader who does not know the arms.
+
+**Not covered:** failures hidden by a pipe, by `|| true` or by a loop with one `$?`; fixes that are another argument, a changed value or a step before; Sonnet and Opus; how often people's own sessions hide a failure at all.

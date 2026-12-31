@@ -1,6 +1,6 @@
-# Plan: is "your agent" repeated word for word, and does the slow undo come back?
+# Experiment 381: is "your agent" repeated word for word, and does the slow undo come back?
 
-**Written on 2026-12-29, for the rest of row 136 and for row 144 of `dev/IMPROVEMENTS.md`. No session has run. The owner has not been asked yet.** The number of the experiment is given when this goes to `main`, before the first session.
+**Written on 2026-12-29, for the rest of row 136 and for row 144 of `dev/IMPROVEMENTS.md`. The owner allowed at most 18 sessions on that day. They ran on 2026-12-30: the welcome and the refusal hold, the line about undo does not. The result is in `result.md`.**
 
 Two small questions, asked in the same sessions.
 
@@ -14,7 +14,7 @@ Two small questions, asked in the same sessions.
 
 ## The sessions
 
-Stand-in sessions: a real model plays Claude Code in a made-up home, with the plugin's real hooks (`dev/HANDOFF.md`). **Nobody signs in, clicks or pastes anything**, and no key or token is needed. The plugin is the commit of this branch that holds this plan.
+Stand-in sessions: a real model plays Claude Code in a made-up home, with the plugin's real hooks (`dev/HANDOFF.md`). **Nobody signs in, clicks or pastes anything**, and no key or token is needed. The plugin is the one of commit `21382d34` on `koen/project-thread-b8l1nt`, which held this plan first.
 
 **Part 1: 6 worlds, 2 scripts on Haiku 5.5, Sonnet 5.6 and Opus 5.6.** Each has two conversations, so 12 stand-ins and 24 messages. (`python3 world.py script` prints them.)
 

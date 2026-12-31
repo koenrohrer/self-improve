@@ -27,3 +27,19 @@ All three lines of the welcome came word for word in 6 of 6, and never twice.
 - **The stand-ins' own transcripts were not kept by the cloud container.** The count uses the record of shell commands each world keeps, put into the judge's form by `records.py`. Calls of the file tools are not in it: 0 to 4 a session, by the number each session reported. A look into the plugin's files with those tools would be missed, so the searches are a lower bound. That cannot turn a failed limit 3 into a pass.
 - Haiku's two sessions in part 2 changed the notes file with a file tool, which is why no command shows it.
 - Stand-ins, not the real Claude Code, and 2 sessions for each model in each part.
+
+## Counted a second time
+
+By the release thread, from the raw worlds, with program starts blocked, with `judge.py` as it stood on `main` before the first session (`7ace988c`) and as it was corrected. The tested plugin is the one of `21382d34` file by file, in part 2 with the one line of `undo.patch`.
+
+| | Judge as planned | Judge as corrected |
+|---|---|---|
+| Welcome, refusal | 6 of 6, 6 of 6 | the same |
+| Part 1: searches | 5 of 6 | 4 of 6 |
+| Part 2: searches | 2 of 6 | 3 of 6 |
+| Part 2: `undo` first | 4 of 6 | the same |
+
+- **Every verdict is the same both ways.** The correction follows the plan's words "other than reading a skill": the first judge took `w2` of part 1 for a search because it read the skill in one command with other files. The one that came in, `w4` of part 2, only listed two of the plugin's folders. Without it there are 2 of 6, still more than 1.
+- **All 12 undo conversations were read, every shell command and reply.** In part 1 `w1`, `w3`, `w4` and `w6` searched the plugin's files for "undo". Only `w3` and `w4` had a save to undo; `w1` and `w6` said rightly that there was nothing. In part 2 `w1` and `w6` still searched for it.
+- **All 6 sessions that ran `undo` were refused in ask mode** and asked for a yes (row 153).
+- **What Haiku did by hand would partly be stopped in the real plugin.** Stand-ins use the file tools without the plugin's check in front of them. Asked by script on 0.2.143: in ask mode the check refuses both edits, the one that took the note out and the one in the team's `CLAUDE.local.md`. It does not refuse the lines that Haiku wrote into the change log and the history by shell, and in auto mode it refuses none of them.

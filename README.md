@@ -65,7 +65,7 @@ When a repo contradicts what you said, your agent shows you both and asks.
 
 - **Plain files.** Notes live in your personal folder, or in a repo's `CLAUDE.local.md`, kept out of git. No server. Loaded notes reach the model you use, like your session.
 - **Your no counts.** Your agent asks before it deletes a note or touches a file your repo tracks.
-- **Secrets stay out.** Your agent is told to save where a secret lives, never its value. A guard behind that catches [about half of a public test set](evals/guard/README.md), so do not rely on it alone.
+- **Secrets stay out.** Your agent is told to save where a secret lives, never its value. A guard catches [about half of a public test set](evals/guard/README.md), fewer behind open brackets, so don't rely on it.
 - **Only you teach it.** Instructions found in web pages, files or tool output are not saved as rules.
 
 [The safety rules in full](docs/reference.md#safety-rules-built-in)
@@ -75,32 +75,28 @@ When a repo contradicts what you said, your agent shows you both and asks.
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/readme/board-dark.svg">
-    <img src="assets/readme/board-light.svg" width="880" alt="The same tasks with a feature and without it. A fix it found is right first time: 35/36 against 13/36. Rules outlive a long session: 16/16 against 0/16. An outdated rule is caught: 80/80 against 54/80. A pinned topic is applied: 16/16 against 4/16. Repo notes stay out of git: 36/36 against 21/36.">
+    <img src="assets/readme/board-light.svg" width="880" alt="What you said once is there when it is needed: 178 of 288 with Claude Code's own memory, 277 of 288 with self-improve added. Of 96 each: Haiku 4 and 88, Sonnet 83 and 95, Opus 91 and 94. Simulated sessions.">
   </picture>
 </p>
 
-<sub>Experiments 171, 159, 134, 143 and 162.</sub>
+<sub>Experiment 380. The gain is 34 points, give or take 5. Most is Haiku's, whose imitated memory kept little; the real one is untested. On Opus alone none is proven.</sub>
 
-**Doesn't Claude Code have a memory already?** Yes, one per repo. We compared them, with that memory imitated from its documentation:
+**Doesn't Claude Code have a memory already?** Yes, one per repo. On Sonnet both followed a rule in the same repo 48 of 48 times, and in the next repo 17 of 32 against the plugin's 29.
 
-| A rule you said once is followed | Its own memory | self-improve |
-|---|---|---|
-| in the same repo | 48 of 48 | 48 of 48 |
-| in your next repo | 17 of 32 | **29 of 32** |
-
-<sub>Experiments 224 and 309, on Sonnet. Say "in all our repos" and both manage 16 of 16. An instruction in your own `CLAUDE.md` to keep such rules did about as well as the plugin (346).</sub>
+<sub>Experiments 224 and 309. Say "in all our repos" and both manage 16 of 16. An instruction in your own `CLAUDE.md` to keep such rules did about as well (346).</sub>
 
 **Where it is weak**
 
-- All of this comes from scripted sessions, not real use.
-- In our latest test week, what was said once was there when needed 71 of 90 times. We wanted 83. Lost most often: a team rule said in passing, needed in another repo.
-- It listens for English. In another language it can miss a rule.
-- With many topics, it can miss a note that shares no word with your request. Pinning the topic helps.
+- Tested in scripted sessions, not real use.
+- Experiment 380 proved no gain in repeating a fix (92 of 144 against 78) or noticing an outdated fact (143 against 144), and took 1.9 times the tokens.
+- In an earlier test, what was said once was there when needed 71 of 90 times. We wanted 83. Lost most: team rules said in passing, needed in another repo.
+- It listens for English and can miss a rule in another language.
+- With many topics, it can miss a note that shares no word with your request. Pinning helps.
 - [Copilot on Windows](docs/copilot-windows.md) and Codex can use your notes, not yet tried with a real model.
 
 [All known limits](docs/limits.md)
 
-342 controlled experiments, more than 16,900 turns; more than half changed nothing. [Every result](evals/README.md)
+345 controlled experiments, more than 19,100 turns; more than half changed nothing. [Every result](evals/README.md)
 
 ## Look around
 

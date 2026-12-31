@@ -18,7 +18,7 @@ own_shown() {  # own_shown LINE [PART] -> FT = its fact for a refusal; one that 
   fact_text "$1"; if unproven "$FT" "${2:-}"; then FT="(not repeated: it looks like it holds a secret, or could not be checked)"; fi
 }
 own_plain() { N="$(set -o pipefail; printf '%s' "$1" | LC_ALL=C sed 's/\\[nrt]/ /g' | LC_ALL=C tr 'A-Z' 'a-z' | LC_ALL=C tr -s '[:punct:][:space:]' ' ')" || N=no; N=" $N "; while [[ $N == "  "* ]]; do N="${N# }"; done; while [[ $N == *"  " ]]; do N="${N% }"; done; }      # N = its words, one space around each: a quote may differ in its commas. What cannot be read is a no
-own_sent() { [[ $1 =~ ^$SENT || $1 == *"$SENT_END" ]]; }      # own_sent TEXT: sent by Claude Code or another session, not by the user
+own_sent() { [[ $1 =~ ^$SENT || $1 =~ ^$WRAP || $1 == *"$SENT_END" ]]; }      # own_sent TEXT: sent by Claude Code or another session, not by the user
 # Of a tool's result only what the user said with their no (then the row has holdsPersonsWords: any such no counts) or their yes (a text behind the result; the texts inside a result are the tool's)
 OWN_SAID='/"tool_use_id"/{
 /"holdsPersonsWords":true/{
@@ -150,6 +150,8 @@ own_asked() {  # own_asked ANSWER SESSION LINE FILE [undo ID] -> true when the u
   [ "$w" != 2 ] && [[ $TK_LAST$TK_PICK$TK_NOTE =~ ^.*$ ]] || { WHY="$OWN_UNREAD"; return 1; }      # nor with bytes that are no letters: =~ would not see a no there
   if [ "$w" = 1 ]; then
     [ -e "$SI/fails/$sid.at" ] || { WHY="No session with the id $sid is known here. Run it again with --session and the id of this session."; return 1; }
+    [ -f "$SI/fails/$sid.asks" ] && while IFS= read -r last; do last="${last%$'\r'}"; [[ $last != [=~] ]] || w="$last"; done < "$SI/fails/$sid.asks"
+    [ "$w" != "~" ] || { WHY="The latest message is not from the user, so it is no answer. $ask"; return 1; }
     [ -n "${said// /}" ]; return
   fi
   own_request "$3" "$4" "${5:-}" "${6:-}" && return 0
@@ -184,7 +186,7 @@ own_asked() {  # own_asked ANSWER SESSION LINE FILE [undo ID] -> true when the u
 #   - the prompt hook marked the latest message as a yes ("remember that ..."), or that message opens with a yes to a proposal
 #     and tells one more fact; in both cases only what the message itself says, and of a marked one its first sentence.
 # Whether the user did agree to what was proposed is still for Claude to read. fails/<session>.asks holds "=" for each message
-# of the user's and "yes" for a marked one, both from the prompt hook, and "+<fact>" for each proposal of the command.
+# of the user's, "~" for one that somebody else sent in a project, and "yes" for a marked one, all from the prompt hook, and "+<fact>" for each proposal of the command.
 ok_same() {  # ok_same FACT TEXT (from own_plain): does TEXT say this fact? It holds two of its telling words and at least a third of them (a session rewords and adds); of a fact with fewer, half of all its words
   local k KW=() N n=0 min=2
   told_words "$1"
@@ -197,7 +199,7 @@ ok_read() {  # ok_read SESSION, once for ok_given: OK_OLD what was proposed befo
   local line new=() N
   OK_OLD=(); OK_JUST=0; OK_YES=0; OK_N=0; OK_TALK=0; OK_SAID=""; OK_MSG=""
   [ -f "$SI/fails/$1.asks" ] && while IFS= read -r line; do line="${line%$'\r'}"
-    case "$line" in =) OK_N=$((OK_N + 1)); OK_YES=0; OK_JUST=0; [ "${#new[@]}" = 0 ] || { OK_JUST=1; OK_OLD+=("${new[@]}"); new=(); } ;; yes) OK_YES=1 ;; +*) new+=("${line#+}") ;; esac
+    case "$line" in =) OK_N=$((OK_N + 1)); OK_YES=0; OK_JUST=0; [ "${#new[@]}" = 0 ] || { OK_JUST=1; OK_OLD+=("${new[@]}"); new=(); } ;; "~") OK_N=$((OK_N + 1)); OK_YES=0 ;; yes) OK_YES=1 ;; +*) new+=("${line#+}") ;; esac
   done < "$SI/fails/$1.asks"
   own_talk "$1" || { [ "$?" = 1 ] && { [ ! -e "$SI/fails/$1.asks" ] || [ -r "$SI/fails/$1.asks" -a -w "$SI/fails/$1.asks" ]; } || OK_TALK=2; return 0; }
   OK_TALK=1; line="$TK_LAST"

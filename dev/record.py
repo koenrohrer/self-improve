@@ -29,7 +29,7 @@ E("evals/README.md", f"{W[now - 1].capitalize()} experiments, each with its plan
 E("evals/README.md", f"- **{fmt(t0)} turns:**", f"- **{fmt(t0 + trn)} turns:**")
 m2 = re.search(r"([\d,]+) in the ((?:a hundred(?: and [a-z-]+)?)|[a-z-]+|\d+) experiments that had sessions", T("evals/README.md")); assert m2 and m2.group(2) == W[ws]
 E("evals/README.md", m2.group(0), f"{fmt(int(m2.group(1).replace(',', '')) + trn)} in the {W[ws + has]} experiments that had sessions")
-ls = T("evals/README.md").split("\n"); ix = [i for i, l in enumerate(ls) if l.startswith("**An instruction that comes with a task")]; assert len(ix) == 1
+ls = T("evals/README.md").split("\n"); ix = [i for i, l in enumerate(ls) if l.startswith("**An instruction that comes with a task is what gets lost;")]; assert len(ix) == 1
 k = ls[ix[0]].rfind(" [analysis/](analysis/README"); assert k > 0
 ls[ix[0]] = ls[ix[0]][:k] + " " + S["evals_sentence"].strip() + ls[ix[0]][k:]; texts["evals/README.md"] = "\n".join(ls)
 m3 = re.search(r"((?:a hundred(?: and [a-z-]+)?)|[a-z-]+|\d+) controlled experiments, more than ([\d,]+) turns", T("README.md")); assert m3 and m3.group(1) == W[now - 1], m3 and m3.group(1)

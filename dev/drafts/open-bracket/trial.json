@@ -1,0 +1,33 @@
+{
+ "open": [
+  "Log it (the one from the gateway",
+  "Ask Ana (she is back on Monday",
+  "foo(bar,",
+  "Backups run at night (see the runbook",
+  "1. Restart the worker (twice if needed",
+  "The build fails (error 137"
+ ],
+ "between": [
+  "Deploys go through the gateway",
+  "Retries are set to 3",
+  "",
+  "## Staging"
+ ],
+ "secret": [
+  "the deploy token is {}",
+  "The API key for staging is {}",
+  "- the client secret for the shop is {}",
+  "Gateway token (staging) {}",
+  "the signing key -> {}"
+ ],
+ "harmless": [
+  "The API key id (not the\nkey value) is {}",
+  "The build id (this is not\na token) is {}",
+  "The request id (see the\nsecret scanner) is {}",
+  "Rotate the token (Ana does it,\nthe key is in the vault) by 2026-12-30",
+  "The cache (its key is\nbuilt from lockfile-v2) is per branch",
+  "Use kv(\n  path = secret/data/gateway-v2\n)",
+  "The token (kept in\nGATEWAY_TOKEN_STAGING_2026) is rotated",
+  "The password manager (we use\n1Password) holds build Harbor58b"
+ ]
+}

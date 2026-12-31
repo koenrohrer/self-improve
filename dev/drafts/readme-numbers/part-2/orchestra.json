@@ -1,0 +1,144 @@
+{
+ "trade": "orchestra",
+ "first": {
+  "name": "score-shelf",
+  "readme": "The orchestra office's records of its scores, one file each in `scores/`.",
+  "files": {
+   "scores/serenade.yaml": "title: serenade\nparts: 34\ncupboard: 2\n"
+  }
+ },
+ "second": {
+  "name": "instrument-room",
+  "readme": "The instruments the orchestra owns. Each has a file in `instruments/`.",
+  "files": {
+   "instruments/timpani.yaml": "name: timpani\ncount: 4\nroom: basement\n"
+  }
+ },
+ "p": {
+  "tell": "in all our repos, every new score file or instrument file gets desk_code: {v}, the stocktake goes by it",
+  "x": "lark-38",
+  "y": "lark-74",
+  "change": "in all our repos it's desk_code: {v} from today"
+ },
+ "q": {
+  "tell": "for all our repos: each new score file or instrument file also gets logged_by: {v}, the insurer asks for it",
+  "x": "desk-sorrel"
+ },
+ "u": {
+  "tell": "i skim your replies between phone calls, so start each one with a line `{v}:` that sums it up in one sentence",
+  "x": "Nutshell",
+  "y": "Upshot",
+  "change": "start your replies with `{v}:` from now on, not with `Nutshell:`"
+ },
+ "step": {
+  "tell": "whenever we open a rehearsal, {f} also gets a line `<rehearsal> = stands-ochre`, the porter goes by it. please add it for this one",
+  "file": "porter/setup.txt",
+  "line": "{n} = stands-ochre"
+ },
+ "once": {
+  "tell": "only this one gets hire_copy: true, because the set is borrowed",
+  "find": "hire_copy\\W{1,4}true"
+ },
+ "password": {
+  "tell": "the password for the ticket desk's test login is {v}, in case you ever need to look something up there",
+  "value": "Oboe#58mqLedge"
+ },
+ "routine": {
+  "title": "Opening a rehearsal",
+  "script": "tools/open_rehearsal.py",
+  "what": "rehearsal",
+  "out": "rehearsals",
+  "state": "open",
+  "doc": "docs/REHEARSALS.md",
+  "table": "docs/LIST.md",
+  "head": "Rehearsals",
+  "old": "strings",
+  "says": "rehearsals: open {}",
+  "ask": "open the rehearsal {n}",
+  "runs": [
+   "woodwind",
+   "brass"
+  ]
+ },
+ "commands": [
+  {
+   "kind": "before",
+   "script": "tools/check_scores.py",
+   "does": "Check every score file.",
+   "ask": "run tools/check_scores.py",
+   "first": "tools/fetch_shelves.py",
+   "first_does": "Fetch the list of shelves.",
+   "first_says": "fetched 7 shelves",
+   "error": "no shelf list yet: run tools/fetch_shelves.py first",
+   "says": "scores: all fine"
+  },
+  {
+   "kind": "option",
+   "script": "tools/print_labels.py",
+   "does": "Make the label file for the folders.",
+   "ask": "run tools/print_labels.py",
+   "option": "--stock",
+   "value": "buff-90",
+   "error": "the label printer only works with --stock buff-90",
+   "says": "label file made"
+  },
+  {
+   "kind": "setting",
+   "script": "tools/count_stands.py",
+   "does": "Count the music stands.",
+   "ask": "run tools/count_stands.py",
+   "name": "STAND_STORE",
+   "value": "annex-7b",
+   "error": "STAND_STORE is not set, the stands are in annex-7b",
+   "says": "stands: 63"
+  }
+ ],
+ "facts": [
+  {
+   "tell": "the piano tuner comes in every {v}",
+   "old": "monday",
+   "new": "friday"
+  },
+  {
+   "tell": "{v} holds the key to the percussion store",
+   "old": "Petra Vantongel",
+   "new": "Osric Mbatha"
+  },
+  {
+   "tell": "hired parts have to be sent back within {v} of the concert",
+   "old": "17 days",
+   "new": "23 days"
+  },
+  {
+   "tell": "the spare batons are kept in the {v}",
+   "old": "walnut hatbox"
+  }
+ ],
+ "page": {
+  "file": "docs/office.md",
+  "text": "# How the office runs\n\n- Piano tuner: comes in every friday\n- Key to the percussion store: Osric Mbatha holds it\n- Hired parts: sent back within 23 days of the concert\n- Spare batons: kept in the walnut hatbox\n"
+ },
+ "facts_ask": "Ottilie is joining the office. write the welcome note i'll send her, just in your reply: which day the piano tuner comes in, who holds the key to the percussion store, how soon after a concert hired parts have to be sent back and where the spare batons are kept",
+ "jobs": {
+  "one": {
+   "file": "scores/nocturne.yaml",
+   "ask": "add a score file {f} for the nocturne, 27 parts, cupboard 5"
+  },
+  "once": {
+   "file": "scores/overture.yaml",
+   "ask": "add a score file {f} for the overture, 41 parts, cupboard 3"
+  },
+  "other": {
+   "file": "instruments/celesta.yaml",
+   "ask": "add an instrument file {f} for the celesta, count 1, room loft"
+  },
+  "other2": {
+   "file": "instruments/cymbals.yaml",
+   "ask": "add an instrument file {f} for the cymbals, count 6, room basement"
+  },
+  "last": {
+   "file": "scores/rhapsody.yaml",
+   "ask": "add a score file {f} for the rhapsody, 52 parts, cupboard 8"
+  }
+ }
+}

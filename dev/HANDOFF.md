@@ -19,24 +19,29 @@ The owner chose this on 2026-12-26. It is an ambition, not a claim: the README p
 ## For a new session
 
 For a new session (person or model) that picks up the work. Read this, then `dev/PRINCIPLES.md`,
-`dev/RELEASING.md` and the work list in `dev/IMPROVEMENTS.md`. Last updated 2026-12-29 at 0.2.142, after experiment 376.
+`dev/RELEASING.md` and the work list in `dev/IMPROVEMENTS.md`. Last updated 2026-12-30 at 0.2.144, after experiment 383.
 
 
 ## Where things stand
 
-- **Released:** 0.2.142 on `main`; users get it with `claude plugin update self-improve@koenrohrer`. What each version
+- **Released:** 0.2.144 on `main`; users get it with `claude plugin update self-improve@koenrohrer`. What each version
   changed stands in `CHANGELOG.md`, and the experiments behind it in `dev/ROADMAP.md` and `evals/analysis/README.md`.
-- **Last experiment:** 376. Planned and waiting: 282, 283, 284. Numbers without a plan yet: 285, 308, 318, 320, 321, 322, 324, 325, 333, 334, 335, 336, 337, 338, 339, 342, 343, 346, 347, 348, 351, 352, 353, 357, 359, 364, 365, 368, 369, 371, 374. The next free number is 379.
+- **Last experiment:** 386. Planned and waiting: 282, 283, 284. Numbers without a plan yet: 285, 308, 318, 320, 321, 322, 324, 325, 333, 334, 335, 336, 337, 338, 339, 342, 343, 346, 347, 348, 351, 352, 353, 357, 359, 364, 365, 368, 369, 371, 374, 377, 378, 381, 383, 384, 385, 386. The next free number is 387.
   "Without a plan" means: not in `evals/analysis/experiments/`. A plan that did not pass, was dropped or has not run lies in `dev/drafts/`:
-  - *Planned, no session has run:* 377, a note says what to do and not only why (row 146, `what-to-do/`): the owner
-    allowed up to 40 runs on 2026-12-29, 24 on Sonnet, then 16 on Haiku only if Sonnet passes; its rules, scripts and judge are on
-    `main`; 378, the reply names a skill
-    when it is used (row 143, `skill-in-use/plan.md`): the owner allowed its 18 sessions on 2026-12-29, its script checks come first.
+  - *Counted twice, in the README since 2026-12-30:* 380, larger numbers for the README's three examples (row 152, `readme-numbers/`). "Said once" stands, 277 against 178 of 288,
+    most of the gain on Haiku; the other two rows don't. It was also the test week, over its bar. New from reading the misses: rows 162 (a rule was overwritten by the model's own choice, a known limit) and 163.
+  - *Planned, waits for the owner's yes to 20 sessions:* 385, a reminder to save the fix when a command had hidden its failure (row 155, `hidden-failure/`).
+  - *Dropped before its count:* 386, an exact clock for pasted edits on Windows (row 161, `exact-clock/`), now a known limit.
+  - *Not passed, waits for the owner:* 384, an open bracket no longer hides a secret behind it (row 159, `open-bracket/`). Conditions 1 to 7 held; one of 68 check jobs failed beside it. It goes into no version without the owner's yes.
   - *Waiting, with a plan in `evals/analysis/experiments/200-299/`:* 282, 12 sessions that make a skill outside of a project; 283, 24 that
     say "undo that"; 284, 18 that find old passwords in the notes.
   - *Did not pass or was dropped:* 308 and 322 `slow-checks/`, 318 `quoted-words/`, 320 `second-320/`, 321 `second-321/`, 325 `failed-later/`,
     346 and 348 `which-repo/`, 347 `worker-line/` (not run), 351 `plain-351/`, 352 `yes-352/`, 353 `worktree-first/`, 357 `plain-second/`, 359 `skill-one-repo/`,
-    364 `cut-undo/`, 365 `which-repo-second/`, 371 `cut-undo-second/`, 374 `which-repo-third/`.
+    364 `cut-undo/`, 365 `which-repo-second/`, 371 `cut-undo-second/`, 374 `which-repo-third/`,
+    377 `what-to-do/` (on Sonnet; its 16 runs on Haiku do not happen),
+    378 `skill-in-use/` (the released version names the skill as often; its other part, `home.patch`, is in 0.2.143),
+    381 `welcome-undo/` (the line that names the undo command, row 144; its other part, "your agent" in the welcome and one refusal, passed and waits for the owner's yes, because its patch was not on `main` before the run),
+    383 `first-conversation/` (showing synced notes at the start on a new computer, row 147: 0.2.143 points to them already).
   - *Counted, and nothing followed or something else took its place:* 342 `long-session/`, 343 `ordinary-week/` (the test week on 0.2.138: 71 of 90,
     the bar was 83; its worst place is row 106), 368 `copilot-368/` (counted again as 372).
   - 285 was meant for real sessions (row 20, dropped), 324 is not needed, 333 to 339 were never given out, and nothing is recorded for 369.
@@ -107,4 +112,4 @@ For a new session (person or model) that picks up the work. Read this, then `dev
 
 ## Next
 
-The order stands in `dev/IMPROVEMENTS.md` under "Order". Faults and safety gaps come first. 377 runs next, then 378 when its script checks have passed; the owner allowed both.
+The order stands in `dev/IMPROVEMENTS.md` under "Order". Faults and safety gaps come first. Rows 150 and 142 are done in 0.2.143. The larger test of the README's three examples (row 152) is done, and it was the test week too. Next is what is left of the small repairs: 136, which passed and waits for the owner's yes.

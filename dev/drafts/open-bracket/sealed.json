@@ -1,0 +1,55 @@
+{
+ "open": [
+  "The importer stops at midnight (cron is in UTC",
+  "Call Priya first (she owns the billing cluster",
+  "schedule(job, at=\"02:00\",",
+  "Logs move to cold storage (after 30 days",
+  "2) Drain the node (it takes a while",
+  "Two regions are live (Frankfurt",
+  "Pin the image (never latest",
+  "The export is comma separated (not semicolons",
+  "[ ] ask legal (contract from May",
+  "notify(team, [",
+  "Prices are net (VAT comes later",
+  "The old host is gone (it was called atlas"
+ ],
+ "between": [
+  "The warehouse closes at six",
+  "Tests need the local queue",
+  "",
+  "### Billing",
+  "- Nightly jobs run on the small nodes",
+  "Ask in the platform channel"
+ ],
+ "secret": [
+  "the metrics token is {}",
+  "The API key of the geocoder is {}",
+  "- access key for the archive bucket is {}",
+  "Webhook secret (production) {}",
+  "* the encryption key -> {}",
+  "the licence server credential is {}",
+  "Search API token for the crawler: {}",
+  "the password for the importer is {} (renewed every month)",
+  "- The staging token, valid until March, is {}"
+ ],
+ "harmless": [
+  "The access key id (this is no\nsecret) is {}",
+  "The deployment id (do not read it as\na key) is {}",
+  "The tenant id (people take it for the\nclient secret) is {}",
+  "The trace id (it looks like\nan API token) is {}",
+  "Ask for a new token (the old\none is revoked since 2026-11-30) in the portal",
+  "The API key (its name is\nbilling-export-key-v3) is rotated by Priya",
+  "The secret (it is mounted\nat /run/secrets/shop-v2) is read at start",
+  "Credentials (Vault path\nkv/data/billing-2027) are read once a day",
+  "loadConfig(\n  key=\"billing-export-v3\",\n  retries=3)",
+  "Keys (sorted by\ncustomerId_regionCode_v2) are stable",
+  "The token endpoint (see the\nrunbook) is aks-nodepool1-12345678-vmss000002",
+  "Sort by key (default is\ncreatedAt_v2) unless told otherwise",
+  "The session (its token\nlives 3600 s) ends at logout",
+  "The password policy (at least\n14 signs, since 2026-10) is enforced",
+  "- Move the backups (see ticket 4812\n- the key for the shed is with Tom\n- done by 2026-11-30)",
+  "- Restart the gateway (steps are in the runbook\n- the token is kept in the vault, ask Ana)",
+  "Before the release (at 18:00\nthe token is valid for 3600 seconds\nand then renewed) check the login",
+  "Two steps (first the token is\nread from GATEWAY_TOKEN_2, then the job starts) run at night"
+ ]
+}
