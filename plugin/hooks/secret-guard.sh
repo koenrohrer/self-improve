@@ -587,15 +587,19 @@ find_secret() { # find_secret <text>: sets KIND to the kind of secret found, or 
       if [ "$hit" = 0 ]; then rest=${rest#*"$m"}; continue; fi
       # a name inside a bracket that is still open is a remark ("API key id (not the key value) is ..."),
       # but not inside a quote that is still open: that is the text of a call, write('- token is x'), sub(/a/, "token is x")
-      v=${rest%%"$m"*}; v=${v##*\)}
-      case $v in *\(*) if [[ ! ${v##*\(} =~ $CALL ]]; then rest=${rest#*"${m:0:5}"}; continue; fi ;; esac
+      # It counts only when it closes on the line of the value: "- Log it (the one from the gateway" says nothing about the next note
+      piece=${rest%%"$m"*}; v=${piece##*\)}; next=$m
+      case $v in *\(*) if [[ ! ${v##*\(} =~ $CALL ]]; then
+          next=${m:0:5}; ln=${rest:$((${#piece}+${#m}))}; ln=$m${ln%%$'\n'*}; v=${ln%%[\(\)]*}
+          if [ "${ln:${#v}:1}" = ")" ]; then rest=${rest#*"$next"}; continue; fi
+        fi ;; esac
       # Behind a vault, a store or a manager the search goes on, so that a secret named later on the line is still found
       # ("Key Vault secret is x"). A public key is not a secret either.
       shopt -s nocasematch; [[ $m =~ $HOLDER || $m =~ $ATTR || ( $m =~ ^[[:space:]]key && ${rest%%"$m"*} =~ $PUBLIC ) ]]; hit=$?; shopt -u nocasematch
       if [ "$hit" = 0 ]; then rest=${rest#*"${m:0:5}"}; continue; fi
       v=$m; [[ $m =~ $last ]] && v=${BASH_REMATCH[3]}
       if random_looking "$v" && ! placeholder "$v" && ! modifier_of_other "${t%%"$m"*}" "$m"; then KIND="a key, token or password value"; return; fi
-      rest=${rest#*"$m"}
+      rest=${rest#*"$next"}
     done
   done
 }

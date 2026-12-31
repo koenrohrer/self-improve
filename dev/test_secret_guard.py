@@ -154,6 +154,9 @@ FAKE = {
     # an id that is a piece of a path, a file name, an option or a longer name says nothing about the value (experiment 293)
     **{f"behind {n}": f"{x} " + V32 for n, x in {"a path with an id in it": "in /srv/ab3_id_9/app the token:", "a file name with an id in it": "`config/9id6.yml` holds the token:", "a folder named id": "/srv/id/app has the password:",
                                                  "an address with an id": "https://x.example/id/3 with the token", "an option that is an id": "deploy --my-id 5 'token:", "a longer name with an id in it": "ab3_id_9 has the token:"}.items()},
+    # a bracket that does not close in the line of the value is no remark (row 159)
+    **{f"below an open bracket, {n}": t.replace("@V", "9f3a77c1e2b4d605" "-checkout") for n, t in {"two notes": "- Log it (the one from the gateway\n- the deploy token is @V", "further up": "- Log it (the one from the gateway\n- Ask Ana\n\n- Restart it at night\n- the deploy token is @V",
+      "with another bracket behind": "- Log it (the one from the gateway\n- the deploy token is @V (old)", "that closes in a later line": "- Log it (the one from the gateway\n- the deploy token is @V\n- Restart it (at night)", "a call": "foo(bar,\nthe API key for staging is @V", "without a list sign": "see (the docs\nthe gateway secret is @V", "in the same line": "- Log it (the one from the gateway, the deploy token is @V"}.items()},
     # a first name in front of the one that belongs to the value: the rule took the second name for the first one's value and went on behind it (row 142)
     **{f"behind a first name, {x}": f"{x} " + "Hd9sKv" "3nPxQ7" for x in ("Kept in 1Password: Password for the db is", "Password policy: password:", "Set DB_PASSWORD= Password for the db is", "Kept in 1Password: wiki-password is", "The old passphrase is password =")},
     "behind a first name, in round brackets": "Kept in 1Password: (password: Hd9sKv" "3nPxQ7)", "behind two first names": "Password: password: Password for the db is Hd9sKv" "3nPxQ7",
@@ -221,6 +224,7 @@ SAFE = {
     "node name": "The token endpoint for CI is aks-nodepool1-12345678-vmss000002",
     "backup file with a timestamp": "The API key rotation log is gateway-backup-20261130T0300Z.tar.gz",
     "a remark in a bracket": "The API key id (not the key value) is " + V32,
+    "a remark in a bracket over two lines": "The API key id (not the\nkey value) is " + V32, "a remark in a bracket over three lines": "The build id (this is\nnot a\ntoken for the API) is " + V32,
     "a remark in a bracket, with an apostrophe": "Build id (it's not a token) is " + V32,
     "a call that names a variable": "write('- the token is read from GATEWAY_TOKEN_STAGING_2026')",
     "a hash in a name": "the token is kept in docker-registry-3b5f7a9c1d2e-layer",
