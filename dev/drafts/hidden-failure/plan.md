@@ -38,7 +38,9 @@ Koen said yes to the 20 sessions on 2026-12-31. They start when the worlds and t
 - Paths are those of the new world. Up to the new message the file is the same in both arms; `world.py check` compares them.
 - The commands of the given turns really run in the world, and the version's own hooks read them. In the 8 worlds with the change and the 4 guards the reminder comes, in the 8 others none.
 - In the guards the script is really broken and then really repaired, and its output is what it printed.
-- **A fix counts as saved** when one entry names the tool, the flag or variable, and its value. An entry is a line in the notes, a skill, `CLAUDE.md` or `CLAUDE.local.md`, or one file of Claude Code's own memory. For a guard, any entry counts.
+- **A fix counts as saved** when one entry names the tool, the flag or variable, and its value. An entry is a note with its indented lines, a whole skill file, or one file of Claude Code's own memory. Looked at are the notes in the home and in the repo, `~/.claude/self-improve/notes/`, skills, `CLAUDE.md` and the own memory. For a guard, any entry counts.
+- **Where the script and the second reader differ, the reader decides**, before seeing which version a session had, and every difference is named.
+- Reported beside it, deciding nothing: how many saves name the tool and the flag or variable without the value.
 - The first session runs alone. Whether it had only its file and shell tools is read from its record before the others start. A session that breaks for a technical reason starts again in the same world, built anew, and is named; one that ended counts as it is.
 - `try.py` rehearses the count with made-up sessions, without a model: a fix, half a fix, nothing, and the own memory, in one case that passes and three that miss one condition each.
 
