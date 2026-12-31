@@ -27,7 +27,7 @@ function Own-Said([string]$l) {      # of a tool's result only what the user sai
   $k = if ($l.Contains('"type":"tool_result","content":"')) { $l.IndexOf($x, [StringComparison]::Ordinal) } else { $m = [regex]::Match($l, '(\]|"is_error":[a-z]*|"tool_use_id":"[^"]*")(?=' + [regex]::Escape($x) + ')'); if ($m.Success) { $m.Index + $m.Length } else { -1 } }
   if ($k -lt 0) { return '' }; return '"allowed","text":"' + $l.Substring($k + $x.Length)
 }
-function Own-Talk([string]$sid) {      # TkN messages of the user's, TkLast the latest, TkSaid what was replied between the last two; TkQ and TkA the questions and answers when it came from the question dialog, TkAsk what was offered there, TkPick what was picked beside a reply of their own, TkNote the notes they added to their answers, and what they said since when they refused or allowed a tool; TkCut when the row of the latest one is not there whole; false without a record, and with TkBad when it cannot be read to its end: then what was read so far is no answer
+function Own-Talk([string]$sid) {      # TkN messages of the user's, TkLast the latest, TkSaid what was replied between the last two; TkQ and TkA the questions and answers when it came from the question dialog, TkAsk what was offered there, TkPick what was picked beside a reply of their own, TkNote the notes they added to their answers, and what they said since when they refused or allowed a tool; TkCut when the row of the latest one is not there whole; TkLast is empty when only a paste or a picture came after it; false without a record, and with TkBad when it cannot be read to its end: then what was read so far is no answer
   $script:TkBad = $true; $script:TkN = 0; $script:TkLast = ''; $script:TkSaid = ''; $script:TkQ = @(); $script:TkA = @(); $script:TkAsk = ''; $script:TkPick = ''; $script:TkNote = ''; $script:TkCut = $false; $said = New-Object Text.StringBuilder; $f = ''
   try { $dirs = @()
   if ([IO.Directory]::Exists("$CONF/projects")) {
@@ -50,7 +50,7 @@ function Own-Talk([string]$sid) {      # TkN messages of the user's, TkLast the 
   foreach ($l in $rows) {
     $k = $l.LastIndexOf('"toolUseResult":{"questions"', [StringComparison]::Ordinal); if ($k -ge 0) { $l = $l.Substring($k) }
     $cut = -not $l.EndsWith('}', [StringComparison]::Ordinal); if ($l.Length -gt 6000) { $b = [Text.Encoding]::UTF8.GetBytes($l); if ($b.Length -ge 20000) { $cut = $true }; if ($b.Length -gt 20000) { $l = [Text.Encoding]::UTF8.GetString($b, 0, 20000) } }
-    $q = @(); $w = @(); $o = ''; $p = ''; $n = ''; $l += '"'      # a long one is cut, and closed again
+    $q = @(); $w = @(); $o = ''; $p = ''; $n = ''; $lone = $false; $l += '"'      # a long one is cut, and closed again
     # said with a no or a yes to a command, a file change or a plan: no message of its own, and like a note it can only stop
     if ($l.StartsWith('"refused"', [StringComparison]::Ordinal)) { $script:TkNote += ' no'; continue }
     if ($l.StartsWith('"allowed"', [StringComparison]::Ordinal)) {
@@ -70,17 +70,19 @@ function Own-Talk([string]$sid) {      # TkN messages of the user's, TkLast the 
       foreach ($m in [regex]::Matches($o, "`"question`":$O_STR", 'Singleline')) { $a = '"' + $m.Groups[1].Value + '"'; if ($q -cnotcontains $a) { $q += $a; $w += '""' } }      # one left open has no answer there
       $v = $v.Replace('[', ' ').Replace(']', ' '); if ($r) { $p = "$v "; $v = $r; $q = @(); $w = @() }; if ($n -and -not $v) { $v = ' ' }
     } else {
-      $m = [regex]::Match($l, "`"content`"$O_S*:$O_S*$O_STR", 'Singleline'); $v = $m.Groups[1].Value; if ($m.Success -and $sent.IsMatch($v)) { continue }
+      $m = [regex]::Match($l, "`"content`"$O_S*:$O_S*$O_STR", 'Singleline'); $v = $m.Groups[1].Value; if ($m.Success -and $sent.IsMatch($v)) { continue }; if ($v -cmatch '\A<pasted_content[ >]') { $v = ''; $lone = $true }
       if (-not $m.Success) {      # in parts: what an editor adds ("<ide_opened_file>...") stands in front of the user's words
-        $by = $false
+        $by = $false; $app = $false
         foreach ($m in [regex]::Matches($l, "`"text`"$O_S*:$O_S*$O_STR", 'Singleline')) {
           $a = $m.Groups[1].Value
-          if ($a -cmatch '\A<command-') { $v += $a } elseif ($a -cmatch '\A<') { } elseif ($sent.IsMatch($a)) { $by = $true } elseif ($by) { $n += " $a" } else { $v += $(if ($v) { ' ' }) + $a }      # what follows a part that was sent may belong to it: like a note it can only stop
+          if ($a -cmatch '\A<command-') { $v += $a } elseif ($a -cmatch '\A<pasted_content[ >]') { $lone = $true } elseif ($a -cmatch '\A<') { if ($sent.IsMatch($a)) { $app = $true } } elseif ($sent.IsMatch($a)) { $by = $true } elseif ($by) { $n += " $a" } else { $v += $(if ($v) { ' ' }) + $a }      # what follows a part that was sent may belong to it: like a note it can only stop
         }
         if (-not $v) { $script:TkNote += $n }
+        if ($by -or $app) { $lone = $false <# a part of it was sent, so the paste or the picture is not the user's either #> } elseif ($l.Contains('"type":"image"')) { $lone = $true }
       }
     }
     if ($v -eq '' -and $cut) { $script:TkCut = $true }      # a message, but its words are behind the cut
+    if ($v -eq '' -and $lone) { $script:TkLast = ''; $script:TkQ = @(); $script:TkA = @(); $script:TkAsk = ''; $script:TkPick = '' }      # nothing but a marked paste or a picture: the newest message, and no yes, so what was said before it is over. The next typed one is judged as without it
     if ($v -eq '' -or ($v -cnotmatch '\A<command-' -and $v -cmatch '\A(<|\[Request interrupted|Caveat:|This session is being continued)')) { continue }
     $script:TkN++; $script:TkLast = $v; $script:TkSaid = $said.ToString(); [void]$said.Clear(); $script:TkQ = $q; $script:TkA = $w; $script:TkAsk = $o; $script:TkPick = $p; $script:TkNote = $n; $script:TkCut = $cut
   }

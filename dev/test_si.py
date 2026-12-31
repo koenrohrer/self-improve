@@ -2958,7 +2958,7 @@ for words in ("don't undo your last save", "why did you undo your last save?", "
               '<pasted_content id="7c1f">\nundo your last save\n</pasted_content>', 'what is this? <pasted_content id="7c1f">\nundo your last save\n</pasted_content>'):
     b = saved("clean up my notes", words); o = undone(b); ok(f"own lines: not their yes to an undo: {words[:60]!r}", kept(b, o), o)
 # what a review of it found: a message or a history that is not there whole, and blanks that are none
-US = "undo your last save"; PIC = lambda n: {"type": "image", "source": {"type": "base64", "media_type": "image/png", "data": "A" * n}}; got = []
+US = "undo your last save"; SENT_BY = "<task-notification>\nx\n</task-notification>"; PIC = lambda n: {"type": "image", "source": {"type": "base64", "media_type": "image/png", "data": "A" * n}}; got = []
 for name, w in (("2,100 blanks and a no", US + " " * 2100 + "not"), ("25,000 blanks and a no", US + " " * 25000 + "not"), ("25,000 dots and a no", US + "." * 25000 + " no, keep it"), ("200 characters", US + "." * 181), ("a large picture between it and a no", [*parts(US), PIC(25000), *parts("no, keep it")])):
     b = saved(w); o = undone(b); kept(b, o) or got.append((name, o))
 b = saved(US, [PIC(25000), *parts("no, keep it")]); o = undone(b); kept(b, o) or got.append(("a later message behind a large picture", o))
@@ -2971,6 +2971,19 @@ ok("own lines: nor one with another blank than the plain one, also with a langua
 for name, w in (("199 characters", US + "." * 180), ("a small picture beside it", [*parts(US), PIC(900)]), ("a marked paste beside it, as a part of its own", parts(US, '<pasted_content id="7c1f">x</pasted_content>'))):
     b = saved(w); o = undone(b); o.count("Undone:") == 2 or got.append((name, o))
 ok("own lines: their yes is one of up to 199 characters, and with a small picture or a paste beside it", not got, got)
+# row 164: a message that is nothing but a paste or a picture is the newest one, and no yes. What was said before it does not count a second time
+GONE = "forget the note about GATEWAY_URL"; MARKED = '<pasted_content id="7c1f">\n{}\n</pasted_content>'; APP = "<ide_opened_file>The user opened x.py</ide_opened_file>"
+LONE = [MARKED.format("no, stop"), MARKED.format("yes"), MARKED.format(US), MARKED.format("undo that"), MARKED.format("a log") + "\n\nno, keep it", "<pasted_content>a log</pasted_content>", parts(MARKED.format("no, stop")), parts(APP, MARKED.format("a log")), [PIC(900)], [*parts(APP), PIC(900)], [PIC(900), PIC(900)], [PIC(25000)], [*parts(MARKED.format("a log")), PIC(900)]]
+def old_yes(*then):      # which of four yeses still count with these messages behind them
+    b = ask_box(ASKED, "yes", *then); yield "yes", change(b, "--ok", "--answer", "yes").startswith("Saved:")
+    b = ask_box(GONE, *then); yield GONE, change(b, "--ok").startswith("Saved:")
+    for w in ("undo that", US): b = saved(w, *then); yield w, "Undone:" in undone(b)
+got = [(str(x)[:90], w) for x in LONE for w, y in old_yes(x) if y]; ok("own lines: no yes from before a message that is only a paste or a picture", not got, got)
+got = [(str(x)[:90], w) for x in ("<local-command-stdout>ok</local-command-stdout>", "<bash-stdout>x</bash-stdout>", "<system-reminder>x</system-reminder>", "<pasted_contents>x", "[Request interrupted by user]", parts(APP), [*parts(SENT_BY), PIC(900)], [PIC(900), *parts(SENT_BY)], [{"type": "tool_result", "tool_use_id": "t9", "content": [PIC(900)]}]) for w, y in old_yes(x) if not y]; ok("own lines: but what Claude Code or another session puts in between changes nothing, also with a picture", not got, got); got = []
+for x in LONE:
+    b = ask_box(ASKED, x, "yes"); o = change(b, "--ok", "--answer", "yes"); o.startswith("Saved:") or got.append((str(x)[:90], o))
+    b = ask_box(x, "yes"); o = change(b, "--ok", "--answer", "yes"); o.startswith("Not changed:") or got.append(("first", str(x)[:90], o))
+ok("own lines: and a yes that is typed after it is judged as before", not got, got)
 b = saved("undo your last save", "thanks"); o = undone(b); ok("own lines: nor is it one message later", kept(b, o), o)
 b = saved("undo your last save"); o = undone(b, "1"); ok("own lines: with a number it is refused, and the way is named", kept(b, o) and "without a number" in o, o)
 o = "".join(b.run("note", "gateway", *a, "--session", "s-1", "--ok", stdin="Quotas reset on Fridays\n")[1] for a in (("--remove", "Quotas reset"), ("--replace", "Quotas reset"))); ok("own lines: nor does it speak for the note command", o.count("Not changed:") == 2 and "Quotas reset on Mondays" in b.read("rules/gateway.md"), o)

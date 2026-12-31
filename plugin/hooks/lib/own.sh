@@ -44,8 +44,8 @@ own_split() {  # own_split SEPARATORS TEXT -> WS = its parts. The bash of a Mac 
   WS=(); { IFS="$1" read -r -d '' -a WS <<< "$2"; } 2>/dev/null; [ "${#WS[@]}" -gt 0 ] || { local IFS="$1"; set -f; WS=($2$'\n'); set +f; }
 }
 own_past() { REST="${1%%"${BASH_REMATCH[0]}"*}"; REST="${1:${#REST}+${#BASH_REMATCH[0]}}"; }      # own_past TEXT, right after a pattern was found in it -> REST = what follows that place. "${1#*...}" says the same, but takes the bash of a Mac half a second when 18 KB were found
-own_talk() {  # own_talk SESSION -> TK_N messages of the user's, TK_LAST the latest, TK_SAID what was replied between the last two; TK_Q and TK_A the questions and answers when it came from the question dialog, TK_ASK what was offered there, TK_PICK what was picked beside a reply of their own, TK_NOTE the notes they added to their answers, and what they said since when they refused or allowed a tool; TK_CUT=1 when the row of the latest one is not there whole; 1 without a record, 2 when it cannot be read to its end: then what was read so far is no answer
-  local f INPUT V said="" cut a q w o p r n t re='"content"[[:space:]]*:[[:space:]]*"(([^"\\]|\\.)*)"' qa='^,?("([^"\\]|\\.)*"):("([^"\\]|\\.)*"|\[("([^"\\]|\\.)*"(,"([^"\\]|\\.)*")*)?\])' qu='"question":("([^"\\]|\\.)*")' rp=',"response":"(([^"\\]|\\.)*)"' nt='[{,]"notes":"(([^"\\]|\\.)+)"' tx='"text"[[:space:]]*:[[:space:]]*"(([^"\\]|\\.)*)"'
+own_talk() {  # own_talk SESSION -> TK_N messages of the user's, TK_LAST the latest, TK_SAID what was replied between the last two; TK_Q and TK_A the questions and answers when it came from the question dialog, TK_ASK what was offered there, TK_PICK what was picked beside a reply of their own, TK_NOTE the notes they added to their answers, and what they said since when they refused or allowed a tool; TK_CUT=1 when the row of the latest one is not there whole; TK_LAST is empty when only a paste or a picture came after it; 1 without a record, 2 when it cannot be read to its end: then what was read so far is no answer
+  local f INPUT V said="" cut lone a q w o p r n t re='"content"[[:space:]]*:[[:space:]]*"(([^"\\]|\\.)*)"' qa='^,?("([^"\\]|\\.)*"):("([^"\\]|\\.)*"|\[("([^"\\]|\\.)*"(,"([^"\\]|\\.)*")*)?\])' qu='"question":("([^"\\]|\\.)*")' rp=',"response":"(([^"\\]|\\.)*)"' nt='[{,]"notes":"(([^"\\]|\\.)+)"' tx='"text"[[:space:]]*:[[:space:]]*"(([^"\\]|\\.)*)"'
   TK_N=0; TK_LAST=""; TK_SAID=""; TK_Q=(); TK_A=(); TK_ASK=""; TK_PICK=""; TK_NOTE=""; TK_CUT=""
   for f in "$D"/projects/*/"$1".jsonl; do [ -f "$f" ] && break; done
   [ -f "$f" ] || { for f in "$D"/projects "$D"/projects/*/; do [ ! -d "$f" ] || { [ -r "$f" ] && [ -x "$f" ]; } || return 2; done; return 1; }
@@ -68,7 +68,7 @@ own_talk() {  # own_talk SESSION -> TK_N messages of the user's, TK_LAST the lat
         [[ $a == '}]}'* ]] || TK_NOTE+=" no"; continue ;;      # not closed behind the last one: it is cut, and may go on with a no
     esac
     if [[ $INPUT == *'"role":"assistant"'* ]]; then jfield text; said+=" $V"; continue; fi
-    q=(); w=(); o=""; p=""; n=""
+    q=(); w=(); o=""; p=""; n=""; lone=""
     if [[ $INPUT == *'"toolUseResult":{"questions"'* ]]; then      # answered in Claude Code's question dialog: only what was picked or typed, not the question
       p="${INPUT##*\"toolUseResult\":\{\"questions\"}"; o="${p%%\"answers\":\{*}"; r=""
       t="$p"; while [[ $t =~ $nt ]]; do n+=" ${BASH_REMATCH[1]}"; own_past "$t"; t="$REST"; done      # a note can only stop it as well, also one where nothing was picked
@@ -79,15 +79,17 @@ own_talk() {  # own_talk SESSION -> TK_N messages of the user's, TK_LAST the lat
       if [ -z "$r$n" ]; then said+=" $p"; else said+=" $o"; fi; p=""
       a="$o"; while [[ $a =~ $qu ]]; do own_past "$a"; a="$REST"; [[ ${q[*]} == *"${BASH_REMATCH[1]}"* ]] || { q+=("${BASH_REMATCH[1]}"); w+=('""'); }; done      # one left open has no answer there
       V="${V//[\[\]]/ }"; [ -z "$r" ] || { p="$V "; V="$r"; q=(); w=(); }; V="${V:-${n:+ }}"
-    elif [[ $INPUT =~ $re ]]; then V="${BASH_REMATCH[1]}"; own_sent "$V" && continue
+    elif [[ $INPUT =~ $re ]]; then V="${BASH_REMATCH[1]}"; own_sent "$V" && continue; [[ $V != "<pasted_content"[\ \>]* ]] || { V=""; lone=1; }
     else                                                     # in parts: what an editor adds ("<ide_opened_file>...") stands in front of the user's words
       a="$INPUT"; V=""; t=""
       while [[ $a =~ $tx ]]; do
         own_past "$a"; a="$REST"; r="${BASH_REMATCH[1]}"
-        case "$r" in "<command-"*) V+="$r" ;; "<"*) ;; *) if own_sent "$r"; then t=1; elif [ -n "$t" ]; then n+=" $r"; else V+="${V:+ }$r"; fi ;; esac      # what follows a part that was sent may belong to it: like a note it can only stop
+        case "$r" in "<command-"*) V+="$r" ;; "<pasted_content"[\ \>]*) lone="${lone:-1}" ;; "<"*) own_sent "$r" && lone=0 ;; *) if own_sent "$r"; then t=1; elif [ -n "$t" ]; then n+=" $r"; else V+="${V:+ }$r"; fi ;; esac      # what follows a part that was sent may belong to it: like a note it can only stop
       done; [ -n "$V" ] || TK_NOTE+="$n"
+      [ -z "$t" ] || lone=0; [[ $INPUT != *'"type":"image"'* ]] || lone="${lone:-1}"      # 0: a part of it was sent, so the paste or the picture is not the user's either
     fi
     [ -n "$V" ] || [ -z "$cut" ] || TK_CUT=1      # a message, but its words are behind the cut
+    [ -n "$V" ] || [ "$lone" != 1 ] || { TK_LAST=""; TK_Q=(); TK_A=(); TK_ASK=""; TK_PICK=""; }      # nothing but a marked paste or a picture: the newest message, and no yes, so what was said before it is over. It is not counted, and the replies around it stay together: the next typed one is judged as without it
     case "$V" in "<command-"*) ;; ""|"<"*|"[Request interrupted"*|"Caveat:"*|"This session is being continued"*) continue ;; esac
     TK_N=$((TK_N + 1)); TK_LAST="$V"; TK_SAID="$said"; said=""; TK_Q=("${q[@]}"); TK_A=("${w[@]}"); TK_ASK="$o"; TK_PICK="$p"; TK_NOTE="$n"; TK_CUT="$cut"
   done
