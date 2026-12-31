@@ -44,7 +44,18 @@ own_split() {  # own_split SEPARATORS TEXT -> WS = its parts. The bash of a Mac 
   WS=(); { IFS="$1" read -r -d '' -a WS <<< "$2"; } 2>/dev/null; [ "${#WS[@]}" -gt 0 ] || { local IFS="$1"; set -f; WS=($2$'\n'); set +f; }
 }
 own_past() { REST="${1%%"${BASH_REMATCH[0]}"*}"; REST="${1:${#REST}+${#BASH_REMATCH[0]}}"; }      # own_past TEXT, right after a pattern was found in it -> REST = what follows that place. "${1#*...}" says the same, but takes the bash of a Mac half a second when 18 KB were found
-own_talk() {  # own_talk SESSION -> TK_N messages of the user's, TK_LAST the latest, TK_SAID what was replied between the last two; TK_Q and TK_A the questions and answers when it came from the question dialog, TK_ASK what was offered there, TK_PICK what was picked beside a reply of their own, TK_NOTE the notes they added to their answers, and what they said since when they refused or allowed a tool; TK_CUT=1 when the row of the latest one is not there whole; TK_LAST is empty when only a paste or a picture came after it; 1 without a record, 2 when it cannot be read to its end: then what was read so far is no answer
+own_pasted() {  # own_pasted TEXT, as it stands in JSON and with LC_ALL=C: is it nothing but marked pastes, with blanks, signs and "[Image #1]" around them? One without an end goes to the end of the text
+  local v="$1" out="" m e id='^<pasted_content id=(\\"[^"\]*\\")>' b=$'^(\\\\[nrtbf]|\\\\u00[01][0-9a-f]|\\[Image #[0-9]+\\]|[[:space:][:punct:]]|\xc2\xa0|\xe2\x80[\x80-\x8f\xa8\xa9\xaf]|\xe2\x81\xa0|\xe3\x80\x80|\xef\xbb\xbf)*$'
+  [[ $v == *"<pasted_content"[\ \>]* ]] || return 1
+  while [[ $v == *"<pasted_content"[\ \>]* ]]; do
+    m="${v%%"<pasted_content"[ >]*}"; out+="$m"; v="${v:${#m}}"; e="</pasted_content>"
+    [[ ${v:0:300} =~ $id ]] && m="</pasted_content id=${BASH_REMATCH[1]}>" && [[ $v == *"$m"* ]] && e="$m"      # its own end: a paste may hold the plain one
+    [[ $v == *"$e"* ]] || { v=""; break; }
+    m="${v%%"$e"*}"; v="${v:${#m}+${#e}}"
+  done
+  [[ $out$v =~ $b ]]
+}
+own_talk() {  # own_talk SESSION -> TK_N messages of the user's, TK_LAST the latest, TK_SAID what was replied between the last two; TK_Q and TK_A the questions and answers when it came from the question dialog, TK_ASK what was offered there, TK_PICK what was picked beside a reply of their own, TK_NOTE the notes they added to their answers, and what they said since when they refused or allowed a tool; TK_CUT=1 when the row of the latest one is not there whole; TK_LAST has no words when the latest one, or what came after it, is only a paste or a picture; 1 without a record, 2 when it cannot be read to its end: then what was read so far is no answer
   local f INPUT V said="" cut lone a q w o p r n t re='"content"[[:space:]]*:[[:space:]]*"(([^"\\]|\\.)*)"' qa='^,?("([^"\\]|\\.)*"):("([^"\\]|\\.)*"|\[("([^"\\]|\\.)*"(,"([^"\\]|\\.)*")*)?\])' qu='"question":("([^"\\]|\\.)*")' rp=',"response":"(([^"\\]|\\.)*)"' nt='[{,]"notes":"(([^"\\]|\\.)+)"' tx='"text"[[:space:]]*:[[:space:]]*"(([^"\\]|\\.)*)"'
   TK_N=0; TK_LAST=""; TK_SAID=""; TK_Q=(); TK_A=(); TK_ASK=""; TK_PICK=""; TK_NOTE=""; TK_CUT=""
   for f in "$D"/projects/*/"$1".jsonl; do [ -f "$f" ] && break; done
@@ -93,6 +104,7 @@ own_talk() {  # own_talk SESSION -> TK_N messages of the user's, TK_LAST the lat
     case "$V" in "<command-"*) ;; ""|"<"*|"[Request interrupted"*|"Caveat:"*|"This session is being continued"*) continue ;; esac
     TK_N=$((TK_N + 1)); TK_LAST="$V"; TK_SAID="$said"; said=""; TK_Q=("${q[@]}"); TK_A=("${w[@]}"); TK_ASK="$o"; TK_PICK="$p"; TK_NOTE="$n"; TK_CUT="$cut"
   done
+  own_pasted "$TK_LAST" && { TK_LAST=" "; TK_Q=(); TK_A=(); }      # what stands inside a paste is not said by the user: a message, but one without words
   return 0
 }
 own_kw() {  # own_kw LINE FILE -> KW = the telling words of the line and its topic

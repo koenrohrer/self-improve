@@ -27,7 +27,17 @@ function Own-Said([string]$l) {      # of a tool's result only what the user sai
   $k = if ($l.Contains('"type":"tool_result","content":"')) { $l.IndexOf($x, [StringComparison]::Ordinal) } else { $m = [regex]::Match($l, '(\]|"is_error":[a-z]*|"tool_use_id":"[^"]*")(?=' + [regex]::Escape($x) + ')'); if ($m.Success) { $m.Index + $m.Length } else { -1 } }
   if ($k -lt 0) { return '' }; return '"allowed","text":"' + $l.Substring($k + $x.Length)
 }
-function Own-Talk([string]$sid) {      # TkN messages of the user's, TkLast the latest, TkSaid what was replied between the last two; TkQ and TkA the questions and answers when it came from the question dialog, TkAsk what was offered there, TkPick what was picked beside a reply of their own, TkNote the notes they added to their answers, and what they said since when they refused or allowed a tool; TkCut when the row of the latest one is not there whole; TkLast is empty when only a paste or a picture came after it; false without a record, and with TkBad when it cannot be read to its end: then what was read so far is no answer
+function Own-Pasted([string]$v) {      # is it, as it stands in JSON, nothing but marked pastes, with blanks, signs and "[Image #1]" around them? One without an end goes to the end of the text
+  $m = [regex]::Match($v, '<pasted_content[ >]'); if (-not $m.Success) { return $false }; $out = ''
+  while ($m.Success) {
+    $out += $v.Substring(0, $m.Index); $v = $v.Substring($m.Index); $e = '</pasted_content>'
+    $m = [regex]::Match($v, '\A<pasted_content id=(\\"[^"\\]*\\")>'); if ($m.Success -and $v.Contains("</pasted_content id=$($m.Groups[1].Value)>")) { $e = "</pasted_content id=$($m.Groups[1].Value)>" }      # its own end: a paste may hold the plain one
+    $k = $v.IndexOf($e, [StringComparison]::Ordinal); if ($k -lt 0) { $v = ''; break }
+    $v = $v.Substring($k + $e.Length); $m = [regex]::Match($v, '<pasted_content[ >]')
+  }
+  return "$out$v" -cmatch '\A(\\[nrtbf]|\\u00[01][0-9a-f]|\[Image #[0-9]+\]|[\x00-/:-@\[-`{-~]|[\u00a0\u2000-\u200f\u2028\u2029\u202f\u2060\u3000\ufeff])*\z'
+}
+function Own-Talk([string]$sid) {      # TkN messages of the user's, TkLast the latest, TkSaid what was replied between the last two; TkQ and TkA the questions and answers when it came from the question dialog, TkAsk what was offered there, TkPick what was picked beside a reply of their own, TkNote the notes they added to their answers, and what they said since when they refused or allowed a tool; TkCut when the row of the latest one is not there whole; TkLast has no words when the latest one, or what came after it, is only a paste or a picture; false without a record, and with TkBad when it cannot be read to its end: then what was read so far is no answer
   $script:TkBad = $true; $script:TkN = 0; $script:TkLast = ''; $script:TkSaid = ''; $script:TkQ = @(); $script:TkA = @(); $script:TkAsk = ''; $script:TkPick = ''; $script:TkNote = ''; $script:TkCut = $false; $said = New-Object Text.StringBuilder; $f = ''
   try { $dirs = @()
   if ([IO.Directory]::Exists("$CONF/projects")) {
@@ -86,6 +96,7 @@ function Own-Talk([string]$sid) {      # TkN messages of the user's, TkLast the 
     if ($v -eq '' -or ($v -cnotmatch '\A<command-' -and $v -cmatch '\A(<|\[Request interrupted|Caveat:|This session is being continued)')) { continue }
     $script:TkN++; $script:TkLast = $v; $script:TkSaid = $said.ToString(); [void]$said.Clear(); $script:TkQ = $q; $script:TkA = $w; $script:TkAsk = $o; $script:TkPick = $p; $script:TkNote = $n; $script:TkCut = $cut
   }
+  if (Own-Pasted $script:TkLast) { $script:TkLast = ' '; $script:TkQ = @(); $script:TkA = @() }      # what stands inside a paste is not said by the user: a message, but one without words
   $script:TkBad = $false; return $true
   } catch { return $false }
 }
