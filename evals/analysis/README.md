@@ -1676,6 +1676,10 @@ Experiment 380 (`experiments/300-399/E380-with-the-own-memory-and-with-the-plugi
 
 Experiment 384 (`experiments/300-399/E384-an-open-bracket-hides-a-secret-behind-it.md`): A secret below or behind an open bracket is refused; 8,095 of 8,095, 2,695 before; one of 68 check jobs failed beside it, so it missed a condition; released in 0.2.145 by the owner's exception.
 
+Experiment 385 (`experiments/300-399/E385-a-failure-that-the-command-hid.md`): When a command hides its own failure and Claude finds the fix, a reminder with the next message makes Haiku save it; 8 of 8 simulated sessions, 0 of 8 without; how often real sessions meet the case, and whether a later session uses the note, is not measured; released in 0.2.146.
+
+Experiment 387 (`experiments/300-399/E387-undo-your-last-save-is-a-yes.md`): "Undo your last save" is the user's yes in ask mode, for the undo command and one save; 595 of 595, and nothing else got looser in 10,025 other cases; by script; released in 0.2.146.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

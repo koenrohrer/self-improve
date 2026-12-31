@@ -107,3 +107,5 @@ Counted once, on 4e085e52 with `variant.patch` and the workflow of `run.yml` (co
 So the patch goes into the next version. The number in the changelog has to become what the tests run then.
 
 **Not tested:** a session with a model, so whether Claude runs the undo command without a number after these words, and how often; a real record with a picture or a lone paste (row 164), because the records here are made up; a German Linux, because that language is not installed on GitHub's machine.
+
+**The second count,** by the release thread from GitHub's own log: the same numbers in all 15 jobs, 12,150 cases, 595 of 595 taken back, no fault. The counted commit is `main` at 4e085e52 with the patch and the workflow file, and nothing else. Released in 0.2.146 as it was counted.
