@@ -51,7 +51,7 @@ when 25,000 blanks or dots and a "no" stood behind them (both scripts). None of 
 
 Fourth trial, seeds 31 and 32 on all five systems, commit d3a0eff6, run 52929280742: 0 faults in 10 of 10 probe runs, and "own lines" passed on Linux, Mac and Windows. On all three, bash took 5 to 7 of the ten odd characters for a blank when a language was set, so those cases could show the fault
 (on the two Linux machines not in German: that language is not installed there). PowerShell as it was before the repairs, seed 31: 38 faults in the probe, 26 with a cut history and 12 with long messages or parts.
-The new Windows checks are in the part `alone`. Two earlier jobs ran the parts `both` and `locks` against the old PowerShell and saw nothing, which was a mistake of the trial. In `alone` (commit 6204aeca, run 52932022729) 657 of 658 passed with the repairs and 649 without, in 5.1 and in 7 alike.
+The new Windows checks are in the part `alone`. Two earlier jobs ran the parts `both` and `locks` against the old PowerShell and saw nothing, which was a mistake of the trial. In `alone` (commit 6204aecc, run 52932022729) 657 of 658 passed with the repairs and 649 without, in 5.1 and in 7 alike.
 The one that failed both times wants a machine without bash, which that job had not prepared. Some of the 8 fail because the one before them already took the save back; the probe shows the two faults apart. PowerShell never took an odd blank for a blank, so its check for that is a guard and failed nowhere.
 
 ## The count
