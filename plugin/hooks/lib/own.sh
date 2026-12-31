@@ -44,7 +44,10 @@ own_split() {  # own_split SEPARATORS TEXT -> WS = its parts. The bash of a Mac 
   WS=(); { IFS="$1" read -r -d '' -a WS <<< "$2"; } 2>/dev/null; [ "${#WS[@]}" -gt 0 ] || { local IFS="$1"; set -f; WS=($2$'\n'); set +f; }
 }
 own_past() { REST="${1%%"${BASH_REMATCH[0]}"*}"; REST="${1:${#REST}+${#BASH_REMATCH[0]}}"; }      # own_past TEXT, right after a pattern was found in it -> REST = what follows that place. "${1#*...}" says the same, but takes the bash of a Mac half a second when 18 KB were found
-own_blank() { local LC_ALL=C b=$'^(\\\\[nrtbf]|\\\\u00[01][0-9a-f]|\\[Image #[0-9]+\\]|[[:space:][:punct:]]|\xc2\xa0|\xe2\x80[\x80-\x8f\xa8\xa9\xaf]|\xe2\x81\xa0|\xe3\x80\x80|\xef\xbb\xbf)*$'; [[ $1 =~ $b ]]; }      # nothing but blanks, signs and "[Image #1]", as it stands in JSON
+own_blank() {  # own_blank TEXT: nothing but blanks, signs and "[Image #1]", as it stands in JSON
+  local LC_ALL=C b=$'^(\\\\[nrtbf]|\\\\u00[01][0-9a-f]|\\[Image #[0-9]+\\]|[[:space:][:punct:]]|\xc2\xa0|\xe2\x80[\x80-\x8f\xa8\xa9\xaf]|\xe2\x81\xa0|\xe3\x80\x80|\xef\xbb\xbf)*$'
+  [[ $1 =~ $b ]]
+}
 own_typed() {  # own_typed TEXT, as it stands in JSON: with a marked paste in it, OUT = what is typed around the pastes, with " . " for each of them, and PASTED = the pastes, those with only blanks, signs or "[Image #1]" between them as one. A paste without an end goes to the end of the text. False, and OUT = TEXT, without a paste
   local LC_ALL=C v="$1" m e x gap=1 id='^<pasted_content id=(\\"[^"\]*\\")>'
   OUT="$1"; PASTED=(); [[ $v == *"<pasted_content"[\ \>]* ]] || return 1
