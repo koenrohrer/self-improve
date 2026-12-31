@@ -108,6 +108,10 @@ function Own-Request([string]$l, [string]$file, [bool]$undo = $false, [string]$i
     if ($last -ccontains $l) { return $true }
     $script:WHY = 'For "undo that" run the undo command. If they mean this line, they have to say so.'; return $false
   }
+  if (Has $script:TkLast "\A$O_S*((please|pls|ok|okay|no|actually)(,|$O_S)+)*(undo|take$O_S+back)$O_S+(your|my|the)$O_S+last$O_S+save[ \t\n\r\f\v.!]*\z") {      # the whole message. Only the undo command, for the latest change, and only while that is a save: the same message never takes back a second one
+    if (-not $undo -or $id) { $script:WHY = 'For "undo your last save" run the undo command, without a number.'; return $false }
+    return ($script:E.Count -gt 0 -and -not $script:E[-1].undoes)
+  }
   if ($id -and (Has $m "(\A|[^a-z])(undo|revert)$O_S+([a-z]+$O_S+){0,3}$id([^0-9]|\z)")) { return $true }
   if ((Has $m "\A$O_S*(Remove${O_S}this${O_S}note${O_S}from|Change${O_S}this${O_S}note${O_S}in)$O_S") -or
       (Has $m "(\A|[^a-z])(remove|delete|drop|correct|update|change|replace|reword|fix)$O_S+(the|that|this|my|your)$O_S+([^ \t\n\r\f\v]+$O_S+){0,3}note([^a-z]|\z)") -or

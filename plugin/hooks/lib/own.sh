@@ -4,6 +4,7 @@
 # A line marked "told by user" is changed or removed in ask mode only when
 #   - the user's latest message itself asks for it: it names the line or its topic ("forget the note about ..."), or it is a bare
 #     "undo that" and the line is the last one saved, or
+#     it is "undo your last save", which speaks for the undo command alone, and for one save, or
 #   - the command names their answer (--answer "yes, do that"): words of their latest message, which is not the first of the
 #     session and no refusal, and it or the reply before it named the line.
 # What the user wrote is read from Claude Code's own record of the session, and nothing of it is kept. That record can be switched
@@ -110,12 +111,17 @@ own_request() {  # own_request LINE FILE [undo [ID]]: does the user's latest mes
   if [[ $m =~ (^|[^a-z])$no[,[:space:]]([^.\;!?]*[[:space:]])?$verb || $m =~ $ask ]]; then :      # "don't ever delete ...", "why did you delete ...?"
   elif [[ $m == *'?'* && ! $m =~ (can|could|would|will)[[:space:]]+(you|we)[[:space:]]+((please|also|just)[[:space:]]+)*$verb[[:space:]] && ! $m =~ ^[[:space:]]*((please|ok|okay)[,[:space:]]+)*$verb[[:space:]] ]]; then :
   elif [[ $m =~ ^[[:space:]]*((please|pls|ok|okay|no|actually)[,[:space:]]+)*(undo|revert|forget|take)([[:space:]]+(that|it|this|the[[:space:]]last[[:space:]](one|change|thing|note)))?([[:space:]]+back)?[[:space:].!]*$ ]]; then bare=0
+  elif [[ $TK_LAST =~ ^[[:space:]]*((please|pls|ok|okay|no|actually)[,[:space:]]+)*(undo|take[[:space:]]+back)[[:space:]]+(your|my|the)[[:space:]]+last[[:space:]]+save[[:space:].!]*$ ]]; then bare=2      # the whole message, and nothing else in it
   elif [ -n "${4:-}" ] && [[ $m =~ (^|[^a-z])(undo|revert)[[:space:]]+([a-z]+[[:space:]]+){0,3}"$4"([^0-9]|$) ]]; then r=0
   elif [[ $m =~ ^[[:space:]]*(Remove[[:space:]]this[[:space:]]note[[:space:]]from|Change[[:space:]]this[[:space:]]note[[:space:]]in)[[:space:]] \
      || $m =~ (^|[^a-z])(remove|delete|drop|correct|update|change|replace|reword|fix)[[:space:]]+(the|that|this|my|your)[[:space:]]+([^[:space:]]+[[:space:]]+){0,3}note([^a-z]|$) \
      || $m =~ (^|[^a-z])forget[[:space:]]+(that|this|it|about|the|what|my)([^a-z]|$) ]]; then r=2; fi
   shopt -u nocasematch
   [ "$r" = 2 ] && { own_names "$m" "$1" "$2"; return; }
+  if [ "$bare" = 2 ]; then      # only the undo command, for the latest change, and only while that is a save: the same message never takes back a second one
+    [ "${3:-}" = undo ] && [ -z "${4:-}" ] || { WHY='For "undo your last save" run the undo command, without a number.'; return 1; }
+    [ "${#HUND[@]}" -gt 0 ] && [ "${HUND[${#HUND[@]}-1]}" = 0 ]; return
+  fi
   [ "$bare" = 0 ] || return "$r"
   [ "${3:-}" = undo ] && [ -z "${4:-}" ] && return 0
   [ -f "$HIST" ] && while IFS= read -r l || [ -n "$l" ]; do l="${l%$'\r'}"      # every line of the latest save
