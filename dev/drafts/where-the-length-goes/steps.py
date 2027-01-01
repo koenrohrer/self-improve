@@ -11,7 +11,8 @@ from collections import OrderedDict
 def keep(pages):
     seen = {}
     for p in pages:
-        for e in json.load(open(p, encoding="utf-8"))["ccr"].get("data", []):
+        t = open(p, encoding="utf-8").read(); i = t.index('{"ccr"')      # a page of another session has a line around it
+        for e in json.JSONDecoder().raw_decode(t[i:])[0]["ccr"].get("data", []):
             for kind in ("assistant", "user"):
                 x = (e.get(kind) or {}).get("internal_anthropic_catchall") or {}
                 if x.get("parent_tool_use_id") and x.get("message"): seen[e[kind]["uuid"]] = {"at": e["created_at"], "kind": kind, **{k: x.get(k) for k in ("parent_tool_use_id", "agent_id", "task_description", "message")}}

@@ -3,6 +3,10 @@
 A look at saved data, 2026-12-31: experiment 380, part 2 (288 sessions, 0.2.142), and the installed Claude Code 2.1.358 with a small
 server in the model's place. No session with a model, nothing changed in the plugin. A token is taken as 4.2 bytes, which is a guess.
 
+**Corrected on 2027-01-01: the shares below are wrong.** The guess of 4.2 bytes was too high; measured, it is about 2.7. The steps had been kept after all. Skills are 36% of the extra, the
+texts at the start 26%, and only about 13% is more writing and thinking, not 53%. All steps together are 2.13 times, measured. See [where the length goes](../where-the-length-goes/plan.md).
+The 1.9 itself was measured and stays.
+
 ## First: the 1.9 isn't tokens used
 
 **The number counts how long the conversation was at its end, not what all its steps used together.**

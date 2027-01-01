@@ -2,6 +2,44 @@
 
 **Plan of 2027-01-01, for row 166.** What a user would notice if it leads to a repair: conversations with the plugin stay shorter.
 
+## Result, 2027-01-01: nothing single, by rule 4
+
+**No single part is the cause on all three models. So the three smaller savings are tested next, and the 6 sessions aren't needed.** 144 sessions, none left out, judged once.
+
+| Share of the extra | Haiku | Sonnet | Opus | All | The record said |
+|---|---|---|---|---|---|
+| Skills read | 24% | 47% | 45% | 36% | 25% |
+| Texts at every start, with the list of skills | 25% | 29% | 24% | 26% | 15% |
+| Texts with the messages | 5% | 10% | 8% | 7% | 6% |
+| **The plugin's own texts together** | **53%** | **86%** | **77%** | **69%** | 46% |
+| Notes and settings read, answers of the note command, the look back's output | 15% | 20% | 20% | 18% | 1% |
+| What was written, more calls, other output | 12% | 0% | 8% | 7% | not split |
+| Remainder, by inference mostly thinking | 20% | -6% | -4% | 6% | not split |
+| Extra at the end, tokens | 27,600 | 15,700 | 19,100 | 20,800 | 20,600 |
+
+The shares are rounded one by one. A minus means less than without the plugin.
+
+- **Rule 1 holds.** A token is 2.64 bytes on Haiku, 2.73 on Sonnet and 2.71 on Opus, not 4.2. In steps where more than 4,000 bytes came back the growth is met to 99 to 100%, and
+  to 95 to 103% when the size comes from four projects and is tried on the other four.
+- **Rule 2 fails on Haiku:** 53%, where 75% was asked for. Sonnet and Opus reach it.
+- **Rule 3 fails:** the largest other part is the notes and answers with 15 to 20%, where 25% was asked for.
+- **Only Haiku thinks more with the plugin,** about a fifth of its extra, most of it in the steps that save. Sonnet and Opus don't.
+- **The user's task itself gets hardly longer.** The extra is what the plugin brings and the work of saving.
+
+**All steps together, now measured:** 63.2 million tokens with the plugin and 29.6 million without, 2.13 times (Haiku 2.45, Sonnet 1.81, Opus 2.14). 95% of it is read from the cache in
+both. The record had worked out "about 2 times".
+
+**The savings, with the measured size of a token:** half of `capture-knowledge` is about 2,700 tokens in each session that saves (not 1,800), and seven skills out of the list about 1,500 in
+every session (not 950). The look back's 8,600 did not come from bytes alone and was not worked out again.
+
+**Different from the plan:**
+
+- The records don't say in which steps a helper thought, not even that it did. Rule 1 was therefore checked on the steps in which much text came back, where thinking weighs little.
+- After the first split short lines of a skill had been counted as notes. That was repaired, which moved 1 point or less on each model. The verdict was the same before.
+- Every helper got about 3,000 tokens after its first step that the records don't show. They are the same in both arms and drop out.
+
+The helpers' events are in the project's files under `experiment-380-steps/`. `split.py` prints every number of the table, by day with `--days`.
+
 ## The simpler way: the records of experiment 380 are still there
 
 `dev/drafts/token-use/record.md` left 53% of the extra length unsplit, because the steps of the test sessions were taken for lost. They
