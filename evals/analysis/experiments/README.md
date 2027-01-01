@@ -17,6 +17,8 @@ This list is built by `evals/experiments_page.py`.
 
 | | What was asked | Released |
 |---|---|---|
+| [387](300-399/E387-undo-your-last-save-is-a-yes.md) | "undo your last save" is the user's yes in ask mode (row 153) | 0.2.146 |
+| [385](300-399/E385-a-failure-that-the-command-hid.md) | A failure that the command hid (row 155): does the reminder make Haiku save the fix? | 0.2.146 |
 | [384](300-399/E384-an-open-bracket-hides-a-secret-behind-it.md) | An open bracket hides a secret behind it (row 159) | 0.2.145 |
 | [382](300-399/E382-only-the-users-own-message-is-a-yes.md) | In ask mode only the user's own message counts as a yes (row 150) | 0.2.143 |
 | [380](300-399/E380-with-the-own-memory-and-with-the-plugin.md) | What you said once, a fix and an outgrown rule, with Claude Code's own memory and with self-improve added | no |

@@ -17,6 +17,6 @@ Part 2, counted twice, the second time without knowing the first count.
 | An outgrown rule is noticed | 144 of 144 | 143 of 144 | 1.0 | no gain |
 
 - **84 of the 99 gained moments are Haiku's** (4 against 88 of 96; Sonnet 83 and 95, Opus 91 and 94). On Haiku the stand-in of the own memory kept little besides what came with the word "remember". Whether the real one does the same is untested. On Opus alone no gain is shown.
-- The sessions with the plugin took 1.9 times the tokens.
+- The conversations with the plugin were 1.9 times as long at the end. Corrected on 2026-12-31: before, it said that they took 1.9 times the tokens. All steps together come to about 2 times, worked out and not measured (`dev/drafts/token-use/record.md`).
 - Part 1 came out the same way: 140 against 91 of 144, 38 against 42 of 72, 72 against 71 of 72.
 - Nothing in the plugin changed. All of it is simulated, not real use.

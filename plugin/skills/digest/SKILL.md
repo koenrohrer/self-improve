@@ -8,7 +8,7 @@ description: >
   or runs /self-improve:digest. It turns the plugin's change log into a few lines on what was
   saved, fixed and created in that period. The weekly look back adds only what was not saved. For what is saved right now, use notes-show.
 metadata:
-  version: "0.2.145"
+  version: "0.2.148"
 ---
 
 # Digest

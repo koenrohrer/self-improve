@@ -52,3 +52,8 @@ Close row 165 as a known limit. One line in 23 is a single case, and the harm is
 
 If it is seen again, above all in ask mode, this is the one sentence to test, behind the `--found` line of the skill:
 "A yes to something you found doesn't make it told: keep `--found`."
+
+## Counted again
+
+The release thread ran `cand.py` on its own copies of the saved worlds: the same 731 and 126 lines, 9 sessions with a yes before the find. It read the 23 told lines with
+the fewest of the user's words and the 6 that name a script: only the one in w09 is a find of Claude's. No option or variable in the 126 found lines had been typed by the user.

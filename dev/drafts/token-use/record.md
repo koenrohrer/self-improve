@@ -70,3 +70,19 @@ The secret guard is no saving: it puts nothing into the conversation unless it r
 - **The 53%:** six sessions, one project on three models with and without the plugin, with the whole record kept (each step's use, output, thinking).
 - **Saving 2:** the first row of 380 again with the short skill, at least the 8 projects of part 1 on three models, 72 sessions, against the
   same bar of 92% and with every wrongly filed note counted.
+
+## Checked again
+
+The release thread asked Claude Code 2.1.300 on a Mac, with a made-up home and a server in the model's place, about helpers whose steps have a known size:
+
+| The helper ran | Its steps, tokens | Sum | Reported |
+|---|---|---|---|
+| in the foreground | 21,100, 32,100, 43,100 | 96,300 | 43,100 |
+| in the foreground | 21,100, 45,300, 32,200 | 98,600 | 32,200 |
+| in the foreground | 21,100, 32,100, 34,200, 43,150, 48,200 | 178,750 | 48,200 |
+| in the background | 21,100, 32,100, 43,100 | 96,300 | 43,301 |
+| in the background | 21,100, 48,000, 32,200 | 101,300 | 35,301 |
+
+In the foreground it is the last step alone. In the background it is what the last step read plus what all steps wrote. Neither is the sum.
+On this version the session had to be started with `--permission-mode default`: in auto mode the check for a new helper gets no answer from such a server.
+The shares, the "about 2 times" and the three savings above were not worked out again.

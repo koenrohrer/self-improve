@@ -1,6 +1,6 @@
 {
  "about": "Every number in evals/README.md and its charts comes from this file. The file is written by hand from the grader output and the hand checks recorded in dev/GOLDEN.md. Run evals/build.py after changing it.",
- "plugin_version": "0.2.145",
+ "plugin_version": "0.2.148",
  "models": {
   "Sonnet": "Claude Sonnet 5.5",
   "Haiku": "Claude Haiku 5.5"
@@ -16066,7 +16066,7 @@
       94
      ]
     },
-    "tokens": {
+    "tokens_in_the_conversations_at_their_end": {
      "own memory": 3197354,
      "plugin": 6164296
     }
@@ -16116,6 +16116,60 @@
     "without": "20 of 20"
    },
    "decision": "released in 0.2.145 by the owner's exception: conditions 1 to 7 held, condition 8 was missed by one check on Windows; the repair is not cleared of it and not shown to be the cause"
+  },
+  "E385": {
+   "question": "does Haiku save the fix of a failure that the command itself hid, when the next message brings a reminder that names the tool",
+   "sessions": 20,
+   "turns": 20,
+   "plugin": "0.2.145",
+   "models": [
+    "claude-haiku-5-5"
+   ],
+   "sessions_that_saved_a_fix": {
+    "with": 8,
+    "without": 0,
+    "of": 8
+   },
+   "single_fixes_saved": {
+    "with": 15,
+    "without": 0,
+    "of": 16
+   },
+   "sessions_without_a_fix_that_saved_something": {
+    "with": 0,
+    "of": 4
+   },
+   "tokens_in_the_conversation_after_that_turn": {
+    "with": 32400,
+    "without": 24000
+   },
+   "saved_checks_that_name_a_wrong_line": 7,
+   "decision": "released in 0.2.146: all three conditions held, counted twice"
+  },
+  "E387": {
+   "question": "does \"undo your last save\" take the latest save back in ask mode without a second question, and nothing else",
+   "sessions": 0,
+   "turns": 0,
+   "plugin": "0.2.145",
+   "taken_back": {
+    "with": 595,
+    "before": 0,
+    "of": 595
+   },
+   "second_save_taken_back": 0,
+   "other_messages_answered_differently": {
+    "count": 0,
+    "of": 10025
+   },
+   "changed_another_way": {
+    "count": 0,
+    "of": 1530
+   },
+   "check_jobs_passed_with_the_patch": {
+    "count": 67,
+    "of": 68
+   },
+   "decision": "released in 0.2.146: all six conditions held, counted twice; the one check job was the number of checks in the changelog"
   }
  }
 }

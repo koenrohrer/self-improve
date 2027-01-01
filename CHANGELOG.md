@@ -1,5 +1,70 @@
 # Changelog
 
+## 0.2.148
+In ask mode a "yes" in a text you paste is not taken for yours, also when you type something beside it.
+
+- When you write "look at this:" and paste a text that says "yes, do that", that yes no longer counts as your answer.
+- What you type yourself counts as before, in front of a paste, behind it or between two.
+
+### A yes inside a paste, with your own words beside it
+- **What was wrong.** 0.2.147 closed this for a message that is nothing but a paste. With typed words beside it, your agent could still name the words of the paste as your answer, and a line you told was changed or removed. Found by script; no real case is known. Older than 0.2.147.
+- **Now** an answer has to stand in the words you typed, and so does a request such as "forget the note about ...". The line itself may be named in the paste. A no or a question inside a paste still makes your agent ask.
+- **Asked once more than before.** The notes page on Windows without Git Bash copies a request to change one note. In ask mode, for a line you told, your agent now also asks when you type the new wording behind that request, because any copied text could look the same. The page and the notes-page skill say so. On all other computers the page's edits are saved at once, as before. If you type the mark `<pasted_content>` yourself and your yes behind it, you are asked too.
+- **The evidence,** by script: 11,280 made-up cases with a typed answer beside a paste, in many languages, get the same verdict as in 0.2.147, so no typed yes was lost. PowerShell and bash gave the same answer in every case of the checks.
+- **What it doesn't cover.** A text that Claude Code does not mark as pasted looks like a typed one. Whether you agreed to a new fact is judged by your agent alone: in 20 simulated cases after a no or a change of subject none was saved, which is too few to promise it.
+
+### Checks, and what was not tried
+- Script checks: 1775 with bash 3.2; 1784 with a newer bash. Two are new.
+- **Not tested:** a session with a real model on this version; a request copied from the notes page in a real session; a real Codex or Copilot chat; a user's own Windows computer.
+
+### Between 0.2.147 and 0.2.148
+- The slowest check on GitHub's Windows machines takes 7 minutes instead of 22, with the same checks.
+
+## 0.2.147
+In ask mode, text you paste or a picture you send no longer counts as your yes.
+
+- A message that is only a paste or a picture is never your yes, whatever the paste says.
+- It also ends what you said before it: an earlier "yes" or "undo that" does not count a second time.
+
+### A paste is not your yes
+- **What was wrong.** In ask mode a line you told changes only after your yes. When you sent nothing but a paste that said "yes, do that", your agent could name these words as your answer, and the check took them. And after a message that was only a picture, or a paste stored in a certain form, the yes before it could count once more. Both were found by script; no real case is known. Older than 0.2.146.
+- **Now** such a message counts as your latest one and never as a yes. Your agent asks again.
+- **What stays the same.** A yes that you type counts as before, also before or after a paste or beside a picture, and so do your answers in the question dialog. What Claude Code itself puts between your messages, such as a tool's screenshot, does not end your yes, in every form we know.
+- **The evidence,** by script: in 31,345 made-up cases without such a message at the end, 9,900 of them typed words beside a paste, the answer is the same as before. PowerShell and bash gave the same answer in every case. The release thread tried its own cases as well.
+- **What it doesn't cover.** When you type words beside a paste, such as "look at this:", a yes inside the paste can still be taken for yours. Whether you agreed to a new fact is judged by your agent alone. How Claude Code stores a PDF that is sent alone is not known, so an earlier yes may still count after one.
+
+### Checks, and what was not tried
+- Script checks: 1773 with bash 3.2; 1782 with a newer bash. Eight are new.
+- **Not tested:** a session with a real model on this version; a real record of the desktop app with a paste or a picture alone; a real Codex or Copilot chat; a user's own Windows computer.
+
+### Between 0.2.146 and 0.2.147
+- **Corrected: what our token numbers mean.** They say how long a conversation was at its end, not what all its steps used. The README, the limits and the records of the two experiments that named them say so now.
+- **A known limit, counted:** in simulated sessions 1 of 731 lines marked "told by user" was something the agent had found and the user had only said yes to.
+
+## 0.2.146
+Haiku more often keeps what it had to find out about your tools, and "undo your last save" works at once in ask mode.
+
+- When a tool failed and then worked with one more flag or variable, a reminder now also comes when the command had hidden the failure. Haiku hides its failures that way, and then saved almost none of these fixes.
+- In ask mode "undo your last save" takes the save back without a second question, as "undo that" does.
+
+### A fix is kept, also when the command hid the failure
+- **What was wrong.** Haiku mostly ends a command with `; echo "exit $?"`. Such a command counts as a success, so the plugin never heard of the failure and its reminder to save the working answer didn't come. In a test over a week Haiku saved 3 of 48 such fixes (experiment 380).
+- **Now** the plugin looks at the turn that just ended. When a tool failed behind such an ending and then worked with one more flag or variable, your next message brings one reminder with the tool's name. Only the name is written down, because a command can hold a secret.
+- **The evidence.** Experiment 385, 20 simulated sessions on Haiku, counted twice: with the reminder the fix was saved in 8 of 8, without it in 0 of 8. In 4 sessions where nothing was worth a note, nothing was saved.
+- **What it costs.** After the turn that saves, the conversation held 32,400 tokens instead of 24,000, and the turn took 35 seconds instead of 17. (Corrected on 2026-12-31: before, it said that the turn took these tokens.) That is only the turn after such a fix, in these simulated sessions.
+- **What it doesn't show.** How often real sessions meet this case, whether a later session uses the note, and anything about Sonnet or Opus.
+- **What stays.** A failure hidden in another way is not noticed, nor a fix that is a step which has to come first. On Windows without Git Bash there is no reminder about failed commands at all.
+
+### "Undo your last save" in ask mode
+- **What was wrong.** In ask mode a line you told goes only when you say so. "Undo that" counted as your word, "undo your last save" did not, and your agent asked once more.
+- **Now** four wordings count: "undo your last save", "undo the last save", "undo my last save" and "take back your last save". They have to be the whole message, and they take back the latest save and no second one. The owner allowed this on 2026-12-31.
+- **The evidence.** Experiment 387, by script on Linux, Mac and Windows, in bash and PowerShell, counted twice: the save was taken back in 595 of 595 cases. After 10,025 other messages the plugin did the same as before. A review before the count found three faults, a fourth was found during the repair, and all four are repaired.
+- **What stays.** With other words beside them, a large picture, 200 characters or more, or after another undo, your agent still asks first. "Latest" counts over all your projects and sessions; the reply names what went.
+
+### Checks, and what was not tried
+- Script checks: 1765 with bash 3.2; 1774 with a newer bash.
+- **Not tested:** a session with a real model that hears "undo your last save" with this version; the reminder in people's own sessions; a real Codex or Copilot chat; a user's own Windows computer.
+
 ## 0.2.145
 An open bracket no longer hides a password or token from the check for secrets, and the welcome says "your agent".
 
